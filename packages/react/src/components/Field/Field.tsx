@@ -48,7 +48,19 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const Field = forwardRef<HTMLDivElement, FieldProps>(
-  ({ children, error, success, validating = false, required = false, disabled = false, className, ...props }, ref) => {
+  (
+    {
+      children,
+      error,
+      success,
+      validating = false,
+      required = false,
+      disabled = false,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
     const baseId = useId("field");
     const fieldId = `${baseId}-input`;
     const descriptionId = `${baseId}-desc`;
@@ -61,7 +73,10 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
     // Detect whether a FieldDescription is present so consumers can wire aria-describedby cleanly.
     let hasDescription = false;
     Children.forEach(children, (child) => {
-      if (isValidElement(child) && (child.type as { displayName?: string })?.displayName === "FieldDescription") {
+      if (
+        isValidElement(child) &&
+        (child.type as { displayName?: string })?.displayName === "FieldDescription"
+      ) {
         hasDescription = true;
       }
     });
@@ -118,14 +133,13 @@ export const FieldLabel = forwardRef<HTMLLabelElement, HTMLAttributes<HTMLLabelE
   ({ className, children, ...props }, ref) => {
     const ctx = useFieldContext();
     return (
-      <label
-        ref={ref}
-        htmlFor={ctx?.fieldId}
-        className={cn("wui-label", className)}
-        {...props}
-      >
+      <label ref={ref} htmlFor={ctx?.fieldId} className={cn("wui-label", className)} {...props}>
         {children}
-        {ctx?.required && <span aria-hidden="true" className="wui-label__required">*</span>}
+        {ctx?.required && (
+          <span aria-hidden="true" className="wui-label__required">
+            *
+          </span>
+        )}
       </label>
     );
   },
@@ -133,19 +147,20 @@ export const FieldLabel = forwardRef<HTMLLabelElement, HTMLAttributes<HTMLLabelE
 FieldLabel.displayName = "FieldLabel";
 
 // Field.Description
-export const FieldDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => {
-    const ctx = useFieldContext();
-    return (
-      <p
-        ref={ref}
-        id={ctx?.descriptionId}
-        className={cn("wui-field__description", className)}
-        {...props}
-      />
-    );
-  },
-);
+export const FieldDescription = forwardRef<
+  HTMLParagraphElement,
+  HTMLAttributes<HTMLParagraphElement>
+>(({ className, ...props }, ref) => {
+  const ctx = useFieldContext();
+  return (
+    <p
+      ref={ref}
+      id={ctx?.descriptionId}
+      className={cn("wui-field__description", className)}
+      {...props}
+    />
+  );
+});
 FieldDescription.displayName = "FieldDescription";
 
 /**

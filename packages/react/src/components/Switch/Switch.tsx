@@ -21,14 +21,22 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     const generatedId = useId();
     const ctx = useFieldContext();
     const inputId = id ?? ctx?.fieldId ?? generatedId;
-    const describedBy = computeFieldDescribedBy(ctx, props["aria-describedby"] as string | undefined);
+    const describedBy = computeFieldDescribedBy(
+      ctx,
+      props["aria-describedby"] as string | undefined,
+    );
     const resolvedInvalid = invalid ?? ctx?.hasError ?? undefined;
     const resolvedDisabled = props.disabled ?? ctx?.disabled;
     const sizeClass = size === "sm" ? "wui-switch--sm" : size === "lg" ? "wui-switch--lg" : "";
     const hasTrackLabels = onLabel != null || offLabel != null;
     return (
       <div
-        className={cn("wui-switch", sizeClass, hasTrackLabels && "wui-switch--with-track-labels", className)}
+        className={cn(
+          "wui-switch",
+          sizeClass,
+          hasTrackLabels && "wui-switch--with-track-labels",
+          className,
+        )}
         data-disabled={resolvedDisabled || undefined}
       >
         <span className="wui-switch__control">
@@ -47,12 +55,18 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           {hasTrackLabels && (
             <>
               {onLabel != null && (
-                <span className="wui-switch__track-label wui-switch__track-label--on" aria-hidden="true">
+                <span
+                  className="wui-switch__track-label wui-switch__track-label--on"
+                  aria-hidden="true"
+                >
                   {onLabel}
                 </span>
               )}
               {offLabel != null && (
-                <span className="wui-switch__track-label wui-switch__track-label--off" aria-hidden="true">
+                <span
+                  className="wui-switch__track-label wui-switch__track-label--off"
+                  aria-hidden="true"
+                >
                   {offLabel}
                 </span>
               )}

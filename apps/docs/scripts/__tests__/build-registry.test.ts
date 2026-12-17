@@ -31,7 +31,9 @@ describe("buildRegistry", () => {
   it("marks heavy components with subpathImport", () => {
     const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
     buildRegistry({ outDir: dir });
-    const editor = JSON.parse(readFileSync(join(dir, "Editor.json"), "utf-8")) as RegistryComponentSchema;
+    const editor = JSON.parse(
+      readFileSync(join(dir, "Editor.json"), "utf-8"),
+    ) as RegistryComponentSchema;
     expect(editor.subpathImport).toBe("@weiui/react/editor");
     rmSync(dir, { recursive: true, force: true });
   });

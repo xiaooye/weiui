@@ -1,11 +1,5 @@
 "use client";
-import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuSeparator,
-  MenuTrigger,
-} from "@weiui/react";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@weiui/react";
 import { useEffect } from "react";
 import { useInteractionManager } from "../lib/interaction-manager";
 import { useVirtualAnchor } from "../../../lib/virtual-anchor";
@@ -128,15 +122,9 @@ function ContextMenuInner({
           Delete
         </MenuItem>
         <MenuSeparator />
-        <MenuItem onSelect={select(() => onWrap("Stack-row"))}>
-          Wrap in Stack (row)
-        </MenuItem>
-        <MenuItem onSelect={select(() => onWrap("Stack-column"))}>
-          Wrap in Stack (column)
-        </MenuItem>
-        <MenuItem onSelect={select(() => onWrap("Card"))}>
-          Wrap in Card
-        </MenuItem>
+        <MenuItem onSelect={select(() => onWrap("Stack-row"))}>Wrap in Stack (row)</MenuItem>
+        <MenuItem onSelect={select(() => onWrap("Stack-column"))}>Wrap in Stack (column)</MenuItem>
+        <MenuItem onSelect={select(() => onWrap("Card"))}>Wrap in Card</MenuItem>
         <MenuSeparator />
         <MenuItem shortcut="⌘C" onSelect={select(onCopy)}>
           Copy

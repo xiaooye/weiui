@@ -18,7 +18,9 @@ function TestMenu({ onSelect }: { onSelect?: (value: string) => void } = {}) {
       <MenuTrigger>Actions</MenuTrigger>
       <MenuContent>
         <MenuItem onSelect={() => onSelect?.("edit")}>Edit</MenuItem>
-        <MenuItem disabled onSelect={() => onSelect?.("copy")}>Copy</MenuItem>
+        <MenuItem disabled onSelect={() => onSelect?.("copy")}>
+          Copy
+        </MenuItem>
         <MenuSeparator />
         <MenuItem onSelect={() => onSelect?.("delete")}>Delete</MenuItem>
         <MenuItem onSelect={() => onSelect?.("export")}>Export</MenuItem>

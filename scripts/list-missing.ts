@@ -18,7 +18,9 @@ for (const file of project.getSourceFiles()) {
     for (const prop of iface.getProperties()) {
       const hasDoc = prop.getJsDocs().some((d) => d.getDescription().trim().length > 0);
       if (!hasDoc) {
-        console.log(`${file.getFilePath()}:${prop.getStartLineNumber()} ${iface.getName()}.${prop.getName()}`);
+        console.log(
+          `${file.getFilePath()}:${prop.getStartLineNumber()} ${iface.getName()}.${prop.getName()}`,
+        );
       }
     }
   }

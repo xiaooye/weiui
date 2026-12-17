@@ -19,10 +19,7 @@ describe("listComponents tool", () => {
   });
 
   it("filters by category", async () => {
-    const result = await listComponents(
-      { loadIndex: async () => mockIndex },
-      { category: "form" },
-    );
+    const result = await listComponents({ loadIndex: async () => mockIndex }, { category: "form" });
     expect(result.components).toHaveLength(2);
     expect(result.components.every((c) => c.category === "form")).toBe(true);
   });

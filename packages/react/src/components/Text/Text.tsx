@@ -15,7 +15,10 @@ export interface TextProps extends HTMLAttributes<HTMLParagraphElement> {
 }
 
 export const Text = forwardRef<HTMLParagraphElement, TextProps>(
-  ({ size = "base", color = "foreground", weight, as: Tag = "p", children, className, ...props }, ref) => {
+  (
+    { size = "base", color = "foreground", weight, as: Tag = "p", children, className, ...props },
+    ref,
+  ) => {
     return (
       <Tag
         ref={ref}

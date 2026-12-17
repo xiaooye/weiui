@@ -32,7 +32,9 @@ export function DialogContent({ children, onKeyDown, ...props }: DialogContentPr
     if (isOpen) {
       const original = document.body.style.overflow;
       document.body.style.overflow = "hidden";
-      return () => { document.body.style.overflow = original; };
+      return () => {
+        document.body.style.overflow = original;
+      };
     }
   }, [isOpen]);
 

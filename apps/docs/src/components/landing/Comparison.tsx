@@ -124,7 +124,9 @@ export function Comparison() {
           <table className="wui-home-compare__table">
             <thead>
               <tr>
-                <th scope="col"><span className="wui-sr-only">Feature</span></th>
+                <th scope="col">
+                  <span className="wui-sr-only">Feature</span>
+                </th>
                 {LIBS.map((lib) => (
                   <th key={lib.name} scope="col">
                     {lib.name}

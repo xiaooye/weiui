@@ -13,7 +13,11 @@
       linear-gradient(45deg, transparent 75%, var(--wui-color-muted) 75%),
       linear-gradient(-45deg, transparent 75%, var(--wui-color-muted) 75%);
     background-size: 16px 16px;
-    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-position:
+      0 0,
+      0 8px,
+      8px -8px,
+      -8px 0;
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     overflow: auto;
@@ -50,8 +54,7 @@
   /* Hover outline — thinner ring shown when the mouse is over a node that
      isn't the current selection. */
   .wui-composer__hover-outline {
-    outline: 1px solid
-      color-mix(in oklch, var(--wui-color-primary) 50%, transparent);
+    outline: 1px solid color-mix(in oklch, var(--wui-color-primary) 50%, transparent);
     outline-offset: 2px;
     border-radius: var(--wui-shape-radius-sm);
   }
@@ -67,7 +70,11 @@
     background-image: linear-gradient(
       to bottom,
       var(--wui-color-popover, var(--wui-color-background)),
-      color-mix(in oklch, var(--wui-color-popover, var(--wui-color-background)) 92%, var(--wui-color-muted))
+      color-mix(
+        in oklch,
+        var(--wui-color-popover, var(--wui-color-background)) 92%,
+        var(--wui-color-muted)
+      )
     );
     color: var(--wui-color-foreground);
     border: 1px solid var(--wui-color-border);
@@ -165,7 +172,8 @@
       animation: wui-composer-empty-pulse 2.4s ease-in-out infinite;
     }
     @keyframes wui-composer-empty-pulse {
-      0%, 100% {
+      0%,
+      100% {
         opacity: 0.45;
         transform: scale(1);
       }
@@ -264,8 +272,7 @@
   .wui-composer__between-drop {
     z-index: 2;
     background: var(--wui-color-primary);
-    box-shadow: 0 0 0 2px
-      color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
     border-radius: 2px;
   }
 
@@ -349,19 +356,19 @@
   .wui-composer__stage[data-theme="light"] {
     color-scheme: light;
     --wui-color-background: oklch(1 0 0);
-    --wui-color-foreground: oklch(0.145 0.010 240);
+    --wui-color-foreground: oklch(0.145 0.01 240);
     --wui-color-muted: oklch(0.967 0.003 240);
     --wui-color-muted-foreground: oklch(0.446 0.018 240);
     --wui-color-border: oklch(0.928 0.006 240);
     --wui-color-card: oklch(1 0 0);
-    --wui-color-card-foreground: oklch(0.145 0.010 240);
+    --wui-color-card-foreground: oklch(0.145 0.01 240);
     --wui-color-primary: oklch(0.546 0.245 263);
     --wui-color-primary-foreground: oklch(1 0 0);
     --wui-color-ring: oklch(0.546 0.245 263);
   }
   .wui-composer__stage[data-theme="dark"] {
     color-scheme: dark;
-    --wui-color-background: oklch(0.145 0.010 240);
+    --wui-color-background: oklch(0.145 0.01 240);
     --wui-color-foreground: oklch(0.985 0.002 240);
     --wui-color-muted: oklch(0.279 0.015 240);
     --wui-color-muted-foreground: oklch(0.732 0.015 240);
@@ -369,7 +376,7 @@
     --wui-color-card: oklch(0.208 0.012 240);
     --wui-color-card-foreground: oklch(0.985 0.002 240);
     --wui-color-primary: oklch(0.623 0.214 262);
-    --wui-color-primary-foreground: oklch(0.145 0.010 240);
+    --wui-color-primary-foreground: oklch(0.145 0.01 240);
     --wui-color-ring: oklch(0.623 0.214 262);
   }
 }
@@ -379,13 +386,14 @@
      Positioning is supplied inline (computed from the node's rect). */
   .wui-composer__drop {
     pointer-events: none;
-    transition: background-color 120ms ease, outline-color 120ms ease;
+    transition:
+      background-color 120ms ease,
+      outline-color 120ms ease;
   }
   .wui-composer__canvas[data-dragging="true"] .wui-composer__drop {
     pointer-events: auto;
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    outline: 1px dashed
-      color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
+    outline: 1px dashed color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
     outline-offset: -2px;
   }
   .wui-composer__canvas[data-dragging="true"] .wui-composer__drop--active {

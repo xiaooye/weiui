@@ -70,12 +70,7 @@ export function ValueProps() {
           {PROPS.map((p) => (
             <Card key={p.title} variant="outlined" className="wui-home-values__card">
               <CardHeader>
-                <Text
-                  as="span"
-                  size="xl"
-                  className="wui-home-values__glyph"
-                  aria-hidden="true"
-                >
+                <Text as="span" size="xl" className="wui-home-values__glyph" aria-hidden="true">
                   {p.glyph}
                 </Text>
                 <Heading level={3} className="wui-home-values__title">

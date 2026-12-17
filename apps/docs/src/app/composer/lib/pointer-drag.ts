@@ -17,10 +17,7 @@ export type DragEvent =
   | { type: "up"; x: number; y: number }
   | { type: "cancel" };
 
-export function computeDragState(
-  state: DragMachineState,
-  event: DragEvent,
-): DragMachineState {
+export function computeDragState(state: DragMachineState, event: DragEvent): DragMachineState {
   switch (event.type) {
     case "down":
       return { phase: "pressed", startX: event.x, startY: event.y };

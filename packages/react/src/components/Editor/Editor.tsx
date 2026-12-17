@@ -115,14 +115,7 @@ interface ToolbarBtnProps {
   children: ReactNode;
 }
 
-function ToolbarBtn({
-  action,
-  isActive,
-  label,
-  shortcut,
-  disabled,
-  children,
-}: ToolbarBtnProps) {
+function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: ToolbarBtnProps) {
   const fullLabel = shortcut ? `${label} (${shortcut})` : label;
   return (
     <button
@@ -157,9 +150,7 @@ function getMarkdownStorage(e: TipTapEditor): MarkdownStorageShape | undefined {
   return md && typeof md.getMarkdown === "function" ? md : undefined;
 }
 
-function resolveToolbar(
-  toolbar: ToolbarItem[] | "default" | "minimal" | undefined,
-): ToolbarItem[] {
+function resolveToolbar(toolbar: ToolbarItem[] | "default" | "minimal" | undefined): ToolbarItem[] {
   if (toolbar === undefined || toolbar === "default") return DEFAULT_TOOLBAR;
   if (toolbar === "minimal") return MINIMAL_TOOLBAR;
   return toolbar;
@@ -245,8 +236,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       ref,
       () => ({
         editor,
-        getMarkdown: () =>
-          editor ? (getMarkdownStorage(editor)?.getMarkdown() ?? "") : "",
+        getMarkdown: () => (editor ? (getMarkdownStorage(editor)?.getMarkdown() ?? "") : ""),
         getHTML: () => editor?.getHTML() ?? "",
       }),
       [editor],
@@ -257,20 +247,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     const handleInsertLink = () => {
       const current = editor.getAttributes("link").href as string | undefined;
       const url =
-        typeof window !== "undefined"
-          ? window.prompt("Enter URL", current ?? "https://")
-          : null;
+        typeof window !== "undefined" ? window.prompt("Enter URL", current ?? "https://") : null;
       if (url === null) return;
       if (url === "") {
         editor.chain().focus().extendMarkRange("link").unsetLink().run();
         return;
       }
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .setLink({ href: url })
-        .run();
+      editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
     };
 
     const handleInsertImage = () => {
@@ -279,9 +262,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         return;
       }
       const url =
-        typeof window !== "undefined"
-          ? window.prompt("Enter image URL", "https://")
-          : null;
+        typeof window !== "undefined" ? window.prompt("Enter image URL", "https://") : null;
       if (!url) return;
       editor.chain().focus().setImage({ src: url }).run();
     };
@@ -299,21 +280,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     };
 
     const items = resolveToolbar(toolbar);
-    const chars = showCount
-      ? (editor.storage.characterCount?.characters?.() ?? 0)
-      : 0;
+    const chars = showCount ? (editor.storage.characterCount?.characters?.() ?? 0) : 0;
     const words = showCount ? (editor.storage.characterCount?.words?.() ?? 0) : 0;
 
     const renderToolbarItem = (item: ToolbarItem, idx: number): ReactNode => {
       switch (item) {
         case "separator":
-          return (
-            <div
-              key={`sep-${idx}`}
-              className="wui-editor__toolbar-sep"
-              aria-hidden="true"
-            />
-          );
+          return <div key={`sep-${idx}`} className="wui-editor__toolbar-sep" aria-hidden="true" />;
         case "bold":
           return (
             <ToolbarBtn
@@ -354,9 +327,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h1"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 1 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
               isActive={editor.isActive("heading", { level: 1 })}
               label="Heading 1"
               shortcut="Ctrl/Cmd+Alt+1"
@@ -368,9 +339,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h2"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 2 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
               isActive={editor.isActive("heading", { level: 2 })}
               label="Heading 2"
               shortcut="Ctrl/Cmd+Alt+2"
@@ -382,9 +351,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           return (
             <ToolbarBtn
               key="h3"
-              action={() =>
-                editor.chain().focus().toggleHeading({ level: 3 }).run()
-              }
+              action={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
               isActive={editor.isActive("heading", { level: 3 })}
               label="Heading 3"
               shortcut="Ctrl/Cmd+Alt+3"
@@ -466,11 +433,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           );
         case "image":
           return (
-            <ToolbarBtn
-              key="image"
-              action={handleInsertImage}
-              label="Insert image"
-            >
+            <ToolbarBtn key="image" action={handleInsertImage} label="Insert image">
               <span aria-hidden="true">&#128247;</span>
             </ToolbarBtn>
           );
@@ -511,11 +474,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         role="group"
         aria-label={label || "Rich text editor"}
       >
-        <div
-          className="wui-editor__toolbar"
-          role="toolbar"
-          aria-label="Formatting options"
-        >
+        <div className="wui-editor__toolbar" role="toolbar" aria-label="Formatting options">
           {items.map((item, idx) => renderToolbarItem(item, idx))}
         </div>
         {onImageUpload ? (
@@ -533,11 +492,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           <EditorContent editor={editor} />
         </div>
         {bubbleMenu ? (
-          <BubbleMenu
-            editor={editor}
-            className="wui-editor__bubble"
-            options={{ placement: "top" }}
-          >
+          <BubbleMenu editor={editor} className="wui-editor__bubble" options={{ placement: "top" }}>
             <div
               className="wui-editor__bubble-inner"
               role="toolbar"
@@ -571,11 +526,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
           </BubbleMenu>
         ) : null}
         {showCount ? (
-          <div
-            className="wui-editor__count"
-            aria-live="polite"
-            data-testid="editor-count"
-          >
+          <div className="wui-editor__count" aria-live="polite" data-testid="editor-count">
             {chars} characters &middot; {words} words
           </div>
         ) : null}

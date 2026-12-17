@@ -9,9 +9,7 @@ const mainBarrel: ImportResolver = {
 describe("generateCode — jsx", () => {
   it("walks a simple tree and emits correct imports", () => {
     const tree: ComponentNode[] = [
-      { ...makeNode("Card"), children: [
-        { ...makeNode("Button"), text: "Click" },
-      ] },
+      { ...makeNode("Card"), children: [{ ...makeNode("Button"), text: "Click" }] },
     ];
     const out = generateCode(tree, mainBarrel, { target: "jsx" });
     expect(out).toContain('import { Button, Card } from "@weiui/react";');
@@ -25,16 +23,12 @@ describe("generateCode — jsx", () => {
       { name: "Editor", importPath: "@weiui/react/editor", subpathImport: "@weiui/react/editor" },
       { name: "Card", importPath: "@weiui/react", subpathImport: null },
     ]);
-    const tree: ComponentNode[] = [
-      { ...makeNode("Card"), children: [
-        makeNode("Editor"),
-      ] },
-    ];
+    const tree: ComponentNode[] = [{ ...makeNode("Card"), children: [makeNode("Editor")] }];
     const out = generateCode(tree, resolver, { target: "jsx" });
     expect(out).toContain('import { Card } from "@weiui/react";');
     expect(out).toContain('import { Editor } from "@weiui/react/editor";');
     // Main barrel import must come first.
-    const mainIdx = out.indexOf("@weiui/react\"");
+    const mainIdx = out.indexOf('@weiui/react"');
     const subIdx = out.indexOf("@weiui/react/editor");
     expect(mainIdx).toBeLessThan(subIdx);
   });
@@ -51,7 +45,11 @@ describe("generateCode — jsx", () => {
 
   it("omits undefined / null / empty-string props", () => {
     const tree: ComponentNode[] = [
-      makeNode("Input", { placeholder: "", label: undefined, ariaLabel: null as unknown as string }),
+      makeNode("Input", {
+        placeholder: "",
+        label: undefined,
+        ariaLabel: null as unknown as string,
+      }),
     ];
     const out = generateCode(tree, mainBarrel, { target: "jsx", includeImports: false });
     expect(out).not.toContain("placeholder");
@@ -92,11 +90,10 @@ describe("generateCode — jsx", () => {
 
   it("indents nested children with 2 spaces per depth", () => {
     const tree: ComponentNode[] = [
-      { ...makeNode("Card"), children: [
-        { ...makeNode("Stack"), children: [
-          { ...makeNode("Button"), text: "Inner" },
-        ] },
-      ] },
+      {
+        ...makeNode("Card"),
+        children: [{ ...makeNode("Stack"), children: [{ ...makeNode("Button"), text: "Inner" }] }],
+      },
     ];
     const out = generateCode(tree, mainBarrel, { target: "jsx", includeImports: false });
     expect(out).toMatch(/\n {2}<Stack>/);
@@ -114,9 +111,7 @@ describe("generateCode — html", () => {
   });
 
   it("adds Stack direction modifier class", () => {
-    const tree: ComponentNode[] = [
-      makeNode("Stack", { direction: "row" }),
-    ];
+    const tree: ComponentNode[] = [makeNode("Stack", { direction: "row" })];
     const out = generateCode(tree, mainBarrel, { target: "html" });
     expect(out).toContain("wui-stack--row");
   });
@@ -137,7 +132,11 @@ describe("generateCode — html", () => {
 describe("makeSchemaResolver", () => {
   it("returns subpathImport when present, else importPath, else main barrel", () => {
     const r = makeSchemaResolver([
-      { name: "DataTable", importPath: "@weiui/react/data-table", subpathImport: "@weiui/react/data-table" },
+      {
+        name: "DataTable",
+        importPath: "@weiui/react/data-table",
+        subpathImport: "@weiui/react/data-table",
+      },
       { name: "Button", importPath: "@weiui/react", subpathImport: null },
     ]);
     expect(r.resolveImport("DataTable")).toBe("@weiui/react/data-table");

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Card,
-  CardHeader,
-  CardContent,
-  CardFooter,
-  Button,
-  toast,
-} from "@weiui/react";
+import { Card, CardHeader, CardContent, CardFooter, Button, toast } from "@weiui/react";
 
 export function CardDemo() {
   return (
@@ -30,11 +23,7 @@ export function CardDemo() {
         <Button size="sm" onClick={() => toast.success("Deploying…")}>
           Deploy
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => toast("Dismissed")}
-        >
+        <Button variant="outline" size="sm" onClick={() => toast("Dismissed")}>
           Dismiss
         </Button>
       </CardFooter>

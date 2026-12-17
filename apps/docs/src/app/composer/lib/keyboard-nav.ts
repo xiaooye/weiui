@@ -1,9 +1,7 @@
 import type { ComponentNode } from "./tree";
 import { depthFirstIds, findPath, findSiblings, findNode } from "./tree-path";
 
-export type NavKey =
-  | "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight"
-  | "Tab" | "Shift+Tab";
+export type NavKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Tab" | "Shift+Tab";
 
 export function nextSelection(
   tree: ComponentNode[],

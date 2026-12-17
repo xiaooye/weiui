@@ -65,6 +65,8 @@ describe("inferControl", () => {
     expect(inferControl({ name: "c", type: "ReactNode", description: "" })).toBe("reactnode");
   });
   it("picks ControlObject for Record/object", () => {
-    expect(inferControl({ name: "o", type: "Record<string, unknown>", description: "" })).toBe("object");
+    expect(inferControl({ name: "o", type: "Record<string, unknown>", description: "" })).toBe(
+      "object",
+    );
   });
 });

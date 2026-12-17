@@ -6,9 +6,7 @@ export function TooltipDemo() {
   return (
     <Tooltip delay={200}>
       <TooltipTrigger>
-        <Button variant="ghost">
-          Hover or focus me
-        </Button>
+        <Button variant="ghost">Hover or focus me</Button>
       </TooltipTrigger>
       <TooltipContent
         style={{

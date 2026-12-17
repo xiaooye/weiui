@@ -16,8 +16,8 @@ export function CodeDemo() {
           Inline code:
         </p>
         <p style={{ margin: 0, fontSize: "var(--wui-font-size-sm)" }}>
-          Install with <Code>pnpm add @weiui/react</Code>, then import{" "}
-          <Code>{"{ Button }"}</Code> from <Code>@weiui/react</Code>.
+          Install with <Code>pnpm add @weiui/react</Code>, then import <Code>{"{ Button }"}</Code>{" "}
+          from <Code>@weiui/react</Code>.
         </p>
       </div>
 

@@ -88,5 +88,5 @@ export const siteConfig = {
   ],
 } as const;
 
-export type SidebarGroup = typeof siteConfig.sidebarGroups[number];
+export type SidebarGroup = (typeof siteConfig.sidebarGroups)[number];
 export type SidebarItem = SidebarGroup["items"][number];

@@ -27,13 +27,7 @@ const SearchIcon = () => (
  */
 export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
   ({ clearable = true, ...props }, ref) => (
-    <Input
-      ref={ref}
-      type="search"
-      startAddon={<SearchIcon />}
-      clearable={clearable}
-      {...props}
-    />
+    <Input ref={ref} type="search" startAddon={<SearchIcon />} clearable={clearable} {...props} />
   ),
 );
 SearchInput.displayName = "SearchInput";

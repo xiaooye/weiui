@@ -39,9 +39,7 @@ export function ChipDemo() {
           <Chip
             key={chip}
             color={i === 0 ? "primary" : i === 1 ? "success" : "default"}
-            onRemove={() =>
-              setChips((current) => current.filter((c) => c !== chip))
-            }
+            onRemove={() => setChips((current) => current.filter((c) => c !== chip))}
           >
             {chip}
           </Chip>

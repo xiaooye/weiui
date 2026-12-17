@@ -208,7 +208,9 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       updateFromPointer(e.clientX, e.clientY);
     };
 
-    const displayOutput = isHex(value) ? formatColor(value, alpha, format, showAlpha ?? false) : value;
+    const displayOutput = isHex(value)
+      ? formatColor(value, alpha, format, showAlpha ?? false)
+      : value;
 
     return (
       <div
@@ -267,7 +269,9 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           value={hue}
           disabled={disabled}
           aria-label="Hue"
-          onChange={(e) => setValue(hsvToHex(Number(e.target.value), saturation || 1, brightness || 1))}
+          onChange={(e) =>
+            setValue(hsvToHex(Number(e.target.value), saturation || 1, brightness || 1))
+          }
         />
         {showAlpha && (
           <input
@@ -281,16 +285,13 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
             aria-label="Alpha"
             onChange={(e) => {
               setAlpha(Number(e.target.value));
-              if (isHex(value)) onChange?.(formatColor(value, Number(e.target.value), format, true));
+              if (isHex(value))
+                onChange?.(formatColor(value, Number(e.target.value), format, true));
             }}
           />
         )}
         {showFormatToggle && (
-          <div
-            className="wui-color-picker__format"
-            role="radiogroup"
-            aria-label="Output format"
-          >
+          <div className="wui-color-picker__format" role="radiogroup" aria-label="Output format">
             {(["hex", "rgb", "hsl", "oklch"] as const).map((f) => (
               <button
                 key={f}
@@ -335,11 +336,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           {announcement}
         </div>
         {swatches.length > 0 && (
-          <div
-            className="wui-color-picker__swatches"
-            role="listbox"
-            aria-label="Color swatches"
-          >
+          <div className="wui-color-picker__swatches" role="listbox" aria-label="Color swatches">
             {swatches.map((color) => (
               <button
                 key={color}

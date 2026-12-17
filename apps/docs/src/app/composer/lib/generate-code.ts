@@ -35,10 +35,7 @@ function collectUsedNames(tree: ComponentNode[], names: Set<string>): void {
   }
 }
 
-function groupImports(
-  names: Set<string>,
-  resolver: ImportResolver,
-): Map<string, string[]> {
+function groupImports(names: Set<string>, resolver: ImportResolver): Map<string, string[]> {
   const byPath = new Map<string, string[]>();
   for (const name of names) {
     const path = resolver.resolveImport(name);
@@ -86,11 +83,7 @@ function renderNodeJsx(node: ComponentNode, depth: number): string {
   const childLines = node.children.map((c) => renderNodeJsx(c, depth + 1));
   const textLine = hasText ? `${"  ".repeat(depth + 1)}${node.text}` : null;
   const inner = [textLine, ...childLines].filter((l): l is string => l !== null);
-  return [
-    `${indent}<${node.type}${propsStr}>`,
-    ...inner,
-    `${indent}</${node.type}>`,
-  ].join("\n");
+  return [`${indent}<${node.type}${propsStr}>`, ...inner, `${indent}</${node.type}>`].join("\n");
 }
 
 function emitJsx(tree: ComponentNode[], depth: number): string {
@@ -107,9 +100,7 @@ function generateJsxOrTsx(
   collectUsedNames(tree, used);
 
   if (opts.componentWrap) {
-    const importsBlock = includeImports
-      ? emitImports(groupImports(used, resolver)) + "\n\n"
-      : "";
+    const importsBlock = includeImports ? emitImports(groupImports(used, resolver)) + "\n\n" : "";
     const body = emitJsx(tree, 2);
     const lines = [
       `${importsBlock}export default function Composition() {`,
@@ -123,9 +114,8 @@ function generateJsxOrTsx(
     return lines.join("\n");
   }
 
-  const importsBlock = includeImports && used.size > 0
-    ? emitImports(groupImports(used, resolver)) + "\n\n"
-    : "";
+  const importsBlock =
+    includeImports && used.size > 0 ? emitImports(groupImports(used, resolver)) + "\n\n" : "";
   return importsBlock + emitJsx(tree, 0);
 }
 
@@ -284,10 +274,13 @@ const HTML_PASSTHROUGH_ATTRS = new Set([
 
 function htmlAttr(key: string, value: unknown): string | null {
   if (value === undefined || value === null || value === "") return null;
-  const kebab = key === "className"
-    ? "class"
-    : key.replace(/([A-Z])/g, (m) => `-${m.toLowerCase()}`);
-  if (!HTML_PASSTHROUGH_ATTRS.has(kebab) && !kebab.startsWith("aria-") && !kebab.startsWith("data-")) {
+  const kebab =
+    key === "className" ? "class" : key.replace(/([A-Z])/g, (m) => `-${m.toLowerCase()}`);
+  if (
+    !HTML_PASSTHROUGH_ATTRS.has(kebab) &&
+    !kebab.startsWith("aria-") &&
+    !kebab.startsWith("data-")
+  ) {
     return null;
   }
   if (typeof value === "boolean") {
@@ -340,11 +333,7 @@ function renderNodeHtml(node: ComponentNode, depth: number): string {
   const childLines = node.children.map((c) => renderNodeHtml(c, depth + 1));
   const textLine = hasText ? `${"  ".repeat(depth + 1)}${node.text}` : null;
   const inner = [textLine, ...childLines].filter((l): l is string => l !== null);
-  return [
-    `${indent}<${tag}${attrStr}>`,
-    ...inner,
-    `${indent}</${tag}>`,
-  ].join("\n");
+  return [`${indent}<${tag}${attrStr}>`, ...inner, `${indent}</${tag}>`].join("\n");
 }
 
 function generateHtml(tree: ComponentNode[]): string {

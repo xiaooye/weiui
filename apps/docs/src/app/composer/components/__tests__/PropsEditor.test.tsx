@@ -41,12 +41,7 @@ const buttonSchema: ComponentSchema = {
 describe("PropsEditor", () => {
   it("shows the EmptyState when no node is selected", () => {
     render(
-      <PropsEditor
-        schema={null}
-        node={null}
-        onUpdateProps={() => {}}
-        onUpdateText={() => {}}
-      />,
+      <PropsEditor schema={null} node={null} onUpdateProps={() => {}} onUpdateText={() => {}} />,
     );
     expect(screen.getByText("No selection")).toBeInTheDocument();
   });
@@ -135,12 +130,7 @@ describe("PropsEditor", () => {
   it("falls back gracefully when schema is null (shows loading hint)", () => {
     const node = makeNode("Button", {}, "hi");
     render(
-      <PropsEditor
-        schema={null}
-        node={node}
-        onUpdateProps={() => {}}
-        onUpdateText={() => {}}
-      />,
+      <PropsEditor schema={null} node={node} onUpdateProps={() => {}} onUpdateText={() => {}} />,
     );
     expect(screen.getByText(/loading schema/i)).toBeInTheDocument();
     // The text field still renders regardless of schema.

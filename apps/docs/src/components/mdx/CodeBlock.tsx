@@ -25,7 +25,9 @@ export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>
       >
         {copied ? "✓" : "⧉"}
       </button>
-      <pre ref={ref} {...props}>{children}</pre>
+      <pre ref={ref} {...props}>
+        {children}
+      </pre>
     </div>
   );
 }

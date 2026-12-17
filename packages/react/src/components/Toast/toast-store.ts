@@ -22,9 +22,13 @@ let toasts: ToastItem[] = [];
 let listeners: Listener[] = [];
 let counter = 0;
 
-function emit() { listeners.forEach((l) => l()); }
+function emit() {
+  listeners.forEach((l) => l());
+}
 
-export function addToast(props: Omit<ToastItem, "id" | "duration"> & { duration?: number }): string {
+export function addToast(
+  props: Omit<ToastItem, "id" | "duration"> & { duration?: number },
+): string {
   const id = `toast-${++counter}`;
   toasts = [...toasts, { ...props, id, duration: props.duration ?? 5000 }];
   emit();
@@ -41,10 +45,14 @@ export function removeToast(id: string) {
   emit();
 }
 
-export function getToasts(): ToastItem[] { return toasts; }
+export function getToasts(): ToastItem[] {
+  return toasts;
+}
 export function subscribe(listener: Listener): () => void {
   listeners = [...listeners, listener];
-  return () => { listeners = listeners.filter((l) => l !== listener); };
+  return () => {
+    listeners = listeners.filter((l) => l !== listener);
+  };
 }
 
 // Convenience functions

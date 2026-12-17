@@ -1,12 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  Input,
-} from "@weiui/react";
+import { Field, FieldLabel, FieldDescription, Input } from "@weiui/react";
 
 export function FieldDemo() {
   const [email, setEmail] = useState("not-an-email");
@@ -24,18 +19,12 @@ export function FieldDemo() {
       <Field required>
         <FieldLabel>Email</FieldLabel>
         <Input type="email" placeholder="you@example.com" />
-        <FieldDescription>
-          We&apos;ll only use this to send receipts.
-        </FieldDescription>
+        <FieldDescription>We&apos;ll only use this to send receipts.</FieldDescription>
       </Field>
 
       <Field error={valid ? undefined : "Please enter a valid email address"}>
         <FieldLabel>Verify email</FieldLabel>
-        <Input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </Field>
     </div>
   );

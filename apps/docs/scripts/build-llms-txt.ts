@@ -115,7 +115,9 @@ function readDocs(): DocPage[] {
   const pages: DocPage[] = [];
   for (const file of files) {
     const raw = readFileSync(file, "utf-8");
-    const rel = relative(DOCS_ROOT, file).replace(/\\/g, "/").replace(/\/page\.mdx$/, "");
+    const rel = relative(DOCS_ROOT, file)
+      .replace(/\\/g, "/")
+      .replace(/\/page\.mdx$/, "");
     const href = rel === "" ? "/docs" : "/docs/" + rel;
     const title = extractTitle(raw);
     const description = extractDescription(raw);
@@ -123,11 +125,7 @@ function readDocs(): DocPage[] {
     const segments = rel === "" ? [] : rel.split("/");
     const isComponent = segments[0] === "components" && segments.length === 2;
     const isFoundation = segments.length === 1 && FOUNDATION_SLUGS.has(segments[0] ?? "");
-    const kind: DocPage["kind"] = isComponent
-      ? "component"
-      : isFoundation
-        ? "foundation"
-        : "guide";
+    const kind: DocPage["kind"] = isComponent ? "component" : isFoundation ? "foundation" : "guide";
     pages.push({ title, description, body, href, kind });
   }
   return pages.sort((a, b) => a.href.localeCompare(b.href));

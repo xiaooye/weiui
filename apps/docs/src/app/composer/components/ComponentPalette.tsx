@@ -67,15 +67,8 @@ function PaletteButton({
     onClick: () => onAdd(item.type),
   });
   return (
-    <button
-      type="button"
-      className="wui-tool-palette__item"
-      onPointerDown={onPointerDown}
-    >
-      <span
-        className="wui-tool-palette__icon"
-        data-category={category.toLowerCase()}
-      >
+    <button type="button" className="wui-tool-palette__item" onPointerDown={onPointerDown}>
+      <span className="wui-tool-palette__icon" data-category={category.toLowerCase()}>
         {item.label[0]}
       </span>
       <span className="wui-tool-palette__label">{item.label}</span>
@@ -85,10 +78,7 @@ function PaletteButton({
 
 export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState<string[]>([
-    TEMPLATES_VALUE,
-    ...DEFAULT_EXPANDED,
-  ]);
+  const [expanded, setExpanded] = useState<string[]>([TEMPLATES_VALUE, ...DEFAULT_EXPANDED]);
   const q = query.trim().toLowerCase();
   const matches = (label: string) => q === "" || label.toLowerCase().includes(q);
 
@@ -122,10 +112,7 @@ export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
 
   const totalFiltered =
     filteredTemplates.length +
-    PALETTE_CATEGORIES.reduce(
-      (sum, cat) => sum + (grouped.get(cat)?.length ?? 0),
-      0,
-    );
+    PALETTE_CATEGORIES.reduce((sum, cat) => sum + (grouped.get(cat)?.length ?? 0), 0);
 
   return (
     <Card className="wui-tool-palette">
@@ -159,9 +146,7 @@ export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
             >
               <AccordionTrigger className="wui-tool-palette__trigger">
                 <span className="wui-tool-palette__trigger-label">
-                  <span className="wui-tool-palette__trigger-title">
-                    Templates
-                  </span>
+                  <span className="wui-tool-palette__trigger-title">Templates</span>
                   <Badge variant="soft" size="sm">
                     {filteredTemplates.length}
                   </Badge>
@@ -180,9 +165,7 @@ export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
                       <span className="wui-tool-palette__icon wui-tool-palette__icon--template">
                         {tpl.label[0]}
                       </span>
-                      <span className="wui-tool-palette__label">
-                        {tpl.label}
-                      </span>
+                      <span className="wui-tool-palette__label">{tpl.label}</span>
                     </button>
                   ))}
                 </div>
@@ -201,9 +184,7 @@ export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
               >
                 <AccordionTrigger className="wui-tool-palette__trigger">
                   <span className="wui-tool-palette__trigger-label">
-                    <span className="wui-tool-palette__trigger-title">
-                      {category}
-                    </span>
+                    <span className="wui-tool-palette__trigger-title">{category}</span>
                     <Badge variant="soft" size="sm">
                       {items.length}
                     </Badge>

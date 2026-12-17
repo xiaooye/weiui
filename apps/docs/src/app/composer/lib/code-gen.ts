@@ -39,7 +39,18 @@ function nodeToHtml(node: LegacyComponentNode): string {
     Text: "p",
   };
 
-  const tag = node.type === "Heading" ? "h2" : node.type === "Text" ? "p" : node.type === "Input" ? "input" : node.type === "Divider" ? "hr" : node.type === "Button" ? "button" : "div";
+  const tag =
+    node.type === "Heading"
+      ? "h2"
+      : node.type === "Text"
+        ? "p"
+        : node.type === "Input"
+          ? "input"
+          : node.type === "Divider"
+            ? "hr"
+            : node.type === "Button"
+              ? "button"
+              : "div";
   const cls = typeToClass[node.type] || "";
 
   if (tag === "input" || tag === "hr") {

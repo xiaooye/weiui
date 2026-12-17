@@ -37,7 +37,10 @@
               {
                 "id": "login-input-password",
                 "type": "Input",
-                "props": { "type": "password", "placeholder": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" },
+                "props": {
+                  "type": "password",
+                  "placeholder": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                },
                 "children": []
               }
             ]

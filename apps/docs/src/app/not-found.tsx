@@ -24,8 +24,8 @@ export default function NotFound() {
               Page not found.
             </Heading>
             <Text size="lg" color="muted">
-              The page you were looking for doesn&apos;t exist, or has moved. Try the docs
-              index or one of the featured components below.
+              The page you were looking for doesn&apos;t exist, or has moved. Try the docs index or
+              one of the featured components below.
             </Text>
           </Stack>
           <Stack direction="row" gap={3} wrap className="wui-not-found__actions">

@@ -29,7 +29,7 @@ A product theme should override semantic `--wui-*` properties in `@layer wui-the
 ```ts
 import { tokens } from "@weiui/tokens";
 
-tokens.color.primary;            // "oklch(...)"
+tokens.color.primary; // "oklch(...)"
 tokens.spacing["4"];
 tokens.typography.fontSize.lg;
 ```

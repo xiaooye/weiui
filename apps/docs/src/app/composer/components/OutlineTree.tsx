@@ -36,9 +36,7 @@ export function OutlineTree({ tree }: OutlineTreeProps) {
 
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      const row = (e.target as HTMLElement).closest<HTMLElement>(
-        "[data-tree-node-id]",
-      );
+      const row = (e.target as HTMLElement).closest<HTMLElement>("[data-tree-node-id]");
       const id = row?.dataset.treeNodeId;
       if (!id) return;
       dragId = id;

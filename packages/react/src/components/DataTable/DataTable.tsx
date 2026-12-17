@@ -1,5 +1,14 @@
 "use client";
-import { forwardRef, useState, useRef, useMemo, useCallback, type ReactNode, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  forwardRef,
+  useState,
+  useRef,
+  useMemo,
+  useCallback,
+  type ReactNode,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -248,9 +257,7 @@ function DataTableInner<TData>(
     enableColumnResizing,
     enableColumnPinning,
     enableExpanding,
-    getRowCanExpand: enableExpanding
-      ? (getRowCanExpand ?? (() => true))
-      : undefined,
+    getRowCanExpand: enableExpanding ? (getRowCanExpand ?? (() => true)) : undefined,
     columnResizeMode: "onChange",
     manualPagination,
     manualSorting,
@@ -281,42 +288,57 @@ function DataTableInner<TData>(
       ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end
       : 0;
 
-  const onGridKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLTableElement>) => {
-      const target = e.target as HTMLElement | null;
-      if (!target) return;
-      const cell = target.closest<HTMLTableCellElement>("[data-wui-cell]");
-      if (!cell) return;
-      const tr = cell.parentElement as HTMLTableRowElement | null;
-      if (!tr) return;
-      const tbody = tr.parentElement;
-      if (!tbody) return;
-      const rowsNodes = Array.from(tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr[data-wui-row]"));
-      const rowIdx = rowsNodes.indexOf(tr);
-      const cellsNodes = Array.from(tr.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]"));
-      const colIdx = cellsNodes.indexOf(cell);
+  const onGridKeyDown = useCallback((e: KeyboardEvent<HTMLTableElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    const cell = target.closest<HTMLTableCellElement>("[data-wui-cell]");
+    if (!cell) return;
+    const tr = cell.parentElement as HTMLTableRowElement | null;
+    if (!tr) return;
+    const tbody = tr.parentElement;
+    if (!tbody) return;
+    const rowsNodes = Array.from(
+      tbody.querySelectorAll<HTMLTableRowElement>(":scope > tr[data-wui-row]"),
+    );
+    const rowIdx = rowsNodes.indexOf(tr);
+    const cellsNodes = Array.from(
+      tr.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]"),
+    );
+    const colIdx = cellsNodes.indexOf(cell);
 
-      const focusAt = (r: number, c: number) => {
-        const targetRow = rowsNodes[r];
-        if (!targetRow) return;
-        const targetCell = targetRow.querySelectorAll<HTMLTableCellElement>(":scope > [data-wui-cell]")[c];
-        if (targetCell) {
-          e.preventDefault();
-          targetCell.focus();
-        }
-      };
-
-      switch (e.key) {
-        case "ArrowDown": focusAt(rowIdx + 1, colIdx); break;
-        case "ArrowUp": focusAt(rowIdx - 1, colIdx); break;
-        case "ArrowRight": focusAt(rowIdx, colIdx + 1); break;
-        case "ArrowLeft": focusAt(rowIdx, colIdx - 1); break;
-        case "Home": focusAt(rowIdx, 0); break;
-        case "End": focusAt(rowIdx, cellsNodes.length - 1); break;
+    const focusAt = (r: number, c: number) => {
+      const targetRow = rowsNodes[r];
+      if (!targetRow) return;
+      const targetCell = targetRow.querySelectorAll<HTMLTableCellElement>(
+        ":scope > [data-wui-cell]",
+      )[c];
+      if (targetCell) {
+        e.preventDefault();
+        targetCell.focus();
       }
-    },
-    [],
-  );
+    };
+
+    switch (e.key) {
+      case "ArrowDown":
+        focusAt(rowIdx + 1, colIdx);
+        break;
+      case "ArrowUp":
+        focusAt(rowIdx - 1, colIdx);
+        break;
+      case "ArrowRight":
+        focusAt(rowIdx, colIdx + 1);
+        break;
+      case "ArrowLeft":
+        focusAt(rowIdx, colIdx - 1);
+        break;
+      case "Home":
+        focusAt(rowIdx, 0);
+        break;
+      case "End":
+        focusAt(rowIdx, cellsNodes.length - 1);
+        break;
+    }
+  }, []);
 
   const allLeafColumns = table.getAllLeafColumns().filter((c) => c.id !== "__wui_select__");
 
@@ -359,7 +381,11 @@ function DataTableInner<TData>(
                 Columns
               </button>
               {visibilityMenuOpen && (
-                <div className="wui-data-table__visibility-menu" role="menu" aria-label="Toggle columns">
+                <div
+                  className="wui-data-table__visibility-menu"
+                  role="menu"
+                  aria-label="Toggle columns"
+                >
                   {allLeafColumns.map((col) => (
                     <label key={col.id} className="wui-data-table__visibility-item">
                       <input
@@ -368,7 +394,9 @@ function DataTableInner<TData>(
                         onChange={(e) => col.toggleVisibility(e.target.checked)}
                         aria-label={`Toggle column ${col.id}`}
                       />
-                      <span>{typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}</span>
+                      <span>
+                        {typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -411,11 +439,7 @@ function DataTableInner<TData>(
                             : undefined
                       }
                       onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
-                      style={
-                        enableColumnResizing
-                          ? { inlineSize: header.getSize() }
-                          : undefined
-                      }
+                      style={enableColumnResizing ? { inlineSize: header.getSize() } : undefined}
                     >
                       <div className="wui-data-table__th-content">
                         {header.isPlaceholder
@@ -478,16 +502,22 @@ function DataTableInner<TData>(
             {enableColumnFilters && (
               <tr className="wui-data-table__filter-row">
                 {table.getHeaderGroups()[0]?.headers.map((header) => {
-                  const canFilter = header.column.getCanFilter() && header.column.id !== "__wui_select__";
+                  const canFilter =
+                    header.column.getCanFilter() && header.column.id !== "__wui_select__";
                   return (
-                    <th key={`f-${header.id}`} data-select-col={header.column.id === "__wui_select__" || undefined}>
+                    <th
+                      key={`f-${header.id}`}
+                      data-select-col={header.column.id === "__wui_select__" || undefined}
+                    >
                       {canFilter && (
                         <input
                           type="text"
                           className="wui-data-table__column-filter"
                           aria-label={`Filter ${header.column.id}`}
                           value={(header.column.getFilterValue() as string | undefined) ?? ""}
-                          onChange={(e) => header.column.setFilterValue(e.target.value || undefined)}
+                          onChange={(e) =>
+                            header.column.setFilterValue(e.target.value || undefined)
+                          }
                           placeholder="Filter..."
                         />
                       )}
@@ -613,7 +643,13 @@ interface RowFragmentProps<TData> {
   enableExpanding: boolean;
 }
 
-function RowFragment<TData>({ row, selectable, onRowClick, renderSubRow, enableExpanding }: RowFragmentProps<TData>) {
+function RowFragment<TData>({
+  row,
+  selectable,
+  onRowClick,
+  renderSubRow,
+  enableExpanding,
+}: RowFragmentProps<TData>) {
   const isExpanded = enableExpanding && row.getIsExpanded();
   const cells = row.getVisibleCells();
   return (

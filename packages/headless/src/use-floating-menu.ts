@@ -22,7 +22,13 @@ export interface UseFloatingMenuOptions {
 }
 
 export function useFloatingMenu(options: UseFloatingMenuOptions): UseFloatingReturn {
-  const { open, placement = "bottom-start", offsetPx = 4, collisionPadding = 8, arrowRef } = options;
+  const {
+    open,
+    placement = "bottom-start",
+    offsetPx = 4,
+    collisionPadding = 8,
+    arrowRef,
+  } = options;
   const middleware = [
     offset(offsetPx),
     flip({ padding: collisionPadding }),

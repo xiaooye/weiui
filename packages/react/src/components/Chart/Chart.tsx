@@ -262,9 +262,18 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReBarChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Bar chart"}>
+        <ReBarChart
+          data={data}
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Bar chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -278,7 +287,9 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
               stackId={stackId}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+          )}
         </ReBarChart>
       </ChartWrapper>
     );
@@ -323,9 +334,18 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReLineChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Line chart"}>
+        <ReLineChart
+          data={data}
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Line chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -340,7 +360,9 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
               isAnimationActive={animated}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+          )}
         </ReLineChart>
       </ChartWrapper>
     );
@@ -387,9 +409,18 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
-        <ReAreaChart data={data} role="img" aria-label={typeof rest.title === "string" ? rest.title : "Area chart"}>
+        <ReAreaChart
+          data={data}
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Area chart"}
+        >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
-          <XAxis dataKey={xKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={xAxisFormatter} />
+          <XAxis
+            dataKey={xKey}
+            tick={AXIS_TICK_STYLE}
+            stroke={GRID_STROKE}
+            tickFormatter={xAxisFormatter}
+          />
           <YAxis tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} tickFormatter={yAxisFormatter} />
           {resolveTooltip(tooltip, yAxisFormatter)}
           {resolveLegend(legend)}
@@ -405,7 +436,9 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
               stackId={stackId}
             />
           ))}
-          {showBrush && <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />}
+          {showBrush && (
+            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+          )}
         </ReAreaChart>
       </ChartWrapper>
     );
@@ -467,7 +500,10 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
           rows: data.map((d) => [d.name, d.value]),
         }}
       >
-        <RePieChart role="img" aria-label={typeof rest.title === "string" ? rest.title : "Pie chart"}>
+        <RePieChart
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Pie chart"}
+        >
           <Pie
             data={data}
             dataKey="value"
@@ -492,9 +528,9 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
 );
 PieChart.displayName = "PieChart";
 
-export const DonutChart = forwardRef<HTMLDivElement, Omit<PieChartProps, "donut">>(
-  (props, ref) => <PieChart ref={ref} {...props} donut />,
-);
+export const DonutChart = forwardRef<HTMLDivElement, Omit<PieChartProps, "donut">>((props, ref) => (
+  <PieChart ref={ref} {...props} donut />
+));
 DonutChart.displayName = "DonutChart";
 
 export interface RadarChartProps {
@@ -547,12 +583,26 @@ export const RadarChart = forwardRef<HTMLDivElement, RadarChartProps>(
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, angleKey)}>
-        <ReRadarChart data={data} cx="50%" cy="50%" outerRadius="80%" role="img" aria-label={typeof rest.title === "string" ? rest.title : "Radar chart"}>
+        <ReRadarChart
+          data={data}
+          cx="50%"
+          cy="50%"
+          outerRadius="80%"
+          role="img"
+          aria-label={typeof rest.title === "string" ? rest.title : "Radar chart"}
+        >
           <PolarGrid stroke={GRID_STROKE} />
           <PolarAngleAxis dataKey={angleKey} tick={AXIS_TICK_STYLE} stroke={GRID_STROKE} />
           <PolarRadiusAxis tick={{ ...AXIS_TICK_STYLE, fontSize: 10 }} stroke={GRID_STROKE} />
           {dataKeys.map((key, i) => (
-            <Radar key={key} dataKey={key} stroke={colors[i % colors.length]} fill={colors[i % colors.length]} fillOpacity={0.2} isAnimationActive={animated} />
+            <Radar
+              key={key}
+              dataKey={key}
+              stroke={colors[i % colors.length]}
+              fill={colors[i % colors.length]}
+              fillOpacity={0.2}
+              isAnimationActive={animated}
+            />
           ))}
           {resolveTooltip(tooltip)}
           {resolveLegend(legend)}

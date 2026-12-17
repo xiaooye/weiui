@@ -10,12 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../utils/cn";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipProvider,
-} from "../Tooltip";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "../Tooltip";
 
 export interface SpeedDialAction {
   id: string;
@@ -53,14 +48,7 @@ const OPPOSITE_SIDE: Record<SpeedDialDirection, "top" | "right" | "bottom" | "le
 
 export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
   (
-    {
-      actions,
-      icon = "+",
-      className,
-      label = "Speed dial",
-      direction = "up",
-      trigger = "click",
-    },
+    { actions, icon = "+", className, label = "Speed dial", direction = "up", trigger = "click" },
     ref,
   ) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -187,11 +175,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
       <TooltipProvider delayDuration={0}>
         <div
           ref={setRootRef}
-          className={cn(
-            "wui-speed-dial",
-            `wui-speed-dial--${direction}`,
-            className,
-          )}
+          className={cn("wui-speed-dial", `wui-speed-dial--${direction}`, className)}
           data-direction={direction}
           data-trigger={trigger}
           data-state={isOpen ? "open" : "closed"}

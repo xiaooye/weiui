@@ -20,11 +20,18 @@ type TooltipSide = "top" | "right" | "bottom" | "left";
 type TooltipAlign = "start" | "center" | "end";
 
 type FloatingPlacement =
-  | "top" | "right" | "bottom" | "left"
-  | "top-start" | "top-end"
-  | "right-start" | "right-end"
-  | "bottom-start" | "bottom-end"
-  | "left-start" | "left-end";
+  | "top"
+  | "right"
+  | "bottom"
+  | "left"
+  | "top-start"
+  | "top-end"
+  | "right-start"
+  | "right-end"
+  | "bottom-start"
+  | "bottom-end"
+  | "left-start"
+  | "left-end";
 
 function toPlacement(side: TooltipSide, align: TooltipAlign): FloatingPlacement {
   if (align === "center") return side;

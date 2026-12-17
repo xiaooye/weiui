@@ -9,7 +9,9 @@
     inline-size: 100%;
     pointer-events: none;
   }
-  .wui-toaster > * { pointer-events: auto; }
+  .wui-toaster > * {
+    pointer-events: auto;
+  }
   .wui-toaster--top-left {
     inset-block-start: var(--wui-spacing-4);
     inset-inline-start: var(--wui-spacing-4);
@@ -58,30 +60,53 @@
     touch-action: pan-y;
     user-select: none;
   }
-  .wui-toast[data-dragging] { transition: none; }
+  .wui-toast[data-dragging] {
+    transition: none;
+  }
   @supports not (backdrop-filter: blur(8px)) {
-    .wui-toast { background-color: var(--wui-color-card); }
+    .wui-toast {
+      background-color: var(--wui-color-card);
+    }
   }
 
   .wui-toast--success {
     border-inline-start: 3px solid var(--wui-color-success);
     background-color: color-mix(in oklch, var(--wui-color-success) 6%, var(--wui-surface-overlay));
   }
-  .wui-toast--success .wui-toast__title { color: var(--wui-color-success); }
+  .wui-toast--success .wui-toast__title {
+    color: var(--wui-color-success);
+  }
   .wui-toast--destructive {
     border-inline-start: 3px solid var(--wui-color-destructive);
-    background-color: color-mix(in oklch, var(--wui-color-destructive) 6%, var(--wui-surface-overlay));
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-destructive) 6%,
+      var(--wui-surface-overlay)
+    );
   }
-  .wui-toast--destructive .wui-toast__title { color: var(--wui-color-destructive); }
+  .wui-toast--destructive .wui-toast__title {
+    color: var(--wui-color-destructive);
+  }
   .wui-toast--warning {
     border-inline-start: 3px solid var(--wui-color-warning);
     background-color: color-mix(in oklch, var(--wui-color-warning) 6%, var(--wui-surface-overlay));
   }
-  .wui-toast--warning .wui-toast__title { color: var(--wui-color-warning); }
+  .wui-toast--warning .wui-toast__title {
+    color: var(--wui-color-warning);
+  }
 
-  .wui-toast__content { flex: 1; }
-  .wui-toast__title { font-weight: var(--wui-font-weight-semibold); font-size: var(--wui-font-size-sm); }
-  .wui-toast__description { font-size: var(--wui-font-size-sm); color: var(--wui-color-muted-foreground); margin-block-start: var(--wui-spacing-1); }
+  .wui-toast__content {
+    flex: 1;
+  }
+  .wui-toast__title {
+    font-weight: var(--wui-font-weight-semibold);
+    font-size: var(--wui-font-size-sm);
+  }
+  .wui-toast__description {
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    margin-block-start: var(--wui-spacing-1);
+  }
   .wui-toast__action {
     flex-shrink: 0;
     align-self: center;
@@ -99,25 +124,41 @@
     background-color: color-mix(in oklch, var(--wui-color-primary) 20%, transparent);
   }
   .wui-toast__close {
-    flex-shrink: 0; min-block-size: 24px; min-inline-size: 24px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: var(--wui-shape-radius-sm); cursor: pointer;
-    color: var(--wui-color-muted-foreground); font-size: var(--wui-font-size-lg);
-    background: none; border: none;
+    flex-shrink: 0;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--wui-shape-radius-sm);
+    cursor: pointer;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-lg);
+    background: none;
+    border: none;
   }
-  .wui-toast__close:hover { color: var(--wui-color-foreground); }
+  .wui-toast__close:hover {
+    color: var(--wui-color-foreground);
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-toast {
-      animation: wui-toast-slide-in var(--wui-motion-duration-base) var(--wui-motion-easing-emphasized);
+      animation: wui-toast-slide-in var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized);
       transition-property: transform, opacity;
       transition-duration: var(--wui-motion-duration-base);
       transition-timing-function: var(--wui-motion-easing-standard);
     }
   }
   @keyframes wui-toast-slide-in {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
   }
 
   .wui-toast--loading {
@@ -138,6 +179,8 @@
     vertical-align: middle;
   }
   @keyframes wui-toast-spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 }

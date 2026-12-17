@@ -61,13 +61,7 @@ describe("Calendar", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const minDate = new Date(2025, 0, 10);
-    render(
-      <Calendar
-        defaultValue={new Date(2025, 0, 15)}
-        onChange={onChange}
-        minDate={minDate}
-      />,
-    );
+    render(<Calendar defaultValue={new Date(2025, 0, 15)} onChange={onChange} minDate={minDate} />);
     // Use aria-label to target January 5 specifically (before minDate)
     const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
     expect(day5).toBeDisabled();
@@ -106,9 +100,7 @@ describe("Calendar", () => {
   });
 
   it("renders locale-aware weekday short names when locale is provided", () => {
-    const { container } = render(
-      <Calendar defaultValue={new Date(2025, 0, 15)} locale="fr-FR" />,
-    );
+    const { container } = render(<Calendar defaultValue={new Date(2025, 0, 15)} locale="fr-FR" />);
     const weekdayCells = container.querySelectorAll(".wui-calendar__weekday");
     // French Monday is "lun." or similar - should not equal "Mo" (English hardcoded)
     const texts = Array.from(weekdayCells).map((el) => el.textContent?.toLowerCase());
@@ -227,11 +219,7 @@ describe("Calendar", () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
       render(
-        <Calendar
-          defaultValue={new Date(2025, 0, 1)}
-          mode="range"
-          onRangeChange={onRangeChange}
-        />,
+        <Calendar defaultValue={new Date(2025, 0, 1)} mode="range" onRangeChange={onRangeChange} />,
       );
       const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
       const day10 = screen.getByLabelText(/Friday, January 10, 2025/);

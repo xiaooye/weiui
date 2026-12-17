@@ -35,36 +35,28 @@ export function useComposerRects(
     const measure = () => {
       const stageRect = stage.getBoundingClientRect();
       const next = new Map<string, Rect>();
-      stage
-        .querySelectorAll<HTMLElement>("[data-composer-id]")
-        .forEach((el) => {
-          // Our wrapper uses `display: contents`, which has no box of its own;
-          // the first rendered child carries the real layout rect.
-          const target = (el.firstElementChild as HTMLElement | null) ?? el;
-          const r = target.getBoundingClientRect();
-          const id = el.dataset.composerId;
-          if (!id) return;
-          next.set(id, {
-            top: r.top - stageRect.top,
-            left: r.left - stageRect.left,
-            width: r.width,
-            height: r.height,
-          });
+      stage.querySelectorAll<HTMLElement>("[data-composer-id]").forEach((el) => {
+        // Our wrapper uses `display: contents`, which has no box of its own;
+        // the first rendered child carries the real layout rect.
+        const target = (el.firstElementChild as HTMLElement | null) ?? el;
+        const r = target.getBoundingClientRect();
+        const id = el.dataset.composerId;
+        if (!id) return;
+        next.set(id, {
+          top: r.top - stageRect.top,
+          left: r.left - stageRect.left,
+          width: r.width,
+          height: r.height,
         });
+      });
       setRects(next);
     };
 
     measure();
 
-    const ro =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(measure)
-        : null;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(stage);
-    const mo =
-      typeof MutationObserver !== "undefined"
-        ? new MutationObserver(measure)
-        : null;
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(measure) : null;
     mo?.observe(stage, {
       childList: true,
       subtree: true,

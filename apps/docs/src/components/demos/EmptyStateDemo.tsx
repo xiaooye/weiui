@@ -9,7 +9,11 @@ export function EmptyStateDemo() {
   return (
     <div style={{ width: "100%", maxWidth: "420px" }}>
       <EmptyState
-        icon={<span style={{ fontSize: "var(--wui-font-size-xl)" }} aria-hidden="true">📭</span>}
+        icon={
+          <span style={{ fontSize: "var(--wui-font-size-xl)" }} aria-hidden="true">
+            📭
+          </span>
+        }
         title={cleared ? "Filters cleared" : "No results found"}
         description={
           cleared

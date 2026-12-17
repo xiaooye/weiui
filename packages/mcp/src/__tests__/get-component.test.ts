@@ -9,9 +9,7 @@ const buttonRecord: RegistryComponentSchema = {
   importPath: "@weiui/react",
   subpathImport: null,
   dependencies: ["@weiui/react"],
-  props: [
-    { name: "variant", type: "'solid' | 'outline'", description: "Visual treatment." },
-  ],
+  props: [{ name: "variant", type: "'solid' | 'outline'", description: "Visual treatment." }],
   compound: [],
   examples: [{ label: "Basic", code: "<Button>Go</Button>" }],
   accessibility: ["Minimum 44x44px touch target"],
@@ -33,8 +31,8 @@ describe("getComponent tool", () => {
     const loadComponent = async (name: string) => {
       throw new Error(`Unknown component: ${name}`);
     };
-    await expect(
-      getComponent({ loadComponent }, { name: "Nope" }),
-    ).rejects.toThrow(/Unknown component/);
+    await expect(getComponent({ loadComponent }, { name: "Nope" })).rejects.toThrow(
+      /Unknown component/,
+    );
   });
 });

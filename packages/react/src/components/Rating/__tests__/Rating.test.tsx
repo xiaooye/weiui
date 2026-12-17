@@ -99,7 +99,11 @@ describe("Rating", () => {
       height: 44,
       toJSON: () => ({}),
     } as DOMRect);
-    await user.pointer({ keys: "[MouseLeft]", target: star3, coords: { clientX: 10, clientY: 10 } });
+    await user.pointer({
+      keys: "[MouseLeft]",
+      target: star3,
+      coords: { clientX: 10, clientY: 10 },
+    });
     expect(onChange).toHaveBeenCalledWith(2.5);
   });
 
@@ -119,7 +123,11 @@ describe("Rating", () => {
       height: 44,
       toJSON: () => ({}),
     } as DOMRect);
-    await user.pointer({ keys: "[MouseLeft]", target: star3, coords: { clientX: 40, clientY: 10 } });
+    await user.pointer({
+      keys: "[MouseLeft]",
+      target: star3,
+      coords: { clientX: 40, clientY: 10 },
+    });
     expect(onChange).toHaveBeenCalledWith(3);
   });
 

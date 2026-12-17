@@ -35,13 +35,13 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 
 ## Tools
 
-| Tool | Description |
-| --- | --- |
-| `list_components` | Enumerate every component, optionally filtered by category. |
-| `get_component` | Full schema (props, examples, a11y) for one component. |
-| `search_components` | Ranked search over name, description, category. |
-| `get_example` | Return a canonical code sample for a component. |
-| `check_usage` | Lint a draft TSX snippet for common WeiUI mistakes. |
+| Tool                | Description                                                 |
+| ------------------- | ----------------------------------------------------------- |
+| `list_components`   | Enumerate every component, optionally filtered by category. |
+| `get_component`     | Full schema (props, examples, a11y) for one component.      |
+| `search_components` | Ranked search over name, description, category.             |
+| `get_example`       | Return a canonical code sample for a component.             |
+| `check_usage`       | Lint a draft TSX snippet for common WeiUI mistakes.         |
 
 ## How it works
 

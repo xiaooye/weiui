@@ -98,7 +98,9 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
     const updateTargetValues = (next: string[]) => {
       if (!isControlled) setUncontrolledTargetValues(next);
       onTargetValuesChange?.(next);
-      const nextTarget = next.map((v) => itemPool.get(v)).filter((i): i is TransferItem => i !== undefined);
+      const nextTarget = next
+        .map((v) => itemPool.get(v))
+        .filter((i): i is TransferItem => i !== undefined);
       const nextSource = Array.from(itemPool.values()).filter((i) => !next.includes(i.value));
       onChange?.(nextSource, nextTarget);
     };
@@ -155,8 +157,7 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
     ) => {
       const allItems = isSource ? source : target;
       const allEnabled = allItems.filter((i) => !i.disabled);
-      const allSelected =
-        allEnabled.length > 0 && allEnabled.every((i) => selected.has(i.value));
+      const allSelected = allEnabled.length > 0 && allEnabled.every((i) => selected.has(i.value));
       const someSelected = allEnabled.some((i) => selected.has(i.value));
 
       const toggleAll = (checked: boolean) => {
@@ -272,7 +273,12 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
     };
 
     return (
-      <div ref={ref} className={cn("wui-transfer", className)} role="group" aria-label="Transfer list">
+      <div
+        ref={ref}
+        className={cn("wui-transfer", className)}
+        role="group"
+        aria-label="Transfer list"
+      >
         {renderList(
           filteredSource,
           sourceSelected,

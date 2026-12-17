@@ -33,8 +33,7 @@ export function PortalDemo() {
             color: "var(--wui-color-muted-foreground)",
           }}
         >
-          This box has <code>overflow: hidden</code>. Portal content escapes to
-          document.body.
+          This box has <code>overflow: hidden</code>. Portal content escapes to document.body.
         </p>
         <Button
           onClick={() => setOpen((v) => !v)}

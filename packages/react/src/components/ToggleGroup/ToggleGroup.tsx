@@ -70,9 +70,14 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
       return Array.isArray(def) ? def : def ? [def] : [];
     });
 
-    const selected = controlled !== undefined
-      ? (Array.isArray(controlled) ? controlled : controlled ? [controlled] : [])
-      : internal;
+    const selected =
+      controlled !== undefined
+        ? Array.isArray(controlled)
+          ? controlled
+          : controlled
+            ? [controlled]
+            : []
+        : internal;
 
     const toggle = (val: string) => {
       if (disabled) return;

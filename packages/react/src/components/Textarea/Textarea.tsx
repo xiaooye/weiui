@@ -40,7 +40,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const ctx = useFieldContext();
     const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
     const resolvedId = props.id ?? ctx?.fieldId;
-    const resolvedDescribedBy = computeFieldDescribedBy(ctx, props["aria-describedby"] as string | undefined);
+    const resolvedDescribedBy = computeFieldDescribedBy(
+      ctx,
+      props["aria-describedby"] as string | undefined,
+    );
     const resolvedInvalid = invalid ?? ctx?.hasError ?? undefined;
     const resolvedDisabled = props.disabled ?? ctx?.disabled;
 
@@ -49,7 +52,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       (node: HTMLTextAreaElement | null) => {
         innerRef.current = node;
         if (typeof ref === "function") ref(node);
-        else if (ref && typeof ref === "object") (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
+        else if (ref && typeof ref === "object")
+          (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
       },
       [ref],
     );
@@ -66,10 +70,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       if (!ta) return;
       const styles = typeof window !== "undefined" ? window.getComputedStyle(ta) : null;
       const lineHeight = styles ? parseFloat(styles.lineHeight) || 20 : 20;
-      const paddingY =
-        styles ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0) : 0;
-      const borderY =
-        styles ? (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0) : 0;
+      const paddingY = styles
+        ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
+        : 0;
+      const borderY = styles
+        ? (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0)
+        : 0;
       ta.style.height = "auto";
       const scrollH = ta.scrollHeight;
       const minH = minRows * lineHeight + paddingY + borderY;

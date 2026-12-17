@@ -32,9 +32,7 @@ export function Rulers({ enabled, stageRef, zoom = 100 }: RulersProps) {
       // canvas 2D fillStyle. This is fine for the rulers layer because it's a
       // debug overlay, not themed chrome.
       const color =
-        getComputedStyle(stage)
-          .getPropertyValue("--wui-color-muted-foreground")
-          .trim() || "#888";
+        getComputedStyle(stage).getPropertyValue("--wui-color-muted-foreground").trim() || "#888";
       ctx1.fillStyle = color;
       ctx2.fillStyle = color;
       for (let x = 0; x < w; x += 10) {

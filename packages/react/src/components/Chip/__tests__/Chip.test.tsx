@@ -124,7 +124,11 @@ describe("Chip", () => {
   });
 
   it("disables button chip", () => {
-    render(<Chip disabled onClick={() => {}}>L</Chip>);
+    render(
+      <Chip disabled onClick={() => {}}>
+        L
+      </Chip>,
+    );
     expect(screen.getByRole("button", { name: /l/i })).toBeDisabled();
   });
 
@@ -136,7 +140,11 @@ describe("Chip", () => {
   });
 
   it("disabled chip hides remove button", () => {
-    render(<Chip disabled onRemove={() => {}}>L</Chip>);
+    render(
+      <Chip disabled onRemove={() => {}}>
+        L
+      </Chip>,
+    );
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
   });
 });

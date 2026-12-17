@@ -26,7 +26,8 @@ function isRecord(value) {
 
 function normalizeList(value, field) {
   if (value === undefined) return [];
-  if (!Array.isArray(value)) throw new WeiUIConfigError("invalid_config", `${field} must be an array of strings`);
+  if (!Array.isArray(value))
+    throw new WeiUIConfigError("invalid_config", `${field} must be an array of strings`);
   const out = [];
   for (const item of value) {
     if (typeof item !== "string" || !item.trim()) {
@@ -38,9 +39,13 @@ function normalizeList(value, field) {
 }
 
 export function normalizeConfig(input) {
-  if (!isRecord(input)) throw new WeiUIConfigError("invalid_config", "config root must be an object");
-  const extra = Object.keys(input).filter((key) => !TOP_LEVEL_KEYS.has(key)).sort();
-  if (extra.length) throw new WeiUIConfigError("invalid_config", `unknown config keys: ${extra.join(", ")}`);
+  if (!isRecord(input))
+    throw new WeiUIConfigError("invalid_config", "config root must be an object");
+  const extra = Object.keys(input)
+    .filter((key) => !TOP_LEVEL_KEYS.has(key))
+    .sort();
+  if (extra.length)
+    throw new WeiUIConfigError("invalid_config", `unknown config keys: ${extra.join(", ")}`);
   if (input.schema !== CONFIG_SCHEMA) {
     throw new WeiUIConfigError("invalid_config", `schema must be ${CONFIG_SCHEMA}`);
   }
@@ -78,7 +83,9 @@ export async function loadManifest(distDir = DIST_DIR) {
 }
 
 function availableIds(manifest, category) {
-  return manifest.fragments.filter((fragment) => fragment.category === category).map((fragment) => fragment.id);
+  return manifest.fragments
+    .filter((fragment) => fragment.category === category)
+    .map((fragment) => fragment.id);
 }
 
 function resolveRequested(requested, available, category) {
@@ -103,23 +110,35 @@ function resolveRequested(requested, available, category) {
 export function resolveBundlePlan(configInput, manifest) {
   const config = normalizeConfig(configInput);
   const selected = new Map();
-  selected.set("foundation", new Set(config.foundation ? availableIds(manifest, "foundation") : []));
+  selected.set(
+    "foundation",
+    new Set(config.foundation ? availableIds(manifest, "foundation") : []),
+  );
   for (const category of CATEGORY_KEYS) {
-    selected.set(category, resolveRequested(config[category], availableIds(manifest, category), category));
+    selected.set(
+      category,
+      resolveRequested(config[category], availableIds(manifest, category), category),
+    );
   }
 
   const elementFragments = new Map(
-    manifest.fragments.filter((fragment) => fragment.category === "elements").map((fragment) => [fragment.id, fragment]),
+    manifest.fragments
+      .filter((fragment) => fragment.category === "elements")
+      .map((fragment) => [fragment.id, fragment]),
   );
   const elementSelection = selected.get("elements");
   const queue = [...elementSelection];
   for (let cursor = 0; cursor < queue.length; cursor += 1) {
     const id = queue[cursor];
     const fragment = elementFragments.get(id);
-    if (!fragment) throw new WeiUIConfigError("invalid_manifest", `manifest dependency target missing: ${id}`);
+    if (!fragment)
+      throw new WeiUIConfigError("invalid_manifest", `manifest dependency target missing: ${id}`);
     for (const dependency of fragment.requires ?? []) {
       if (!elementFragments.has(dependency)) {
-        throw new WeiUIConfigError("invalid_manifest", `${id} requires unknown element ${dependency}`);
+        throw new WeiUIConfigError(
+          "invalid_manifest",
+          `${id} requires unknown element ${dependency}`,
+        );
       }
       if (!elementSelection.has(dependency)) {
         elementSelection.add(dependency);
@@ -128,7 +147,9 @@ export function resolveBundlePlan(configInput, manifest) {
     }
   }
 
-  const fragments = manifest.fragments.filter((fragment) => selected.get(fragment.category)?.has(fragment.id));
+  const fragments = manifest.fragments.filter((fragment) =>
+    selected.get(fragment.category)?.has(fragment.id),
+  );
   return {
     schema: "weiui_css_bundle_plan_v1",
     config,
@@ -136,7 +157,9 @@ export function resolveBundlePlan(configInput, manifest) {
     manifest_schema: manifest.schema,
     layer_declaration: manifest.layer_declaration,
     fragments,
-    dependency_added_elements: [...elementSelection].filter((id) => !config.elements.includes(id)).sort((a, b) => a.localeCompare(b)),
+    dependency_added_elements: [...elementSelection]
+      .filter((id) => !config.elements.includes(id))
+      .sort((a, b) => a.localeCompare(b)),
   };
 }
 
@@ -158,7 +181,11 @@ async function readConfigFile(configPath) {
   try {
     parsed = JSON.parse(await readFile(configPath, "utf8"));
   } catch (error) {
-    throw new WeiUIConfigError("config_read_failed", `cannot read config: ${configPath}`, String(error));
+    throw new WeiUIConfigError(
+      "config_read_failed",
+      `cannot read config: ${configPath}`,
+      String(error),
+    );
   }
   return normalizeConfig(parsed);
 }

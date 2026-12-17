@@ -23,7 +23,10 @@ for (const file of project.getSourceFiles()) {
       total++;
       const hasDoc = prop.getJsDocs().some((d) => d.getDescription().trim().length > 0);
       if (hasDoc) documented++;
-      else missing.push(`${file.getFilePath()}:${prop.getStartLineNumber()} ${iface.getName()}.${prop.getName()}`);
+      else
+        missing.push(
+          `${file.getFilePath()}:${prop.getStartLineNumber()} ${iface.getName()}.${prop.getName()}`,
+        );
     }
   }
 }

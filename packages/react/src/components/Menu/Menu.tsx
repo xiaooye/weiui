@@ -43,11 +43,18 @@ function useMenuContext(): MenuContextValue {
 type MenuSide = "top" | "right" | "bottom" | "left";
 type MenuAlign = "start" | "center" | "end";
 type FloatingPlacement =
-  | "top" | "right" | "bottom" | "left"
-  | "top-start" | "top-end"
-  | "right-start" | "right-end"
-  | "bottom-start" | "bottom-end"
-  | "left-start" | "left-end";
+  | "top"
+  | "right"
+  | "bottom"
+  | "left"
+  | "top-start"
+  | "top-end"
+  | "right-start"
+  | "right-end"
+  | "bottom-start"
+  | "bottom-end"
+  | "left-start"
+  | "left-end";
 
 function toPlacement(side: MenuSide, align: MenuAlign): FloatingPlacement {
   if (align === "center") return side;
@@ -137,16 +144,12 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
 MenuTrigger.displayName = "MenuTrigger";
 
 // Find next enabled item index in direction (+1 / -1), wrapping around.
-function findNextEnabled(
-  start: number,
-  direction: 1 | -1,
-  disabled: boolean[],
-): number {
+function findNextEnabled(start: number, direction: 1 | -1, disabled: boolean[]): number {
   const n = disabled.length;
   if (n === 0) return -1;
   let idx = start;
   for (let i = 0; i < n; i++) {
-    idx = ((idx + direction) % n + n) % n;
+    idx = (((idx + direction) % n) + n) % n;
     if (!disabled[idx]) return idx;
   }
   return -1;
@@ -173,8 +176,10 @@ export function MenuContent({ children, className, style, onKeyDown, ...props }:
   useOutsideClick(contentRef, onClose, isOpen);
 
   function isSeparator(child: ReactElement): boolean {
-    return typeof child.type === "function" &&
-      (child.type as { isSeparator?: boolean }).isSeparator === true;
+    return (
+      typeof child.type === "function" &&
+      (child.type as { isSeparator?: boolean }).isSeparator === true
+    );
   }
 
   // Assign sequential indices to menu items, skip separators
@@ -207,7 +212,7 @@ export function MenuContent({ children, className, style, onKeyDown, ...props }:
   useEffect(() => {
     if (!isOpen || activeIndex < 0 || !contentRef.current) return;
     const items = contentRef.current.querySelectorAll<HTMLElement>(
-      '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+      '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]',
     );
     const item = items[activeIndex];
     if (item) item.focus();
@@ -251,7 +256,10 @@ export function MenuContent({ children, className, style, onKeyDown, ...props }:
             case Keys.End: {
               e.preventDefault();
               for (let i = disabledList.length - 1; i >= 0; i--) {
-                if (!disabledList[i]) { setActiveIndex(i); break; }
+                if (!disabledList[i]) {
+                  setActiveIndex(i);
+                  break;
+                }
               }
               break;
             }
@@ -268,7 +276,7 @@ export function MenuContent({ children, className, style, onKeyDown, ...props }:
                 const items = contentRef.current
                   ? Array.from(
                       contentRef.current.querySelectorAll<HTMLElement>(
-                        '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
+                        '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]',
                       ),
                     )
                   : [];

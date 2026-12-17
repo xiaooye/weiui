@@ -14,11 +14,7 @@ import { siteConfig } from "../../lib/site-config";
 export function Sidebar() {
   const pathname = usePathname();
   return (
-    <WeiUISidebar
-      aria-label="Docs navigation"
-      className="wui-docs-sidebar"
-      defaultOpen={false}
-    >
+    <WeiUISidebar aria-label="Docs navigation" className="wui-docs-sidebar" defaultOpen={false}>
       <SidebarContent>
         {siteConfig.sidebarGroups.map((group) => (
           <SidebarGroup key={group.title}>

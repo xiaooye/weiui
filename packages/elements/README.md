@@ -3,10 +3,10 @@
 Native, light-DOM Custom Elements for plain HTML, Astro and framework-agnostic distribution. Elements use the same `@weiui/core` controllers and `@weiui/css` anatomy as native framework adapters. Registration is explicit and duplicate-safe; importing the package under Node does not touch `window`, `document`, `HTMLElement` or `customElements` unsafely.
 
 ```js
-import { defineButton, defineDialog } from "@weiui/elements"
-import "@weiui/css"
-defineButton()
-defineDialog()
+import { defineButton, defineDialog } from "@weiui/elements";
+import "@weiui/css";
+defineButton();
+defineDialog();
 ```
 
 ```html

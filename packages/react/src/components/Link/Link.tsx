@@ -61,10 +61,16 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
 
     if (asChild && isValidElement(children)) {
       const child = Children.only(children) as ReactElement<Record<string, unknown>>;
-      const childProps = (child.props ?? {}) as { className?: string; children?: ReactNode; href?: string };
+      const childProps = (child.props ?? {}) as {
+        className?: string;
+        children?: ReactNode;
+        href?: string;
+      };
       const resolvedHref = href ?? childProps.href;
       const resolvedIsExt = external ?? isExternalHref(resolvedHref);
-      const resolvedExternalAttrs = resolvedIsExt ? { target: "_blank", rel: "noopener noreferrer" } : {};
+      const resolvedExternalAttrs = resolvedIsExt
+        ? { target: "_blank", rel: "noopener noreferrer" }
+        : {};
       return cloneElement(child, {
         ...props,
         ...resolvedExternalAttrs,

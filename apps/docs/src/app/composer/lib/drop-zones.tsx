@@ -47,13 +47,7 @@ function zoneStyle(rect: Rect, edge: Edge): CSSProperties {
   }
 }
 
-export function DropZones({
-  rect,
-  isContainer,
-  onDrop,
-  activeEdge,
-  onEdgeEnter,
-}: DropZonesProps) {
+export function DropZones({ rect, isContainer, onDrop, activeEdge, onEdgeEnter }: DropZonesProps) {
   const zones: Edge[] = [
     "top",
     "right",

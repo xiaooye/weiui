@@ -1,13 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverClose,
-  PopoverArrow,
-} from "../Popover";
+import { Popover, PopoverTrigger, PopoverContent, PopoverClose, PopoverArrow } from "../Popover";
 
 describe("Popover", () => {
   it("opens on trigger click (uncontrolled)", async () => {

@@ -10,7 +10,8 @@ import {
 } from "react";
 import { cn } from "../../utils/cn";
 
-export interface InputNumberProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "prefix"> {
+export interface InputNumberProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "prefix"> {
   /** Minimum value. @default -Infinity */
   min?: number;
   /** Maximum value. @default Infinity */

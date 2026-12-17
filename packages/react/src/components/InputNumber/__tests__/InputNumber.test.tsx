@@ -202,14 +202,7 @@ describe("InputNumber", () => {
     });
 
     it("exposes aria-valuetext via formatValueText", () => {
-      render(
-        <InputNumber
-          value={5}
-          formatValueText={(v) => `${v} dollars`}
-          min={0}
-          max={10}
-        />,
-      );
+      render(<InputNumber value={5} formatValueText={(v) => `${v} dollars`} min={0} max={10} />);
       expect(screen.getByRole("spinbutton")).toHaveAttribute("aria-valuetext", "5 dollars");
     });
 

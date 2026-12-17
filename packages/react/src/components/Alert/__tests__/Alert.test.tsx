@@ -79,7 +79,11 @@ describe("Alert", () => {
   it("dismissing hides the alert and calls onDismiss", async () => {
     const user = userEvent.setup();
     const onDismiss = vi.fn();
-    render(<Alert dismissible onDismiss={onDismiss}>msg</Alert>);
+    render(
+      <Alert dismissible onDismiss={onDismiss}>
+        msg
+      </Alert>,
+    );
     await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

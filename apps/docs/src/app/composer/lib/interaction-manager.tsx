@@ -93,7 +93,8 @@ function reduceSelection(prev: Selection, id: string, mode: SelectMode): Selecti
   const next = new Set(prev.all);
   if (next.has(id)) {
     next.delete(id);
-    const primary = id === prev.primary ? (next.size ? [...next][next.size - 1]! : null) : prev.primary;
+    const primary =
+      id === prev.primary ? (next.size ? [...next][next.size - 1]! : null) : prev.primary;
     return { primary, all: next };
   }
   next.add(id);

@@ -26,17 +26,29 @@ describe("Sidebar", () => {
   });
 
   it("applies wui-sidebar class", () => {
-    render(<Sidebar data-testid="sidebar"><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar">
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar").className).toContain("wui-sidebar");
   });
 
   it("is not collapsed by default", () => {
-    render(<Sidebar data-testid="sidebar"><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar">
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar")).not.toHaveAttribute("data-collapsed");
   });
 
   it("renders collapsed when defaultOpen is true", () => {
-    render(<Sidebar data-testid="sidebar" defaultOpen><SidebarContent /></Sidebar>);
+    render(
+      <Sidebar data-testid="sidebar" defaultOpen>
+        <SidebarContent />
+      </Sidebar>,
+    );
     expect(screen.getByTestId("sidebar")).toHaveAttribute("data-collapsed", "");
   });
 });
@@ -57,7 +69,9 @@ describe("SidebarItem", () => {
     render(
       <Sidebar>
         <SidebarContent>
-          <SidebarItem active data-testid="item">Home</SidebarItem>
+          <SidebarItem active data-testid="item">
+            Home
+          </SidebarItem>
         </SidebarContent>
       </Sidebar>,
     );
@@ -68,7 +82,9 @@ describe("SidebarItem", () => {
     render(
       <Sidebar>
         <SidebarContent>
-          <SidebarItem active data-testid="item">Home</SidebarItem>
+          <SidebarItem active data-testid="item">
+            Home
+          </SidebarItem>
         </SidebarContent>
       </Sidebar>,
     );

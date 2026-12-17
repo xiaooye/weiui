@@ -37,8 +37,8 @@ describe("runAdd", () => {
 
   it("throws for an unknown component", async () => {
     const dir = makeTemp();
-    await expect(
-      runAdd("DoesNotExist", { cwd: dir, projectRoot: workspaceRoot }),
-    ).rejects.toThrow(/not found/);
+    await expect(runAdd("DoesNotExist", { cwd: dir, projectRoot: workspaceRoot })).rejects.toThrow(
+      /not found/,
+    );
   });
 });

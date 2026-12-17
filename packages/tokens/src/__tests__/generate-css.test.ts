@@ -34,10 +34,7 @@ describe("generateCss", () => {
 
 describe("shadow scale", () => {
   const shadowJson = JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "..", "primitives", "shadow.json"),
-      "utf-8",
-    ),
+    readFileSync(join(import.meta.dirname, "..", "primitives", "shadow.json"), "utf-8"),
   );
 
   it("shadow.json declares 8 levels in order", () => {
@@ -63,10 +60,7 @@ describe("shadow scale", () => {
 
 describe("motion scale", () => {
   const motionJson = JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "..", "primitives", "motion.json"),
-      "utf-8",
-    ),
+    readFileSync(join(import.meta.dirname, "..", "primitives", "motion.json"), "utf-8"),
   );
 
   it("declares full duration set including base and slower", () => {
@@ -86,10 +80,7 @@ describe("motion scale", () => {
 
 describe("semantic elevation, surface, and ring-soft tokens", () => {
   const semantic = JSON.parse(
-    readFileSync(
-      join(import.meta.dirname, "..", "semantic.json"),
-      "utf-8",
-    ),
+    readFileSync(join(import.meta.dirname, "..", "semantic.json"), "utf-8"),
   );
 
   it("declares elevation 0-5 as references to shadow tokens", () => {

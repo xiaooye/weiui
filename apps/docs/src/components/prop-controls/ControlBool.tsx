@@ -17,11 +17,7 @@ export function ControlBool({ label, value, onChange, description }: ControlBool
         {label}
       </label>
       {description && <p className="wui-field__description">{description}</p>}
-      <Switch
-        id={id}
-        checked={value}
-        onChange={(e) => onChange(e.currentTarget.checked)}
-      />
+      <Switch id={id} checked={value} onChange={(e) => onChange(e.currentTarget.checked)} />
     </div>
   );
 }

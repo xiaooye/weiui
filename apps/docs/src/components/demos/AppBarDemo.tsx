@@ -16,11 +16,7 @@ export function AppBarDemo() {
         </AppBarBrand>
         <AppBarNav aria-label="Primary">
           {NAV_ITEMS.map((item) => (
-            <AppBarLink
-              key={item}
-              active={active === item}
-              onClick={() => setActive(item)}
-            >
+            <AppBarLink key={item} active={active === item} onClick={() => setActive(item)}>
               {item}
             </AppBarLink>
           ))}

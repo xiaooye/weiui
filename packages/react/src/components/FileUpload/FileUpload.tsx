@@ -41,7 +41,10 @@ export interface FileUploadProps {
 }
 
 function matchesAccept(file: File, accept: string): boolean {
-  const patterns = accept.split(",").map((s) => s.trim()).filter(Boolean);
+  const patterns = accept
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   if (patterns.length === 0) return true;
   return patterns.some((pattern) => {
     if (pattern.startsWith(".")) {
@@ -238,12 +241,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
               return (
                 <div key={`${file.name}-${i}`} className="wui-file-upload__file">
                   {thumb && (
-                    <img
-                      src={thumb}
-                      alt=""
-                      className="wui-file-upload__thumb"
-                      aria-hidden="true"
-                    />
+                    <img src={thumb} alt="" className="wui-file-upload__thumb" aria-hidden="true" />
                   )}
                   <div className="wui-file-upload__file-body">
                     <span className="wui-file-upload__file-name">{file.name}</span>

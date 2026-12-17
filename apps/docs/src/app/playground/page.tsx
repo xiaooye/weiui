@@ -12,10 +12,7 @@ import {
   toast,
 } from "@weiui/react";
 import { Header } from "../../components/chrome/Header";
-import {
-  useSyncPlaygroundState,
-  type PlaygroundState,
-} from "./lib/playground-state";
+import { useSyncPlaygroundState, type PlaygroundState } from "./lib/playground-state";
 import { fetchSchema } from "../../lib/component-schema-client";
 import type { ComponentSchema } from "../../lib/component-schema-loader";
 import { PlaygroundPreview } from "./components/PlaygroundPreview";
@@ -66,12 +63,7 @@ export default function PlaygroundPage() {
 
   const onViewportChange = (v: string | string[]) => {
     const value = Array.isArray(v) ? v[0] : v;
-    if (
-      value === "mobile" ||
-      value === "tablet" ||
-      value === "desktop" ||
-      value === "full"
-    ) {
+    if (value === "mobile" || value === "tablet" || value === "desktop" || value === "full") {
       setState({ viewport: value });
     }
   };
@@ -90,8 +82,8 @@ export default function PlaygroundPage() {
               Component Playground
             </Heading>
             <Text size="base" color="muted" className="wui-tool-shell__sub">
-              Tweak props interactively and copy the generated code. Explore every variant of
-              every WeiUI component.
+              Tweak props interactively and copy the generated code. Explore every variant of every
+              WeiUI component.
             </Text>
           </Stack>
           <Grid
@@ -104,11 +96,7 @@ export default function PlaygroundPage() {
               onSelect={(c) => setState({ component: c, props: {} })}
             />
             <Stack direction="column" gap={4} className="wui-playground__main">
-              <Stack
-                direction="row"
-                gap={3}
-                className="wui-playground__toolbar"
-              >
+              <Stack direction="row" gap={3} className="wui-playground__toolbar">
                 <Stack direction="column" gap={1}>
                   <Text size="xs" color="muted" as="span">
                     Theme
@@ -154,17 +142,12 @@ export default function PlaygroundPage() {
                 style={stageStyle}
               >
                 {schema ? (
-                  <PlaygroundPreview
-                    component={schema.name}
-                    props={state.props}
-                  />
+                  <PlaygroundPreview component={schema.name} props={state.props} />
                 ) : (
                   <Text>Loading component…</Text>
                 )}
               </div>
-              {schema ? (
-                <CodeOutput schema={schema} props={state.props} />
-              ) : null}
+              {schema ? <CodeOutput schema={schema} props={state.props} /> : null}
               <Button variant="ghost" size="sm" onClick={share}>
                 Copy share link
               </Button>

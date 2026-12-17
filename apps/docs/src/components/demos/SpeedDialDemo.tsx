@@ -29,7 +29,8 @@ export function SpeedDialDemo() {
       >
         {lastAction ? (
           <>
-            Last action: <strong style={{ color: "var(--wui-color-foreground)" }}>{lastAction}</strong>
+            Last action:{" "}
+            <strong style={{ color: "var(--wui-color-foreground)" }}>{lastAction}</strong>
           </>
         ) : (
           "Click the + button to expand actions."

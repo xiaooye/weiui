@@ -11,7 +11,14 @@ export function InputClearableDemo() {
   const [show, setShow] = useState(false);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-3)", maxWidth: 320 }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--wui-spacing-3)",
+        maxWidth: 320,
+      }}
+    >
       <Input
         aria-label="Full name"
         placeholder="Full name"

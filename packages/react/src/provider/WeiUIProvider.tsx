@@ -20,11 +20,7 @@ export interface WeiUIProviderProps {
 }
 
 export function WeiUIProvider({ children, locale = {} }: WeiUIProviderProps) {
-  return (
-    <WeiUIContext.Provider value={{ locale }}>
-      {children}
-    </WeiUIContext.Provider>
-  );
+  return <WeiUIContext.Provider value={{ locale }}>{children}</WeiUIContext.Provider>;
 }
 
 export function useWeiUI(): WeiUIContextValue {

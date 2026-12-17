@@ -30,11 +30,7 @@ export function DividerDemo() {
         >
           Vertical divider in a row:
         </p>
-        <Stack
-          direction="row"
-          gap={3}
-          style={{ alignItems: "center", height: "2rem" }}
-        >
+        <Stack direction="row" gap={3} style={{ alignItems: "center", height: "2rem" }}>
           <span>Home</span>
           <Divider orientation="vertical" />
           <span>Docs</span>

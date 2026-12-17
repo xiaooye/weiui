@@ -50,7 +50,10 @@ export function SidebarGroupedDemo() {
               <SidebarItem active={active === "team-eng"} onClick={() => setActive("team-eng")}>
                 Engineering
               </SidebarItem>
-              <SidebarItem active={active === "team-design"} onClick={() => setActive("team-design")}>
+              <SidebarItem
+                active={active === "team-design"}
+                onClick={() => setActive("team-design")}
+              >
                 Design
               </SidebarItem>
               <SidebarItem active={active === "team-ops"} onClick={() => setActive("team-ops")}>
@@ -69,7 +72,9 @@ export function SidebarGroupedDemo() {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <div style={{ flex: 1, padding: "var(--wui-spacing-4)", fontSize: "var(--wui-font-size-sm)" }}>
+      <div
+        style={{ flex: 1, padding: "var(--wui-spacing-4)", fontSize: "var(--wui-font-size-sm)" }}
+      >
         Showing <strong>{active}</strong>
       </div>
     </div>

@@ -35,7 +35,10 @@ export function BottomNavDemo() {
           color: "var(--wui-color-muted-foreground)",
         }}
       >
-        Active: <strong style={{ color: "var(--wui-color-foreground)" }}>{ITEMS.find((i) => i.id === active)?.label}</strong>
+        Active:{" "}
+        <strong style={{ color: "var(--wui-color-foreground)" }}>
+          {ITEMS.find((i) => i.id === active)?.label}
+        </strong>
       </p>
       <div style={{ position: "absolute", insetInline: 0, insetBlockEnd: 0 }}>
         <BottomNav style={{ position: "static" }}>

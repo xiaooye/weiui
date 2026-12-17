@@ -36,11 +36,7 @@ export function Breadcrumbs() {
 
   const truncate = crumbs.length > MAX_VISIBLE;
   const visibleCrumbs: Array<Crumb | "ellipsis"> = truncate
-    ? [
-        crumbs[0]!,
-        "ellipsis",
-        ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2)),
-      ]
+    ? [crumbs[0]!, "ellipsis", ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2))]
     : crumbs;
 
   return (

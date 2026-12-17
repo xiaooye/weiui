@@ -1,4 +1,5 @@
 ---
+
 name: Bug Report
 about: Report a bug in WeiUI
 title: "[Bug] "
@@ -12,6 +13,7 @@ A clear description of the bug.
 ## Reproduction
 
 Steps to reproduce:
+
 1. ...
 2. ...
 

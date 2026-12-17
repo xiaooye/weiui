@@ -189,7 +189,14 @@ describe("MultiSelect", () => {
     it("backspace with empty search removes last tag", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<MultiSelect options={options} defaultValue={["react", "vue"]} onChange={onChange} label="Fw" />);
+      render(
+        <MultiSelect
+          options={options}
+          defaultValue={["react", "vue"]}
+          onChange={onChange}
+          label="Fw"
+        />,
+      );
       await user.click(screen.getByRole("combobox"));
       const search = screen.getByPlaceholderText(/search/i);
       search.focus();

@@ -25,11 +25,18 @@ type PopoverSide = "top" | "right" | "bottom" | "left";
 type PopoverAlign = "start" | "center" | "end";
 
 type FloatingPlacement =
-  | "top" | "right" | "bottom" | "left"
-  | "top-start" | "top-end"
-  | "right-start" | "right-end"
-  | "bottom-start" | "bottom-end"
-  | "left-start" | "left-end";
+  | "top"
+  | "right"
+  | "bottom"
+  | "left"
+  | "top-start"
+  | "top-end"
+  | "right-start"
+  | "right-end"
+  | "bottom-start"
+  | "bottom-end"
+  | "left-start"
+  | "left-end";
 
 function toPlacement(side: PopoverSide, align: PopoverAlign): FloatingPlacement {
   if (align === "center") return side;
@@ -109,8 +116,19 @@ export function Popover({
   return (
     <PopoverContext.Provider
       value={{
-        isOpen, onOpen, onClose, onToggle, popoverId, triggerId, refs, floatingStyles,
-        modal, arrowRef, arrowData: middlewareData.arrow, placement, stickyOnScroll,
+        isOpen,
+        onOpen,
+        onClose,
+        onToggle,
+        popoverId,
+        triggerId,
+        refs,
+        floatingStyles,
+        modal,
+        arrowRef,
+        arrowData: middlewareData.arrow,
+        placement,
+        stickyOnScroll,
       }}
     >
       {children}
@@ -304,7 +322,9 @@ export function PopoverArrow({ size = 8, style, ...props }: PopoverArrowProps) {
 
   return (
     <span
-      ref={(el) => { arrowRef.current = el; }}
+      ref={(el) => {
+        arrowRef.current = el;
+      }}
       aria-hidden="true"
       className="wui-popover__arrow"
       style={{

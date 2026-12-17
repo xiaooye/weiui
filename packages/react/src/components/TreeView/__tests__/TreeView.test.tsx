@@ -223,9 +223,7 @@ describe("TreeView", () => {
   describe("icon per node (P1)", () => {
     it("renders the icon slot", () => {
       render(
-        <TreeView
-          nodes={[{ id: "a", label: "A", icon: <span data-testid="icon-a">*</span> }]}
-        />,
+        <TreeView nodes={[{ id: "a", label: "A", icon: <span data-testid="icon-a">*</span> }]} />,
       );
       expect(screen.getByTestId("icon-a")).toBeInTheDocument();
     });

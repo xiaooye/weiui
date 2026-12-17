@@ -1,1 +1,9 @@
-export { AppBar, AppBarBrand, AppBarNav, AppBarLink, AppBarActions, type AppBarProps, type AppBarLinkProps } from "./AppBar";
+export {
+  AppBar,
+  AppBarBrand,
+  AppBarNav,
+  AppBarLink,
+  AppBarActions,
+  type AppBarProps,
+  type AppBarLinkProps,
+} from "./AppBar";

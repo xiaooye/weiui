@@ -8,11 +8,28 @@ export function SliderRangeDemo() {
   const [timeRange, setTimeRange] = useState<[number, number]>([9, 17]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-5)", width: "100%", maxWidth: "360px" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--wui-spacing-5)",
+        width: "100%",
+        maxWidth: "360px",
+      }}
+    >
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBlockEnd: "var(--wui-spacing-2)", fontSize: "var(--wui-font-size-sm)" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginBlockEnd: "var(--wui-spacing-2)",
+            fontSize: "var(--wui-font-size-sm)",
+          }}
+        >
           <span style={{ color: "var(--wui-color-muted-foreground)" }}>Price range</span>
-          <strong>${priceRange[0]} – ${priceRange[1]}</strong>
+          <strong>
+            ${priceRange[0]} – ${priceRange[1]}
+          </strong>
         </div>
         <Slider
           mode="range"
@@ -27,9 +44,18 @@ export function SliderRangeDemo() {
         />
       </div>
       <div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBlockEnd: "var(--wui-spacing-2)", fontSize: "var(--wui-font-size-sm)" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            marginBlockEnd: "var(--wui-spacing-2)",
+            fontSize: "var(--wui-font-size-sm)",
+          }}
+        >
           <span style={{ color: "var(--wui-color-muted-foreground)" }}>Availability</span>
-          <strong>{timeRange[0]}:00 – {timeRange[1]}:00</strong>
+          <strong>
+            {timeRange[0]}:00 – {timeRange[1]}:00
+          </strong>
         </div>
         <Slider
           mode="range"

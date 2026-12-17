@@ -76,9 +76,7 @@ interface ResolvedPanel {
   className?: string;
 }
 
-function isSplitterPanelElement(
-  el: ReactNode,
-): el is ReactElement<SplitterPanelProps> {
+function isSplitterPanelElement(el: ReactNode): el is ReactElement<SplitterPanelProps> {
   return (
     isValidElement(el) &&
     typeof el.type !== "string" &&
@@ -115,23 +113,16 @@ function resolvePanels(children: ReactNode, defaultMinSize: number): ResolvedPan
 }
 
 /** Compute initial sizes: use defaultSize where provided, distribute remainder evenly. */
-function computeInitialSizes(
-  panels: ResolvedPanel[],
-  defaultSizes?: number[],
-): number[] {
+function computeInitialSizes(panels: ResolvedPanel[], defaultSizes?: number[]): number[] {
   if (defaultSizes && defaultSizes.length === panels.length) {
     return [...defaultSizes];
   }
   // Use per-panel defaultSize if present; distribute remaining evenly.
   const provided = panels.map((p) => p.defaultSize ?? null);
-  const providedTotal = provided.reduce<number>(
-    (sum, v) => sum + (v ?? 0),
-    0,
-  );
+  const providedTotal = provided.reduce<number>((sum, v) => sum + (v ?? 0), 0);
   const remaining = Math.max(0, 100 - providedTotal);
   const unspecifiedCount = provided.filter((v) => v === null).length;
-  const perUnspecified =
-    unspecifiedCount > 0 ? remaining / unspecifiedCount : 0;
+  const perUnspecified = unspecifiedCount > 0 ? remaining / unspecifiedCount : 0;
   return provided.map((v) => (v === null ? perUnspecified : v));
 }
 
@@ -168,11 +159,7 @@ function applyBoundaryDelta(
   // Recompute right from the clamped left.
   proposedRight = left + right - proposedLeft;
   // Clamp right to its bounds and push any excess back to left.
-  const clampedRight = clampToBounds(
-    proposedRight,
-    rightPanel.minSize,
-    rightPanel.maxSize,
-  );
+  const clampedRight = clampToBounds(proposedRight, rightPanel.minSize, rightPanel.maxSize);
   const diff = proposedRight - clampedRight;
   proposedRight = clampedRight;
   proposedLeft = proposedLeft + diff;
@@ -197,10 +184,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
     },
     ref,
   ) => {
-    const panels = useMemo(
-      () => resolvePanels(children, minSize),
-      [children, minSize],
-    );
+    const panels = useMemo(() => resolvePanels(children, minSize), [children, minSize]);
 
     const [uncontrolled, setUncontrolled] = useState<number[]>(() =>
       computeInitialSizes(panels, defaultSizes),
@@ -222,7 +206,11 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
 
     const containerRef = useRef<HTMLDivElement>(null);
     // Per-handle drag state, keyed by boundary index.
-    const draggingRef = useRef<{ boundaryIdx: number; startPos: number; startSizes: number[] } | null>(null);
+    const draggingRef = useRef<{
+      boundaryIdx: number;
+      startPos: number;
+      startSizes: number[];
+    } | null>(null);
     // Remember pre-collapse size per panel so a second double-click restores it.
     const collapsedMemoryRef = useRef<Map<number, number>>(new Map());
 
@@ -263,12 +251,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
         const pos = isVertical ? e.clientY - rect.top : e.clientX - rect.left;
         const deltaPx = pos - drag.startPos;
         const deltaPct = (deltaPx / total) * 100;
-        const next = applyBoundaryDelta(
-          drag.startSizes,
-          panels,
-          drag.boundaryIdx,
-          deltaPct,
-        );
+        const next = applyBoundaryDelta(drag.startSizes, panels, drag.boundaryIdx, deltaPct);
         updateSizes(next);
       },
       [orientation, panels, updateSizes],
@@ -306,11 +289,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
         const leftPanel = panels[leftIdx];
         const rightPanel = panels[rightIdx];
         if (!leftPanel || !rightPanel) return;
-        const targetIdx = leftPanel.collapsible
-          ? leftIdx
-          : rightPanel.collapsible
-            ? rightIdx
-            : -1;
+        const targetIdx = leftPanel.collapsible ? leftIdx : rightPanel.collapsible ? rightIdx : -1;
         if (targetIdx === -1) return;
         const panel = panels[targetIdx];
         const currentSize = sizes[targetIdx];
@@ -321,8 +300,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
         const siblingSize = sizes[siblingIdx] ?? 0;
 
         if (isCollapsed) {
-          const restored =
-            collapsedMemoryRef.current.get(targetIdx) ?? panel.minSize;
+          const restored = collapsedMemoryRef.current.get(targetIdx) ?? panel.minSize;
           const delta = restored - currentSize;
           next[targetIdx] = restored;
           next[siblingIdx] = siblingSize - delta;

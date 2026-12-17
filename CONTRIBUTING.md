@@ -44,6 +44,7 @@ A = visual primitive; B = interactive primitive; C = complex composite; D = ecos
 ### React heavy subpaths
 
 Keep mature ecosystem dependencies isolated:
+
 - `@weiui/react/editor` — Tiptap React
 - `@weiui/react/data-table` — TanStack React Table
 - `@weiui/react/chart` — Recharts

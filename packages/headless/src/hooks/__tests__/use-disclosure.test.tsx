@@ -45,9 +45,7 @@ describe("useDisclosure", () => {
 
   it("works in controlled mode", () => {
     const onOpenChange = vi.fn();
-    const { result } = renderHook(() =>
-      useDisclosure({ open: false, onOpenChange }),
-    );
+    const { result } = renderHook(() => useDisclosure({ open: false, onOpenChange }));
     act(() => result.current.onOpen());
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });

@@ -58,7 +58,12 @@ function detectTailwind(line: string): boolean {
 function detectHeavyImport(line: string): { name: string; subpath: string } | null {
   const match = line.match(/import\s*\{([^}]+)\}\s*from\s*["']@weiui\/react["']/);
   if (!match) return null;
-  const names = match[1]!.split(",").map((s) => s.trim().split(/\s+as\s+/)[0]!.trim());
+  const names = match[1]!.split(",").map((s) =>
+    s
+      .trim()
+      .split(/\s+as\s+/)[0]!
+      .trim(),
+  );
   for (const name of names) {
     if (name in HEAVY_SUBPATHS) {
       return { name, subpath: HEAVY_SUBPATHS[name]! };

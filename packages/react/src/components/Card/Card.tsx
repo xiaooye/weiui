@@ -20,11 +20,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
   ({ children, variant = "elevated", asChild = false, className, ...props }, ref) => {
-    const classes = cn(
-      "wui-card",
-      variant !== "elevated" && `wui-card--${variant}`,
-      className,
-    );
+    const classes = cn("wui-card", variant !== "elevated" && `wui-card--${variant}`, className);
 
     if (asChild && isValidElement(children)) {
       const child = Children.only(children) as ReactElement<Record<string, unknown>>;

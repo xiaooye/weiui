@@ -1,15 +1,6 @@
 "use client";
 import NextLink from "next/link";
-import {
-  Badge,
-  Button,
-  Container,
-  Divider,
-  Grid,
-  Heading,
-  Stack,
-  Text,
-} from "@weiui/react";
+import { Badge, Button, Container, Divider, Grid, Heading, Stack, Text } from "@weiui/react";
 import { siteConfig } from "../../lib/site-config";
 
 const METRICS: Array<{ value: string; label: string }> = [
@@ -32,7 +23,8 @@ export function Hero() {
             The design system that ships everything.
           </Heading>
           <Text size="lg" color="muted" className="wui-landing-hero__sub">
-            Tokens {"\u00B7"} CSS {"\u00B7"} Headless {"\u00B7"} React {"\u00B7"} WCAG AAA {"\u00B7"} Batteries included.
+            Tokens {"\u00B7"} CSS {"\u00B7"} Headless {"\u00B7"} React {"\u00B7"} WCAG AAA{" "}
+            {"\u00B7"} Batteries included.
           </Text>
           <Stack direction="row" gap={3} wrap className="wui-landing-hero__cta">
             <Button asChild variant="solid" size="lg">

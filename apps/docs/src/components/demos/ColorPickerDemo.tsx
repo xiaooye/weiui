@@ -59,9 +59,8 @@ export function ColorPickerDemo() {
           margin: 0,
         }}
       >
-        Tip: paste an <code>oklch(…)</code> string into the input to use the
-        design-system colour space directly — for example{" "}
-        <code>oklch(0.65 0.2 265)</code>.
+        Tip: paste an <code>oklch(…)</code> string into the input to use the design-system colour
+        space directly — for example <code>oklch(0.65 0.2 265)</code>.
       </p>
     </div>
   );

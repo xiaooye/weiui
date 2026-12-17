@@ -11,8 +11,12 @@
     flex-direction: column;
   }
 
-  .wui-stack--row { flex-direction: row; }
-  .wui-stack--wrap { flex-wrap: wrap; }
+  .wui-stack--row {
+    flex-direction: row;
+  }
+  .wui-stack--wrap {
+    flex-wrap: wrap;
+  }
 
   .wui-grid {
     display: grid;
@@ -31,7 +35,9 @@
     inline-size: 0;
   }
 
-  .wui-spacer { flex: 1; }
+  .wui-spacer {
+    flex: 1;
+  }
 
   .wui-aspect-ratio {
     position: relative;

@@ -1,12 +1,5 @@
 "use client";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Kbd,
-  Stack,
-  Text,
-} from "@weiui/react";
+import { Dialog, DialogContent, DialogTitle, Kbd, Stack, Text } from "@weiui/react";
 
 const ROWS: Array<{ keys: string[]; label: string }> = [
   { keys: ["\u2318", "K"], label: "Open command palette" },

@@ -235,7 +235,11 @@ export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 
 export function DialogTitle({ children, ...props }: DialogTitleProps) {
   const { titleId } = useDialogContext();
-  return <h2 id={titleId} {...props}>{children}</h2>;
+  return (
+    <h2 id={titleId} {...props}>
+      {children}
+    </h2>
+  );
 }
 
 export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
@@ -245,7 +249,11 @@ export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElem
 
 export function DialogDescription({ children, ...props }: DialogDescriptionProps) {
   const { descriptionId } = useDialogContext();
-  return <p id={descriptionId} {...props}>{children}</p>;
+  return (
+    <p id={descriptionId} {...props}>
+      {children}
+    </p>
+  );
 }
 
 export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {

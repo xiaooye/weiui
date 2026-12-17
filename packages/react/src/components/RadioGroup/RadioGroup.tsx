@@ -149,10 +149,20 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
         required,
         invalid,
       }),
-      [groupName, currentValue, setCurrentValue, registerItem, onItemKeyDown, disabled, required, invalid],
+      [
+        groupName,
+        currentValue,
+        setCurrentValue,
+        registerItem,
+        onItemKeyDown,
+        disabled,
+        required,
+        invalid,
+      ],
     );
 
-    const sizeClass = size === "sm" ? "wui-radio-group--sm" : size === "lg" ? "wui-radio-group--lg" : "";
+    const sizeClass =
+      size === "sm" ? "wui-radio-group--sm" : size === "lg" ? "wui-radio-group--lg" : "";
 
     return (
       <RadioGroupContext.Provider value={ctxValue}>
@@ -179,7 +189,10 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
 RadioGroup.displayName = "RadioGroup";
 
 export interface RadioGroupItemProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "name" | "checked" | "onChange" | "size"> {
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "type" | "name" | "checked" | "onChange" | "size"
+  > {
   /** Value submitted/reported when this radio is selected. */
   value: string;
   /** Visible label rendered next to the radio. */
@@ -215,8 +228,9 @@ export const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
     );
 
     const existingDescribedBy = props["aria-describedby"] as string | undefined;
-    const describedBy =
-      hasDescription ? [existingDescribedBy, descId].filter(Boolean).join(" ") : existingDescribedBy;
+    const describedBy = hasDescription
+      ? [existingDescribedBy, descId].filter(Boolean).join(" ")
+      : existingDescribedBy;
 
     const resolvedDisabled = disabled ?? groupDisabled;
     const resolvedInvalid = groupInvalid;

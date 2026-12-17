@@ -20,7 +20,17 @@ export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
   (
-    { value = 0, max = 100, size = "md", color = "primary", indeterminate, label, showLabel, className, ...props },
+    {
+      value = 0,
+      max = 100,
+      size = "md",
+      color = "primary",
+      indeterminate,
+      label,
+      showLabel,
+      className,
+      ...props
+    },
     ref,
   ) => {
     const percent = Math.min(100, Math.max(0, (value / max) * 100));
@@ -43,7 +53,10 @@ export const ProgressBar = forwardRef<HTMLDivElement, ProgressBarProps>(
         )}
         {...props}
       >
-        <div className="wui-progress__bar" style={indeterminate ? undefined : { inlineSize: `${percent}%` }} />
+        <div
+          className="wui-progress__bar"
+          style={indeterminate ? undefined : { inlineSize: `${percent}%` }}
+        />
         {displayLabel && (
           <span className="wui-progress__label" aria-hidden="true">
             {Math.round(percent)}%

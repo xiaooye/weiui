@@ -23,11 +23,7 @@ describe("ColorPicker", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <ColorPicker
-        defaultValue="#000000"
-        swatches={["#ff0000", "#00ff00"]}
-        onChange={onChange}
-      />,
+      <ColorPicker defaultValue="#000000" swatches={["#ff0000", "#00ff00"]} onChange={onChange} />,
     );
     await user.click(screen.getByRole("option", { name: "#ff0000" }));
     expect(onChange).toHaveBeenCalledWith("#ff0000");
@@ -100,9 +96,7 @@ describe("ColorPicker", () => {
 
     it("announces the selected color to a live region", async () => {
       const user = userEvent.setup();
-      render(
-        <ColorPicker defaultValue="#000000" swatches={["#ff0000"]} />,
-      );
+      render(<ColorPicker defaultValue="#000000" swatches={["#ff0000"]} />);
       await user.click(screen.getByRole("option", { name: "#ff0000" }));
       const live = document.querySelector('[aria-live="polite"][data-wui-color-picker-live]');
       expect(live).not.toBeNull();

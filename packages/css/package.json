@@ -4,7 +4,9 @@
   "description": "WeiUI CSS layer — zero-JavaScript component styles built on design tokens with logical properties, OKLCH colors, and WCAG AAA contrast.",
   "author": "WeiUI Contributors",
   "license": "MIT",
-  "publishConfig": { "access": "public" },
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://ui.wei-dev.com/",
   "repository": {
     "type": "git",

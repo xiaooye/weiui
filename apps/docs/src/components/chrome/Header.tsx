@@ -36,11 +36,7 @@ export function Header() {
   const scrolled = useScrolled(24);
 
   return (
-    <AppBar
-      color="surface"
-      className="wui-docs-app-bar"
-      data-scrolled={scrolled || undefined}
-    >
+    <AppBar color="surface" className="wui-docs-app-bar" data-scrolled={scrolled || undefined}>
       <AppBarBrand>
         <Link href="/" className="wui-docs-app-bar__brand">
           <span aria-hidden="true" className="wui-docs-app-bar__logo">
@@ -54,15 +50,9 @@ export function Header() {
       </AppBarBrand>
       <AppBarNav aria-label="Primary">
         {siteConfig.primaryNav.map((item) => {
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
-            <Button
-              key={item.href}
-              asChild
-              variant={active ? "soft" : "ghost"}
-              size="sm"
-            >
+            <Button key={item.href} asChild variant={active ? "soft" : "ghost"} size="sm">
               <Link href={item.href} aria-current={active ? "page" : undefined}>
                 {item.label}
               </Link>

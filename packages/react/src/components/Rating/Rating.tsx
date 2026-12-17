@@ -91,9 +91,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
 
       if (isIncrease || isDecrease) {
         e.preventDefault();
-        const next = isIncrease
-          ? Math.min(value + step, max)
-          : Math.max(value - step, 0);
+        const next = isIncrease ? Math.min(value + step, max) : Math.max(value - step, 0);
         setValue(next);
         const focusIndex = Math.max(0, Math.ceil(next) - 1);
         starsRef.current[focusIndex]?.focus();
@@ -149,9 +147,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
               role="radio"
               aria-checked={full === value}
               aria-label={
-                allowHalf && isHalf
-                  ? `${value} stars`
-                  : `${full} star${i === 0 ? "" : "s"}`
+                allowHalf && isHalf ? `${value} stars` : `${full} star${i === 0 ? "" : "s"}`
               }
               onClick={(e) => handleClick(e, i)}
               onKeyDown={(e) => handleKeyDown(e, i)}

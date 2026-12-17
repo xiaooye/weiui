@@ -12,9 +12,7 @@ function TestCombobox({ onValueChange }: { onValueChange?: (v: string) => void }
   const items = ["Apple", "Banana", "Cherry", "Date"];
   const [query, setQuery] = useState("");
 
-  const filtered = items.filter((item) =>
-    item.toLowerCase().includes(query.toLowerCase()),
-  );
+  const filtered = items.filter((item) => item.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <Combobox onValueChange={onValueChange}>

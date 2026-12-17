@@ -84,14 +84,11 @@ export async function openInCodeSandbox(
     "index.html": { content: indexHtml },
   };
 
-  const res = await fetch(
-    "https://codesandbox.io/api/v1/sandboxes/define?json=1",
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ files }),
-    },
-  );
+  const res = await fetch("https://codesandbox.io/api/v1/sandboxes/define?json=1", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ files }),
+  });
   if (!res.ok) {
     throw new Error(`CodeSandbox responded ${res.status}`);
   }

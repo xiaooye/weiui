@@ -122,7 +122,14 @@ describe("Pagination", () => {
   describe("showTotal (P1)", () => {
     it("renders the default total label", () => {
       render(
-        <Pagination page={2} totalPages={5} onPageChange={vi.fn()} pageSize={10} total={42} showTotal />,
+        <Pagination
+          page={2}
+          totalPages={5}
+          onPageChange={vi.fn()}
+          pageSize={10}
+          total={42}
+          showTotal
+        />,
       );
       expect(screen.getByText(/11–20 of 42/)).toBeInTheDocument();
     });
@@ -170,10 +177,7 @@ describe("Pagination", () => {
           onPageSizeChange={onPageSizeChange}
         />,
       );
-      await user.selectOptions(
-        screen.getByRole("combobox", { name: /rows per page/i }),
-        "25",
-      );
+      await user.selectOptions(screen.getByRole("combobox", { name: /rows per page/i }), "25");
       expect(onPageSizeChange).toHaveBeenCalledWith(25);
     });
   });

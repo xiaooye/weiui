@@ -128,13 +128,7 @@ describe("Slider", () => {
     it("keyboard moves only the focused thumb and reports pair", async () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
-      render(
-        <Slider
-          mode="range"
-          defaultValue={[20, 80]}
-          onRangeChange={onRangeChange}
-        />,
-      );
+      render(<Slider mode="range" defaultValue={[20, 80]} onRangeChange={onRangeChange} />);
       const [low, high] = screen.getAllByRole("slider") as [HTMLElement, HTMLElement];
       low.focus();
       await user.keyboard("{ArrowRight}");
@@ -145,9 +139,7 @@ describe("Slider", () => {
     });
 
     it("thumbs use min/max labels when label is provided", () => {
-      render(
-        <Slider mode="range" defaultValue={[10, 90]} label="Price" />,
-      );
+      render(<Slider mode="range" defaultValue={[10, 90]} label="Price" />);
       const thumbs = screen.getAllByRole("slider");
       expect(thumbs[0]).toHaveAttribute("aria-label", "Price minimum");
       expect(thumbs[1]).toHaveAttribute("aria-label", "Price maximum");
@@ -172,13 +164,7 @@ describe("Slider", () => {
     });
 
     it("uses formatTooltip to format the displayed value", async () => {
-      render(
-        <Slider
-          defaultValue={42}
-          showTooltip
-          formatTooltip={(v) => `${v}%`}
-        />,
-      );
+      render(<Slider defaultValue={42} showTooltip formatTooltip={(v) => `${v}%`} />);
       const thumb = screen.getByRole("slider");
       await act(async () => {
         thumb.focus();
@@ -197,7 +183,13 @@ describe("Slider", () => {
 
     it("marks render tick marks with labels", () => {
       const { container } = render(
-        <Slider defaultValue={50} marks={[{ value: 0, label: "Low" }, { value: 100, label: "High" }]} />,
+        <Slider
+          defaultValue={50}
+          marks={[
+            { value: 0, label: "Low" },
+            { value: 100, label: "High" },
+          ]}
+        />,
       );
       expect(container.querySelectorAll(".wui-slider__mark").length).toBe(2);
       expect(screen.getByText("Low")).toBeInTheDocument();

@@ -4,15 +4,50 @@
   "description": "WeiUI multi-runtime CLI — detect projects, initialize runtimes, scaffold components, and manage tokens.",
   "author": "WeiUI Contributors",
   "license": "MIT",
-  "publishConfig": { "access": "public" },
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://ui.wei-dev.com/",
-  "repository": { "type": "git", "url": "https://github.com/xiaooye/weiui.git", "directory": "packages/cli" },
-  "bugs": { "url": "https://github.com/xiaooye/weiui/issues" },
-  "keywords": ["cli", "weiui", "design-system", "scaffold", "tokens", "react", "vue", "solid", "svelte", "web-components"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xiaooye/weiui.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaooye/weiui/issues"
+  },
+  "keywords": [
+    "cli",
+    "weiui",
+    "design-system",
+    "scaffold",
+    "tokens",
+    "react",
+    "vue",
+    "solid",
+    "svelte",
+    "web-components"
+  ],
   "type": "module",
-  "bin": { "weiui": "./dist/index.js" },
-  "files": ["dist", "README.md"],
-  "scripts": { "build": "tsup src/index.ts --format esm --dts --shims", "test": "vitest run", "typecheck": "tsc --noEmit" },
-  "dependencies": { "@weiui/core": "workspace:*", "@weiui/mcp": "workspace:*", "commander": "^13.1" },
-  "devDependencies": { "@types/node": "^20", "tsup": "^8.4" }
+  "bin": {
+    "weiui": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --shims",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@weiui/core": "workspace:*",
+    "@weiui/mcp": "workspace:*",
+    "commander": "^13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsup": "^8.4"
+  }
 }

@@ -23,9 +23,7 @@ describe("useControllable", () => {
 
   it("calls onChange in both modes", () => {
     const onChange = vi.fn();
-    const { result } = renderHook(() =>
-      useControllable({ defaultValue: "a", onChange }),
-    );
+    const { result } = renderHook(() => useControllable({ defaultValue: "a", onChange }));
     act(() => result.current[1]("b"));
     expect(onChange).toHaveBeenCalledWith("b");
   });

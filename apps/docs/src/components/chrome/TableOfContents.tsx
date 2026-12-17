@@ -21,7 +21,10 @@ export function TableOfContents() {
     nodes.forEach((node) => {
       if (!node.id) {
         node.id =
-          node.textContent?.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "") ?? "";
+          node.textContent
+            ?.toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^a-z0-9-]/g, "") ?? "";
       }
       list.push({
         id: node.id,

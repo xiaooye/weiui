@@ -116,9 +116,13 @@ describe("Tabs (React re-export)", () => {
     const { container } = render(
       <Tabs defaultValue="a" className="extra">
         <TabsList className="list-extra">
-          <TabsTrigger value="a" className="trig-extra">A</TabsTrigger>
+          <TabsTrigger value="a" className="trig-extra">
+            A
+          </TabsTrigger>
         </TabsList>
-        <TabsContent value="a" className="content-extra">x</TabsContent>
+        <TabsContent value="a" className="content-extra">
+          x
+        </TabsContent>
       </Tabs>,
     );
     expect(container.querySelector(".wui-tabs.extra")).toBeInTheDocument();

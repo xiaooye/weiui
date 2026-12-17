@@ -24,7 +24,11 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(
       {...props}
     >
       {children}
-      {required && <span aria-hidden="true" className="wui-label__required">*</span>}
+      {required && (
+        <span aria-hidden="true" className="wui-label__required">
+          *
+        </span>
+      )}
     </label>
   ),
 );

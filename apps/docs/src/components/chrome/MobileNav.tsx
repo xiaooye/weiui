@@ -60,12 +60,7 @@ export function MobileNav() {
           >
             <Stack direction="column" gap={1} className="wui-docs-mobile-nav__primary">
               {siteConfig.primaryNav.map((item) => (
-                <Button
-                  key={item.href}
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                >
+                <Button key={item.href} asChild variant="ghost" size="sm">
                   <Link href={item.href}>{item.label}</Link>
                 </Button>
               ))}

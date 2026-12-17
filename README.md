@@ -40,7 +40,7 @@ pnpm add @weiui/css @weiui/react   # or @weiui/vue, @weiui/solid, @weiui/svelte
 ```tsx
 import { Button } from "@weiui/react";
 import "@weiui/css";
-<Button variant="solid">Ship it</Button>
+<Button variant="solid">Ship it</Button>;
 ```
 
 ```vue
@@ -89,21 +89,21 @@ See [`MULTI-RUNTIME-ARCHITECTURE.md`](MULTI-RUNTIME-ARCHITECTURE.md) for the con
 
 ## Packages
 
-| Package | Responsibility |
-| --- | --- |
-| `@weiui/tokens` | Framework-neutral design tokens |
-| `@weiui/css` | Canonical framework-neutral visual contract |
-| `@weiui/a11y` | Accessibility validation utilities |
-| `@weiui/core` | Framework-neutral state, events, ARIA derivation, collections, anatomy and metadata |
-| `@weiui/react` | Native React renderer; `./headless`, `./editor`, `./data-table`, `./chart` subpaths |
-| `@weiui/vue` | Native Vue 3 Composition API renderer |
-| `@weiui/solid` | Native SolidJS renderer |
-| `@weiui/svelte` | Native Svelte 5 source runtime |
-| `@weiui/elements` | Optional light-DOM Custom Elements distribution with explicit registration |
-| `@weiui/headless` | **Deprecated** React compatibility package |
-| `@weiui/icons` | Framework-neutral icon data plus React/Vue/Solid/Svelte/SVG adapters |
-| `@weiui/cli` | Runtime detection, scaffolding and token workflows |
-| `@weiui/mcp` | Framework-neutral component metadata and runtime-aware examples for AI tooling |
+| Package           | Responsibility                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| `@weiui/tokens`   | Framework-neutral design tokens                                                     |
+| `@weiui/css`      | Canonical framework-neutral visual contract                                         |
+| `@weiui/a11y`     | Accessibility validation utilities                                                  |
+| `@weiui/core`     | Framework-neutral state, events, ARIA derivation, collections, anatomy and metadata |
+| `@weiui/react`    | Native React renderer; `./headless`, `./editor`, `./data-table`, `./chart` subpaths |
+| `@weiui/vue`      | Native Vue 3 Composition API renderer                                               |
+| `@weiui/solid`    | Native SolidJS renderer                                                             |
+| `@weiui/svelte`   | Native Svelte 5 source runtime                                                      |
+| `@weiui/elements` | Optional light-DOM Custom Elements distribution with explicit registration          |
+| `@weiui/headless` | **Deprecated** React compatibility package                                          |
+| `@weiui/icons`    | Framework-neutral icon data plus React/Vue/Solid/Svelte/SVG adapters                |
+| `@weiui/cli`      | Runtime detection, scaffolding and token workflows                                  |
+| `@weiui/mcp`      | Framework-neutral component metadata and runtime-aware examples for AI tooling      |
 
 ## Portability
 
@@ -121,9 +121,9 @@ Required cross-runtime Class B coverage includes Accordion, Dialog, Menu, Popove
 These intentionally remain React-specific and isolated from the base barrel:
 
 ```tsx
-import { Editor } from "@weiui/react/editor";        // Tiptap React
+import { Editor } from "@weiui/react/editor"; // Tiptap React
 import { DataTable } from "@weiui/react/data-table"; // TanStack React Table
-import { BarChart } from "@weiui/react/chart";       // Recharts
+import { BarChart } from "@weiui/react/chart"; // Recharts
 ```
 
 `import { Button } from "@weiui/react"` does not import those heavy integration entrypoints.

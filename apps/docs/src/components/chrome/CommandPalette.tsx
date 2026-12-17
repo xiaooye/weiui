@@ -2,10 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  CommandPalette as WeiUICommandPalette,
-  type CommandItem,
-} from "@weiui/react";
+import { CommandPalette as WeiUICommandPalette, type CommandItem } from "@weiui/react";
 import type { SearchEntry } from "../../lib/search-index";
 
 interface CommandPaletteProps {

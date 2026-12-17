@@ -10,7 +10,14 @@ export interface MenuItemProps extends HTMLAttributes<HTMLDivElement> {
   _menuIndex?: number;
 }
 
-export function MenuItem({ children, onSelect, _menuIndex, onClick, onKeyDown, ...props }: MenuItemProps) {
+export function MenuItem({
+  children,
+  onSelect,
+  _menuIndex,
+  onClick,
+  onKeyDown,
+  ...props
+}: MenuItemProps) {
   const { activeIndex, onClose, registerItem } = useMenuContext();
   const ref = useRef<HTMLDivElement>(null);
   const index = _menuIndex ?? 0;

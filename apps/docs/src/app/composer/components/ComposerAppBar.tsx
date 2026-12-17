@@ -30,11 +30,7 @@ export function ComposerAppBar({
   const im = useInteractionManager();
   return (
     <TooltipProvider>
-      <div
-        className="wui-composer__appbar"
-        role="toolbar"
-        aria-label="Composer actions"
-      >
+      <div className="wui-composer__appbar" role="toolbar" aria-label="Composer actions">
         <Tooltip>
           <TooltipTrigger>
             <Button
@@ -66,7 +62,11 @@ export function ComposerAppBar({
             </Button>
           </TooltipTrigger>
           <TooltipContent>
-            Redo <Kbd>{"\u2318"}{"\u21E7"}Z</Kbd>
+            Redo{" "}
+            <Kbd>
+              {"\u2318"}
+              {"\u21E7"}Z
+            </Kbd>
           </TooltipContent>
         </Tooltip>
         <span className="wui-composer__appbar-sep" aria-hidden="true" />

@@ -1,11 +1,17 @@
 "use client";
-import { useSyncExternalStore, useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useSyncExternalStore,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { getToasts, subscribe, removeToast, type ToastAction } from "./toast-store";
 import { cn } from "../../utils/cn";
 
 export type ToasterPosition =
-  | "top-left" | "top-center" | "top-right"
-  | "bottom-left" | "bottom-center" | "bottom-right";
+  "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 
 export interface ToasterProps {
   /** Viewport corner where toasts stack. @default "bottom-right" */

@@ -5,7 +5,10 @@ import { Editor, type EditorHandle } from "../Editor";
 
 // Ensure a window.prompt stub exists for link insertion tests in jsdom.
 beforeEach(() => {
-  vi.stubGlobal("prompt", vi.fn(() => "https://example.com"));
+  vi.stubGlobal(
+    "prompt",
+    vi.fn(() => "https://example.com"),
+  );
 });
 
 afterEach(() => {
@@ -30,9 +33,7 @@ describe("Editor", () => {
   // Wave 5d P0: extensions prop is accepted and merged with StarterKit
   it("accepts extensions prop without throwing", () => {
     // An empty extensions array should be accepted (merged with StarterKit).
-    expect(() =>
-      render(<Editor defaultValue="<p>hi</p>" extensions={[]} />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>hi</p>" extensions={[]} />)).not.toThrow();
   });
 
   it("defaults aria-label to 'Rich text editor' when no label prop given", () => {
@@ -50,7 +51,14 @@ describe("Editor", () => {
   it("exposes the expected formatting toolbar buttons", () => {
     render(<Editor defaultValue="<p>x</p>" />);
     // A representative set of toolbar buttons that the Editor ships by default.
-    const expected = [/bold/i, /italic/i, /strikethrough/i, /heading 1/i, /bullet list/i, /inline code/i];
+    const expected = [
+      /bold/i,
+      /italic/i,
+      /strikethrough/i,
+      /heading 1/i,
+      /bullet list/i,
+      /inline code/i,
+    ];
     for (const name of expected) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
@@ -92,9 +100,7 @@ describe("Editor", () => {
     const { container } = render(
       <Editor ref={ref} defaultValue="<p>x</p>" onImageUpload={onImageUpload} />,
     );
-    const fileInput = container.querySelector<HTMLInputElement>(
-      "input.wui-editor__file-input",
-    );
+    const fileInput = container.querySelector<HTMLInputElement>("input.wui-editor__file-input");
     expect(fileInput).not.toBeNull();
     const file = new File(["x"], "img.png", { type: "image/png" });
     await act(async () => {
@@ -123,7 +129,9 @@ describe("Editor", () => {
     act(() => {
       imgBtn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
     });
-    expect(ref.current?.getHTML()).toMatch(/<img[^>]+src="https:\/\/cdn\.example\.com\/fallback\.png"/);
+    expect(ref.current?.getHTML()).toMatch(
+      /<img[^>]+src="https:\/\/cdn\.example\.com\/fallback\.png"/,
+    );
   });
 
   // P1 group G: configurable toolbar via array
@@ -181,9 +189,7 @@ describe("Editor", () => {
   });
 
   it("accepts bubbleMenu prop without throwing", () => {
-    expect(() =>
-      render(<Editor defaultValue="<p>hello</p>" bubbleMenu />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>hello</p>" bubbleMenu />)).not.toThrow();
   });
 
   // P1 group G: markdown export via ref.getMarkdown
@@ -221,12 +227,8 @@ describe("Editor", () => {
 
   // P1 group G: codeHighlighting=false still allows code blocks but without lowlight
   it("accepts codeHighlighting prop without crashing", () => {
-    expect(() =>
-      render(<Editor defaultValue="<p>x</p>" codeHighlighting={false} />),
-    ).not.toThrow();
-    expect(() =>
-      render(<Editor defaultValue="<p>x</p>" codeHighlighting={true} />),
-    ).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>x</p>" codeHighlighting={false} />)).not.toThrow();
+    expect(() => render(<Editor defaultValue="<p>x</p>" codeHighlighting={true} />)).not.toThrow();
   });
 
   // P1 group G (task 9): setContent loop guard — does NOT trigger onChange feedback loop
@@ -245,9 +247,7 @@ describe("Editor", () => {
   it("controlled value prop updates editor content on real change (no loop)", () => {
     const onChange = vi.fn();
     const ref = createRef<EditorHandle>();
-    const { rerender } = render(
-      <Editor ref={ref} value="<p>a</p>" onChange={onChange} />,
-    );
+    const { rerender } = render(<Editor ref={ref} value="<p>a</p>" onChange={onChange} />);
     rerender(<Editor ref={ref} value="<p>b</p>" onChange={onChange} />);
     expect(ref.current?.getHTML()).toMatch(/<p>b<\/p>/);
   });

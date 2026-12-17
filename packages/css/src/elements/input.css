@@ -1,36 +1,79 @@
 @layer wui-elements {
   .wui-input {
-    display: flex; align-items: center; inline-size: 100%; min-block-size: 44px;
-    padding-inline: var(--wui-spacing-3); padding-block: var(--wui-spacing-2);
-    font-size: var(--wui-font-size-sm); color: var(--wui-color-foreground);
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    padding-block: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-foreground);
     background-color: var(--wui-color-background);
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
-  .wui-input::placeholder { color: var(--wui-color-muted-foreground); }
-  .wui-input:hover { border-color: color-mix(in oklch, var(--wui-color-border) 60%, var(--wui-color-foreground)); }
+  .wui-input::placeholder {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-input:hover {
+    border-color: color-mix(in oklch, var(--wui-color-border) 60%, var(--wui-color-foreground));
+  }
   .wui-input:focus-within {
     border-color: var(--wui-color-ring);
     outline: 3px solid var(--wui-color-ring-soft);
     outline-offset: 0;
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
-  .wui-input[data-invalid], .wui-input:invalid {
+  .wui-input[data-invalid],
+  .wui-input:invalid {
     border-color: var(--wui-color-destructive);
-    background-color: color-mix(in oklch, var(--wui-color-destructive) 4%, var(--wui-color-background));
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-destructive) 4%,
+      var(--wui-color-background)
+    );
   }
   .wui-input[data-invalid]:focus-within {
     outline-color: color-mix(in oklch, var(--wui-color-destructive) 35%, transparent);
   }
-  .wui-input[data-disabled], .wui-input:disabled, .wui-input--disabled { opacity: 0.5; cursor: not-allowed; background-color: var(--wui-color-muted); box-shadow: none; }
-  .wui-input[data-readonly], .wui-input[readonly] { background-color: var(--wui-color-muted); }
-  .wui-input--sm { min-block-size: 36px; padding-inline: var(--wui-spacing-2); font-size: var(--wui-font-size-xs); }
-  .wui-input--lg { min-block-size: 48px; padding-inline: var(--wui-spacing-4); font-size: var(--wui-font-size-base); }
+  .wui-input[data-disabled],
+  .wui-input:disabled,
+  .wui-input--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: var(--wui-color-muted);
+    box-shadow: none;
+  }
+  .wui-input[data-readonly],
+  .wui-input[readonly] {
+    background-color: var(--wui-color-muted);
+  }
+  .wui-input--sm {
+    min-block-size: 36px;
+    padding-inline: var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+  }
+  .wui-input--lg {
+    min-block-size: 48px;
+    padding-inline: var(--wui-spacing-4);
+    font-size: var(--wui-font-size-base);
+  }
   /* Inputs inside a group lose their own chrome. */
-  .wui-input--with-addons { border: none; box-shadow: none; background: transparent; min-block-size: 0; outline: none; }
-  .wui-input--with-addons:focus-within { outline: none; }
-  textarea.wui-input { min-block-size: 80px; resize: vertical; }
+  .wui-input--with-addons {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    min-block-size: 0;
+    outline: none;
+  }
+  .wui-input--with-addons:focus-within {
+    outline: none;
+  }
+  textarea.wui-input {
+    min-block-size: 80px;
+    resize: vertical;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-input {
@@ -53,9 +96,15 @@
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
     overflow: hidden;
   }
-  .wui-input-group.wui-input--sm { min-block-size: 36px; }
-  .wui-input-group.wui-input--lg { min-block-size: 48px; }
-  .wui-input-group:hover { border-color: color-mix(in oklch, var(--wui-color-border) 60%, var(--wui-color-foreground)); }
+  .wui-input-group.wui-input--sm {
+    min-block-size: 36px;
+  }
+  .wui-input-group.wui-input--lg {
+    min-block-size: 48px;
+  }
+  .wui-input-group:hover {
+    border-color: color-mix(in oklch, var(--wui-color-border) 60%, var(--wui-color-foreground));
+  }
   .wui-input-group:focus-within {
     border-color: var(--wui-color-ring);
     outline: 3px solid var(--wui-color-ring-soft);
@@ -65,7 +114,9 @@
     border-color: var(--wui-color-destructive);
   }
   .wui-input-group__addon {
-    display: inline-flex; align-items: center; justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding-inline: var(--wui-spacing-3);
     color: var(--wui-color-muted-foreground);
     font-size: var(--wui-font-size-sm);
@@ -108,8 +159,12 @@
     pointer-events: none;
     flex: 0 0 auto;
   }
-  .wui-input-group__prefix { padding-inline-end: var(--wui-spacing-1); }
-  .wui-input-group__suffix { padding-inline-start: var(--wui-spacing-1); }
+  .wui-input-group__prefix {
+    padding-inline-end: var(--wui-spacing-1);
+  }
+  .wui-input-group__suffix {
+    padding-inline-start: var(--wui-spacing-1);
+  }
   .wui-input-group__clear {
     inline-size: 28px;
     block-size: 28px;

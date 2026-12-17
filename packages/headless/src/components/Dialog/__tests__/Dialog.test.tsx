@@ -103,7 +103,7 @@ describe("Dialog", () => {
     // Suppress console.error for this test
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<DialogTrigger>Bad</DialogTrigger>)).toThrow(
-      "Dialog compound components must be used within <Dialog>"
+      "Dialog compound components must be used within <Dialog>",
     );
     spy.mockRestore();
   });

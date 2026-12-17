@@ -105,7 +105,12 @@ describe("CommandPalette", () => {
 
   it("shows the search input with placeholder", () => {
     render(
-      <CommandPalette items={items} open={true} onOpenChange={vi.fn()} placeholder="Search commands..." />,
+      <CommandPalette
+        items={items}
+        open={true}
+        onOpenChange={vi.fn()}
+        placeholder="Search commands..."
+      />,
     );
     expect(screen.getByPlaceholderText("Search commands...")).toBeInTheDocument();
   });
@@ -207,13 +212,7 @@ describe("CommandPalette P1 additions", () => {
 describe("CommandPalette async loading (P1)", () => {
   it("shows Spinner and announces loading via aria-live when loading=true", () => {
     const { container } = render(
-      <CommandPalette
-        id="loading-demo"
-        open
-        items={[]}
-        onOpenChange={vi.fn()}
-        loading
-      />,
+      <CommandPalette id="loading-demo" open items={[]} onOpenChange={vi.fn()} loading />,
     );
     // Spinner has role=status with the loading label.
     const spinner = screen.getByRole("status", { name: /loading/i });
@@ -226,15 +225,7 @@ describe("CommandPalette async loading (P1)", () => {
   });
 
   it("keeps the filter input enabled while loading", () => {
-    render(
-      <CommandPalette
-        id="loading-demo2"
-        open
-        items={[]}
-        onOpenChange={vi.fn()}
-        loading
-      />,
-    );
+    render(<CommandPalette id="loading-demo2" open items={[]} onOpenChange={vi.fn()} loading />);
     const input = screen.getByRole("combobox");
     expect(input).not.toBeDisabled();
   });

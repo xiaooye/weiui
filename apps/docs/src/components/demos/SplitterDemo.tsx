@@ -17,7 +17,14 @@ export function SplitterDemo() {
   const [sizes, setSizes] = useState<SplitterSizes>([35, 65]);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-3)", width: "100%" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--wui-spacing-3)",
+        width: "100%",
+      }}
+    >
       <div style={{ height: "220px", width: "100%" }}>
         <Splitter sizes={sizes} onSizesChange={setSizes}>
           <div style={panelStyle}>Nav ({Math.round(sizes[0] ?? 0)}%)</div>

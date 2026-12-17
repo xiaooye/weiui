@@ -4,10 +4,9 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Button, Kbd, Text } from "@weiui/react";
 
-const CommandPalette = dynamic(
-  () => import("./CommandPalette").then((m) => m.CommandPalette),
-  { ssr: false },
-);
+const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), {
+  ssr: false,
+});
 
 export function SearchTrigger() {
   const [open, setOpen] = useState(false);

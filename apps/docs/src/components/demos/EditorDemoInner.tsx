@@ -10,7 +10,7 @@ export default function EditorDemoInner() {
           "<h2>Welcome to WeiUI Editor</h2>" +
           "<p>Try formatting this text. Select a word and click <strong>B</strong>, <em>I</em>, or the list buttons.</p>" +
           "<ul><li>Rich text formatting</li><li>Image upload hook</li><li>Markdown export</li><li>Undo / redo</li><li>Syntax-highlighted code blocks</li></ul>" +
-          "<pre><code class=\"language-ts\">const hello = (name: string) => `Hi, ${name}!`;</code></pre>"
+          '<pre><code class="language-ts">const hello = (name: string) => `Hi, ${name}!`;</code></pre>'
         }
         placeholder="Start typing..."
         showCount

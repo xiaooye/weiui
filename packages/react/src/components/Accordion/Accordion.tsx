@@ -1,5 +1,16 @@
 "use client";
-import { createContext, useContext, forwardRef, useState, useId, useRef, useCallback, type HTMLAttributes, type ReactNode, type KeyboardEvent } from "react";
+import {
+  createContext,
+  useContext,
+  forwardRef,
+  useState,
+  useId,
+  useRef,
+  useCallback,
+  type HTMLAttributes,
+  type ReactNode,
+  type KeyboardEvent,
+} from "react";
 import { cn } from "../../utils/cn";
 
 interface AccordionContextValue {
@@ -30,7 +41,19 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "on
 }
 
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
-  ({ type = "single", defaultExpanded = [], value, onValueChange, className, children, onKeyDown, ...props }, ref) => {
+  (
+    {
+      type = "single",
+      defaultExpanded = [],
+      value,
+      onValueChange,
+      className,
+      children,
+      onKeyDown,
+      ...props
+    },
+    ref,
+  ) => {
     const [uncontrolledExpanded, setUncontrolledExpanded] = useState(new Set(defaultExpanded));
     const isControlled = value !== undefined;
     const expandedItems = isControlled ? new Set(value) : uncontrolledExpanded;
@@ -60,17 +83,19 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         const root = rootRef.current;
         if (!root) return;
         const triggers = Array.from(
-          root.querySelectorAll<HTMLButtonElement>(
-            '.wui-accordion__trigger:not([disabled])',
-          ),
+          root.querySelectorAll<HTMLButtonElement>(".wui-accordion__trigger:not([disabled])"),
         );
         if (triggers.length === 0) return;
 
         const currentIdx = triggers.findIndex((t) => t === document.activeElement);
         let nextIdx = currentIdx;
-        if (e.key === "ArrowDown") nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % triggers.length;
+        if (e.key === "ArrowDown")
+          nextIdx = currentIdx < 0 ? 0 : (currentIdx + 1) % triggers.length;
         else if (e.key === "ArrowUp")
-          nextIdx = currentIdx < 0 ? triggers.length - 1 : (currentIdx - 1 + triggers.length) % triggers.length;
+          nextIdx =
+            currentIdx < 0
+              ? triggers.length - 1
+              : (currentIdx - 1 + triggers.length) % triggers.length;
         else if (e.key === "Home") nextIdx = 0;
         else if (e.key === "End") nextIdx = triggers.length - 1;
 
@@ -141,7 +166,8 @@ export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerPr
   ({ className, children, disabled: disabledProp, ...props }, ref) => {
     const accordion = useContext(AccordionContext);
     const item = useContext(AccordionItemContext);
-    if (!accordion || !item) throw new Error("AccordionTrigger must be used within Accordion > AccordionItem");
+    if (!accordion || !item)
+      throw new Error("AccordionTrigger must be used within Accordion > AccordionItem");
 
     const isOpen = accordion.expandedItems.has(item.value);
     const disabled = disabledProp ?? item.disabled;
@@ -176,7 +202,8 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
   ({ className, children, ...props }, ref) => {
     const accordion = useContext(AccordionContext);
     const item = useContext(AccordionItemContext);
-    if (!accordion || !item) throw new Error("AccordionContent must be used within Accordion > AccordionItem");
+    if (!accordion || !item)
+      throw new Error("AccordionContent must be used within Accordion > AccordionItem");
 
     const isOpen = accordion.expandedItems.has(item.value);
 

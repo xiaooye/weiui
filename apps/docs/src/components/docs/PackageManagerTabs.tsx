@@ -54,11 +54,7 @@ export function PackageManagerTabs({ command }: Props) {
   };
 
   return (
-    <Tabs
-      value={active}
-      onValueChange={(v) => setActive(v as ManagerId)}
-      className="wui-pm-tabs"
-    >
+    <Tabs value={active} onValueChange={(v) => setActive(v as ManagerId)} className="wui-pm-tabs">
       <Stack direction="row" gap={2} className="wui-pm-tabs__row">
         <TabsList className="wui-pm-tabs__list">
           {MANAGERS.map((m) => (

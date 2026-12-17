@@ -191,9 +191,7 @@ describe("Splitter P1 additions", () => {
     const handle = screen.getByRole("separator");
     expect(handle).toHaveAttribute("aria-valuemax", "60");
     handle.focus();
-    await user.keyboard(
-      "{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}",
-    );
+    await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}{ArrowRight}");
     const valuenow = Number(handle.getAttribute("aria-valuenow"));
     expect(valuenow).toBeLessThanOrEqual(60);
   });

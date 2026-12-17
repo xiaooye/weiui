@@ -70,7 +70,11 @@ export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
     <StepperContext.Provider value={{ activeStep, onStepClick }}>
       <div
         ref={ref}
-        className={cn("wui-stepper", orientation === "vertical" && "wui-stepper--vertical", className)}
+        className={cn(
+          "wui-stepper",
+          orientation === "vertical" && "wui-stepper--vertical",
+          className,
+        )}
         {...props}
       >
         {injectIndices(children)}
@@ -103,7 +107,19 @@ type StepComponent = ReturnType<typeof forwardRef<HTMLDivElement, StepProps>> & 
 
 export const Step: StepComponent = forwardRef<HTMLDivElement, StepProps>(
   (
-    { index = 0, label, description, error, icon, completedIcon, errorIcon, className, children, onClick, ...props },
+    {
+      index = 0,
+      label,
+      description,
+      error,
+      icon,
+      completedIcon,
+      errorIcon,
+      className,
+      children,
+      onClick,
+      ...props
+    },
     ref,
   ) => {
     const { activeStep, onStepClick } = useStepperContext();

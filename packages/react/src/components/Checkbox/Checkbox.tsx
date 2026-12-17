@@ -12,7 +12,8 @@ import {
 import { cn } from "../../utils/cn";
 import { useFieldContext, computeFieldDescribedBy } from "../Field/Field";
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
+export interface CheckboxProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
   /** Visible label rendered next to the checkbox. */
   label?: string;
   /** Renders the mixed/partial state; toggled back to checked on click. */
@@ -62,7 +63,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const errorId = `${inputId}-error`;
     const hasDescription = description != null;
     const hasErrorString = typeof error === "string" && error.length > 0;
-    const isInvalid = Boolean(invalid ?? ctx?.hasError ?? (typeof error === "boolean" ? error : hasErrorString || undefined));
+    const isInvalid = Boolean(
+      invalid ??
+        ctx?.hasError ??
+        (typeof error === "boolean" ? error : hasErrorString || undefined),
+    );
 
     const innerRef = useRef<HTMLInputElement | null>(null);
 
@@ -70,7 +75,8 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     if (hasDescription) extraDescribedBy.push(descriptionId);
     if (hasErrorString) extraDescribedBy.push(errorId);
     const existingDescribedBy = props["aria-describedby"] as string | undefined;
-    const combined = [existingDescribedBy, ...extraDescribedBy].filter(Boolean).join(" ") || undefined;
+    const combined =
+      [existingDescribedBy, ...extraDescribedBy].filter(Boolean).join(" ") || undefined;
     const describedBy = computeFieldDescribedBy(ctx, combined);
 
     useEffect(() => {

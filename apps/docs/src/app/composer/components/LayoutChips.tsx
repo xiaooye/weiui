@@ -37,9 +37,7 @@ export function LayoutChips({ node, onUpdate }: LayoutChipsProps) {
   useEffect(() => {
     const anchor = anchorRef.current;
     if (!anchor) return;
-    const el = document.querySelector<HTMLElement>(
-      `[data-composer-id="${node.id}"]`,
-    );
+    const el = document.querySelector<HTMLElement>(`[data-composer-id="${node.id}"]`);
     if (!el) return;
 
     // Prefer the first styled child — `[data-composer-id]` wraps the element
@@ -91,15 +89,9 @@ export function LayoutChips({ node, onUpdate }: LayoutChipsProps) {
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
-        {node.type === "Stack" ? (
-          <StackChips node={node} onUpdate={onUpdate} />
-        ) : null}
-        {node.type === "Grid" ? (
-          <GridChips node={node} onUpdate={onUpdate} />
-        ) : null}
-        {node.type === "Container" ? (
-          <ContainerChips node={node} onUpdate={onUpdate} />
-        ) : null}
+        {node.type === "Stack" ? <StackChips node={node} onUpdate={onUpdate} /> : null}
+        {node.type === "Grid" ? <GridChips node={node} onUpdate={onUpdate} /> : null}
+        {node.type === "Container" ? <ContainerChips node={node} onUpdate={onUpdate} /> : null}
       </PopoverContent>
     </Popover>
   );
@@ -111,12 +103,8 @@ interface ChipsProps {
 }
 
 function StackChips({ node, onUpdate }: ChipsProps) {
-  const direction =
-    typeof node.props.direction === "string" ? node.props.direction : "column";
-  const gapRaw =
-    typeof node.props.gap === "number"
-      ? node.props.gap
-      : Number(node.props.gap ?? 2);
+  const direction = typeof node.props.direction === "string" ? node.props.direction : "column";
+  const gapRaw = typeof node.props.gap === "number" ? node.props.gap : Number(node.props.gap ?? 2);
   const gap = Number.isFinite(gapRaw) ? gapRaw : 2;
 
   const onDirectionChange = (v: string | string[]) => {
@@ -127,11 +115,7 @@ function StackChips({ node, onUpdate }: ChipsProps) {
   };
 
   return (
-    <div
-      className="wui-composer__chips"
-      role="toolbar"
-      aria-label="Stack layout"
-    >
+    <div className="wui-composer__chips" role="toolbar" aria-label="Stack layout">
       <ToggleGroup
         type="single"
         size="sm"
@@ -170,21 +154,13 @@ function StackChips({ node, onUpdate }: ChipsProps) {
 
 function GridChips({ node, onUpdate }: ChipsProps) {
   const columnsRaw = node.props.columns;
-  const columns =
-    typeof columnsRaw === "number" ? columnsRaw : Number(columnsRaw ?? 3);
-  const gapRaw =
-    typeof node.props.gap === "number"
-      ? node.props.gap
-      : Number(node.props.gap ?? 2);
+  const columns = typeof columnsRaw === "number" ? columnsRaw : Number(columnsRaw ?? 3);
+  const gapRaw = typeof node.props.gap === "number" ? node.props.gap : Number(node.props.gap ?? 2);
   const safeCols = Number.isFinite(columns) ? columns : 3;
   const gap = Number.isFinite(gapRaw) ? gapRaw : 2;
 
   return (
-    <div
-      className="wui-composer__chips"
-      role="toolbar"
-      aria-label="Grid layout"
-    >
+    <div className="wui-composer__chips" role="toolbar" aria-label="Grid layout">
       <div className="wui-composer__chip-slider">
         <span className="wui-composer__chip-slider-label" aria-hidden="true">
           cols
@@ -226,22 +202,15 @@ function GridChips({ node, onUpdate }: ChipsProps) {
 }
 
 function ContainerChips({ node, onUpdate }: ChipsProps) {
-  const maxWidth =
-    typeof node.props.maxWidth === "string" ? node.props.maxWidth : "100%";
+  const maxWidth = typeof node.props.maxWidth === "string" ? node.props.maxWidth : "100%";
 
   return (
-    <div
-      className="wui-composer__chips"
-      role="toolbar"
-      aria-label="Container layout"
-    >
+    <div className="wui-composer__chips" role="toolbar" aria-label="Container layout">
       <label className="wui-composer__chip-input">
         <span>max</span>
         <select
           value={maxWidth}
-          onChange={(e) =>
-            onUpdate({ ...node.props, maxWidth: e.currentTarget.value })
-          }
+          onChange={(e) => onUpdate({ ...node.props, maxWidth: e.currentTarget.value })}
           className="wui-composer__chip-select"
           aria-label="Max width"
         >

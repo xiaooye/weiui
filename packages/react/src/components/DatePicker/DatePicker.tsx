@@ -127,7 +127,9 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       onChange,
     });
 
-    const [typedValue, setTypedValue] = useState(currentValue ? formatDate(currentValue, locale) : "");
+    const [typedValue, setTypedValue] = useState(
+      currentValue ? formatDate(currentValue, locale) : "",
+    );
     const [pendingRange, setPendingRange] = useState<[Date | null, Date | null]>(
       rangeValue ?? [null, null],
     );

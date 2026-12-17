@@ -65,9 +65,7 @@ function ComposerShell() {
   const selectedId = im.state.selection.primary;
   const [codeMode, setCodeMode] = useState<CodeMode>("jsx");
   const [view, setView] = useState<"design" | "outline">("design");
-  const [selectedSchema, setSelectedSchema] = useState<ComponentSchema | null>(
-    null,
-  );
+  const [selectedSchema, setSelectedSchema] = useState<ComponentSchema | null>(null);
   const [schemas, setSchemas] = useState<ComponentSchema[]>([]);
 
   const selectedNode = findNode(state.tree, selectedId ?? "");
@@ -202,9 +200,7 @@ function ComposerShell() {
     } catch {
       /* clipboard blocked; in-memory is enough */
     }
-    toast.success(
-      `Copied ${nodes.length} node${nodes.length === 1 ? "" : "s"}`,
-    );
+    toast.success(`Copied ${nodes.length} node${nodes.length === 1 ? "" : "s"}`);
   };
 
   const paste = async () => {
@@ -243,9 +239,7 @@ function ComposerShell() {
         });
       }
     }
-    toast.success(
-      `Pasted ${fresh.length} node${fresh.length === 1 ? "" : "s"}`,
-    );
+    toast.success(`Pasted ${fresh.length} node${fresh.length === 1 ? "" : "s"}`);
   };
 
   useComposerShortcuts({
@@ -314,9 +308,7 @@ function ComposerShell() {
           },
         }))}
         open={im.state.commandPaletteOpen}
-        onOpenChange={(o) =>
-          o ? im.openCommandPalette() : im.closeCommandPalette()
-        }
+        onOpenChange={(o) => (o ? im.openCommandPalette() : im.closeCommandPalette())}
         placeholder="Type a command or search for a component"
       />
       <ContextMenu
@@ -338,13 +330,12 @@ function ComposerShell() {
               Component Composer
             </Heading>
             <Text size="base" color="muted" className="wui-tool-shell__sub">
-              Drag components onto the canvas, edit their props, and export ready-to-ship JSX, TSX or HTML.
+              Drag components onto the canvas, edit their props, and export ready-to-ship JSX, TSX
+              or HTML.
             </Text>
           </Stack>
           <ResizableShell
-            palette={
-              <ComponentPalette onAdd={addNode} onLoadTemplate={loadTemplate} />
-            }
+            palette={<ComponentPalette onAdd={addNode} onLoadTemplate={loadTemplate} />}
             canvas={
               <Stack direction="column" gap={4}>
                 <ComposerAppBar
@@ -354,15 +345,8 @@ function ComposerShell() {
                   onRedo={onRedo}
                   onOpenPalette={im.openCommandPalette}
                 />
-                <Tabs
-                  value={view}
-                  onValueChange={(v) => setView(v as "design" | "outline")}
-                >
-                  <Stack
-                    direction="row"
-                    gap={3}
-                    className="wui-composer__viewport-bar"
-                  >
+                <Tabs value={view} onValueChange={(v) => setView(v as "design" | "outline")}>
+                  <Stack direction="row" gap={3} className="wui-composer__viewport-bar">
                     <TabsList aria-label="Canvas view">
                       <TabsTrigger value="design">Design</TabsTrigger>
                       <TabsTrigger value="outline">Outline</TabsTrigger>
@@ -371,9 +355,7 @@ function ComposerShell() {
                       <ToggleGroup
                         type="single"
                         value={im.state.viewport}
-                        onChange={(v) =>
-                          im.setViewport((v as ViewportPreset) || "full")
-                        }
+                        onChange={(v) => im.setViewport((v as ViewportPreset) || "full")}
                         label="Viewport width"
                         size="sm"
                       >
@@ -409,15 +391,9 @@ function ComposerShell() {
                 schema={selectedSchema}
                 node={selectedNode}
                 ancestors={findAncestors(state.tree, selectedId ?? "")}
-                onSelect={(id) =>
-                  id ? im.select(id, "replace") : im.clearSelection()
-                }
-                onUpdateProps={(p) =>
-                  selectedNode && updateNodeProps(selectedNode.id, p)
-                }
-                onUpdateText={(text) =>
-                  selectedNode && updateNodeText(selectedNode.id, text)
-                }
+                onSelect={(id) => (id ? im.select(id, "replace") : im.clearSelection())}
+                onUpdateProps={(p) => selectedNode && updateNodeProps(selectedNode.id, p)}
+                onUpdateText={(text) => selectedNode && updateNodeText(selectedNode.id, text)}
               />
             }
           />

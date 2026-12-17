@@ -41,7 +41,11 @@ export function generateTheme(hue: number, saturation: number = 0.2): ThemeResul
   return { colors, css, contrastResults };
 }
 
-function checkContrast(pair: string, fg: string, bg: string): { pair: string; ratio: number; passes: boolean } {
+function checkContrast(
+  pair: string,
+  fg: string,
+  bg: string,
+): { pair: string; ratio: number; passes: boolean } {
   // Extract lightness from oklch(L C H) format
   const fgL = parseOklchLightness(fg);
   const bgL = parseOklchLightness(bg);

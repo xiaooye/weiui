@@ -42,7 +42,11 @@ describe("Code (block)", () => {
 
   it("forwards ref to the inner <code> when block", () => {
     const ref = createRef<HTMLElement>();
-    render(<Code inline={false} ref={ref}>code</Code>);
+    render(
+      <Code inline={false} ref={ref}>
+        code
+      </Code>,
+    );
     expect(ref.current).toBeInstanceOf(HTMLElement);
     expect((ref.current as HTMLElement).tagName).toBe("CODE");
   });

@@ -39,7 +39,9 @@ export function buildSearchIndex(): SearchEntry[] {
   for (const file of files) {
     if (!file.endsWith("page.mdx")) continue;
     const raw = readFileSync(file, "utf-8");
-    const rel = relative(MDX_ROOT, file).replace(/\\/g, "/").replace(/\/page\.mdx$/, "");
+    const rel = relative(MDX_ROOT, file)
+      .replace(/\\/g, "/")
+      .replace(/\/page\.mdx$/, "");
     const href = "/" + rel;
     const { title, content } = extractTitleAndText(raw);
     const group: SearchEntry["group"] = href.startsWith("/docs/components/")

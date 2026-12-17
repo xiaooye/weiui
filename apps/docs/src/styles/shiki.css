@@ -6,7 +6,8 @@
         135deg,
         color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-border)),
         var(--wui-color-border)
-      ) border-box;
+      )
+      border-box;
     border: 1px solid transparent;
     border-radius: var(--wui-shape-radius-lg);
     overflow: hidden;

@@ -20,10 +20,10 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const DEFAULT_ICONS: Record<AlertVariant, string> = {
-  info: "\u2139",         // ℹ
-  success: "\u2713",      // ✓
-  warning: "\u26A0",      // ⚠
-  destructive: "\u2715",  // ✕
+  info: "\u2139", // ℹ
+  success: "\u2713", // ✓
+  warning: "\u26A0", // ⚠
+  destructive: "\u2715", // ✕
 };
 
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
@@ -78,9 +78,10 @@ export const AlertTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHead
 );
 AlertTitle.displayName = "AlertTitle";
 
-export const AlertDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
-    <p ref={ref} className={cn("wui-alert__description", className)} {...props} />
-  ),
-);
+export const AlertDescription = forwardRef<
+  HTMLParagraphElement,
+  HTMLAttributes<HTMLParagraphElement>
+>(({ className, ...props }, ref) => (
+  <p ref={ref} className={cn("wui-alert__description", className)} {...props} />
+));
 AlertDescription.displayName = "AlertDescription";

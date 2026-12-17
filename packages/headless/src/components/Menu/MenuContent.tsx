@@ -26,8 +26,10 @@ export function MenuContent({ children, onKeyDown, ...props }: MenuContentProps)
   useOutsideClick(contentRef, onClose, isOpen);
 
   function isSeparator(child: ReactElement): boolean {
-    return typeof child.type === "function" &&
-      (child.type as { isSeparator?: boolean }).isSeparator === true;
+    return (
+      typeof child.type === "function" &&
+      (child.type as { isSeparator?: boolean }).isSeparator === true
+    );
   }
 
   let itemIndex = 0;
@@ -39,7 +41,9 @@ export function MenuContent({ children, onKeyDown, ...props }: MenuContentProps)
   });
 
   const totalItems = itemIndex;
-  useEffect(() => { setItemCount(totalItems); }, [totalItems, setItemCount]);
+  useEffect(() => {
+    setItemCount(totalItems);
+  }, [totalItems, setItemCount]);
   useEffect(() => {
     if (isOpen) {
       triggerRef.current = document.getElementById(triggerId) as HTMLElement | null;
@@ -71,12 +75,28 @@ export function MenuContent({ children, onKeyDown, ...props }: MenuContentProps)
           : [];
         const count = items.length;
         switch (e.key) {
-          case Keys.Escape: e.preventDefault(); onClose(); break;
-          case Keys.ArrowDown: e.preventDefault(); setActiveIndex(activeIndex + 1 >= count ? 0 : activeIndex + 1); break;
-          case Keys.ArrowUp: e.preventDefault(); setActiveIndex(activeIndex - 1 < 0 ? count - 1 : activeIndex - 1); break;
-          case Keys.Home: e.preventDefault(); setActiveIndex(0); break;
-          case Keys.End: e.preventDefault(); setActiveIndex(count - 1); break;
-          default: break;
+          case Keys.Escape:
+            e.preventDefault();
+            onClose();
+            break;
+          case Keys.ArrowDown:
+            e.preventDefault();
+            setActiveIndex(activeIndex + 1 >= count ? 0 : activeIndex + 1);
+            break;
+          case Keys.ArrowUp:
+            e.preventDefault();
+            setActiveIndex(activeIndex - 1 < 0 ? count - 1 : activeIndex - 1);
+            break;
+          case Keys.Home:
+            e.preventDefault();
+            setActiveIndex(0);
+            break;
+          case Keys.End:
+            e.preventDefault();
+            setActiveIndex(count - 1);
+            break;
+          default:
+            break;
         }
         onKeyDown?.(e);
       }}

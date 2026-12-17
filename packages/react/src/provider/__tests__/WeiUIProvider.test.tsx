@@ -9,12 +9,20 @@ function LocaleConsumer() {
 
 describe("WeiUIProvider", () => {
   it("renders children", () => {
-    render(<WeiUIProvider><span>hello</span></WeiUIProvider>);
+    render(
+      <WeiUIProvider>
+        <span>hello</span>
+      </WeiUIProvider>,
+    );
     expect(screen.getByText("hello")).toBeInTheDocument();
   });
 
   it("provides default locale", () => {
-    render(<WeiUIProvider><LocaleConsumer /></WeiUIProvider>);
+    render(
+      <WeiUIProvider>
+        <LocaleConsumer />
+      </WeiUIProvider>,
+    );
     expect(screen.getByText("default")).toBeInTheDocument();
   });
 

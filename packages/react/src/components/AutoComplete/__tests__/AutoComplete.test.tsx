@@ -149,8 +149,7 @@ describe("AutoComplete", () => {
 
     it("custom filter narrows shown options", async () => {
       const user = userEvent.setup();
-      const filter = (q: string, opt: { value: string; label: string }) =>
-        opt.value.startsWith(q);
+      const filter = (q: string, opt: { value: string; label: string }) => opt.value.startsWith(q);
       render(<AutoComplete options={options} filter={filter} />);
       await user.type(screen.getByRole("combobox"), "a");
       expect(screen.getByText("Angular")).toBeInTheDocument();
@@ -184,7 +183,14 @@ describe("AutoComplete", () => {
     it("clearable renders button that clears input", async () => {
       const user = userEvent.setup();
       const onInputChange = vi.fn();
-      render(<AutoComplete options={options} clearable defaultInputValue="React" onInputChange={onInputChange} />);
+      render(
+        <AutoComplete
+          options={options}
+          clearable
+          defaultInputValue="React"
+          onInputChange={onInputChange}
+        />,
+      );
       const clear = screen.getByLabelText("Clear");
       await user.click(clear);
       expect(onInputChange).toHaveBeenCalledWith("");

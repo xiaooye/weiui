@@ -9,7 +9,12 @@ export interface FocusKeyEvent {
   preventDefault?(): void;
 }
 
-export function nextFocusIndex(current: number, count: number, direction: 1 | -1, loop = true): number {
+export function nextFocusIndex(
+  current: number,
+  count: number,
+  direction: 1 | -1,
+  loop = true,
+): number {
   if (count <= 0) return -1;
   const next = current + direction;
   if (next >= 0 && next < count) return next;
@@ -24,7 +29,11 @@ export function focusFirst(targets: readonly FocusTarget[], preventScroll = true
   return true;
 }
 
-export function trapTabKey(event: FocusKeyEvent, targets: readonly FocusTarget[], activeIndex: number): number {
+export function trapTabKey(
+  event: FocusKeyEvent,
+  targets: readonly FocusTarget[],
+  activeIndex: number,
+): number {
   if (event.key !== "Tab" || targets.length === 0) return activeIndex;
   event.preventDefault?.();
   const next = nextFocusIndex(activeIndex, targets.length, event.shiftKey ? -1 : 1, true);

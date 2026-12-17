@@ -21,11 +21,7 @@ export function ColorSwatch({ name, cssVar }: ColorSwatchProps) {
   };
   return (
     <Card variant="outlined" asChild className="wui-color-swatch">
-      <button
-        type="button"
-        onClick={onCopy}
-        aria-label={`Copy var(${cssVar})`}
-      >
+      <button type="button" onClick={onCopy} aria-label={`Copy var(${cssVar})`}>
         <Stack direction="row" gap={3}>
           <span
             className="wui-color-swatch__chip"
@@ -36,9 +32,7 @@ export function ColorSwatch({ name, cssVar }: ColorSwatchProps) {
             <Text as="span" size="sm" weight="medium">
               {name}
             </Text>
-            <Code className="wui-color-swatch__var">
-              {copied ? "copied!" : `var(${cssVar})`}
-            </Code>
+            <Code className="wui-color-swatch__var">{copied ? "copied!" : `var(${cssVar})`}</Code>
           </Stack>
         </Stack>
       </button>

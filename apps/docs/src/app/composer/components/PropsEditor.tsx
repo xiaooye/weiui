@@ -16,10 +16,7 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
-import type {
-  ComponentSchema,
-  PropSchema,
-} from "../../../lib/component-schema-loader";
+import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
 import {
   ControlBool,
   ControlColor,
@@ -99,18 +96,13 @@ function classifyProp(prop: PropSchema, kind: ControlKind): PropGroup {
   return "advanced";
 }
 
-type BreadcrumbEntry =
-  | { node: ComponentNode; isEllipsis?: false }
-  | { isEllipsis: true };
+type BreadcrumbEntry = { node: ComponentNode; isEllipsis?: false } | { isEllipsis: true };
 
 /**
  * Render the Composer breadcrumb using the WeiUI `<Breadcrumb>` primitive.
  * Collapses the middle to first + ellipsis + last-3 when path > 5 deep.
  */
-function renderBreadcrumb(
-  ancestors: ComponentNode[],
-  onSelect?: (id: string) => void,
-) {
+function renderBreadcrumb(ancestors: ComponentNode[], onSelect?: (id: string) => void) {
   if (ancestors.length <= 1) return null;
 
   const display: BreadcrumbEntry[] =
@@ -272,10 +264,7 @@ export function PropsEditor({
     <Card className="wui-composer__props">
       <CardHeader>
         <Stack direction="column" gap={1}>
-          {renderBreadcrumb(
-            ancestors ?? [],
-            onSelect ? (id) => onSelect(id) : undefined,
-          )}
+          {renderBreadcrumb(ancestors ?? [], onSelect ? (id) => onSelect(id) : undefined)}
           <div className="wui-composer__props-heading">
             <Text as="span" size="sm" weight="semibold">
               {node.type} Props
@@ -293,10 +282,7 @@ export function PropsEditor({
       </CardHeader>
       <CardContent>
         <Stack direction="column" gap={4}>
-          <section
-            className="wui-composer__props-section"
-            aria-label="Content"
-          >
+          <section className="wui-composer__props-section" aria-label="Content">
             <Text
               as="span"
               size="xs"
@@ -321,10 +307,7 @@ export function PropsEditor({
           {schema ? (
             <>
               {grouped.appearance.length > 0 ? (
-                <section
-                  className="wui-composer__props-section"
-                  aria-label="Appearance"
-                >
+                <section className="wui-composer__props-section" aria-label="Appearance">
                   <Text
                     as="span"
                     size="xs"
@@ -335,17 +318,12 @@ export function PropsEditor({
                     Appearance
                   </Text>
                   <Stack direction="column" gap={3}>
-                    {grouped.appearance.map(({ prop, kind }) =>
-                      renderControl(prop, kind),
-                    )}
+                    {grouped.appearance.map(({ prop, kind }) => renderControl(prop, kind))}
                   </Stack>
                 </section>
               ) : null}
               {grouped.behavior.length > 0 ? (
-                <section
-                  className="wui-composer__props-section"
-                  aria-label="Behavior"
-                >
+                <section className="wui-composer__props-section" aria-label="Behavior">
                   <Text
                     as="span"
                     size="xs"
@@ -356,17 +334,12 @@ export function PropsEditor({
                     Behavior
                   </Text>
                   <Stack direction="column" gap={3}>
-                    {grouped.behavior.map(({ prop, kind }) =>
-                      renderControl(prop, kind),
-                    )}
+                    {grouped.behavior.map(({ prop, kind }) => renderControl(prop, kind))}
                   </Stack>
                 </section>
               ) : null}
               {grouped.advanced.length > 0 ? (
-                <section
-                  className="wui-composer__props-section"
-                  aria-label="Advanced"
-                >
+                <section className="wui-composer__props-section" aria-label="Advanced">
                   <Text
                     as="span"
                     size="xs"
@@ -377,9 +350,7 @@ export function PropsEditor({
                     Advanced
                   </Text>
                   <Stack direction="column" gap={3}>
-                    {grouped.advanced.map(({ prop, kind }) =>
-                      renderControl(prop, kind),
-                    )}
+                    {grouped.advanced.map(({ prop, kind }) => renderControl(prop, kind))}
                   </Stack>
                 </section>
               ) : null}

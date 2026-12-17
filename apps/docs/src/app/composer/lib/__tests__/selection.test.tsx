@@ -2,10 +2,7 @@ import { describe, it, expect } from "vitest";
 import { render, screen, act } from "@testing-library/react";
 import { WysiwygCanvas } from "../../components/WysiwygCanvas";
 import { makeNode } from "../tree";
-import {
-  InteractionProvider,
-  useInteractionManager,
-} from "../interaction-manager";
+import { InteractionProvider, useInteractionManager } from "../interaction-manager";
 import type { ComponentNode } from "../tree";
 
 type Api = ReturnType<typeof useInteractionManager>;
@@ -33,9 +30,7 @@ describe("WysiwygCanvas", () => {
     const { container } = renderWithProvider([btn, input]);
 
     const wrapped = container.querySelectorAll("[data-composer-id]");
-    const ids = Array.from(wrapped).map((el) =>
-      (el as HTMLElement).dataset.composerId,
-    );
+    const ids = Array.from(wrapped).map((el) => (el as HTMLElement).dataset.composerId);
     expect(ids).toContain(btn.id);
     expect(ids).toContain(input.id);
   });
@@ -45,12 +40,9 @@ describe("WysiwygCanvas", () => {
 
     const { container, getApi } = renderWithProvider([btn]);
 
-    const wrapper = container.querySelector<HTMLElement>(
-      `[data-composer-id="${btn.id}"]`,
-    );
+    const wrapper = container.querySelector<HTMLElement>(`[data-composer-id="${btn.id}"]`);
     expect(wrapper).not.toBeNull();
-    const inner =
-      (wrapper!.firstElementChild as HTMLElement | null) ?? wrapper!;
+    const inner = (wrapper!.firstElementChild as HTMLElement | null) ?? wrapper!;
     act(() => {
       inner.click();
     });
@@ -64,9 +56,7 @@ describe("WysiwygCanvas", () => {
     });
     expect(getApi().state.selection.primary).toBe("seed-id");
 
-    const stage = container.querySelector<HTMLElement>(
-      ".wui-composer__stage",
-    );
+    const stage = container.querySelector<HTMLElement>(".wui-composer__stage");
     expect(stage).not.toBeNull();
     act(() => {
       stage!.click();
@@ -76,9 +66,7 @@ describe("WysiwygCanvas", () => {
 
   it("applies the viewport preset as maxInlineSize on the stage", () => {
     const { container, getApi } = renderWithProvider([]);
-    const stage = container.querySelector<HTMLElement>(
-      ".wui-composer__stage",
-    )!;
+    const stage = container.querySelector<HTMLElement>(".wui-composer__stage")!;
     act(() => {
       getApi().setViewport("375");
     });

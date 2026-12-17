@@ -1,9 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { act, renderHook } from "@testing-library/react";
-import {
-  InteractionProvider,
-  useInteractionManager,
-} from "../interaction-manager";
+import { InteractionProvider, useInteractionManager } from "../interaction-manager";
 import { makeNode } from "../tree";
 
 describe("useInteractionManager", () => {
@@ -51,7 +48,9 @@ describe("useInteractionManager", () => {
       wrapper: InteractionProvider,
     });
     const node = makeNode("Button");
-    act(() => result.current.startDrag({ kind: "palette", payload: node, pointer: { x: 0, y: 0 } }));
+    act(() =>
+      result.current.startDrag({ kind: "palette", payload: node, pointer: { x: 0, y: 0 } }),
+    );
     expect(result.current.state.drag?.kind).toBe("palette");
     act(() => result.current.endDrag());
     expect(result.current.state.drag).toBeNull();

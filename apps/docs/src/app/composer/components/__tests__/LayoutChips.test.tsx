@@ -77,14 +77,8 @@ describe("LayoutChips", () => {
     const grid = makeNode("Grid", { columns: 4, gap: 2 });
     renderWithInteraction(<LayoutChips node={grid} onUpdate={() => {}} />);
     expect(screen.getByRole("toolbar", { name: "Grid layout" })).toBeInTheDocument();
-    expect(screen.getByRole("slider", { name: "Columns" })).toHaveAttribute(
-      "aria-valuenow",
-      "4",
-    );
-    expect(screen.getByRole("slider", { name: "Gap" })).toHaveAttribute(
-      "aria-valuenow",
-      "2",
-    );
+    expect(screen.getByRole("slider", { name: "Columns" })).toHaveAttribute("aria-valuenow", "4");
+    expect(screen.getByRole("slider", { name: "Gap" })).toHaveAttribute("aria-valuenow", "2");
   });
 
   it("Grid columns slider dispatches numeric onUpdate preserving other props", async () => {

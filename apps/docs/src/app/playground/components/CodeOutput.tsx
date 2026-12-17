@@ -12,10 +12,7 @@ import {
   toast,
 } from "@weiui/react";
 import { getComponentMetadata } from "@weiui/core/registry";
-import {
-  generateWeiRuntimeCode,
-  type WeiTarget,
-} from "../../composer/lib/wei-ast";
+import { generateWeiRuntimeCode, type WeiTarget } from "../../composer/lib/wei-ast";
 import type { ComponentSchema } from "../../../lib/component-schema-loader";
 
 interface Props {
@@ -46,10 +43,7 @@ export function CodeOutput({ schema, props }: Props) {
     ],
     [schema.name, props],
   );
-  const code = useMemo(
-    () => generateWeiRuntimeCode(tree, runtime),
-    [tree, runtime],
-  );
+  const code = useMemo(() => generateWeiRuntimeCode(tree, runtime), [tree, runtime]);
 
   const handleCopy = async () => {
     try {

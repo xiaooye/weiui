@@ -24,9 +24,7 @@ function renderJsx(input: CodeGenInput, indent = 0): string {
   const { component, props } = input;
   const ind = " ".repeat(indent);
   const childrenValue = props.children;
-  const propsOmit = Object.fromEntries(
-    Object.entries(props).filter(([k]) => k !== "children"),
-  );
+  const propsOmit = Object.fromEntries(Object.entries(props).filter(([k]) => k !== "children"));
   const propsStr = Object.entries(propsOmit)
     .filter(([, v]) => v !== undefined && v !== null && v !== "")
     .map(([k, v]) => {

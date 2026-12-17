@@ -20,7 +20,9 @@ export function Accordion({ children, type = "single", defaultValue = [] }: Acco
     <AccordionContext.Provider
       value={{ expandedItems: new Set(state.expanded), toggleItem: controller.toggle, type }}
     >
-      <div data-wui-component="accordion" data-part="root">{children}</div>
+      <div data-wui-component="accordion" data-part="root">
+        {children}
+      </div>
     </AccordionContext.Provider>
   );
 }

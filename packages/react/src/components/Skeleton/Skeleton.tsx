@@ -27,7 +27,17 @@ function toCssLength(v: string | number | undefined): string | undefined {
 
 export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
   (
-    { variant = "rect", visible = true, width, height, count = 1, style, children, className, ...props },
+    {
+      variant = "rect",
+      visible = true,
+      width,
+      height,
+      count = 1,
+      style,
+      children,
+      className,
+      ...props
+    },
     ref,
   ) => {
     if (!visible) return <>{children}</>;

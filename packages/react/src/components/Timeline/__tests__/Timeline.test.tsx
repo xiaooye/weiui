@@ -31,8 +31,7 @@ describe("Timeline", () => {
         <TimelineItem title="Deployed" description="Shipped to production" />
       </Timeline>,
     );
-    expect(screen.getByText("Shipped to production"))
-      .toHaveClass("wui-timeline-item__description");
+    expect(screen.getByText("Shipped to production")).toHaveClass("wui-timeline-item__description");
   });
 
   it("omits description node when not provided", () => {
@@ -50,8 +49,7 @@ describe("Timeline", () => {
         <TimelineItem title="Deployed" time="2 hours ago" />
       </Timeline>,
     );
-    expect(screen.getByText("2 hours ago"))
-      .toHaveClass("wui-timeline-item__time");
+    expect(screen.getByText("2 hours ago")).toHaveClass("wui-timeline-item__time");
   });
 
   it("renders decorative indicator (dot + line) marked aria-hidden", () => {

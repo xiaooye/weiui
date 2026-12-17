@@ -37,9 +37,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr");
   const [viewport, setViewport] = useState<ViewportPreset>("100%");
 
-  const isComposable =
-    component !== undefined &&
-    PALETTE_ITEMS.some((p) => p.type === component);
+  const isComposable = component !== undefined && PALETTE_ITEMS.some((p) => p.type === component);
 
   const onCopy = async () => {
     if (!code) return;

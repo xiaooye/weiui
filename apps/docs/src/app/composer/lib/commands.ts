@@ -85,14 +85,42 @@ export function buildCommands({
 
   if (hasSelection) {
     out.push(
-      { id: "delete", label: "Delete selection", group: "Edit", shortcut: "⌫", run: dispatch.deleteSelected },
-      { id: "duplicate", label: "Duplicate selection", group: "Edit", shortcut: "⌘D", run: dispatch.duplicate },
+      {
+        id: "delete",
+        label: "Delete selection",
+        group: "Edit",
+        shortcut: "⌫",
+        run: dispatch.deleteSelected,
+      },
+      {
+        id: "duplicate",
+        label: "Duplicate selection",
+        group: "Edit",
+        shortcut: "⌘D",
+        run: dispatch.duplicate,
+      },
       { id: "copy", label: "Copy", group: "Edit", shortcut: "⌘C", run: dispatch.copy },
       { id: "paste", label: "Paste", group: "Edit", shortcut: "⌘V", run: dispatch.paste },
-      { id: "wrap-stack-row", label: "Wrap in Stack (row)", group: "Edit", run: () => dispatch.wrap("Stack-row") },
-      { id: "wrap-stack-col", label: "Wrap in Stack (column)", group: "Edit", run: () => dispatch.wrap("Stack-column") },
+      {
+        id: "wrap-stack-row",
+        label: "Wrap in Stack (row)",
+        group: "Edit",
+        run: () => dispatch.wrap("Stack-row"),
+      },
+      {
+        id: "wrap-stack-col",
+        label: "Wrap in Stack (column)",
+        group: "Edit",
+        run: () => dispatch.wrap("Stack-column"),
+      },
       { id: "wrap-card", label: "Wrap in Card", group: "Edit", run: () => dispatch.wrap("Card") },
-      { id: "parent", label: "Select parent", group: "Edit", shortcut: "⌥↑", run: dispatch.selectParent },
+      {
+        id: "parent",
+        label: "Select parent",
+        group: "Edit",
+        shortcut: "⌥↑",
+        run: dispatch.selectParent,
+      },
     );
   }
 

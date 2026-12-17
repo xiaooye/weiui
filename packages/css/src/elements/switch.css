@@ -31,7 +31,11 @@
     box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
   }
   .wui-switch__input:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--wui-color-muted) 80%, var(--wui-color-foreground) 20%);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-muted) 80%,
+      var(--wui-color-foreground) 20%
+    );
   }
   .wui-switch__input:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -41,7 +45,11 @@
     background-color: var(--wui-color-primary);
   }
   .wui-switch__input:checked:hover:not(:disabled) {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 90%, var(--wui-color-foreground) 10%);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-primary) 90%,
+      var(--wui-color-foreground) 10%
+    );
   }
   .wui-switch__input:checked::before {
     inset-inline-start: 18px;
@@ -102,25 +110,61 @@
     color: var(--wui-color-muted-foreground);
   }
   /* Require wider track when labels present */
-  .wui-switch--with-track-labels .wui-switch__input { inline-size: 48px; }
-  .wui-switch--with-track-labels .wui-switch__input:checked::before { inset-inline-start: 30px; }
-  .wui-switch--with-track-labels.wui-switch--sm .wui-switch__input { inline-size: 38px; }
-  .wui-switch--with-track-labels.wui-switch--sm .wui-switch__input:checked::before { inset-inline-start: 24px; }
-  .wui-switch--with-track-labels.wui-switch--lg .wui-switch__input { inline-size: 56px; }
-  .wui-switch--with-track-labels.wui-switch--lg .wui-switch__input:checked::before { inset-inline-start: 34px; }
+  .wui-switch--with-track-labels .wui-switch__input {
+    inline-size: 48px;
+  }
+  .wui-switch--with-track-labels .wui-switch__input:checked::before {
+    inset-inline-start: 30px;
+  }
+  .wui-switch--with-track-labels.wui-switch--sm .wui-switch__input {
+    inline-size: 38px;
+  }
+  .wui-switch--with-track-labels.wui-switch--sm .wui-switch__input:checked::before {
+    inset-inline-start: 24px;
+  }
+  .wui-switch--with-track-labels.wui-switch--lg .wui-switch__input {
+    inline-size: 56px;
+  }
+  .wui-switch--with-track-labels.wui-switch--lg .wui-switch__input:checked::before {
+    inset-inline-start: 34px;
+  }
   /* Show the relevant label based on state */
-  .wui-switch__input:checked ~ .wui-switch__track-label--on { opacity: 1; }
-  .wui-switch__input:not(:checked) ~ .wui-switch__track-label--off { opacity: 1; }
+  .wui-switch__input:checked ~ .wui-switch__track-label--on {
+    opacity: 1;
+  }
+  .wui-switch__input:not(:checked) ~ .wui-switch__track-label--off {
+    opacity: 1;
+  }
 
   /* Sizes */
-  .wui-switch--sm .wui-switch__input { inline-size: 28px; block-size: 16px; }
-  .wui-switch--sm .wui-switch__input::before { inline-size: 12px; block-size: 12px; }
-  .wui-switch--sm .wui-switch__input:checked::before { inset-inline-start: 14px; }
-  .wui-switch--sm .wui-switch__label { font-size: var(--wui-font-size-xs); }
-  .wui-switch--lg .wui-switch__input { inline-size: 44px; block-size: 24px; }
-  .wui-switch--lg .wui-switch__input::before { inline-size: 20px; block-size: 20px; }
-  .wui-switch--lg .wui-switch__input:checked::before { inset-inline-start: 22px; }
-  .wui-switch--lg .wui-switch__label { font-size: var(--wui-font-size-base); }
+  .wui-switch--sm .wui-switch__input {
+    inline-size: 28px;
+    block-size: 16px;
+  }
+  .wui-switch--sm .wui-switch__input::before {
+    inline-size: 12px;
+    block-size: 12px;
+  }
+  .wui-switch--sm .wui-switch__input:checked::before {
+    inset-inline-start: 14px;
+  }
+  .wui-switch--sm .wui-switch__label {
+    font-size: var(--wui-font-size-xs);
+  }
+  .wui-switch--lg .wui-switch__input {
+    inline-size: 44px;
+    block-size: 24px;
+  }
+  .wui-switch--lg .wui-switch__input::before {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .wui-switch--lg .wui-switch__input:checked::before {
+    inset-inline-start: 22px;
+  }
+  .wui-switch--lg .wui-switch__label {
+    font-size: var(--wui-font-size-base);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .wui-switch__input,
     .wui-switch__input::before {

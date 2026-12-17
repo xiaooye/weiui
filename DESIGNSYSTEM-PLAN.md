@@ -15,13 +15,13 @@
 
 Organizations without a shared design system pay a recurring tax:
 
-| Problem | Cost |
-|---------|------|
-| **Inconsistent UI across products** | Brand dilution, user confusion, duplicated QA effort |
-| **Accessibility as afterthought** | Legal exposure, remediation sprints, exclusion of users |
-| **Designer–developer handoff friction** | Designers specify in Figma, developers reinterpret in code — drift compounds |
-| **Duplicated component work** | Every team builds their own button, modal, select — differently |
-| **Styling unmaintainable at scale** | Inline utility classes scattered across hundreds of files with no single source of truth |
+| Problem                                 | Cost                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| **Inconsistent UI across products**     | Brand dilution, user confusion, duplicated QA effort                                     |
+| **Accessibility as afterthought**       | Legal exposure, remediation sprints, exclusion of users                                  |
+| **Designer–developer handoff friction** | Designers specify in Figma, developers reinterpret in code — drift compounds             |
+| **Duplicated component work**           | Every team builds their own button, modal, select — differently                          |
+| **Styling unmaintainable at scale**     | Inline utility classes scattered across hundreds of files with no single source of truth |
 
 ### What WeiUI provides
 
@@ -37,14 +37,15 @@ Organizations without a shared design system pay a recurring tax:
 
 Every existing component library forces a tradeoff:
 
-| Library | Strength | Weakness |
-|---------|----------|----------|
-| **shadcn/ui** | Ownership (copy-paste) | React-only, no centralized updates, designers can't contribute |
-| **Headless UI** | Accessibility + flexibility | No styling, limited component set (~15), high learning curve |
-| **HeroUI** | Complete + accessible | React-locked, Tailwind v4 required, bundle size |
-| **Bulma** | Framework-agnostic, CSS-only | No JS behavior, no accessibility guarantees, no dark mode logic |
+| Library         | Strength                     | Weakness                                                        |
+| --------------- | ---------------------------- | --------------------------------------------------------------- |
+| **shadcn/ui**   | Ownership (copy-paste)       | React-only, no centralized updates, designers can't contribute  |
+| **Headless UI** | Accessibility + flexibility  | No styling, limited component set (~15), high learning curve    |
+| **HeroUI**      | Complete + accessible        | React-locked, Tailwind v4 required, bundle size                 |
+| **Bulma**       | Framework-agnostic, CSS-only | No JS behavior, no accessibility guarantees, no dark mode logic |
 
 **The gap nobody fills:**
+
 - No library offers a **designer-friendly token system** that non-coders can modify
 - No library **enforces WCAG AAA** (not just AA) as a hard requirement
 - No library provides **three consumption layers** (CSS-only → headless → styled)
@@ -59,12 +60,12 @@ WeiUI solves this by making the design system **the product**, not an afterthoug
 
 WeiUI draws from proven systems, taking the strongest pattern from each:
 
-| System | What WeiUI takes from it |
-|--------|--------------------------|
-| **Bulma** | CSS-only layer with class-based API, zero JS requirement, readable naming |
+| System          | What WeiUI takes from it                                                        |
+| --------------- | ------------------------------------------------------------------------------- |
+| **Bulma**       | CSS-only layer with class-based API, zero JS requirement, readable naming       |
 | **Headless UI** | Accessible behavior hooks, data-attribute state management, unstyled primitives |
-| **shadcn/ui** | CLI-driven `add` command (copy-paste ownership), tailwind-variants for styling |
-| **Volt UI** | Polished component design language, variant system depth, visual refinement |
+| **shadcn/ui**   | CLI-driven `add` command (copy-paste ownership), tailwind-variants for styling  |
+| **Volt UI**     | Polished component design language, variant system depth, visual refinement     |
 
 The three-layer architecture is WeiUI's original contribution — no existing system offers CSS-only, headless, and styled tiers from a single token source with AAA enforcement across all layers.
 
@@ -108,13 +109,13 @@ Plus:
 
 ### Who uses what
 
-| User | Layers they use | Example |
-|------|----------------|---------|
-| **Designer** | Tokens (JSON/Figma) | Edit tokens in a visual tool, export to code |
-| **Static site developer** | Layer 1 (CSS-only) | Drop in a stylesheet, use class names, no JS needed |
-| **React developer (custom design)** | Layer 2 (headless) | Get accessible behavior, apply own styles |
-| **React developer (fast ship)** | Layer 3 (styled) | Import polished components, customize via tokens |
-| **Any framework developer** | Layer 1 + vanilla JS | CSS tokens + write own behavior in Vue/Svelte/Angular |
+| User                                | Layers they use      | Example                                               |
+| ----------------------------------- | -------------------- | ----------------------------------------------------- |
+| **Designer**                        | Tokens (JSON/Figma)  | Edit tokens in a visual tool, export to code          |
+| **Static site developer**           | Layer 1 (CSS-only)   | Drop in a stylesheet, use class names, no JS needed   |
+| **React developer (custom design)** | Layer 2 (headless)   | Get accessible behavior, apply own styles             |
+| **React developer (fast ship)**     | Layer 3 (styled)     | Import polished components, customize via tokens      |
+| **Any framework developer**         | Layer 1 + vanilla JS | CSS tokens + write own behavior in Vue/Svelte/Angular |
 
 ---
 
@@ -132,18 +133,18 @@ This tiered approach reflects the reality that accent/status colors serve as UI 
 
 **What WCAG AAA requires (beyond AA):**
 
-| Criterion | AA Requirement | AAA Requirement |
-|-----------|---------------|-----------------|
-| **Text contrast** | 4.5:1 normal, 3:1 large | **7:1 normal, 4.5:1 large** |
-| **Non-text contrast** | 3:1 | **3:1** (same) |
-| **Target size** | 24×24px | **44×44px minimum** |
-| **Timing** | Can extend | **No time limits** |
-| **Motion** | Can reduce | **Can disable entirely** |
-| **Reading level** | — | **Lower secondary education level** |
-| **Focus visible** | Visible | **Enhanced: 2px+ contrasting border** |
-| **Reflow** | 320px | **320px** (same) |
-| **Text spacing** | Adjustable | **Adjustable** |
-| **Headings** | Present | **Descriptive and properly nested** |
+| Criterion             | AA Requirement          | AAA Requirement                       |
+| --------------------- | ----------------------- | ------------------------------------- |
+| **Text contrast**     | 4.5:1 normal, 3:1 large | **7:1 normal, 4.5:1 large**           |
+| **Non-text contrast** | 3:1                     | **3:1** (same)                        |
+| **Target size**       | 24×24px                 | **44×44px minimum**                   |
+| **Timing**            | Can extend              | **No time limits**                    |
+| **Motion**            | Can reduce              | **Can disable entirely**              |
+| **Reading level**     | —                       | **Lower secondary education level**   |
+| **Focus visible**     | Visible                 | **Enhanced: 2px+ contrasting border** |
+| **Reflow**            | 320px                   | **320px** (same)                      |
+| **Text spacing**      | Adjustable              | **Adjustable**                        |
+| **Headings**          | Present                 | **Descriptive and properly nested**   |
 
 **How WeiUI enforces this:**
 
@@ -157,15 +158,15 @@ This tiered approach reflects the reality that accent/status colors serve as UI 
 
 **Scope — what the system enforces vs. what requires content discipline:**
 
-| Enforced by WeiUI (automated) | Requires content/usage discipline (documented) |
-|---|---|
-| 7:1 contrast for normal text, 4.5:1 for large text | Reading level (lower secondary education) |
-| 44×44px minimum touch targets | Descriptive, properly nested headings |
-| 3px+ focus indicators with 2px offset | Meaningful link text |
-| Keyboard navigation per WAI-ARIA patterns | No time limits (application-level concern) |
-| Motion opt-in via `prefers-reduced-motion` | Text spacing adjustability (layout-level concern) |
-| `aria-*` attributes wired automatically | Alternative text for images |
-| Live region announcements for state changes | Cognitive load and plain language |
+| Enforced by WeiUI (automated)                      | Requires content/usage discipline (documented)    |
+| -------------------------------------------------- | ------------------------------------------------- |
+| 7:1 contrast for normal text, 4.5:1 for large text | Reading level (lower secondary education)         |
+| 44×44px minimum touch targets                      | Descriptive, properly nested headings             |
+| 3px+ focus indicators with 2px offset              | Meaningful link text                              |
+| Keyboard navigation per WAI-ARIA patterns          | No time limits (application-level concern)        |
+| Motion opt-in via `prefers-reduced-motion`         | Text spacing adjustability (layout-level concern) |
+| `aria-*` attributes wired automatically            | Alternative text for images                       |
+| Live region announcements for state changes        | Cognitive load and plain language                 |
 
 WeiUI enforces every AAA criterion that a component library can control at build time and runtime. Content-level AAA criteria are documented with guidance for consuming teams but cannot be enforced at the library level.
 
@@ -214,6 +215,7 @@ Designers should be able to modify the design system without writing code.
 ```
 
 **Why OKLCH color space:**
+
 - Perceptually uniform (unlike HSL where "50% lightness" looks different for different hues)
 - Better for generating accessible color scales (predictable contrast ratios)
 - Native CSS support: `oklch(0.7 0.15 230)`
@@ -276,28 +278,28 @@ Components use the **compound component pattern** — small, composable pieces r
 
 ### Core
 
-| Layer | Technology | Rationale |
-|-------|-----------|-----------|
-| **Monorepo** | Turborepo + pnpm workspaces | Fast builds, dependency hoisting, proven at scale |
-| **Language** | TypeScript strict | Type-safe APIs, IntelliSense, zero `any` |
-| **Build** | tsup (esbuild-based) | Fast bundling, ESM + CJS dual output, tree-shaking |
-| **CSS** | PostCSS + Lightning CSS | Modern CSS transforms, OKLCH support, minification |
-| **Testing** | Vitest + Playwright + axe-core | Unit + visual regression + accessibility |
-| **Docs** | Next.js 16 + MDX | Interactive documentation site |
-| **Linting** | ESLint + Stylelint + custom a11y rules | Code quality + CSS quality + accessibility linting |
-| **CI** | GitHub Actions | Build, test, publish, deploy docs |
+| Layer        | Technology                             | Rationale                                          |
+| ------------ | -------------------------------------- | -------------------------------------------------- |
+| **Monorepo** | Turborepo + pnpm workspaces            | Fast builds, dependency hoisting, proven at scale  |
+| **Language** | TypeScript strict                      | Type-safe APIs, IntelliSense, zero `any`           |
+| **Build**    | tsup (esbuild-based)                   | Fast bundling, ESM + CJS dual output, tree-shaking |
+| **CSS**      | PostCSS + Lightning CSS                | Modern CSS transforms, OKLCH support, minification |
+| **Testing**  | Vitest + Playwright + axe-core         | Unit + visual regression + accessibility           |
+| **Docs**     | Next.js 16 + MDX                       | Interactive documentation site                     |
+| **Linting**  | ESLint + Stylelint + custom a11y rules | Code quality + CSS quality + accessibility linting |
+| **CI**       | GitHub Actions                         | Build, test, publish, deploy docs                  |
 
 ### Per Package
 
-| Package | Key Dependencies |
-|---------|-----------------|
-| `@weiui/tokens` | Style Dictionary, W3C design tokens parser |
-| `@weiui/css` | PostCSS, Lightning CSS (no JS runtime deps) |
-| `@weiui/headless` | React 19, @floating-ui/react (positioning) |
-| `@weiui/react` | @weiui/headless, @weiui/css, tailwind-variants |
-| `@weiui/icons` | SVGO, @svgr/core |
-| `@weiui/cli` | Commander, chalk, prompts |
-| `@weiui/a11y` | axe-core, color.js (OKLCH contrast calculation) |
+| Package           | Key Dependencies                                |
+| ----------------- | ----------------------------------------------- |
+| `@weiui/tokens`   | Style Dictionary, W3C design tokens parser      |
+| `@weiui/css`      | PostCSS, Lightning CSS (no JS runtime deps)     |
+| `@weiui/headless` | React 19, @floating-ui/react (positioning)      |
+| `@weiui/react`    | @weiui/headless, @weiui/css, tailwind-variants  |
+| `@weiui/icons`    | SVGO, @svgr/core                                |
+| `@weiui/cli`      | Commander, chalk, prompts                       |
+| `@weiui/a11y`     | axe-core, color.js (OKLCH contrast calculation) |
 
 ---
 
@@ -386,6 +388,7 @@ Tier 3: Component Tokens (scoped overrides)
 **Dark mode is an automatic token transformation:**
 
 The CLI generates dark mode tokens by:
+
 1. Swapping semantic mappings (background ↔ foreground direction)
 2. Adjusting lightness values in OKLCH while preserving chroma and hue
 3. Validating all pairs still meet 7:1 contrast (AAA)
@@ -532,9 +535,12 @@ The CLI generates dark mode tokens by:
 ```
 
 **All animations wrapped in motion preference check:**
+
 ```css
 @media (prefers-reduced-motion: no-preference) {
-  .wui-animate-fade-in { animation: wui-fade-in var(--wui-duration-normal) var(--wui-easing-out); }
+  .wui-animate-fade-in {
+    animation: wui-fade-in var(--wui-duration-normal) var(--wui-easing-out);
+  }
 }
 ```
 
@@ -736,27 +742,35 @@ weiui/
 ### 8.1 Component List (Layer 3: @weiui/react)
 
 **Layout (6):**
+
 - Container, Stack, Grid, Divider, Spacer, AspectRatio
 
 **Data Display (10):**
+
 - Avatar, Badge, Card, Chip, Code, Kbd, List, Skeleton, Table, Timeline
 
 **Data Entry (12):**
+
 - Button, Checkbox, ColorPicker, DatePicker, Input, NumberInput, PinInput, RadioGroup, Select, Slider, Switch, Textarea
 
 **Feedback (6):**
+
 - Alert, CircularProgress, LinearProgress, Spinner, Toast, EmptyState
 
 **Navigation (6):**
+
 - Breadcrumb, Link, Menu, Pagination, Stepper, Tabs
 
 **Overlay (5):**
+
 - Dialog, Drawer, Dropdown, Popover, Tooltip
 
 **Typography (4):**
+
 - Heading, Text, Label, Blockquote
 
 **Utility (4):**
+
 - FocusTrap, Portal, ScrollArea, VisuallyHidden
 
 **Total: 53 components**
@@ -772,9 +786,7 @@ import { useButton } from "@weiui/headless";
 import { buttonVariants, type ButtonVariants } from "./Button.styles";
 import { cn } from "@weiui/react/utils";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    ButtonVariants {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, ButtonVariants {
   /** Content to render inside the button */
   children: React.ReactNode;
   /** Whether the button is in a loading state */
@@ -799,7 +811,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       className,
       ...props
     },
-    ref
+    ref,
   ) => {
     const { buttonProps } = useButton({
       disabled: disabled || loading,
@@ -820,7 +832,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {endIcon && <span className="wui-button-icon">{endIcon}</span>}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";
@@ -865,11 +877,33 @@ export const buttonVariants = tv({
     },
   },
   compoundVariants: [
-    { variant: "solid", color: "primary", className: "bg-[var(--wui-color-primary)] hover:brightness-110 active:brightness-95" },
-    { variant: "solid", color: "destructive", className: "bg-[var(--wui-color-destructive)] hover:brightness-110 active:brightness-95" },
-    { variant: "outline", color: "primary", className: "border-[var(--wui-color-primary)] text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/5" },
-    { variant: "ghost", color: "primary", className: "text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/5" },
-    { variant: "soft", color: "primary", className: "bg-[var(--wui-color-primary)]/10 text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/15" },
+    {
+      variant: "solid",
+      color: "primary",
+      className: "bg-[var(--wui-color-primary)] hover:brightness-110 active:brightness-95",
+    },
+    {
+      variant: "solid",
+      color: "destructive",
+      className: "bg-[var(--wui-color-destructive)] hover:brightness-110 active:brightness-95",
+    },
+    {
+      variant: "outline",
+      color: "primary",
+      className:
+        "border-[var(--wui-color-primary)] text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/5",
+    },
+    {
+      variant: "ghost",
+      color: "primary",
+      className: "text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/5",
+    },
+    {
+      variant: "soft",
+      color: "primary",
+      className:
+        "bg-[var(--wui-color-primary)]/10 text-[var(--wui-color-primary)] hover:bg-[var(--wui-color-primary)]/15",
+    },
   ],
   defaultVariants: {
     variant: "solid",
@@ -885,12 +919,12 @@ export type ButtonVariants = Parameters<typeof buttonVariants>[0];
 
 Simple components (Button, Badge, Card) use `useState`. Complex interactive components use `useReducer` with typed action discriminators to keep interdependent state transitions explicit:
 
-| Complexity | Components | Approach |
-|------------|-----------|----------|
-| **Low** | Button, Badge, Card, Avatar | `useState` — one or two independent booleans |
-| **Medium** | Tabs, Accordion, Toggle | `useState` — single active index or open/closed |
-| **High** | Select, Combobox, Menu | `useReducer` — highlight index, open/close, selection, and typeahead buffer are interdependent |
-| **Very high** | DatePicker, ColorPicker | `useReducer` — calendar navigation, range selection, view mode switching, min/max constraints |
+| Complexity    | Components                  | Approach                                                                                       |
+| ------------- | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Low**       | Button, Badge, Card, Avatar | `useState` — one or two independent booleans                                                   |
+| **Medium**    | Tabs, Accordion, Toggle     | `useState` — single active index or open/closed                                                |
+| **High**      | Select, Combobox, Menu      | `useReducer` — highlight index, open/close, selection, and typeahead buffer are interdependent |
+| **Very high** | DatePicker, ColorPicker     | `useReducer` — calendar navigation, range selection, view mode switching, min/max constraints  |
 
 **Controlled/uncontrolled pattern:**
 
@@ -936,16 +970,16 @@ Every interactive component uses enhanced focus indicators:
 
 Every component implements the appropriate WAI-ARIA keyboard pattern:
 
-| Component | Keys | Behavior |
-|-----------|------|----------|
-| **Button** | Enter, Space | Activate |
-| **Menu** | Arrow Up/Down, Home, End, A-Z | Navigate items |
-| **Dialog** | Escape, Tab (trapped) | Close, cycle focus |
-| **Tabs** | Arrow Left/Right, Home, End | Switch tabs |
-| **Combobox** | Arrow Up/Down, Enter, Escape | Navigate options, select, close |
-| **Select** | Arrow Up/Down, Enter, Space, Escape | Navigate, select, close |
-| **Accordion** | Arrow Up/Down, Home, End, Enter, Space | Navigate, toggle |
-| **Slider** | Arrow Left/Right, Home, End, Page Up/Down | Adjust value |
+| Component     | Keys                                      | Behavior                        |
+| ------------- | ----------------------------------------- | ------------------------------- |
+| **Button**    | Enter, Space                              | Activate                        |
+| **Menu**      | Arrow Up/Down, Home, End, A-Z             | Navigate items                  |
+| **Dialog**    | Escape, Tab (trapped)                     | Close, cycle focus              |
+| **Tabs**      | Arrow Left/Right, Home, End               | Switch tabs                     |
+| **Combobox**  | Arrow Up/Down, Enter, Escape              | Navigate options, select, close |
+| **Select**    | Arrow Up/Down, Enter, Space, Escape       | Navigate, select, close         |
+| **Accordion** | Arrow Up/Down, Home, End, Enter, Space    | Navigate, toggle                |
+| **Slider**    | Arrow Left/Right, Home, End, Page Up/Down | Adjust value                    |
 
 ### 9.3 Screen Reader Support
 
@@ -971,7 +1005,7 @@ import { oklch, wcagContrast } from "color.js";
 export function validateContrastAAA(
   foreground: string,
   background: string,
-  isLargeText: boolean = false
+  isLargeText: boolean = false,
 ): { passes: boolean; ratio: number; required: number } {
   const ratio = wcagContrast(foreground, background);
   const required = isLargeText ? 4.5 : 7.0; // AAA requirements
@@ -1065,6 +1099,7 @@ $ weiui theme --primary "#2563eb"
 ## 12. Implementation Phases
 
 ### Phase 1: Foundation (Tokens + CSS + CLI)
+
 1. Monorepo setup (Turborepo + pnpm)
 2. Token architecture (@weiui/tokens) — primitives, semantic, component tokens
 3. Token build pipeline — JSON → CSS/TS/Tailwind/Figma
@@ -1075,6 +1110,7 @@ $ weiui theme --primary "#2563eb"
 8. Documentation site scaffold
 
 ### Phase 2: Headless Layer
+
 9. Core hooks: use-dialog, use-menu, use-listbox, use-combobox
 10. Core hooks: use-tabs, use-tooltip, use-toggle, use-disclosure
 11. Utility hooks: use-focus-trap, use-keyboard-nav, use-outside-click
@@ -1084,6 +1120,7 @@ $ weiui theme --primary "#2563eb"
 15. Keyboard navigation testing framework
 
 ### Phase 3: Styled Components (React)
+
 16. WeiUIProvider (theme + a11y context)
 17. Core components: Button, Input, Textarea, Select, Checkbox, Switch, Radio
 18. Layout components: Container, Stack, Grid, Divider
@@ -1094,6 +1131,7 @@ $ weiui theme --primary "#2563eb"
 23. Complex: DatePicker, ColorPicker, Combobox, PinInput
 
 ### Phase 4: Polish & Documentation
+
 24. Interactive documentation site with live examples
 25. Component playground / sandbox
 26. Visual component composer (drag-and-drop page assembly → code export)
@@ -1105,6 +1143,7 @@ $ weiui theme --primary "#2563eb"
 32. Contributing guide + changelog
 
 ### Phase 5: Deploy
+
 32. Publish packages to npm
 33. Deploy docs to ui.wei-dev.com
 34. GitHub repository setup (issues, discussions, CI)
@@ -1192,10 +1231,19 @@ BEM-inspired with `wui-` prefix to avoid collisions:
 **States use data attributes (not classes) for behavior coupling:**
 
 ```css
-.wui-button[data-disabled] { opacity: 0.5; cursor: not-allowed; }
-.wui-button[data-loading] { position: relative; }
-.wui-button[data-active] { transform: scale(0.98); }
-.wui-button[data-focus-visible] { outline: 3px solid var(--wui-color-ring); }
+.wui-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.wui-button[data-loading] {
+  position: relative;
+}
+.wui-button[data-active] {
+  transform: scale(0.98);
+}
+.wui-button[data-focus-visible] {
+  outline: 3px solid var(--wui-color-ring);
+}
 ```
 
 This mirrors Headless UI's data-attribute approach and enables CSS-only state styling.
@@ -1212,13 +1260,13 @@ All custom properties are prefixed with `--wui-` and follow a hierarchy:
 
 ### 14.4 Specificity Budget
 
-| Selector Type | Max Specificity | Usage |
-|---------------|----------------|-------|
-| Element selectors | 0-0-1 | Reset layer only |
-| Single class | 0-1-0 | Base component styles |
-| Class + data attribute | 0-2-0 | Component state styles |
-| Class + pseudo-class | 0-2-0 | Hover, focus states |
-| Utility classes | 0-1-0 (in top layer) | Override utilities |
+| Selector Type          | Max Specificity      | Usage                  |
+| ---------------------- | -------------------- | ---------------------- |
+| Element selectors      | 0-0-1                | Reset layer only       |
+| Single class           | 0-1-0                | Base component styles  |
+| Class + data attribute | 0-2-0                | Component state styles |
+| Class + pseudo-class   | 0-2-0                | Hover, focus states    |
+| Utility classes        | 0-1-0 (in top layer) | Override utilities     |
 
 **No `!important` ever.** The cascade layer system eliminates the need.
 
@@ -1286,7 +1334,7 @@ Styled components accept responsive prop values:
 <Stack direction={{ base: "column", md: "row" }} gap={{ base: 4, lg: 6 }}>
   <Box flex={{ base: "none", md: 1 }}>Sidebar</Box>
   <Box flex={2}>Content</Box>
-</Stack>
+</Stack>;
 ```
 
 ---
@@ -1305,22 +1353,28 @@ All components support right-to-left text direction via the `dir` attribute:
 
 ```css
 /* ✗ Physical properties (breaks in RTL) */
-.wui-button { padding-left: 16px; margin-right: 8px; }
+.wui-button {
+  padding-left: 16px;
+  margin-right: 8px;
+}
 
 /* ✓ Logical properties (works in both LTR and RTL) */
-.wui-button { padding-inline-start: 16px; margin-inline-end: 8px; }
+.wui-button {
+  padding-inline-start: 16px;
+  margin-inline-end: 8px;
+}
 ```
 
 **Property mapping:**
 
-| Physical | Logical |
-|----------|---------|
-| `left` / `right` | `inset-inline-start` / `inset-inline-end` |
+| Physical                         | Logical                                       |
+| -------------------------------- | --------------------------------------------- |
+| `left` / `right`                 | `inset-inline-start` / `inset-inline-end`     |
 | `padding-left` / `padding-right` | `padding-inline-start` / `padding-inline-end` |
-| `margin-left` / `margin-right` | `margin-inline-start` / `margin-inline-end` |
-| `border-left` / `border-right` | `border-inline-start` / `border-inline-end` |
-| `text-align: left` | `text-align: start` |
-| `float: left` | `float: inline-start` |
+| `margin-left` / `margin-right`   | `margin-inline-start` / `margin-inline-end`   |
+| `border-left` / `border-right`   | `border-inline-start` / `border-inline-end`   |
+| `text-align: left`               | `text-align: start`                           |
+| `float: left`                    | `float: inline-start`                         |
 
 ### 16.2 Translation-Ready
 
@@ -1333,7 +1387,7 @@ All components support right-to-left text direction via the `dir` attribute:
   <Select.Content>
     <Select.Empty>No results found</Select.Empty>
   </Select.Content>
-</Select>
+</Select>;
 ```
 
 - The `WeiUIProvider` accepts a `locale` object for global label overrides:
@@ -1382,7 +1436,7 @@ Components that fetch data support React Suspense:
 ```tsx
 <Suspense fallback={<Table.Skeleton rows={5} />}>
   <AsyncDataTable />
-</Suspense>
+</Suspense>;
 ```
 
 Every component has a `.Skeleton` variant for loading states.
@@ -1393,18 +1447,19 @@ Every component has a `.Skeleton` variant for loading states.
 
 ### 18.1 Bundle Size Targets
 
-| Package | Target (gzipped) | Contents |
-|---------|------------------|----------|
-| `@weiui/tokens` (CSS) | < 3 KB | CSS custom properties only |
-| `@weiui/css` (full) | < 15 KB | All CSS-only components |
-| `@weiui/css` (per-component) | < 1 KB each | Individual component CSS |
-| `@weiui/headless` (full) | < 20 KB | All hooks + compound components |
-| `@weiui/headless` (per-hook) | < 2 KB each | Individual hooks |
-| `@weiui/react` (per-component, simple) | < 5 KB each | Styled component + headless dep (incremental) |
-| `@weiui/react` (per-component, complex) | < 8 KB each | DatePicker, Combobox, ColorPicker (incremental) |
-| `@weiui/icons` (per-icon) | < 0.5 KB each | Individual SVG icon |
+| Package                                 | Target (gzipped) | Contents                                        |
+| --------------------------------------- | ---------------- | ----------------------------------------------- |
+| `@weiui/tokens` (CSS)                   | < 3 KB           | CSS custom properties only                      |
+| `@weiui/css` (full)                     | < 15 KB          | All CSS-only components                         |
+| `@weiui/css` (per-component)            | < 1 KB each      | Individual component CSS                        |
+| `@weiui/headless` (full)                | < 20 KB          | All hooks + compound components                 |
+| `@weiui/headless` (per-hook)            | < 2 KB each      | Individual hooks                                |
+| `@weiui/react` (per-component, simple)  | < 5 KB each      | Styled component + headless dep (incremental)   |
+| `@weiui/react` (per-component, complex) | < 8 KB each      | DatePicker, Combobox, ColorPicker (incremental) |
+| `@weiui/icons` (per-icon)               | < 0.5 KB each    | Individual SVG icon                             |
 
 **Measurement rules:**
+
 - Per-component sizes are **incremental** — the cost of adding one component to a bundle that already includes shared dependencies (`@floating-ui/react`, `tailwind-variants`)
 - Shared dependencies are counted once in the full package budget, not per-component
 - Budgets enforced in CI via size-limit or bundlemon
@@ -1419,12 +1474,12 @@ Every component has a `.Skeleton` variant for loading states.
 
 ### 18.3 Core Web Vitals Targets
 
-| Metric | Target |
-|--------|--------|
-| LCP | < 1.5s |
+| Metric    | Target  |
+| --------- | ------- |
+| LCP       | < 1.5s  |
 | FID / INP | < 100ms |
-| CLS | < 0.05 |
-| TBT | < 150ms |
+| CLS       | < 0.05  |
+| TBT       | < 150ms |
 
 ---
 
@@ -1432,14 +1487,14 @@ Every component has a `.Skeleton` variant for loading states.
 
 ### 19.1 Browser Matrix
 
-| Browser | Minimum Version | Notes |
-|---------|----------------|-------|
-| Chrome | 105+ | Full support including OKLCH, container queries |
-| Firefox | 113+ | Full support |
-| Safari | 16.4+ | Full support (OKLCH from 15.4, container queries from 16) |
-| Edge | 105+ | Chromium-based, same as Chrome |
-| iOS Safari | 16.4+ | |
-| Samsung Internet | 20+ | |
+| Browser          | Minimum Version | Notes                                                     |
+| ---------------- | --------------- | --------------------------------------------------------- |
+| Chrome           | 105+            | Full support including OKLCH, container queries           |
+| Firefox          | 113+            | Full support                                              |
+| Safari           | 16.4+           | Full support (OKLCH from 15.4, container queries from 16) |
+| Edge             | 105+            | Chromium-based, same as Chrome                            |
+| iOS Safari       | 16.4+           |                                                           |
+| Samsung Internet | 20+             |                                                           |
 
 ### 19.2 Progressive Enhancement
 
@@ -1448,8 +1503,8 @@ For older browsers:
 ```css
 /* OKLCH fallback */
 :root {
-  --wui-color-primary: hsl(221 83% 53%);          /* Fallback */
-  --wui-color-primary: oklch(0.546 0.245 262.88);  /* Modern */
+  --wui-color-primary: hsl(221 83% 53%); /* Fallback */
+  --wui-color-primary: oklch(0.546 0.245 262.88); /* Modern */
 }
 
 /* Container query fallback */
@@ -1459,23 +1514,27 @@ For older browsers:
 }
 
 @supports (container-type: inline-size) {
-  .wui-card { container-type: inline-size; }
+  .wui-card {
+    container-type: inline-size;
+  }
   @container (min-width: 500px) {
-    .wui-card__content { flex-direction: row; }
+    .wui-card__content {
+      flex-direction: row;
+    }
   }
 }
 ```
 
 ### 19.3 Device Support
 
-| Device | Touch targets | Typography | Layout |
-|--------|--------------|------------|--------|
-| Desktop (1024px+) | 44px minimum | Base 16px | Full layout |
-| Tablet (640-1023px) | 44px minimum | Base 16px | Simplified layout |
-| Mobile (<640px) | 48px recommended | Base 16px | Single column |
-| Screen readers | N/A | Semantic structure | Landmark regions |
-| Keyboard-only | Focus visible on all | N/A | Tab order preserved |
-| High contrast mode | forced-colors support | System fonts | N/A |
+| Device              | Touch targets         | Typography         | Layout              |
+| ------------------- | --------------------- | ------------------ | ------------------- |
+| Desktop (1024px+)   | 44px minimum          | Base 16px          | Full layout         |
+| Tablet (640-1023px) | 44px minimum          | Base 16px          | Simplified layout   |
+| Mobile (<640px)     | 48px recommended      | Base 16px          | Single column       |
+| Screen readers      | N/A                   | Semantic structure | Landmark regions    |
+| Keyboard-only       | Focus visible on all  | N/A                | Tab order preserved |
+| High contrast mode  | forced-colors support | System fonts       | N/A                 |
 
 ---
 
@@ -1483,26 +1542,26 @@ For older browsers:
 
 Every interactive component must handle ALL applicable states. No two states may look identical.
 
-| State | Visual Treatment | CSS Mechanism | Applies To |
-|-------|-----------------|---------------|------------|
-| **Default** | Base appearance | — | All |
-| **Hover** | Subtle bg shift or border | `:hover` | Buttons, cards, links, rows |
-| **Focus visible** | 3px ring + 2px offset (AAA) | `:focus-visible` | All interactive |
-| **Focus within** | Subtle ring on container | `:focus-within` | Input groups, selects |
-| **Active / Pressed** | Scale(0.98) or darker bg | `:active`, `[data-active]` | Buttons, toggles |
-| **Disabled** | 50% opacity + not-allowed cursor | `[data-disabled]`, `:disabled` | Buttons, inputs |
-| **Loading** | Spinner replaces content | `[data-loading]` | Buttons, cards |
-| **Error / Invalid** | Destructive border + message | `[data-invalid]`, `:invalid` | Inputs, forms |
-| **Success / Valid** | Success border or icon | `[data-valid]` | Inputs after validation |
-| **Selected** | Primary bg tint + check | `[data-selected]`, `[aria-selected]` | List items, tabs |
-| **Checked** | Filled indicator | `[data-checked]`, `:checked` | Checkbox, switch, radio |
-| **Indeterminate** | Dash indicator | `[data-indeterminate]` | Checkbox |
-| **Read-only** | Muted bg, no cursor change | `[data-readonly]`, `[readonly]` | Inputs |
-| **Dragging** | Elevated shadow + scale(1.02) | `[data-dragging]` | Sortable items |
-| **Drop target** | Dashed border + primary tint | `[data-drop-target]` | Drop zones |
-| **Open / Expanded** | Content visible | `[data-open]`, `[aria-expanded]` | Accordion, dropdown, dialog |
-| **Empty** | Placeholder + CTA | `[data-empty]` | Lists, tables |
-| **Skeleton** | Shimmer animation | `.wui-skeleton` | All data-loading states |
+| State                | Visual Treatment                 | CSS Mechanism                        | Applies To                  |
+| -------------------- | -------------------------------- | ------------------------------------ | --------------------------- |
+| **Default**          | Base appearance                  | —                                    | All                         |
+| **Hover**            | Subtle bg shift or border        | `:hover`                             | Buttons, cards, links, rows |
+| **Focus visible**    | 3px ring + 2px offset (AAA)      | `:focus-visible`                     | All interactive             |
+| **Focus within**     | Subtle ring on container         | `:focus-within`                      | Input groups, selects       |
+| **Active / Pressed** | Scale(0.98) or darker bg         | `:active`, `[data-active]`           | Buttons, toggles            |
+| **Disabled**         | 50% opacity + not-allowed cursor | `[data-disabled]`, `:disabled`       | Buttons, inputs             |
+| **Loading**          | Spinner replaces content         | `[data-loading]`                     | Buttons, cards              |
+| **Error / Invalid**  | Destructive border + message     | `[data-invalid]`, `:invalid`         | Inputs, forms               |
+| **Success / Valid**  | Success border or icon           | `[data-valid]`                       | Inputs after validation     |
+| **Selected**         | Primary bg tint + check          | `[data-selected]`, `[aria-selected]` | List items, tabs            |
+| **Checked**          | Filled indicator                 | `[data-checked]`, `:checked`         | Checkbox, switch, radio     |
+| **Indeterminate**    | Dash indicator                   | `[data-indeterminate]`               | Checkbox                    |
+| **Read-only**        | Muted bg, no cursor change       | `[data-readonly]`, `[readonly]`      | Inputs                      |
+| **Dragging**         | Elevated shadow + scale(1.02)    | `[data-dragging]`                    | Sortable items              |
+| **Drop target**      | Dashed border + primary tint     | `[data-drop-target]`                 | Drop zones                  |
+| **Open / Expanded**  | Content visible                  | `[data-open]`, `[aria-expanded]`     | Accordion, dropdown, dialog |
+| **Empty**            | Placeholder + CTA                | `[data-empty]`                       | Lists, tables               |
+| **Skeleton**         | Shimmer animation                | `.wui-skeleton`                      | All data-loading states     |
 
 ---
 
@@ -1514,11 +1573,11 @@ Every form component supports both patterns:
 
 ```tsx
 // Uncontrolled (simplest)
-<Input name="email" defaultValue="alice@example.com" />
+<Input name="email" defaultValue="alice@example.com" />;
 
 // Controlled
 const [email, setEmail] = useState("");
-<Input value={email} onChange={(e) => setEmail(e.target.value)} />
+<Input value={email} onChange={(e) => setEmail(e.target.value)} />;
 ```
 
 ### 21.2 Form Field Component
@@ -1533,10 +1592,11 @@ The `Field` wrapper connects label, input, helper text, and error message:
   </Field.Control>
   <Field.Description>We'll never share your email.</Field.Description>
   <Field.Error>Please enter a valid email address.</Field.Error>
-</Field>
+</Field>;
 ```
 
 **Accessibility: Field auto-wires:**
+
 - `htmlFor` on label → `id` on input
 - `aria-describedby` on input → description + error IDs
 - `aria-invalid` when error is present
@@ -1553,7 +1613,7 @@ Works with any validation library (Zod, Yup, Valibot) via standard HTML constrai
   pattern="[^@]+@[^@]+\.[^@]+"
   onInvalid={(e) => e.target.setCustomValidity("Enter a valid email")}
   onInput={(e) => e.target.setCustomValidity("")}
-/>
+/>;
 ```
 
 ---
@@ -1591,7 +1651,7 @@ Components use these tokens exclusively — no magic z-index numbers.
 ```tsx
 <WeiUIProvider fallback={<DefaultErrorFallback />}>
   {/* If any WeiUI component throws, the fallback renders */}
-</WeiUIProvider>
+</WeiUIProvider>;
 ```
 
 ### 23.2 Graceful Degradation
@@ -1625,6 +1685,7 @@ Figma Variables  ←→  Token JSON  →  Code Outputs
 ```
 
 **Two-way sync:**
+
 1. **Code → Figma**: `weiui tokens sync-figma --push` pushes token changes to Figma
 2. **Figma → Code**: `weiui tokens sync-figma --pull` pulls Figma changes to token JSON
 
@@ -1641,6 +1702,7 @@ Figma Variables  ←→  Token JSON  →  Code Outputs
 ### 24.3 Figma Component Library
 
 Every WeiUI component has a matching Figma component with:
+
 - All variants as Figma component properties
 - All states as interactive variants
 - Auto-layout matching the CSS flexbox model
@@ -1693,7 +1755,7 @@ import { WeiUIProvider } from "@weiui/react";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <WeiUIProvider>
     <App />
-  </WeiUIProvider>
+  </WeiUIProvider>,
 );
 ```
 
@@ -1738,18 +1800,19 @@ import "@weiui/css/weiui.css";
 
 All packages follow strict semver:
 
-| Change Type | Version Bump | Example |
-|-------------|-------------|---------|
-| New component added | Minor | 1.2.0 → 1.3.0 |
-| New variant/prop added | Minor | 1.2.0 → 1.3.0 |
-| Bug fix | Patch | 1.2.0 → 1.2.1 |
-| Accessibility fix | Patch | 1.2.0 → 1.2.1 |
-| Breaking API change | Major | 1.2.0 → 2.0.0 |
-| Token value change | Minor (with migration guide) | 1.2.0 → 1.3.0 |
+| Change Type            | Version Bump                 | Example       |
+| ---------------------- | ---------------------------- | ------------- |
+| New component added    | Minor                        | 1.2.0 → 1.3.0 |
+| New variant/prop added | Minor                        | 1.2.0 → 1.3.0 |
+| Bug fix                | Patch                        | 1.2.0 → 1.2.1 |
+| Accessibility fix      | Patch                        | 1.2.0 → 1.2.1 |
+| Breaking API change    | Major                        | 1.2.0 → 2.0.0 |
+| Token value change     | Minor (with migration guide) | 1.2.0 → 1.3.0 |
 
 ### 26.2 Changesets
 
 Uses [Changesets](https://github.com/changesets/changesets) for:
+
 - Developer writes a changeset describing what changed
 - CI generates changelogs automatically
 - Publishes all affected packages in correct order
@@ -1758,6 +1821,7 @@ Uses [Changesets](https://github.com/changesets/changesets) for:
 ### 26.3 Migration Guides
 
 Every minor/major release includes:
+
 - **What changed** — exact prop/class name changes
 - **Why** — the reason for the change
 - **Codemod** — automated migration script: `weiui migrate --from 1.x --to 2.x`
@@ -1765,11 +1829,11 @@ Every minor/major release includes:
 
 ### 26.4 Long-Term Support
 
-| Track | Duration | Gets |
-|-------|----------|------|
-| Current | Active development | New features + fixes |
-| Previous major | 12 months | Security + a11y fixes only |
-| Older | Unsupported | Documentation archived |
+| Track          | Duration           | Gets                       |
+| -------------- | ------------------ | -------------------------- |
+| Current        | Active development | New features + fixes       |
+| Previous major | 12 months          | Security + a11y fixes only |
+| Older          | Unsupported        | Documentation archived     |
 
 ---
 
@@ -1797,16 +1861,16 @@ Every minor/major release includes:
 
 Every component must have:
 
-| Test Type | Tool | What It Checks | CI Gate |
-|-----------|------|---------------|---------|
-| Unit | Vitest | Props render correctly, variants apply | Required |
-| Accessibility | axe-core | Zero AAA violations | Required |
-| Keyboard | Playwright | All keyboard patterns work | Required |
-| Visual | Playwright screenshots | No visual regressions | Required |
-| States | Vitest + RTL | All states in state matrix render | Required |
-| Dark mode | Playwright | Correct colors in .dark | Required |
-| RTL | Playwright | Layout mirrors correctly | Required |
-| SSR | Vitest | No hydration mismatch | Required |
+| Test Type     | Tool                   | What It Checks                         | CI Gate  |
+| ------------- | ---------------------- | -------------------------------------- | -------- |
+| Unit          | Vitest                 | Props render correctly, variants apply | Required |
+| Accessibility | axe-core               | Zero AAA violations                    | Required |
+| Keyboard      | Playwright             | All keyboard patterns work             | Required |
+| Visual        | Playwright screenshots | No visual regressions                  | Required |
+| States        | Vitest + RTL           | All states in state matrix render      | Required |
+| Dark mode     | Playwright             | Correct colors in .dark                | Required |
+| RTL           | Playwright             | Layout mirrors correctly               | Required |
+| SSR           | Vitest                 | No hydration mismatch                  | Required |
 
 ### 27.3 Accessibility Test Example
 
@@ -1963,6 +2027,7 @@ describe("Button accessibility", () => {
 ### 29.1 RFC Process
 
 Major changes require an RFC (Request for Comments):
+
 1. Author opens an RFC issue with: problem, proposed solution, alternatives considered
 2. Community discussion for 2 weeks
 3. Core team reviews and decides
@@ -1971,6 +2036,7 @@ Major changes require an RFC (Request for Comments):
 ### 29.2 Component Proposal Process
 
 New components must meet these criteria:
+
 1. **Used in 3+ real projects** — not speculative
 2. **Not composable from existing components** — no "ButtonGroup" if Stack + Button works
 3. **Has clear accessibility pattern** — WAI-ARIA pattern exists
@@ -1979,6 +2045,7 @@ New components must meet these criteria:
 ### 29.3 Code Review Checklist
 
 Every PR is checked for:
+
 - [ ] TypeScript strict — zero `any`
 - [ ] All states in state matrix implemented
 - [ ] Unit tests passing

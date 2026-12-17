@@ -2,13 +2,7 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
 export type TimelineMode = "default" | "alternate" | "left" | "right";
-export type TimelineItemColor =
-  | "default"
-  | "primary"
-  | "success"
-  | "warning"
-  | "danger"
-  | "info";
+export type TimelineItemColor = "default" | "primary" | "success" | "warning" | "danger" | "info";
 
 export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
   /** Timeline items — typically TimelineItem components. */
@@ -25,12 +19,7 @@ export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
 
 export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(
   ({ className, children, mode = "default", ...props }, ref) => (
-    <ol
-      ref={ref}
-      className={cn("wui-timeline", className)}
-      data-mode={mode}
-      {...props}
-    >
+    <ol ref={ref} className={cn("wui-timeline", className)} data-mode={mode} {...props}>
       {children}
     </ol>
   ),
@@ -52,12 +41,7 @@ export interface TimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "
 
 export const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(
   ({ title, description, time, color = "default", dot, className, ...props }, ref) => (
-    <li
-      ref={ref}
-      className={cn("wui-timeline-item", className)}
-      data-color={color}
-      {...props}
-    >
+    <li ref={ref} className={cn("wui-timeline-item", className)} data-color={color} {...props}>
       <div className="wui-timeline-item__indicator">
         {dot ? (
           <div className="wui-timeline-item__dot wui-timeline-item__dot--custom">{dot}</div>

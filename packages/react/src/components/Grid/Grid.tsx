@@ -14,9 +14,8 @@ export const Grid = forwardRef<HTMLDivElement, GridProps>(
   ({ children, columns, gap, className, style, ...props }, ref) => {
     const gridStyle: React.CSSProperties = { ...style };
     if (columns) {
-      gridStyle.gridTemplateColumns = typeof columns === "number"
-        ? `repeat(${columns}, 1fr)`
-        : columns;
+      gridStyle.gridTemplateColumns =
+        typeof columns === "number" ? `repeat(${columns}, 1fr)` : columns;
     }
     if (gap !== undefined) {
       gridStyle.gap = `var(--wui-spacing-${gap})`;

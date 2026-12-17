@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import { bundleConfigFile, describeConfig, validateConfigFile, WeiUIConfigError } from "./config.mjs";
+import {
+  bundleConfigFile,
+  describeConfig,
+  validateConfigFile,
+  WeiUIConfigError,
+} from "./config.mjs";
 
 function usage() {
   return [
@@ -18,11 +23,13 @@ async function main() {
     process.stdout.write(`${usage()}\n`);
     return;
   }
-  if (extra.length) throw new WeiUIConfigError("invalid_cli", `unexpected arguments: ${extra.join(" ")}`);
+  if (extra.length)
+    throw new WeiUIConfigError("invalid_cli", `unexpected arguments: ${extra.join(" ")}`);
 
   let result;
   if (command === "describe") {
-    if (process.argv.slice(2).length > 1) throw new WeiUIConfigError("invalid_cli", "describe takes no config path");
+    if (process.argv.slice(2).length > 1)
+      throw new WeiUIConfigError("invalid_cli", "describe takes no config path");
     result = await describeConfig();
   } else if (command === "validate") {
     result = await validateConfigFile(configFile);
@@ -35,9 +42,15 @@ async function main() {
 }
 
 main().catch((error) => {
-  const payload = error instanceof WeiUIConfigError
-    ? { schema: "weiui_css_config_error_v1", code: error.code, message: error.message, detail: error.detail ?? null }
-    : { schema: "weiui_css_config_error_v1", code: "unexpected_error", message: String(error) };
+  const payload =
+    error instanceof WeiUIConfigError
+      ? {
+          schema: "weiui_css_config_error_v1",
+          code: error.code,
+          message: error.message,
+          detail: error.detail ?? null,
+        }
+      : { schema: "weiui_css_config_error_v1", code: "unexpected_error", message: String(error) };
   process.stderr.write(`${JSON.stringify(payload, null, 2)}\n`);
   process.exitCode = 1;
 });

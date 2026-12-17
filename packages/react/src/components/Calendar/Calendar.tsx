@@ -171,7 +171,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     },
     ref,
   ) => {
-    const initial = value ?? defaultValue ?? (rangeValue?.[0] ?? new Date());
+    const initial = value ?? defaultValue ?? rangeValue?.[0] ?? new Date();
     const [state, dispatch] = useReducer(calendarReducer, {
       viewYear: initial.getFullYear(),
       viewMonth: initial.getMonth(),
@@ -180,10 +180,10 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     const selectedDate = value ?? defaultValue;
     const days = getDaysInMonth(state.viewYear, state.viewMonth, firstDayOfWeek);
     const weekdays = getWeekdays(locale, firstDayOfWeek);
-    const monthLabel = new Date(state.viewYear, state.viewMonth).toLocaleDateString(
-      locale,
-      { month: "long", year: "numeric" },
-    );
+    const monthLabel = new Date(state.viewYear, state.viewMonth).toLocaleDateString(locale, {
+      month: "long",
+      year: "numeric",
+    });
     const dayLabelFormatter = new Intl.DateTimeFormat(locale, {
       weekday: "long",
       month: "long",
@@ -365,11 +365,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
             &rsaquo;
           </button>
         </div>
-        <table
-          className="wui-calendar__grid"
-          role="grid"
-          aria-labelledby={`${calendarId}-title`}
-        >
+        <table className="wui-calendar__grid" role="grid" aria-labelledby={`${calendarId}-title`}>
           <thead>
             <tr>
               {weekdays.map((wd, i) => (

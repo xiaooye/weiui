@@ -16,7 +16,11 @@ export function Tabs({ children, defaultValue = "", value, onValueChange, ...res
   const baseId = useId("tabs");
   const callbackRef = useLatest(onValueChange);
   const [controller, state] = useCoreController(() =>
-    createTabsController({ id: baseId, defaultValue, onValueChange: (next) => callbackRef.current?.(next) }),
+    createTabsController({
+      id: baseId,
+      defaultValue,
+      onValueChange: (next) => callbackRef.current?.(next),
+    }),
   );
   useEffect(() => {
     if (value !== undefined && state.value !== value) controller.syncValue(value);
@@ -24,7 +28,9 @@ export function Tabs({ children, defaultValue = "", value, onValueChange, ...res
   const activeValue = value ?? state.value;
   return (
     <TabsContext.Provider value={{ activeValue, onValueChange: controller.select, baseId }}>
-      <div data-wui-component="tabs" data-part="root" {...rest}>{children}</div>
+      <div data-wui-component="tabs" data-part="root" {...rest}>
+        {children}
+      </div>
     </TabsContext.Provider>
   );
 }

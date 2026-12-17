@@ -1,11 +1,5 @@
 "use client";
-import {
-  forwardRef,
-  useState,
-  useRef,
-  useCallback,
-  type HTMLAttributes,
-} from "react";
+import { forwardRef, useState, useRef, useCallback, type HTMLAttributes } from "react";
 import { cn } from "../../utils/cn";
 
 type SliderValue = number | [number, number];
@@ -77,8 +71,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     },
     ref,
   ) => {
-    const initial: SliderValue =
-      defaultValue ?? (mode === "range" ? [min, max] : 0);
+    const initial: SliderValue = defaultValue ?? (mode === "range" ? [min, max] : 0);
     const [internalValue, setInternalValue] = useState<SliderValue>(initial);
     const value = controlledValue ?? internalValue;
     const trackRef = useRef<HTMLDivElement>(null);
@@ -123,9 +116,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         if (disabled) return;
         const next = valueFromPointer(clientX, clientY);
         if (isRange(value)) {
-          const idx =
-            thumb ??
-            (Math.abs(next - value[0]) <= Math.abs(next - value[1]) ? 0 : 1);
+          const idx = thumb ?? (Math.abs(next - value[0]) <= Math.abs(next - value[1]) ? 0 : 1);
           activeThumbRef.current = idx;
           const pair: [number, number] = [...value];
           pair[idx] = next;
@@ -180,8 +171,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     const renderThumb = (thumb: 0 | 1) => {
       const v = isRange(value) ? value[thumb] : (value as number);
       const pct = percent(v);
-      const showTip =
-        showTooltip && (hoveredThumb === thumb || draggingThumb === thumb);
+      const showTip = showTooltip && (hoveredThumb === thumb || draggingThumb === thumb);
       const tipText = formatTooltip ? formatTooltip(v) : String(v);
       const positionStyle = isVertical
         ? { insetBlockEnd: `${pct}%` }

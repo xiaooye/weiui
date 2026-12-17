@@ -27,7 +27,11 @@ describe("Link", () => {
   });
 
   it("merges custom className", () => {
-    render(<Link href="/test" className="custom">Link</Link>);
+    render(
+      <Link href="/test" className="custom">
+        Link
+      </Link>,
+    );
     expect(screen.getByRole("link").className).toContain("custom");
   });
 

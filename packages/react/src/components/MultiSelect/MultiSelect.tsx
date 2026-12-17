@@ -107,9 +107,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       }
     };
 
-    const filtered = options.filter((o) =>
-      o.label.toLowerCase().includes(filter.toLowerCase()),
-    );
+    const filtered = options.filter((o) => o.label.toLowerCase().includes(filter.toLowerCase()));
 
     // Build grouped rendering buckets if enabled.
     const groupedOptions: Array<{ group?: string; items: MultiSelectOption[] }> = [];

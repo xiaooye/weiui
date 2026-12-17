@@ -161,11 +161,12 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     // Build recent items list (only when input is empty)
     const isInputEmpty = query.trim() === "";
-    const recentItems = isInputEmpty && recentIds.length > 0
-      ? (recentIds
-          .map((id) => items.find((it) => it.id === id))
-          .filter((it): it is CommandItem => Boolean(it)))
-      : [];
+    const recentItems =
+      isInputEmpty && recentIds.length > 0
+        ? recentIds
+            .map((id) => items.find((it) => it.id === id))
+            .filter((it): it is CommandItem => Boolean(it))
+        : [];
 
     // Flatten for keyboard nav: recents first (if shown), then rest of filtered
     // (deduped against recents).
@@ -350,10 +351,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               aria-busy={loading || undefined}
             >
               {loading ? (
-                <div
-                  className="wui-command-palette__loading"
-                  aria-live="polite"
-                >
+                <div className="wui-command-palette__loading" aria-live="polite">
                   <Spinner size="sm" label={loadingLabel} />
                   <span className="wui-command-palette__loading-label" aria-hidden="true">
                     {loadingLabel}

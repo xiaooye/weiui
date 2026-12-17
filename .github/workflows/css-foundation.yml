@@ -3,21 +3,21 @@ name: CSS Foundation
 on:
   pull_request:
     paths:
-      - 'packages/a11y/**'
-      - 'packages/tokens/**'
-      - 'packages/css/**'
-      - 'AGENTS.md'
-      - 'README.md'
-      - '.changeset/**'
-      - '.github/workflows/css-foundation.yml'
+      - "packages/a11y/**"
+      - "packages/tokens/**"
+      - "packages/css/**"
+      - "AGENTS.md"
+      - "README.md"
+      - ".changeset/**"
+      - ".github/workflows/css-foundation.yml"
   push:
     branches: [main]
     paths:
-      - 'packages/a11y/**'
-      - 'packages/tokens/**'
-      - 'packages/css/**'
-      - 'README.md'
-      - '.github/workflows/css-foundation.yml'
+      - "packages/a11y/**"
+      - "packages/tokens/**"
+      - "packages/css/**"
+      - "README.md"
+      - ".github/workflows/css-foundation.yml"
 
 permissions:
   contents: read

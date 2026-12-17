@@ -34,7 +34,8 @@ export function createCollection(initial: readonly CollectionItem[] = []): Colle
       for (let offset = 1; offset <= items.length; offset += 1) {
         const index = (fromIndex + offset + items.length) % items.length;
         const item = items[index];
-        if (item && !item.disabled && item.label.toLocaleLowerCase().startsWith(normalized)) return index;
+        if (item && !item.disabled && item.label.toLocaleLowerCase().startsWith(normalized))
+          return index;
       }
       return -1;
     },

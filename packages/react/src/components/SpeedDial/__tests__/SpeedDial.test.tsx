@@ -99,9 +99,7 @@ describe("SpeedDial", () => {
     await user.click(screen.getByRole("button", { name: /open actions/i }));
     expect(screen.getByRole("menuitem", { name: "Add" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
-    expect(
-      screen.queryByRole("menuitem", { name: "Add" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Add" })).not.toBeInTheDocument();
   });
 });
 

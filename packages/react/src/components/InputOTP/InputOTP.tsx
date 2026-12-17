@@ -97,7 +97,11 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
       e.preventDefault();
       const text = e.clipboardData.getData("text").replace(/\s/g, "").slice(0, length);
       // Apply pattern: filter out chars that don't match
-      const filtered = text.split("").filter((ch) => rule.test(ch)).join("").slice(0, length);
+      const filtered = text
+        .split("")
+        .filter((ch) => rule.test(ch))
+        .join("")
+        .slice(0, length);
       update(filtered);
       const focusIdx = Math.min(filtered.length, length - 1);
       inputRefs.current[focusIdx]?.focus();
@@ -114,7 +118,12 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
     }
 
     return (
-      <div ref={ref} className={cn("wui-input-otp", className)} role="group" aria-label="One-time password">
+      <div
+        ref={ref}
+        className={cn("wui-input-otp", className)}
+        role="group"
+        aria-label="One-time password"
+      >
         {Array.from({ length }, (_, i) => (
           <Fragment key={i}>
             <input
@@ -122,7 +131,9 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
                 inputRefs.current[i] = el;
               }}
               type="text"
-              inputMode={pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric"}
+              inputMode={
+                pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric"
+              }
               maxLength={1}
               className="wui-input-otp__slot"
               value={slots[i] ?? ""}

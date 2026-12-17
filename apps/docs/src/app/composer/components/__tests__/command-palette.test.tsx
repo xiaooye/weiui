@@ -19,8 +19,6 @@ describe("Composer command palette", () => {
     const user = userEvent.setup();
     render(<ComposerPage />);
     await user.keyboard("{Meta>}k{/Meta}");
-    expect(
-      await screen.findByPlaceholderText(/Type a command/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText(/Type a command/i)).toBeInTheDocument();
   });
 });

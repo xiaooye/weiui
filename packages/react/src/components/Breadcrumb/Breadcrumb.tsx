@@ -109,7 +109,12 @@ export const BreadcrumbSeparator: BreadcrumbSeparatorComponent = forwardRef<
   HTMLSpanElement,
   HTMLAttributes<HTMLSpanElement>
 >(({ children = "/", className, ...props }, ref) => (
-  <span ref={ref} aria-hidden="true" className={cn("wui-breadcrumb__separator", className)} {...props}>
+  <span
+    ref={ref}
+    aria-hidden="true"
+    className={cn("wui-breadcrumb__separator", className)}
+    {...props}
+  >
     {children}
   </span>
 ));

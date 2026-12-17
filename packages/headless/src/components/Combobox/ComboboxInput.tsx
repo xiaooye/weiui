@@ -8,7 +8,8 @@ export interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
 }
 
 export function ComboboxInput({ placeholder, onKeyDown, onChange, ...props }: ComboboxInputProps) {
-  const { inputValue, setInputValue, isOpen, onOpen, onClose, inputId, listboxId } = useComboboxContext();
+  const { inputValue, setInputValue, isOpen, onOpen, onClose, inputId, listboxId } =
+    useComboboxContext();
 
   return (
     <input

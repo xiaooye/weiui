@@ -12,7 +12,14 @@ export function ButtonLoadingDemo() {
   };
 
   return (
-    <div style={{ display: "flex", gap: "var(--wui-spacing-3)", flexWrap: "wrap", alignItems: "center" }}>
+    <div
+      style={{
+        display: "flex",
+        gap: "var(--wui-spacing-3)",
+        flexWrap: "wrap",
+        alignItems: "center",
+      }}
+    >
       <Button loading>Loading…</Button>
       <Button variant="outline" loading>
         Loading…

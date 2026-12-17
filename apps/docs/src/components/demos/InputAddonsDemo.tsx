@@ -24,12 +24,7 @@ export function InputAddonsDemo() {
         placeholder="example.com"
         style={{ maxWidth: "280px" }}
       />
-      <Input
-        aria-label="Search"
-        endAddon="⌕"
-        placeholder="Search"
-        style={{ maxWidth: "280px" }}
-      />
+      <Input aria-label="Search" endAddon="⌕" placeholder="Search" style={{ maxWidth: "280px" }} />
     </div>
   );
 }

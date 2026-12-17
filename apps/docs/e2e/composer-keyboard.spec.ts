@@ -8,14 +8,9 @@ test("arrows navigate siblings + Delete removes", async ({ page }) => {
     .getByRole("button", { name: /Pricing grid/i })
     .click();
   await page.waitForTimeout(1000);
-  await page
-    .locator(".wui-composer__stage")
-    .getByText("Starter", { exact: true })
-    .click();
+  await page.locator(".wui-composer__stage").getByText("Starter", { exact: true }).click();
   await page.keyboard.press("ArrowDown");
-  await expect(page.locator(".wui-composer__props-heading")).not.toContainText(
-    "Heading",
-  );
+  await expect(page.locator(".wui-composer__props-heading")).not.toContainText("Heading");
   await page.keyboard.press("Delete");
   await expect(
     page.locator(".wui-composer__stage").getByText("Starter", { exact: true }),

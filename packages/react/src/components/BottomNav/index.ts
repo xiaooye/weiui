@@ -1,1 +1,6 @@
-export { BottomNav, BottomNavItem, type BottomNavProps, type BottomNavItemProps } from "./BottomNav";
+export {
+  BottomNav,
+  BottomNavItem,
+  type BottomNavProps,
+  type BottomNavItemProps,
+} from "./BottomNav";

@@ -38,8 +38,7 @@ export function ThemeToggle() {
     return () => mq.removeEventListener("change", apply);
   }, [theme]);
 
-  const cycle = () =>
-    setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"));
+  const cycle = () => setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"));
 
   const label = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
   const icon = theme === "light" ? "\u2600" : theme === "dark" ? "\u263E" : "\u2318";

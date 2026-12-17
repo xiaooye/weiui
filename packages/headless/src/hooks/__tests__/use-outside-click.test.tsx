@@ -8,7 +8,9 @@ function ClickFixture({ handler, active }: { handler: () => void; active: boolea
   useOutsideClick(ref, handler, active);
   return (
     <div>
-      <div ref={ref}><button>Inside</button></div>
+      <div ref={ref}>
+        <button>Inside</button>
+      </div>
       <button>Outside</button>
     </div>
   );

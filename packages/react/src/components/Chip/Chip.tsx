@@ -16,8 +16,12 @@ type CommonProps = {
 };
 
 export type ChipProps =
-  | (CommonProps & Omit<HTMLAttributes<HTMLSpanElement>, "color" | "onClick"> & { onClick?: undefined })
-  | (CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & { onClick: React.MouseEventHandler<HTMLButtonElement> });
+  | (CommonProps &
+      Omit<HTMLAttributes<HTMLSpanElement>, "color" | "onClick"> & { onClick?: undefined })
+  | (CommonProps &
+      Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
+        onClick: React.MouseEventHandler<HTMLButtonElement>;
+      });
 
 export const Chip = forwardRef<HTMLElement, ChipProps>((props, ref) => {
   const {
@@ -31,7 +35,10 @@ export const Chip = forwardRef<HTMLElement, ChipProps>((props, ref) => {
     className,
     onClick,
     ...rest
-  } = props as CommonProps & { className?: string; onClick?: React.MouseEventHandler<HTMLButtonElement> };
+  } = props as CommonProps & {
+    className?: string;
+    onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  };
 
   const classes = cn(
     "wui-chip",
@@ -45,7 +52,11 @@ export const Chip = forwardRef<HTMLElement, ChipProps>((props, ref) => {
 
   const content = (
     <>
-      {icon && <span className="wui-chip__icon" aria-hidden="true">{icon}</span>}
+      {icon && (
+        <span className="wui-chip__icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <span className="wui-chip__label">{children}</span>
       {onRemove && !disabled && (
         <button

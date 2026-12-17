@@ -16,13 +16,7 @@ export function DocsPager() {
   const next = allItems[idx + 1];
 
   return (
-    <Grid
-      columns={2}
-      gap={4}
-      role="navigation"
-      aria-label="Pager"
-      className="wui-docs-pager"
-    >
+    <Grid columns={2} gap={4} role="navigation" aria-label="Pager" className="wui-docs-pager">
       {prev ? (
         <Card variant="outlined" asChild className="wui-docs-pager__card">
           <NextLink href={prev.href}>
@@ -40,7 +34,11 @@ export function DocsPager() {
         <span />
       )}
       {next ? (
-        <Card variant="outlined" asChild className="wui-docs-pager__card wui-docs-pager__card--next">
+        <Card
+          variant="outlined"
+          asChild
+          className="wui-docs-pager__card wui-docs-pager__card--next"
+        >
           <NextLink href={next.href}>
             <Stack direction="column" gap={1}>
               <Text size="xs" color="muted">

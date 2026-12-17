@@ -19,7 +19,9 @@ const layerMatch = indexSource.match(/@layer\s+([^;]+);/);
 if (!layerMatch) throw new Error("src/index.css must declare canonical @layer order");
 const layerOrder = layerMatch[1].split(",").map((value) => value.trim());
 const layerDeclaration = `@layer ${layerOrder.join(", ")};`;
-const imports = [...indexSource.matchAll(/@import\s+["']\.\/([^"']+)["'];/g)].map((match) => match[1]);
+const imports = [...indexSource.matchAll(/@import\s+["']\.\/([^"']+)["'];/g)].map(
+  (match) => match[1],
+);
 if (imports.length === 0) throw new Error("src/index.css must import at least one CSS fragment");
 
 const elementIds = imports
@@ -28,7 +30,8 @@ const elementIds = imports
   .sort((a, b) => b.length - a.length || a.localeCompare(b));
 
 function classify(relative) {
-  if (relative === "reset.css" || relative === "base.css" || relative === "runtime-contract.css") return "foundation";
+  if (relative === "reset.css" || relative === "base.css" || relative === "runtime-contract.css")
+    return "foundation";
   if (relative.startsWith("a11y/")) return "a11y";
   if (relative.startsWith("elements/")) return "elements";
   if (relative.startsWith("utilities/")) return "utilities";
@@ -85,10 +88,22 @@ const manifest = {
   full_bundle: "weiui.css",
   fragments,
 };
-await writeFile(path.join(DIST, "bundle-manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
+await writeFile(
+  path.join(DIST, "bundle-manifest.json"),
+  `${JSON.stringify(manifest, null, 2)}\n`,
+  "utf8",
+);
 
-await writeFile(path.join(DIST, "config.mjs"), await readFile(path.join(HERE, "config.mjs"), "utf8"), "utf8");
-await writeFile(path.join(DIST, "config-cli.mjs"), await readFile(path.join(HERE, "config-cli.mjs"), "utf8"), "utf8");
+await writeFile(
+  path.join(DIST, "config.mjs"),
+  await readFile(path.join(HERE, "config.mjs"), "utf8"),
+  "utf8",
+);
+await writeFile(
+  path.join(DIST, "config-cli.mjs"),
+  await readFile(path.join(HERE, "config-cli.mjs"), "utf8"),
+  "utf8",
+);
 
 // The package's own binary, not the package manager's shim: on Windows the shim is a .cmd, which Node does not
 // spawn without a shell.
@@ -96,11 +111,21 @@ const lightning = path.join(
   path.dirname(createRequire(import.meta.url).resolve("lightningcss-cli/package.json")),
   process.platform === "win32" ? "lightningcss.exe" : "lightningcss",
 );
-const minify = spawnSync(lightning, ["--minify", path.join(DIST, "weiui.css"), "-o", path.join(DIST, "weiui.min.css")], {
-  stdio: "inherit",
-});
+const minify = spawnSync(
+  lightning,
+  ["--minify", path.join(DIST, "weiui.css"), "-o", path.join(DIST, "weiui.min.css")],
+  {
+    stdio: "inherit",
+  },
+);
 if (minify.status !== 0) {
   throw new Error(`lightningcss failed: ${minify.error?.message ?? `status ${minify.status}`}`);
 }
 
-console.log(JSON.stringify({ schema: MANIFEST_SCHEMA, fragments: fragments.length, elements: elementIds.length }));
+console.log(
+  JSON.stringify({
+    schema: MANIFEST_SCHEMA,
+    fragments: fragments.length,
+    elements: elementIds.length,
+  }),
+);

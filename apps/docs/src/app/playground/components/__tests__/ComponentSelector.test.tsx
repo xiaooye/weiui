@@ -80,12 +80,8 @@ describe("ComponentSelector", () => {
       expect(screen.getByText("Actions")).toBeInTheDocument();
     });
     expect(screen.getByText("Typography")).toBeInTheDocument();
-    expect(
-      await screen.findByRole("button", { name: "Button" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "IconButton" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Button" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "IconButton" })).toBeInTheDocument();
   });
 
   it("filters by name and description (case-insensitive)", async () => {
@@ -97,9 +93,7 @@ describe("ComponentSelector", () => {
     await waitFor(() => {
       expect(screen.queryByText("Typography")).not.toBeInTheDocument();
     });
-    expect(
-      screen.getByRole("button", { name: "IconButton" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "IconButton" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Button" })).toBeNull();
   });
 
@@ -119,9 +113,7 @@ describe("ComponentSelector", () => {
     const first = await screen.findByRole("button", { name: "Button" });
     first.focus();
     await user.keyboard("{ArrowDown}");
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "IconButton" }),
-    );
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "IconButton" }));
     await user.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledWith("IconButton");
   });
@@ -130,12 +122,7 @@ describe("ComponentSelector", () => {
     const user = userEvent.setup();
     render(<ComponentSelector selected="Button" onSelect={() => {}} />);
     await screen.findByText("Actions");
-    await user.type(
-      screen.getByPlaceholderText("Search components"),
-      "zzznothing",
-    );
-    await waitFor(() =>
-      expect(screen.getByText("No components match.")).toBeInTheDocument(),
-    );
+    await user.type(screen.getByPlaceholderText("Search components"), "zzznothing");
+    await waitFor(() => expect(screen.getByText("No components match.")).toBeInTheDocument());
   });
 });

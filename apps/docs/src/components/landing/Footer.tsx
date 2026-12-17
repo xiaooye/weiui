@@ -1,13 +1,6 @@
 "use client";
 import NextLink from "next/link";
-import {
-  Container,
-  Divider,
-  Heading,
-  Link,
-  Stack,
-  Text,
-} from "@weiui/react";
+import { Container, Divider, Heading, Link, Stack, Text } from "@weiui/react";
 import { siteConfig } from "../../lib/site-config";
 
 interface FooterLink {
@@ -35,15 +28,7 @@ const PROJECT_LINKS: FooterLink[] = [
   { href: "/docs/migration", label: "Migration" },
 ];
 
-function LinkColumn({
-  title,
-  links,
-  id,
-}: {
-  title: string;
-  links: FooterLink[];
-  id: string;
-}) {
+function LinkColumn({ title, links, id }: { title: string; links: FooterLink[]; id: string }) {
   return (
     <Stack direction="column" gap={3} aria-labelledby={id}>
       <Heading level={4} id={id} className="wui-home-footer__col-title">
@@ -52,12 +37,7 @@ function LinkColumn({
       <Stack direction="column" gap={2}>
         {links.map((link) =>
           link.external ? (
-            <Link
-              key={link.href}
-              href={link.href}
-              underline="hover"
-              showExternalIcon={false}
-            >
+            <Link key={link.href} href={link.href} underline="hover" showExternalIcon={false}>
               {link.label}
             </Link>
           ) : (
@@ -79,12 +59,7 @@ export function Footer() {
           <Stack direction="row" gap={8} wrap className="wui-home-footer__cols">
             <Stack direction="column" gap={3} className="wui-home-footer__brand">
               <Stack direction="row" gap={2}>
-                <Text
-                  as="span"
-                  size="xl"
-                  color="primary"
-                  aria-hidden="true"
-                >
+                <Text as="span" size="xl" color="primary" aria-hidden="true">
                   {"\u25D0"}
                 </Text>
                 <Text as="span" size="lg" weight="semibold">

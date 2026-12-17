@@ -100,9 +100,7 @@ export function useComposerShortcuts({
         e.preventDefault();
         const path = findPath(tree, primary);
         if (path) {
-          const siblings = path.parentId
-            ? (findNode(tree, path.parentId)?.children ?? [])
-            : tree;
+          const siblings = path.parentId ? (findNode(tree, path.parentId)?.children ?? []) : tree;
           for (const s of siblings) im.select(s.id, "add");
         }
         return;

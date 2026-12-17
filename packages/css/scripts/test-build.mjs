@@ -19,30 +19,54 @@ const SRC = path.join(ROOT, "src");
 const manifest = await loadManifest(DIST);
 
 assert.equal(manifest.schema, "weiui_css_bundle_manifest_v1");
-assert.deepEqual(manifest.layer_order, ["wui-reset", "wui-tokens", "wui-theme", "wui-base", "wui-elements", "wui-utilities"]);
+assert.deepEqual(manifest.layer_order, [
+  "wui-reset",
+  "wui-tokens",
+  "wui-theme",
+  "wui-base",
+  "wui-elements",
+  "wui-utilities",
+]);
 assert.ok(manifest.fragments.length > 20, "expected broad fragment manifest");
 
 const indexSource = await readFile(path.join(SRC, "index.css"), "utf8");
-const indexImports = [...indexSource.matchAll(/@import\s+["']\.\/([^"']+)["'];/g)].map((match) => match[1]);
-assert.deepEqual(manifest.fragments.map((fragment) => fragment.path), indexImports, "manifest must preserve canonical index import order");
+const indexImports = [...indexSource.matchAll(/@import\s+["']\.\/([^"']+)["'];/g)].map(
+  (match) => match[1],
+);
+assert.deepEqual(
+  manifest.fragments.map((fragment) => fragment.path),
+  indexImports,
+  "manifest must preserve canonical index import order",
+);
 for (const fragment of manifest.fragments) await access(path.join(DIST, fragment.path));
 
-const allPlan = resolveBundlePlan({
-  schema: "weiui_css_config_v1",
-  foundation: true,
-  a11y: ["*"],
-  elements: ["*"],
-  utilities: ["*"],
-  output: "full.generated.css",
-}, manifest);
-assert.equal(allPlan.fragments.length, manifest.fragments.length, "wildcard config must cover the full manifest");
+const allPlan = resolveBundlePlan(
+  {
+    schema: "weiui_css_config_v1",
+    foundation: true,
+    a11y: ["*"],
+    elements: ["*"],
+    utilities: ["*"],
+    output: "full.generated.css",
+  },
+  manifest,
+);
+assert.equal(
+  allPlan.fragments.length,
+  manifest.fragments.length,
+  "wildcard config must cover the full manifest",
+);
 
 assert.throws(
   () => normalizeConfig({ schema: "weiui_css_config_v1", elements: [], surprise: true }),
   (error) => error instanceof WeiUIConfigError && error.code === "invalid_config",
 );
 assert.throws(
-  () => resolveBundlePlan({ schema: "weiui_css_config_v1", elements: ["definitely-not-a-component"] }, manifest),
+  () =>
+    resolveBundlePlan(
+      { schema: "weiui_css_config_v1", elements: ["definitely-not-a-component"] },
+      manifest,
+    ),
   (error) => error instanceof WeiUIConfigError && error.code === "unknown_selection",
 );
 
@@ -74,15 +98,25 @@ try {
   assert.equal(resultA.runtime_javascript_required, false);
   assert.ok(cssA.includes(".wui-card"));
   assert.ok(cssA.includes(".wui-button-group"));
-  assert.ok(cssA.includes(".wui-button"), "button-group dependency closure should include button CSS");
+  assert.ok(
+    cssA.includes(".wui-button"),
+    "button-group dependency closure should include button CSS",
+  );
   assert.ok(!cssA.includes(".wui-dialog"), "minimal bundle must not include unselected dialog CSS");
-  assert.ok(validationA.dependency_added_elements.includes("button"), "button must be inferred as a dependency of button-group");
+  assert.ok(
+    validationA.dependency_added_elements.includes("button"),
+    "button must be inferred as a dependency of button-group",
+  );
   assert.ok(cssA.includes(`config-fingerprint: ${resultA.config_fingerprint}`));
 
   await writeFile(configPath, JSON.stringify(configB), "utf8");
   const resultB = await bundleConfigFile(configPath, { distDir: DIST });
   const cssB = await readFile(path.join(temp, "styles/weiui.generated.css"), "utf8");
-  assert.equal(resultA.config_fingerprint, resultB.config_fingerprint, "duplicate/order-only differences must normalize identically");
+  assert.equal(
+    resultA.config_fingerprint,
+    resultB.config_fingerprint,
+    "duplicate/order-only differences must normalize identically",
+  );
   assert.equal(cssA, cssB, "normalized-equivalent configs must emit byte-identical CSS");
 
   await writeFile(configPath, JSON.stringify({ ...configB, output: "../escape.css" }), "utf8");
@@ -94,4 +128,10 @@ try {
   await rm(temp, { recursive: true, force: true });
 }
 
-console.log(JSON.stringify({ schema: "weiui_css_config_test_v1", status: "pass", fragments: manifest.fragments.length }));
+console.log(
+  JSON.stringify({
+    schema: "weiui_css_config_test_v1",
+    status: "pass",
+    fragments: manifest.fragments.length,
+  }),
+);

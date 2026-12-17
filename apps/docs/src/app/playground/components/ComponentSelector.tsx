@@ -13,10 +13,7 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
-import {
-  fetchAllSchemas,
-  type ComponentSchema,
-} from "../../../lib/component-schema-client";
+import { fetchAllSchemas, type ComponentSchema } from "../../../lib/component-schema-client";
 
 interface Props {
   selected: string;
@@ -49,8 +46,7 @@ function matches(schema: ComponentSchema, query: string): boolean {
   if (!query) return true;
   const q = query.toLowerCase();
   return (
-    schema.name.toLowerCase().includes(q) ||
-    (schema.description ?? "").toLowerCase().includes(q)
+    schema.name.toLowerCase().includes(q) || (schema.description ?? "").toLowerCase().includes(q)
   );
 }
 
@@ -95,9 +91,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
       return;
     }
     if (filteredGroups.length === 0) return;
-    const owning = filteredGroups.find((g) =>
-      g.items.some((i) => i.name === selected),
-    );
+    const owning = filteredGroups.find((g) => g.items.some((i) => i.name === selected));
     setExpanded([owning?.category ?? filteredGroups[0]!.category]);
   }, [query, filteredGroups, selected]);
 
@@ -177,9 +171,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
               >
                 <AccordionTrigger className="wui-playground-selector__trigger">
                   <span className="wui-playground-selector__trigger-label">
-                    <span className="wui-playground-selector__category">
-                      {group.category}
-                    </span>
+                    <span className="wui-playground-selector__category">{group.category}</span>
                     <Badge variant="soft" size="sm">
                       {group.items.length}
                     </Badge>
@@ -202,9 +194,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
                           data-selected={isSelected || undefined}
                           aria-current={isSelected ? "true" : undefined}
                           onClick={() => onSelect(schema.name)}
-                          onKeyDown={(e) =>
-                            handleItemKeyDown(e, group.category, schema.name)
-                          }
+                          onKeyDown={(e) => handleItemKeyDown(e, group.category, schema.name)}
                         >
                           <span
                             aria-hidden="true"
@@ -213,9 +203,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
                           >
                             {schema.name[0]}
                           </span>
-                          <span className="wui-playground-selector__label">
-                            {schema.name}
-                          </span>
+                          <span className="wui-playground-selector__label">{schema.name}</span>
                         </button>
                       );
                     })}

@@ -9,7 +9,8 @@
   @media (prefers-reduced-motion: no-preference) {
     .wui-skeleton::after {
       content: "";
-      position: absolute; inset: 0;
+      position: absolute;
+      inset: 0;
       background-image: linear-gradient(
         90deg,
         transparent 0%,
@@ -20,10 +21,21 @@
     }
   }
   @keyframes wui-skeleton-shimmer {
-    0%   { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
   }
-  .wui-skeleton--circle { border-radius: var(--wui-shape-radius-full); }
-  .wui-skeleton--line   { block-size: 1em; }
-  .wui-skeleton--text   { block-size: 1em; border-radius: var(--wui-shape-radius-sm); }
+  .wui-skeleton--circle {
+    border-radius: var(--wui-shape-radius-full);
+  }
+  .wui-skeleton--line {
+    block-size: 1em;
+  }
+  .wui-skeleton--text {
+    block-size: 1em;
+    border-radius: var(--wui-shape-radius-sm);
+  }
 }

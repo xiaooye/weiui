@@ -169,15 +169,15 @@ describe("DatePicker", () => {
     });
 
     it("name prop renders hidden input", () => {
-      const { container } = render(
-        <DatePicker name="dob" value={new Date(2025, 0, 15)} />,
-      );
+      const { container } = render(<DatePicker name="dob" value={new Date(2025, 0, 15)} />);
       const hidden = container.querySelector('input[type="hidden"][name="dob"]');
       expect(hidden).not.toBeNull();
     });
 
     it("defaultValue sets initial displayed date without consumer wiring value", () => {
-      render(<DatePicker defaultValue={new Date(2024, 0, 15)} placeholder="Pick date" label="Date" />);
+      render(
+        <DatePicker defaultValue={new Date(2024, 0, 15)} placeholder="Pick date" label="Date" />,
+      );
       const trigger = screen.getByRole("button", { name: "Date" });
       expect(trigger).toHaveTextContent("Jan 15, 2024");
     });
@@ -185,9 +185,7 @@ describe("DatePicker", () => {
     it("uncontrolled: selecting a date in the popover updates the trigger text and fires onChange", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(
-        <DatePicker defaultValue={new Date(2024, 0, 15)} onChange={onChange} label="Date" />,
-      );
+      render(<DatePicker defaultValue={new Date(2024, 0, 15)} onChange={onChange} label="Date" />);
       const trigger = screen.getByRole("button", { name: "Date" });
       expect(trigger).toHaveTextContent("Jan 15, 2024");
       await user.click(trigger);

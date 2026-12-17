@@ -84,7 +84,8 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     });
     const [textValue, setTextValue] = useControllable<string>({
       value: inputValue,
-      defaultValue: defaultInputValue ?? options.find((o) => o.value === (value ?? defaultValue))?.label ?? "",
+      defaultValue:
+        defaultInputValue ?? options.find((o) => o.value === (value ?? defaultValue))?.label ?? "",
       onChange: onInputChange,
     });
     const [selectedValue, setSelectedValue] = useControllable<string>({
@@ -157,10 +158,15 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
         ? `${listboxId}-opt-${highlightedIndex}`
         : undefined;
 
-    const renderEmpty = () => emptyState ?? <div className="wui-autocomplete__empty">{emptyText}</div>;
+    const renderEmpty = () =>
+      emptyState ?? <div className="wui-autocomplete__empty">{emptyText}</div>;
 
     return (
-      <div ref={ref} className={cn("wui-autocomplete", className)} data-disabled={disabled || undefined}>
+      <div
+        ref={ref}
+        className={cn("wui-autocomplete", className)}
+        data-disabled={disabled || undefined}
+      >
         <div ref={containerRef} className="wui-autocomplete__wrapper">
           <input
             ref={refs.setReference}
@@ -190,7 +196,17 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
               onClick={handleClear}
               tabIndex={-1}
             >
-              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="14"
+                height="14"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
               </svg>
@@ -209,24 +225,24 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
                   Loading…
                 </div>
               )}
-              {!loading && filtered.length > 0 ? (
-                filtered.map((opt, i) => (
-                  <div
-                    key={opt.value}
-                    id={`${listboxId}-opt-${i}`}
-                    className="wui-autocomplete__item"
-                    role="option"
-                    aria-selected={selectedValue === opt.value}
-                    data-selected={selectedValue === opt.value || undefined}
-                    data-highlighted={highlightedIndex === i || undefined}
-                    onClick={() => handleSelect(opt)}
-                  >
-                    {renderOption ? renderOption(opt) : opt.label}
-                  </div>
-                ))
-              ) : !loading ? (
-                renderEmpty()
-              ) : null}
+              {!loading && filtered.length > 0
+                ? filtered.map((opt, i) => (
+                    <div
+                      key={opt.value}
+                      id={`${listboxId}-opt-${i}`}
+                      className="wui-autocomplete__item"
+                      role="option"
+                      aria-selected={selectedValue === opt.value}
+                      data-selected={selectedValue === opt.value || undefined}
+                      data-highlighted={highlightedIndex === i || undefined}
+                      onClick={() => handleSelect(opt)}
+                    >
+                      {renderOption ? renderOption(opt) : opt.label}
+                    </div>
+                  ))
+                : !loading
+                  ? renderEmpty()
+                  : null}
             </div>
           )}
         </div>

@@ -7,8 +7,7 @@ export async function checkUsageCommand(filePath: string): Promise<string> {
   if (result.warnings.length === 0) return "✓ No issues found";
   return result.warnings
     .map(
-      (w) =>
-        `${filePath}:${w.line} — ${w.message}${w.suggestion ? `\n  → ${w.suggestion}` : ""}`,
+      (w) => `${filePath}:${w.line} — ${w.message}${w.suggestion ? `\n  → ${w.suggestion}` : ""}`,
     )
     .join("\n");
 }

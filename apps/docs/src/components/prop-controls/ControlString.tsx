@@ -10,7 +10,13 @@ export interface ControlStringProps {
   placeholder?: string;
 }
 
-export function ControlString({ label, value, onChange, description, placeholder }: ControlStringProps) {
+export function ControlString({
+  label,
+  value,
+  onChange,
+  description,
+  placeholder,
+}: ControlStringProps) {
   const id = useId();
   return (
     <div className="wui-field">

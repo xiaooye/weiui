@@ -23,12 +23,13 @@ Motion-safe translateY + shadow bump:
 @media (prefers-reduced-motion: no-preference) {
   .wui-button:hover {
     transform: translateY(-1px);
-    box-shadow: var(--wui-shadow-sm),
-                inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.15);
+    box-shadow:
+      var(--wui-shadow-sm),
+      inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.15);
   }
   .wui-button:active {
     transform: translateY(0);
-    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.10);
+    box-shadow: inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.1);
   }
 }
 ```
@@ -73,7 +74,9 @@ Use `elevation-2` + `surface-raised` + hairline border.
   -webkit-backdrop-filter: blur(8px);
 }
 @supports not (backdrop-filter: blur(8px)) {
-  .wui-popover { background-color: var(--wui-color-card); }
+  .wui-popover {
+    background-color: var(--wui-color-card);
+  }
 }
 ```
 

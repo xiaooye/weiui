@@ -13,7 +13,8 @@ export function TabsDemo() {
         </TabsList>
         <TabsContent value="overview">
           <p style={{ margin: 0 }}>
-            A business-level design system with three consumption layers — CSS, headless, and styled React.
+            A business-level design system with three consumption layers — CSS, headless, and styled
+            React.
           </p>
         </TabsContent>
         <TabsContent value="features">

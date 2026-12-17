@@ -1,14 +1,5 @@
 "use client";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Field,
-  Label,
-  Slider,
-  Stack,
-  Text,
-} from "@weiui/react";
+import { Card, CardContent, CardHeader, Field, Label, Slider, Stack, Text } from "@weiui/react";
 
 interface Props {
   hue: number;

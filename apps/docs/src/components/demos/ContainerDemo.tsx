@@ -86,7 +86,10 @@ export function ContainerDemo() {
           }}
         >
           <Container maxWidth="65ch">
-            <Box>Ideal measure for long-form text — around 60-75 characters per line keeps prose readable.</Box>
+            <Box>
+              Ideal measure for long-form text — around 60-75 characters per line keeps prose
+              readable.
+            </Box>
           </Container>
         </div>
       </div>

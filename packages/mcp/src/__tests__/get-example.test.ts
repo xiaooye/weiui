@@ -33,19 +33,13 @@ describe("getExample tool", () => {
 
   it("returns the matching example when variant is passed", async () => {
     const loadComponent = async () => buttonRecord;
-    const result = await getExample(
-      { loadComponent },
-      { name: "Button", variant: "Loading" },
-    );
+    const result = await getExample({ loadComponent }, { name: "Button", variant: "Loading" });
     expect(result.example?.label).toBe("Loading");
   });
 
   it("returns null when the variant label does not match", async () => {
     const loadComponent = async () => buttonRecord;
-    const result = await getExample(
-      { loadComponent },
-      { name: "Button", variant: "Nope" },
-    );
+    const result = await getExample({ loadComponent }, { name: "Button", variant: "Nope" });
     expect(result.example).toBeNull();
   });
 

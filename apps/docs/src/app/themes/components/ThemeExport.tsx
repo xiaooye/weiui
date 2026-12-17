@@ -36,11 +36,7 @@ export function ThemeExport({ theme }: Props) {
             <ToggleGroupItem value="css">CSS</ToggleGroupItem>
             <ToggleGroupItem value="json">JSON</ToggleGroupItem>
           </ToggleGroup>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigator.clipboard.writeText(output)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => navigator.clipboard.writeText(output)}>
             Copy
           </Button>
         </Stack>

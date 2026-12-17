@@ -66,8 +66,12 @@ console.log(`  dist/tokens.json`);
 function deepMerge(target: TokenGroup, source: TokenGroup): void {
   for (const [key, value] of Object.entries(source)) {
     if (
-      typeof value === "object" && value !== null && !("$value" in value) &&
-      typeof target[key] === "object" && target[key] !== null && !("$value" in (target[key] as object))
+      typeof value === "object" &&
+      value !== null &&
+      !("$value" in value) &&
+      typeof target[key] === "object" &&
+      target[key] !== null &&
+      !("$value" in (target[key] as object))
     ) {
       deepMerge(target[key] as TokenGroup, value as TokenGroup);
     } else {

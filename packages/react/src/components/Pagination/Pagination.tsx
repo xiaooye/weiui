@@ -97,9 +97,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         data-size={size}
         aria-label="Pagination"
       >
-        {totalLabel !== null && (
-          <span className="wui-pagination__total">{totalLabel}</span>
-        )}
+        {totalLabel !== null && <span className="wui-pagination__total">{totalLabel}</span>}
         {showFirstLast && (
           <button
             type="button"

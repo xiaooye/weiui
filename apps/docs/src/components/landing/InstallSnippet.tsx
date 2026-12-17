@@ -14,7 +14,8 @@ export function InstallSnippet() {
             One command.
           </Heading>
           <Text size="lg" color="muted" className="wui-home-section__sub">
-            All you need is the React package {"\u2014"} tokens and CSS primitives come along for free.
+            All you need is the React package {"\u2014"} tokens and CSS primitives come along for
+            free.
           </Text>
         </Stack>
         <Card variant="outlined" className="wui-home-install__wrap">

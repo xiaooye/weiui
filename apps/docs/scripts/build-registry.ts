@@ -24,7 +24,15 @@ export interface BuildRegistryOptions {
 const REGISTRY_VERSION = "0.0.1";
 
 /** Relative to process.cwd() (which is `apps/docs` at runtime). */
-const REACT_COMPONENTS_DIR = join(process.cwd(), "..", "..", "packages", "react", "src", "components");
+const REACT_COMPONENTS_DIR = join(
+  process.cwd(),
+  "..",
+  "..",
+  "packages",
+  "react",
+  "src",
+  "components",
+);
 const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "docs", "components");
 
 /**
@@ -167,7 +175,12 @@ function extractDefaultTag(docText: string): string | undefined {
   if (!match) return undefined;
   const raw = match[1];
   if (!raw) return undefined;
-  return raw.replace(/^\s+|\s+$/g, "").replace(/\*\/\s*$/, "").trim() || undefined;
+  return (
+    raw
+      .replace(/^\s+|\s+$/g, "")
+      .replace(/\*\/\s*$/, "")
+      .trim() || undefined
+  );
 }
 
 /**
@@ -279,9 +292,10 @@ function findMdxSource(name: string): { source: string; section: string } | null
     const start = match.index;
     const rest = source.slice(start + match[0].length);
     const nextHeading = rest.search(/\n##\s+/);
-    const section = nextHeading === -1
-      ? source.slice(start)
-      : source.slice(start, start + match[0].length + nextHeading);
+    const section =
+      nextHeading === -1
+        ? source.slice(start)
+        : source.slice(start, start + match[0].length + nextHeading);
     return { source, section };
   }
   return null;
@@ -350,7 +364,11 @@ function extractDescriptionFromMdx(source: string): string {
     if (/^import\s/.test(trimmed)) continue;
     buffer.push(trimmed);
   }
-  return buffer.join(" ").replace(/\s+/g, " ").replace(/`([^`]+)`/g, "$1").trim();
+  return buffer
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .trim();
 }
 
 /** Find exported compound sub-components named `<Name>Foo`. */
@@ -415,11 +433,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
 
   for (const name of names) {
     const component = buildComponent(project, name);
-    writeFileSync(
-      join(outDir, `${name}.json`),
-      JSON.stringify(component, null, 2) + "\n",
-      "utf-8",
-    );
+    writeFileSync(join(outDir, `${name}.json`), JSON.stringify(component, null, 2) + "\n", "utf-8");
     indexEntries.push({
       name,
       category: component.category,

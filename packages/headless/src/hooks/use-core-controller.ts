@@ -1,7 +1,9 @@
 import { useRef, useSyncExternalStore } from "react";
 import type { Controller } from "@weiui/core";
 
-type ControllerState<CoreController extends Controller<any>> = ReturnType<CoreController["getState"]>;
+type ControllerState<CoreController extends Controller<any>> = ReturnType<
+  CoreController["getState"]
+>;
 
 /** React binding for an observable framework-neutral WeiUI controller. */
 export function useCoreController<CoreController extends Controller<any>>(

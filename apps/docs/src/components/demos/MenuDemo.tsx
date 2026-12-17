@@ -44,7 +44,11 @@ export function MenuDemo() {
           <MenuItem style={menuItemStyle} shortcut="⌘N" onSelect={() => toast("New file")}>
             New file
           </MenuItem>
-          <MenuItem style={menuItemStyle} shortcut="⌘O" onSelect={() => toast("Open dialog triggered")}>
+          <MenuItem
+            style={menuItemStyle}
+            shortcut="⌘O"
+            onSelect={() => toast("Open dialog triggered")}
+          >
             Open…
           </MenuItem>
           <MenuSeparator
@@ -54,7 +58,12 @@ export function MenuDemo() {
               marginBlock: "var(--wui-spacing-1)",
             }}
           />
-          <MenuItem style={menuItemStyle} shortcut="⌘S" disabled onSelect={() => toast.error("This should never fire")}>
+          <MenuItem
+            style={menuItemStyle}
+            shortcut="⌘S"
+            disabled
+            onSelect={() => toast.error("This should never fire")}
+          >
             Save (disabled)
           </MenuItem>
           <MenuItem style={menuItemStyle} onSelect={() => toast("Goodbye")}>
@@ -66,7 +75,9 @@ export function MenuDemo() {
       <Menu>
         <MenuTrigger className="wui-button wui-button--outline">Format</MenuTrigger>
         <MenuContent style={menuContentStyle}>
-          <MenuLabel style={{ padding: "var(--wui-spacing-1) var(--wui-spacing-3)" }}>Style</MenuLabel>
+          <MenuLabel style={{ padding: "var(--wui-spacing-1) var(--wui-spacing-3)" }}>
+            Style
+          </MenuLabel>
           <MenuCheckboxItem
             style={menuItemStyle}
             checked={bold}
@@ -90,14 +101,31 @@ export function MenuDemo() {
               marginBlock: "var(--wui-spacing-1)",
             }}
           />
-          <MenuLabel style={{ padding: "var(--wui-spacing-1) var(--wui-spacing-3)" }}>Alignment</MenuLabel>
-          <MenuRadioItem style={menuItemStyle} value="left" checked={align === "left"} onSelect={setAlign}>
+          <MenuLabel style={{ padding: "var(--wui-spacing-1) var(--wui-spacing-3)" }}>
+            Alignment
+          </MenuLabel>
+          <MenuRadioItem
+            style={menuItemStyle}
+            value="left"
+            checked={align === "left"}
+            onSelect={setAlign}
+          >
             Left
           </MenuRadioItem>
-          <MenuRadioItem style={menuItemStyle} value="center" checked={align === "center"} onSelect={setAlign}>
+          <MenuRadioItem
+            style={menuItemStyle}
+            value="center"
+            checked={align === "center"}
+            onSelect={setAlign}
+          >
             Center
           </MenuRadioItem>
-          <MenuRadioItem style={menuItemStyle} value="right" checked={align === "right"} onSelect={setAlign}>
+          <MenuRadioItem
+            style={menuItemStyle}
+            value="right"
+            checked={align === "right"}
+            onSelect={setAlign}
+          >
             Right
           </MenuRadioItem>
         </MenuContent>

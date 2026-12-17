@@ -1,11 +1,5 @@
 "use client";
-import {
-  Splitter,
-  SplitterPanel,
-  Drawer,
-  DrawerContent,
-  Button,
-} from "@weiui/react";
+import { Splitter, SplitterPanel, Drawer, DrawerContent, Button } from "@weiui/react";
 import { useEffect, useState, type ReactNode } from "react";
 
 export interface ResizableShellProps {
@@ -36,11 +30,7 @@ function readSizes(): number[] {
   return [...DEFAULT_SIZES];
 }
 
-export function ResizableShell({
-  palette,
-  canvas,
-  props: propsSlot,
-}: ResizableShellProps) {
+export function ResizableShell({ palette, canvas, props: propsSlot }: ResizableShellProps) {
   const [isNarrow, setIsNarrow] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [propsOpen, setPropsOpen] = useState(false);
@@ -69,18 +59,10 @@ export function ResizableShell({
     return (
       <div className="wui-composer__mobile-shell">
         <div className="wui-composer__mobile-toolbar">
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setPaletteOpen(true)}
-          >
+          <Button size="sm" variant="outline" onClick={() => setPaletteOpen(true)}>
             Components
           </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setPropsOpen(true)}
-          >
+          <Button size="sm" variant="outline" onClick={() => setPropsOpen(true)}>
             Props
           </Button>
         </div>

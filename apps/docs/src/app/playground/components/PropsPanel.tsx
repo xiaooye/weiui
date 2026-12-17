@@ -1,9 +1,6 @@
 "use client";
 import { Stack, Text } from "@weiui/react";
-import type {
-  ComponentSchema,
-  PropSchema,
-} from "../../../lib/component-schema-loader";
+import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
 import {
   ControlString,
   ControlNumber,
@@ -79,8 +76,7 @@ function classifyProp(prop: PropSchema, kind: ControlKind): PropGroup {
 }
 
 export function PropsPanel({ schema, values, onChange }: PropsPanelProps) {
-  const setProp = (name: string, v: unknown) =>
-    onChange({ ...values, [name]: v });
+  const setProp = (name: string, v: unknown) => onChange({ ...values, [name]: v });
 
   const grouped = {
     appearance: [] as Array<{ prop: PropSchema; kind: ControlKind }>,
@@ -170,10 +166,7 @@ export function PropsPanel({ schema, values, onChange }: PropsPanelProps) {
     <div className="wui-playground__props">
       <Stack direction="column" gap={4}>
         {grouped.appearance.length > 0 ? (
-          <section
-            className="wui-playground__props-section"
-            aria-label="Appearance"
-          >
+          <section className="wui-playground__props-section" aria-label="Appearance">
             <Text
               as="span"
               size="xs"
@@ -184,17 +177,12 @@ export function PropsPanel({ schema, values, onChange }: PropsPanelProps) {
               Appearance
             </Text>
             <Stack direction="column" gap={3}>
-              {grouped.appearance.map(({ prop, kind }) =>
-                renderControl(prop, kind),
-              )}
+              {grouped.appearance.map(({ prop, kind }) => renderControl(prop, kind))}
             </Stack>
           </section>
         ) : null}
         {grouped.behavior.length > 0 ? (
-          <section
-            className="wui-playground__props-section"
-            aria-label="Behavior"
-          >
+          <section className="wui-playground__props-section" aria-label="Behavior">
             <Text
               as="span"
               size="xs"
@@ -205,17 +193,12 @@ export function PropsPanel({ schema, values, onChange }: PropsPanelProps) {
               Behavior
             </Text>
             <Stack direction="column" gap={3}>
-              {grouped.behavior.map(({ prop, kind }) =>
-                renderControl(prop, kind),
-              )}
+              {grouped.behavior.map(({ prop, kind }) => renderControl(prop, kind))}
             </Stack>
           </section>
         ) : null}
         {grouped.advanced.length > 0 ? (
-          <section
-            className="wui-playground__props-section"
-            aria-label="Advanced"
-          >
+          <section className="wui-playground__props-section" aria-label="Advanced">
             <Text
               as="span"
               size="xs"
@@ -226,9 +209,7 @@ export function PropsPanel({ schema, values, onChange }: PropsPanelProps) {
               Advanced
             </Text>
             <Stack direction="column" gap={3}>
-              {grouped.advanced.map(({ prop, kind }) =>
-                renderControl(prop, kind),
-              )}
+              {grouped.advanced.map(({ prop, kind }) => renderControl(prop, kind))}
             </Stack>
           </section>
         ) : null}

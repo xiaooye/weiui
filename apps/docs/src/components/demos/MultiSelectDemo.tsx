@@ -38,9 +38,7 @@ export function MultiSelectDemo() {
           color: "var(--wui-color-muted-foreground)",
         }}
       >
-        {values.length > 0
-          ? `${values.length} selected`
-          : "No teams selected."}
+        {values.length > 0 ? `${values.length} selected` : "No teams selected."}
       </p>
     </div>
   );

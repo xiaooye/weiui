@@ -70,11 +70,7 @@
     border-color: transparent;
   }
   .wui-playground-selector__item[data-selected] .wui-playground-selector__icon {
-    background-color: color-mix(
-      in oklch,
-      var(--wui-color-primary-foreground) 18%,
-      transparent
-    );
+    background-color: color-mix(in oklch, var(--wui-color-primary-foreground) 18%, transparent);
     color: var(--wui-color-primary-foreground);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -185,11 +181,11 @@
     --wui-color-primary: oklch(0.546 0.245 263);
     --wui-color-primary-foreground: oklch(1 0 0);
     --wui-color-background: oklch(1 0 0);
-    --wui-color-foreground: oklch(0.145 0.010 240);
+    --wui-color-foreground: oklch(0.145 0.01 240);
     --wui-color-muted: oklch(0.967 0.003 240);
     --wui-color-muted-foreground: oklch(0.551 0.018 240);
     --wui-color-card: oklch(1 0 0);
-    --wui-color-card-foreground: oklch(0.145 0.010 240);
+    --wui-color-card-foreground: oklch(0.145 0.01 240);
     --wui-color-border: oklch(0.928 0.006 240);
     --wui-color-ring: oklch(0.546 0.245 263);
     --wui-surface-raised: oklch(1 0 0);

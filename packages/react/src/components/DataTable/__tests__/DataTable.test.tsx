@@ -104,7 +104,13 @@ describe("DataTable — server-side mode (P0)", () => {
 
   it("manualPagination reports total pages from rowCount", () => {
     render(
-      <DataTable data={makeRows(10)} columns={columns} manualPagination rowCount={100} pageSize={10} />,
+      <DataTable
+        data={makeRows(10)}
+        columns={columns}
+        manualPagination
+        rowCount={100}
+        pageSize={10}
+      />,
     );
     expect(screen.getByText(/page 1 of 10/i)).toBeInTheDocument();
   });
@@ -243,17 +249,13 @@ describe("DataTable — empty state as ReactNode (P1)", () => {
 
 describe("DataTable — column visibility (P1)", () => {
   it("shows Columns trigger when enableColumnVisibility", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />);
     expect(screen.getByRole("button", { name: /columns/i })).toBeInTheDocument();
   });
 
   it("toggles a column visibility when checkbox clicked", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnVisibility />);
     await user.click(screen.getByRole("button", { name: /columns/i }));
     const toggle = screen.getByRole("checkbox", { name: /toggle column name/i });
     await user.click(toggle);
@@ -264,17 +266,13 @@ describe("DataTable — column visibility (P1)", () => {
 
 describe("DataTable — column pinning (P1)", () => {
   it("renders pin buttons when enableColumnPinning", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnPinning />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnPinning />);
     expect(screen.getByRole("button", { name: /pin column id left/i })).toBeInTheDocument();
   });
 
   it("toggles data-pinned on th when pinning", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnPinning />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnPinning />);
     await user.click(screen.getByRole("button", { name: /pin column id left/i }));
     const idHeader = screen.getByRole("columnheader", { name: /id/i });
     expect(idHeader).toHaveAttribute("data-pinned", "left");
@@ -283,18 +281,14 @@ describe("DataTable — column pinning (P1)", () => {
 
 describe("DataTable — column filters (P1)", () => {
   it("renders a filter row when enableColumnFilters", () => {
-    render(
-      <DataTable data={makeRows(3)} columns={columns} enableColumnFilters />,
-    );
+    render(<DataTable data={makeRows(3)} columns={columns} enableColumnFilters />);
     expect(screen.getByRole("textbox", { name: /filter id/i })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /filter name/i })).toBeInTheDocument();
   });
 
   it("filtering a column reduces visible rows", async () => {
     const user = userEvent.setup();
-    render(
-      <DataTable data={makeRows(5)} columns={columns} enableColumnFilters />,
-    );
+    render(<DataTable data={makeRows(5)} columns={columns} enableColumnFilters />);
     const filter = screen.getByRole("textbox", { name: /filter name/i });
     await user.type(filter, "Row 3");
     const dataRows = screen.getAllByRole("row").slice(2); // minus header + filter row
@@ -304,9 +298,7 @@ describe("DataTable — column filters (P1)", () => {
 
 describe("DataTable — column resizing (P1)", () => {
   it("renders a resizer on headers when enableColumnResizing", () => {
-    render(
-      <DataTable data={makeRows(1)} columns={columns} enableColumnResizing />,
-    );
+    render(<DataTable data={makeRows(1)} columns={columns} enableColumnResizing />);
     const resizers = screen.getAllByRole("separator");
     expect(resizers.length).toBeGreaterThan(0);
   });

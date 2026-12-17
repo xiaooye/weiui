@@ -14,11 +14,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
   ({ level = 2, children, className, ...props }, ref) => {
     const Tag = `h${level}` as const;
     return (
-      <Tag
-        ref={ref}
-        className={cn("wui-heading", `wui-heading--${level}`, className)}
-        {...props}
-      >
+      <Tag ref={ref} className={cn("wui-heading", `wui-heading--${level}`, className)} {...props}>
         {children}
       </Tag>
     );

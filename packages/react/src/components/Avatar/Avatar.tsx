@@ -43,7 +43,10 @@ function colorFromName(name: string): AvatarColor {
 }
 
 export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
-  ({ size = "md", name, colorFromName: colorize, src, alt, children, className, ...props }, ref) => {
+  (
+    { size = "md", name, colorFromName: colorize, src, alt, children, className, ...props },
+    ref,
+  ) => {
     const [imgFailed, setImgFailed] = useState(false);
     const initials = name ? getInitials(name) : "";
     const useColor = colorize ?? (name ? true : false);

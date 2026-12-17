@@ -51,9 +51,7 @@ describe("EmptyState", () => {
   });
 
   it("renders illustration slot", () => {
-    render(
-      <EmptyState title="x" illustration={<svg data-testid="illust" />} />,
-    );
+    render(<EmptyState title="x" illustration={<svg data-testid="illust" />} />);
     expect(screen.getByTestId("illust")).toBeInTheDocument();
   });
 
@@ -63,14 +61,16 @@ describe("EmptyState", () => {
   });
 
   it("applies horizontal orientation class", () => {
-    const { container } = render(
-      <EmptyState title="x" orientation="horizontal" />,
+    const { container } = render(<EmptyState title="x" orientation="horizontal" />);
+    expect((container.firstChild as HTMLElement).className).toContain(
+      "wui-empty-state--horizontal",
     );
-    expect((container.firstChild as HTMLElement).className).toContain("wui-empty-state--horizontal");
   });
 
   it("does not apply horizontal class for default vertical", () => {
     const { container } = render(<EmptyState title="x" />);
-    expect((container.firstChild as HTMLElement).className).not.toContain("wui-empty-state--horizontal");
+    expect((container.firstChild as HTMLElement).className).not.toContain(
+      "wui-empty-state--horizontal",
+    );
   });
 });

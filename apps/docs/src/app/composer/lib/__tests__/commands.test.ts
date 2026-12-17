@@ -75,9 +75,15 @@ describe("buildCommands recents", () => {
 
   it("promotes notedCommand ids to a Recent group", () => {
     const dispatch = {
-      insertAtRoot: () => {}, deleteSelected: () => {}, duplicate: () => {},
-      wrap: () => {}, loadTemplate: () => {}, selectParent: () => {},
-      setPreview: () => {}, copy: () => {}, paste: () => {},
+      insertAtRoot: () => {},
+      deleteSelected: () => {},
+      duplicate: () => {},
+      wrap: () => {},
+      loadTemplate: () => {},
+      selectParent: () => {},
+      setPreview: () => {},
+      copy: () => {},
+      paste: () => {},
     };
     const tree = [makeNode("Card")];
     // No recents yet — groups don't include Recent

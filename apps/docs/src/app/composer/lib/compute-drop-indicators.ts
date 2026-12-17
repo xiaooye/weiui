@@ -45,10 +45,7 @@ interface Hit {
 }
 
 function hitTest(args: ComputeArgs): Hit | null {
-  const walk = (
-    list: ComponentNode[],
-    parent: ComponentNode | null,
-  ): Hit | null => {
+  const walk = (list: ComponentNode[], parent: ComponentNode | null): Hit | null => {
     for (const n of list) {
       const deeper = walk(n.children, n);
       if (deeper) return deeper;
@@ -90,8 +87,7 @@ export function computeDropIndicator(args: ComputeArgs): DropIndicator | null {
 
   // If the hit is inside a container parent, check between-sibling gaps there first.
   if (parent && args.containers.has(parent.type)) {
-    const parentIsRow =
-      (parent.props.direction as string) === "row" || parent.type === "Grid";
+    const parentIsRow = (parent.props.direction as string) === "row" || parent.type === "Grid";
     const idx = computeBetween(parent, args.rects, args.pointer, parentIsRow);
     if (idx != null) return { targetId: parent.id, betweenIndex: idx };
   }
@@ -167,8 +163,7 @@ export function computeDropAction(
     ];
   }
 
-  const wantedDir: "row" | "column" =
-    edge === "left" || edge === "right" ? "row" : "column";
+  const wantedDir: "row" | "column" = edge === "left" || edge === "right" ? "row" : "column";
   const insertAfter = edge === "right" || edge === "bottom";
 
   // Parent is a Stack matching direction → simple sibling insert.
@@ -198,14 +193,8 @@ export function computeDropAction(
 }
 
 /** Walks the tree to find the drop context (parent + index) for a given node id. */
-export function locateNode(
-  tree: ComponentNode[],
-  id: string,
-): DropContext | null {
-  const walk = (
-    list: ComponentNode[],
-    parent: ComponentNode | null,
-  ): DropContext | null => {
+export function locateNode(tree: ComponentNode[], id: string): DropContext | null {
+  const walk = (list: ComponentNode[], parent: ComponentNode | null): DropContext | null => {
     for (let i = 0; i < list.length; i++) {
       const n = list[i]!;
       if (n.id === id) {
@@ -225,10 +214,7 @@ export function locateNode(
 }
 
 /** True if `maybeDescendant` is `ancestor` or appears anywhere in its subtree. */
-export function isSelfOrDescendant(
-  ancestor: ComponentNode,
-  maybeDescendant: string,
-): boolean {
+export function isSelfOrDescendant(ancestor: ComponentNode, maybeDescendant: string): boolean {
   if (ancestor.id === maybeDescendant) return true;
   for (const child of ancestor.children) {
     if (isSelfOrDescendant(child, maybeDescendant)) return true;
@@ -237,11 +223,7 @@ export function isSelfOrDescendant(
 }
 
 /** True if the node with id `targetId` sits inside the subtree rooted at `rootId`. */
-export function isInSubtree(
-  tree: ComponentNode[],
-  rootId: string,
-  targetId: string,
-): boolean {
+export function isInSubtree(tree: ComponentNode[], rootId: string, targetId: string): boolean {
   const find = (list: ComponentNode[]): ComponentNode | null => {
     for (const n of list) {
       if (n.id === rootId) return n;

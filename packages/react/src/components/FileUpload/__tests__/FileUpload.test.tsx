@@ -26,9 +26,7 @@ describe("FileUpload", () => {
     const input = screen.getByLabelText(/upload/i) as HTMLInputElement;
     const wrongType = new File(["x"], "doc.pdf", { type: "application/pdf" });
     await user.upload(input, wrongType);
-    expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: "type" }),
-    );
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ reason: "type" }));
   });
 
   it("fires onChange with accepted files", async () => {
@@ -71,17 +69,13 @@ describe("FileUpload", () => {
     fireEvent.drop(dropzone, {
       dataTransfer: { files: [fileA, fileB] },
     });
-    expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ reason: "count" }),
-    );
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ reason: "count" }));
   });
 
   describe("P1 features", () => {
     it("progress renders per-file progress bar", async () => {
       const file = new File(["abc"], "ok.txt", { type: "text/plain" });
-      render(
-        <FileUpload files={[file]} progress={{ "ok.txt": 42 }} onFilesChange={() => {}} />,
-      );
+      render(<FileUpload files={[file]} progress={{ "ok.txt": 42 }} onFilesChange={() => {}} />);
       const bar = screen.getByRole("progressbar", { name: /ok\.txt/i });
       expect(bar).toBeInTheDocument();
       expect(bar).toHaveAttribute("aria-valuenow", "42");

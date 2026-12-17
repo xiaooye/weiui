@@ -211,10 +211,7 @@ export interface SidebarSubMenuProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
-  (
-    { label, icon, defaultOpen, open, onOpenChange, className, children, ...props },
-    ref,
-  ) => {
+  ({ label, icon, defaultOpen, open, onOpenChange, className, children, ...props }, ref) => {
     const isControlled = open !== undefined;
     const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false);
     const isOpen = isControlled ? open : uncontrolled;
@@ -238,7 +235,11 @@ export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
             </span>
           )}
           <span className="wui-sidebar__label">{label}</span>
-          <span className="wui-sidebar__submenu-chevron" aria-hidden="true" data-open={isOpen || undefined}>
+          <span
+            className="wui-sidebar__submenu-chevron"
+            aria-hidden="true"
+            data-open={isOpen || undefined}
+          >
             {"\u25B8"}
           </span>
         </button>

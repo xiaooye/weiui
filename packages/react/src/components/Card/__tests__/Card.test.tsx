@@ -34,7 +34,11 @@ describe("CardHeader", () => {
   });
 
   it("merges custom className", () => {
-    render(<CardHeader data-testid="header" className="extra">Header</CardHeader>);
+    render(
+      <CardHeader data-testid="header" className="extra">
+        Header
+      </CardHeader>,
+    );
     expect(screen.getByTestId("header").className).toContain("extra");
   });
 
@@ -108,7 +112,9 @@ describe("Card asChild", () => {
   it("renders as the child element when asChild is true", () => {
     render(
       <Card asChild>
-        <a href="/path" data-testid="link">Click me</a>
+        <a href="/path" data-testid="link">
+          Click me
+        </a>
       </Card>,
     );
     const link = screen.getByTestId("link");
@@ -120,7 +126,9 @@ describe("Card asChild", () => {
   it("merges child className with card classes", () => {
     render(
       <Card asChild className="extra" variant="outlined">
-        <a href="/" className="child-class" data-testid="link">Link</a>
+        <a href="/" className="child-class" data-testid="link">
+          Link
+        </a>
       </Card>,
     );
     const link = screen.getByTestId("link");

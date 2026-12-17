@@ -54,7 +54,10 @@ describe("Button", () => {
 
   it("renders startIcon and endIcon", () => {
     render(
-      <Button startIcon={<span data-testid="start">S</span>} endIcon={<span data-testid="end">E</span>}>
+      <Button
+        startIcon={<span data-testid="start">S</span>}
+        endIcon={<span data-testid="end">E</span>}
+      >
         Text
       </Button>,
     );
@@ -91,7 +94,9 @@ describe("Button", () => {
   it("renders as child element when asChild is true", () => {
     render(
       <Button asChild variant="outline">
-        <a href="/home" data-testid="link">Home</a>
+        <a href="/home" data-testid="link">
+          Home
+        </a>
       </Button>,
     );
     const link = screen.getByTestId("link");
@@ -104,7 +109,9 @@ describe("Button", () => {
   it("asChild preserves child's own className", () => {
     render(
       <Button asChild>
-        <a href="/home" className="my-link">Home</a>
+        <a href="/home" className="my-link">
+          Home
+        </a>
       </Button>,
     );
     const link = screen.getByText("Home");

@@ -9,13 +9,7 @@ export interface CodeProps extends HTMLAttributes<HTMLElement> {
 export const Code = forwardRef<HTMLElement, CodeProps>(
   ({ inline = true, className, ...props }, ref) => {
     if (inline) {
-      return (
-        <code
-          ref={ref}
-          className={cn("wui-code", className)}
-          {...props}
-        />
-      );
+      return <code ref={ref} className={cn("wui-code", className)} {...props} />;
     }
     return (
       <pre className={cn("wui-code-block", className)}>
