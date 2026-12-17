@@ -1,12 +1,9 @@
 "use client";
 import { forwardRef, type ReactNode, useMemo, useRef } from "react";
-import { mergeRefs } from "../../headless/components/Popover/merge-refs";
-import {
-  useMenuShown,
-  usePressOutside,
-  useSpeedDial,
-} from "../../headless/components/SpeedDial/use-speed-dial";
+import { useMenuShown, useSpeedDial } from "../../headless/components/SpeedDial/use-speed-dial";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip";
 
@@ -53,7 +50,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
     const menuRef = useRef<HTMLDivElement | null>(null);
     const setRootRef = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
 
-    usePressOutside(rootRef, controller, isOpen);
+    useOutsidePress(rootRef, controller, isOpen);
     useMenuShown(menuRef, controller, isOpen);
 
     const tooltipSide = OPPOSITE_SIDE[direction];

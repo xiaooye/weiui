@@ -34,20 +34,32 @@ Provide a recovery path for the message (e.g. "Undo") and let users dismiss when
 </Preview>
 
 ```tsx
-<Alert
-  variant="info"
-  dismissible
-  onDismiss={() => setShown(false)}
-  action={<Button size="sm" variant="outline">Undo</Button>}
->
-  <AlertTitle>Draft saved</AlertTitle>
-  <AlertDescription>Autosaved 12 seconds ago.</AlertDescription>
-</Alert>
+import { useState } from "react";
+import { Alert, AlertTitle, AlertDescription, Button } from "@weiui/react";
+
+const [shown, setShown] = useState(true);
+
+<>
+  {shown && (
+    <Alert
+      variant="info"
+      dismissible
+      onDismiss={() => setShown(false)}
+      action={<Button size="sm" variant="outline">Undo</Button>}
+    >
+      <AlertTitle>Draft saved</AlertTitle>
+      <AlertDescription>Autosaved 12 seconds ago.</AlertDescription>
+    </Alert>
+  )}
+</>
 ```
 
 ### Hide or replace the icon
 
 ```tsx
+import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
 {/* Remove the default icon */}
 <Alert variant="warning" icon={null}>
   <AlertTitle>Heads up</AlertTitle>
@@ -55,8 +67,6 @@ Provide a recovery path for the message (e.g. "Undo") and let users dismiss when
 </Alert>
 
 {/* Swap in your own */}
-import { Zap } from "@weiui/icons";
-
 <Alert variant="info" icon={<Zap size={18} aria-hidden />}>
   <AlertTitle>New feature</AlertTitle>
   <AlertDescription>Workflows ship today.</AlertDescription>
@@ -107,6 +117,18 @@ import { Spinner } from "@weiui/react";
 ### Overlay inside a loading region
 
 ```tsx
+import { Spinner } from "@weiui/react";
+
+const loading = true;
+const data = ["Alpha", "Beta"];
+const ProjectList = ({ data }: { data: string[] }) => (
+  <ul>
+    {data.map((name) => (
+      <li key={name}>{name}</li>
+    ))}
+  </ul>
+);
+
 <div style={{ position: "relative", minHeight: 240 }} aria-busy={loading}>
   {loading && (
     <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>

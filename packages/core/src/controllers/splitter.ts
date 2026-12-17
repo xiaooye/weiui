@@ -7,7 +7,18 @@ import {
 } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  capturePointer,
+  clamp,
+  type Live,
+  live,
+  type Point,
+  pointOf,
+  prevent,
+  type Rect,
+} from "./shared";
 
 export type SplitterOrientation = "horizontal" | "vertical";
 export type SplitterDirection = "ltr" | "rtl";
@@ -25,26 +36,15 @@ export interface SplitterPanelConstraints {
 }
 
 /** A point on the page, in the coordinates a pointer event gives (`clientX`, `clientY`). */
-export interface SplitterPoint {
-  x: number;
-  y: number;
-}
+export type SplitterPoint = Point;
 
 /** A box on the page, in the same coordinates: what `getBoundingClientRect()` gives. */
-export interface SplitterRect {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
+export type SplitterRect = Rect;
 
 export interface SplitterState {
   /** One size per panel, in percent, while the splitter holds them itself. */
   sizes: readonly number[];
 }
-
-/** A value, or a function that reads it afresh: for an option the owner can change. */
-type Live<T> = T | (() => T);
 
 export interface SplitterOptions {
   id: string;
@@ -105,14 +105,6 @@ export interface SplitterController extends Controller<SplitterState> {
 /** How far an arrow key moves a separator, in percent. */
 const KEY_STEP = 5;
 
-function live<T>(value: Live<T>): T {
-  return typeof value === "function" ? (value as () => T)() : value;
-}
-
-function clamp(value: number, low: number, high: number): number {
-  return Math.max(low, Math.min(high, value));
-}
-
 /** Each panel's `defaultSize` where it has one; the others share what is left evenly. */
 function initialSizes(
   panels: readonly SplitterPanelConstraints[],
@@ -149,34 +141,6 @@ function moveBoundary(
   next[boundary] = settled;
   next[boundary + 1] = kept;
   return next;
-}
-
-/** What Core reads off a pointer event, structurally: it names no DOM type. */
-interface PointerFields {
-  clientX?: unknown;
-  clientY?: unknown;
-  pointerId?: unknown;
-}
-
-interface PointerCaptureTarget {
-  setPointerCapture(pointerId: number): void;
-}
-
-function pointOf(event: WeiUIEvent): SplitterPoint | undefined {
-  const { clientX, clientY } = event as WeiUIEvent & PointerFields;
-  return typeof clientX === "number" && typeof clientY === "number"
-    ? { x: clientX, y: clientY }
-    : undefined;
-}
-
-/** Keeps the pointer's moves coming to the separator it pressed, wherever the pointer goes. */
-function capturePointer(event: WeiUIEvent): void {
-  const { currentTarget, pointerId } = event as WeiUIEvent & PointerFields;
-  const target = currentTarget as Partial<PointerCaptureTarget> | null | undefined;
-  // Not every environment can capture a pointer (a test DOM, for one): dragging still works
-  // while the pointer stays over the separator.
-  if (typeof pointerId === "number" && typeof target?.setPointerCapture === "function")
-    target.setPointerCapture(pointerId);
 }
 
 export function createSplitterController(options: SplitterOptions): SplitterController {
@@ -307,7 +271,7 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
         attributes: {
           ...semanticPart("splitter", "panel", { orientation: orientation() }),
           "data-panel-index": index,
-          "data-collapsible": options.panels()[index]?.collapsible ? "true" : undefined,
+          "data-collapsible": options.panels()[index]?.collapsible ? "" : undefined,
         },
         style: orientation() === "vertical" ? { height: `${size}%` } : { width: `${size}%` },
       };

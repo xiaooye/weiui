@@ -32,7 +32,7 @@ describe("AutoComplete", () => {
     await user.keyboard("{ArrowDown}");
     // After opening, first item should be highlighted
     const firstOption = screen.getAllByRole("option")[0];
-    expect(firstOption).toHaveAttribute("data-highlighted", "true");
+    expect(firstOption).toHaveAttribute("data-highlighted", "");
   });
 
   it("ArrowDown then ArrowUp navigates options", async () => {
@@ -45,7 +45,7 @@ describe("AutoComplete", () => {
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{ArrowUp}");
     const allOptions = screen.getAllByRole("option");
-    expect(allOptions[0]).toHaveAttribute("data-highlighted", "true");
+    expect(allOptions[0]).toHaveAttribute("data-highlighted", "");
   });
 
   it("Enter selects highlighted option", async () => {

@@ -64,7 +64,7 @@ describe("Slider", () => {
   it("has data-disabled on root when disabled", () => {
     render(<Slider disabled />);
     const root = screen.getByRole("slider").closest(".wui-slider");
-    expect(root).toHaveAttribute("data-disabled", "true");
+    expect(root).toHaveAttribute("data-disabled", "");
   });
 
   it("fires onChange callback on keyboard interaction", async () => {

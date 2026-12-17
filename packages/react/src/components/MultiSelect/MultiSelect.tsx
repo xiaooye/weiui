@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, forwardRef, type MouseEvent, useRef } from "react";
-import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
 import { useMultiSelect } from "../../headless/components/MultiSelect/use-multi-select";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";

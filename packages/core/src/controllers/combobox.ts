@@ -9,7 +9,15 @@ import {
   sameCollectionItems,
   stepListboxHighlight,
 } from "./select";
-import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  keyIs,
+  type Live,
+  live,
+  ownerPrevented,
+  prevent,
+} from "./shared";
 
 export interface ComboboxState extends SelectState {
   inputValue: string;
@@ -128,20 +136,6 @@ export function createItemMatcher<Item extends CollectionItem>(): (
     last = { items, inputValue, filter };
     return matched;
   };
-}
-
-/**
- * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
- * was prevented before it was asked about tells nothing about the owner, so it does not count.
- */
-function ownerPrevented(
-  event: WeiUIEvent,
-  ask: ((event: WeiUIEvent) => void) | undefined,
-): boolean {
-  if (ask === undefined) return false;
-  const before = event.defaultPrevented === true;
-  ask(event);
-  return !before && event.defaultPrevented === true;
 }
 
 export function createComboboxController(options: ComboboxOptions): ComboboxController {

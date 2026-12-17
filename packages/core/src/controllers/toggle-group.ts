@@ -2,7 +2,7 @@ import { isPartElement, ownParts, semanticPart, type WeiDOMProps } from "../dom"
 import { moveFocusByKey } from "../focus";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller } from "./shared";
+import { baseController, type Controller, live } from "./shared";
 
 export type ToggleGroupType = "single" | "multiple";
 export type ToggleGroupOrientation = "horizontal" | "vertical";
@@ -42,18 +42,11 @@ export interface ToggleGroupController extends Controller<ToggleGroupState> {
   getItemProps(value: string, disabled?: boolean): WeiDOMProps;
 }
 
-/** An option the owner may give as a value or, when it can change, as an accessor. */
-function read<Value extends string | boolean>(
-  option: Value | (() => Value | undefined) | undefined,
-): Value | undefined {
-  return typeof option === "function" ? option() : option;
-}
-
 export function createToggleGroupController(options: ToggleGroupOptions): ToggleGroupController {
   const ids = createIds("toggle-group", options.id);
-  const type = () => read(options.type) ?? "single";
-  const orientation = () => read(options.orientation) ?? "horizontal";
-  const disabled = () => read(options.disabled) ?? false;
+  const type = () => live(options.type) ?? "single";
+  const orientation = () => live(options.orientation) ?? "horizontal";
+  const disabled = () => live(options.disabled) ?? false;
   const store = createStore<ToggleGroupState>({ value: [...(options.defaultValue ?? [])] });
   const owned = () => options.value?.();
   const pressed = () => owned() ?? store.getState().value;
@@ -89,7 +82,7 @@ export function createToggleGroupController(options: ToggleGroupOptions): Toggle
         id: ids.root,
         // A group of buttons, not a fieldset: nothing in it is a form field.
         role: "group",
-        "aria-label": read(options.label),
+        "aria-label": live(options.label),
       },
       listeners: {
         // The arrow keys of the group's orientation, Home and End walk the items that can take

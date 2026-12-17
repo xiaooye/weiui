@@ -99,13 +99,24 @@ describe("Toaster", () => {
     clearToasts();
   });
 
-  it("renders toast items with role=alert", () => {
+  it("renders toast items with role=status, announced politely", () => {
     act(() => {
       addToast({ title: "Test toast", variant: "default" });
     });
     render(<Toaster />);
-    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
     expect(screen.getByText("Test toast")).toBeInTheDocument();
+  });
+
+  it("renders error and warning toasts with role=alert", () => {
+    act(() => {
+      addToast({ title: "Failed", variant: "destructive" });
+      addToast({ title: "Careful", variant: "warning" });
+      addToast({ title: "Saved", variant: "success" });
+    });
+    render(<Toaster />);
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(screen.getByRole("status")).toHaveTextContent("Saved");
   });
 
   it("renders description when provided", () => {
@@ -183,7 +194,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Swipe me", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 180, clientY: 100 } },
@@ -198,7 +209,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Stay", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 103, clientY: 100 } },
@@ -213,7 +224,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       addToast({ title: "Vertical", variant: "default" });
     });
     render(<Toaster />);
-    const t = screen.getByRole("alert");
+    const t = screen.getByRole("status");
     await user.pointer([
       { keys: "[TouchA>]", target: t, coords: { clientX: 100, clientY: 100 } },
       { pointerName: "TouchA", target: t, coords: { clientX: 100, clientY: 180 } },

@@ -1,24 +1,30 @@
 import { isPartElement, ownParts, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  capturePointer,
+  clamp,
+  decimals,
+  type Live,
+  live,
+  type Point,
+  pointOf,
+  prevent,
+  type Rect,
+  roundTo,
+  updateStore,
+} from "./shared";
 
 export type SliderOrientation = "horizontal" | "vertical";
 export type SliderDirection = "ltr" | "rtl";
 
 /** A point on the page, in the coordinates a pointer event gives (`clientX`, `clientY`). */
-export interface SliderPoint {
-  x: number;
-  y: number;
-}
+export type SliderPoint = Point;
 
 /** A box on the page, in the same coordinates: what `getBoundingClientRect()` gives. */
-export interface SliderRect {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
+export type SliderRect = Rect;
 
 export interface SliderState {
   /** The thumbs' values, low to high, while the slider holds them itself. */
@@ -28,9 +34,6 @@ export interface SliderState {
   /** The thumb under the pointer or holding focus, if any. */
   hovered: number | null;
 }
-
-/** A value, or a function that reads it afresh: for an option the owner can change. */
-type Live<T> = T | (() => T);
 
 export interface SliderOptions {
   id: string;
@@ -100,51 +103,9 @@ export interface SliderController extends Controller<SliderState> {
   getHiddenInputProps(name?: string): WeiDOMProps;
 }
 
-function live<T>(value: Live<T>): T {
-  return typeof value === "function" ? (value as () => T)() : value;
-}
-
-function clamp(value: number, low: number, high: number): number {
-  return Math.max(low, Math.min(high, value));
-}
-
-/** Digits after the point, so that steps of 0.1 add up to 0.3 and not 0.30000000000000004. */
-function decimals(value: number): number {
-  const match = /(?:\.(\d+))?(?:e-(\d+))?$/i.exec(String(value));
-  return (match?.[1]?.length ?? 0) + Number(match?.[2] ?? 0);
-}
-
-function roundTo(value: number, digits: number): number {
-  return Number.isFinite(value) ? Number(value.toFixed(Math.min(digits, 100))) : value;
-}
-
-/** What Core reads off a pointer event, structurally: it names no DOM type. */
-interface PointerFields {
-  clientX?: unknown;
-  clientY?: unknown;
+/** Which buttons a pointer event says are down. */
+interface PointerButtons {
   buttons?: unknown;
-  pointerId?: unknown;
-}
-
-interface PointerCaptureTarget {
-  setPointerCapture(pointerId: number): void;
-}
-
-function pointOf(event: WeiUIEvent): SliderPoint | undefined {
-  const { clientX, clientY } = event as WeiUIEvent & PointerFields;
-  return typeof clientX === "number" && typeof clientY === "number"
-    ? { x: clientX, y: clientY }
-    : undefined;
-}
-
-/** Keeps the pointer's moves coming to the element it pressed, wherever the pointer goes. */
-function capturePointer(event: WeiUIEvent): void {
-  const { currentTarget, pointerId } = event as WeiUIEvent & PointerFields;
-  const target = currentTarget as Partial<PointerCaptureTarget> | null | undefined;
-  // Not every environment can capture a pointer (a test DOM, for one): dragging still works
-  // while the pointer stays over the element.
-  if (typeof pointerId === "number" && typeof target?.setPointerCapture === "function")
-    target.setPointerCapture(pointerId);
 }
 
 export function createSliderController(options: SliderOptions): SliderController {
@@ -161,13 +122,7 @@ export function createSliderController(options: SliderOptions): SliderController
   });
   const getValues = () => options.value?.() ?? store.getState().values;
 
-  const update = (patch: Partial<SliderState>) => {
-    const state = store.getState();
-    const changed = (Object.keys(patch) as (keyof SliderState)[]).some(
-      (key) => patch[key] !== state[key],
-    );
-    if (changed) store.setState({ ...state, ...patch });
-  };
+  const update = (patch: Partial<SliderState>) => updateStore(store, patch);
 
   /** Reports the values asked for; keeps them, and `patch`, unless the owner holds the values. */
   const commit = (values: readonly number[], patch: Partial<SliderState> = {}) => {
@@ -315,7 +270,7 @@ export function createSliderController(options: SliderOptions): SliderController
         ...semanticPart("slider", "root", { orientation: orientation() }),
         id: ids.root,
         // "true", not semanticPart's empty value: the attribute's value is part of the contract.
-        "data-disabled": disabled() ? "true" : undefined,
+        "data-disabled": disabled() ? "" : undefined,
       },
       listeners: {
         pointerdown: (event) => {
@@ -328,7 +283,7 @@ export function createSliderController(options: SliderOptions): SliderController
         },
         pointermove: (event) => {
           // A pointer that moves with no button held is not dragging, whatever came before.
-          const { buttons } = event as WeiUIEvent & PointerFields;
+          const { buttons } = event as WeiUIEvent & PointerButtons;
           if (store.getState().dragging === null || buttons === 0) return;
           const point = pointOf(event);
           const track = measureTrack(event);

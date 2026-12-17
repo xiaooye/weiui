@@ -17,7 +17,7 @@ export function createHiddenFormControl(options: HiddenFormControlOptions): WeiD
       name: options.name,
       value: options.value,
       disabled: options.disabled || undefined,
-      "data-required": options.required || undefined,
+      "data-required": options.required ? "" : undefined,
       "aria-hidden": true,
     },
   };

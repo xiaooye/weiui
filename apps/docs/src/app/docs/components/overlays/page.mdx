@@ -137,6 +137,10 @@ An interactive overlay positioned relative to its trigger. Popover is fully cont
 ```tsx
 import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
 
+import { useState } from "react";
+
+const [isOpen, setIsOpen] = useState(false);
+
 // Uncontrolled
 <Popover side="bottom" align="end">
   <PopoverTrigger className="wui-button wui-button--outline">Settings</PopoverTrigger>
@@ -149,7 +153,7 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/re
 // Controlled
 <Popover open={isOpen} onOpenChange={setIsOpen}>
   <PopoverTrigger>Open</PopoverTrigger>
-  <PopoverContent>…</PopoverContent>
+  <PopoverContent>Controlled content</PopoverContent>
 </Popover>
 ```
 
@@ -182,6 +186,11 @@ Dropdown menu with rich keyboard support including typeahead.
 
 ```tsx
 import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
+
+const newFile = () => console.log("new");
+const open = () => console.log("open");
+const save = () => console.log("save");
+const exit = () => console.log("exit");
 
 <Menu>
   <MenuTrigger className="wui-button wui-button--outline">File</MenuTrigger>

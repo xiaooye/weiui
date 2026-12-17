@@ -2,6 +2,7 @@
 import { forwardRef, type ReactNode, useCallback, useRef } from "react";
 import { useInput } from "../../headless/components/Input/use-input";
 import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 import { useFieldController } from "../Field/Field";
 
@@ -30,8 +31,6 @@ export interface InputProps
    */
   revealable?: boolean;
 }
-
-function keepTyped() {}
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (

@@ -64,6 +64,9 @@ When the value is a hex, the SV pad and hue slider remain in sync. When the valu
 ### Controlled
 
 ```tsx
+import { useState } from "react";
+import { ColorPicker } from "@weiui/react";
+
 const [color, setColor] = useState("#2563eb");
 
 <ColorPicker value={color} onChange={setColor} />

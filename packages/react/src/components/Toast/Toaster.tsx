@@ -48,7 +48,12 @@ function ToastItem({
   expanded: boolean;
   total: number;
 }) {
-  const controller = useToast({ duration: t.duration, onDismiss: () => removeToast(t.id) });
+  const controller = useToast({
+    duration: t.duration,
+    onDismiss: () => removeToast(t.id),
+    // An error or a warning interrupts; any other toast is announced politely.
+    urgent: t.variant === "destructive" || t.variant === "warning",
+  });
 
   return (
     <div

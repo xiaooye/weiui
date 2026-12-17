@@ -1,7 +1,7 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, keyIs } from "./shared";
+import { baseController, type Controller, fieldValue, keyIs, live, updateStore } from "./shared";
 
 export interface PaginationState {
   /** The page shown, while the controller holds it (1-based). */
@@ -89,21 +89,6 @@ const DEFAULT_LABELS: PaginationLabels = {
   jumpInput: "Jump to page",
 };
 
-/** An option given either as a value or as an accessor, read each time it is needed. */
-function read<T extends string | number | undefined>(option: T | (() => T)): T {
-  return typeof option === "function" ? option() : option;
-}
-
-/** The text of the field an event came from: what a text field or a select holds. */
-function fieldText(target: unknown): string | undefined {
-  return typeof target === "object" &&
-    target !== null &&
-    "value" in target &&
-    typeof target.value === "string"
-    ? target.value
-    : undefined;
-}
-
 /**
  * Every page while there are few enough to show; past that, the first and the last, the current
  * page with `siblings` on each side, and a gap for each run left out.
@@ -130,14 +115,13 @@ function pageItems(page: number, totalPages: number, siblings: number): Paginati
 export function createPaginationController(options: PaginationOptions): PaginationController {
   const ids = createIds("pagination", options.id);
   const labels = { ...DEFAULT_LABELS, ...options.labels };
-  const totalPages = () => read(options.totalPages);
+  const totalPages = () => live(options.totalPages);
   const store = createStore<PaginationState>({
     page: options.defaultPage ?? 1,
     pageSize: options.defaultPageSize,
     jumpValue: "",
   });
-  const update = (patch: Partial<PaginationState>) =>
-    store.setState((previous) => ({ ...previous, ...patch }));
+  const update = (patch: Partial<PaginationState>) => updateStore(store, patch);
   const getPage = () => options.page?.() ?? store.getState().page;
   const getPageSize = () => options.pageSize?.() ?? store.getState().pageSize;
   const isPage = (page: number) => Number.isInteger(page) && page >= 1 && page <= totalPages();
@@ -168,7 +152,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
       type: "button",
       disabled,
       // Matched by presence; `true` keeps the value the React component has always rendered.
-      "data-disabled": disabled || undefined,
+      "data-disabled": disabled ? "" : undefined,
       "aria-label": labels[part],
     },
     listeners: {
@@ -185,9 +169,9 @@ export function createPaginationController(options: PaginationOptions): Paginati
     setPageSize,
     setJumpValue,
     submitJump,
-    getPageItems: () => pageItems(getPage(), totalPages(), read(options.siblingCount ?? 1)),
+    getPageItems: () => pageItems(getPage(), totalPages(), live(options.siblingCount ?? 1)),
     getShownRange: () => {
-      const total = read(options.total);
+      const total = live(options.total);
       const pageSize = getPageSize();
       if (total === undefined || pageSize === undefined) return undefined;
       const page = getPage();
@@ -195,7 +179,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
     },
     getRootProps: () => ({
       attributes: {
-        ...semanticPart("pagination", "root", { size: read(options.size) }),
+        ...semanticPart("pagination", "root", { size: live(options.size) }),
         id: ids.root,
         "aria-label": labels.root,
       },
@@ -211,7 +195,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
           ...semanticPart("pagination", "item"),
           type: "button",
           // Matched by presence, as `data-disabled` above.
-          "data-active": current || undefined,
+          "data-active": current ? "" : undefined,
           "aria-current": current ? "page" : undefined,
         },
         listeners: { click: () => goTo(page) },
@@ -228,7 +212,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
       },
       listeners: {
         change: (event) => {
-          const value = fieldText(event.target);
+          const value = fieldValue(event.target);
           if (value !== undefined) setPageSize(Number(value));
         },
       },
@@ -244,7 +228,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
       },
       listeners: {
         input: (event) => {
-          const value = fieldText(event.target);
+          const value = fieldValue(event.target);
           if (value !== undefined) setJumpValue(value);
         },
         keydown: (event) => {

@@ -13,9 +13,10 @@ Visually hides content while keeping it in the accessibility tree — the standa
 
 ```tsx
 import { VisuallyHidden } from "@weiui/react";
+import { Trash } from "@weiui/icons/react";
 
 <button type="button">
-  <TrashIcon aria-hidden="true" />
+  <Trash aria-hidden="true" />
   <VisuallyHidden>Delete item</VisuallyHidden>
 </button>
 ```

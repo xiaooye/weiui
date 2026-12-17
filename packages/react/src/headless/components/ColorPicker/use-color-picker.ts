@@ -6,7 +6,7 @@ import {
 import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
-import { measureElement } from "../Slider/page";
+import { measureElement } from "../../utils/page";
 
 export interface UseColorPickerOptions {
   /** The root's ID. Generated when absent. */

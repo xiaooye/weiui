@@ -74,12 +74,12 @@ describe("Rating", () => {
 
   it("has data-disabled on radiogroup when disabled", () => {
     render(<Rating disabled />);
-    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-disabled", "true");
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-disabled", "");
   });
 
   it("has data-readonly on radiogroup when readOnly", () => {
     render(<Rating readOnly />);
-    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-readonly", "true");
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("data-readonly", "");
   });
 
   it("allowHalf: clicking the left half of a star sets value to N - 0.5", async () => {
@@ -143,9 +143,9 @@ describe("Rating", () => {
   it("allowHalf: star with half value renders with data-half attribute", () => {
     render(<Rating allowHalf value={2.5} />);
     const stars = screen.getAllByRole("radio");
-    expect(stars[2]).toHaveAttribute("data-half", "true");
-    expect(stars[0]).toHaveAttribute("data-filled", "true");
-    expect(stars[1]).toHaveAttribute("data-filled", "true");
+    expect(stars[2]).toHaveAttribute("data-half", "");
+    expect(stars[0]).toHaveAttribute("data-filled", "");
+    expect(stars[1]).toHaveAttribute("data-filled", "");
   });
 
   describe("P1 features", () => {
@@ -178,10 +178,10 @@ describe("Rating", () => {
       render(<Rating defaultValue={0} />);
       const stars = screen.getAllByRole("radio");
       fireEvent.pointerEnter(stars[3]!);
-      expect(stars[0]).toHaveAttribute("data-hover", "true");
-      expect(stars[1]).toHaveAttribute("data-hover", "true");
-      expect(stars[2]).toHaveAttribute("data-hover", "true");
-      expect(stars[3]).toHaveAttribute("data-hover", "true");
+      expect(stars[0]).toHaveAttribute("data-hover", "");
+      expect(stars[1]).toHaveAttribute("data-hover", "");
+      expect(stars[2]).toHaveAttribute("data-hover", "");
+      expect(stars[3]).toHaveAttribute("data-hover", "");
       expect(stars[4]).not.toHaveAttribute("data-hover");
     });
 
@@ -189,7 +189,7 @@ describe("Rating", () => {
       render(<Rating defaultValue={0} />);
       const stars = screen.getAllByRole("radio");
       fireEvent.pointerEnter(stars[3]!);
-      expect(stars[2]).toHaveAttribute("data-hover", "true");
+      expect(stars[2]).toHaveAttribute("data-hover", "");
       fireEvent.pointerLeave(stars[3]!);
       expect(stars[0]).not.toHaveAttribute("data-hover");
       expect(stars[1]).not.toHaveAttribute("data-hover");

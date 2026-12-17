@@ -52,29 +52,3 @@ export function useMenuShown(
     if (open && menuRef.current) controller.menuShown(menuRef.current);
   }, [menuRef, controller, open]);
 }
-
-/**
- * Watches the page, while `active`, for a press outside the dial, and reports each one to Core,
- * which closes the dial. Both kinds of press are heard: a page that prevents `pointerdown` gets
- * no `mousedown` after it.
- */
-export function usePressOutside(
-  rootRef: RefObject<HTMLElement | null>,
-  controller: SpeedDialController,
-  active: boolean,
-): void {
-  useEffect(() => {
-    if (!active) return;
-    function pressed(event: Event) {
-      const root = rootRef.current;
-      if (!root || !(event.target instanceof Node) || root.contains(event.target)) return;
-      controller.interactOutside(event);
-    }
-    document.addEventListener("pointerdown", pressed);
-    document.addEventListener("mousedown", pressed);
-    return () => {
-      document.removeEventListener("pointerdown", pressed);
-      document.removeEventListener("mousedown", pressed);
-    };
-  }, [rootRef, controller, active]);
-}

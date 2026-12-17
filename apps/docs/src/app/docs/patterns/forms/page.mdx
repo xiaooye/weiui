@@ -18,7 +18,7 @@ Try `taken@example.com` to see async validation fire; submit with empty fields t
 
 import { useState, useTransition, type FormEvent } from "react";
 import {
-  Field, Input, Textarea, Button, Checkbox,
+  Field, FieldLabel, FieldDescription, Input, Textarea, Button, Checkbox,
   Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
   Stack, toast,
 } from "@weiui/react";
@@ -36,6 +36,11 @@ type Errors = Partial<Record<keyof Values, string>>;
 async function isEmailAvailable(email: string): Promise<boolean> {
   await new Promise((r) => setTimeout(r, 600));
   return email.toLowerCase() !== "taken@example.com";
+}
+
+async function createAccount(values: Values): Promise<{ name: string }> {
+  await new Promise((r) => setTimeout(r, 900)); // stand-in for your API call
+  return { name: values.name };
 }
 
 function validate(values: Values): Errors {
@@ -78,7 +83,7 @@ export function SignupForm() {
     if (Object.values(v).some(Boolean)) {
       setErrors(v);
       const firstKey = (Object.keys(v) as (keyof Values)[]).find((k) => v[k]);
-      if (firstKey) (document.getElementById(firstKey) as HTMLElement | null)?.focus();
+      if (firstKey) (e.currentTarget.elements.namedItem(firstKey) as HTMLElement | null)?.focus();
       return;
     }
     startTransition(async () => {
@@ -95,15 +100,16 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <Stack gap="4">
-        <Field label="Full name" required error={errors.name}>
-          <Input id="name" name="name" autoComplete="name"
+      <Stack gap={4}>
+        <Field required error={errors.name}>
+          <FieldLabel>Full name</FieldLabel>
+          <Input name="name" autoComplete="name"
             value={values.name} onChange={(e) => setField("name", e.target.value)} />
         </Field>
 
-        <Field label="Work email" required error={errors.email}
-          hint={checking ? "Checking availability…" : undefined}>
-          <Input id="email" name="email" type="email" autoComplete="email"
+        <Field required error={errors.email} validating={checking}>
+          <FieldLabel>Work email</FieldLabel>
+          <Input name="email" type="email" autoComplete="email"
             value={values.email}
             onChange={(e) => setField("email", e.target.value)}
             onBlur={handleEmailBlur}
@@ -111,17 +117,19 @@ export function SignupForm() {
           />
         </Field>
 
-        <Field label="Password" required error={errors.password}
-          hint="At least 8 characters.">
-          <Input id="password" name="password" type="password"
+        <Field required error={errors.password}>
+          <FieldLabel>Password</FieldLabel>
+          <Input name="password" type="password"
             autoComplete="new-password"
             value={values.password}
             onChange={(e) => setField("password", e.target.value)} />
+          <FieldDescription>At least 8 characters.</FieldDescription>
         </Field>
 
-        <Field label="Role" required error={errors.role}>
+        <Field required error={errors.role}>
+          <FieldLabel>Role</FieldLabel>
           <Select value={values.role} onValueChange={(v) => setField("role", v)}>
-            <SelectTrigger id="role"><SelectValue placeholder="Pick one…" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Pick one…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="designer">Designer</SelectItem>
               <SelectItem value="developer">Developer</SelectItem>
@@ -131,19 +139,22 @@ export function SignupForm() {
           </Select>
         </Field>
 
-        <Field label="Bio">
-          <Textarea id="bio" name="bio" rows={3}
+        <Field>
+          <FieldLabel>Bio</FieldLabel>
+          <Textarea name="bio" rows={3}
             value={values.bio}
             onChange={(e) => setField("bio", e.target.value)}
             maxLength={240} showCount
           />
         </Field>
 
-        <Checkbox id="terms"
-          label={<>I agree to the <a href="/terms">terms</a>.</>}
+        <Checkbox
+          name="terms"
+          label="I agree to the terms."
           checked={values.terms}
           onChange={(e) => setField("terms", e.target.checked)}
         />
+        {errors.terms && <div role="alert">{errors.terms}</div>}
 
         <Button type="submit" disabled={pending || checking}>
           {pending ? "Creating…" : "Create account"}
@@ -169,6 +180,18 @@ This means your form stays a11y-correct *without* you manually threading IDs bet
 ## Async validation on blur
 
 ```tsx
+import { useState } from "react";
+import { Field, FieldLabel, Input } from "@weiui/react";
+
+async function isEmailAvailable(email: string): Promise<boolean> {
+  await new Promise((r) => setTimeout(r, 600));
+  return email.toLowerCase() !== "taken@example.com";
+}
+
+const [values, setValues] = useState({ email: "" });
+const [errors, setErrors] = useState<{ email?: string }>({});
+const [checking, setChecking] = useState(false);
+
 async function handleEmailBlur() {
   if (!values.email) return;
   setChecking(true);
@@ -179,6 +202,16 @@ async function handleEmailBlur() {
     setChecking(false);
   }
 }
+
+<Field error={errors.email} validating={checking}>
+  <FieldLabel>Email</FieldLabel>
+  <Input
+    type="email"
+    value={values.email}
+    onChange={(e) => setValues({ email: e.target.value })}
+    onBlur={handleEmailBlur}
+  />
+</Field>
 ```
 
 - Fire on blur, not every keystroke — avoids hammering the server.
@@ -188,22 +221,48 @@ async function handleEmailBlur() {
 ## Form-level submission
 
 ```tsx
-function handleSubmit(e) {
+import { useState, useTransition, type FormEvent } from "react";
+import { Button, toast } from "@weiui/react";
+
+type Values = { name: string; email: string };
+
+const api = {
+  create: async (values: Values) => ({ ...values }), // stand-in for your API client
+};
+
+function validate(values: Values) {
+  const errors: Partial<Record<keyof Values, string>> = {};
+  if (!values.name) errors.name = "Name is required.";
+  if (!values.email) errors.email = "Email is required.";
+  return errors;
+}
+
+const [values] = useState<Values>({ name: "", email: "" });
+const [, setErrors] = useState<Partial<Record<keyof Values, string>>>({});
+const [pending, startTransition] = useTransition();
+
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
   e.preventDefault();
   const v = validate(values);
   if (Object.values(v).some(Boolean)) {
     setErrors(v);
     // Focus first invalid field — keyboard + screen-reader friendly
-    const firstKey = Object.keys(v).find((k) => v[k]);
-    if (firstKey) document.getElementById(firstKey)?.focus();
+    const firstKey = (Object.keys(v) as (keyof Values)[]).find((k) => v[k]);
+    if (firstKey) (e.currentTarget.elements.namedItem(firstKey) as HTMLElement | null)?.focus();
     return;
   }
-  startTransition(() => toast.promise(api.create(values), {
-    loading: "Creating…",
-    success: () => "Account created",
-    error: "Try again",
-  }));
+  startTransition(async () => {
+    await toast.promise(api.create(values), {
+      loading: "Creating…",
+      success: () => "Account created",
+      error: "Try again",
+    });
+  });
 }
+
+<form onSubmit={handleSubmit} noValidate>
+  <Button type="submit" disabled={pending}>Create</Button>
+</form>
 ```
 
 - `noValidate` on the `<form>` disables the browser tooltip UI so we own the error display.
@@ -216,19 +275,27 @@ If you already use `react-hook-form`, `<Field>` composes trivially via `register
 
 ```tsx
 import { useForm } from "react-hook-form";
-import { Field, Input, Button, Stack } from "@weiui/react";
+import { Field, FieldLabel, Input, Button, Stack } from "@weiui/react";
+
+type FormValues = { name: string; email: string };
+
+function save(values: FormValues) {
+  console.log(values);
+}
 
 function Profile() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>();
 
   return (
     <form onSubmit={handleSubmit(save)}>
-      <Stack gap="4">
-        <Field label="Name" required error={errors.name?.message}>
+      <Stack gap={4}>
+        <Field required error={errors.name?.message}>
+          <FieldLabel>Name</FieldLabel>
           <Input {...register("name", { required: "Name is required." })} />
         </Field>
 
-        <Field label="Email" required error={errors.email?.message}>
+        <Field required error={errors.email?.message}>
+          <FieldLabel>Email</FieldLabel>
           <Input
             type="email"
             {...register("email", {

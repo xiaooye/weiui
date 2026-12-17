@@ -23,7 +23,7 @@ describe("Textarea", () => {
 
   it("applies data-invalid when invalid", () => {
     render(<Textarea invalid aria-label="test textarea" />);
-    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "true");
+    expect(screen.getByRole("textbox")).toHaveAttribute("data-invalid", "");
   });
 
   it("does not set aria-invalid when not invalid", () => {

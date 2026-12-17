@@ -76,7 +76,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         ...resolvedExternalAttrs,
         ref,
         className: cn("wui-link", childProps.className, className),
-        "data-external": resolvedIsExt || undefined,
+        "data-external": resolvedIsExt ? "" : undefined,
         "data-underline": underline,
         children: (
           <>
@@ -96,7 +96,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(
         ref={ref}
         href={href}
         className={cn("wui-link", className)}
-        data-external={isExt || undefined}
+        data-external={isExt ? "" : undefined}
         data-underline={underline}
         {...externalAttrs}
         {...props}

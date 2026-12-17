@@ -1,7 +1,7 @@
 import { semanticPart, type WeiAttributeValue, type WeiDOMProps } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, keyIs, prevent } from "./shared";
+import { baseController, type Controller, joinIds, keyIs, live, prevent } from "./shared";
 
 export interface ChoiceState {
   checked: boolean;
@@ -80,23 +80,6 @@ export interface ChoiceController extends Controller<ChoiceState> {
   getErrorProps(): WeiDOMProps;
 }
 
-/** An option the owner may give as a value or, when it can change, as an accessor. */
-function read<Value extends string | boolean>(
-  option: Value | (() => Value | undefined) | undefined,
-): Value | undefined {
-  return typeof option === "function" ? option() : option;
-}
-
-/**
- * Space-separated ID lists joined into one, in order. An ID named twice would be read out twice,
- * so each is kept once. Nothing to name gives `undefined`, so no empty attribute is written.
- */
-function joinIds(...lists: readonly (string | undefined)[]): string | undefined {
-  const ids = new Set(lists.flatMap((list) => list?.split(/\s+/) ?? []));
-  ids.delete("");
-  return ids.size > 0 ? [...ids].join(" ") : undefined;
-}
-
 /** The checked state a native input reports, read from the input itself. */
 function checkedOf(target: unknown): boolean | undefined {
   return typeof target === "object" &&
@@ -109,14 +92,14 @@ function checkedOf(target: unknown): boolean | undefined {
 
 export function createChoiceController(options: ChoiceOptions): ChoiceController {
   const { component } = options;
-  const ids = () => createIds(component, read(options.id) ?? "");
+  const ids = () => createIds(component, live(options.id) ?? "");
   const initial: ChoiceState = {
     checked: options.defaultChecked ?? false,
     indeterminate: options.defaultIndeterminate ?? false,
   };
   const store = createStore<ChoiceState>(initial);
-  const disabled = () => read(options.disabled) ?? false;
-  const invalid = () => read(options.invalid) ?? false;
+  const disabled = () => live(options.disabled) ?? false;
+  const invalid = () => live(options.invalid) ?? false;
   const isChecked = () => options.checked?.() ?? store.getState().checked;
   const isIndeterminate = () =>
     component === "checkbox" && (options.indeterminate?.() ?? store.getState().indeterminate);
@@ -186,7 +169,7 @@ export function createChoiceController(options: ChoiceOptions): ChoiceController
         name,
         value,
         checked: isChecked(),
-        disabled: read(options.disabled),
+        disabled: live(options.disabled),
         required,
         tabindex: -1,
         "aria-hidden": true,

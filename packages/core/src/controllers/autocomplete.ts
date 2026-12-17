@@ -30,7 +30,7 @@ export function createAutocompleteController(options: AutocompleteOptions): Comb
       return {
         ...props,
         // "true", not semanticPart's empty value: the attribute's value is part of the contract.
-        attributes: { ...props.attributes, "data-highlighted": highlighted ? "true" : undefined },
+        attributes: { ...props.attributes, "data-highlighted": highlighted ? "" : undefined },
       };
     },
   };

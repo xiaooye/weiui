@@ -218,11 +218,11 @@ describe("multi-select: items", () => {
     press("ArrowDown");
     expect(controller.getItemProps(0).attributes).toMatchObject({
       role: "option",
-      "data-highlighted": "true",
+      "data-highlighted": "",
       "aria-selected": false,
     });
     expect(controller.getItemProps(1).attributes).toMatchObject({
-      "data-disabled": "true",
+      "data-disabled": "",
       "aria-disabled": true,
     });
   });

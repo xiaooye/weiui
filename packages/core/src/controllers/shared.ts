@@ -117,8 +117,68 @@ export function capturePointer(event: WeiUIEvent): void {
     | undefined;
   // Not every environment can capture a pointer (a test DOM, for one): dragging still works
   // while the pointer stays over the element.
-  if (typeof pointerId === "number" && typeof target?.setPointerCapture === "function")
+  if (typeof pointerId !== "number" || typeof target?.setPointerCapture !== "function") return;
+  try {
     target.setPointerCapture(pointerId);
+  } catch {
+    // A pointer that is no longer down cannot be captured: the drag goes on regardless.
+  }
+}
+
+/** Lets go of a pointer `capturePointer` held. Not every environment can, nor need it. */
+export function releasePointer(element: unknown, pointerId: unknown): void {
+  const target = element as Partial<{ releasePointerCapture(id: number): void }> | null;
+  if (typeof pointerId !== "number" || typeof target?.releasePointerCapture !== "function") return;
+  try {
+    target.releasePointerCapture(pointerId);
+  } catch {
+    // A pointer that was never captured cannot be released, and need not be.
+  }
+}
+
+/** Keeps an event from reaching the parts around its element. */
+export function stopPropagation(event: unknown): void {
+  const stop = (event as { stopPropagation?: unknown } | null | undefined)?.stopPropagation;
+  if (typeof stop === "function") stop.call(event);
+}
+
+/** Whether focus moving to `next` stays inside `element`. */
+export function holdsFocus(element: unknown, next: unknown): boolean {
+  const contains = (element as { contains?: unknown } | null)?.contains;
+  return next != null && typeof contains === "function" && contains.call(element, next) === true;
+}
+
+/** The text a field holds — a text input, a select, a range — read from the field itself. */
+export function fieldValue(target: unknown): string | undefined {
+  return typeof target === "object" &&
+    target !== null &&
+    "value" in target &&
+    typeof target.value === "string"
+    ? target.value
+    : undefined;
+}
+
+/**
+ * Writes `patch` over the store's state, shallowly, and only when one of its keys says something
+ * new: an update that changes nothing tells no subscriber.
+ */
+export function updateStore<State extends object>(
+  store: WeiStore<State>,
+  patch: Partial<State>,
+): void {
+  const state = store.getState();
+  const changed = (Object.keys(patch) as (keyof State)[]).some((key) => patch[key] !== state[key]);
+  if (changed) store.setState({ ...state, ...patch });
+}
+
+/** Whether two dates fall on the same calendar day; no date is the same day only as no date. */
+export function isSameDay(a: Date | null, b: Date | null): boolean {
+  if (a === null || b === null) return a === b;
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
 }
 
 /** Something the keyboard handling can click, to do what a press on it would. */

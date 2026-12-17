@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommandPalette } from "../CommandPalette";
 
@@ -31,6 +32,12 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  it("attaches the forwarded ref to the dialog", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<CommandPalette ref={ref} items={items} open={true} onOpenChange={vi.fn()} />);
+    expect(ref.current).toBe(screen.getByRole("dialog"));
+  });
+
   it("filters items based on search input", async () => {
     const user = userEvent.setup();
     render(<CommandPalette items={items} open={true} onOpenChange={vi.fn()} />);
@@ -52,11 +59,11 @@ describe("CommandPalette", () => {
     await user.type(input, "{ArrowDown}");
 
     const secondItem = screen.getByText("Settings").closest("[role='option']")!;
-    expect(secondItem).toHaveAttribute("data-highlighted", "true");
+    expect(secondItem).toHaveAttribute("data-highlighted", "");
 
     await user.type(input, "{ArrowUp}");
     const firstItem = screen.getByText("Home").closest("[role='option']")!;
-    expect(firstItem).toHaveAttribute("data-highlighted", "true");
+    expect(firstItem).toHaveAttribute("data-highlighted", "");
   });
 
   it("selects highlighted item on Enter and calls onSelect", async () => {
@@ -102,7 +109,7 @@ describe("CommandPalette", () => {
     await user.keyboard("{ArrowDown}"); // should skip disabled, stays at 2
 
     const profileItem = screen.getByText("Profile").closest("[role='option']")!;
-    expect(profileItem).toHaveAttribute("data-highlighted", "true");
+    expect(profileItem).toHaveAttribute("data-highlighted", "");
   });
 
   it("shows the search input with placeholder", () => {

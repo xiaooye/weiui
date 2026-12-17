@@ -74,16 +74,16 @@ describe("MultiSelect", () => {
     // ArrowDown from -1 goes to index 0 (React)
     await user.keyboard("{ArrowDown}");
     const firstOption = screen.getByText("React").closest("[role='option']")!;
-    expect(firstOption).toHaveAttribute("data-highlighted", "true");
+    expect(firstOption).toHaveAttribute("data-highlighted", "");
 
     // ArrowDown again goes to index 1 (Vue)
     await user.keyboard("{ArrowDown}");
     const secondOption = screen.getByText("Vue").closest("[role='option']")!;
-    expect(secondOption).toHaveAttribute("data-highlighted", "true");
+    expect(secondOption).toHaveAttribute("data-highlighted", "");
 
     // ArrowUp should go back to index 0 (React)
     await user.keyboard("{ArrowUp}");
-    expect(firstOption).toHaveAttribute("data-highlighted", "true");
+    expect(firstOption).toHaveAttribute("data-highlighted", "");
   });
 
   it("closes dropdown on Escape", async () => {
@@ -243,7 +243,7 @@ describe("MultiSelect", () => {
       await user.click(screen.getByRole("combobox"));
       const vue = screen.getByRole("option", { name: "Vue" });
       expect(vue).toHaveAttribute("aria-disabled", "true");
-      expect(vue).toHaveAttribute("data-disabled", "true");
+      expect(vue).toHaveAttribute("data-disabled", "");
     });
 
     it("skips disabled options during ArrowDown navigation", async () => {
@@ -259,11 +259,11 @@ describe("MultiSelect", () => {
       // First ArrowDown highlights Alpha.
       await user.keyboard("{ArrowDown}");
       const alpha = screen.getByText("Alpha").closest("[role='option']")!;
-      expect(alpha).toHaveAttribute("data-highlighted", "true");
+      expect(alpha).toHaveAttribute("data-highlighted", "");
       // Next ArrowDown should skip Beta (disabled) and land on Charlie.
       await user.keyboard("{ArrowDown}");
       const charlie = screen.getByText("Charlie").closest("[role='option']")!;
-      expect(charlie).toHaveAttribute("data-highlighted", "true");
+      expect(charlie).toHaveAttribute("data-highlighted", "");
     });
   });
 });

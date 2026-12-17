@@ -1,6 +1,6 @@
 import type { ComboboxController } from "@weiui/core";
 import { createContext, useContext } from "react";
-import type { ListboxOptions } from "../Select/use-listbox-items";
+import type { ListboxOptions } from "../../hooks/use-listbox-items";
 
 /**
  * A new object on every render of the combobox, so that every part under it renders again and

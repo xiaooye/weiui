@@ -49,7 +49,7 @@ describe("textarea", () => {
       id: "f-input",
       "aria-describedby": "mine f-desc f-error",
       "aria-invalid": true,
-      "data-invalid": "true",
+      "data-invalid": "",
     });
     const own = createTextareaController({ field, invalid: false, id: "t" });
     expect(own.getTextareaProps().attributes).toMatchObject({

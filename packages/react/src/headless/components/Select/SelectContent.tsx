@@ -1,9 +1,9 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
+import { useCollectOptions } from "../../hooks/use-listbox-items";
+import { useOutsidePress } from "../../hooks/use-outside-press";
 import { domProps } from "../../utils/dom-props";
-import { useOutsidePress } from "../Dialog/use-dialog";
 import { useSelectContext } from "./SelectContext";
-import { useCollectOptions } from "./use-listbox-items";
 
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;

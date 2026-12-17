@@ -36,8 +36,13 @@ Tooltip, Popover, Menu, Dialog, Drawer, CommandPalette — six overlays with dis
 - The trigger is a text link whose label already explains it.
 
 ```tsx
-<Tooltip content="Copy link">
-  <Button aria-label="Copy link"><Copy size={16} /></Button>
+import { Copy } from "@weiui/icons/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <Button iconOnly aria-label="Copy link"><Copy size={16} /></Button>
+  </TooltipTrigger>
+  <TooltipContent>Copy link</TooltipContent>
 </Tooltip>
 ```
 
@@ -80,6 +85,10 @@ A11y: content renders through Portal with focus management — focus can enter t
 **Avoid when…** the content isn't a list of actions — use Popover.
 
 ```tsx
+const edit = () => console.log("edit");
+const duplicate = () => console.log("duplicate");
+const remove = () => console.log("remove");
+
 <Menu>
   <MenuTrigger>Actions</MenuTrigger>
   <MenuContent>
@@ -110,14 +119,12 @@ A11y: `role="menu"` / `role="menuitem"`. Typeahead (letter keys jump to matching
 <Dialog>
   <DialogTrigger>Delete project</DialogTrigger>
   <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Delete this project?</DialogTitle>
-      <DialogDescription>This cannot be undone.</DialogDescription>
-    </DialogHeader>
-    <DialogFooter>
+    <DialogTitle>Delete this project?</DialogTitle>
+    <DialogDescription>This cannot be undone.</DialogDescription>
+    <Stack direction="row" gap={2} style={{ justifyContent: "flex-end" }}>
       <DialogClose>Cancel</DialogClose>
-      <Button variant="destructive">Delete</Button>
-    </DialogFooter>
+      <Button color="destructive">Delete</Button>
+    </Stack>
   </DialogContent>
 </Dialog>
 ```
@@ -137,7 +144,7 @@ A11y: `role="dialog"` + `aria-modal="true"`. Focus trap, body-scroll lock, Escap
 - The content is a few words — use Popover or Toast.
 
 ```tsx
-<Drawer side="end">
+<Drawer side="right">
   <DrawerTrigger>Open filters</DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>Filters</DrawerHeader>
@@ -155,15 +162,16 @@ A11y: modal dialog semantics, focus trap, Escape closes. Nests.
 **Avoid when…** the list is a single form; use Select or AutoComplete.
 
 ```tsx
-<CommandPalette>
-  <CommandPaletteInput placeholder="Search docs…" />
-  <CommandPaletteList>
-    <CommandPaletteEmpty>No results</CommandPaletteEmpty>
-    <CommandPaletteGroup heading="Pages">
-      <CommandPaletteItem onSelect={() => go("/docs")}>Docs</CommandPaletteItem>
-    </CommandPaletteGroup>
-  </CommandPaletteList>
-</CommandPalette>
+const go = (path: string) => console.log("navigate", path);
+
+<CommandPalette
+  placeholder="Search docs…"
+  emptyText="No results"
+  items={[
+    { id: "docs", label: "Docs", group: "Pages", onSelect: () => go("/docs") },
+    { id: "components", label: "Components", group: "Pages", onSelect: () => go("/docs/components") },
+  ]}
+/>
 ```
 
 ## Side-by-side comparison

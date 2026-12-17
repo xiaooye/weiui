@@ -1,8 +1,8 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useRef } from "react";
+import { useCollectOptions } from "../../hooks/use-listbox-items";
+import { useOutsidePress } from "../../hooks/use-outside-press";
 import { domProps } from "../../utils/dom-props";
-import { useOutsidePress } from "../Dialog/use-dialog";
-import { useCollectOptions } from "../Select/use-listbox-items";
 import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {

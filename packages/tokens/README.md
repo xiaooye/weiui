@@ -40,6 +40,19 @@ tokens.typography.fontSize.lg;
 import tokensJson from "@weiui/tokens/tokens.json";
 ```
 
+### DTCG JSON
+
+`@weiui/tokens/tokens.dtcg.json` (light) and `@weiui/tokens/tokens.dtcg.dark.json` (dark) hold the same tokens in Design Tokens Community Group format. Values with no DTCG type (CSS shadows, relative colors, `em` lengths) keep their CSS text and are flagged in `$extensions`; a `.` in a name becomes `_` (`spacing.0_5`).
+
+### Generated themes
+
+`createTheme` (`src/theme.ts`) builds the full light and dark token set from a brand color, with optional neutral tint, radius scale, density and fonts. Each foreground's lightness is solved against its surfaces, so every enforced pair meets its target: 7:1 for body text, 4.5:1 for accent fills and their text, 3:1 for control borders and focus rings. What it had to adjust is reported.
+
+```bash
+pnpm --filter @weiui/tokens theme --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
+weiui tokens build --brand "#155dfc" --out theme.css
+```
+
 ## Categories
 
 - `color` — OKLCH, AAA-validated against background pairs

@@ -210,7 +210,7 @@ describe("input number: formatting and ARIA", () => {
   it("marks a disabled control and its field", () => {
     const controller = inputNumber({ disabled: true });
     expect(controller.getRootProps().attributes).toMatchObject({
-      "data-disabled": "true",
+      "data-disabled": "",
       "data-part": "root",
     });
     expect(controller.getInputProps().attributes).toMatchObject({ disabled: true });

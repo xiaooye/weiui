@@ -2,6 +2,7 @@
 import { forwardRef, useCallback, useEffect, useRef } from "react";
 import { useTextarea } from "../../headless/components/Textarea/use-textarea";
 import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 import { useFieldController } from "../Field/Field";
 
@@ -19,8 +20,6 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   /** Show a character counter. Pair with `maxLength` for "X / N" format. */
   showCount?: boolean;
 }
-
-function keepTyped() {}
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (

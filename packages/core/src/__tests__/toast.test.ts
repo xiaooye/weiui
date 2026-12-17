@@ -265,10 +265,18 @@ describe("toast: swipe", () => {
 });
 
 describe("toast: parts", () => {
-  it("interrupts as an alert, and stacks the older ones behind the newest", () => {
+  it("interrupts as an alert when urgent: an error or a warning", () => {
+    const { toast } = shown({ urgent: true });
+    const root = toast.getRootProps({ index: 0, total: 1, expanded: false });
+    expect(root.attributes?.role).toBe("alert");
+    expect(root.attributes).not.toHaveProperty("aria-live");
+  });
+
+  it("waits its turn as a status, and stacks the older ones behind the newest", () => {
     const { toast } = shown();
     const front = toast.getRootProps({ index: 2, total: 3, expanded: false });
-    expect(front.attributes?.role).toBe("alert");
+    expect(front.attributes?.role).toBe("status");
+    expect(front.attributes?.["aria-live"]).toBe("polite");
     expect(front.style).toEqual({
       transform: "translateY(0px) scale(1)",
       opacity: 1,

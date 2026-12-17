@@ -17,7 +17,10 @@ Month view grid with day selection, navigation, and min/max constraints.
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { Calendar } from "@weiui/react";
+
+const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
 <Calendar onChange={(date) => console.log(date)} />
 <Calendar value={selectedDate} onChange={setSelectedDate} />
@@ -77,24 +80,30 @@ Calendar inside a dropdown triggered by a button. The popover is anchored with F
 
 <Preview
   label="DatePicker"
-  code={`import { DatePicker } from "@weiui/react";
+  code={`import { useState } from "react";
+import { DatePicker } from "@weiui/react";
+
+const [date, setDate] = useState<Date | undefined>(new Date());
 
 <DatePicker placeholder="Pick a date" onChange={(date) => console.log(date)} />
-<DatePicker value={date} onChange={setDate} minDate={new Date()} />
+<DatePicker value={date} onChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
 
-// Localised
+{/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
 >
   <DatePickerDemo />
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { DatePicker } from "@weiui/react";
 
-<DatePicker placeholder="Pick a date" onChange={(date) => console.log(date)} />
-<DatePicker value={date} onChange={setDate} minDate={new Date()} />
+const [date, setDate] = useState<Date | undefined>(new Date());
 
-// Localised
+<DatePicker placeholder="Pick a date" onChange={(date) => console.log(date)} />
+<DatePicker value={date} onChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
+
+{/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
 ```
 

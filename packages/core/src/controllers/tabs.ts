@@ -1,15 +1,8 @@
-import {
-  isPartElement,
-  ownParts,
-  type PartElement,
-  partSelector,
-  semanticPart,
-  type WeiDOMProps,
-} from "../dom";
+import { isPartElement, ownParts, partSelector, semanticPart, type WeiDOMProps } from "../dom";
 import { nextFocusIndex } from "../focus";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller } from "./shared";
+import { baseController, type Controller, canClick, live } from "./shared";
 
 export type TabsOrientation = "horizontal" | "vertical";
 /**
@@ -60,16 +53,6 @@ export interface TabsController extends Controller<TabsState> {
   getContentProps(value: string): WeiDOMProps;
 }
 
-/** An option given either as a value or as an accessor, read each time it is needed. */
-function read<T extends string | boolean>(option: T | (() => T)): T {
-  return typeof option === "function" ? option() : option;
-}
-
-/** A tab as the keyboard handling reads it: a part it can focus, and click to select. */
-function canClick(element: PartElement): element is PartElement & { click(): void } {
-  return "click" in element && typeof element.click === "function";
-}
-
 /** Where a key sends focus in a list of `count` tabs, or `undefined` for a key that is not ours. */
 function targetIndex(
   key: string | undefined,
@@ -89,7 +72,7 @@ function targetIndex(
 
 export function createTabsController(options: TabsOptions): TabsController {
   const ids = createIds("tabs", options.id);
-  const orientation = () => read(options.orientation ?? "horizontal");
+  const orientation = () => live(options.orientation ?? "horizontal");
   const store = createStore<TabsState>({ value: options.defaultValue ?? "" });
   const owned = () => options.value?.();
   const current = () => owned() ?? store.getState().value;
@@ -129,13 +112,13 @@ export function createTabsController(options: TabsOptions): TabsController {
             // Only a key pressed on one of the tabs is the list's to take.
             const from = isPartElement(event.target) ? tabs.indexOf(event.target) : -1;
             if (from < 0) return;
-            const loop = list.loop ?? read(options.loop ?? true);
+            const loop = list.loop ?? live(options.loop ?? true);
             const to = targetIndex(event.key, from, tabs.length, listOrientation, loop);
             const tab = to === undefined || to === from ? undefined : tabs[to];
             if (tab === undefined) return;
             event.preventDefault?.();
             tab.focus();
-            const activation = list.activationMode ?? read(options.activationMode ?? "automatic");
+            const activation = list.activationMode ?? live(options.activationMode ?? "automatic");
             // Selecting by a click lets the tab's own click handling, the owner's included, run.
             if (activation === "automatic" && canClick(tab)) tab.click();
           },

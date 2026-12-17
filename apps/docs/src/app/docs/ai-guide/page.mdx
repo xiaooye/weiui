@@ -36,8 +36,11 @@ Never emit Tailwind utilities in consumer code.
 ### 4. Icon-only buttons require `aria-label`
 
 ```tsx
+import { Button } from "@weiui/react";
+import { Trash } from "@weiui/icons/react";
+
 <Button iconOnly aria-label="Delete row">
-  <TrashIcon />
+  <Trash />
 </Button>
 ```
 

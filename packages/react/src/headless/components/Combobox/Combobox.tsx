@@ -1,6 +1,6 @@
 "use client";
 import type { ReactNode } from "react";
-import { useListboxOptions } from "../Select/use-listbox-items";
+import { useListboxOptions } from "../../hooks/use-listbox-items";
 import { ComboboxContext } from "./ComboboxContext";
 import { useCombobox } from "./use-combobox";
 

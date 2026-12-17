@@ -93,6 +93,7 @@ MenuItemOptions	type
 MenuItemType	type
 MenuOptions	type
 MenuState	type
+MoveFocusOptions	type
 MultiSelectController	type
 MultiSelectOptions	type
 MultiSelectState	type

@@ -1,7 +1,6 @@
 import {
   isPartElement,
   ownParts,
-  type PartElement,
   semanticPart,
   type WeiAttributeValue,
   type WeiDOMProps,
@@ -9,7 +8,7 @@ import {
 import { moveFocusByKey } from "../focus";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller } from "./shared";
+import { baseController, type Controller, fieldValue, joinIds, live } from "./shared";
 
 export type RadioGroupOrientation = "horizontal" | "vertical";
 export interface RadioGroupState {
@@ -60,36 +59,14 @@ export interface RadioGroupController extends Controller<RadioGroupState> {
   getDescriptionProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps;
 }
 
-/** An option the owner may give as a value or, when it can change, as an accessor. */
-function read<Value extends string | boolean>(
-  option: Value | (() => Value | undefined) | undefined,
-): Value | undefined {
-  return typeof option === "function" ? option() : option;
-}
-
-/**
- * Space-separated ID lists joined into one, in order. An ID named twice would be read out twice,
- * so each is kept once. Nothing to name gives `undefined`, so no empty attribute is written.
- */
-function joinIds(...lists: readonly (string | undefined)[]): string | undefined {
-  const ids = new Set(lists.flatMap((list) => list?.split(/\s+/) ?? []));
-  ids.delete("");
-  return ids.size > 0 ? [...ids].join(" ") : undefined;
-}
-
-/** The value a radio input carries, read from the input itself. */
-function radioValue(element: object): string | undefined {
-  return "value" in element && typeof element.value === "string" ? element.value : undefined;
-}
-
 export function createRadioGroupController(options: RadioGroupOptions): RadioGroupController {
-  const ids = () => createIds("radio-group", read(options.id) ?? "");
+  const ids = () => createIds("radio-group", live(options.id) ?? "");
   const store = createStore<RadioGroupState>({ value: options.defaultValue ?? "" });
   const owned = () => options.value?.();
   const current = () => owned() ?? store.getState().value;
   const isSelected = (value: string) => current() === value;
-  const disabled = () => read(options.disabled) ?? false;
-  const invalid = () => read(options.invalid) ?? false;
+  const disabled = () => live(options.disabled) ?? false;
+  const invalid = () => live(options.invalid) ?? false;
   const syncValue = (value: string) => {
     if (value !== store.getState().value) store.setState({ value });
   };
@@ -111,7 +88,7 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
     getRootProps: () => ({
       attributes: {
         ...semanticPart("radio-group", "root", {
-          orientation: read(options.orientation) ?? "horizontal",
+          orientation: live(options.orientation) ?? "horizontal",
           disabled: disabled(),
         }),
         id: ids().root,
@@ -126,24 +103,11 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
           const root = event.currentTarget;
           if (!isPartElement(root)) return;
           const radios = ownParts(root, "radio-group", "item", ":not([disabled])");
-          const from = radios.indexOf(event.target as PartElement);
-          if (from < 0) return;
-          // Each target stands for one radio and chooses it as it takes focus, so the walk itself
-          // is `moveFocusByKey`'s: wrapping, and leaving alone a key that would not move focus.
-          const choosers = radios.map((radio) => ({
-            focus: () => {
-              const value = radioValue(radio);
-              if (value !== undefined) select(value);
-              radio.focus();
-            },
-          }));
-          const step = {
-            key: event.key,
-            target: choosers[from],
-            preventDefault: () => event.preventDefault?.(),
-          };
-          if (!moveFocusByKey(step, choosers, "vertical"))
-            moveFocusByKey(step, choosers, "horizontal");
+          // The walk is `moveFocusByKey`'s: wrapping, and leaving alone a key that would not move
+          // focus. The radio it reaches is chosen.
+          const reached = moveFocusByKey(event, radios, { orientation: "both" });
+          const value = reached === undefined ? undefined : fieldValue(reached);
+          if (value !== undefined) select(value);
         },
       },
     }),
@@ -155,7 +119,7 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
       // radio carries them as well, because that is where this group has always put them.
       const marks: Record<string, WeiAttributeValue> = {
         ...(invalid() ? { "aria-invalid": true, "data-invalid": "" } : {}),
-        ...(read(options.required) ? { "aria-required": true } : {}),
+        ...(live(options.required) ? { "aria-required": true } : {}),
       };
       return {
         attributes: {
@@ -165,7 +129,7 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
           }),
           id: own.item,
           type: "radio",
-          name: read(options.name) || ids().root,
+          name: live(options.name) || ids().root,
           value,
           checked: isSelected(value),
           disabled: off,

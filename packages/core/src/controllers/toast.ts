@@ -4,11 +4,13 @@ import {
   baseController,
   type Controller,
   capturePointer,
+  holdsFocus,
   type Live,
   live,
   type Point,
   pageTimers,
   pointOf,
+  releasePointer,
   type Scheduler,
   timeOf,
 } from "./shared";
@@ -150,6 +152,11 @@ export interface ToastOptions {
   now?: () => number;
   /** Whether the reader asked for less motion: the toast then cannot be swiped. */
   reducedMotion?: () => boolean;
+  /**
+   * Whether the toast interrupts: an error or a warning, announced at once as an `alert`. Any
+   * other toast waits its turn, a `status` announced politely. @default false
+   */
+  urgent?: Live<boolean>;
 }
 
 /** Where a toast sits in the stack, for its style. */
@@ -201,23 +208,6 @@ interface Swipe {
   last: Point;
   lastAt: number;
   element: unknown;
-}
-
-/** Lets go of a pointer `capturePointer` held. Not every environment can, nor need it. */
-function releasePointer(element: unknown, pointerId: unknown): void {
-  const target = element as Partial<{ releasePointerCapture(id: number): void }> | null;
-  if (typeof pointerId !== "number" || typeof target?.releasePointerCapture !== "function") return;
-  try {
-    target.releasePointerCapture(pointerId);
-  } catch {
-    // A pointer that was never captured cannot be released, and need not be.
-  }
-}
-
-/** Whether focus moving to `next` stays inside `element`. */
-function holds(element: unknown, next: unknown): boolean {
-  const contains = (element as { contains?: unknown } | null)?.contains;
-  return next != null && typeof contains === "function" && contains.call(element, next) === true;
 }
 
 export function createToastController(options: ToastOptions): ToastController {
@@ -310,9 +300,10 @@ export function createToastController(options: ToastOptions): ToastController {
       return {
         attributes: {
           ...semanticPart("toast", "root", { state: paused ? "paused" : "running" }),
-          // Every toast interrupts, as it always has: a calmer `status` for some kinds is a choice
-          // still to be made.
-          role: "alert",
+          // An error or a warning interrupts; any other toast is announced when the reader is free.
+          ...(live(options.urgent ?? false)
+            ? { role: "alert" }
+            : { role: "status", "aria-live": "polite" }),
           "data-paused": paused ? "" : undefined,
           "data-dragging": offset ? "" : undefined,
         },
@@ -330,7 +321,7 @@ export function createToastController(options: ToastOptions): ToastController {
             settle();
           },
           blur: (event) => {
-            if (holds(event.currentTarget, (event as WeiUIEvent & EventFields).relatedTarget))
+            if (holdsFocus(event.currentTarget, (event as WeiUIEvent & EventFields).relatedTarget))
               return;
             focused = false;
             settle();

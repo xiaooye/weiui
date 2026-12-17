@@ -353,7 +353,7 @@ function DataTableInner<TData>(
         stickyHeader && "wui-data-table--sticky",
         className,
       )}
-      data-loading={loading || undefined}
+      data-loading={loading ? "" : undefined}
       data-size={size}
       data-testid={dataTestId}
     >
@@ -431,8 +431,8 @@ function DataTableInner<TData>(
                   return (
                     <th
                       key={header.id}
-                      data-sortable={canSort || undefined}
-                      data-select-col={isSelectCol || undefined}
+                      data-sortable={canSort ? "" : undefined}
+                      data-select-col={isSelectCol ? "" : undefined}
                       data-pinned={pin || undefined}
                       aria-sort={
                         sorted === "asc"
@@ -451,7 +451,7 @@ function DataTableInner<TData>(
                         {canSort && (
                           <span
                             className="wui-data-table__sort-icon"
-                            data-active={sorted || undefined}
+                            data-active={sorted ? "" : undefined}
                             aria-hidden="true"
                           >
                             {sorted === "asc" ? "\u2191" : sorted === "desc" ? "\u2193" : "\u2195"}
@@ -495,7 +495,7 @@ function DataTableInner<TData>(
                           aria-label={`Resize column ${header.column.id}`}
                           onMouseDown={header.getResizeHandler()}
                           onTouchStart={header.getResizeHandler()}
-                          data-resizing={header.column.getIsResizing() || undefined}
+                          data-resizing={header.column.getIsResizing() ? "" : undefined}
                         />
                       )}
                     </th>
@@ -511,7 +511,7 @@ function DataTableInner<TData>(
                   return (
                     <th
                       key={`f-${header.id}`}
-                      data-select-col={header.column.id === "__wui_select__" || undefined}
+                      data-select-col={header.column.id === "__wui_select__" ? "" : undefined}
                     >
                       {canFilter && (
                         <input
@@ -601,7 +601,7 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.firstPage()}
             disabled={!table.getCanPreviousPage()}
-            data-disabled={!table.getCanPreviousPage() || undefined}
+            data-disabled={!table.getCanPreviousPage() ? "" : undefined}
             aria-label="First page"
           >
             {"\u00AB"}
@@ -611,7 +611,7 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            data-disabled={!table.getCanPreviousPage() || undefined}
+            data-disabled={!table.getCanPreviousPage() ? "" : undefined}
             aria-label="Previous page"
           >
             &lsaquo;
@@ -621,7 +621,7 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            data-disabled={!table.getCanNextPage() || undefined}
+            data-disabled={!table.getCanNextPage() ? "" : undefined}
             aria-label="Next page"
           >
             &rsaquo;
@@ -631,7 +631,7 @@ function DataTableInner<TData>(
             className="wui-data-table__page-btn"
             onClick={() => table.lastPage()}
             disabled={!table.getCanNextPage()}
-            data-disabled={!table.getCanNextPage() || undefined}
+            data-disabled={!table.getCanNextPage() ? "" : undefined}
             aria-label="Last page"
           >
             {"\u00BB"}
@@ -663,7 +663,7 @@ function RowFragment<TData>({
     <>
       <tr
         data-wui-row
-        data-selected={row.getIsSelected() || undefined}
+        data-selected={row.getIsSelected() ? "" : undefined}
         aria-selected={selectable ? row.getIsSelected() : undefined}
         data-clickable={onRowClick ? "" : undefined}
         onClick={onRowClick ? (e) => onRowClick(row.original, e) : undefined}
@@ -677,8 +677,8 @@ function RowFragment<TData>({
               key={cell.id}
               data-wui-cell
               tabIndex={-1}
-              data-select-col={isSelectCol || undefined}
-              data-expander-col={isExpanderCol || undefined}
+              data-select-col={isSelectCol ? "" : undefined}
+              data-expander-col={isExpanderCol ? "" : undefined}
               data-pinned={pin || undefined}
             >
               {flexRender(cell.column.columnDef.cell, cell.getContext())}

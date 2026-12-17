@@ -101,7 +101,7 @@ export function createTextareaController(options: TextareaOptions = {}): Textare
           ...semanticPart("textarea", "textarea", { disabled: isDisabled() }),
           ...wired.attributes,
           // The value "true" is what this textarea has always written.
-          "data-invalid": isInvalid() ? "true" : undefined,
+          "data-invalid": isInvalid() ? "" : undefined,
           // An owner's own `rows` stands.
           rows: isAutosize() ? minRows() : undefined,
         },

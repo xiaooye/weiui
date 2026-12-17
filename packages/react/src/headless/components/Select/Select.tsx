@@ -1,7 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
+import { useListboxOptions } from "../../hooks/use-listbox-items";
 import { SelectContext } from "./SelectContext";
-import { useListboxOptions } from "./use-listbox-items";
 import { useSelect } from "./use-select";
 
 export interface SelectProps {

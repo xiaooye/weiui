@@ -122,7 +122,7 @@ export function createSidebarSubmenuController(
   const { isOpen } = disclosure;
   const state = () => (isOpen() ? "open" : "closed");
   // The stylesheet turns the chevron by this; its name predates `data-state`.
-  const openFlag = () => isOpen() || undefined;
+  const openFlag = () => (isOpen() ? "" : undefined);
   return {
     getState: disclosure.getState,
     subscribe: disclosure.subscribe,

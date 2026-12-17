@@ -1,7 +1,7 @@
 import { createSliderController, type SliderController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
-import { measureElement, readDirection } from "./page";
+import { measureElement, readDirection } from "../../utils/page";
 
 export interface UseSliderOptions {
   /** The root's ID. Generated when absent. */

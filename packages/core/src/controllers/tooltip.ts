@@ -2,13 +2,21 @@ import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { DisclosureState } from "./disclosure";
-import { baseController, type Controller, type Live, live } from "./shared";
+import {
+  baseController,
+  type Controller,
+  joinIds,
+  type Live,
+  live,
+  pageTimers,
+  type Scheduler,
+} from "./shared";
 
 /**
  * Runs a callback after a delay, and returns a function that calls it off. The page's own timers
  * by default; a runtime or a test may bring its own.
  */
-export type TooltipScheduler = (callback: () => void, ms: number) => () => void;
+export type TooltipScheduler = Scheduler;
 
 export interface TooltipState extends DisclosureState {}
 export interface TooltipOptions {
@@ -49,22 +57,6 @@ export interface TooltipController extends Controller<TooltipState> {
   getTriggerProps(trigger?: TooltipTriggerOptions): WeiDOMProps;
   getContentProps(): WeiDOMProps;
   getArrowProps(): WeiDOMProps;
-}
-
-/** The page's timers, looked up when they are needed: never at import, and a faked clock counts. */
-const pageTimers: TooltipScheduler = (callback, ms) => {
-  const timer = setTimeout(callback, ms);
-  return () => clearTimeout(timer);
-};
-
-/**
- * Space-separated ID lists joined into one, in order, each ID once. Nothing to name gives
- * `undefined`, so no empty attribute is written.
- */
-function joinIds(...lists: readonly (string | undefined)[]): string | undefined {
-  const ids = new Set(lists.flatMap((list) => list?.split(/\s+/) ?? []));
-  ids.delete("");
-  return ids.size > 0 ? [...ids].join(" ") : undefined;
 }
 
 export function createTooltipController(options: TooltipOptions): TooltipController {

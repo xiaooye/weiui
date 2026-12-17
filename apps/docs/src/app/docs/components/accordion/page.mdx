@@ -40,18 +40,36 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@w
 Both `single` and `multiple` modes accept a controlled `value` plus `onValueChange`. The `value` is always `string[]` — in `single` mode it holds at most one entry (use an empty array to collapse).
 
 ```tsx
+import { useState } from "react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
+
 // single — controlled
 const [open, setOpen] = useState<string[]>(["faq-1"]);
 
 <Accordion type="single" value={open} onValueChange={setOpen}>
-  {/* ... */}
+  <AccordionItem value="faq-1">
+    <AccordionTrigger>First</AccordionTrigger>
+    <AccordionContent>One open at a time.</AccordionContent>
+  </AccordionItem>
 </Accordion>
+```
+
+```tsx
+import { useState } from "react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
 
 // multiple — controlled
 const [open, setOpen] = useState<string[]>(["faq-1", "faq-2"]);
 
 <Accordion type="multiple" value={open} onValueChange={setOpen}>
-  {/* ... */}
+  <AccordionItem value="faq-1">
+    <AccordionTrigger>First</AccordionTrigger>
+    <AccordionContent>Any number can be open.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="faq-2">
+    <AccordionTrigger>Second</AccordionTrigger>
+    <AccordionContent>Also open.</AccordionContent>
+  </AccordionItem>
 </Accordion>
 ```
 

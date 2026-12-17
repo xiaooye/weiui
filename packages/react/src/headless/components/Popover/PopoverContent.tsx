@@ -1,9 +1,9 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useMemo, useRef } from "react";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
+import { useOutsidePress } from "../../hooks/use-outside-press";
 import { domProps } from "../../utils/dom-props";
-import { useOutsidePress } from "../Dialog/use-dialog";
-import { mergeRefs } from "./merge-refs";
+import { mergeRefs } from "../../utils/merge-refs";
 import { usePopoverContext } from "./PopoverContext";
 import { usePopoverFocus } from "./use-popover";
 

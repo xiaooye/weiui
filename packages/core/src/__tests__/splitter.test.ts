@@ -235,7 +235,7 @@ describe("splitter: ARIA and data", () => {
     expect(controller.getPanelProps(0)).toEqual({
       attributes: expect.objectContaining({
         "data-panel-index": 0,
-        "data-collapsible": "true",
+        "data-collapsible": "",
         "data-orientation": "vertical",
       }),
       style: { height: "30%" },

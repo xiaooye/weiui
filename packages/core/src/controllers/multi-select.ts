@@ -11,7 +11,16 @@ import { createStore } from "../store";
 import { createItemMatcher, type ListboxFilter, labelContains } from "./combobox";
 import type { DisclosureState } from "./disclosure";
 import { type ListboxClosedContent, stepListboxHighlight } from "./select";
-import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  keyIs,
+  type Live,
+  live,
+  ownerPrevented,
+  prevent,
+  updateStore,
+} from "./shared";
 
 export interface MultiSelectState extends DisclosureState {
   value: readonly string[];
@@ -111,20 +120,6 @@ export interface MultiSelectController<Item extends CollectionItem = CollectionI
   getValueRemoveProps(value: string): WeiDOMProps;
 }
 
-/**
- * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
- * was prevented before it was asked about tells nothing about the owner, so it does not count.
- */
-function ownerPrevented(
-  event: WeiUIEvent,
-  ask: ((event: WeiUIEvent) => void) | undefined,
-): boolean {
-  if (ask === undefined) return false;
-  const before = event.defaultPrevented === true;
-  ask(event);
-  return !before && event.defaultPrevented === true;
-}
-
 export function createMultiSelectController<Item extends CollectionItem>(
   options: MultiSelectOptions<Item>,
 ): MultiSelectController<Item> {
@@ -149,8 +144,7 @@ export function createMultiSelectController<Item extends CollectionItem>(
   const shown = (inputValue?: string) =>
     live(options.loading ?? false) ? [] : matches(inputValue);
   const highlighted = () => store.getState().highlightedIndex;
-  const patch = (next: Partial<MultiSelectState>) =>
-    store.setState({ ...store.getState(), ...next });
+  const patch = (next: Partial<MultiSelectState>) => updateStore(store, next);
   const highlight = (highlightedIndex: number) => patch({ highlightedIndex });
   const syncOpen = (open: boolean) => patch({ open, highlightedIndex: open ? highlighted() : -1 });
   const setOpen = (open: boolean) => {
@@ -327,8 +321,8 @@ export function createMultiSelectController<Item extends CollectionItem>(
         attributes: {
           ...semanticPart("multi-select", "item", { selected }),
           // "true", not semanticPart's empty value: the attributes' value is part of the contract.
-          "data-highlighted": index === highlighted() ? "true" : undefined,
-          "data-disabled": itemDisabled ? "true" : undefined,
+          "data-highlighted": index === highlighted() ? "" : undefined,
+          "data-disabled": itemDisabled ? "" : undefined,
           id: ids.part("item", index),
           role: "option",
           "aria-selected": selected,

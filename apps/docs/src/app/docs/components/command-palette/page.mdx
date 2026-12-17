@@ -14,7 +14,13 @@ A `Cmd+K` fuzzy search dialog for quick navigation and actions.
 ## CommandPalette
 
 ```tsx
+import { useState } from "react";
 import { CommandPalette, type CommandItem } from "@weiui/react";
+
+const router = { push: (path: string) => window.location.assign(path) };
+const toggleTheme = () => document.documentElement.classList.toggle("dark");
+const signOut = () => fetch("/api/sign-out", { method: "POST" });
+const [isOpen, setIsOpen] = useState(false);
 
 const items: CommandItem[] = [
   { id: "home", label: "Go to Home", group: "Navigation", shortcut: "Ctrl+H", icon: "🏠", onSelect: () => router.push("/") },

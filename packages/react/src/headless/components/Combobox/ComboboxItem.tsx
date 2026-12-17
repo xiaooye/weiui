@@ -1,7 +1,7 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
+import { useListboxOption } from "../../hooks/use-listbox-items";
 import { domProps } from "../../utils/dom-props";
-import { useListboxOption } from "../Select/use-listbox-items";
 import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxItemProps extends HTMLAttributes<HTMLDivElement> {

@@ -1,11 +1,9 @@
 "use client";
 import { forwardRef, type ReactNode, useCallback, useRef } from "react";
 import { useFloatingMenu } from "../../headless";
-import {
-  useDatePicker,
-  useReturnFocus,
-} from "../../headless/components/DatePicker/use-date-picker";
-import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { useDatePicker } from "../../headless/components/DatePicker/use-date-picker";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useReturnFocus } from "../../headless/hooks/use-return-focus";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Calendar } from "../Calendar";
@@ -127,11 +125,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       [refs],
     );
 
-    useOutsidePress(contentRef, controller, open, (event) => {
-      // The trigger and the field are the picker's own: their click is what opens and closes it.
-      if (event.target instanceof Node && controlRef.current?.contains(event.target))
-        event.preventDefault();
-    });
+    // The trigger and the field are the picker's own: their click is what opens and closes it.
+    useOutsidePress([contentRef, controlRef], controller, open);
     // The field keeps focus while the popup is open; only the trigger hands it over and back.
     useReturnFocus(open && variant === "trigger", contentRef, triggerRef);
 

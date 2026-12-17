@@ -41,6 +41,11 @@ Make indicators navigable for wizards where users can jump back and forth, and f
 </Preview>
 
 ```tsx
+import { useState } from "react";
+import { Stepper, Step, StepSeparator } from "@weiui/react";
+
+const [active, setActive] = useState(2);
+
 <Stepper activeStep={active} onStepClick={setActive}>
   <Step label="Plan" description="Pick a plan" />
   <StepSeparator />
@@ -71,14 +76,18 @@ Useful inside sidebars or on mobile where horizontal space is tight:
 When a step is *editable after completion* (e.g. "Edit payment method"), render a dedicated button inside the Step description instead of relying on clicks on the indicator:
 
 ```tsx
-<Step
-  label="Payment"
-  description={
-    <span>
-      Visa •••• 4242 <Button size="sm" variant="ghost">Change</Button>
-    </span>
-  }
-/>
+import { Stepper, Step, Button } from "@weiui/react";
+
+<Stepper activeStep={0}>
+  <Step
+    label="Payment"
+    description={
+      <span>
+        Visa •••• 4242 <Button size="sm" variant="ghost">Change</Button>
+      </span>
+    }
+  />
+</Stepper>
 ```
 
 ### Stepper props
@@ -155,15 +164,22 @@ import { Timeline, TimelineItem } from "@weiui/react";
 Wrap `TimelineItem` content in a disclosure you control:
 
 ```tsx
-<TimelineItem
-  title={
-    <button type="button" onClick={() => toggle(id)} className="wui-link">
-      Deploy succeeded
-    </button>
-  }
-  description={expanded ? <DeployDetails id={id} /> : null}
-  time={<time dateTime="2026-04-18T10:32Z">10:32</time>}
-/>
+import { useState } from "react";
+import { Timeline, TimelineItem } from "@weiui/react";
+
+const [expanded, setExpanded] = useState(false);
+
+<Timeline>
+  <TimelineItem
+    title={
+      <button type="button" onClick={() => setExpanded((open) => !open)} className="wui-link">
+        Deploy succeeded
+      </button>
+    }
+    description={expanded ? <p>Build 482 shipped to production.</p> : null}
+    time={<time dateTime="2026-04-18T10:32Z">10:32</time>}
+  />
+</Timeline>
 ```
 
 ### Timeline props

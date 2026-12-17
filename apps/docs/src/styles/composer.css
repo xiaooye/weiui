@@ -332,7 +332,7 @@
     top: 0;
   }
 
-  .wui-composer__stage[data-preview="true"] {
+  .wui-composer__stage[data-preview] {
     background-image: none;
   }
 
@@ -345,7 +345,7 @@
   .wui-composer__overlay {
     transition: opacity 200ms ease;
   }
-  .wui-composer__stage-wrap:has(.wui-composer__stage[data-preview="true"]) .wui-composer__overlay {
+  .wui-composer__stage-wrap:has(.wui-composer__stage[data-preview]) .wui-composer__overlay {
     opacity: 0;
   }
 
@@ -390,20 +390,20 @@
       background-color 120ms ease,
       outline-color 120ms ease;
   }
-  .wui-composer__canvas[data-dragging="true"] .wui-composer__drop {
+  .wui-composer__canvas[data-dragging] .wui-composer__drop {
     pointer-events: auto;
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
     outline: 1px dashed color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
     outline-offset: -2px;
   }
-  .wui-composer__canvas[data-dragging="true"] .wui-composer__drop--active {
+  .wui-composer__canvas[data-dragging] .wui-composer__drop--active {
     background-color: color-mix(in oklch, var(--wui-color-primary) 35%, transparent);
     outline: 3px solid var(--wui-color-primary);
     outline-offset: -3px;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .wui-composer__canvas[data-dragging="true"] .wui-composer__drop--active {
+    .wui-composer__canvas[data-dragging] .wui-composer__drop--active {
       animation: wui-composer-drop-pulse 800ms ease-in-out infinite;
     }
     @keyframes wui-composer-drop-pulse {

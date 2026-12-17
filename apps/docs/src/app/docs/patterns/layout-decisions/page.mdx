@@ -36,7 +36,7 @@ Container, Stack, Grid, Divider, Spacer, AspectRatio, Splitter — seven layout 
 </Container>
 ```
 
-Container has a `size` prop (`"sm" | "md" | "lg" | "xl" | "reading"`) so you can dial in the max-width per page type.
+Container takes a `maxWidth` prop (any CSS length, e.g. `maxWidth="80ch"` or `"1200px"`) so you can dial in the width per page type.
 
 ## Stack
 
@@ -49,19 +49,19 @@ Container has a `size` prop (`"sm" | "md" | "lg" | "xl" | "reading"`) so you can
 **Avoid when…** you need two rows *and* columns — use Grid. Avoid flexbox-only tricks like `space-between` by mixing Spacer in instead.
 
 ```tsx
-<Stack direction="column" gap="4">
+<Stack direction="column" gap={4}>
   <h2>Title</h2>
   <p>Description</p>
   <Button>Action</Button>
 </Stack>
 
-<Stack direction="row" gap="2" align="center">
+<Stack direction="row" gap={2} style={{ alignItems: "center" }}>
   <Avatar name="Jane" />
   <span>Jane Doe</span>
 </Stack>
 ```
 
-Supports responsive props: `direction={{ base: "column", md: "row" }}`.
+Stack takes `direction`, `gap` (a spacing step 0–8) and `wrap`; use `wrap` for a row that folds onto new lines on narrow viewports.
 
 ## Grid
 
@@ -74,12 +74,18 @@ Supports responsive props: `direction={{ base: "column", md: "row" }}`.
 **Avoid when…** content is a single column of items — Stack is simpler.
 
 ```tsx
-<Grid columns={{ base: 1, sm: 2, md: 3 }} gap="4">
+const items = [
+  { id: 1, label: "Active" },
+  { id: 2, label: "Today" },
+  { id: 3, label: "Revenue" },
+];
+
+<Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
   {items.map((i) => <Card key={i.id}>{i.label}</Card>)}
 </Grid>
 ```
 
-Grid also accepts `rows`, `rowGap`, `columnGap`, and `flow` for finer control.
+Grid takes `columns` (a number of equal columns, or any `grid-template-columns` string such as the `auto-fit` template above, which reflows without breakpoints) and `gap` (a spacing step 0–8).
 
 ## Divider
 
@@ -88,7 +94,7 @@ Grid also accepts `rows`, `rowGap`, `columnGap`, and `flow` for finer control.
 **Avoid when…** the separation is purely whitespace — use Spacer.
 
 ```tsx
-<Stack gap="3">
+<Stack gap={3}>
   <SidebarItem>Dashboard</SidebarItem>
   <Divider />
   <SidebarItem>Settings</SidebarItem>
@@ -137,6 +143,14 @@ Uses the native `aspect-ratio` CSS property — crisp at any zoom, no padding ha
 **Avoid when…** the ratio is fixed — Grid or Stack is cheaper and more predictable.
 
 ```tsx
+function Nav() {
+  return <nav aria-label="Files">Files</nav>;
+}
+
+function Editor() {
+  return <div>Editor</div>;
+}
+
 <Splitter defaultSizes={[30, 70]} minSize={15}>
   <Nav />
   <Editor />
@@ -161,18 +175,35 @@ Keyboard-resizable (ArrowLeft/Right or ArrowUp/Down in 5 % steps).
 ### Sidebar + main
 
 ```tsx
-<Grid columns={{ base: 1, md: "240px 1fr" }} gap="0" style={{ minHeight: "100vh" }}>
-  <Sidebar />
-  <main><Container>{children}</Container></main>
+<Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
+  <Sidebar aria-label="Main navigation">
+    <SidebarContent>
+      <SidebarItem active>Dashboard</SidebarItem>
+      <SidebarItem>Settings</SidebarItem>
+    </SidebarContent>
+  </Sidebar>
+  <main><Container>Page content</Container></main>
 </Grid>
 ```
 
 ### Dashboard hero + metrics row
 
 ```tsx
-<Stack gap="6">
+function HeroSection() {
+  return <Heading level={1}>Overview</Heading>;
+}
+
+function MetricCard({ title }: { title: string }) {
+  return (
+    <Card variant="outlined">
+      <CardContent>{title}</CardContent>
+    </Card>
+  );
+}
+
+<Stack gap={6}>
   <HeroSection />
-  <Grid columns={{ base: 1, sm: 2, lg: 4 }} gap="4">
+  <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
     <MetricCard title="Active" />
     <MetricCard title="Today" />
     <MetricCard title="MRR" />
@@ -184,14 +215,20 @@ Keyboard-resizable (ArrowLeft/Right or ArrowUp/Down in 5 % steps).
 ### Holy grail
 
 ```tsx
-<Stack gap="0" style={{ minHeight: "100vh" }}>
-  <AppBar />
-  <Grid columns="240px 1fr 320px" gap="0" style={{ flex: 1 }}>
-    <Sidebar />
-    <main><Container>{children}</Container></main>
-    <aside>{rail}</aside>
+<Stack gap={0} style={{ minHeight: "100vh" }}>
+  <AppBar position="sticky">
+    <strong>Acme</strong>
+  </AppBar>
+  <Grid columns="240px 1fr 320px" gap={0} style={{ flex: 1 }}>
+    <Sidebar aria-label="Primary">
+      <SidebarContent>
+        <SidebarItem active>Dashboard</SidebarItem>
+      </SidebarContent>
+    </Sidebar>
+    <main><Container>Page content</Container></main>
+    <aside aria-label="Contextual">Rail</aside>
   </Grid>
-  <footer />
+  <footer>Footer</footer>
 </Stack>
 ```
 

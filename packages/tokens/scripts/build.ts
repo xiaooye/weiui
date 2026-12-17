@@ -1,10 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { generateDarkTokens } from "../src/dark-mode";
+import { toDtcg } from "../src/dtcg";
 import { flatten } from "../src/flatten";
 import { generateCss, generateDarkCss } from "../src/generate-css";
 import { generateDts, generateJs, generateTs } from "../src/generate-ts";
 import { resolveReferences } from "../src/resolve";
+import { sourceDarkTokens } from "../src/sources";
 import type { TokenGroup } from "../src/types";
 
 const ROOT = dirname(import.meta.dirname);
@@ -56,12 +58,24 @@ writeFileSync(
   ),
 );
 
+// The same tokens in Design Tokens Community Group format: light, and the full dark set.
+writeFileSync(
+  join(DIST, "tokens.dtcg.json"),
+  `${JSON.stringify(toDtcg(resolved, "WeiUI design tokens, light scheme"), null, 2)}\n`,
+);
+writeFileSync(
+  join(DIST, "tokens.dtcg.dark.json"),
+  `${JSON.stringify(toDtcg(sourceDarkTokens(resolved), "WeiUI design tokens, dark scheme"), null, 2)}\n`,
+);
+
 console.log(`Done — ${resolved.length} tokens generated`);
 console.log(`  dist/tokens.css`);
 console.log(`  dist/index.ts`);
 console.log(`  dist/index.js`);
 console.log(`  dist/index.d.ts`);
 console.log(`  dist/tokens.json`);
+console.log(`  dist/tokens.dtcg.json`);
+console.log(`  dist/tokens.dtcg.dark.json`);
 
 function deepMerge(target: TokenGroup, source: TokenGroup): void {
   for (const [key, value] of Object.entries(source)) {

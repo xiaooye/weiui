@@ -7,7 +7,15 @@ import {
   type DisclosureController,
   type DisclosureState,
 } from "./disclosure";
-import { baseController, type Controller, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  isSameDay,
+  type Live,
+  live,
+  prevent,
+  updateStore,
+} from "./shared";
 
 /** Text typed into the field, and the value it was typed over. */
 export interface DatePickerDraft {
@@ -100,15 +108,6 @@ export interface DatePickerController
   getHiddenInputProps(name?: string): WeiDOMProps;
 }
 
-function isSameDay(a: Date | null, b: Date | null): boolean {
-  if (a === null || b === null) return a === b;
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
 /** The start of a day, or nothing when the month has no such day (it would roll over). */
 function existingDay(year: number, month: number, day: number): Date | null {
   const date = new Date(year, month - 1, day);
@@ -135,13 +134,7 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     draft: null,
   });
   const disabled = () => live(options.disabled ?? false);
-  const update = (patch: Partial<DatePickerState>) => {
-    const state = store.getState();
-    const changed = (Object.keys(patch) as (keyof DatePickerState)[]).some(
-      (key) => patch[key] !== state[key],
-    );
-    if (changed) store.setState({ ...state, ...patch });
-  };
+  const update = (patch: Partial<DatePickerState>) => updateStore(store, patch);
   // Opening and closing, Escape, and a press outside are a disclosure's; its state is kept here.
   const disclosure = createDisclosureController({
     id: options.id,

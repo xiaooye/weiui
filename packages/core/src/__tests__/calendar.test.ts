@@ -420,17 +420,17 @@ describe("calendar: ARIA and data", () => {
       type: "button",
       "aria-label": "Wednesday, January 15, 2025",
       tabindex: 0,
-      "data-selected": "true",
+      "data-selected": "",
       "data-date": "2025-01-15",
     });
     expect(controller.getDayProps(day(2025, 0, 20)).attributes).toMatchObject({
       "aria-current": "date",
-      "data-today": "true",
+      "data-today": "",
       tabindex: -1,
     });
     expect(controller.getDayProps(day(2025, 0, 5)).attributes).toMatchObject({
       disabled: true,
-      "data-disabled": "true",
+      "data-disabled": "",
     });
     expect(controller.getDayProps(day(2025, 1, 1)).attributes).toMatchObject({
       "data-outside": "",
@@ -444,8 +444,8 @@ describe("calendar: ARIA and data", () => {
     });
     expect(controller.getDayProps(day(2025, 0, 5)).attributes).toMatchObject({
       "data-range-start": "",
-      "data-in-range": "true",
-      "data-selected": "true",
+      "data-in-range": "",
+      "data-selected": "",
     });
     expect(controller.getDayProps(day(2025, 0, 10)).attributes).toMatchObject({
       "data-range-end": "",

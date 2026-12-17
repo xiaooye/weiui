@@ -122,7 +122,7 @@ function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: T
     <button
       type="button"
       className="wui-editor__toolbar-btn"
-      data-active={isActive || undefined}
+      data-active={isActive ? "" : undefined}
       aria-label={fullLabel}
       aria-pressed={isActive}
       title={fullLabel}
@@ -472,7 +472,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       <div
         ref={rootRef}
         className={cn("wui-editor", className)}
-        data-disabled={disabled || undefined}
+        data-disabled={disabled ? "" : undefined}
         role="group"
         aria-label={label || "Rich text editor"}
       >

@@ -1,8 +1,8 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
+import { useListboxOption } from "../../hooks/use-listbox-items";
 import { domProps } from "../../utils/dom-props";
 import { useSelectContext } from "./SelectContext";
-import { useListboxOption } from "./use-listbox-items";
 
 export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {
   value: string;

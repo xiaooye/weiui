@@ -16,6 +16,7 @@ import {
   type Live,
   live,
   prevent,
+  stopPropagation,
   timeOf,
 } from "./shared";
 
@@ -113,12 +114,6 @@ interface Row<Node> {
 
 /** How long a pause ends a type-ahead search, in milliseconds. */
 const TYPEAHEAD_RESET = 500;
-
-/** Keeps a press inside a nested control from also reaching the row around it. */
-function stopPropagation(event: unknown): void {
-  const stop = (event as { stopPropagation?: unknown }).stopPropagation;
-  if (typeof stop === "function") stop.call(event);
-}
 
 export function createTreeViewController<Node extends TreeViewNode = TreeViewNode>(
   options: TreeViewOptions<Node>,

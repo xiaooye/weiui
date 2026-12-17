@@ -8,7 +8,16 @@ import {
 } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  fieldValue,
+  isSameDay,
+  type Live,
+  live,
+  prevent,
+  updateStore,
+} from "./shared";
 
 /** `"single"` chooses one day; `"range"` chooses a span of days, by a click on each end. */
 export type CalendarMode = "single" | "range";
@@ -212,10 +221,6 @@ function compareDays(a: Date, b: Date): number {
   return ordinal(a) - ordinal(b);
 }
 
-function isSameDay(a: Date, b: Date): boolean {
-  return compareDays(a, b) === 0;
-}
-
 /** A day as `YYYY-MM-DD`: how the grid marks its days, so that one can be found again. */
 function dayKey(date: Date): string {
   const pad = (value: number, size: number) => String(value).padStart(size, "0");
@@ -257,13 +262,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   // which may not even have placed the calendar yet (a popup is positioned after it renders).
   let mounting = options.autoFocus === true;
 
-  const update = (patch: Partial<CalendarState>) => {
-    const state = store.getState();
-    const changed = (Object.keys(patch) as (keyof CalendarState)[]).some(
-      (key) => patch[key] !== state[key],
-    );
-    if (changed) store.setState({ ...state, ...patch });
-  };
+  const update = (patch: Partial<CalendarState>) => updateStore(store, patch);
 
   const getValue = () => {
     const held = options.value?.();
@@ -442,8 +441,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
 
   /** The number a select's change asks for, read off the select. */
   const chosenNumber = (event: WeiUIEvent): number | undefined => {
-    const field = event.currentTarget as { value?: unknown } | null | undefined;
-    const text = typeof field?.value === "string" ? field.value.trim() : "";
+    const text = fieldValue(event.currentTarget)?.trim() ?? "";
     // An empty choice is no number, though `Number("")` would make it 0.
     const chosen = text === "" ? Number.NaN : Number(text);
     return Number.isInteger(chosen) ? chosen : undefined;
@@ -593,10 +591,10 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
           "aria-current": day.today ? "date" : undefined,
           "data-date": dayKey(date),
           // "true", not semanticPart's empty value: these attributes' values are part of the contract.
-          "data-selected": day.selected ? "true" : undefined,
-          "data-today": day.today ? "true" : undefined,
-          "data-disabled": day.disabled ? "true" : undefined,
-          "data-in-range": day.inRange ? "true" : undefined,
+          "data-selected": day.selected ? "" : undefined,
+          "data-today": day.today ? "" : undefined,
+          "data-disabled": day.disabled ? "" : undefined,
+          "data-in-range": day.inRange ? "" : undefined,
           "data-outside": day.outside ? "" : undefined,
           "data-range-start": day.rangeStart ? "" : undefined,
           "data-range-end": day.rangeEnd ? "" : undefined,

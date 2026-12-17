@@ -14,7 +14,10 @@ Full-featured editor powered by TipTap with a formatting toolbar, image upload h
 ## Editor
 
 ```tsx
+import { useState } from "react";
 import { Editor } from "@weiui/react/editor";
+
+const [content, setContent] = useState("");
 
 <Editor placeholder="Start writing..." onChange={(html) => console.log(html)} />
 <Editor value={content} onChange={setContent} />
@@ -34,6 +37,16 @@ The toolbar includes a Link button: selecting text and clicking the link icon pr
 When `onImageUpload` is provided, the image button opens a file picker and passes the selected `File` to the callback. The callback must resolve with a URL, which is then inserted into the editor.
 
 ```tsx
+import { Editor } from "@weiui/react/editor";
+
+// Your own upload helper: resolves with the public URL of the stored file.
+async function uploadToS3(file: File): Promise<string> {
+  const body = new FormData();
+  body.append("file", file);
+  const res = await fetch("/api/upload", { method: "POST", body });
+  return ((await res.json()) as { url: string }).url;
+}
+
 <Editor
   onImageUpload={async (file) => {
     const url = await uploadToS3(file);
@@ -49,16 +62,20 @@ Without `onImageUpload` the button falls back to a URL prompt.
 Pair `onChange` (HTML) with `onChangeMarkdown` (markdown source), or pull either from the forwarded ref.
 
 ```tsx
+import { useRef } from "react";
+import { Editor, type EditorHandle } from "@weiui/react/editor";
+
 const ref = useRef<EditorHandle>(null);
+
+// Imperatively:
+function logContent() {
+  console.log(ref.current?.getMarkdown(), ref.current?.getHTML());
+}
 
 <Editor
   ref={ref}
   onChangeMarkdown={(md) => console.log(md)}
-/>;
-
-// Imperatively:
-ref.current?.getMarkdown();
-ref.current?.getHTML();
+/>
 ```
 
 ### Bubble menu
@@ -66,6 +83,8 @@ ref.current?.getHTML();
 Set `bubbleMenu` to show a floating toolbar (Bold / Italic / Link) above the current selection.
 
 ```tsx
+import { Editor } from "@weiui/react/editor";
+
 <Editor bubbleMenu />
 ```
 
@@ -76,6 +95,8 @@ Code blocks use `@tiptap/extension-code-block-lowlight` with the lowlight `commo
 ### Character / word count
 
 ```tsx
+import { Editor } from "@weiui/react/editor";
+
 <Editor showCount />
 ```
 
@@ -84,6 +105,8 @@ Renders a live region below the editor reading `{characters} characters · {word
 ### Configurable toolbar
 
 ```tsx
+import { Editor } from "@weiui/react/editor";
+
 <Editor toolbar="minimal" />              {/* bold + italic + link */}
 <Editor toolbar={["bold", "italic", "separator", "undo", "redo"]} />
 ```

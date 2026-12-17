@@ -6,6 +6,7 @@ import {
   type DisclosureOptions,
   type DisclosureState,
 } from "./disclosure";
+import { live } from "./shared";
 
 export interface DialogState extends DisclosureState {}
 export interface DialogOptions extends Omit<DisclosureOptions, "component"> {
@@ -42,8 +43,7 @@ export function createDialogController(options: DialogOptions): DialogController
   const component = options.component ?? "dialog";
   const base = createDisclosureController({ ...options, component });
   const ids = createIds(component, options.id);
-  const isModal = () =>
-    typeof options.modal === "function" ? options.modal() : (options.modal ?? true);
+  const isModal = () => live(options.modal ?? true);
   return {
     ...base,
     isModal,

@@ -63,11 +63,8 @@ describe("Sidebar on Core: what the runtime wires", () => {
     await userEvent.setup().click(trigger);
     const group = screen.getByRole("group", { name: "Settings" });
     expect(trigger).toHaveAttribute("aria-controls", group.id);
-    expect(trigger).toHaveAttribute("data-open", "true");
-    expect(trigger.querySelector(".wui-sidebar__submenu-chevron")).toHaveAttribute(
-      "data-open",
-      "true",
-    );
+    expect(trigger).toHaveAttribute("data-open", "");
+    expect(trigger.querySelector(".wui-sidebar__submenu-chevron")).toHaveAttribute("data-open", "");
   });
 
   it("keeps an item's own title, and uses it as the name while collapsed", () => {

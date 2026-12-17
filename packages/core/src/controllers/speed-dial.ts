@@ -10,7 +10,7 @@ import {
 import { nextFocusIndex } from "../focus";
 import { createIds } from "../ids";
 import { createDisclosureController, type DisclosureState } from "./disclosure";
-import { type Controller, keyIs, type Live, live, prevent } from "./shared";
+import { type Controller, keyIs, type Live, live, pageTimers, prevent } from "./shared";
 import type { TooltipScheduler } from "./tooltip";
 
 /** The side the actions fly out to. */
@@ -68,12 +68,6 @@ export interface SpeedDialController extends Controller<SpeedDialState> {
 }
 
 const COMPONENT = "speed-dial";
-
-/** The page's timers, looked up when they are needed: never at import, and a faked clock counts. */
-const pageTimers: TooltipScheduler = (callback, ms) => {
-  const timer = setTimeout(callback, ms);
-  return () => clearTimeout(timer);
-};
 
 /** The dial `element` is part of, found from inside it while an event is handled. */
 function rootOf(element: unknown): PartElement | undefined {

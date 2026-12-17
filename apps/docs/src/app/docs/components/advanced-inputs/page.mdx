@@ -42,6 +42,11 @@ Pass `mode="range"` with a `[low, high]` tuple and subscribe via `onRangeChange`
 </Preview>
 
 ```tsx
+import { useState } from "react";
+import { Slider } from "@weiui/react";
+
+const [priceRange, setPriceRange] = useState<[number, number]>([20, 120]);
+
 <Slider
   mode="range"
   min={0}
@@ -89,7 +94,11 @@ Star rating component with keyboard and pointer support.
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { Rating } from "@weiui/react";
+
+const [rating, setRating] = useState(3);
+const [halfRating, setHalfRating] = useState(2.5);
 
 <Rating defaultValue={3} />
 <Rating value={rating} onChange={setRating} />
@@ -149,6 +158,8 @@ Pass any `Intl.NumberFormatOptions` via the `formatOptions` prop to localise the
 </Preview>
 
 ```tsx
+import { InputNumber } from "@weiui/react";
+
 <InputNumber
   defaultValue={1234}
   formatOptions={{ style: "currency", currency: "USD" }}
@@ -199,7 +210,10 @@ One-time password input with separate boxes per digit and auto-advance.
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { InputOTP } from "@weiui/react";
+
+const [otp, setOtp] = useState("");
 
 <InputOTP onChange={(value) => console.log(value)} />
 <InputOTP length={4} onChange={(value) => console.log(value)} />
@@ -235,20 +249,7 @@ Text input with a filterable dropdown of suggestions. Anchored to the viewport v
 
 <Preview
   label="AutoComplete"
-  code={`import { AutoComplete } from "@weiui/react";
-
-const options = [
-  { value: "js", label: "JavaScript" },
-  { value: "ts", label: "TypeScript" },
-  { value: "py", label: "Python" },
-];
-
-<AutoComplete options={options} onChange={setValue} />`}
->
-  <AutoCompleteDemo />
-</Preview>
-
-```tsx
+  code={`import { useState } from "react";
 import { AutoComplete } from "@weiui/react";
 
 const options = [
@@ -256,10 +257,29 @@ const options = [
   { value: "ts", label: "TypeScript" },
   { value: "py", label: "Python" },
 ];
+const [value, setValue] = useState("");
+
+<AutoComplete options={options} onChange={setValue} />`}
+>
+  <AutoCompleteDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { AutoComplete } from "@weiui/react";
+
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+  { value: "py", label: "Python" },
+];
+const [value, setValue] = useState("");
+const [results, setResults] = useState(options);
+const [isFetching, setIsFetching] = useState(false);
 
 <AutoComplete options={options} onChange={setValue} />
 
-// Async loading state
+{/* Async loading state: swap `results` and `isFetching` as your request resolves */}
 <AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
 ```
 
@@ -290,21 +310,7 @@ Pick multiple values from a list. The trigger shows selected chips and the dropd
 
 <Preview
   label="MultiSelect"
-  code={`import { MultiSelect } from "@weiui/react";
-
-const options = [
-  { value: "frontend", label: "Frontend" },
-  { value: "backend", label: "Backend" },
-  { value: "devops", label: "DevOps" },
-  { value: "design", label: "Design" },
-];
-
-<MultiSelect options={options} onChange={setValues} placeholder="Pick teams" />`}
->
-  <MultiSelectDemo />
-</Preview>
-
-```tsx
+  code={`import { useState } from "react";
 import { MultiSelect } from "@weiui/react";
 
 const options = [
@@ -313,6 +319,24 @@ const options = [
   { value: "devops", label: "DevOps" },
   { value: "design", label: "Design" },
 ];
+const [values, setValues] = useState<string[]>([]);
+
+<MultiSelect options={options} onChange={setValues} placeholder="Pick teams" />`}
+>
+  <MultiSelectDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { MultiSelect } from "@weiui/react";
+
+const options = [
+  { value: "frontend", label: "Frontend" },
+  { value: "backend", label: "Backend" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "Design" },
+];
+const [values, setValues] = useState<string[]>([]);
 
 <MultiSelect options={options} onChange={setValues} placeholder="Pick teams" />
 ```

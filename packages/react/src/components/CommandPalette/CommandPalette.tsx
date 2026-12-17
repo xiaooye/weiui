@@ -1,10 +1,11 @@
 "use client";
 import type { CommandPaletteRecent } from "@weiui/core";
 import { matchSorter } from "match-sorter";
-import { forwardRef, type ReactNode, useEffect, useRef } from "react";
+import { forwardRef, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useFocusTrap } from "../../headless";
 import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { Spinner } from "../Spinner";
@@ -95,7 +96,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       loading = false,
       loadingLabel = "Loading…",
     },
-    _ref,
+    ref,
   ) => {
     const controller = useCommandPalette<CommandItem>({
       items,
@@ -110,6 +111,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     const isOpen = controller.isOpen();
     const inputRef = useRef<HTMLInputElement>(null);
     const dialogRef = useRef<HTMLDivElement>(null);
+    // The forwarded ref reaches the dialog itself.
+    const setDialogRef = useMemo(() => mergeRefs<HTMLDivElement>(dialogRef, ref), [ref]);
     const previousFocusRef = useRef<HTMLElement | null>(null);
 
     // Focus trap keeps Tab inside the dialog
@@ -153,7 +156,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       <Portal>
         <div {...domProps(controller.getOverlayProps())} className="wui-command-overlay">
           <div
-            ref={dialogRef}
+            ref={setDialogRef}
             {...domProps(controller.getContentProps())}
             className={cn("wui-command", className)}
           >

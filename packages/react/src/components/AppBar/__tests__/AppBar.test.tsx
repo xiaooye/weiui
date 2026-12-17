@@ -51,7 +51,7 @@ describe("AppBar", () => {
     expect(home).not.toHaveAttribute("aria-current");
     expect(home).not.toHaveAttribute("data-active");
     expect(about).toHaveAttribute("aria-current", "page");
-    expect(about).toHaveAttribute("data-active", "true");
+    expect(about).toHaveAttribute("data-active", "");
   });
 
   it("renders AppBarLink as a button by default (not anchor)", () => {

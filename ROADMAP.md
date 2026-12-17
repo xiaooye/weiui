@@ -8,7 +8,7 @@
 ## 现在在哪
 
 - 工程底座：完成。`pnpm verify` 一条命令覆盖 CI 的全部检查。
-- React 行为迁入 core：36 个组件里 25 个已完成并验证，11 个进行中。
+- React 行为迁入 core：36 个组件全部完成并验证。
 - 已分步提交到本地分支 `refactor/core-behavior`，没有推送。
 - 怎么一步步做完，见 [SUBAGENT-PLAN.md](SUBAGENT-PLAN.md)。
 
@@ -52,7 +52,7 @@
 
 - [x] 第一批：Accordion、Tabs、Pagination、Stepper、Checkbox、Switch、RadioGroup、ToggleGroup、Dialog、Drawer、Sidebar、Slider、Rating、Splitter、InputNumber
 - [x] 第二批：Popover、Tooltip、SpeedDial、Menu、Select、Combobox、AutoComplete、MultiSelect、Calendar、DatePicker
-- [ ] 第三批：CommandPalette、Transfer、Field、Input、Textarea、InputOTP、FileUpload、Alert、TreeView、ColorPicker、Toast
+- [x] 第三批：CommandPalette、Transfer、Field、Input、Textarea、InputOTP、FileUpload、Alert、TreeView、ColorPicker、Toast
 - [ ] 合并各模块重复写的小工具（指针坐标、小数取整、ID 列表拼接、元素测量、表单重置、ref 合并、默认计时调度器、外部按下的订阅、浮层的聚焦与还原）
 - [ ] `moveFocusByKey` 补上不循环、双轴、返回目标三种用法
 - [ ] 修 `collection.nextEnabled(-1, -1)`：从"无高亮"按上箭头落在倒数第二项（Menu、Select 各自绕开了）

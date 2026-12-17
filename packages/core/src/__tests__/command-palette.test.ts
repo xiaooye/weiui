@@ -297,7 +297,7 @@ describe("command palette: ARIA", () => {
       id: "cp-item-settings",
       role: "option",
       "aria-selected": true,
-      "data-highlighted": "true",
+      "data-highlighted": "",
     });
     expect(controller.getItemProps(0).attributes).toMatchObject({
       "aria-selected": false,

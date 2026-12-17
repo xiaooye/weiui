@@ -15,7 +15,7 @@ import {
 } from "react";
 import { useCoreController } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
-import { useOutsidePress } from "../Dialog/use-dialog";
+import { useOutsidePress } from "../../hooks/use-outside-press";
 import type { MenuContextValue } from "./MenuContext";
 
 export interface UseMenuOptions {

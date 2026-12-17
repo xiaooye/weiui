@@ -1,7 +1,7 @@
 "use client";
 import { forwardRef, type ReactNode, useRef } from "react";
 import { useAutoComplete } from "../../headless/components/AutoComplete/use-autocomplete";
-import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";

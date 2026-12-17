@@ -48,7 +48,11 @@ Four similar-looking controls — **Checkbox**, **Switch**, **RadioGroup**, **Se
 **Avoid when…** the user has to submit to apply the change — that's a Checkbox.
 
 ```tsx
-<Switch checked={dark} onCheckedChange={toggleDark} label="Dark mode" />
+import { useState } from "react";
+
+const [dark, setDark] = useState(false);
+
+<Switch checked={dark} onChange={(e) => setDark(e.target.checked)} label="Dark mode" />
 ```
 
 ## RadioGroup
@@ -63,9 +67,9 @@ Four similar-looking controls — **Checkbox**, **Switch**, **RadioGroup**, **Se
 
 ```tsx
 <RadioGroup defaultValue="monthly" name="plan">
-  <RadioGroupItem value="monthly">Monthly</RadioGroupItem>
-  <RadioGroupItem value="yearly">Yearly — save 20%</RadioGroupItem>
-  <RadioGroupItem value="forever">Lifetime</RadioGroupItem>
+  <RadioGroupItem value="monthly" label="Monthly" />
+  <RadioGroupItem value="yearly" label="Yearly — save 20%" />
+  <RadioGroupItem value="forever" label="Lifetime" />
 </RadioGroup>
 ```
 

@@ -9,7 +9,7 @@ import {
   useMemo,
 } from "react";
 import { domProps } from "../../utils/dom-props";
-import { mergeRefs } from "../Popover/merge-refs";
+import { mergeRefs } from "../../utils/merge-refs";
 
 /** What a trigger child is given and keeps: its own props and its own ref. */
 type TriggerChildProps = HTMLAttributes<HTMLElement> & { ref?: Ref<HTMLElement> };

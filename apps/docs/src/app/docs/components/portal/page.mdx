@@ -31,12 +31,15 @@ function ExamplePopup({ open }: { open: boolean }) {
 Pass a specific DOM node via the `container` prop to portal somewhere other than `document.body` — useful for scoping portals to a layout wrapper or a shadow root.
 
 ```tsx
-const target = useRef<HTMLDivElement>(null);
+import { useState } from "react";
+import { Portal } from "@weiui/react";
+
+const [target, setTarget] = useState<HTMLDivElement | null>(null);
 
 <>
-  <div ref={target} id="overlay-root" />
-  <Portal container={target.current}>
-    <Tooltip>Anchored inside #overlay-root</Tooltip>
+  <div ref={setTarget} id="overlay-root" />
+  <Portal container={target}>
+    <p>Rendered inside #overlay-root</p>
   </Portal>
 </>
 ```

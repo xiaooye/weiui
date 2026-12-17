@@ -58,7 +58,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ...props,
         ref,
         className: cn(classes, childProps.className as string | undefined),
-        "data-disabled": disabled || loading || undefined,
+        "data-disabled": disabled || loading ? "" : undefined,
         "aria-disabled": disabled || loading || undefined,
       });
     }

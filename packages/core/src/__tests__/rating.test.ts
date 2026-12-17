@@ -184,7 +184,7 @@ describe("rating: ARIA and data", () => {
     });
     expect(
       rating({ label: "Quality", disabled: true, readOnly: true }).getRootProps().attributes,
-    ).toMatchObject({ "aria-label": "Quality", "data-disabled": "true", "data-readonly": "true" });
+    ).toMatchObject({ "aria-label": "Quality", "data-disabled": "", "data-readonly": "" });
   });
 
   it("names each star by its rating, and lets the rated one take focus", () => {
@@ -195,7 +195,7 @@ describe("rating: ARIA and data", () => {
       "aria-label": "1 star",
       "aria-checked": false,
       tabindex: -1,
-      "data-filled": "true",
+      "data-filled": "",
     });
     expect(controller.getItemProps(3).attributes).toMatchObject({
       "aria-label": "3 stars",
@@ -215,7 +215,7 @@ describe("rating: ARIA and data", () => {
     });
     expect(controller.getItemProps(3).attributes).toMatchObject({
       "aria-label": "2.5 stars",
-      "data-half": "true",
+      "data-half": "",
       tabindex: 0,
     });
     expect(controller.getItemState(2).filled).toBe(true);
@@ -231,7 +231,7 @@ describe("rating: ARIA and data", () => {
       true,
       false,
     ]);
-    expect(controller.getItemProps(2).attributes?.["data-hover"]).toBe("true");
+    expect(controller.getItemProps(2).attributes?.["data-hover"]).toBe("");
     expect(controller.getValue()).toBe(1);
     controller.getItemProps(4).listeners?.pointerleave?.({});
     expect(controller.getItemState(1).hovered).toBe(false);

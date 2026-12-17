@@ -58,29 +58,50 @@ const FOCUS_MOVES: Readonly<Record<"horizontal" | "vertical", ReadonlyMap<string
   ]),
 };
 
+/** How `moveFocusByKey` walks its targets. */
+export interface MoveFocusOptions {
+  /**
+   * The arrow keys that move focus: Left and Right, Up and Down, or all four (Right and Down step
+   * forward, Left and Up back). @default "vertical"
+   */
+  orientation?: "horizontal" | "vertical" | "both";
+  /** Whether a step past either end wraps around to the other end. @default true */
+  loop?: boolean;
+}
+
 /**
  * Arrow-key movement among sibling targets: accordion headers, tabs, toolbar buttons. It acts only
  * on an event that comes from one of `targets` — a key pressed anywhere else, in a text field
- * inside a panel for one, is not this list's to take. The list wraps around. Returns whether focus
- * moved; when it did, the key's default action is prevented.
+ * inside a panel for one, is not this list's to take. The list wraps around unless told not to.
+ * `options` may be just the orientation. Returns the target it focused, or `undefined` when focus
+ * did not move; when it did, the key's default action is prevented.
  */
-export function moveFocusByKey(
+export function moveFocusByKey<Target extends FocusTarget>(
   event: FocusKeyEvent & { target?: unknown },
-  targets: readonly FocusTarget[],
-  orientation: "horizontal" | "vertical" = "vertical",
-): boolean {
-  const move = event.key === undefined ? undefined : FOCUS_MOVES[orientation].get(event.key);
-  if (move === undefined) return false;
-  const current = targets.indexOf(event.target as FocusTarget);
-  if (current < 0) return false;
+  targets: readonly Target[],
+  options: "horizontal" | "vertical" | MoveFocusOptions = "vertical",
+): Target | undefined {
+  const { orientation = "vertical", loop = true } =
+    typeof options === "string" ? { orientation: options } : options;
+  const key = event.key;
+  if (key === undefined) return undefined;
+  const move =
+    orientation === "both"
+      ? (FOCUS_MOVES.vertical.get(key) ?? FOCUS_MOVES.horizontal.get(key))
+      : FOCUS_MOVES[orientation].get(key);
+  if (move === undefined) return undefined;
+  const current = targets.indexOf(event.target as Target);
+  if (current < 0) return undefined;
   const next =
     move === "first"
       ? 0
       : move === "last"
         ? targets.length - 1
-        : nextFocusIndex(current, targets.length, move === "next" ? 1 : -1);
-  if (next === current) return false;
+        : nextFocusIndex(current, targets.length, move === "next" ? 1 : -1, loop);
+  if (next === current) return undefined;
+  const target = targets[next];
+  if (target === undefined) return undefined;
   event.preventDefault?.();
-  targets[next]?.focus();
-  return true;
+  target.focus();
+  return target;
 }

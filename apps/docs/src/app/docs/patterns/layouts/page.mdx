@@ -6,18 +6,15 @@ Five canonical app layouts composed entirely from WeiUI primitives. Copy the sou
 
 ## 1. Sidebar + Main
 
-The default app shell — persistent navigation on the start side, content on the end. Stacks the sidebar below the content on narrow viewports.
+The default app shell — persistent navigation on the start side, content on the end. On narrow viewports, move the sidebar into a Drawer (see below).
 
 ```tsx
+import type { ReactNode } from "react";
 import { Sidebar, SidebarContent, SidebarItem, Grid, Container } from "@weiui/react";
 
-export function AppShell({ children }) {
+export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <Grid
-      columns={{ base: "1fr", md: "240px 1fr" }}
-      gap={0}
-      style={{ minHeight: "100vh" }}
-    >
+    <Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
       <Sidebar aria-label="Main navigation">
         <SidebarContent>
           <SidebarItem active>Dashboard</SidebarItem>
@@ -48,22 +45,24 @@ Wrap the Sidebar in a Drawer for mobile (see [Sidebar & Drawer](/docs/components
 Header, footer, two sidebars — the classic layout that was hard in the flexbox era and is trivial with CSS Grid.
 
 ```tsx
-import {
-  AppBar, Sidebar, Container, Stack, Grid,
-} from "@weiui/react";
+import type { ReactNode } from "react";
+import { AppBar, Sidebar, Container, Stack, Grid } from "@weiui/react";
 
-export function HolyGrail({ leftNav, rightRail, footer, children }) {
+interface HolyGrailProps {
+  leftNav: ReactNode;
+  rightRail: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}
+
+export function HolyGrail({ leftNav, rightRail, footer, children }: HolyGrailProps) {
   return (
     <Stack gap={0} style={{ minHeight: "100vh" }}>
-      <AppBar sticky>
+      <AppBar position="sticky">
         <strong>Acme</strong>
       </AppBar>
 
-      <Grid
-        columns={{ base: "1fr", lg: "220px 1fr 300px" }}
-        gap={0}
-        style={{ flex: 1 }}
-      >
+      <Grid columns="220px 1fr 300px" gap={0} style={{ flex: 1 }}>
         <Sidebar aria-label="Primary">{leftNav}</Sidebar>
         <main>
           <Container>{children}</Container>
@@ -79,16 +78,23 @@ export function HolyGrail({ leftNav, rightRail, footer, children }) {
 }
 ```
 
-The responsive Grid collapses to a single column below `lg` (1024 px) — rail content slots in below the main column automatically.
+The Grid uses fixed column tracks; on narrow viewports swap the `columns` template with a media query, or move the side rails into a Drawer.
 
 ---
 
 ## 3. Hero + Grid of Cards
 
-Marketing / dashboard landing. The hero stretches full-width; the grid below snaps to a responsive column count.
+Marketing / dashboard landing. The hero stretches full-width; the grid below reflows to as many columns as fit.
 
 ```tsx
 import { Stack, Container, Grid, Card, CardHeader, CardContent, Heading, Text, Button } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
+const features = [
+  { id: "fast", icon: <Zap />, title: "Fast", description: "Zero runtime styling cost." },
+  { id: "a11y", icon: <Zap />, title: "Accessible", description: "AAA contrast, full keyboard support." },
+  { id: "tokens", icon: <Zap />, title: "Token-driven", description: "One source of truth for every style." },
+];
 
 export function HomeLanding() {
   return (
@@ -96,8 +102,8 @@ export function HomeLanding() {
       {/* Hero */}
       <section style={{ paddingBlock: "var(--wui-spacing-16)" }}>
         <Container>
-          <Stack gap={4} align="center" style={{ textAlign: "center" }}>
-            <Heading size="5xl">Build faster with WeiUI</Heading>
+          <Stack gap={4} style={{ alignItems: "center", textAlign: "center" }}>
+            <Heading level={1}>Build faster with WeiUI</Heading>
             <Text size="lg" color="muted">
               65 components. Zero dependency headaches. AAA contrast baked in.
             </Text>
@@ -111,12 +117,12 @@ export function HomeLanding() {
 
       {/* Cards */}
       <Container>
-        <Grid columns={{ base: 1, sm: 2, lg: 3 }} gap={4}>
+        <Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
           {features.map((f) => (
             <Card key={f.id} variant="outlined">
               <CardHeader>{f.icon}</CardHeader>
               <CardContent>
-                <Heading size="sm">{f.title}</Heading>
+                <Heading level={3}>{f.title}</Heading>
                 <Text color="muted">{f.description}</Text>
               </CardContent>
             </Card>
@@ -128,9 +134,9 @@ export function HomeLanding() {
 }
 ```
 
-### Breakpoints that work
+### Responsive columns
 
-WeiUI's Grid accepts the breakpoint tokens directly: `columns={{ base: 1, sm: 2, md: 3, lg: 4 }}`. Six feature cards across 3 at desktop, 2 at tablet, 1 at mobile is a sane default.
+Grid's `columns` accepts any `grid-template-columns` string, so `repeat(auto-fit, minmax(16rem, 1fr))` reflows from three columns on desktop to two on tablet and one on mobile without breakpoints.
 
 ### Container queries for cards
 
@@ -144,24 +150,42 @@ Metric row across the top, chart in the middle, recent-activity feed on the side
 
 ```tsx
 import {
-  Stack, Grid, Container, Card, CardHeader, CardContent,
-  Heading, Text, Divider, Timeline, TimelineItem,
+  Stack, Grid, Card, CardHeader, CardContent,
+  Heading, Text, Timeline, TimelineItem,
 } from "@weiui/react";
 import { BarChart } from "@weiui/react/chart";
-import { DataTable } from "@weiui/react/data-table";
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
 
-export function Dashboard({ metrics, chartData, events, tableRows, tableCols }) {
+type Metric = { id: string; label: string; value: string; delta: number };
+type ChartRow = { name: string; revenue: number; expenses: number };
+type ActivityEvent = {
+  id: string;
+  title: string;
+  time: string;
+  color: "default" | "primary" | "success" | "warning" | "danger" | "info";
+};
+type OrderRow = { id: string; customer: string; total: number };
+
+interface DashboardProps {
+  metrics: Metric[];
+  chartData: ChartRow[];
+  events: ActivityEvent[];
+  tableRows: OrderRow[];
+  tableCols: ColumnDef<OrderRow, unknown>[];
+}
+
+export function Dashboard({ metrics, chartData, events, tableRows, tableCols }: DashboardProps) {
   return (
     <Stack gap={6}>
       {/* Metric row */}
-      <Grid columns={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+      <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
         {metrics.map((m) => (
           <Card key={m.id} variant="outlined">
             <CardHeader>
               <Text size="sm" color="muted">{m.label}</Text>
             </CardHeader>
             <CardContent>
-              <Heading size="2xl">{m.value}</Heading>
+              <Heading level={2}>{m.value}</Heading>
               <Text size="sm" color={m.delta >= 0 ? "success" : "destructive"}>
                 {m.delta >= 0 ? "+" : ""}{m.delta}%
               </Text>
@@ -171,15 +195,15 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }) 
       </Grid>
 
       {/* Chart + feed */}
-      <Grid columns={{ base: 1, lg: "1fr 320px" }} gap={4}>
+      <Grid columns="1fr 320px" gap={4}>
         <Card>
-          <CardHeader><Heading size="md">Revenue</Heading></CardHeader>
+          <CardHeader><Heading level={3}>Revenue</Heading></CardHeader>
           <CardContent>
             <BarChart data={chartData} dataKeys={["revenue", "expenses"]} height={280} />
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><Heading size="md">Activity</Heading></CardHeader>
+          <CardHeader><Heading level={3}>Activity</Heading></CardHeader>
           <CardContent>
             <Timeline>
               {events.map((e) => (
@@ -192,7 +216,7 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }) 
 
       {/* Table */}
       <Card>
-        <CardHeader><Heading size="md">Recent orders</Heading></CardHeader>
+        <CardHeader><Heading level={3}>Recent orders</Heading></CardHeader>
         <CardContent>
           <DataTable data={tableRows} columns={tableCols} searchable pageSize={10} />
         </CardContent>
@@ -215,18 +239,26 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }) 
 Single-purpose screens — login, signup, reset. Content centered, logo on top, form capped at ~360 px.
 
 ```tsx
-import { Container, Stack, Card, Heading, Text, Field, FieldLabel, Input, Button, Link } from "@weiui/react";
+import type { ReactNode } from "react";
+import { Container, Stack, Card, Heading, Text, Field, FieldLabel, Input, Button, Link, Avatar } from "@weiui/react";
 
-export function AuthShell({ title, subtitle, children, footer }) {
+interface AuthShellProps {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+  footer: ReactNode;
+}
+
+export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
   return (
     <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", paddingBlock: "var(--wui-spacing-12)" }}>
-      <Container size="sm">
-        <Stack gap={6} align="center">
-          <Logo width={40} />
+      <Container maxWidth="24rem">
+        <Stack gap={6} style={{ alignItems: "center" }}>
+          <Avatar name="Acme" size="lg" />
           <Card variant="outlined" style={{ inlineSize: "100%" }}>
             <Stack gap={4} style={{ padding: "var(--wui-spacing-6)" }}>
               <Stack gap={2}>
-                <Heading size="lg">{title}</Heading>
+                <Heading level={2}>{title}</Heading>
                 <Text color="muted">{subtitle}</Text>
               </Stack>
               {children}

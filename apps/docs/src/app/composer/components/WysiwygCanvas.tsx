@@ -105,9 +105,7 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
   // click-to-select keeps working. No preventDefault — we want the click to fire.
   const onStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (im.state.previewMode || e.button !== 0) return;
-    const target = (e.target as HTMLElement).closest<HTMLElement>(
-      "[data-composer-draggable='true']",
-    );
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-composer-draggable]");
     if (!target?.dataset.composerId) return;
     const id = target.dataset.composerId;
     const startX = e.clientX;
@@ -279,7 +277,7 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
   const isContainer = hoverNode ? CONTAINERS.has(hoverNode.type) : false;
 
   return (
-    <div className="wui-composer__canvas" data-dragging={isDragging ? "true" : undefined}>
+    <div className="wui-composer__canvas" data-dragging={isDragging ? "" : undefined}>
       <div className="wui-composer__stage-wrap" style={{ position: "relative", maxInlineSize }}>
         {/** biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
@@ -287,7 +285,7 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
         <div
           className="wui-composer__stage"
           ref={stageRef}
-          data-preview={im.state.previewMode || undefined}
+          data-preview={im.state.previewMode ? "" : undefined}
           data-theme={im.state.theme !== "auto" ? im.state.theme : undefined}
           style={{
             maxInlineSize,

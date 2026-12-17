@@ -265,7 +265,7 @@ describe("slider: ARIA and data", () => {
   it("marks a disabled slider, and takes its thumbs out of the tab order", () => {
     const controller = slider({ disabled: true, orientation: "vertical" });
     expect(controller.getRootProps().attributes).toMatchObject({
-      "data-disabled": "true",
+      "data-disabled": "",
       "data-orientation": "vertical",
     });
     expect(controller.getThumbProps(0).attributes).toMatchObject({

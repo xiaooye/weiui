@@ -88,7 +88,9 @@ import { Badge } from "@weiui/react";
 ### Dot indicator
 
 ```tsx
-<Badge color="success" dot>
+import { Badge } from "@weiui/react";
+
+<Badge color="success">
   <span className="wui-badge__dot" aria-hidden /> Online
 </Badge>
 ```
@@ -96,7 +98,8 @@ import { Badge } from "@weiui/react";
 ### With icon
 
 ```tsx
-import { CheckCircle } from "@weiui/icons";
+import { Badge } from "@weiui/react";
+import { CheckCircle } from "@weiui/icons/react";
 
 <Badge variant="soft" color="success">
   <CheckCircle size={12} aria-hidden /> Verified

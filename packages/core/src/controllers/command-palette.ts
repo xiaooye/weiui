@@ -361,7 +361,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         attributes: {
           ...semanticPart(component, "item", { disabled }),
           // "true", not semanticPart's empty value: the attribute's value is part of the contract.
-          "data-highlighted": highlighted ? "true" : undefined,
+          "data-highlighted": highlighted ? "" : undefined,
           id: item === undefined ? undefined : ids.part("item", item.id),
           role: "option",
           // The highlighted command is the one Enter would run: that is what is announced as chosen.

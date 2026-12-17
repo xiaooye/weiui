@@ -82,7 +82,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>((props, ref) => {
         className={classes}
         disabled={disabled}
         aria-disabled={disabled || undefined}
-        data-disabled={disabled || undefined}
+        data-disabled={disabled ? "" : undefined}
         onClick={onClick}
         {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
       >
@@ -96,7 +96,7 @@ export const Chip = forwardRef<HTMLElement, ChipProps>((props, ref) => {
       ref={ref as React.Ref<HTMLSpanElement>}
       className={classes}
       aria-disabled={disabled || undefined}
-      data-disabled={disabled || undefined}
+      data-disabled={disabled ? "" : undefined}
       {...(rest as HTMLAttributes<HTMLSpanElement>)}
     >
       {content}

@@ -12,11 +12,9 @@ import {
 } from "react";
 import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
 import { DialogContext, useDialogContext } from "../../headless/components/Dialog/DialogContext";
-import {
-  askOnEscape,
-  useDialog,
-  useOutsidePress,
-} from "../../headless/components/Dialog/use-dialog";
+import { useDialog } from "../../headless/components/Dialog/use-dialog";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";

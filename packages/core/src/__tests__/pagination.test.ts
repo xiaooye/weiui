@@ -80,7 +80,7 @@ describe("pagination: moving", () => {
     const onPageChange = vi.fn();
     const first = controller({ page: () => 1, onPageChange });
     for (const props of [first.getFirstProps(), first.getPreviousProps()]) {
-      expect(props.attributes).toMatchObject({ disabled: true, "data-disabled": true });
+      expect(props.attributes).toMatchObject({ disabled: true, "data-disabled": "" });
       props.listeners?.click?.({});
     }
     expect(first.getNextProps().attributes).toMatchObject({ disabled: false });
@@ -88,7 +88,7 @@ describe("pagination: moving", () => {
 
     const last = controller({ page: () => 10, onPageChange });
     for (const props of [last.getNextProps(), last.getLastProps()]) {
-      expect(props.attributes).toMatchObject({ disabled: true, "data-disabled": true });
+      expect(props.attributes).toMatchObject({ disabled: true, "data-disabled": "" });
       props.listeners?.click?.({});
     }
     expect(onPageChange).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe("pagination: semantics", () => {
     });
     expect(pagination.getItemProps(3).attributes).toMatchObject({
       "aria-current": "page",
-      "data-active": true,
+      "data-active": "",
     });
     expect(pagination.getItemProps(1).attributes?.["aria-current"]).toBeUndefined();
     expect(pagination.getPreviousProps().attributes).toMatchObject({

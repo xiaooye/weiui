@@ -89,7 +89,7 @@ describe("input: its field", () => {
       id: "f-input",
       "aria-describedby": "mine f-desc f-error",
       "aria-invalid": true,
-      "data-invalid": "true",
+      "data-invalid": "",
       disabled: true,
     });
     expect(input.isInvalid()).toBe(true);
@@ -113,7 +113,7 @@ describe("input: its field", () => {
     expect(input.getInputProps().attributes).toMatchObject({
       "aria-describedby": "hint",
       "aria-invalid": true,
-      "data-invalid": "true",
+      "data-invalid": "",
     });
   });
 });

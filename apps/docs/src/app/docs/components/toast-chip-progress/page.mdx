@@ -40,7 +40,9 @@ Mount `<Toaster />` once near your app root, then call `toast()` from anywhere:
 // Root layout
 import { Toaster } from "@weiui/react";
 
-export default function RootLayout({ children }) {
+import type { ReactNode } from "react";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html>
       <body>
@@ -60,6 +62,8 @@ toast("File saved successfully");
 toast.success("Payment received");
 toast.error("Something went wrong", { description: "Please try again later." });
 toast.warning("Session expiring soon");
+const restoreMessage = () => console.log("restored");
+
 toast("Message archived", {
   action: { label: "Undo", onClick: () => restoreMessage() },
 });
@@ -72,11 +76,16 @@ Drive a single toast through `loading → success / error` states tied to a prom
 ```tsx
 import { toast } from "@weiui/react";
 
+const email = "ada@example.com";
+const api = {
+  subscribe: async (address: string): Promise<{ name: string }> => ({ name: address }),
+};
+
 async function handleSubscribe() {
   await toast.promise(api.subscribe(email), {
     loading: "Subscribing…",
     success: (data) => `Welcome, ${data.name}!`,
-    error: (err) => err.message ?? "Could not subscribe",
+    error: (err) => (err instanceof Error ? err.message : "Could not subscribe"),
   });
 }
 ```
@@ -112,7 +121,7 @@ Six corners: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-cente
 | `action`        | `{ label: string; onClick: () => void }`                           | —           | Inline action button                                    |
 | `id`            | `string`                                                           | auto        | Pass your own id to reuse / update a toast              |
 
-Variant helpers: `toast.success(...)`, `toast.error(...)`, `toast.warning(...)`, `toast.info(...)`. All accept the same options.
+Variant helpers: `toast.success(...)`, `toast.error(...)`, `toast.warning(...)`. All accept the same options.
 
 ### `toast.promise(promise, messages)`
 
@@ -158,6 +167,9 @@ Like Badge but interactive — can be selected, removed, or carry an icon. Use f
 
 ```tsx
 import { Chip } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
+const handleRemove = (tag: string) => console.log("remove", tag);
 
 {/* Static */}
 <Chip>Default</Chip>
@@ -175,6 +187,9 @@ import { Chip } from "@weiui/react";
 ### Filter-chip pattern
 
 ```tsx
+import { useState } from "react";
+import { Chip } from "@weiui/react";
+
 const [filters, setFilters] = useState<string[]>(["typescript", "react"]);
 
 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

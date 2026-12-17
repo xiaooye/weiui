@@ -1,10 +1,10 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
+import { useOutsidePress } from "../../hooks/use-outside-press";
 import { domProps } from "../../utils/dom-props";
 import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
-import { useOutsidePress } from "./use-dialog";
 
 export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;

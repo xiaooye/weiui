@@ -29,6 +29,8 @@ const columns: ColumnDef<User>[] = [
   { accessorKey: "role", header: "Role" },
 ];
 
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+
 <DataTable data={users} columns={columns} searchable pageSize={5} />`}
 >
   <DataTableDemo />
@@ -45,6 +47,7 @@ const columns = [
   columnHelper.accessor("email", { header: "Email" }),
   columnHelper.accessor("role", { header: "Role" }),
 ];
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
 
 <DataTable data={users} columns={columns} searchable pageSize={10} />
 ```
@@ -54,8 +57,14 @@ const columns = [
 Pass `selectable` to render a checkbox column plus a header checkbox that selects/deselects the current page. Subscribe to changes with `onRowSelectionChange` — it follows the TanStack Table `OnChangeFn<RowSelectionState>` shape so you can forward it straight through.
 
 ```tsx
+import { useState } from "react";
 import type { RowSelectionState } from "@tanstack/react-table";
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
 
+type User = { name: string; email: string; role: string };
+
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
 const [selection, setSelection] = useState<RowSelectionState>({});
 
 <DataTable
@@ -71,6 +80,12 @@ const [selection, setSelection] = useState<RowSelectionState>({});
 When `loading` is set, rows are replaced with skeleton shimmer. Use this while fetching so the table keeps its layout instead of collapsing.
 
 ```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string };
+
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
+
 <DataTable data={[]} columns={columns} loading />
 ```
 
@@ -79,6 +94,17 @@ When `loading` is set, rows are replaced with skeleton shimmer. Use this while f
 `pageSizeOptions` renders a dropdown in the pagination bar so users can pick how many rows to show.
 
 ```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string; email: string; role: string };
+
+const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "Admin" }];
+const columns: ColumnDef<User, unknown>[] = [
+  { accessorKey: "name", header: "Name" },
+  { accessorKey: "email", header: "Email" },
+  { accessorKey: "role", header: "Role" },
+];
+
 <DataTable
   data={users}
   columns={columns}
@@ -92,6 +118,17 @@ When `loading` is set, rows are replaced with skeleton shimmer. Use this while f
 For datasets that live on the server, opt-out of client-side pagination / sorting / filtering with the `manual*` flags, supply `rowCount`, and respond to state change callbacks by fetching the next page yourself.
 
 ```tsx
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type User = { name: string };
+
+const pageRows: User[] = [{ name: "Ada Lovelace" }];
+const totalRowCount = 240;
+const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Name" }];
+const fetchPage = (pageIndex: number, pageSize: number) => console.log(pageIndex, pageSize);
+const fetchSorted = (sorting: unknown) => console.log(sorting);
+const fetchSearch = (query: string) => console.log(query);
+
 <DataTable
   data={pageRows}
   columns={columns}
@@ -99,9 +136,12 @@ For datasets that live on the server, opt-out of client-side pagination / sortin
   manualSorting
   manualFiltering
   rowCount={totalRowCount}
-  onPaginationChange={(p) => fetchPage(p.pageIndex, p.pageSize)}
-  onSortingChange={(s) => fetchSorted(s)}
-  onGlobalFilterChange={(q) => fetchSearch(q)}
+  onPaginationChange={(updater) => {
+    const next = typeof updater === "function" ? updater({ pageIndex: 0, pageSize: 10 }) : updater;
+    fetchPage(next.pageIndex, next.pageSize);
+  }}
+  onSortingChange={(updater) => fetchSorted(updater)}
+  onGlobalFilterChange={(query) => fetchSearch(String(query))}
 />
 ```
 
@@ -167,6 +207,8 @@ const data = [
 ```
 
 ```tsx
+import { PieChart, DonutChart } from "@weiui/react/chart";
+
 const pieData = [
   { name: "Desktop", value: 400 },
   { name: "Mobile", value: 300 },
@@ -201,6 +243,12 @@ const pieData = [
 Use `xAxisFormatter` / `yAxisFormatter` for currency, percentages, compact numbers, or dates. Both the axis ticks and the default tooltip reuse the `yAxisFormatter`.
 
 ```tsx
+import { BarChart } from "@weiui/react/chart";
+
+const data = [
+  { name: "Jan", revenue: 4000 },
+  { name: "Feb", revenue: 3000 },
+];
 const currency = (v: unknown) => `$${Number(v).toLocaleString()}`;
 
 <BarChart
@@ -215,6 +263,13 @@ const currency = (v: unknown) => `$${Number(v).toLocaleString()}`;
 `stacked` shares a `stackId` across series. `showBrush` drops in a Recharts `<Brush>` under the plot for zoom / pan — the handles are styled with `var(--wui-color-primary)` so they honor the theme.
 
 ```tsx
+import { BarChart, AreaChart } from "@weiui/react/chart";
+
+const data = [
+  { name: "Jan", revenue: 4000, expenses: 2400, a: 1, b: 2 },
+  { name: "Feb", revenue: 3000, expenses: 1398, a: 2, b: 3 },
+];
+
 <BarChart data={data} dataKeys={["revenue", "expenses"]} stacked showBrush />
 <AreaChart data={data} dataKeys={["a", "b"]} stacked="totals" />
 ```
@@ -242,8 +297,11 @@ import { Legend, Tooltip } from "recharts";
 When `data` is an empty array (or undefined), the chart renders a default `EmptyState` in place of the plot. Override the copy with `emptyState`.
 
 ```tsx
+import { EmptyState } from "@weiui/react";
+import { LineChart } from "@weiui/react/chart";
+
 <LineChart data={[]} dataKeys={["visits"]} />
-// or
+{/* or */}
 <LineChart
   data={[]}
   dataKeys={["visits"]}
@@ -306,6 +364,10 @@ const nodes: TreeNode[] = [
 Drive the open/closed state from outside the component by pairing `expanded` with `onExpandedChange`. Useful when expanded state should persist in URL, localStorage, or sync with another view.
 
 ```tsx
+import { useState } from "react";
+import { TreeView, type TreeNode } from "@weiui/react";
+
+const nodes: TreeNode[] = [{ id: "src", label: "src", children: [{ id: "src/index.ts", label: "index.ts" }] }];
 const [expanded, setExpanded] = useState<string[]>(["src"]);
 
 <TreeView
@@ -345,7 +407,10 @@ Paginate long lists with ellipsis for large page counts. Works standalone or pai
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { Pagination } from "@weiui/react";
+
+const [page, setPage] = useState(3);
 
 <Pagination page={3} totalPages={20} onPageChange={setPage} />
 <Pagination page={1} totalPages={100} onPageChange={setPage} siblingCount={2} />
@@ -395,6 +460,14 @@ import { Transfer } from "@weiui/react";
 Drive the selected side from outside with `targetValues` + `onTargetValuesChange`:
 
 ```tsx
+import { useState } from "react";
+import { Transfer } from "@weiui/react";
+
+const allFrameworks = [
+  { value: "react", label: "React" },
+  { value: "vue", label: "Vue" },
+  { value: "angular", label: "Angular" },
+];
 const [selected, setSelected] = useState<string[]>(["react"]);
 
 <Transfer

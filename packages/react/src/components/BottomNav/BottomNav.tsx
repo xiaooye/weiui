@@ -60,7 +60,7 @@ export const BottomNavItem = forwardRef<HTMLButtonElement, BottomNavItemProps>(
         ref={ref}
         type="button"
         className={cn("wui-bottom-nav__item", className)}
-        data-active={resolvedActive || undefined}
+        data-active={resolvedActive ? "" : undefined}
         aria-current={resolvedActive ? "page" : undefined}
         onClick={(e) => {
           if (value !== undefined) ctx?.onValueChange?.(value);
@@ -80,7 +80,7 @@ export const BottomNavItem = forwardRef<HTMLButtonElement, BottomNavItemProps>(
             )}
           </span>
         )}
-        <span className="wui-bottom-nav__label" data-active={resolvedActive || undefined}>
+        <span className="wui-bottom-nav__label" data-active={resolvedActive ? "" : undefined}>
           {label}
         </span>
       </button>

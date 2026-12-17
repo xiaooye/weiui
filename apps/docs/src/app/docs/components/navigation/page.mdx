@@ -93,13 +93,17 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 ### Vertical orientation
 
 ```tsx
-<Tabs defaultValue="profile" orientation="vertical">
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="profile">
   <TabsList orientation="vertical">
     <TabsTrigger value="profile">Profile</TabsTrigger>
     <TabsTrigger value="security">Security</TabsTrigger>
     <TabsTrigger value="billing">Billing</TabsTrigger>
   </TabsList>
-  {/* content */}
+  <TabsContent value="profile">Profile settings</TabsContent>
+  <TabsContent value="security">Security settings</TabsContent>
+  <TabsContent value="billing">Billing settings</TabsContent>
 </Tabs>
 ```
 
@@ -136,6 +140,10 @@ Floating action menu anchored to a trigger. Rendered through a Portal with Float
 ```tsx
 import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
 
+const edit = () => console.log("edit");
+const duplicate = () => console.log("duplicate");
+const remove = () => console.log("remove");
+
 <Menu>
   <MenuTrigger className="wui-button wui-button--outline">Actions</MenuTrigger>
   <MenuContent>
@@ -150,10 +158,12 @@ import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/
 ### Positioning
 
 ```tsx
-<Menu>
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
+
+<Menu side="right" align="start" offset={8}>
   <MenuTrigger>Open</MenuTrigger>
-  <MenuContent side="right" align="start" offset={8}>
-    <MenuItem>…</MenuItem>
+  <MenuContent>
+    <MenuItem>Item</MenuItem>
   </MenuContent>
 </Menu>
 ```
@@ -188,11 +198,12 @@ Paged navigation for long lists. Supports controlled current page, configurable 
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { Pagination } from "@weiui/react";
 
 const [page, setPage] = useState(1);
 
-<Pagination page={page} total={40} onChange={setPage} />
+<Pagination page={page} totalPages={40} onPageChange={setPage} />
 ```
 
 ### Pagination props
@@ -200,10 +211,10 @@ const [page, setPage] = useState(1);
 | Prop        | Type                         | Default  | Description                                           |
 |-------------|------------------------------|----------|-------------------------------------------------------|
 | `page`      | `number`                     | —        | Current 1-indexed page                                |
-| `total`     | `number`                     | —        | Total number of pages                                 |
-| `onChange`  | `(page: number) => void`     | —        | Fires when the user picks a page                      |
-| `siblings`  | `number`                     | `1`      | Pages shown on each side of the current page          |
-| `boundary`  | `number`                     | `1`      | Pages shown at the first and last boundaries          |
+| `totalPages`   | `number`                  | —        | Total number of pages                                 |
+| `onPageChange` | `(page: number) => void`  | —        | Fires when the user picks a page                      |
+| `siblingCount` | `number`                  | `1`      | Pages shown on each side of the current page          |
+| `showFirstLast` | `boolean`                | `false`  | Render first/last page jump buttons                   |
 
 ### Pagination accessibility
 
@@ -224,7 +235,7 @@ Top-of-page chrome with a title, optional toolbar, and sticky behaviour. Renders
 ```tsx
 import { AppBar, Button } from "@weiui/react";
 
-<AppBar sticky>
+<AppBar position="sticky">
   <strong>Acme</strong>
   <nav>
     <Button variant="ghost">Docs</Button>
@@ -238,7 +249,7 @@ import { AppBar, Button } from "@weiui/react";
 
 | Prop      | Type                                   | Default       | Description                                  |
 |-----------|----------------------------------------|---------------|----------------------------------------------|
-| `sticky`  | `boolean`                              | `false`       | Position sticky to the top of the viewport   |
+| `position` | `"static" \| "sticky" \| "fixed"`      | `"sticky"`    | Positioning mode                             |
 | `color`   | `"surface" \| "primary" \| "transparent"` | `"surface"` | Background treatment                          |
 
 ---
@@ -252,12 +263,16 @@ Mobile-first bottom navigation. Five-icon limit, one active at a time, designed 
 </Preview>
 
 ```tsx
+import { useState } from "react";
 import { BottomNav, BottomNavItem } from "@weiui/react";
+import { Home, Search, User } from "@weiui/icons/react";
+
+const [tab, setTab] = useState("home");
 
 <BottomNav value={tab} onValueChange={setTab}>
-  <BottomNavItem value="home" icon={<Home />}>Home</BottomNavItem>
-  <BottomNavItem value="search" icon={<Search />}>Search</BottomNavItem>
-  <BottomNavItem value="profile" icon={<User />}>Profile</BottomNavItem>
+  <BottomNavItem value="home" icon={<Home />} label="Home" />
+  <BottomNavItem value="search" icon={<Search />} label="Search" />
+  <BottomNavItem value="profile" icon={<User />} label="Profile" />
 </BottomNav>
 ```
 
@@ -272,13 +287,16 @@ A floating action button (FAB) that expands into a cluster of secondary actions.
 </Preview>
 
 ```tsx
-import { SpeedDial, SpeedDialAction } from "@weiui/react";
-import { Plus, Edit, Share } from "@weiui/icons";
+import { SpeedDial } from "@weiui/react";
+import { Plus, Edit, Share } from "@weiui/icons/react";
 
-<SpeedDial icon={<Plus />}>
-  <SpeedDialAction label="Edit" icon={<Edit />} onClick={…} />
-  <SpeedDialAction label="Share" icon={<Share />} onClick={…} />
-</SpeedDial>
+<SpeedDial
+  icon={<Plus />}
+  actions={[
+    { id: "edit", label: "Edit", icon: <Edit />, onClick: () => console.log("edit") },
+    { id: "share", label: "Share", icon: <Share />, onClick: () => console.log("share") },
+  ]}
+/>
 ```
 
 ---

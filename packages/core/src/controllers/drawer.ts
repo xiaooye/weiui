@@ -2,7 +2,7 @@ import { mergeDOMProps, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createStore } from "../store";
 import { createDialogController, type DialogController, type DialogOptions } from "./dialog";
 import type { DisclosureState } from "./disclosure";
-import { baseController, type Controller } from "./shared";
+import { baseController, type Controller, capturePointer, live, releasePointer } from "./shared";
 
 /** The edge of the page a drawer slides in from. */
 export type DrawerSide = "left" | "right" | "top" | "bottom";
@@ -45,29 +45,12 @@ const FLICK_SPEED = 0.3;
 const FLICK_DISTANCE = 10;
 
 /**
- * Holds the pointer on the element for the drag, or lets it go: what the event's element offers,
- * read structurally. Not every environment can capture a pointer; the drag works without it.
- */
-function capturePointer(element: unknown, pointerId: number, hold: boolean): void {
-  if (typeof element !== "object" || element === null) return;
-  const capture = (element as { setPointerCapture?: unknown; releasePointerCapture?: unknown })[
-    hold ? "setPointerCapture" : "releasePointerCapture"
-  ];
-  if (typeof capture !== "function") return;
-  try {
-    capture.call(element, pointerId);
-  } catch {
-    // The pointer was already released, or cannot be captured here: the drag goes on regardless.
-  }
-}
-
-/**
  * Drag to dismiss: an element that came in from `side` follows a pointer dragged back toward that
  * edge — never past where it rests — and is dismissed when let go far enough, or flicked.
  */
 export function createSwipeDismissController(options: SwipeDismissOptions): SwipeDismissController {
   const store = createStore<SwipeDismissState>({ offset: 0 });
-  const side = () => (typeof options.side === "function" ? options.side() : options.side);
+  const side = () => live(options.side);
   const horizontal = () => side() === "left" || side() === "right";
   /** The part of a movement that goes toward the edge; the rest is ignored. */
   const towardEdge = (delta: number) =>
@@ -90,7 +73,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
     if (current === null || event.pointerId !== current.pointerId) return;
     drag = null;
     store.setState({ offset: 0 });
-    capturePointer(current.element, current.pointerId, false);
+    releasePointer(current.element, current.pointerId);
     const distance = Math.abs(travel(current));
     const speed = distance / Math.max(1, current.time - current.startTime);
     if (distance >= DISMISS_DISTANCE || (speed >= FLICK_SPEED && distance >= FLICK_DISTANCE))
@@ -119,7 +102,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
             y: clientY,
             time,
           };
-          capturePointer(event.currentTarget, pointerId, true);
+          capturePointer(event);
         },
         pointermove: (event: SwipePointerEvent) => {
           if (drag === null || event.pointerId !== drag.pointerId) return;
@@ -169,8 +152,7 @@ export interface DrawerController
 const UNNAMED = new Set(["aria-labelledby", "aria-describedby"]);
 
 export function createDrawerController(options: DrawerOptions): DrawerController {
-  const getSide = () =>
-    typeof options.side === "function" ? options.side() : (options.side ?? "right");
+  const getSide = () => live(options.side ?? "right");
   const dialog = createDialogController({ ...options, component: "drawer", modal: true });
   const swipe = createSwipeDismissController({
     side: getSide,

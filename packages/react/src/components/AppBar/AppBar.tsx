@@ -53,7 +53,7 @@ export const AppBarLink = forwardRef<HTMLButtonElement, AppBarLinkProps>(
       ref={ref}
       type="button"
       className={cn("wui-app-bar__link", className)}
-      data-active={active || undefined}
+      data-active={active ? "" : undefined}
       aria-current={active ? "page" : undefined}
       {...props}
     />

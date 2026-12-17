@@ -1,7 +1,7 @@
 @weiui/a11y	400
-@weiui/core	87100
+@weiui/core	83100
 @weiui/core/anatomy	600
-@weiui/core/controllers	84500
+@weiui/core/controllers	80500
 @weiui/core/dom	1000
 @weiui/core/registry	1600
 @weiui/css	20900
@@ -35,8 +35,8 @@
 @weiui/mcp/tools/check-usage	1500
 @weiui/mcp/registry-loader	900
 @weiui/mcp/lint	1300
-@weiui/react	47500
-@weiui/react/headless	9700
+@weiui/react	47300
+@weiui/react/headless	13800
 @weiui/react/editor	3600
 @weiui/react/chart	3600
 @weiui/react/data-table	5200

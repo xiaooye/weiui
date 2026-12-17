@@ -25,6 +25,8 @@ export interface UseToastOptions {
   duration: number;
   /** The toast asks to go: its time ran out, it was swiped away, closed, or its action taken. */
   onDismiss: () => void;
+  /** Whether it interrupts, as an `alert`: an error or a warning. Otherwise a polite `status`. */
+  urgent?: boolean;
 }
 
 /** Whether the reader asked for less motion. Read when a swipe starts, never during render. */
@@ -44,6 +46,7 @@ export function useToast(options: UseToastOptions): ToastController {
       duration: () => latest.current.duration,
       onDismiss: () => latest.current.onDismiss(),
       reducedMotion: prefersReducedMotion,
+      urgent: () => latest.current.urgent ?? false,
     }),
   );
   const { duration } = options;

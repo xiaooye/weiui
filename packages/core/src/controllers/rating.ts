@@ -8,7 +8,7 @@ import {
 } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, prevent } from "./shared";
+import { baseController, type Controller, type Live, live, prevent, type Rect } from "./shared";
 
 export interface RatingState {
   /** The rating, while the control holds it itself. */
@@ -18,13 +18,7 @@ export interface RatingState {
 }
 
 /** A box on the page: what `getBoundingClientRect()` gives. */
-export interface RatingRect {
-  left: number;
-  width: number;
-}
-
-/** A value, or a function that reads it afresh: for an option the owner can change. */
-type Live<T> = T | (() => T);
+export type RatingRect = Pick<Rect, "left" | "width">;
 
 export interface RatingOptions {
   id: string;
@@ -87,10 +81,6 @@ export interface RatingController extends Controller<RatingState> {
   pick(star: number, half?: boolean): void;
   getRootProps(): WeiDOMProps;
   getItemProps(star: number): WeiDOMProps;
-}
-
-function live<T>(value: Live<T>): T {
-  return typeof value === "function" ? (value as () => T)() : value;
 }
 
 /** Puts focus on the star at `index` of the rating the event happened in. */
@@ -176,8 +166,8 @@ export function createRatingController(options: RatingOptions): RatingController
         role: "radiogroup",
         "aria-label": live(options.label) || "Rating",
         // "true", not semanticPart's empty value: the attributes' values are part of the contract.
-        "data-disabled": disabled() ? "true" : undefined,
-        "data-readonly": readOnly() ? "true" : undefined,
+        "data-disabled": disabled() ? "" : undefined,
+        "data-readonly": readOnly() ? "" : undefined,
       },
     }),
     getItemProps: (star) => {
@@ -197,9 +187,9 @@ export function createRatingController(options: RatingOptions): RatingController
           "aria-label": state.half ? `${value} stars` : `${star} star${star === 1 ? "" : "s"}`,
           tabindex: star === focusable ? 0 : -1,
           disabled: disabled(),
-          "data-filled": state.filled ? "true" : undefined,
-          "data-half": state.half ? "true" : undefined,
-          "data-hover": state.hovered ? "true" : undefined,
+          "data-filled": state.filled ? "" : undefined,
+          "data-half": state.half ? "" : undefined,
+          "data-hover": state.hovered ? "" : undefined,
         },
         listeners: {
           click: (event) => {

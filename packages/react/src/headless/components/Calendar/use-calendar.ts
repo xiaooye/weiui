@@ -7,7 +7,7 @@ import {
 import { type RefObject, useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
-import { readDirection } from "../Slider/page";
+import { readDirection } from "../../utils/page";
 
 export interface UseCalendarOptions {
   /** The root's ID; the parts' IDs are derived from it. Generated when absent. */

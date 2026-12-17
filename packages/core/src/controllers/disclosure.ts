@@ -1,7 +1,7 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, prevent } from "./shared";
+import { baseController, type Controller, ownerPrevented, prevent } from "./shared";
 
 export interface DisclosureState {
   open: boolean;
@@ -59,20 +59,6 @@ export interface DisclosureController extends Controller<DisclosureState> {
   getRootProps(): WeiDOMProps;
   getTriggerProps(): WeiDOMProps;
   getContentProps(options?: DisclosureContentOptions): WeiDOMProps;
-}
-
-/**
- * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
- * was prevented before it was asked about tells nothing about the owner, so it does not count.
- */
-function ownerPrevented(
-  event: WeiUIEvent,
-  ask: ((event: WeiUIEvent) => void) | undefined,
-): boolean {
-  if (ask === undefined) return false;
-  const before = event.defaultPrevented === true;
-  ask(event);
-  return !before && event.defaultPrevented === true;
 }
 
 export function createDisclosureController(options: DisclosureOptions): DisclosureController {

@@ -2,6 +2,7 @@
 import { Fragment, forwardRef } from "react";
 import { useInputOTP } from "../../headless/components/InputOTP/use-input-otp";
 import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { cn } from "../../utils/cn";
 
 export type InputOTPPattern = "numeric" | "alphanumeric" | RegExp;
@@ -26,9 +27,6 @@ export interface InputOTPProps {
   /** Additional CSS classes merged onto the root element. */
   className?: string;
 }
-
-/** What a field with a `value` needs beside it: the typing itself is handled on the input event. */
-function keepTyped() {}
 
 const slotIndexes = (length: number) => Array.from({ length }, (_, index) => index);
 

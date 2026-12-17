@@ -1,6 +1,15 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createStore } from "../store";
-import { baseController, type Controller, clamp, keyIs, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  clamp,
+  keyIs,
+  type Live,
+  live,
+  prevent,
+  stopPropagation,
+} from "./shared";
 
 /** What Core knows of a file: the page's `File` has all of it, and Core keeps the file as given. */
 export interface FileInfo {
@@ -108,7 +117,6 @@ function filesIn(list: unknown): FileInfo[] {
 /** What Core reads of the events it takes files from. */
 interface TransferFields {
   dataTransfer?: { files?: unknown } | null;
-  stopPropagation?: () => void;
 }
 
 /** What was dropped on the zone. */
@@ -120,11 +128,6 @@ function filesDropped(event: WeiUIEvent): FileInfo[] {
 function filesChosen(event: WeiUIEvent): FileInfo[] {
   const input = event.currentTarget as { files?: unknown } | null | undefined;
   return filesIn(input?.files);
-}
-
-/** Keeps a press on a part from reaching the drop zone around it, which would open the picker. */
-function keepInside(event: WeiUIEvent): void {
-  (event as WeiUIEvent & TransferFields).stopPropagation?.();
 }
 
 export function createFileUploadController<Item extends FileInfo = FileInfo>(
@@ -245,7 +248,8 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
     }),
     getListProps: () => ({
       attributes: semanticPart("file-upload", "list"),
-      listeners: { click: keepInside },
+      // A press on a part stays off the drop zone around it, which would open the picker.
+      listeners: { click: stopPropagation },
     }),
     getItemProps: () => ({ attributes: semanticPart("file-upload", "item") }),
     getItemRemoveProps: (index) => ({
@@ -256,7 +260,7 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
       },
       listeners: {
         click: (event) => {
-          keepInside(event);
+          stopPropagation(event);
           removeFile(index);
         },
       },
@@ -281,7 +285,7 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
         role: "alert",
         "aria-live": "polite",
       },
-      listeners: { click: keepInside },
+      listeners: { click: stopPropagation },
     }),
   };
 }

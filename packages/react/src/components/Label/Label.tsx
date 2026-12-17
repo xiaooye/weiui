@@ -21,7 +21,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelProps>(
         disabled && "wui-label--disabled",
         className,
       )}
-      data-disabled={disabled || undefined}
+      data-disabled={disabled ? "" : undefined}
       {...props}
     >
       {children}

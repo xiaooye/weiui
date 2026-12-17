@@ -1,7 +1,17 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  clamp,
+  decimals,
+  type Live,
+  live,
+  prevent,
+  roundTo,
+  updateStore,
+} from "./shared";
 
 export interface InputNumberState {
   /** The number, while the control holds it itself. */
@@ -12,9 +22,6 @@ export interface InputNumberState {
    */
   draft: string | null;
 }
-
-/** A value, or a function that reads it afresh: for an option the owner can change. */
-type Live<T> = T | (() => T);
 
 export interface InputNumberOptions {
   id: string;
@@ -68,20 +75,6 @@ export interface InputNumberController extends Controller<InputNumberState> {
   getDecrementTriggerProps(): WeiDOMProps;
 }
 
-function live<T>(value: Live<T>): T {
-  return typeof value === "function" ? (value as () => T)() : value;
-}
-
-/** Digits after the point, so that steps of 0.1 add up to 0.3 and not 0.30000000000000004. */
-function decimals(value: number): number {
-  const match = /(?:\.(\d+))?(?:e-(\d+))?$/i.exec(String(value));
-  return (match?.[1]?.length ?? 0) + Number(match?.[2] ?? 0);
-}
-
-function roundTo(value: number, digits: number): number {
-  return Number.isFinite(value) ? Number(value.toFixed(Math.min(digits, 100))) : value;
-}
-
 /**
  * Whether typed text reads as a whole number. Text on its way to one — `-`, `.`, `-.`, or `12.` —
  * does not: it is kept on screen, and not taken for a number yet.
@@ -100,7 +93,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
   const disabled = () => live(options.disabled ?? false);
   const store = createStore<InputNumberState>({ value: options.defaultValue ?? 0, draft: null });
   const getValue = () => options.value?.() ?? store.getState().value;
-  const clamp = (value: number) => Math.max(min(), Math.min(max(), value));
+  const clampToRange = (value: number) => clamp(value, min(), max());
 
   /** One formatter for as long as the locale and the options stay the same. */
   let formatter:
@@ -119,17 +112,11 @@ export function createInputNumberController(options: InputNumberOptions): InputN
     return formatter.format.format(value);
   };
 
-  const update = (patch: Partial<InputNumberState>) => {
-    const state = store.getState();
-    const changed = (Object.keys(patch) as (keyof InputNumberState)[]).some(
-      (key) => patch[key] !== state[key],
-    );
-    if (changed) store.setState({ ...state, ...patch });
-  };
+  const update = (patch: Partial<InputNumberState>) => updateStore(store, patch);
 
   /** Reports `value`, kept within bounds; keeps it unless the owner holds the number. */
   const commit = (value: number, draft: string | null) => {
-    const clamped = clamp(value);
+    const clamped = clampToRange(value);
     update(options.value?.() === undefined ? { value: clamped, draft } : { draft });
     options.onValueChange?.(clamped);
   };
@@ -198,7 +185,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
         ...semanticPart("input-number", "root"),
         id: ids.root,
         // "true", not semanticPart's empty value: the attribute's value is part of the contract.
-        "data-disabled": disabled() ? "true" : undefined,
+        "data-disabled": disabled() ? "" : undefined,
       },
     }),
     getInputProps: () => {

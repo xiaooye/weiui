@@ -55,7 +55,7 @@ describe("autocomplete", () => {
   it('marks the highlighted item `data-highlighted="true"`', () => {
     const controller = createAutocompleteController({ id: "a", items: frameworks });
     controller.getInputProps().listeners?.keydown?.(key("ArrowDown"));
-    expect(controller.getItemProps(0).attributes).toMatchObject({ "data-highlighted": "true" });
+    expect(controller.getItemProps(0).attributes).toMatchObject({ "data-highlighted": "" });
     expect(controller.getItemProps(1).attributes?.["data-highlighted"]).toBeUndefined();
   });
 });

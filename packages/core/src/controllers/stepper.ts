@@ -1,7 +1,7 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, keyIs } from "./shared";
+import { baseController, type Controller, keyIs, live } from "./shared";
 
 export type StepperOrientation = "horizontal" | "vertical";
 
@@ -49,12 +49,8 @@ export interface StepperController extends Controller<StepperState> {
 
 export function createStepperController(options: StepperOptions): StepperController {
   const ids = createIds("stepper", options.id);
-  const orientation = (): StepperOrientation =>
-    typeof options.orientation === "function"
-      ? options.orientation()
-      : (options.orientation ?? "horizontal");
-  const clickable = (): boolean =>
-    typeof options.clickable === "function" ? options.clickable() : (options.clickable ?? false);
+  const orientation = (): StepperOrientation => live(options.orientation ?? "horizontal");
+  const clickable = (): boolean => live(options.clickable ?? false);
   const store = createStore<StepperState>({ activeStep: options.defaultActiveStep ?? 0 });
   const getActiveStep = () => options.activeStep?.() ?? store.getState().activeStep;
   const selectStep = (index: number) => {

@@ -10,7 +10,18 @@ import {
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { DisclosureClosedContent, DisclosureState } from "./disclosure";
-import { baseController, type Controller, keyIs, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  canClick,
+  findLabel,
+  isShortcut,
+  keyIs,
+  ownerPrevented,
+  prevent,
+  textOf,
+  timeOf,
+} from "./shared";
 
 export interface MenuState extends DisclosureState {
   highlightedIndex: number;
@@ -87,51 +98,6 @@ const ITEM_ROLES: Readonly<Record<MenuItemType, string>> = {
   radio: "menuitemradio",
 };
 
-/**
- * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
- * was prevented before it was asked about tells nothing about the owner, so it does not count.
- */
-function ownerPrevented(
-  event: WeiUIEvent,
-  ask: ((event: WeiUIEvent) => void) | undefined,
-): boolean {
-  if (ask === undefined) return false;
-  const before = event.defaultPrevented === true;
-  ask(event);
-  return !before && event.defaultPrevented === true;
-}
-
-/** An item as the keyboard handling reads it: an element it can click, to choose the item. */
-function canClick(value: unknown): value is { click(): void } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "click" in value &&
-    typeof value.click === "function"
-  );
-}
-
-/** The text an element shows, or `undefined` for something that is not an element. */
-function textOf(value: unknown): string | undefined {
-  if (typeof value !== "object" || value === null || !("textContent" in value)) return undefined;
-  return typeof value.textContent === "string" ? value.textContent : undefined;
-}
-
-/** A key pressed with Ctrl, Meta or Alt is a shortcut, not a letter typed. */
-function isShortcut(event: WeiUIEvent): boolean {
-  return (
-    ("ctrlKey" in event && event.ctrlKey === true) ||
-    ("metaKey" in event && event.metaKey === true) ||
-    ("altKey" in event && event.altKey === true)
-  );
-}
-
-/** When the event happened: the event says so in a page; elsewhere, the clock does. */
-function timeOf(event: WeiUIEvent): number {
-  const stamp = "timeStamp" in event ? event.timeStamp : undefined;
-  return typeof stamp === "number" ? stamp : Date.now();
-}
-
 /** The items of `content`, in order. A menu nested inside it keeps its items to itself. */
 function contentItems(content: PartElement): PartElement[] {
   const contentSelector = partSelector("menu", "content");
@@ -161,28 +127,6 @@ function shownLabels(event: WeiUIEvent): (string | undefined)[] | undefined {
   });
 }
 
-/**
- * The item a typed search lands on, or -1. `labels` are lower case, `undefined` for an item that
- * cannot be chosen. A single letter — or one letter typed again and again — moves on from the
- * current item, so that typing it once more reaches the next item that starts with it; a longer
- * search may stay where it is.
- */
-function findLabel(
-  labels: readonly (string | undefined)[],
-  search: string,
-  current: number,
-): number {
-  const first = search.charAt(0);
-  const query = search.split("").every((character) => character === first) ? first : search;
-  const count = labels.length;
-  const skip = query.length === 1 || current < 0 ? 1 : 0;
-  for (let offset = skip; offset < count + skip; offset += 1) {
-    const index = (current + offset + count) % count;
-    if (labels[index]?.startsWith(query)) return index;
-  }
-  return -1;
-}
-
 export function createMenuController(options: MenuOptions): MenuController {
   const ids = createIds("menu", options.id);
   const collection = createCollection();
@@ -192,9 +136,7 @@ export function createMenuController(options: MenuOptions): MenuController {
   const state = () => (isOpen() ? "open" : "closed");
   /** The first or the last item that can be chosen, or -1. */
   const edge = (which: "first" | "last") =>
-    which === "first"
-      ? collection.nextEnabled(-1, 1)
-      : collection.nextEnabled(collection.items.length, -1);
+    which === "first" ? collection.nextEnabled(-1, 1) : collection.nextEnabled(-1, -1);
   const syncOpen = (open: boolean) =>
     store.setState({ open, highlightedIndex: open ? store.getState().highlightedIndex : -1 });
   /** `from`: the item an opening highlights, when the way it was opened says. */
@@ -213,11 +155,7 @@ export function createMenuController(options: MenuOptions): MenuController {
       store.setState({ ...store.getState(), highlightedIndex });
   };
   const move = (direction: 1 | -1) => {
-    const current = store.getState().highlightedIndex;
-    // With nothing highlighted, up starts from the end, as down starts from the beginning.
-    highlight(
-      current < 0 && direction === -1 ? edge("last") : collection.nextEnabled(current, direction),
-    );
+    highlight(collection.nextEnabled(store.getState().highlightedIndex, direction));
   };
 
   let search = "";

@@ -5,6 +5,7 @@ import {
   baseController,
   type Controller,
   clamp,
+  fieldValue,
   type Live,
   live,
   type Point,
@@ -225,9 +226,8 @@ export interface ColorPickerController extends Controller<ColorPickerState> {
 const ANNOUNCE_FOR = 1500;
 
 /** The value of the field an event came from: what a range or text input holds. */
-function fieldValue(event: WeiUIEvent): string {
-  const field = (event.currentTarget ?? event.target) as { value?: unknown } | null | undefined;
-  return typeof field?.value === "string" ? field.value : "";
+function eventValue(event: WeiUIEvent): string {
+  return fieldValue(event.currentTarget ?? event.target) ?? "";
 }
 
 /** What Core reads off a key or mouse event, structurally. */
@@ -417,7 +417,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         change: (event) => {
           const hsv = getHsv();
           // A color that is not hex yet takes the hue at full saturation and brightness.
-          setValue(hsvToHex(Number(fieldValue(event)), hsv?.s || 1, hsv?.v || 1));
+          setValue(hsvToHex(Number(eventValue(event)), hsv?.s || 1, hsv?.v || 1));
         },
       },
     }),
@@ -433,7 +433,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         disabled: disabled(),
         "aria-label": "Alpha",
       },
-      listeners: { change: (event) => setAlpha(Number(fieldValue(event))) },
+      listeners: { change: (event) => setAlpha(Number(eventValue(event))) },
     }),
     getFormatGroupProps: () => ({
       attributes: {
@@ -465,7 +465,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
       },
       listeners: {
         change: (event) => {
-          const text = fieldValue(event);
+          const text = eventValue(event);
           if (isColorInput(text)) setValue(text);
         },
       },
@@ -475,7 +475,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         ...semanticPart("color-picker", "liveRegion"),
         "aria-live": "polite",
         "aria-atomic": "true",
-        "data-wui-color-picker-live": true,
+        "data-wui-color-picker-live": "",
       },
       // Visually hidden, still read out.
       style: {

@@ -4,7 +4,15 @@ import { createHiddenFormControl } from "../form";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { DisclosureState } from "./disclosure";
-import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+import {
+  baseController,
+  type Controller,
+  keyIs,
+  type Live,
+  live,
+  ownerPrevented,
+  prevent,
+} from "./shared";
 
 export interface SelectState extends DisclosureState {
   value: string;
@@ -86,22 +94,12 @@ export function stepListboxHighlight(
   direction: 1 | -1,
   loop = true,
 ): number {
-  const count = items.length;
-  const enabled = (index: number) => {
-    const item = items[index];
-    return item !== undefined && !item.disabled;
-  };
-  const scan = (start: number, stop: number) => {
-    for (let index = start; index !== stop; index += direction) if (enabled(index)) return index;
-    return -1;
-  };
-  const first = direction === 1 ? 0 : count - 1;
-  const end = direction === 1 ? count : -1;
-  if (from < 0 || from >= count) return scan(first, end);
-  const ahead = scan(from + direction, end);
-  if (ahead >= 0) return ahead;
-  const wrapped = loop ? scan(first, from) : -1;
-  if (wrapped >= 0) return wrapped;
+  const nothingHighlighted = from < 0 || from >= items.length;
+  if (loop || nothingHighlighted) return createCollection(items).nextEnabled(from, direction);
+  // Without wrapping around: the next enabled item ahead, or the highlight stays where it is.
+  const enabled = (index: number) => items[index] !== undefined && !items[index]?.disabled;
+  for (let index = from + direction; index >= 0 && index < items.length; index += direction)
+    if (enabled(index)) return index;
   return enabled(from) ? from : -1;
 }
 
@@ -122,20 +120,6 @@ export function sameCollectionItems(
       );
     })
   );
-}
-
-/**
- * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
- * was prevented before it was asked about tells nothing about the owner, so it does not count.
- */
-function ownerPrevented(
-  event: WeiUIEvent,
-  ask: ((event: WeiUIEvent) => void) | undefined,
-): boolean {
-  if (ask === undefined) return false;
-  const before = event.defaultPrevented === true;
-  ask(event);
-  return !before && event.defaultPrevented === true;
 }
 
 export function createSelectController(options: SelectOptions): SelectController {

@@ -1,7 +1,7 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createStore } from "../store";
 import { type FieldController, fieldControlProps } from "./field";
-import { baseController, type Controller, type Live, live } from "./shared";
+import { baseController, type Controller, fieldValue, type Live, live } from "./shared";
 
 export interface InputState {
   /** What the input holds, as far as the controller has been told. */
@@ -65,14 +65,7 @@ export interface InputController extends Controller<InputState> {
 }
 
 /** The text a native input reports, read from the input itself. */
-export function textValueOf(target: unknown): string | undefined {
-  return typeof target === "object" &&
-    target !== null &&
-    "value" in target &&
-    typeof target.value === "string"
-    ? target.value
-    : undefined;
-}
+export const textValueOf: (target: unknown) => string | undefined = fieldValue;
 
 export function createInputController(options: InputOptions = {}): InputController {
   const store = createStore<InputState>({ value: options.defaultValue ?? "", revealed: false });
@@ -129,7 +122,7 @@ export function createInputController(options: InputOptions = {}): InputControll
           ...wired.attributes,
           type: getType(),
           // The value "true" is what this input has always written.
-          "data-invalid": isInvalid() ? "true" : undefined,
+          "data-invalid": isInvalid() ? "" : undefined,
         },
         listeners: {
           input: (event: WeiUIEvent) => {

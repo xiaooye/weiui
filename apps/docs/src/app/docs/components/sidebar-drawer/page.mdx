@@ -75,26 +75,25 @@ import {
 When collapsed, labels are visually hidden but remain in the DOM for screen readers. Pair items with `Tooltip` so hovering an icon shows its label to sighted users too:
 
 ```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Home, Settings } from "@weiui/icons/react";
+
 <Sidebar open={false} aria-label="App">
   <SidebarContent>
-    <Tooltip content="Dashboard">
-      <SidebarItem icon={<Home />} active />
-    </Tooltip>
-    <Tooltip content="Settings">
-      <SidebarItem icon={<Settings />} />
-    </Tooltip>
+    <SidebarItem icon={<Home />} tooltip="Dashboard" active>Dashboard</SidebarItem>
+    <SidebarItem icon={<Settings />} tooltip="Settings">Settings</SidebarItem>
   </SidebarContent>
 </Sidebar>
 ```
 
 ### Mobile: turn the Sidebar into a sheet
 
-On narrow viewports, prefer rendering the Sidebar inside a Drawer from the start-side so users can reveal it via a menu button:
+On narrow viewports, prefer rendering the Sidebar inside a Drawer from the left side so users can reveal it via a menu button:
 
 ```tsx
-<Drawer side="start">
-  <DrawerTrigger>
-    <Button variant="ghost" aria-label="Open menu"><Menu /></Button>
+<Drawer side="left">
+  <DrawerTrigger aria-label="Open menu">
+    <Menu />
   </DrawerTrigger>
   <DrawerContent>
     <Sidebar aria-label="Mobile navigation">
@@ -107,28 +106,34 @@ On narrow viewports, prefer rendering the Sidebar inside a Drawer from the start
 ### Sidebar + Drawer: full dashboard template
 
 ```tsx
-<AppBar sticky>
-  <DrawerTrigger>
-    <Button variant="ghost" aria-label="Open menu"><Menu /></Button>
-  </DrawerTrigger>
+import {
+  AppBar, Drawer, DrawerTrigger, DrawerContent, DrawerHeader,
+  Sidebar, SidebarContent, SidebarItem,
+} from "@weiui/react";
+import { Menu as MenuIcon } from "@weiui/icons/react";
+
+<AppBar position="sticky">
   <strong>Acme Dashboard</strong>
+  <Drawer side="right">
+    <DrawerTrigger aria-label="Notifications">
+      <MenuIcon />
+    </DrawerTrigger>
+    <DrawerContent>
+      <DrawerHeader>Notifications</DrawerHeader>
+      <p>Latest activity</p>
+    </DrawerContent>
+  </Drawer>
 </AppBar>
 
 <div style={{ display: "grid", gridTemplateColumns: "240px 1fr" }}>
   <Sidebar aria-label="Dashboard navigation">
-    {/* items */}
+    <SidebarContent>
+      <SidebarItem active>Overview</SidebarItem>
+      <SidebarItem>Reports</SidebarItem>
+    </SidebarContent>
   </Sidebar>
-  <main>
-    {/* page content */}
-  </main>
+  <main>Page content</main>
 </div>
-
-<Drawer side="end">
-  <DrawerContent>
-    <DrawerHeader>Notifications</DrawerHeader>
-    {/* stream */}
-  </DrawerContent>
-</Drawer>
 ```
 
 ### Sidebar props
@@ -160,7 +165,7 @@ On narrow viewports, prefer rendering the Sidebar inside a Drawer from the start
 
 ## Drawer
 
-A transient panel that slides in from any edge, renders in a Portal, traps focus while open, and closes on Escape + overlay click. Four sides (`start`, `end`, `top`, `bottom` — respecting writing-mode) and safe to nest.
+A transient panel that slides in from any edge, renders in a Portal, traps focus while open, and closes on Escape + overlay click. Four sides (`left`, `right`, `top`, `bottom`) and safe to nest.
 
 <Preview label="Right-side drawer">
   <DrawerDemo />
@@ -172,7 +177,7 @@ import {
   DrawerHeader, DrawerClose,
 } from "@weiui/react";
 
-<Drawer side="end">
+<Drawer side="right">
   <DrawerTrigger>Open Drawer</DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>Settings</DrawerHeader>
@@ -185,10 +190,12 @@ import {
 ### All four sides
 
 ```tsx
-<Drawer side="start">…</Drawer>    {/* logical left / right-to-left aware */}
-<Drawer side="end">…</Drawer>      {/* logical right */}
-<Drawer side="top">…</Drawer>
-<Drawer side="bottom">…</Drawer>
+import { Drawer, DrawerContent } from "@weiui/react";
+
+<Drawer side="left"><DrawerContent>Left</DrawerContent></Drawer>
+<Drawer side="right"><DrawerContent>Right (default)</DrawerContent></Drawer>
+<Drawer side="top"><DrawerContent>Top</DrawerContent></Drawer>
+<Drawer side="bottom"><DrawerContent>Bottom</DrawerContent></Drawer>
 ```
 
 ### Nested drawers
@@ -196,15 +203,17 @@ import {
 Nested drawers stack — the outer one stays visible and shifts back slightly (CSS peek effect) when the inner opens. Close bubbles outward:
 
 ```tsx
-<Drawer side="end">
+import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react";
+
+<Drawer side="right">
   <DrawerTrigger>Filters</DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>Filters</DrawerHeader>
-    <Drawer side="end">
+    <Drawer side="right">
       <DrawerTrigger>Advanced</DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>Advanced filters</DrawerHeader>
-        {/* ... */}
+        <p>Advanced options</p>
       </DrawerContent>
     </Drawer>
   </DrawerContent>
@@ -232,7 +241,7 @@ Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
 
 | Prop              | Type                                              | Default  | Description                                         |
 |-------------------|---------------------------------------------------|----------|-----------------------------------------------------|
-| `side`            | `"start" \| "end" \| "top" \| "bottom"`           | `"end"`  | Edge to slide in from (logical)                     |
+| `side`            | `"left" \| "right" \| "top" \| "bottom"`          | `"right"` | Edge to slide in from                              |
 | `open`            | `boolean`                                         | —        | Controlled open state                               |
 | `defaultOpen`     | `boolean`                                         | `false`  | Initial uncontrolled state                          |
 | `onOpenChange`    | `(open: boolean) => void`                         | —        | Fires on open/close                                 |

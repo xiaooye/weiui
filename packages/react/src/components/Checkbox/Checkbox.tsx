@@ -4,14 +4,14 @@ import {
   type InputHTMLAttributes,
   type LabelHTMLAttributes,
   type ReactNode,
-  type Ref,
   useEffect,
   useMemo,
   useRef,
 } from "react";
 import { useCheckbox } from "../../headless/components/Checkbox/use-checkbox";
-import { useChoiceFormReset } from "../../headless/components/Checkbox/use-choice-form-reset";
+import { useChoiceFormReset } from "../../headless/hooks/use-choice-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
@@ -31,16 +31,6 @@ export interface CheckboxProps
   description?: ReactNode;
   /** When truthy, marks the input invalid. A string renders the message wired to `aria-describedby`. */
   error?: boolean | string;
-}
-
-function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
-  return (value: T | null) => {
-    for (const ref of refs) {
-      if (!ref) continue;
-      if (typeof ref === "function") ref(value);
-      else (ref as React.MutableRefObject<T | null>).current = value;
-    }
-  };
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(

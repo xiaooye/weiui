@@ -63,6 +63,9 @@ Pair with `<Field>` for auto-wired label + error copy — see [Form primitives](
 </Preview>
 
 ```tsx
+import { Input } from "@weiui/react";
+import { Search } from "@weiui/icons/react";
+
 <Input startAddon="$" endAddon="USD" placeholder="0.00" />
 <Input startAddon="https://" placeholder="example.com" />
 <Input endAddon={<Search size={16} aria-hidden />} placeholder="Search" />
@@ -79,6 +82,12 @@ Addons visually attach to the input — they don't float inside it. For content 
 </Preview>
 
 ```tsx
+import { useState } from "react";
+import { Input } from "@weiui/react";
+
+const [name, setName] = useState("");
+const [msg, setMsg] = useState("");
+
 {/* Clearable */}
 <Input clearable value={name} onChange={e => setName(e.target.value)} />
 
@@ -99,6 +108,11 @@ import { Input, SearchInput } from "@weiui/react";
 `<SearchInput>` is a thin preset that wires the magnifier glyph as the `startAddon` and forces `clearable` so users can wipe the query in one click. Use it instead of constructing the same chrome by hand.
 
 ```tsx
+import { useState } from "react";
+import { SearchInput } from "@weiui/react";
+
+const [q, setQ] = useState("");
+
 <SearchInput placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
 ```
 
@@ -129,10 +143,16 @@ A multi-line field with the same `size` variants and state props as `Input`.
 Wrap in `<Field>` so the label, hint, and error message are associated automatically. See [Form primitives](/docs/components/form#field).
 
 ```tsx
-import { Field, Input } from "@weiui/react";
+import { Field, FieldLabel, FieldControl, FieldDescription, Input } from "@weiui/react";
 
-<Field label="Email" hint="We'll never share your email" error={errors.email}>
-  <Input type="email" placeholder="you@example.com" />
+const errors: { email?: string } = {};
+
+<Field error={errors.email}>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" placeholder="you@example.com" />
+  </FieldControl>
+  <FieldDescription>We'll never share your email</FieldDescription>
 </Field>
 ```
 

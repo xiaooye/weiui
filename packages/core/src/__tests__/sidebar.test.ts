@@ -98,10 +98,10 @@ describe("sidebar: a submenu", () => {
     });
     submenu.getTriggerProps().listeners?.click?.({});
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
-    expect(trigger()).toMatchObject({ "aria-expanded": true, "data-open": true });
+    expect(trigger()).toMatchObject({ "aria-expanded": true, "data-open": "" });
     expect(submenu.getIndicatorProps().attributes).toMatchObject({
       "aria-hidden": true,
-      "data-open": true,
+      "data-open": "",
       "data-state": "open",
     });
     expect(submenu.getRootProps().attributes?.["data-part"]).toBe("submenu");

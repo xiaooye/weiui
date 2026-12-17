@@ -224,10 +224,12 @@ Resizable split panes, horizontal or vertical, driven by a draggable handle with
 ```tsx
 import { Splitter } from "@weiui/react";
 
-<Splitter defaultSizes={[60, 40]} style={{ height: 400 }}>
-  <div>Left panel</div>
-  <div>Right panel</div>
-</Splitter>
+<div style={{ height: 400 }}>
+  <Splitter defaultSizes={[60, 40]}>
+    <div>Left panel</div>
+    <div>Right panel</div>
+  </Splitter>
+</div>
 
 <Splitter orientation="vertical" minSize={20}>
   <div>Top</div>
@@ -240,11 +242,14 @@ import { Splitter } from "@weiui/react";
 Both panes can be driven from outside via `sizes` + `onSizesChange`. Sizes are an array of percentages that must sum to 100.
 
 ```tsx
-const [sizes, setSizes] = useState<[number, number]>([30, 70]);
+import { useState } from "react";
+import { Splitter } from "@weiui/react";
+
+const [sizes, setSizes] = useState<number[]>([30, 70]);
 
 <Splitter sizes={sizes} onSizesChange={setSizes}>
-  <Nav />
-  <Editor />
+  <nav>Navigation</nav>
+  <main>Editor</main>
 </Splitter>
 ```
 

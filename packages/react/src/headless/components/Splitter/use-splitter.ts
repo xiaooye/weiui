@@ -5,7 +5,7 @@ import {
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
-import { measureElement, readDirection } from "../Slider/page";
+import { measureElement, readDirection } from "../../utils/page";
 
 export interface UseSplitterOptions {
   /** The root's ID. Generated when absent. */

@@ -2,7 +2,7 @@ import { isPartElement, ownParts, semanticPart, type WeiDOMProps } from "../dom"
 import { moveFocusByKey } from "../focus";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller } from "./shared";
+import { baseController, type Controller, live } from "./shared";
 
 export type AccordionType = "single" | "multiple";
 export interface AccordionState {
@@ -38,8 +38,7 @@ export interface AccordionController extends Controller<AccordionState> {
 }
 export function createAccordionController(options: AccordionOptions): AccordionController {
   const ids = createIds("accordion", options.id);
-  const type = (): AccordionType =>
-    typeof options.type === "function" ? options.type() : (options.type ?? "single");
+  const type = (): AccordionType => live(options.type ?? "single");
   const store = createStore<AccordionState>({ expanded: new Set(options.defaultValue ?? []) });
   const owned = () => options.value?.();
   const isExpanded = (value: string) =>

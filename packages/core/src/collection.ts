@@ -7,6 +7,11 @@ export interface CollectionItem {
 export interface CollectionStore {
   readonly items: readonly CollectionItem[];
   setItems(items: readonly CollectionItem[]): void;
+  /**
+   * The next item that is not disabled, from `fromIndex` in `direction`, wrapping around; -1 when
+   * there is none. With nothing to start from (-1, or an index outside the list), down lands on
+   * the first enabled item and up on the last.
+   */
   nextEnabled(fromIndex: number, direction: 1 | -1): number;
   findByPrefix(query: string, fromIndex?: number): number;
 }
@@ -21,9 +26,12 @@ export function createCollection(initial: readonly CollectionItem[] = []): Colle
       items = [...next];
     },
     nextEnabled(fromIndex, direction) {
-      if (items.length === 0) return -1;
-      for (let offset = 1; offset <= items.length; offset += 1) {
-        const index = (fromIndex + direction * offset + items.length) % items.length;
+      const count = items.length;
+      if (count === 0) return -1;
+      // Nothing to start from: start just outside the end the direction comes from.
+      const start = fromIndex >= 0 && fromIndex < count ? fromIndex : direction === 1 ? -1 : count;
+      for (let offset = 1; offset <= count; offset += 1) {
+        const index = (((start + direction * offset) % count) + count) % count;
         if (!items[index]?.disabled) return index;
       }
       return -1;

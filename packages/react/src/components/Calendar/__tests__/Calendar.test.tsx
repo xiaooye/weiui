@@ -45,7 +45,7 @@ describe("Calendar", () => {
     const todayButton = screen.getByText(String(today.getDate()), {
       selector: "button[data-today]",
     });
-    expect(todayButton).toHaveAttribute("data-today", "true");
+    expect(todayButton).toHaveAttribute("data-today", "");
   });
 
   it("marks selected day with data-selected", () => {
@@ -54,7 +54,7 @@ describe("Calendar", () => {
     const selectedButton = screen.getByText("20", {
       selector: "button[data-selected]",
     });
-    expect(selectedButton).toHaveAttribute("data-selected", "true");
+    expect(selectedButton).toHaveAttribute("data-selected", "");
   });
 
   it("disabled days are not clickable", async () => {
@@ -65,7 +65,7 @@ describe("Calendar", () => {
     // Use aria-label to target January 5 specifically (before minDate)
     const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
     expect(day5).toBeDisabled();
-    expect(day5).toHaveAttribute("data-disabled", "true");
+    expect(day5).toHaveAttribute("data-disabled", "");
     await user.click(day5);
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -260,7 +260,7 @@ describe("Calendar", () => {
           rangeValue={[new Date(2025, 0, 5), new Date(2025, 0, 10)]}
         />,
       );
-      const marked = container.querySelectorAll('[data-in-range="true"]');
+      const marked = container.querySelectorAll('[data-in-range=""]');
       expect(marked.length).toBeGreaterThan(0);
     });
   });
