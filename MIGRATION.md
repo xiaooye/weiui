@@ -10,7 +10,7 @@ npx weiui migrate src --write --package-names   # also moves @weiui/* imports to
 
 It reads `.ts`, `.tsx`, `.jsx` (and the code blocks of `.md` / `.mdx` pages) with the project's own TypeScript compiler, rewrites JSX props of components imported from WeiUI, the options object given to WeiUI hooks and controller factories, and import paths, and changes nothing else in the file. What it cannot rewrite safely — props passed through a spread, options passed as a variable, a value given as an expression, a change that is more than a new name — it prints with file and line, for you to finish by hand.
 
-The table below is the codemod's table (`packages/cli/src/migrate/renames.ts`), written out.
+The table below is the codemod's table (`packages/mcp/src/migration/renames.ts`), written out.
 
 ## The rules
 

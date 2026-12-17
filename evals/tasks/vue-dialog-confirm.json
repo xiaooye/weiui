@@ -1,0 +1,50 @@
+{
+  "id": "vue-dialog-confirm",
+  "category": "runtime",
+  "runtime": "vue",
+  "prompt": "In Vue 3, add a \"Delete project\" button that opens a dialog titled \"Delete this project?\" with a Cancel button. Write it as App.ts: a defineComponent with an inline `template` string, default export.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.ts",
+  "acceptance": {
+    "mustUse": ["Dialog", "DialogTitle"],
+    "mustMatch": [
+      {
+        "pattern": "@weiui/vue",
+        "why": "components come from @weiui/vue"
+      }
+    ],
+    "scenario": [
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Delete project"
+        }
+      },
+      {
+        "expect": {
+          "role": "dialog",
+          "name": "Delete this project?"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Cancel"
+        }
+      },
+      {
+        "expectNone": {
+          "role": "dialog"
+        }
+      }
+    ]
+  }
+}

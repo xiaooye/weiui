@@ -61,11 +61,17 @@ export default defineConfig<WuiOptions>({
     chromiumProject("chromium", [...both, aiSpecs], ["axe", "reflow"]),
     chromiumProject("chromium-dark", audit, ["axe"], { wuiTheme: "dark", colorScheme: "dark" }),
     chromiumProject("chromium-rtl", audit, ["axe", "reflow"], { wuiDir: "rtl" }),
+    // These media features go through `contextOptions`: as top-level `use` options this
+    // Playwright does not apply them (the self-test in tests/harness.ts says so if it happens).
     chromiumProject("chromium-forced-colors", audit, ["axe-no-contrast", "forced-colors"], {
-      forcedColors: "active",
+      contextOptions: { forcedColors: "active" },
     }),
-    chromiumProject("chromium-reduced-motion", both, ["motion"], { reducedMotion: "reduce" }),
-    chromiumProject("chromium-contrast-more", audit, ["axe"], { contrast: "more" }),
+    chromiumProject("chromium-reduced-motion", both, ["motion"], {
+      contextOptions: { reducedMotion: "reduce" },
+    }),
+    chromiumProject("chromium-contrast-more", audit, ["axe"], {
+      contextOptions: { contrast: "more" },
+    }),
     // A touch phone: a coarse pointer, taps for clicks, every target measured against 44×44.
     {
       name: "chromium-touch",

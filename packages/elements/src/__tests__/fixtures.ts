@@ -63,7 +63,7 @@ const written = {
         <dialog data-part="content">
           <h2 data-part="title">Edit profile</h2>
           <p data-part="description">Change your name, then save.</p>
-          <label>Name <input type="text" name="name"></label>
+          <label>Name <input class="wui-input" type="text" name="name"></label>
           <button type="button" data-part="close">Cancel</button>
         </dialog>
       </wui-dialog>`,
@@ -73,7 +73,7 @@ const written = {
       <wui-popover>
         <button type="button" data-part="trigger">Settings</button>
         <div data-part="content" aria-label="Display settings">
-          <label>Width <input type="text" name="width"></label>
+          <label>Width <input class="wui-input" type="text" name="width"></label>
           <button type="button" data-part="close">Done</button>
         </div>
       </wui-popover>

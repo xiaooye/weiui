@@ -1,7 +1,8 @@
 {
   "name": "@weiui/cli",
   "version": "0.0.1",
-  "description": "WeiUI multi-runtime CLI — detect projects, initialize runtimes, scaffold components, and manage tokens.",
+  "private": true,
+  "description": "WeiUI multi-runtime CLI \u2014 detect projects, initialize runtimes, scaffold components, and manage tokens.",
   "author": "WeiUI Contributors",
   "license": "MIT",
   "publishConfig": {
@@ -33,10 +34,11 @@
   },
   "files": [
     "dist",
+    "docs",
     "README.md"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --shims",
+    "build": "node scripts/build-docs.mjs && tsup src/index.ts --format esm --dts --shims",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

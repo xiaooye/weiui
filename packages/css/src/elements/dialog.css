@@ -1,15 +1,16 @@
 @layer wui-elements {
-  /* The overlay of the fallback path; in the top layer the dialog's own ::backdrop dims the page. */
+  /* The overlay of the fallback path; in the top layer the dialog's own ::backdrop dims the page.
+     A dimming scrim in either theme: black, not the foreground, which is light in the dark one. */
   .wui-dialog__overlay {
     position: fixed;
     inset: 0;
-    background-color: color-mix(in oklch, var(--wui-color-foreground) 40%, transparent);
+    background-color: oklch(0 0 0 / 0.5);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
     z-index: var(--wui-zIndex-overlay);
   }
   .wui-dialog__content::backdrop {
-    background-color: color-mix(in oklch, var(--wui-color-foreground) 40%, transparent);
+    background-color: oklch(0 0 0 / 0.5);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
   }

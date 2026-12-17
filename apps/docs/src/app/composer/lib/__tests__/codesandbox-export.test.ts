@@ -1,3 +1,4 @@
+import { packageName } from "@weiui/core/distribution";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComponentSchema } from "../../../../lib/component-schema-loader";
 import { openInCodeSandbox } from "../codesandbox-export";
@@ -42,9 +43,12 @@ describe("openInCodeSandbox", () => {
       files: Record<string, { content: string }>;
     };
     expect(body.files["src/App.tsx"]?.content).toContain("<Button");
-    expect(body.files["src/App.tsx"]?.content).toContain('from "@weiui/react"');
-    expect(body.files["package.json"]?.content).toContain("@weiui/react");
-    expect(body.files["src/index.tsx"]?.content).toContain("@weiui/tokens/tokens.css");
+    // The sandbox installs the published package, so what it is given names that.
+    expect(body.files["src/App.tsx"]?.content).toContain(`from "${packageName}/react"`);
+    expect(JSON.parse(body.files["package.json"]?.content ?? "{}").dependencies).toHaveProperty([
+      packageName,
+    ]);
+    expect(body.files["src/index.tsx"]?.content).toContain(`${packageName}/tokens/tokens.css`);
     expect(body.files["index.html"]?.content).toContain('<div id="root">');
   });
 

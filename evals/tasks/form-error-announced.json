@@ -1,0 +1,43 @@
+{
+  "id": "form-error-announced",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "An email field with a Subscribe button. If you press Subscribe with it empty, show \"Enter your email address\" as an error on the field, in a way a screen reader user hears about it. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Field"],
+    "scenario": [
+      {
+        "expectNone": {
+          "role": "alert"
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Subscribe"
+        }
+      },
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Email",
+          "invalid": true
+        }
+      },
+      {
+        "expect": {
+          "role": "alert"
+        }
+      },
+      {
+        "expectText": "Enter your email address"
+      }
+    ]
+  },
+  "notes": "Field links the error to the control (aria-invalid, aria-describedby) and announces it."
+}

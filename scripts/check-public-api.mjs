@@ -1,15 +1,16 @@
-// The public surface of every package, as names: one snapshot file per entry point, checked in.
-// A name added, removed, or turned from a value into a type changes a snapshot, so the change
-// shows in the diff that makes it.
+// The public surface of every published package, as names: one snapshot file per entry point,
+// checked in. A name added, removed, or turned from a value into a type changes a snapshot, so the
+// change shows in the diff that makes it. Read from the packed tarballs, installed as a consumer
+// installs them (scripts/lib/assembled.mjs); a subpath's snapshot is filed under its unit
+// (`@wx-dev/ui/react/ai/headless` → `react/ai__headless.txt`, the MCP server's under `mcp/`).
 //
 //   node scripts/check-public-api.mjs           compare with the snapshots (after a build)
 //   node scripts/check-public-api.mjs --write   rewrite the snapshots
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import ts from "typescript";
+import { consumer, root } from "./lib/assembled.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const snapshots = join(root, "scripts", "baselines", "api");
 const write = process.argv.includes("--write");
 
@@ -50,24 +51,28 @@ function exportsOf(file) {
 
 const seen = new Set();
 const problems = [];
-for (const folder of readdirSync(join(root, "packages")).sort()) {
-  const manifestPath = join(root, "packages", folder, "package.json");
-  if (!existsSync(manifestPath)) continue;
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  if (manifest.private === true || manifest.exports === undefined) continue;
-  for (const [key, entry] of Object.entries(manifest.exports)) {
+const project = consumer({ name: "api", companions: true });
+for (const pkg of project.packages) {
+  const pkgRoot = join(project.nodeModules, pkg.name);
+  const manifest = JSON.parse(readFileSync(join(pkgRoot, "package.json"), "utf8"));
+  for (const [key, entry] of Object.entries(manifest.exports ?? {})) {
     const types = typesOf(entry);
     if (types === undefined) continue;
-    const file = join(root, "packages", folder, types);
+    const file = join(pkgRoot, types);
     const label = `${manifest.name}${key === "." ? "" : key.slice(1)}`;
     if (!existsSync(file)) {
-      problems.push(`${label}: ${types} is not built — run the build first`);
+      problems.push(`${label}: ${types} is not in the package`);
       continue;
     }
+    // The UI package's `./<unit>/<rest>` is filed as the unit's `<rest>`; a companion by its unit.
+    const [folder, rest] =
+      pkg.role === "main"
+        ? [key.split("/")[1], key.split("/").slice(2).join("/")]
+        : [pkg.role, key === "." ? "" : key.slice(2)];
     const snapshot = join(
       snapshots,
       folder,
-      `${key === "." ? "index" : key.slice(2).replace(/\//g, "__")}.txt`,
+      `${rest === "" ? "index" : rest.replace(/\//g, "__")}.txt`,
     );
     seen.add(snapshot);
     const now = `${exportsOf(file).join("\n")}\n`;

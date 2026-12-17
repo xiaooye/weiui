@@ -80,10 +80,21 @@ function targetBox(element: Element) {
   return { width: right - left, height: bottom - top };
 }
 
+/**
+ * A link in a sentence (WCAG 2.5.5's "inline" exception): its parent has text of its own beside
+ * it, so its size is the line's.
+ */
+const inline = (element: Element) =>
+  element.localName === "a" &&
+  Array.from(element.parentElement?.childNodes ?? []).some(
+    (node) => node.nodeType === Node.TEXT_NODE && (node.nodeValue ?? "").trim() !== "",
+  );
+
 /** WeiUI's interactive elements whose target is smaller than `minimum` CSS pixels either way. */
 export function smallTargets(minimum: number): SmallTarget[] {
   const small: SmallTarget[] = [];
   for (const element of interactive()) {
+    if (inline(element)) continue;
     const { width, height } = targetBox(element);
     if (width + 0.5 < minimum || height + 0.5 < minimum)
       small.push({
@@ -116,7 +127,28 @@ const visuallyHidden = (element: Element) => {
   return false;
 };
 
-/** Horizontal scrolling, elements outside the viewport, and text cut off. */
+const scrolls = (value: string) => value === "auto" || value === "scroll";
+const clips = (value: string) => value === "hidden" || value === "clip";
+
+/**
+ * Whether `element` lies inside a container that scrolls on its own (a wide code block, a
+ * table): WCAG reflow exempts content that needs two dimensions, and such a container does not
+ * make the page scroll. The container itself is still measured.
+ */
+const insideScroller = (element: Element) => {
+  for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+    if (parent === document.body) return false;
+    const style = getComputedStyle(parent);
+    if (scrolls(style.overflowX) || scrolls(style.overflowY)) return true;
+  }
+  return false;
+};
+
+/**
+ * What the page does when it is narrow: the document scrolling sideways, elements outside the
+ * viewport, text cut off by something that does not scroll. Content inside a container that
+ * scrolls on its own is not the page's overflow.
+ */
 export function reflow(): ReflowReport {
   const root = document.documentElement;
   const width = root.clientWidth;
@@ -124,7 +156,7 @@ export function reflow(): ReflowReport {
   const outside: Element[] = [];
   const clipped: string[] = [];
   for (const element of Array.from(document.body.querySelectorAll("*"))) {
-    if (!visible(element) || visuallyHidden(element)) continue;
+    if (!visible(element) || visuallyHidden(element) || insideScroller(element)) continue;
     const box = element.getBoundingClientRect();
     if ((box.right > width + 1 || box.left < -1) && !outside.some((out) => out.contains(element)))
       outside.push(element);
@@ -134,19 +166,16 @@ export function reflow(): ReflowReport {
     if (!ownText) continue;
     const style = getComputedStyle(element);
     if (
-      (style.overflowX !== "visible" && element.scrollWidth > element.clientWidth + 1) ||
-      (style.overflowY !== "visible" &&
-        style.overflowY !== "auto" &&
-        style.overflowY !== "scroll" &&
-        element.scrollHeight > element.clientHeight + 1)
+      (clips(style.overflowX) && element.scrollWidth > element.clientWidth + 1) ||
+      (clips(style.overflowY) && element.scrollHeight > element.clientHeight + 1)
     ) {
       clipped.push(label(element));
       continue;
     }
     for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
       const parentStyle = getComputedStyle(parent);
-      const clipsX = parentStyle.overflowX === "hidden" || parentStyle.overflowX === "clip";
-      const clipsY = parentStyle.overflowY === "hidden" || parentStyle.overflowY === "clip";
+      const clipsX = clips(parentStyle.overflowX);
+      const clipsY = clips(parentStyle.overflowY);
       if (!clipsX && !clipsY) continue;
       const frame = parent.getBoundingClientRect();
       if (

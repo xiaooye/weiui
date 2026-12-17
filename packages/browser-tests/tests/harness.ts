@@ -227,13 +227,71 @@ async function axe(page: Page, contrast: boolean) {
   });
 }
 
+/** What a project asks the browser to emulate, as Playwright's `use` and ours say it. */
+interface EmulatedUse {
+  colorScheme?: string | null;
+  forcedColors?: string;
+  reducedMotion?: string;
+  contrast?: string;
+  hasTouch?: boolean;
+  isMobile?: boolean;
+  viewport?: { width: number; height: number } | null;
+  contextOptions?: EmulatedUse;
+  wuiTheme: WuiOptions["wuiTheme"];
+  wuiDir: WuiOptions["wuiDir"];
+  wuiTextScale: number;
+  wuiTouch: boolean;
+}
+
+/**
+ * The matrix's self-test: every condition the project emulates holds in the page — its media
+ * queries match, the theme class and direction are on the root, the text size is the root's, the
+ * viewport is the one asked for. A project whose emulation does not reach the page fails every
+ * test, rather than silently testing nothing.
+ */
+async function selfTest(page: Page, use: EmulatedUse): Promise<void> {
+  const want = { ...use, ...use.contextOptions };
+  const media: string[] = [];
+  if (want.colorScheme === "dark") media.push("(prefers-color-scheme: dark)");
+  if (want.forcedColors === "active") media.push("(forced-colors: active)");
+  if (want.reducedMotion === "reduce") media.push("(prefers-reduced-motion: reduce)");
+  if (want.contrast === "more") media.push("(prefers-contrast: more)");
+  if (want.hasTouch || use.wuiTouch) media.push("(pointer: coarse)", "(hover: none)");
+  const seen = await page.evaluate(
+    (queries) => ({
+      unmatched: queries.filter((query) => !matchMedia(query).matches),
+      dark: document.documentElement.classList.contains("dark"),
+      dir: document.documentElement.dir,
+      rootFont: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
+      touchPoints: navigator.maxTouchPoints,
+      width: window.innerWidth,
+    }),
+    media,
+  );
+  const wrong: string[] = seen.unmatched.map((query) => `${query} does not match`);
+  if (seen.dark !== (use.wuiTheme === "dark")) wrong.push(`the root's .dark is ${seen.dark}`);
+  if (seen.dir !== use.wuiDir) wrong.push(`the root's dir is "${seen.dir}"`);
+  if (Math.abs(seen.rootFont - 16 * use.wuiTextScale) > 0.5)
+    wrong.push(`the root's font size is ${seen.rootFont}px, not ${16 * use.wuiTextScale}px`);
+  if ((want.hasTouch || use.wuiTouch) && seen.touchPoints === 0)
+    wrong.push("no touch points: the touch profile is not applied");
+  if (want.viewport && seen.width !== want.viewport.width)
+    wrong.push(`the viewport is ${seen.width}px wide, not ${want.viewport.width}px`);
+  if (wrong.length > 0)
+    throw new Error(`The project's emulation does not reach the page: ${wrong.join("; ")}`);
+}
+
 export const test = base.extend<WuiOptions & { wui: Wui }>({
   wuiTheme: ["light", { option: true }],
   wuiDir: ["ltr", { option: true }],
   wuiTextScale: [1, { option: true }],
   wuiTouch: [false, { option: true }],
   wuiAudits: [[], { option: true }],
-  wui: async ({ page, browserName, wuiTheme, wuiDir, wuiTextScale, wuiTouch, wuiAudits }, use) => {
+  wui: async (
+    { page, browserName, wuiTheme, wuiDir, wuiTextScale, wuiTouch, wuiAudits },
+    use,
+    testInfo,
+  ) => {
     const session =
       browserName === "chromium" ? await page.context().newCDPSession(page) : undefined;
     const findings = new Map<string, Finding>();
@@ -275,7 +333,7 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
           if (initial && !(await page.evaluate(() => window.__wui?.textFollowsBrowser)))
             found(
               "reflow:text-size",
-              "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px)",
+              "WeiUI's body text does not follow the root's font size (200%)",
               state,
             );
         }
@@ -336,10 +394,6 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
       findings,
       shots,
       async open(runtime) {
-        if (wuiTextScale !== 1 && session !== undefined)
-          await session.send("Page.setFontSizes", {
-            fontSizes: { standard: 16 * wuiTextScale, fixed: 13 * wuiTextScale },
-          });
         const query = new URLSearchParams({
           theme: wuiTheme,
           dir: wuiDir,
@@ -353,6 +407,13 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
         await page.clock.install();
         await page.goto(`/${runtime}.html?${query}`);
         await page.waitForFunction(() => window.__wui !== undefined);
+        await selfTest(page, {
+          ...(testInfo.project.use as EmulatedUse),
+          wuiTheme,
+          wuiDir,
+          wuiTextScale,
+          wuiTouch,
+        });
         if (wuiAudits.some((kind) => kind.startsWith("axe")))
           await page.addScriptTag({ content: axeSource() });
         return { fixtures: await page.evaluate(() => window.__wui?.fixtures ?? []) };

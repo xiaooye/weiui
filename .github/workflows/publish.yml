@@ -1,20 +1,26 @@
 name: Publish
 
+# Publishes only what packages/ui assembles: @wx-dev/ui and its companions @wx-dev/ui-cli and
+# @wx-dev/ui-mcp, one version line driven by Changesets (packages/ui). The @weiui/* workspace
+# packages are private build units and are never published. Releasing procedure: RELEASING.md.
+
 on:
   pull_request:
     branches: [main]
     paths:
       - ".github/workflows/publish.yml"
       - ".changeset/**"
-      - "bootstrap/**"
       - "packages/**"
+      - "scripts/**"
       - "package.json"
       - "pnpm-lock.yaml"
+      - "turbo.json"
   push:
     branches: [main]
 
-# No token is stored for npm: publishing authenticates with a short-lived OIDC
-# identity (npm trusted publishing), and the registry records provenance.
+# No token is stored for npm: publishing authenticates with a short-lived OIDC identity (npm
+# trusted publishing), and the registry records provenance. A brand-new package name cannot be
+# published this way; its first version is published by hand (RELEASING.md).
 permissions:
   contents: read
 
@@ -66,15 +72,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
+      - name: Build and pack the published packages
         run: pnpm build
 
-      - name: Validate publish tarballs
-        run: pnpm -r --filter "./packages/**" exec npm pack --dry-run --json > /dev/null
+      - name: Check the tarballs
+        run: pnpm check:package
 
-      - name: Validate Civaria bootstrap tarball
-        working-directory: bootstrap/civaria
-        run: npm pack --dry-run --json > /dev/null
+      - name: What a release would publish
+        run: |
+          for tarball in packages/ui/dist/tarballs/*.tgz; do
+            npm publish "$tarball" --dry-run --access public
+          done
 
   release:
     name: Release
@@ -106,38 +114,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build packages
-        run: pnpm build
-
-      - name: Validate publish tarballs
-        run: pnpm -r --filter "./packages/**" exec npm pack --dry-run --json > /dev/null
-
-      - name: Detect namespace migration state
-        id: migration
-        shell: bash
-        run: |
-          if grep -R --include='package.json' -q '"name"[[:space:]]*:[[:space:]]*"@weiui/' packages; then
-            echo "legacy_namespace=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "legacy_namespace=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          if npm view civaria version >/dev/null 2>&1; then
-            echo "civaria_exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "civaria_exists=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Validate Civaria bootstrap tarball
-        if: steps.migration.outputs.legacy_namespace == 'true' && steps.migration.outputs.civaria_exists == 'false'
-        working-directory: bootstrap/civaria
-        run: npm pack --dry-run --json > /dev/null
-
-      # Normal Changesets publishing stays disabled while the repository still
-      # contains the legacy @weiui/* namespace. The full Civaria rename removes
-      # that guard and deletes bootstrap/civaria.
-      - name: Create or update release pull request
-        if: steps.migration.outputs.legacy_namespace == 'false'
+      # Pending changesets: open or update the "version packages" pull request, publish nothing.
+      - name: Create or update the release pull request
         id: changesets
         uses: changesets/action@v1
         with:
@@ -146,12 +124,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish packages with npm Trusted Publishing
-        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false'
-        run: pnpm exec changeset publish
+      # No pending changesets (the release pull request was merged): build, pack and publish the
+      # assembled tarballs whose version is not on npm yet, then tag the release.
+      - name: Publish the assembled packages with npm trusted publishing
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: pnpm release
         env:
           NPM_CONFIG_PROVENANCE: true
 
-      - name: Push release tags
-        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false'
-        run: git push --follow-tags
+      - name: Push the release tag
+        if: steps.changesets.outputs.hasChangesets == 'false'
+        run: git push --tags

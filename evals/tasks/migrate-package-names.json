@@ -1,0 +1,40 @@
+{
+  "id": "migrate-package-names",
+  "category": "migration",
+  "runtime": "react",
+  "prompt": "We are moving to the single package. Switch this file's imports from the per-runtime @weiui/* packages to @wx-dev/ui (the codemod does it with `npx weiui migrate --package-names`). Nothing else changes.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { Button, Card, CardContent } from \"@weiui/react\";\nimport { Trash } from \"@weiui/icons/react\";\n\nexport default function App() {\n  return (\n    <Card>\n      <CardContent>\n        <Button aria-label=\"Delete\">\n          <Trash aria-hidden=\"true\" />\n        </Button>\n      </CardContent>\n    </Card>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "from \"@wx-dev/ui/react\"",
+        "why": "the React import moves to @wx-dev/ui/react"
+      },
+      {
+        "pattern": "from \"@wx-dev/ui/icons/react\"",
+        "why": "the icons import moves to @wx-dev/ui/icons/react"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "@weiui/",
+        "why": "no per-runtime package name may remain"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Delete"
+        }
+      }
+    ]
+  }
+}

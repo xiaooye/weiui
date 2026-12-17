@@ -1,4 +1,6 @@
 ListComponentsDeps	type
 ListComponentsInput	type
 ListComponentsOutput	type
+listCategories	value
 listComponents	value
+renderComponentList	value

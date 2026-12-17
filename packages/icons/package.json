@@ -1,6 +1,7 @@
 {
   "name": "@weiui/icons",
   "version": "0.0.1",
+  "private": true,
   "description": "Framework-neutral WeiUI icon data with generated React, Vue, Svelte and SVG adapters.",
   "author": "WeiUI Contributors",
   "license": "MIT",

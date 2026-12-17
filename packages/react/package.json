@@ -1,6 +1,7 @@
 {
   "name": "@weiui/react",
   "version": "0.0.2",
+  "private": true,
   "description": "WeiUI native React runtime — styled components backed by the shared WeiUI semantic core.",
   "author": "WeiUI Contributors",
   "license": "MIT",

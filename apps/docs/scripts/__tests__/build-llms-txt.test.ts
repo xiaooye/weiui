@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { publicText } from "@weiui/core/distribution";
 import { describe, expect, it } from "vitest";
 import { buildLlmsTxt } from "../build-llms-txt";
 
@@ -12,7 +13,8 @@ describe("buildLlmsTxt", () => {
     expect(small).toMatch(/^# WeiUI/);
     expect(small).toContain("## Import rules");
     expect(small).toContain("## Components");
-    expect(small).toContain("@weiui/react/editor");
+    // The files are published with the public names (`@weiui/core/distribution`).
+    expect(small).toContain(publicText("@weiui/react/editor"));
     rmSync(dir, { recursive: true, force: true });
   });
 
@@ -45,7 +47,7 @@ describe("buildLlmsTxt", () => {
     const spec = full.slice(block, full.indexOf("```\n", block + 30));
     expect(spec).toContain("stable · class B · react vue svelte elements");
     expect(spec).toContain(
-      'import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";',
+      publicText('import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";'),
     );
     expect(spec).toMatch(
       /parts:\n- root: data-orientation=horizontal\|vertical\n {2}- list \[tablist\]/,
@@ -61,9 +63,11 @@ describe("buildLlmsTxt", () => {
     buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
     const small = readFileSync(join(dir, "llms.txt"), "utf-8");
     expect(small).not.toContain("specification");
-    expect(small).toContain('`import { Editor } from "@weiui/react/editor"`');
+    expect(small).toContain(publicText('`import { Editor } from "@weiui/react/editor"`'));
     expect(small).toContain(
-      '`import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart"`',
+      publicText(
+        '`import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart"`',
+      ),
     );
     rmSync(dir, { recursive: true, force: true });
   });

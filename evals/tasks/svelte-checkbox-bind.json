@@ -1,0 +1,28 @@
+{
+  "id": "svelte-checkbox-bind",
+  "category": "runtime",
+  "runtime": "svelte",
+  "prompt": "In Svelte 5: a checkbox \"Subscribe\" and a line below, \"Subscribed: yes\" or \"Subscribed: no\". App.svelte.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.svelte",
+  "acceptance": {
+    "mustUse": ["Checkbox"],
+    "scenario": [
+      {
+        "expectText": "Subscribed: no"
+      },
+      {
+        "click": {
+          "role": "checkbox",
+          "name": "Subscribe"
+        }
+      },
+      {
+        "expectText": "Subscribed: yes"
+      }
+    ]
+  }
+}

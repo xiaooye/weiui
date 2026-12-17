@@ -1,15 +1,16 @@
-// A size budget for every entry point: the gzipped size of the package's own built code that the
-// entry pulls in (its dependencies are someone else's bytes). Growth past the budget fails; raising
-// the budget is a line in a checked-in file, so it shows in the diff that needs it.
+// A size budget for every entry point of every published package: the gzipped size of the
+// package's own code the entry pulls in, read from the packed tarball (a React entry counts the Core
+// it imports; third-party dependencies are someone else's bytes), and one for each tarball as
+// downloaded. Growth past the budget fails; raising the budget is a line in a checked-in file, so it
+// shows in the diff that needs it.
 //
 //   node scripts/check-size.mjs           compare with the budgets (after a build)
 //   node scripts/check-size.mjs --write   set each budget to today's size plus 5%
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
+import { root, unpacked } from "./lib/assembled.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const budgetFile = join(root, "scripts", "baselines", "size.txt");
 const write = process.argv.includes("--write");
 
@@ -37,19 +38,16 @@ function reach(file, seen = new Set()) {
 
 const sizes = new Map();
 const problems = [];
-for (const folder of readdirSync(join(root, "packages")).sort()) {
-  const manifestPath = join(root, "packages", folder, "package.json");
-  if (!existsSync(manifestPath)) continue;
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  if (manifest.private === true || manifest.exports === undefined) continue;
-  for (const [key, entry] of Object.entries(manifest.exports)) {
+for (const pkg of unpacked()) {
+  sizes.set(`${pkg.name} (tarball)`, pkg.size);
+  for (const [key, entry] of Object.entries(pkg.manifest.exports ?? {})) {
     if (key.includes("*")) continue;
     const relative = fileOf(entry);
     if (relative === undefined) continue;
-    const label = `${manifest.name}${key === "." ? "" : key.slice(1)}`;
-    const file = join(root, "packages", folder, relative);
+    const label = `${pkg.name}${key === "." ? "" : key.slice(1)}`;
+    const file = join(pkg.root, relative);
     if (!existsSync(file)) {
-      problems.push(`${label}: ${relative} is not built — run the build first`);
+      problems.push(`${label}: ${relative} is not in the package`);
       continue;
     }
     let bytes = 0;

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { migrateCommand } from "../../commands/migrate";
+import { packageName } from "../../package-name";
 import { migrateMarkdown, migrateSource } from "../migrate";
 import { optionRenames, propRenames, renamePackage } from "../renames";
 
@@ -67,9 +68,11 @@ describe("weiui migrate: package names", () => {
   });
 
   it("maps every package to a subpath", () => {
-    expect(renamePackage("@weiui/react")).toBe("@wx-dev/ui/react");
-    expect(renamePackage("@weiui/react/headless")).toBe("@wx-dev/ui/react/headless");
-    expect(renamePackage("@weiui/svelte")).toBe("@wx-dev/ui/svelte");
+    expect(renamePackage("@weiui/react")).toBe(`${packageName}/react`);
+    expect(renamePackage("@weiui/react/headless")).toBe(`${packageName}/react/headless`);
+    expect(renamePackage("@weiui/svelte")).toBe(`${packageName}/svelte`);
+    expect(renamePackage("@weiui/mcp")).toBe(`${packageName}-mcp`);
+    expect(renamePackage("@weiui/docs")).toBeUndefined();
     expect(renamePackage("react")).toBeUndefined();
   });
 

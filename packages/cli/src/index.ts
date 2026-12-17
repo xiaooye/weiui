@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 import { program } from "commander";
 import { addCommand } from "./commands/add";
+import { agentKitCommand } from "./commands/agent-kit";
 import { initCommand } from "./commands/init";
 import { tokensBuildCommand } from "./commands/tokens-build";
 import { tokensValidateCommand } from "./commands/tokens-validate";
+import { packageName } from "./package-name";
 
 program.name("weiui").description("WeiUI Design System CLI").version("0.0.1");
 program.addCommand(initCommand);
 program.addCommand(addCommand);
+program.addCommand(agentKitCommand);
 const tokens = program.command("tokens").description("Manage design tokens");
 tokens.addCommand(tokensBuildCommand);
 tokens.addCommand(tokensValidateCommand);
@@ -18,6 +21,21 @@ program
   .action(async (name: string) => {
     const { describeCommand } = await import("./commands/describe.js");
     console.log(await describeCommand(name));
+  });
+
+program
+  .command("docs [name]")
+  .description(
+    "Print a page of the bundled offline docs: a component name, index (default), migration, diagnostics or tokens",
+  )
+  .action(async (name?: string) => {
+    try {
+      const { docsCommand } = await import("./commands/docs.js");
+      console.log(docsCommand(name));
+    } catch (error) {
+      console.error((error as Error).message);
+      process.exitCode = 1;
+    }
   });
 
 program
@@ -39,11 +57,16 @@ program
   });
 
 program
-  .command("check-usage <file>")
-  .description("Check a .tsx file against the WeiUI usage rules (WUI001...)")
-  .action(async (file: string) => {
-    const { checkUsageCommand } = await import("./commands/check-usage.js");
-    console.log(await checkUsageCommand(file));
+  .command("check-usage <files...>")
+  .description(
+    "Check .tsx files against the WeiUI usage rules (WUI001...); exit code 1 when anything is found",
+  )
+  .action(async (files: string[]) => {
+    const { checkUsageCommand, CLEAN } = await import("./commands/check-usage.js");
+    const outputs = await Promise.all(files.map((file) => checkUsageCommand(file)));
+    const findings = outputs.filter((output) => output !== CLEAN);
+    console.log(findings.length > 0 ? findings.join("\n") : CLEAN);
+    if (findings.length > 0) process.exitCode = 1;
   });
 
 program
@@ -52,7 +75,7 @@ program
     "Rename the props, options and imports this release renames (dry run; --write applies)",
   )
   .option("-w, --write", "Write the rewrites instead of listing them")
-  .option("--package-names", "Also move @weiui/<pkg> imports to @wx-dev/ui/<pkg>")
+  .option("--package-names", `Also move @weiui/<pkg> imports to ${packageName}/<pkg>`)
   .action(async (paths: string[], opts: { write?: boolean; packageNames?: boolean }) => {
     const { migrateCommand } = await import("./commands/migrate.js");
     console.log(migrateCommand(paths, opts));

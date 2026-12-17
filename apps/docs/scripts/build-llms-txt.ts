@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { publicText } from "@weiui/core/distribution";
 import {
   componentFacts,
   IMPORT_SUBPATHS,
@@ -260,8 +261,9 @@ export function buildLlmsTxt(opts: BuildLlmsTxtOptions): void {
   const { outDir, siteUrl } = opts;
   mkdirSync(outDir, { recursive: true });
   const pages = readDocs();
-  writeFileSync(join(outDir, "llms.txt"), renderSmall(pages, siteUrl), "utf-8");
-  writeFileSync(join(outDir, "llms-full.txt"), renderFull(pages, siteUrl), "utf-8");
+  // Written with the internal unit names like the pages; published with the public ones.
+  writeFileSync(join(outDir, "llms.txt"), publicText(renderSmall(pages, siteUrl)), "utf-8");
+  writeFileSync(join(outDir, "llms-full.txt"), publicText(renderFull(pages, siteUrl)), "utf-8");
 }
 
 // CLI entry point — invoked by the docs build pipeline.

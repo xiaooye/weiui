@@ -1,0 +1,49 @@
+{
+  "id": "menu-row-actions",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "A row-actions menu: a button \"Actions\" that opens a menu with Edit, Duplicate and Delete. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Menu", "MenuTrigger", "MenuContent", "MenuItem"],
+    "scenario": [
+      {
+        "click": {
+          "role": "button",
+          "name": "Actions"
+        }
+      },
+      {
+        "expect": {
+          "role": "menuitem",
+          "name": "Edit"
+        }
+      },
+      {
+        "expect": {
+          "role": "menuitem",
+          "name": "Duplicate"
+        }
+      },
+      {
+        "expect": {
+          "role": "menuitem",
+          "name": "Delete"
+        }
+      },
+      {
+        "press": "Escape"
+      },
+      {
+        "expectNone": {
+          "role": "menuitem",
+          "name": "Edit"
+        }
+      }
+    ]
+  }
+}

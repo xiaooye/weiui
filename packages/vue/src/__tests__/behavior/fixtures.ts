@@ -58,7 +58,7 @@ export const vueFixtures: Partial<Record<FixtureName, Component>> = {
       <DialogContent>
         <DialogTitle>Edit profile</DialogTitle>
         <DialogDescription>Change your name, then save.</DialogDescription>
-        <label>Name <input type="text" /></label>
+        <label>Name <input class="wui-input" type="text" /></label>
         <DialogClose>Cancel</DialogClose>
       </DialogContent>
     </Dialog>
@@ -67,7 +67,7 @@ export const vueFixtures: Partial<Record<FixtureName, Component>> = {
     <Popover>
       <PopoverTrigger>Settings</PopoverTrigger>
       <PopoverContent aria-label="Display settings">
-        <label>Width <input type="text" /></label>
+        <label>Width <input class="wui-input" type="text" /></label>
         <PopoverClose>Done</PopoverClose>
       </PopoverContent>
     </Popover>

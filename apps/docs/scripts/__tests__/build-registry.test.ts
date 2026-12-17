@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { publicModule } from "@weiui/core/distribution";
 import { describe, expect, it } from "vitest";
 import { buildRegistry } from "../build-registry";
 import type { RegistryComponentSchema } from "../registry-schema";
@@ -13,7 +14,8 @@ describe("buildRegistry", () => {
     expect(existsSync(buttonPath)).toBe(true);
     const button = JSON.parse(readFileSync(buttonPath, "utf-8")) as RegistryComponentSchema;
     expect(button.name).toBe("Button");
-    expect(button.importPath).toBe("@weiui/react");
+    // The files are published with the public names (`@weiui/core/distribution`).
+    expect(button.importPath).toBe(publicModule("@weiui/react"));
     expect(button.props.length).toBeGreaterThan(3);
     rmSync(dir, { recursive: true, force: true });
   });
@@ -34,7 +36,7 @@ describe("buildRegistry", () => {
     const editor = JSON.parse(
       readFileSync(join(dir, "Editor.json"), "utf-8"),
     ) as RegistryComponentSchema;
-    expect(editor.subpathImport).toBe("@weiui/react/editor");
+    expect(editor.subpathImport).toBe(publicModule("@weiui/react/editor"));
     rmSync(dir, { recursive: true, force: true });
   });
 

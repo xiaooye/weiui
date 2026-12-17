@@ -96,6 +96,8 @@
   [data-wui-component="tool-call"][data-part="statusIcon"][data-status="running"] {
     border-block-start-color: transparent;
     animation: wui-tool-call-spin 1s linear infinite;
+    /* An essential progress cue: with reduced motion it pulses (opacity only) instead of spinning. */
+    --wui-motion-reduced-animation: wui-motion-pulse;
   }
 
   [data-wui-component="tool-call"][data-part="statusIcon"][data-status="succeeded"] {
@@ -184,15 +186,9 @@
       }
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-wui-component="tool-call"][data-part="statusIcon"][data-status="running"] {
-      animation: none;
-    }
-  }
 }
 
-/* The last frame is the resting state: the global reduced-motion rule ends the spin there. */
+/* The last frame is the resting state, where motion "off" leaves the arc. */
 @keyframes wui-tool-call-spin {
   from {
     transform: rotate(0deg);

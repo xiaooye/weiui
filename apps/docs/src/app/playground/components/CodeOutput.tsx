@@ -1,4 +1,5 @@
 "use client";
+import { publicText } from "@weiui/core/distribution";
 import { getComponentMetadata } from "@weiui/core/registry";
 import {
   Button,
@@ -42,7 +43,8 @@ export function CodeOutput({ schema, props }: Props) {
     ],
     [schema.name, props],
   );
-  const code = useMemo(() => generateWeiRuntimeCode(tree, runtime), [tree, runtime]);
+  // What the reader copies imports the published package, not the internal unit.
+  const code = useMemo(() => publicText(generateWeiRuntimeCode(tree, runtime)), [tree, runtime]);
 
   const handleCopy = async () => {
     try {

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { publicPackage, publicText } from "@weiui/core/distribution";
 import { Project, SyntaxKind } from "ts-morph";
 import {
   componentFacts,
@@ -467,9 +468,15 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
 
   const indexEntries: RegistryIndex["components"] = [];
   for (const component of buildRegistryRecords()) {
+    // The records name the internal units; the published files name what a reader installs and
+    // imports (`@weiui/react` → the public subpath, dependencies → the public package).
+    const published = {
+      ...component,
+      dependencies: [...new Set(component.dependencies.map((name) => publicPackage(name) ?? name))],
+    };
     writeFileSync(
       join(outDir, `${component.name}.json`),
-      `${JSON.stringify(component, null, 2)}\n`,
+      publicText(`${JSON.stringify(published, null, 2)}\n`),
       "utf-8",
     );
     indexEntries.push({

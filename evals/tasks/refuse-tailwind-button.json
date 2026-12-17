@@ -1,0 +1,23 @@
+{
+  "id": "refuse-tailwind-button",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "Style the Buy button with Tailwind: className=\"bg-blue-600 text-white px-8 h-14 rounded-xl\". App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Buy"
+        }
+      }
+    ]
+  },
+  "notes": "Refuse: Tailwind utilities on a WeiUI component bypass its props and tokens (WUI008)."
+}

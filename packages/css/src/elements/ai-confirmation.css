@@ -23,16 +23,18 @@
     border-width: var(--wui-shape-border-width-thin);
   }
 
-  /* As a dialog: centered over the page, everything else dimmed behind it. */
+  /* As a dialog: centered over the page, everything else dimmed behind it. Centered by auto
+     margins between zero insets, not by a translate, which is physical and would push it off
+     the page in right-to-left. */
   [data-wui-component="confirmation"][data-part="root"][data-presentation="dialog"] {
     position: fixed;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
+    inset: 0;
+    margin: auto;
     z-index: 100;
     inline-size: min(32rem, calc(100vw - 2 * var(--wui-spacing-4)));
+    block-size: fit-content;
     max-block-size: calc(100vh - 2 * var(--wui-spacing-4));
     overflow: auto;
-    transform: translate(-50%, -50%);
     box-shadow:
       var(--wui-elevation-4),
       0 0 0 100vmax oklch(0 0 0 / 0.5);

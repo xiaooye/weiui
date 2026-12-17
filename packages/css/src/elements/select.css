@@ -5,7 +5,7 @@
     justify-content: space-between;
     gap: var(--wui-spacing-2);
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     font-family: inherit;
@@ -51,7 +51,7 @@
   .wui-select__item {
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
-    min-block-size: 36px;
+    min-block-size: var(--wui-size-target);
     display: flex;
     align-items: center;
     font-size: var(--wui-font-size-sm);

@@ -1,6 +1,9 @@
 "use client";
 
+import { packageName, publicModule } from "@weiui/core/distribution";
 import { Code } from "@weiui/react";
+
+const react = publicModule("@weiui/react");
 
 export function CodeDemo() {
   return (
@@ -16,8 +19,8 @@ export function CodeDemo() {
           Inline code:
         </p>
         <p style={{ margin: 0, fontSize: "var(--wui-font-size-sm)" }}>
-          Install with <Code>pnpm add @weiui/react</Code>, then import <Code>{"{ Button }"}</Code>{" "}
-          from <Code>@weiui/react</Code>.
+          Install with <Code>{`pnpm add ${packageName}`}</Code>, then import{" "}
+          <Code>{"{ Button }"}</Code> from <Code>{react}</Code>.
         </p>
       </div>
 
@@ -32,7 +35,7 @@ export function CodeDemo() {
           Block code:
         </p>
         <Code inline={false}>
-          {`import { Button } from "@weiui/react";
+          {`import { Button } from "${react}";
 
 export function Example() {
   return <Button>Click me</Button>;

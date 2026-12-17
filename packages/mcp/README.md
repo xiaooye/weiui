@@ -35,13 +35,19 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 
 ## Tools
 
-| Tool                | Description                                                      |
-| ------------------- | ---------------------------------------------------------------- |
-| `list_components`   | Enumerate every component, optionally filtered by category.      |
-| `get_component`     | Compact description: import, parts tree, options, a11y, example. |
-| `search_components` | Ranked search over name, description, category.                  |
-| `get_example`       | Return a canonical code sample for a component.                  |
-| `check_usage`       | Check a draft TSX snippet against the usage rules below.         |
+| Tool                | Call it when                                                                   |
+| ------------------- | ------------------------------------------------------------------------------ |
+| `list_components`   | You need the names; filter by `category`, `runtime` or `stability`.            |
+| `search_components` | You know the need, not the name.                                               |
+| `get_component`     | Before using a component: import, parts, options, accessibility, example.      |
+| `get_example`       | You want a canonical code sample for a component.                              |
+| `check_usage`       | After writing code: one `code` string or several `files`; findings with fixes. |
+| `get_diagnostic`    | A `WUI` code appeared (usage rule or development diagnostic): meaning and fix. |
+| `get_migration`     | An old name or prop no longer type-checks: the current one.                    |
+| `get_tokens`        | You need a color, spacing, radius or shadow: the `--wui-*` variable.           |
+
+Resources: `weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`,
+`weiui://docs/tokens` and `weiui://docs/components/{name}` serve the same files as `weiui docs`.
 
 ## Usage rules
 
@@ -60,7 +66,7 @@ when it is stale (`WEIUI_UPDATE=1 pnpm test` rewrites it).
 | `WUI006` | A controlled prop (value, open, checked…) without its on…Change handler          |
 | `WUI007` | A raw color or a physical-direction property in an inline style                  |
 | `WUI008` | Tailwind utility classes in className                                            |
-| `WUI009` | A heavy component imported from the main @weiui/react barrel                     |
+| `WUI009` | A heavy component imported from the main @wx-dev/ui/react barrel                 |
 <!-- wui-rules:end -->
 
 ## How it works

@@ -1,0 +1,91 @@
+<!--
+  The package page on npm. Written with the internal unit names (`@weiui/react`…): the build turns
+  them into the published ones, so the package name is spelled in one place (package.json).
+-->
+
+# WeiUI
+
+WeiUI is an accessible design system that runs natively in React, Vue, Svelte and as Web Components. Behavior, state and accessibility live once in a framework-neutral core; each runtime binds it to its own rendering, and one CSS layer of `wui-` classes and design tokens styles them all. It also ships AI interface components (conversation, prompt input, tool calls) and machine-readable component metadata for coding agents.
+
+## Install
+
+```bash
+npm install @weiui/react
+```
+
+Every runtime is a subpath of this one package. Install the framework you use beside it (React 19, Vue 3.5 or Svelte 5); the others are optional peers and are never required. Load the tokens and the styles once:
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+## React
+
+```tsx
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@weiui/react";
+
+export function Confirm({ onDelete }: { onDelete: () => void }) {
+  return (
+    <Dialog>
+      <DialogTrigger>Delete…</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Delete this file?</DialogTitle>
+        <Button variant="solid" onClick={onDelete}>
+          Delete
+        </Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
+```
+
+Unstyled hooks are in `@weiui/react/headless`, the AI components in `@weiui/react/ai`. The editor (`@weiui/react/editor`), charts (`@weiui/react/chart`) and the data table (`@weiui/react/data-table`) need their libraries installed too, only if you import them: Tiptap, Recharts and TanStack Table, named by the error you get without them.
+
+## Vue
+
+```vue
+<script setup lang="ts">
+import { Button } from "@weiui/vue";
+</script>
+
+<template>
+  <Button variant="solid">Save</Button>
+</template>
+```
+
+## Svelte
+
+```svelte
+<script lang="ts">
+  import { Button } from "@weiui/svelte";
+</script>
+
+<Button variant="solid">Save</Button>
+```
+
+## Web Components
+
+```html
+<script type="module">
+  import { defineButton } from "@weiui/elements/button";
+  defineButton();
+</script>
+
+<wui-button variant="solid"><button type="button">Save</button></wui-button>
+```
+
+Elements enhance the HTML you write; register each one you use (`defineAll()` from `@weiui/elements` registers every element).
+
+## Also in the package
+
+`@weiui/core` (the framework-neutral controllers, registry and specification), `@weiui/tokens`, `@weiui/icons` (with `/react`, `/vue`, `/svelte` and `/svg` renderers) and `@weiui/a11y` (contrast utilities). Every subpath is server-render safe.
+
+## Documentation and agents
+
+- Documentation: https://ui.wei-dev.com
+- For language models: https://ui.wei-dev.com/llms.txt
+- MCP server for coding agents: `npx -y @weiui/mcp` ([setup](https://ui.wei-dev.com/docs/ai-guide))
+- Command line (`weiui`): `npx @weiui/cli --help`, including `weiui migrate --package-names` to move code from the old `@weiui/*` packages
+
+MIT licensed.

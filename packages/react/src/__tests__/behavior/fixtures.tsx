@@ -97,7 +97,7 @@ function DialogFixture() {
         <DialogTitle>Edit profile</DialogTitle>
         <DialogDescription>Change your name, then save.</DialogDescription>
         <label>
-          Name <input type="text" />
+          Name <input className="wui-input" type="text" />
         </label>
         <DialogClose>Cancel</DialogClose>
       </DialogContent>
@@ -112,7 +112,7 @@ function PopoverFixture() {
         <PopoverTrigger>Settings</PopoverTrigger>
         <PopoverContent aria-label="Display settings">
           <label>
-            Width <input type="text" />
+            Width <input className="wui-input" type="text" />
           </label>
           <PopoverClose>Done</PopoverClose>
         </PopoverContent>

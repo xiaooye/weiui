@@ -2,10 +2,11 @@ import createMDX from "@next/mdx";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import remarkPublicNames from "./scripts/remark-public-names.mjs";
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [remarkGfm],
+    remarkPlugins: [remarkGfm, remarkPublicNames],
     rehypePlugins: [
       rehypeSlug,
       [

@@ -5,7 +5,7 @@ export interface CheckUsageDeps {
   /**
    * The registry index and component records. With them the rules also know every name the React
    * package exports and the React props each component declares; without them they use what
-   * `@weiui/core` knows.
+   * Core knows.
    */
   loadIndex?: () => Promise<RegistryIndex>;
   loadComponent?: (name: string) => Promise<RegistryComponentSchema>;
@@ -51,4 +51,48 @@ export async function checkUsage(
       props: (component) => props.get(component),
     }),
   };
+}
+
+export interface UsageFile {
+  /** Shown in the findings (`src/App.tsx`); any label will do. */
+  path: string;
+  code: string;
+}
+
+export interface CheckUsageFilesOutput {
+  files: Array<{ path: string; warnings: LintWarning[] }>;
+}
+
+/** Check several files in one call: each file's findings keep its own line numbers. */
+export async function checkUsageFiles(
+  deps: CheckUsageDeps,
+  input: { files: readonly UsageFile[] },
+): Promise<CheckUsageFilesOutput> {
+  const files: CheckUsageFilesOutput["files"] = [];
+  for (const file of input.files)
+    files.push({
+      path: file.path,
+      warnings: (await checkUsage(deps, { code: file.code })).warnings,
+    });
+  return { files };
+}
+
+/**
+ * The stable layout of the answer: `path:line CODE message` and, below it, `fix: …`; or one
+ * `ok` line. `code` of a snippet is reported as `snippet`.
+ */
+export function renderUsage(output: CheckUsageFilesOutput): string {
+  const total = output.files.reduce((sum, file) => sum + file.warnings.length, 0);
+  if (total === 0)
+    return `ok: no issues in ${output.files.length} file${output.files.length === 1 ? "" : "s"}`;
+  const lines = [`${total} issue${total === 1 ? "" : "s"}`];
+  for (const file of output.files)
+    for (const warning of file.warnings) {
+      lines.push(`${file.path}:${warning.line} ${warning.code} ${warning.message}`);
+      if (warning.suggestion) lines.push(`  fix: ${warning.suggestion}`);
+    }
+  lines.push(
+    "next: get_diagnostic <code> explains a code; get_component <name> shows the real parts and props.",
+  );
+  return lines.join("\n");
 }

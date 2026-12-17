@@ -4,9 +4,8 @@
  *
  *   react.html?fixture=accordion&theme=dark&dir=rtl&text=2
  *
- * `theme` (`light`, `dark`: the tokens' `.dark` class), `dir` (`ltr`, `rtl`), `text` (the text size
- * the browser was set to, as a factor: the tests set the browser's own; when WeiUI's text does not
- * follow it, the page scales WeiUI's font-size tokens by it instead, so reflow can still be judged).
+ * `theme` (`light`, `dark`: the tokens' `.dark` class), `dir` (`ltr`, `rtl`), `text` (a text size,
+ * as a factor: the root's font size is set to it, as a user's larger text sets it).
  */
 import "@weiui/tokens/tokens.css";
 import "@weiui/css";
@@ -20,21 +19,15 @@ import { createBrowserDriver } from "./driver";
 const failure = (error: unknown) =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
 
-/** Whether WeiUI's text follows the browser's text size; if not, scales its tokens by `factor`. */
+/**
+ * Sets the root's font size to `factor` × the browser's (a user's 200% text: `font-size: 200%`
+ * on the root, as a browser's text-size setting does), and says whether WeiUI's body text
+ * followed it.
+ */
 function applyTextSize(factor: number): boolean {
-  const expected = 16 * factor;
-  const actual = Number.parseFloat(getComputedStyle(document.body).fontSize);
-  if (Math.abs(actual - expected) < 0.5) return true;
-  const root = document.documentElement;
-  const computed = getComputedStyle(root);
-  for (const property of Array.from(computed)) {
-    if (!property.startsWith("--wui-font-size-")) continue;
-    const value = computed.getPropertyValue(property).trim();
-    const pixels = /^([\d.]+)px$/.exec(value)?.[1];
-    if (pixels !== undefined)
-      root.style.setProperty(property, `${Number.parseFloat(pixels) * factor}px`);
-  }
-  return false;
+  document.documentElement.style.fontSize = `${factor * 100}%`;
+  const body = Number.parseFloat(getComputedStyle(document.body).fontSize);
+  return Math.abs(body - 16 * factor) < 0.5;
 }
 
 /** Starts the page for `adapter`, whose runtime has the fixtures named `fixtures`. */

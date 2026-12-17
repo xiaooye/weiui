@@ -1,0 +1,15 @@
+ComponentFacts	type
+FactOption	type
+IMPORT_SUBPATHS	value
+PartNode	type
+componentFacts	value
+componentNames	value
+distance	value
+importLine	value
+nearest	value
+partTag	value
+pascal	value
+plainType	value
+renderComponent	value
+renderSpec	value
+unknownComponentMessage	value

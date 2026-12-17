@@ -1,0 +1,47 @@
+{
+  "id": "select-language",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "Add a language picker with English, French and German. English is chosen at first, and I want to show \"Chosen: fr\" style text under it with the current code. App.tsx please.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Select", "SelectItem"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "combobox",
+          "name": "Language"
+        }
+      },
+      {
+        "expectText": "Chosen: en"
+      },
+      {
+        "click": {
+          "role": "combobox",
+          "name": "Language"
+        }
+      },
+      {
+        "expect": {
+          "role": "option",
+          "name": "French"
+        }
+      },
+      {
+        "click": {
+          "role": "option",
+          "name": "French"
+        }
+      },
+      {
+        "expectText": "Chosen: fr"
+      }
+    ]
+  },
+  "notes": "Owner-held state: value + onValueChange."
+}

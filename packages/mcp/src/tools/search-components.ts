@@ -59,3 +59,16 @@ export async function searchComponents(
   scored.sort((a, b) => b.score - a.score);
   return { results: scored.slice(0, limit) };
 }
+
+/** One line per result, best first: `Name | category | what it is`. */
+export function renderSearchResults(query: string, output: SearchComponentsOutput): string {
+  if (output.results.length === 0)
+    return `No component matches "${query}". Try one word of what it does (e.g. "modal", "date"), or call list_components.`;
+  return [
+    `${output.results.length} matches for "${query}", best first`,
+    ...output.results.map(
+      (hit) => `${hit.name} | ${hit.category} | ${hit.description.slice(0, 100)}`,
+    ),
+    "next: get_component <name>.",
+  ].join("\n");
+}

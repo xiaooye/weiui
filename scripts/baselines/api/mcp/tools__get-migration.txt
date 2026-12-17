@@ -1,0 +1,2 @@
+GetMigrationInput	type
+getMigration	value

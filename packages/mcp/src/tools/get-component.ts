@@ -1,4 +1,4 @@
-import { componentFacts, componentNames, nearest, renderComponent } from "../component-facts.js";
+import { componentFacts, renderComponent, unknownComponentMessage } from "../component-facts.js";
 import type { RegistryComponentSchema } from "../registry-loader.js";
 
 export interface GetComponentDeps {
@@ -15,7 +15,7 @@ export type GetComponentOutput = string;
 
 /**
  * Describe one component: purpose, import, parts as a tree with roles and state attributes,
- * options, keyboard and accessibility notes, one example. The facts come from `@weiui/core`; the
+ * options, keyboard and accessibility notes, one example. The facts come from Core; the
  * prose and the example from the registry record built from the docs page.
  */
 export async function getComponent(
@@ -29,11 +29,7 @@ export async function getComponent(
     record = await deps.loadComponent(canonical);
   } catch (error) {
     if (known === undefined) {
-      const close = nearest(input.name, componentNames());
-      throw new Error(
-        `Unknown component: ${input.name}.${close ? ` Did you mean ${close}?` : ""} Use list_components for every name.`,
-        { cause: error },
-      );
+      throw new Error(unknownComponentMessage(input.name), { cause: error });
     }
     // Core knows it, the registry has no page for it: the specification alone still answers.
   }

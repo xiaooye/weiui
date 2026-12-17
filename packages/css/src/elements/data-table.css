@@ -322,12 +322,13 @@
     gap: 2px;
     margin-inline-start: var(--wui-spacing-1);
   }
+  /* Side by side, so each is a laid-out --wui-size-target box: hit areas that never overlap. */
   .wui-data-table__pin-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-inline-size: 20px;
-    min-block-size: 20px;
+    min-inline-size: var(--wui-size-target);
+    min-block-size: var(--wui-size-target);
     padding: 0;
     border: 0;
     background: transparent;

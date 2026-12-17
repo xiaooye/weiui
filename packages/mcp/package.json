@@ -1,6 +1,7 @@
 {
   "name": "@weiui/mcp",
   "version": "0.0.1",
+  "private": true,
   "description": "Model Context Protocol server for framework-neutral WeiUI component metadata and examples.",
   "author": "Wei",
   "license": "MIT",
@@ -60,15 +61,44 @@
     "./lint": {
       "types": "./dist/lint.d.ts",
       "import": "./dist/lint.js"
+    },
+    "./tools/get-diagnostic": {
+      "types": "./dist/tools/get-diagnostic.d.ts",
+      "import": "./dist/tools/get-diagnostic.js"
+    },
+    "./tools/get-migration": {
+      "types": "./dist/tools/get-migration.d.ts",
+      "import": "./dist/tools/get-migration.js"
+    },
+    "./tools/get-tokens": {
+      "types": "./dist/tools/get-tokens.d.ts",
+      "import": "./dist/tools/get-tokens.js"
+    },
+    "./docs": {
+      "types": "./dist/docs-build.d.ts",
+      "import": "./dist/docs-build.js"
+    },
+    "./migration": {
+      "types": "./dist/migration/index.d.ts",
+      "import": "./dist/migration/index.js"
+    },
+    "./component-facts": {
+      "types": "./dist/component-facts.d.ts",
+      "import": "./dist/component-facts.js"
+    },
+    "./diagnostics": {
+      "types": "./dist/diagnostics-table.d.ts",
+      "import": "./dist/diagnostics-table.js"
     }
   },
   "files": [
     "dist",
     "registry",
+    "data",
     "README.md"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/tools/list-components.ts src/tools/get-component.ts src/tools/search-components.ts src/tools/get-example.ts src/tools/check-usage.ts src/registry-loader.ts src/lint.ts --format esm --dts --target node20",
+    "build": "node scripts/bundle-data.mjs && tsup src/index.ts src/tools/list-components.ts src/tools/get-component.ts src/tools/search-components.ts src/tools/get-example.ts src/tools/check-usage.ts src/tools/get-diagnostic.ts src/tools/get-migration.ts src/tools/get-tokens.ts src/registry-loader.ts src/lint.ts src/docs-build.ts src/diagnostics-table.ts src/migration/index.ts src/component-facts.ts --format esm --dts --target node20",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "prepack": "node -e \"try { require('fs').cpSync('../../apps/docs/public/registry', './registry', { recursive: true }) } catch (e) {}\""
@@ -80,6 +110,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@weiui/tokens": "workspace:*",
     "tsup": "^8.3",
     "typescript": "^5.8",
     "vitest": "^4.1"

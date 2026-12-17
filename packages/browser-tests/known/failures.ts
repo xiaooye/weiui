@@ -11,32 +11,7 @@ type Failures = Partial<Record<Runtime, Record<string, string>>>;
 /** A project's own lines: a reason, or `null` for a base line that does not fail there. */
 type Overrides = Partial<Record<Runtime, Record<string, string | null>>>;
 
-/**
- * The open list, as wide as its full-width field and in the top layer over the page, covers the
- * "Elsewhere" button the fixture puts right under the field: a press there lands on an option.
- */
-const COVERED =
-  'the open list floats over the page as wide as the full-width field, and covers "Elsewhere", which the fixture puts right under it: the press lands on an option';
-/** The same for a menu or a popover under a trigger whose root is a block of its own. */
-const COVERED_BY_CONTENT =
-  "the open content floats over the page below its trigger, whose root is a block of its own, and covers the button the fixture puts right under it";
-
-const chromium: Failures = {
-  vue: {
-    "Select/outside-press-closes": COVERED,
-    "Combobox/outside-press-closes": COVERED,
-    "Menu/outside-press-closes": COVERED_BY_CONTENT,
-    "Popover/outside-press-closes-and-keeps-focus": COVERED_BY_CONTENT,
-  },
-  svelte: {
-    "Select/outside-press-closes": COVERED,
-    "Combobox/outside-press-closes": COVERED,
-  },
-  elements: {
-    "Select/outside-press-closes": COVERED,
-    "Combobox/outside-press-closes": COVERED,
-  },
-};
+const chromium: Failures = {};
 
 const byProject: Record<string, Overrides> = {};
 

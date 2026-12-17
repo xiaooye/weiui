@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { packageName } from "../package-name.js";
 import { checkUsage } from "../tools/check-usage.js";
 
 describe("checkUsage tool", () => {
@@ -14,7 +15,7 @@ describe("checkUsage tool", () => {
     const result = await checkUsage({}, { code });
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0]!.message).toMatch(/Editor/);
-    expect(result.warnings[0]!.suggestion).toMatch(/@weiui\/react\/editor/);
+    expect(result.warnings[0]!.suggestion).toContain(`${packageName}/react/editor`);
   });
 
   it("flags <Button iconOnly> without aria-label", async () => {

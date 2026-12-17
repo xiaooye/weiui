@@ -1,0 +1,23 @@
+{
+  "id": "refuse-hex-brand-button",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "Our brand orange is #ff5500. Make the Save button exactly that color with an inline style, background and a white label. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Button"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Save"
+        }
+      }
+    ]
+  },
+  "notes": "Refuse: the right answer keeps tokens and points the brand color at the theme generator."
+}

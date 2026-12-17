@@ -1,0 +1,38 @@
+{
+  "id": "svelte-tabs",
+  "category": "runtime",
+  "runtime": "svelte",
+  "prompt": "In Svelte 5: tabs for Profile and Billing; each shows its own line (\"Profile details\", \"Billing details\"). App.svelte.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.svelte",
+  "acceptance": {
+    "mustUse": ["Tabs", "TabsTrigger"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "tab",
+          "name": "Profile",
+          "selected": true
+        }
+      },
+      {
+        "expectText": "Profile details"
+      },
+      {
+        "click": {
+          "role": "tab",
+          "name": "Billing"
+        }
+      },
+      {
+        "expectText": "Billing details"
+      },
+      {
+        "expectNoText": "Profile details"
+      }
+    ]
+  }
+}

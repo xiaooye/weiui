@@ -16,6 +16,7 @@ import {
   type JsxImport,
   readJsx,
 } from "./jsx.js";
+import { packageName, runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
 
 /** One finding of `check_usage`. `code` is stable: tools and CI may match on it. */
@@ -79,9 +80,17 @@ const COMMON_ALIASES: Readonly<Record<string, string>> = {
   Autocomplete: "AutoComplete",
 };
 
-/** Whether a module is one of the WeiUI runtimes' (not `@weiui/icons`, `@weiui/css`…). */
+/** Where a module of WeiUI's lives: the internal `@weiui/<unit>` or the published `<package>/<unit>`. */
+const unitOf = (source: string): string | undefined =>
+  source.startsWith("@weiui/")
+    ? source.slice("@weiui/".length)
+    : source.startsWith(`${packageName}/`)
+      ? source.slice(packageName.length + 1)
+      : undefined;
+
+/** Whether a module is one of the WeiUI runtimes' (not the icons, the CSS…). */
 function isRuntimeSource(source: string): boolean {
-  return /^@weiui\/(?:react|vue|solid|svelte|elements)(?:\/|$)/.test(source);
+  return /^(?:react|vue|solid|svelte|elements)(?:\/|$)/.test(unitOf(source) ?? "");
 }
 
 const registryNames = (): string[] =>
@@ -205,7 +214,7 @@ const unknownComponent: LintRule = {
           line: element.line,
           message: `<${tag}> does not exist: WeiUI parts are separate exports, not properties of ${base}.`,
           suggestion: wanted
-            ? `Write <${partTag(base, wanted)}> and import it from "@weiui/react".`
+            ? `Write <${partTag(base, wanted)}> and import it from "${runtimeModule("react")}".`
             : `Parts of ${base}: ${partsOf(base)
                 .filter((part) => part !== "root")
                 .map((part) => partTag(base, part))
@@ -306,8 +315,13 @@ const partOutsideParent: LintRule = {
 // ---------------------------------------------------------------------------------------------
 // WUI004  an icon-only button or trigger without an accessible name
 // ---------------------------------------------------------------------------------------------
-function iconLike(element: JsxElement): boolean {
-  return /Icon$|^Icon|^svg$/.test(element.tag);
+const ICON_SOURCE =
+  /(?:^|\/)icons(?:\/|$)|^(?:lucide-react|react-icons|@heroicons\/|@radix-ui\/react-icons)/;
+
+/** An icon by its name (`SearchIcon`, `svg`) or by where it is imported from (`@weiui/icons/react`, `lucide-react`). */
+function iconLike(element: JsxElement, imports: readonly JsxImport[]): boolean {
+  if (/Icon$|^Icon|^svg$/.test(element.tag)) return true;
+  return imports.some((item) => item.local === element.tag && ICON_SOURCE.test(item.source));
 }
 
 /** Whether something in `element` names it: a label attribute, text, or an expression. */
@@ -347,7 +361,9 @@ const iconOnlyWithoutName: LintRule = {
       const iconOnly = attribute(element, "iconOnly") !== undefined;
       const onlyIcons =
         !named(element) &&
-        element.children.some((child) => child.kind === "element" && iconLike(child.element));
+        element.children.some(
+          (child) => child.kind === "element" && iconLike(child.element, file.imports),
+        );
       if (labelled || !(iconOnly || onlyIcons)) continue;
       out.push({
         code: "WUI004",
@@ -633,12 +649,12 @@ const tailwindLeak: LintRule = {
 
 const heavyImport: LintRule = {
   code: "WUI009",
-  title: "A heavy component imported from the main @weiui/react barrel",
+  title: `A heavy component imported from the main ${runtimeModule("react")} barrel`,
   check({ lines }) {
     const out: LintWarning[] = [];
     lines.forEach((line, index) => {
-      const match = line.match(/import\s*\{([^}]+)\}\s*from\s*["']@weiui\/react["']/);
-      if (!match) return;
+      const match = line.match(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["']/);
+      if (!match || unitOf(match[2] ?? "") !== "react") return;
       for (const item of (match[1] ?? "").split(",")) {
         const name =
           item
@@ -676,7 +692,7 @@ export const LINT_RULES: readonly LintRule[] = [
 
 /**
  * Check a TSX/JSX snippet against every rule. An empty array means "no issues found". With no
- * `context` the rules use what `@weiui/core` knows; the registry's React props and exports make
+ * `context` the rules use what Core knows; the registry's React props and exports make
  * WUI001/WUI002/WUI006 reach the props and parts Core's specification does not list.
  */
 export function lintCode(code: string, context: LintContext = {}): LintWarning[] {

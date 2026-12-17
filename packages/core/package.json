@@ -1,6 +1,7 @@
 {
   "name": "@weiui/core",
   "version": "0.1.0",
+  "private": true,
   "description": "Framework-neutral WeiUI behavior, accessibility, anatomy, state and metadata runtime.",
   "author": "WeiUI Contributors",
   "license": "MIT",
@@ -36,6 +37,11 @@
     "./controllers": {
       "types": "./dist/controllers.d.ts",
       "import": "./dist/controllers.js"
+    },
+    "./distribution": {
+      "types": "./dist/distribution.d.ts",
+      "import": "./dist/distribution.js",
+      "default": "./dist/distribution.js"
     },
     "./dom": {
       "types": "./dist/dom.d.ts",

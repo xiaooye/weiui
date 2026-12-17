@@ -1,4 +1,8 @@
 CheckUsageDeps	type
+CheckUsageFilesOutput	type
 CheckUsageInput	type
 CheckUsageOutput	type
+UsageFile	type
 checkUsage	value
+checkUsageFiles	value
+renderUsage	value

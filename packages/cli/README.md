@@ -14,11 +14,23 @@ pnpx @weiui/cli <command>
 
 ### `weiui init`
 
-Creates `weiui.config.json` in the current directory and prints the install snippet for `@weiui/css` and `@weiui/tokens`. Skips if the config already exists.
+Creates `weiui.config.json`, prints the install snippet, and writes the agent kit (below). Skips what exists. `--no-agent-kit` leaves the kit out, `--agents agents,claude,cursor,copilot` picks files, `--dry-run` writes nothing.
 
 ```bash
 pnpx @weiui/cli init
 ```
+
+### `weiui agent-kit`
+
+Writes what a coding agent needs to use WeiUI: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/weiui.mdc`, `.github/copilot-instructions.md` and the Claude skill `.claude/skills/weiui/` with reference files. Content comes from the spec and the rule tables. Re-running is safe: the block between the WeiUI markers is replaced, text you wrote outside it is kept. Options: `--framework`, `--agents`, `--dry-run`.
+
+### `weiui docs [name]`
+
+Prints the docs bundled with the package (one Markdown file per component, plus `index`, `migration`, `diagnostics`, `tokens`). No network.
+
+### `weiui check-usage <files...>`
+
+Checks files against the usage rules (WUI001-009); exits 1 on findings.
 
 ### `weiui tokens build`
 

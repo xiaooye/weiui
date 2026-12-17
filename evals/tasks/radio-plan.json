@@ -1,0 +1,43 @@
+{
+  "id": "radio-plan",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "Let people choose a billing plan: Monthly, Yearly or Lifetime, Monthly chosen at first. Group name \"Plan\". App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["RadioGroup", "RadioGroupItem"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "radio",
+          "name": "Monthly",
+          "checked": true
+        }
+      },
+      {
+        "click": {
+          "role": "radio",
+          "name": "Yearly"
+        }
+      },
+      {
+        "expect": {
+          "role": "radio",
+          "name": "Yearly",
+          "checked": true
+        }
+      },
+      {
+        "expect": {
+          "role": "radio",
+          "name": "Monthly",
+          "checked": false
+        }
+      }
+    ]
+  }
+}

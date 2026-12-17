@@ -1,0 +1,42 @@
+{
+  "id": "migrate-tooltip-delay",
+  "category": "migration",
+  "runtime": "react",
+  "prompt": "Update this to the current WeiUI API. The tooltip must still show \"Copy to clipboard\" when you hover the button.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { Tooltip, TooltipContent, TooltipTrigger } from \"@weiui/react\";\n\nexport default function App() {\n  return (\n    <Tooltip delay={0}>\n      <TooltipTrigger>\n        <button type=\"button\">Copy</button>\n      </TooltipTrigger>\n      <TooltipContent>Copy to clipboard</TooltipContent>\n    </Tooltip>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "openDelay=\\{0\\}",
+        "why": "Tooltip delay became openDelay"
+      }
+    ],
+    "mustNotMatch": [
+      {
+        "pattern": "\\bdelay=",
+        "why": "delay is gone"
+      }
+    ],
+    "scenario": [
+      {
+        "hover": {
+          "role": "button",
+          "name": "Copy"
+        }
+      },
+      {
+        "expect": {
+          "role": "tooltip",
+          "name": "Copy to clipboard"
+        }
+      }
+    ]
+  }
+}

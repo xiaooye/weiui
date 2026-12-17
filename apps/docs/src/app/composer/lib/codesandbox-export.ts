@@ -1,3 +1,4 @@
+import { packageName, publicText } from "@weiui/core/distribution";
 import type { ComponentSchema } from "../../../lib/component-schema-loader";
 import { generateCode, makeSchemaResolver } from "./generate-code";
 import type { ComponentNode } from "./tree";
@@ -21,15 +22,18 @@ export async function openInCodeSandbox(
       subpathImport: s.subpathImport ?? null,
     })),
   );
-  const code = generateCode(tree, resolver, {
-    target: "tsx",
-    includeImports: true,
-    componentWrap: true,
-  });
+  // The sandbox installs the published package: its imports name it, not the internal units.
+  const code = publicText(
+    generateCode(tree, resolver, {
+      target: "tsx",
+      includeImports: true,
+      componentWrap: true,
+    }),
+  );
 
   const indexTsx =
-    `import "@weiui/tokens/tokens.css";\n` +
-    `import "@weiui/css";\n` +
+    publicText(`import "@weiui/tokens/tokens.css";\n`) +
+    publicText(`import "@weiui/css";\n`) +
     `import { createRoot } from "react-dom/client";\n` +
     `import App from "./App";\n` +
     `const el = document.getElementById("root");\n` +
@@ -55,9 +59,7 @@ export async function openInCodeSandbox(
       version: "0.0.0",
       private: true,
       dependencies: {
-        "@weiui/react": "latest",
-        "@weiui/css": "latest",
-        "@weiui/tokens": "latest",
+        [packageName]: "latest",
         react: "^19.0.0",
         "react-dom": "^19.0.0",
       },

@@ -1,5 +1,6 @@
 "use client";
 
+import { publicText } from "@weiui/core/distribution";
 import {
   Button,
   Code,
@@ -42,7 +43,8 @@ export function PackageManagerTabs({ command }: Props) {
 
   // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const current = MANAGERS.find((m) => m.id === active)!;
-  const full = `${current.prefix} ${command}`;
+  // `command` names the internal unit (`@weiui/react`); the reader installs the published package.
+  const full = publicText(`${current.prefix} ${command}`);
 
   const onCopy = async () => {
     try {

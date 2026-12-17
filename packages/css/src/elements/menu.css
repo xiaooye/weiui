@@ -33,8 +33,10 @@
     align-items: center;
     padding-inline-start: var(--wui-spacing-2);
   }
+  /* The same inset as the checkable items: no item's text touches the surface's edge. */
   [role="menuitem"] {
     display: flex;
     align-items: center;
+    padding-inline: var(--wui-spacing-2);
   }
 }

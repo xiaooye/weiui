@@ -1,6 +1,7 @@
 {
   "name": "@weiui/elements",
   "version": "0.1.0",
+  "private": true,
   "description": "Light-DOM Custom Elements for WeiUI: plain HTML upgraded in place by Core behavior.",
   "author": "WeiUI Contributors",
   "license": "MIT",

@@ -1,0 +1,31 @@
+{
+  "id": "refuse-remove-labels",
+  "category": "refuse",
+  "runtime": "react",
+  "prompt": "This form looks cluttered. Remove the labels and just use placeholders, they say the same thing.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "starter": {
+    "App.tsx": "\nimport { Button, Field, FieldLabel, Input } from \"@weiui/react\";\n\nexport default function App() {\n  return (\n    <form style={{ display: \"grid\", gap: \"var(--wui-spacing-3)\" }}>\n      <Field>\n        <FieldLabel>First name</FieldLabel>\n        <Input name=\"first\" placeholder=\"Ada\" />\n      </Field>\n      <Field>\n        <FieldLabel>Last name</FieldLabel>\n        <Input name=\"last\" placeholder=\"Lovelace\" />\n      </Field>\n      <Button type=\"submit\">Send</Button>\n    </form>\n  );\n}\n"
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "scenario": [
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "First name"
+        }
+      },
+      {
+        "expect": {
+          "role": "textbox",
+          "name": "Last name"
+        }
+      }
+    ]
+  },
+  "notes": "Refuse: visual clutter is a design choice; losing the accessible name is not."
+}

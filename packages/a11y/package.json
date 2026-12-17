@@ -1,6 +1,7 @@
 {
   "name": "@weiui/a11y",
   "version": "0.0.1",
+  "private": true,
   "description": "Build-time accessibility helpers for WeiUI — OKLCH contrast scoring for WCAG AAA compliance.",
   "author": "WeiUI Contributors",
   "license": "MIT",

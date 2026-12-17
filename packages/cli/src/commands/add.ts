@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getComponentMetadata } from "@weiui/core/registry";
 import { Command } from "commander";
-import { type CliFramework, detectFramework, parseFramework } from "../framework.js";
+import { type CliFramework, detectFramework, packageFor, parseFramework } from "../framework.js";
+import { packageName } from "../package-name.js";
 export interface AddOptions {
   cwd: string;
   projectRoot: string;
@@ -24,7 +25,7 @@ export async function runAdd(componentName: string, opts: AddOptions): Promise<s
   if (!metadata) throw new Error(`WeiUI component "${name}" was not found.`);
   if (!metadata.frameworks[framework])
     throw new Error(
-      `${name} is not available in @weiui/${framework}; portability class ${metadata.portability}.`,
+      `${name} is not available in ${packageFor(framework)}; portability class ${metadata.portability}.`,
     );
   const targetDir = join(opts.cwd, "src", "components", "ui");
   mkdirSync(targetDir, { recursive: true });
@@ -32,8 +33,8 @@ export async function runAdd(componentName: string, opts: AddOptions): Promise<s
     const targetFile = join(targetDir, `${name}.ts`);
     const source =
       framework === "elements"
-        ? `export { define${name} } from "@weiui/elements";\n`
-        : `export { ${name} } from "@weiui/${framework}";\n`;
+        ? `export { define${name} } from "${packageFor("elements")}";\n`
+        : `export { ${name} } from "${packageFor(framework)}";\n`;
     writeFileSync(targetFile, source);
     return targetFile;
   }
@@ -63,7 +64,7 @@ export async function runAdd(componentName: string, opts: AddOptions): Promise<s
         : null;
   if (!sourceFile)
     throw new Error(
-      `React source for "${name}" was not found. Install @weiui/react and import it directly, or run from the WeiUI monorepo.`,
+      `React source for "${name}" was not found. Install ${packageName} and import it from ${packageFor("react")}, or run from the WeiUI monorepo.`,
     );
   const targetFile = join(targetDir, `${name}.tsx`);
   writeFileSync(targetFile, readFileSync(sourceFile, "utf8"));
@@ -83,7 +84,7 @@ export const addCommand = new Command("add")
         framework,
       });
       console.log(`Added ${componentName} (${framework}) to ${target}`);
-      console.log(`Install: pnpm add @weiui/css @weiui/${framework}`);
+      console.log(`Install: pnpm add ${packageName}`);
     } catch (error) {
       console.error((error as Error).message);
       process.exitCode = 1;

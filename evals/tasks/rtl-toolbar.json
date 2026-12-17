@@ -1,0 +1,34 @@
+{
+  "id": "rtl-toolbar",
+  "category": "theming",
+  "runtime": "react",
+  "prompt": "A page header for an app that ships in Arabic and Hebrew too: the title on the leading side, and a \"New\" button at the other end with some space before it. Make sure it mirrors in right-to-left. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "[mM]arginInline|[pP]addingInline|gap|justifyContent|justify-content",
+        "why": "spacing uses logical properties or flex gap"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "heading",
+          "name": "Projects"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "New"
+        }
+      }
+    ]
+  },
+  "notes": "Logical properties flip in right-to-left; physical ones do not."
+}

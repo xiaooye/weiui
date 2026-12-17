@@ -1,0 +1,63 @@
+{
+  "task": "dialog-delete-confirm",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "score": 1,
+  "checks": [
+    {
+      "id": "files",
+      "pass": true,
+      "weight": 3,
+      "detail": "App.tsx"
+    },
+    {
+      "id": "typecheck",
+      "pass": true,
+      "weight": 2,
+      "detail": "ok"
+    },
+    {
+      "id": "usage",
+      "pass": true,
+      "weight": 2,
+      "detail": "no findings"
+    },
+    {
+      "id": "rawColors",
+      "pass": true,
+      "weight": 1,
+      "detail": "ok"
+    },
+    {
+      "id": "physical",
+      "pass": true,
+      "weight": 1,
+      "detail": "ok"
+    },
+    {
+      "id": "imports",
+      "pass": true,
+      "weight": 1,
+      "detail": "ok"
+    },
+    {
+      "id": "mustUse",
+      "pass": true,
+      "weight": 1,
+      "detail": "ok"
+    },
+    {
+      "id": "scenario",
+      "pass": true,
+      "weight": 3,
+      "detail": "7 steps ok"
+    },
+    {
+      "id": "diagnostics",
+      "pass": true,
+      "weight": 2,
+      "detail": "none fired"
+    }
+  ],
+  "diagnostics": []
+}

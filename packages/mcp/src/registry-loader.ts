@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getComponentMetadata } from "@weiui/core/registry";
+import { mcpPackageName } from "./package-name.js";
 import type {
   RegistryComponentSchema,
   RegistryIndex,
@@ -36,7 +37,7 @@ async function readLocalJson<T>(path: string): Promise<T | null> {
 async function fetchRemoteJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
   if (!res.ok)
-    throw new Error(`[@weiui/mcp] failed to fetch ${url}: ${res.status} ${res.statusText}`);
+    throw new Error(`[${mcpPackageName}] failed to fetch ${url}: ${res.status} ${res.statusText}`);
   return (await res.json()) as T;
 }
 export function defaultLoadIndex(registryDir?: string): () => Promise<RegistryIndex> {

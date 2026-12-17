@@ -18,6 +18,11 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "@wx-dev/ui#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"],
+      "cache": false
     }
   }
 }

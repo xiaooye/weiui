@@ -11,7 +11,7 @@ import {
 export interface MigrateCommandOptions {
   /** Write the rewrites; without it, only say what they would be. */
   readonly write?: boolean;
-  /** Also move `@weiui/<pkg>` imports to `@wx-dev/ui/<pkg>`. */
+  /** Also move `@weiui/<pkg>` imports to the published package's subpaths. */
   readonly packageNames?: boolean;
   /** Where to resolve `typescript` from. @default the working directory */
   readonly cwd?: string;

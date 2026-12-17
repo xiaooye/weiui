@@ -17,51 +17,11 @@
 >
 > Unstyled React code uses `@weiui/react/headless`: accessible compound components and hooks, no styles.
 
-## Quick start
+## Install
 
-The zero-JS visual layer remains available everywhere:
+WeiUI is published as one package with every runtime and layer as a subpath; the CLI and the MCP server are its two companions. How to install and use it, per runtime: the package page, [`packages/ui/README.md`](packages/ui/README.md) (its package names are filled in by the build), and the [documentation](https://ui.wei-dev.com/docs/getting-started). How it is released: [RELEASING.md](RELEASING.md).
 
-```bash
-pnpm add @weiui/tokens @weiui/css
-```
-
-```html
-<link rel="stylesheet" href="@weiui/tokens/tokens.css" />
-<link rel="stylesheet" href="@weiui/css" />
-<button class="wui-button wui-button--solid">Ship it</button>
-```
-
-Choose a native runtime when you want WeiUI behavior and component ergonomics:
-
-```bash
-pnpm add @weiui/css @weiui/react   # or @weiui/vue, @weiui/svelte
-```
-
-```tsx
-import { Button } from "@weiui/react";
-import "@weiui/css";
-<Button variant="solid">Ship it</Button>;
-```
-
-```vue
-<script setup lang="ts">
-import { Button } from "@weiui/vue";
-import "@weiui/css";
-</script>
-<template><Button variant="solid">Ship it</Button></template>
-```
-
-Custom Elements are an optional distribution target, not the canonical implementation layer:
-
-```js
-import { defineButton } from "@weiui/elements/button";
-import "@weiui/css";
-defineButton();
-```
-
-```html
-<wui-button variant="solid">Ship it</wui-button>
-```
+The `@weiui/*` names below are the workspace's internal build units. They are never published: `packages/ui` assembles them into the published package, where `@weiui/react` is the `/react` subpath, `@weiui/css` the `/css` subpath, and so on.
 
 ## Architecture
 
@@ -118,13 +78,11 @@ Required cross-runtime Class B coverage includes Accordion, Dialog, Menu, Popove
 
 These intentionally remain React-specific and isolated from the base barrel:
 
-```tsx
-import { Editor } from "@weiui/react/editor"; // Tiptap React
-import { DataTable } from "@weiui/react/data-table"; // TanStack React Table
-import { BarChart } from "@weiui/react/chart"; // Recharts
-```
+- `/react/editor`: `Editor` (Tiptap React)
+- `/react/data-table`: `DataTable` (TanStack React Table)
+- `/react/chart`: `BarChart` and the other charts (Recharts)
 
-`import { Button } from "@weiui/react"` does not import those heavy integration entrypoints.
+Importing `Button` from `/react` does not import those heavy integration entrypoints, and their libraries are optional peers: needed only when the subpath is imported.
 
 ## Tooling
 

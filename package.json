@@ -5,6 +5,8 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "evals:grade": "tsx evals/src/grade.ts",
+    "evals:test": "vitest run --root evals",
     "test:browser": "pnpm --filter @weiui/browser-tests test:browser",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
@@ -13,12 +15,14 @@
     "dev": "turbo run dev",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "pnpm build && changeset publish",
+    "release": "pnpm build && node scripts/publish-assembled.mjs",
     "check-jsdoc": "tsx scripts/check-jsdoc-coverage.ts",
     "check:boundaries": "node scripts/check-package-boundaries.mjs",
     "check:parity": "node scripts/check-runtime-parity.mjs",
     "check:ssr": "node scripts/check-ssr-imports.mjs",
     "check:fixtures": "node scripts/check-runtime-fixtures.mjs",
+    "check:package": "node scripts/check-package.mjs",
+    "package:sync": "node scripts/check-package.mjs --sync",
     "check:exemptions": "node scripts/check-exemptions.mjs",
     "exemptions:update": "node scripts/check-exemptions.mjs --write",
     "check:api": "node scripts/check-public-api.mjs",
@@ -28,7 +32,7 @@
     "size:update": "node scripts/check-size.mjs --write",
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:spec && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm typecheck && pnpm test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
+    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm typecheck && pnpm test && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

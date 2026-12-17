@@ -6,6 +6,7 @@ import { checkUsageCommand } from "../commands/check-usage";
 import { describeCommand } from "../commands/describe";
 import { examplesCommand } from "../commands/examples";
 import { listCommand } from "../commands/list";
+import { packageName } from "../package-name";
 
 beforeAll(() => {
   process.env.WEIUI_MCP_REGISTRY_DIR = join(
@@ -23,7 +24,7 @@ describe("CLI AI commands", () => {
   it("describe outputs the compact description of a known component", async () => {
     const output = await describeCommand("Button");
     expect(output).toMatch(/^# Button\n/);
-    expect(output).toContain('import { Button } from "@weiui/react";');
+    expect(output).toContain(`import { Button } from "${packageName}/react";`);
     expect(output).toContain("parts:");
     expect(output).toContain("options:");
   });

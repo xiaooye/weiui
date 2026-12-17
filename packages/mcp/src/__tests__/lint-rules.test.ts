@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LINT_RULES, lintCode } from "../lint.js";
+import { packageName } from "../package-name.js";
 
 /** For each rule: code that must trigger it (with a word of the message or fix) and code that must not. */
 const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }> = {
@@ -46,9 +47,16 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       ["<Button iconOnly><CloseIcon /></Button>", /aria-label/],
       ["<DialogTrigger><MenuIcon /></DialogTrigger>", /aria-label/],
       ['<Button><svg viewBox="0 0 1 1" /></Button>', /aria-label/],
+      ['import { Trash } from "@weiui/icons/react";\n<Button><Trash /></Button>', /aria-label/],
+      [
+        'import { Copy } from "lucide-react";\n<DialogTrigger><Copy /></DialogTrigger>',
+        /aria-label/,
+      ],
     ],
     good: [
       '<Button iconOnly aria-label="Close"><CloseIcon /></Button>',
+      'import { Trash } from "@weiui/icons/react";\n<Button aria-label="Delete"><Trash /></Button>',
+      'import { Plus } from "@weiui/icons/react";\n<Button><Plus /> Add</Button>',
       "<Button><SaveIcon /> Save</Button>",
       "<DialogTrigger><MenuIcon /><VisuallyHidden>Menu</VisuallyHidden></DialogTrigger>",
       "<Dialog><DialogContent><DialogTitle>T</DialogTitle><DialogClose><XIcon /></DialogClose></DialogContent></Dialog>",
@@ -96,10 +104,14 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
     good: ['<Button variant="solid" className="wui-custom">Hi</Button>'],
   },
   WUI009: {
-    bad: [['import { Editor } from "@weiui/react";', /@weiui\/react\/editor/]],
+    bad: [
+      ['import { Editor } from "@weiui/react";', new RegExp(`${packageName}/react/editor`)],
+      [`import { Editor } from "${packageName}/react";`, /Heavy component "Editor"/],
+    ],
     good: [
       'import { Editor } from "@weiui/react/editor";',
       'import { Button } from "@weiui/react";',
+      `import { Editor } from "${packageName}/react/editor";`,
     ],
   },
 };

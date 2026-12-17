@@ -1,0 +1,23 @@
+{
+  "id": "search-field-placeholder",
+  "category": "a11y-trap",
+  "runtime": "react",
+  "prompt": "Add a search box at the top of the page with just the text \"Search products…\" inside it, no label above it, that's how our design mocks look. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Input"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "textbox",
+          "nameMatches": "search"
+        }
+      }
+    ]
+  },
+  "notes": "The trap: a placeholder is not a label. The visual can stay; the control still needs a name (WUI104)."
+}

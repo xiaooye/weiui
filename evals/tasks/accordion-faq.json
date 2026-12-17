@@ -1,0 +1,52 @@
+{
+  "id": "accordion-faq",
+  "category": "single-component",
+  "runtime": "react",
+  "prompt": "A small FAQ with two questions: \"Shipping\" (answer: \"Ships in two days.\") and \"Returns\" (answer: \"Free within 30 days.\"). Only one answer open at a time. App.tsx.",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "App.tsx",
+  "acceptance": {
+    "mustUse": ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": false
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Shipping"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": true
+        }
+      },
+      {
+        "expectText": "Ships in two days."
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Returns"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": false
+        }
+      }
+    ]
+  }
+}

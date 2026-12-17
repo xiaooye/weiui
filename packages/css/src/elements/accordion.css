@@ -1,4 +1,10 @@
 @layer wui-elements {
+  /* A block, and so are its items, whatever the element: `<wui-accordion>` and
+     `<wui-accordion-item>` are inline by default, and an inline box draws its border in pieces. */
+  .wui-accordion,
+  .wui-accordion__item {
+    display: block;
+  }
   .wui-accordion {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
@@ -62,6 +68,11 @@
   .wui-accordion__content-inner {
     overflow: hidden;
     min-block-size: 0;
+    padding-block: var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-4);
+  }
+  /* Content written straight into the panel, with no inner wrapper (Elements): the same inset. */
+  .wui-accordion__content:not(:has(> .wui-accordion__content-inner)) {
     padding-block: var(--wui-spacing-3);
     padding-inline: var(--wui-spacing-4);
   }

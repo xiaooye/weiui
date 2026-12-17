@@ -288,8 +288,23 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
     async drop(target, files) {
       await act(() => dom.drop(target, files));
     },
+    // A real scroll, as far as the scroller goes: the browser clamps it, and fires `scroll` itself.
+    // (The DOM driver's fallback for a test DOM, which lays nothing out, would hold a fake
+    // `scrollTop` the browser's own later scrolls do not change.)
     async scrollTo(element, distanceFromEnd) {
-      await act(() => dom.scrollTo(element, distanceFromEnd));
+      await act(async () => {
+        const scroller = element as HTMLElement;
+        const reversed = getComputedStyle(scroller).flexDirection === "column-reverse";
+        const top = reversed
+          ? -distanceFromEnd
+          : scroller.scrollHeight - scroller.clientHeight - distanceFromEnd;
+        const before = scroller.scrollTop;
+        const scrolled = new Promise<void>((resolve) =>
+          scroller.addEventListener("scroll", () => resolve(), { once: true }),
+        );
+        scroller.scrollTo({ top, behavior: "instant" });
+        if (scroller.scrollTop !== before) await scrolled;
+      });
     },
     async cleanup() {
       await flush();

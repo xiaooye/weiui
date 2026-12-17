@@ -70,6 +70,31 @@
     text-align: start;
   }
 
+  /*
+   * Where anchor positioning exists, the preview is placed against its marker's anchor and flips
+   * to the side that fits, so it stays in a narrow viewport. The anchor then is not its containing
+   * block (an element cannot anchor what it contains), and each anchor scopes its own name.
+   */
+  @supports (position-try-fallbacks: flip-inline) and (anchor-scope: all) {
+    [data-wui-component="citations"][data-part="anchor"] {
+      position: static;
+      anchor-name: --wui-citation;
+      anchor-scope: --wui-citation;
+    }
+
+    [data-wui-component="citations"][data-part="preview"] {
+      position-anchor: --wui-citation;
+      inset: auto;
+      position-area: block-start span-all;
+      justify-self: anchor-center;
+      /* As wide as its text, up to the viewport's width: it wraps rather than overflows. */
+      inline-size: max-content;
+      margin-block-end: var(--wui-spacing-2);
+      max-inline-size: min(22rem, calc(100vw - 2 * var(--wui-spacing-2)));
+      position-try-fallbacks: flip-block;
+    }
+  }
+
   [data-wui-component="citations"][data-part="preview"][hidden] {
     display: none;
   }

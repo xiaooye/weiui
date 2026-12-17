@@ -1,4 +1,5 @@
 "use client";
+import { publicText } from "@weiui/core/distribution";
 import {
   Button,
   Card,
@@ -35,7 +36,8 @@ const LABEL: Record<CodeMode, string> = {
 export function CodeExport({ tree, codeMode, onCodeModeChange }: Props) {
   const target: WeiTarget = codeMode === "jsx" ? "react" : codeMode;
   const code = useMemo(
-    () => (tree.length ? generateWeiRuntimeCode(tree, target) : ""),
+    // What the reader copies imports the published package, not the internal unit.
+    () => (tree.length ? publicText(generateWeiRuntimeCode(tree, target)) : ""),
     [tree, target],
   );
   const copy = async () => {

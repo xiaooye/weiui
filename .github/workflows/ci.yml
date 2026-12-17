@@ -53,6 +53,8 @@ jobs:
         run: pnpm check:boundaries
       - name: Build all packages and docs
         run: pnpm build
+      - name: Published packages (from their tarballs) hold what they should
+        run: pnpm check:package
       - name: Component specification matches the controllers
         run: pnpm check:spec
       - name: Public API matches its snapshots
@@ -88,6 +90,7 @@ jobs:
           wc -c packages/a11y/dist/index.js
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js
+          wc -c packages/ui/dist/tarballs/*.tgz
 
   browser:
     if: github.event_name == 'push' || github.actor != 'dependabot[bot]'

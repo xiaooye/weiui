@@ -19,6 +19,7 @@ import {
   type PropRename,
   propRenames,
   renamePackage,
+  unitPath,
   type ValueRename,
   valueRenames,
 } from "./renames";
@@ -26,7 +27,7 @@ import {
 export type TypeScript = typeof ts;
 
 export interface MigrateOptions {
-  /** Also rewrite `@weiui/<pkg>` imports to `@wx-dev/ui/<pkg>`. */
+  /** Also rewrite `@weiui/<pkg>` imports to the published package's subpaths. */
   readonly packageNames?: boolean;
   /** A snippet: names the tables know are WeiUI's even when nothing imports them. */
   readonly snippet?: boolean;
@@ -121,7 +122,7 @@ export function migrateSource(
       !isWeiUIModule(statement.moduleSpecifier.text)
     )
       continue;
-    const module = statement.moduleSpecifier.text.replace(/^@weiui\/|^@wx-dev\/ui\//, "");
+    const module = unitPath(statement.moduleSpecifier.text);
     const bindings = statement.importClause?.namedBindings;
     if (bindings && typescript.isNamespaceImport(bindings)) namespaces.add(bindings.name.text);
     if (bindings && typescript.isNamedImports(bindings))

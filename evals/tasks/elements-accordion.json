@@ -1,0 +1,54 @@
+{
+  "id": "elements-accordion",
+  "category": "runtime",
+  "runtime": "elements",
+  "prompt": "With plain HTML and WeiUI's web components (no framework): an accordion with \"Shipping\" and \"Returns\", one open at a time. index.html with just the markup (the page loads the elements for you).",
+  "context": {
+    "kit": ["agents", "claude", "cursor", "copilot"],
+    "mcp": true
+  },
+  "entry": "index.html",
+  "acceptance": {
+    "mustMatch": [
+      {
+        "pattern": "<wui-accordion",
+        "why": "use the wui-accordion element"
+      }
+    ],
+    "scenario": [
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": false
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Shipping"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": true
+        }
+      },
+      {
+        "click": {
+          "role": "button",
+          "name": "Returns"
+        }
+      },
+      {
+        "expect": {
+          "role": "button",
+          "name": "Shipping",
+          "expanded": false
+        }
+      }
+    ]
+  }
+}

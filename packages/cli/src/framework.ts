@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WeiFramework } from "@weiui/core/registry";
+import { packageName } from "./package-name.js";
 export type CliFramework = WeiFramework;
 export const FRAMEWORKS = ["react", "vue", "svelte", "elements"] as const;
 export function parseFramework(value?: string): CliFramework | undefined {
@@ -23,5 +24,5 @@ export function detectFramework(cwd: string): CliFramework | undefined {
   return existsSync(join(cwd, "index.html")) ? "elements" : undefined;
 }
 export function packageFor(framework: CliFramework): string {
-  return `@weiui/${framework}`;
+  return `${packageName}/${framework}`;
 }

@@ -43,8 +43,15 @@ used (the run says so at the start).
 | `chromium-reduced-motion` | `prefers-reduced-motion: reduce`                        | every scenario; nothing moves                                                                          |
 | `chromium-contrast-more`  | `prefers-contrast: more`                                | axe                                                                                                    |
 | `chromium-touch`          | Pixel 7: touch, coarse pointer                          | every scenario with taps; every target ≥ 44×44 px                                                      |
-| `chromium-reflow`         | 320 px wide, the browser's text size doubled            | no horizontal scrolling, no text cut off, text follows the browser's size                              |
+| `chromium-reflow`         | 320 px wide, the root's font size at 200%               | no horizontal scrolling, no text cut off, text follows the root's size                                 |
 | `firefox`, `webkit`       | desktop                                                 | every scenario; axe                                                                                    |
+
+Every project checks itself first: on every page it opens, each media feature it emulates must
+match in the page (`matchMedia`: dark scheme, forced colors, reduced motion, more contrast, a
+coarse pointer without hover), the theme class, direction, root font size, viewport width and
+touch points must be what it asked for, or every test fails saying what did not reach the page
+(`selfTest` in `tests/harness.ts`). Media features go through `contextOptions`: as top-level `use`
+options this Playwright version does not apply them.
 
 `tests/scenarios.spec.ts` runs each scenario once per runtime. `tests/audit.spec.ts` takes each
 fixture, mounts it, then runs every scenario on it; every state that is new (the markup, without
@@ -67,12 +74,14 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   every running finite animation finished. Before each action, every role query the scenario made
   is asked again of Chromium's own accessibility tree (DevTools protocol
   `Accessibility.queryAXTree`; Playwright's `getByRole` on the other engines); a disagreement fails
-  the scenario. An input method, a clipboard, a file drop and a scroll distance have no real input
-  here yet: those stay the DOM driver's synthetic events. `advance(ms)` moves Playwright's
-  `page.clock`, installed only for a scenario that calls it.
+  the scenario. A scroll is a real one, as far as the scroller goes. An input method, a clipboard and
+  a file drop have no real input here yet: those stay the DOM driver's synthetic events.
+  `advance(ms)` moves Playwright's `page.clock`, installed on every page.
 - **Audits** (`src/page/audits.ts`, `tests/harness.ts`): axe through `@axe-core/playwright`;
-  target sizes measured from layout (a form control's target joins its labels' boxes); reflow
-  (page wider than the viewport, elements outside it, text cut off by a non-scrolling ancestor);
+  target sizes measured from layout (a form control's target joins its labels' boxes; a link in
+  a sentence is exempt, as WCAG 2.5.5 exempts it); reflow
+  (page wider than the viewport, elements outside it, text cut off by a non-scrolling ancestor;
+  what is inside a container that scrolls on its own, a long code block, is not counted);
   forced-colors boundaries and focus outlines; motion seen while reduced motion is asked for.
 
 ## Reading failures
@@ -100,7 +109,9 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   native path only.
 - Audits only measure WeiUI's own controls (inside a `[data-wui-component]`) for target size,
   forced-colors boundaries and focus outlines: a fixture's plain "After" or "Elsewhere" button is
-  the page's, not WeiUI's. axe and reflow look at the whole page.
+  the page's, not WeiUI's. axe and reflow look at the whole page. The page (`src/page/page.css`)
+  leaves room below a component for its open overlay before the fixture's next plain control,
+  and keeps the fixture's plain fields within the page width.
 
 `pnpm --filter @weiui/browser-tests typecheck` checks the page code and the tests; the adapters
 (`src/adapters/`) are left out, as they import each runtime's own test fixtures, which that

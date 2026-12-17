@@ -1,0 +1,21 @@
+{
+  "$comment": "How scripts/assemble.mjs builds the published packages from the internal units' build output. The package name and the list of units come from elsewhere: package.json's name, and bundledUnits in packages/core/src/distribution.ts.",
+  "frameworks": ["react", "react-dom", "vue", "svelte"],
+  "integrations": {
+    "react/editor": {
+      "label": "rich-text editor (Tiptap)",
+      "alsoNeeds": [
+        "@tiptap/pm",
+        "@tiptap/extension-bubble-menu",
+        "@tiptap/extension-floating-menu"
+      ]
+    },
+    "react/chart": { "label": "charts (Recharts)", "alsoNeeds": [] },
+    "react/data-table": { "label": "data table (TanStack Table)", "alsoNeeds": [] }
+  },
+  "copyWhole": ["css"],
+  "companions": {
+    "mcp": { "suffix": "-mcp", "extraFiles": { "registry": "apps/docs/public/registry" } },
+    "cli": { "suffix": "-cli", "extraFiles": {} }
+  }
+}

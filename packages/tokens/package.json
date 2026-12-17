@@ -1,6 +1,7 @@
 {
   "name": "@weiui/tokens",
   "version": "0.1.0",
+  "private": true,
   "description": "WeiUI design tokens — W3C Design Tokens Community Group JSON source-of-truth exported as CSS custom properties and TypeScript.",
   "author": "WeiUI Contributors",
   "license": "MIT",

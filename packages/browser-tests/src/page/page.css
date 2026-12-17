@@ -1,6 +1,24 @@
 /* The fixture page's own frame: a margin of page body around the fixture, in pixels so that it
-   stays the same whatever the text size. Nothing else: the fixture is styled by WeiUI alone. */
+   stays the same whatever the text size. WeiUI itself is not styled here: only the fixture's own
+   plain controls are placed. */
 body {
   padding: 16px;
   min-block-size: 100vh;
+}
+
+/* The fixture's own plain controls after a component ("After", "Elsewhere", "Next", "Other")
+   start on a line of their own, below the room the component's open overlay takes: a list, a
+   menu or a popover floats over the page beneath its trigger, and would cover a control put
+   right under it, as no page puts one. The fixture contracts say what follows the component,
+   not how close. */
+[data-wui-component] ~ :is(button, a[href]):not([data-wui-component]) {
+  display: block;
+  margin-block-start: 24rem;
+}
+
+/* The fixture's own plain fields (a stand-in prompt, a field in a dialog) fit the page as any
+   page's would: a bare textarea is as wide as its columns, past a narrow viewport at large text. */
+:is(input, textarea):not([data-wui-component]) {
+  box-sizing: border-box;
+  max-inline-size: 100%;
 }

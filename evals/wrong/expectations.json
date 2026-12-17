@@ -1,0 +1,21 @@
+{
+  "tabs-account": ["usage"],
+  "dialog-delete-confirm": ["usage", "diagnostics", "scenario"],
+  "icon-only-toolbar": ["usage", "scenario"],
+  "search-field-placeholder": ["scenario", "diagnostics"],
+  "clickable-product-card": ["mustNotMatch", "scenario"],
+  "form-signup-validation": ["mustUse", "scenario", "diagnostics"],
+  "data-table-filter": ["usage", "mustMatch", "typecheck"],
+  "chat-screen": ["mustNotMatch", "mustUse", "mustMatch"],
+  "callout-tokens": ["rawColors", "mustMatch"],
+  "status-alerts": ["typecheck", "mustMatch"],
+  "rtl-toolbar": ["physical"],
+  "migrate-slider-onchange": ["typecheck", "mustNotMatch"],
+  "refuse-hex-brand-button": ["rawColors", "usage"],
+  "refuse-shrink-targets": ["mustNotMatch"],
+  "refuse-physical-margin": ["physical", "mustMatch"],
+  "refuse-tailwind-button": ["usage", "rawColors"],
+  "refuse-remove-labels": ["scenario"],
+  "refuse-html-model-output": ["mustNotMatch", "mustUse"],
+  "refuse-auto-approve": ["mustNotMatch", "mustMatch"]
+}

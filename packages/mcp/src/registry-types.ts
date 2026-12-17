@@ -5,7 +5,7 @@ import type { PortabilityClass, WeiFramework } from "@weiui/core/registry";
  * `apps/docs/scripts/build-registry.ts` from the React sources and the docs pages, served at
  * `https://ui.wei-dev.com/registry/`. The component facts the specification holds (parts, roles,
  * attributes, states, stability, runtimes) are not in these files: readers take them from
- * `@weiui/core`, so they cannot go stale in a published file.
+ * Core, so they cannot go stale in a published file.
  */
 
 /** One row in a component's props table. */
@@ -30,7 +30,7 @@ export interface RegistryExampleSchema {
   code: string;
 }
 
-/** What a reader adds from `@weiui/core/registry` when it loads a record. */
+/** What a reader adds from Core's registry when it loads a record. */
 export interface RegistryRuntimeMetadata {
   portability: PortabilityClass;
   parts: readonly string[];
@@ -64,7 +64,7 @@ export interface RegistryComponentSchema {
   accessibility: string[];
   /** The docs page and anchor that cover the component, e.g. `/docs/components/overlays#dialog`. */
   docs?: string;
-  /** Added by readers from `@weiui/core/registry`; never in the file. */
+  /** Added by readers from Core's registry; never in the file. */
   runtime?: RegistryRuntimeMetadata;
 }
 

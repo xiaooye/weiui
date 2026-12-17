@@ -5,7 +5,7 @@ import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../../
 <Popover>
   <PopoverTrigger>Settings</PopoverTrigger>
   <PopoverContent aria-label="Display settings">
-    <label>Width <input type="text" /></label>
+    <label>Width <input class="wui-input" type="text" /></label>
     <PopoverClose>Done</PopoverClose>
   </PopoverContent>
 </Popover>

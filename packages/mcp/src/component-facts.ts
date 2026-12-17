@@ -5,26 +5,46 @@ import {
   type WeiFramework,
 } from "@weiui/core/registry";
 import { type ComponentSpec, specsOfComponent } from "@weiui/core/spec";
+import { packageName, runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
 import type { RegistryComponentSchema } from "./registry-types.js";
 
 /**
- * What an agent is told about a component, assembled from `@weiui/core`: the registry (status,
+ * What an agent is told about a component, assembled from Core: the registry (status,
  * portability, runtimes) and the specification (parts, roles, state attributes, options). The
  * docs page contributes only prose and the example. Used by the MCP tools, the CLI and
  * `apps/docs/scripts/build-llms-txt.ts`, so every surface says the same thing.
  */
 
-/** The only facts Core cannot give: heavy components are imported from a subpath, not the barrel. */
+/** The only facts Core cannot give: heavy components and the AI components are imported from a subpath, not the barrel. */
 export const IMPORT_SUBPATHS: Readonly<Record<string, string>> = {
-  Editor: "@weiui/react/editor",
-  DataTable: "@weiui/react/data-table",
-  BarChart: "@weiui/react/chart",
-  LineChart: "@weiui/react/chart",
-  AreaChart: "@weiui/react/chart",
-  PieChart: "@weiui/react/chart",
-  DonutChart: "@weiui/react/chart",
-  RadarChart: "@weiui/react/chart",
+  Editor: runtimeModule("react", "editor"),
+  DataTable: runtimeModule("react", "data-table"),
+  BarChart: runtimeModule("react", "chart"),
+  LineChart: runtimeModule("react", "chart"),
+  AreaChart: runtimeModule("react", "chart"),
+  PieChart: runtimeModule("react", "chart"),
+  DonutChart: runtimeModule("react", "chart"),
+  RadarChart: runtimeModule("react", "chart"),
+  // The AI interface components are not in the main barrel: the `react/ai` subpath holds them.
+  MessageList: runtimeModule("react", "ai"),
+  Message: runtimeModule("react", "ai"),
+  StreamingText: runtimeModule("react", "ai"),
+  CodeBlock: runtimeModule("react", "ai"),
+  PromptInput: runtimeModule("react", "ai"),
+  PromptAttachments: runtimeModule("react", "ai"),
+  PromptTrigger: runtimeModule("react", "ai"),
+  PromptSuggestions: runtimeModule("react", "ai"),
+  ToolCall: runtimeModule("react", "ai"),
+  Reasoning: runtimeModule("react", "ai"),
+  Citations: runtimeModule("react", "ai"),
+  Confirmation: runtimeModule("react", "ai"),
+  TaskList: runtimeModule("react", "ai"),
+  UsageMeter: runtimeModule("react", "ai"),
+  MessageFeedback: runtimeModule("react", "ai"),
+  SourceCard: runtimeModule("react", "ai"),
+  ResponseError: runtimeModule("react", "ai"),
+  WorkingStatus: runtimeModule("react", "ai"),
 };
 
 /** Options that are Core's plumbing: runtimes fill them (`id` is generated), no consumer needs them listed. */
@@ -231,7 +251,7 @@ export function nearest(wanted: string, candidates: Iterable<string>): string | 
 
 /** The import line for a component, with the compound names the React package exports. */
 export function importLine(name: string, compound: readonly string[] = []): string {
-  const path = IMPORT_SUBPATHS[name] ?? "@weiui/react";
+  const path = IMPORT_SUBPATHS[name] ?? runtimeModule("react");
   return `import { ${[name, ...compound.filter((item) => item !== name)].join(", ")} } from "${path}";`;
 }
 
@@ -279,6 +299,12 @@ export function renderSpec(facts: ComponentFacts, compound: readonly string[] = 
 
 const SITE = "https://ui.wei-dev.com";
 
+/** An import from WeiUI's React runtime, under the internal or the published name. */
+const REACT_IMPORT = new RegExp(
+  `^import\\s[^;]*?from\\s*["'](?:@weiui|${packageName.replace(/[/.-]/g, "\\$&")})\\/react[^"']*["'];?\\n+`,
+  "gm",
+);
+
 /**
  * The answer to "what is this component": purpose, import, parts, options, the docs page's keyboard
  * and accessibility notes, one example, and where to read more.
@@ -291,12 +317,31 @@ export function renderComponent(facts: ComponentFacts, record?: RegistryComponen
     out.push("keyboard and accessibility:", ...record.accessibility.map((note) => `- ${note}`));
   const example = record?.examples[0];
   // The import line above already says what the example imports from the package.
-  const code = example?.code.replace(
-    /^import\s[^;]*?from\s*["']@weiui\/react[^"']*["'];?\n+/gm,
-    "",
-  );
+  const code = example?.code.replace(REACT_IMPORT, "");
   if (code) out.push("example:", "```tsx", code.trim(), "```");
   const docs = record?.docs ? ` Docs: ${SITE}${record.docs}.` : "";
   out.push(`more: get_example for other runtimes or variants.${docs}`);
   return out.join("\n");
 }
+
+/** The error text for a component name Core does not know: the nearest names and where to look. */
+export function unknownComponentMessage(name: string): string {
+  const close = nearest(name, componentNames());
+  const alias = ALIASES[name];
+  const hint = close ?? alias;
+  return `Unknown component: ${name}.${hint ? ` Did you mean ${hint}?` : ""} list_components gives every name; search_components finds one by what it does.`;
+}
+
+/** Names other libraries use for a component WeiUI spells differently. */
+const ALIASES: Readonly<Record<string, string>> = {
+  Modal: "Dialog",
+  Sheet: "Drawer",
+  Dropdown: "Menu",
+  DropdownMenu: "Menu",
+  Snackbar: "Toast",
+  Toggle: "Switch",
+  TextField: "Input",
+  Popper: "Popover",
+  Progress: "ProgressBar",
+  Navbar: "AppBar",
+};
