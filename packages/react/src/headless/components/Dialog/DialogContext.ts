@@ -1,13 +1,12 @@
+import type { DialogController } from "@weiui/core";
 import { createContext, useContext } from "react";
 
+/**
+ * A new object on every render of the dialog, so that every part under it renders again and reads
+ * the controller afresh.
+ */
 export interface DialogContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  titleId: string;
-  descriptionId: string;
-  contentId: string;
-  triggerId: string;
+  controller: DialogController;
 }
 
 export const DialogContext = createContext<DialogContextValue | null>(null);

@@ -2,13 +2,16 @@
 import {
   forwardRef,
   type InputHTMLAttributes,
+  type LabelHTMLAttributes,
   type ReactNode,
   type Ref,
-  useCallback,
   useEffect,
-  useId,
+  useMemo,
   useRef,
 } from "react";
+import { useCheckbox } from "../../headless/components/Checkbox/use-checkbox";
+import { useChoiceFormReset } from "../../headless/components/Checkbox/use-choice-form-reset";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
@@ -52,74 +55,83 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       color = "primary",
       description,
       error,
+      checked,
+      defaultChecked,
+      disabled,
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
-    const generatedId = useId();
     const ctx = useFieldContext();
-    const inputId = id ?? ctx?.fieldId ?? generatedId;
-    const descriptionId = `${inputId}-desc`;
-    const errorId = `${inputId}-error`;
     const hasDescription = description != null;
     const hasErrorString = typeof error === "string" && error.length > 0;
-    const isInvalid = Boolean(
-      invalid ??
-        ctx?.hasError ??
-        (typeof error === "boolean" ? error : hasErrorString || undefined),
-    );
+    const controller = useCheckbox({
+      id: id ?? ctx?.fieldId,
+      defaultChecked,
+      checked,
+      indeterminate,
+      disabled: disabled ?? ctx?.disabled,
+      // An explicit `invalid` first, then the enclosing field's error, then this checkbox's own.
+      invalid: Boolean(
+        invalid ??
+          ctx?.hasError ??
+          (typeof error === "boolean" ? error : hasErrorString || undefined),
+      ),
+    });
 
     const innerRef = useRef<HTMLInputElement | null>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
+    useChoiceFormReset(controller, innerRef);
 
-    const extraDescribedBy: string[] = [];
-    if (hasDescription) extraDescribedBy.push(descriptionId);
-    if (hasErrorString) extraDescribedBy.push(errorId);
-    const existingDescribedBy = props["aria-describedby"] as string | undefined;
-    const combined =
-      [existingDescribedBy, ...extraDescribedBy].filter(Boolean).join(" ") || undefined;
-    const describedBy = computeFieldDescribedBy(ctx, combined);
-
+    // The mixed state is a property of the input element, not an attribute: it is set on the node,
+    // when it changes. A click clears it in the browser, and it stays cleared until the owner
+    // changes `indeterminate` again.
+    const mixed = controller.isIndeterminate();
     useEffect(() => {
-      if (innerRef.current) {
-        innerRef.current.indeterminate = !!indeterminate;
-      }
-    }, [indeterminate]);
+      if (innerRef.current) innerRef.current.indeterminate = mixed;
+    }, [mixed]);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    const setRef = useCallback(mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
-
+    // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
+    // cannot see it inside a spread.
+    const labelProps = domProps<LabelHTMLAttributes<HTMLLabelElement>>(controller.getLabelProps());
     const sizeClass = size === "sm" ? "wui-checkbox--sm" : size === "lg" ? "wui-checkbox--lg" : "";
     const colorClass = color !== "primary" ? `wui-checkbox--color-${color}` : "";
-    const resolvedDisabled = props.disabled ?? ctx?.disabled;
     return (
-      <div className={cn("wui-checkbox", sizeClass, colorClass, className)}>
+      <div
+        {...domProps(controller.getRootProps())}
+        className={cn("wui-checkbox", sizeClass, colorClass, className)}
+      >
         <div className="wui-checkbox__row">
           <input
             ref={setRef}
-            type="checkbox"
-            id={inputId}
+            {...domProps(
+              controller.getInputProps({
+                description: hasDescription,
+                error: hasErrorString,
+                describedBy: {
+                  before: describedBy,
+                  after: computeFieldDescribedBy(ctx, undefined),
+                },
+              }),
+              props,
+            )}
             className="wui-checkbox__input"
-            aria-checked={indeterminate ? "mixed" : undefined}
-            aria-invalid={isInvalid || undefined}
-            data-invalid={isInvalid || undefined}
-            aria-describedby={describedBy}
-            {...props}
-            disabled={resolvedDisabled}
           />
           {label && (
-            <label htmlFor={inputId} className="wui-checkbox__label">
+            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-checkbox__label">
               {label}
             </label>
           )}
         </div>
         {hasDescription && (
-          <p id={descriptionId} className="wui-checkbox__description">
+          <p {...domProps(controller.getDescriptionProps())} className="wui-checkbox__description">
             {description}
           </p>
         )}
         {hasErrorString && (
-          <p id={errorId} className="wui-checkbox__error" role="alert">
-            {error as string}
+          <p {...domProps(controller.getErrorProps())} className="wui-checkbox__error">
+            {error}
           </p>
         )}
       </div>

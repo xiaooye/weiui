@@ -1,31 +1,18 @@
 "use client";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { useTabsContext } from "./TabsContext";
+import { type ButtonHTMLAttributes, type ReactNode, useContext } from "react";
+import { domProps } from "../../utils/dom-props";
+import { TabsListContext, useTabsContext } from "./TabsContext";
 
 export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   value: string;
   children: ReactNode;
 }
 
-export function TabsTrigger({ value, children, onKeyDown, ...props }: TabsTriggerProps) {
-  const { activeValue, onValueChange, baseId } = useTabsContext();
-  const isActive = activeValue === value;
+export function TabsTrigger({ value, children, ...props }: TabsTriggerProps) {
+  const { controller } = useTabsContext();
+  const list = useContext(TabsListContext);
   return (
-    <button
-      type="button"
-      role="tab"
-      id={`${baseId}-trigger-${value}`}
-      aria-selected={isActive}
-      aria-controls={`${baseId}-content-${value}`}
-      tabIndex={isActive ? 0 : -1}
-      onClick={() => onValueChange(value)}
-      onKeyDown={(e) => onKeyDown?.(e)}
-      {...props}
-      data-wui-component="tabs"
-      data-part="trigger"
-      data-state={isActive ? "active" : "inactive"}
-      data-selected={isActive ? "" : undefined}
-    >
+    <button {...domProps(controller.getTriggerProps(value, props.disabled, list), props)}>
       {children}
     </button>
   );

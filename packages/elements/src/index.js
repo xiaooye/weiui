@@ -28,6 +28,11 @@ function applyDOMProps(element, dom = {}) {
     element.removeEventListener(name, handler);
   const listeners = [];
   for (const [name, value] of Object.entries(dom.attributes ?? {})) {
+    // An ARIA state is a word, not a boolean attribute: "false" says something that absence does not.
+    if (name.startsWith("aria-") && typeof value === "boolean") {
+      element.setAttribute(name, String(value));
+      continue;
+    }
     if (value === false || value === null || value === undefined) {
       element.removeAttribute(name);
       if (name in element && typeof element[name] === "boolean") element[name] = false;
@@ -80,7 +85,16 @@ class ControllerElement extends HTMLElementBase {
   watch(controller) {
     this._unsubscribe?.();
     this._controller = controller;
-    this._unsubscribe = controller.subscribe(() => this.render());
+    // A render replaces every node inside, the focused one with them. Core's IDs are the same from
+    // one render to the next, so focus goes back to the node that took the focused one's place.
+    this._unsubscribe = controller.subscribe(() => {
+      const active = this.ownerDocument?.activeElement;
+      const focusedId = active && this.contains(active) ? active.id : "";
+      this.render();
+      if (!focusedId || this.contains(this.ownerDocument.activeElement)) return;
+      const successor = this.ownerDocument.getElementById(focusedId);
+      if (successor && this.contains(successor)) successor.focus({ preventScroll: true });
+    });
   }
 }
 function visualElement(component, options = {}) {

@@ -1,4 +1,5 @@
 "use client";
+import { createSidebarController, type SidebarController } from "@weiui/core";
 import {
   type ButtonHTMLAttributes,
   Children,
@@ -10,12 +11,19 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
-  useState,
 } from "react";
-import { type UseDisclosureProps, useDisclosure } from "../../headless";
+import type { UseDisclosureProps } from "../../headless";
+import { useSidebar, useSidebarSubmenu } from "../../headless/components/Sidebar/use-sidebar";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
+/**
+ * A new object on every render of the sidebar, so that every part under it renders again and reads
+ * the controller afresh. `isCollapsed` and `onToggle` are the controller's, for the callers of
+ * `useSidebarContext` that read them.
+ */
 interface SidebarContextValue {
+  controller: SidebarController;
   isCollapsed: boolean;
   onToggle: () => void;
 }
@@ -28,6 +36,16 @@ function useSidebarContext(): SidebarContextValue {
   return ctx;
 }
 
+/**
+ * The sidebar an item or a group rendered outside any Sidebar belongs to: one that is never
+ * collapsed. Nothing changes it — those parts only read it.
+ */
+const DETACHED_SIDEBAR = createSidebarController({ id: "sidebar" });
+
+function useSidebarController(): SidebarController {
+  return useContext(SidebarContext)?.controller ?? DETACHED_SIDEBAR;
+}
+
 export interface SidebarProps extends HTMLAttributes<HTMLElement>, UseDisclosureProps {
   /** Sidebar content — typically SidebarHeader, SidebarContent, and SidebarFooter. */
   children: ReactNode;
@@ -35,15 +53,22 @@ export interface SidebarProps extends HTMLAttributes<HTMLElement>, UseDisclosure
 
 export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
   ({ children, className, defaultOpen, open, onOpenChange, ...props }, ref) => {
-    const { isOpen: isCollapsed, onToggle } = useDisclosure({ defaultOpen, open, onOpenChange });
+    // Here the disclosure props' "open" has always meant collapsed.
+    const controller = useSidebar({
+      id: props.id,
+      defaultCollapsed: defaultOpen,
+      collapsed: open,
+      onCollapsedChange: onOpenChange,
+    });
 
     return (
-      <SidebarContext.Provider value={{ isCollapsed, onToggle }}>
+      <SidebarContext.Provider
+        value={{ controller, isCollapsed: controller.isCollapsed(), onToggle: controller.toggle }}
+      >
         <aside
           ref={ref}
+          {...domProps(controller.getRootProps(), props)}
           className={cn("wui-sidebar", className)}
-          data-collapsed={isCollapsed ? "" : undefined}
-          {...props}
         >
           {children}
         </aside>
@@ -89,9 +114,10 @@ export interface SidebarItemProps extends ButtonHTMLAttributes<HTMLButtonElement
 
 export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(
   ({ active, icon, tooltip, asChild = false, className, children, ...props }, ref) => {
-    const ctx = useContext(SidebarContext);
-    const isCollapsed = ctx?.isCollapsed ?? false;
-    const tipText = tooltip ?? (typeof children === "string" ? children : undefined);
+    const controller = useSidebarController();
+    // Its name while collapsed. A title the consumer gave stays theirs.
+    const label = props.title ?? tooltip ?? (typeof children === "string" ? children : undefined);
+    const item = controller.getItemProps({ active, label });
 
     const content = (
       <>
@@ -112,12 +138,9 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(
       const child = Children.only(children) as ReactElement<Record<string, unknown>>;
       const childProps = (child.props ?? {}) as { className?: string };
       return cloneElement(child, {
-        ...props,
+        ...domProps(item, props),
         ref,
         className: cn("wui-sidebar__item", childProps.className, className),
-        "data-active": active ? "" : undefined,
-        "aria-current": active ? "page" : undefined,
-        title: isCollapsed && tipText ? tipText : undefined,
         children: content,
       } as Record<string, unknown>);
     }
@@ -125,12 +148,8 @@ export const SidebarItem = forwardRef<HTMLButtonElement, SidebarItemProps>(
     return (
       <button
         ref={ref}
-        type="button"
+        {...domProps(item, { type: "button" as const, ...props })}
         className={cn("wui-sidebar__item", className)}
-        data-active={active ? "" : undefined}
-        aria-current={active ? "page" : undefined}
-        title={isCollapsed && tipText ? tipText : undefined}
-        {...props}
       >
         {content}
       </button>
@@ -145,25 +164,17 @@ export interface SidebarTriggerProps extends ButtonHTMLAttributes<HTMLButtonElem
 }
 
 export const SidebarTrigger = forwardRef<HTMLButtonElement, SidebarTriggerProps>(
-  ({ className, onClick, "aria-label": ariaLabel = "Toggle sidebar", children, ...props }, ref) => {
-    const ctx = useSidebarContext();
+  ({ className, "aria-label": ariaLabel = "Toggle sidebar", children, ...props }, ref) => {
+    const { controller } = useSidebarContext();
     return (
       <button
         ref={ref}
-        type="button"
+        {...domProps(controller.getTriggerProps(), { "aria-label": ariaLabel, ...props })}
         className={cn("wui-sidebar__trigger", className)}
-        aria-label={ariaLabel}
-        aria-expanded={!ctx.isCollapsed}
-        aria-controls="wui-sidebar-content"
-        onClick={(e) => {
-          ctx.onToggle();
-          onClick?.(e);
-        }}
-        {...props}
       >
         {children ?? (
           <span aria-hidden="true" className="wui-sidebar__trigger-icon">
-            {ctx.isCollapsed ? "\u2630" : "\u2190"}
+            {controller.isCollapsed() ? "\u2630" : "\u2190"}
           </span>
         )}
       </button>
@@ -178,12 +189,18 @@ export interface SidebarGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export const SidebarGroup = forwardRef<HTMLDivElement, SidebarGroupProps>(
-  ({ className, children, ...props }, ref) => (
-    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    <div ref={ref} role="group" className={cn("wui-sidebar__group", className)} {...props}>
-      {children}
-    </div>
-  ),
+  ({ className, children, ...props }, ref) => {
+    const controller = useSidebarController();
+    return (
+      <div
+        ref={ref}
+        {...domProps(controller.getGroupProps(), props)}
+        className={cn("wui-sidebar__group", className)}
+      >
+        {children}
+      </div>
+    );
+  },
 );
 SidebarGroup.displayName = "SidebarGroup";
 
@@ -213,22 +230,16 @@ export interface SidebarSubMenuProps extends HTMLAttributes<HTMLDivElement> {
 
 export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
   ({ label, icon, defaultOpen, open, onOpenChange, className, children, ...props }, ref) => {
-    const isControlled = open !== undefined;
-    const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false);
-    const isOpen = isControlled ? open : uncontrolled;
-    const toggle = () => {
-      const next = !isOpen;
-      if (!isControlled) setUncontrolled(next);
-      onOpenChange?.(next);
-    };
+    const submenu = useSidebarSubmenu({ defaultOpen, open, onOpenChange });
     return (
-      <div ref={ref} className={cn("wui-sidebar__submenu", className)} {...props}>
+      <div
+        ref={ref}
+        {...domProps(submenu.getRootProps(), props)}
+        className={cn("wui-sidebar__submenu", className)}
+      >
         <button
-          type="button"
+          {...domProps(submenu.getTriggerProps())}
           className="wui-sidebar__item wui-sidebar__submenu-trigger"
-          aria-expanded={isOpen}
-          data-open={isOpen || undefined}
-          onClick={toggle}
         >
           {icon && (
             <span className="wui-sidebar__icon" aria-hidden="true">
@@ -236,17 +247,12 @@ export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
             </span>
           )}
           <span className="wui-sidebar__label">{label}</span>
-          <span
-            className="wui-sidebar__submenu-chevron"
-            aria-hidden="true"
-            data-open={isOpen || undefined}
-          >
+          <span {...domProps(submenu.getIndicatorProps())} className="wui-sidebar__submenu-chevron">
             {"\u25B8"}
           </span>
         </button>
-        {isOpen && (
-          // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-          <div className="wui-sidebar__submenu-children" role="group">
+        {submenu.isOpen() && (
+          <div {...domProps(submenu.getContentProps())} className="wui-sidebar__submenu-children">
             {children}
           </div>
         )}

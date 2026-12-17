@@ -1,2 +1,212 @@
-// Reserved for this component's controller: its migration fills it in.
-export {};
+import { mergeDOMProps, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { createStore } from "../store";
+import { createDialogController, type DialogController, type DialogOptions } from "./dialog";
+import type { DisclosureState } from "./disclosure";
+import { baseController, type Controller } from "./shared";
+
+/** The edge of the page a drawer slides in from. */
+export type DrawerSide = "left" | "right" | "top" | "bottom";
+
+/** What a swipe reads from a pointer event. Structural, as Core reads every event. */
+export interface SwipePointerEvent extends WeiUIEvent {
+  pointerId?: number;
+  pointerType?: string;
+  button?: number;
+  clientX?: number;
+  clientY?: number;
+  /** When the event happened, in milliseconds: the speed of a flick is measured from it. */
+  timeStamp?: number;
+}
+
+export interface SwipeDismissState {
+  /** How far the element is dragged toward the edge it leaves by, in pixels; 0 while not dragged. */
+  offset: number;
+}
+export interface SwipeDismissOptions {
+  /** The edge the element came in from, and so leaves by. Give an accessor when it can change. */
+  side: DrawerSide | (() => DrawerSide);
+  /** Whether a drag may start now; asked as each one starts. @default always */
+  enabled?: () => boolean;
+  /** Called when a drag is released far enough, or fast enough, toward the edge. */
+  onDismiss: () => void;
+}
+export interface SwipeDismissController extends Controller<SwipeDismissState> {
+  /** The listeners that follow the drag, and while it lasts the transform that shows it. */
+  getSwipeProps(): WeiDOMProps;
+}
+
+/** A release this far toward the edge dismisses, in pixels. */
+const DISMISS_DISTANCE = 50;
+/**
+ * A flick dismisses too: this fast (pixels per millisecond) — with at least this much travel, so
+ * that a stray tap, timed coarsely, does not count as one.
+ */
+const FLICK_SPEED = 0.3;
+const FLICK_DISTANCE = 10;
+
+/**
+ * Holds the pointer on the element for the drag, or lets it go: what the event's element offers,
+ * read structurally. Not every environment can capture a pointer; the drag works without it.
+ */
+function capturePointer(element: unknown, pointerId: number, hold: boolean): void {
+  if (typeof element !== "object" || element === null) return;
+  const capture = (element as { setPointerCapture?: unknown; releasePointerCapture?: unknown })[
+    hold ? "setPointerCapture" : "releasePointerCapture"
+  ];
+  if (typeof capture !== "function") return;
+  try {
+    capture.call(element, pointerId);
+  } catch {
+    // The pointer was already released, or cannot be captured here: the drag goes on regardless.
+  }
+}
+
+/**
+ * Drag to dismiss: an element that came in from `side` follows a pointer dragged back toward that
+ * edge — never past where it rests — and is dismissed when let go far enough, or flicked.
+ */
+export function createSwipeDismissController(options: SwipeDismissOptions): SwipeDismissController {
+  const store = createStore<SwipeDismissState>({ offset: 0 });
+  const side = () => (typeof options.side === "function" ? options.side() : options.side);
+  const horizontal = () => side() === "left" || side() === "right";
+  /** The part of a movement that goes toward the edge; the rest is ignored. */
+  const towardEdge = (delta: number) =>
+    side() === "right" || side() === "bottom" ? Math.max(0, delta) : Math.min(0, delta);
+  let drag: {
+    pointerId: number;
+    element: unknown;
+    startX: number;
+    startY: number;
+    startTime: number;
+    x: number;
+    y: number;
+    time: number;
+  } | null = null;
+  const travel = (current: NonNullable<typeof drag>) =>
+    towardEdge(horizontal() ? current.x - current.startX : current.y - current.startY);
+
+  const end = (event: SwipePointerEvent) => {
+    const current = drag;
+    if (current === null || event.pointerId !== current.pointerId) return;
+    drag = null;
+    store.setState({ offset: 0 });
+    capturePointer(current.element, current.pointerId, false);
+    const distance = Math.abs(travel(current));
+    const speed = distance / Math.max(1, current.time - current.startTime);
+    if (distance >= DISMISS_DISTANCE || (speed >= FLICK_SPEED && distance >= FLICK_DISTANCE))
+      options.onDismiss();
+  };
+
+  return {
+    ...baseController(store),
+    getSwipeProps: () => {
+      const offset = store.getState().offset;
+      const listeners = {
+        pointerdown: (event: SwipePointerEvent) => {
+          if (options.enabled?.() === false) return;
+          // A mouse drags with its main button only; touch and pen with any contact.
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          const { pointerId, clientX, clientY } = event;
+          if (pointerId === undefined || clientX === undefined || clientY === undefined) return;
+          const time = event.timeStamp ?? 0;
+          drag = {
+            pointerId,
+            element: event.currentTarget,
+            startX: clientX,
+            startY: clientY,
+            startTime: time,
+            x: clientX,
+            y: clientY,
+            time,
+          };
+          capturePointer(event.currentTarget, pointerId, true);
+        },
+        pointermove: (event: SwipePointerEvent) => {
+          if (drag === null || event.pointerId !== drag.pointerId) return;
+          drag.x = event.clientX ?? drag.x;
+          drag.y = event.clientY ?? drag.y;
+          drag.time = event.timeStamp ?? drag.time;
+          store.setState({ offset: travel(drag) });
+        },
+        pointerup: end,
+        pointercancel: end,
+      };
+      // The transform only while dragged, so as not to fight the stylesheet's own animation.
+      if (offset === 0) return { listeners };
+      const transform = horizontal() ? `translateX(${offset}px)` : `translateY(${offset}px)`;
+      return { listeners, style: { transform } };
+    },
+  };
+}
+
+export interface DrawerState extends DisclosureState {
+  /** How far the open drawer is dragged toward its edge, in pixels; 0 while not dragged. */
+  dragOffset: number;
+}
+export interface DrawerOptions extends Omit<DialogOptions, "component" | "modal"> {
+  /** Give an accessor when the owner can change it. @default "right" */
+  side?: DrawerSide | (() => DrawerSide);
+  /**
+   * Whether a drag toward the drawer's edge may dismiss it; asked as each drag starts. The runtime
+   * answers from what it knows of the reader, a preference for reduced motion. @default always
+   */
+  swipeable?: () => boolean;
+}
+/**
+ * A drawer is a modal dialog that slides in from an edge of the page, and can be dragged back out
+ * through it. It has no title or description parts: its content is named by the owner.
+ */
+export interface DrawerController
+  extends Omit<
+      DialogController,
+      "getState" | "subscribe" | "getTitleProps" | "getDescriptionProps"
+    >,
+    Controller<DrawerState> {
+  getSide(): DrawerSide;
+}
+
+/** The dialog relationships a drawer's content does not have: it has no title or description. */
+const UNNAMED = new Set(["aria-labelledby", "aria-describedby"]);
+
+export function createDrawerController(options: DrawerOptions): DrawerController {
+  const getSide = () =>
+    typeof options.side === "function" ? options.side() : (options.side ?? "right");
+  const dialog = createDialogController({ ...options, component: "drawer", modal: true });
+  const swipe = createSwipeDismissController({
+    side: getSide,
+    enabled: () => dialog.isOpen() && (options.swipeable?.() ?? true),
+    onDismiss: () => dialog.close(),
+  });
+  // One snapshot of both, replaced only when either changes: a runtime may compare it by identity.
+  let snapshot: DrawerState = { open: dialog.getState().open, dragOffset: 0 };
+  const getState = (): DrawerState => {
+    const open = dialog.getState().open;
+    const dragOffset = swipe.getState().offset;
+    if (snapshot.open !== open || snapshot.dragOffset !== dragOffset)
+      snapshot = { open, dragOffset };
+    return snapshot;
+  };
+  return {
+    ...dialog,
+    getState,
+    subscribe: (listener) => {
+      const stopDialog = dialog.subscribe(() => listener(getState()));
+      const stopSwipe = swipe.subscribe(() => listener(getState()));
+      return () => {
+        stopDialog();
+        stopSwipe();
+      };
+    },
+    getSide,
+    getContentProps: (content) => {
+      const props = mergeDOMProps(dialog.getContentProps(content), swipe.getSwipeProps());
+      const attributes = Object.entries(props.attributes ?? {}).filter(
+        ([name]) => !UNNAMED.has(name),
+      );
+      return {
+        ...props,
+        attributes: { ...Object.fromEntries(attributes), "data-side": getSide() },
+      };
+    },
+  };
+}

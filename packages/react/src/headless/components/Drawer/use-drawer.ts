@@ -1,0 +1,72 @@
+import {
+  createDrawerController,
+  createSwipeDismissController,
+  type DrawerController,
+  type DrawerSide,
+  type SwipeDismissController,
+} from "@weiui/core";
+import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useId } from "../../hooks/use-id";
+
+export interface UseDrawerOptions {
+  /** The drawer's ID; its parts' IDs are derived from it. Generated when absent. */
+  id?: string;
+  /** Open at first, when the drawer holds its own state. */
+  defaultOpen?: boolean;
+  /** Whether it is open, when the owner holds the state. */
+  open?: boolean;
+  /** Called with the open state an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** Edge the drawer slides in from. @default "right" */
+  side?: DrawerSide;
+}
+
+/** Whether the reader asked for less motion: then nothing follows a drag. */
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+}
+
+/**
+ * Core's drawer, bound to the calling component: the component renders again when the drawer
+ * changes — a drag included — and the controller always reads the options of the latest render.
+ */
+export function useDrawer(options: UseDrawerOptions): DrawerController {
+  const generatedId = useId("drawer");
+  const latest = useLatest(options);
+  const [controller] = useCoreController(() =>
+    createDrawerController({
+      id: options.id ?? generatedId,
+      defaultOpen: options.defaultOpen,
+      open: () => latest.current.open,
+      onOpenChange: (next) => latest.current.onOpenChange?.(next),
+      side: () => latest.current.side ?? "right",
+      swipeable: () => !prefersReducedMotion(),
+      // The content is rendered only while open, and through its exit animation.
+      closedContent: "unmounted",
+      // As a dialog's: see `useDialog`.
+      ignoreHandledEscape: true,
+      outsideInteraction: "reported",
+    }),
+  );
+  return controller;
+}
+
+export interface UseSwipeDismissOptions {
+  side: DrawerSide;
+  onDismiss: () => void;
+  enabled?: boolean;
+}
+
+/** Core's swipe-to-dismiss on its own, bound to the calling component. */
+export function useSwipeDismiss(options: UseSwipeDismissOptions): SwipeDismissController {
+  const latest = useLatest(options);
+  const [controller] = useCoreController(() =>
+    createSwipeDismissController({
+      side: () => latest.current.side,
+      enabled: () => (latest.current.enabled ?? true) && !prefersReducedMotion(),
+      onDismiss: () => latest.current.onDismiss(),
+    }),
+  );
+  return controller;
+}

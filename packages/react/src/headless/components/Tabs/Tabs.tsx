@@ -1,9 +1,8 @@
 "use client";
-import { createTabsController } from "@weiui/core";
-import { type HTMLAttributes, type ReactNode, useEffect } from "react";
-import { useCoreController, useLatest } from "../../hooks/use-core-controller";
-import { useId } from "../../hooks/use-id";
+import type { HTMLAttributes, ReactNode } from "react";
+import { domProps } from "../../utils/dom-props";
 import { TabsContext } from "./TabsContext";
+import { useTabs } from "./use-tabs";
 
 export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -13,24 +12,10 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function Tabs({ children, defaultValue = "", value, onValueChange, ...rest }: TabsProps) {
-  const baseId = useId("tabs");
-  const callbackRef = useLatest(onValueChange);
-  const [controller, state] = useCoreController(() =>
-    createTabsController({
-      id: baseId,
-      defaultValue,
-      onValueChange: (next) => callbackRef.current?.(next),
-    }),
-  );
-  useEffect(() => {
-    if (value !== undefined && state.value !== value) controller.syncValue(value);
-  }, [controller, state.value, value]);
-  const activeValue = value ?? state.value;
+  const controller = useTabs({ id: rest.id, defaultValue, value, onValueChange });
   return (
-    <TabsContext.Provider value={{ activeValue, onValueChange: controller.select, baseId }}>
-      <div data-wui-component="tabs" data-part="root" {...rest}>
-        {children}
-      </div>
+    <TabsContext.Provider value={{ controller }}>
+      <div {...domProps(controller.getRootProps(), rest)}>{children}</div>
     </TabsContext.Provider>
   );
 }

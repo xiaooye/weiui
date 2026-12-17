@@ -1,5 +1,7 @@
 "use client";
-import { forwardRef, type ReactNode, useState } from "react";
+import { forwardRef, type ReactNode } from "react";
+import { usePagination } from "../../headless/components/Pagination/use-pagination";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export type PaginationSize = "sm" | "md" | "lg";
@@ -33,24 +35,6 @@ export interface PaginationProps {
   className?: string;
 }
 
-function getPageRange(page: number, totalPages: number, siblings: number): (number | "...")[] {
-  if (totalPages <= 5 + siblings * 2) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
-  }
-
-  const range: (number | "...")[] = [];
-  const start = Math.max(2, page - siblings);
-  const end = Math.min(totalPages - 1, page + siblings);
-
-  range.push(1);
-  if (start > 2) range.push("...");
-  for (let i = start; i <= end; i++) range.push(i);
-  if (end < totalPages - 1) range.push("...");
-  if (totalPages > 1) range.push(totalPages);
-
-  return range;
-}
-
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(
   (
     {
@@ -70,112 +54,73 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
     },
     ref,
   ) => {
-    const pages = getPageRange(page, totalPages, siblingCount);
-    const [jumpValue, setJumpValue] = useState("");
-
-    const submitJump = () => {
-      const n = parseInt(jumpValue, 10);
-      // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-      if (!isNaN(n) && n >= 1 && n <= totalPages) {
-        onPageChange(n);
-        setJumpValue("");
-      }
-    };
+    const controller = usePagination({
+      page,
+      totalPages,
+      onPageChange,
+      siblingCount,
+      pageSize,
+      onPageSizeChange,
+      total,
+      size,
+    });
 
     const totalLabel = (() => {
-      if (!showTotal) return null;
-      if (total === undefined || pageSize === undefined) return null;
-      const start = (page - 1) * pageSize + 1;
-      const end = Math.min(page * pageSize, total);
-      if (typeof showTotal === "function") return showTotal(total, [start, end]);
-      return `${start}–${end} of ${total}`;
+      if (!showTotal || total === undefined) return null;
+      const range = controller.getShownRange();
+      if (range === undefined) return null;
+      if (typeof showTotal === "function") return showTotal(total, range);
+      return `${range[0]}–${range[1]} of ${total}`;
     })();
 
     return (
       <nav
         ref={ref}
+        {...domProps(controller.getRootProps())}
         className={cn("wui-pagination", className)}
-        data-size={size}
-        aria-label="Pagination"
       >
         {totalLabel !== null && <span className="wui-pagination__total">{totalLabel}</span>}
         {showFirstLast && (
-          <button
-            type="button"
-            className="wui-pagination__btn"
-            onClick={() => onPageChange(1)}
-            disabled={page <= 1}
-            data-disabled={page <= 1 || undefined}
-            aria-label="First page"
-          >
-            {"\u00AB"}
+          <button {...domProps(controller.getFirstProps())} className="wui-pagination__btn">
+            {"«"}
           </button>
         )}
-        <button
-          type="button"
-          className="wui-pagination__btn"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1}
-          data-disabled={page <= 1 || undefined}
-          aria-label="Previous page"
-        >
+        <button {...domProps(controller.getPreviousProps())} className="wui-pagination__btn">
           &lsaquo;
         </button>
-        {pages.map((p, i) =>
-          p === "..." ? (
+        {controller.getPageItems().map((item) =>
+          item.type === "ellipsis" ? (
             <span
-              key={`ellipsis-${
-                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                i
-              }`}
+              key={`ellipsis-${item.side}`}
+              {...domProps(controller.getEllipsisProps())}
               className="wui-pagination__ellipsis"
-              aria-hidden="true"
             >
               &hellip;
             </span>
           ) : (
             <button
-              key={p}
-              type="button"
+              key={item.page}
+              {...domProps(controller.getItemProps(item.page))}
               className="wui-pagination__btn"
-              data-active={p === page || undefined}
-              aria-current={p === page ? "page" : undefined}
-              onClick={() => onPageChange(p)}
             >
-              {p}
+              {item.page}
             </button>
           ),
         )}
-        <button
-          type="button"
-          className="wui-pagination__btn"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages}
-          data-disabled={page >= totalPages || undefined}
-          aria-label="Next page"
-        >
+        <button {...domProps(controller.getNextProps())} className="wui-pagination__btn">
           &rsaquo;
         </button>
         {showFirstLast && (
-          <button
-            type="button"
-            className="wui-pagination__btn"
-            onClick={() => onPageChange(totalPages)}
-            disabled={page >= totalPages}
-            data-disabled={page >= totalPages || undefined}
-            aria-label="Last page"
-          >
-            {"\u00BB"}
+          <button {...domProps(controller.getLastProps())} className="wui-pagination__btn">
+            {"»"}
           </button>
         )}
         {pageSizeOptions && onPageSizeChange && pageSize !== undefined && (
           <label className="wui-pagination__page-size">
             <span className="wui-pagination__page-size-label">Per page</span>
             <select
+              {...domProps(controller.getPageSizeSelectProps())}
               className="wui-pagination__page-size-select"
-              value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              aria-label="Rows per page"
             >
               {pageSizeOptions.map((opt) => (
                 <option key={opt} value={opt}>
@@ -189,20 +134,8 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
           <span className="wui-pagination__jump">
             <span className="wui-pagination__jump-label">Go to</span>
             <input
-              type="number"
-              min={1}
-              max={totalPages}
-              value={jumpValue}
-              onChange={(e) => setJumpValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  submitJump();
-                }
-              }}
-              onBlur={submitJump}
+              {...domProps(controller.getJumpInputProps())}
               className="wui-pagination__jump-input"
-              aria-label="Jump to page"
             />
           </span>
         )}

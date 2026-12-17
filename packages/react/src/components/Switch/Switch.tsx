@@ -1,5 +1,16 @@
 "use client";
-import { forwardRef, type InputHTMLAttributes, type ReactNode, useId } from "react";
+import {
+  forwardRef,
+  type InputHTMLAttributes,
+  type LabelHTMLAttributes,
+  type ReactNode,
+  type Ref,
+  useMemo,
+  useRef,
+} from "react";
+import { useChoiceFormReset } from "../../headless/components/Checkbox/use-choice-form-reset";
+import { useSwitch } from "../../headless/components/Switch/use-switch";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
@@ -16,42 +27,74 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   offLabel?: ReactNode;
 }
 
+function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
+  return (value: T | null) => {
+    for (const ref of refs) {
+      if (!ref) continue;
+      if (typeof ref === "function") ref(value);
+      else (ref as React.MutableRefObject<T | null>).current = value;
+    }
+  };
+}
+
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
-  ({ label, className, id, invalid, size = "md", onLabel, offLabel, ...props }, ref) => {
-    const generatedId = useId();
+  (
+    {
+      label,
+      className,
+      id,
+      invalid,
+      size = "md",
+      onLabel,
+      offLabel,
+      checked,
+      defaultChecked,
+      disabled,
+      "aria-describedby": describedBy,
+      ...props
+    },
+    ref,
+  ) => {
     const ctx = useFieldContext();
-    const inputId = id ?? ctx?.fieldId ?? generatedId;
-    const describedBy = computeFieldDescribedBy(
-      ctx,
-      props["aria-describedby"] as string | undefined,
-    );
-    const resolvedInvalid = invalid ?? ctx?.hasError ?? undefined;
-    const resolvedDisabled = props.disabled ?? ctx?.disabled;
+    const controller = useSwitch({
+      id: id ?? ctx?.fieldId,
+      defaultChecked,
+      checked,
+      disabled: disabled ?? ctx?.disabled,
+      // An explicit `invalid` first, then the enclosing field's error.
+      invalid: Boolean(invalid ?? ctx?.hasError),
+    });
+    const innerRef = useRef<HTMLInputElement | null>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
+    useChoiceFormReset(controller, innerRef);
+    // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
+    // cannot see it inside a spread.
+    const labelProps = domProps<LabelHTMLAttributes<HTMLLabelElement>>(controller.getLabelProps());
     const sizeClass = size === "sm" ? "wui-switch--sm" : size === "lg" ? "wui-switch--lg" : "";
     const hasTrackLabels = onLabel != null || offLabel != null;
     return (
       <div
+        {...domProps(controller.getRootProps())}
         className={cn(
           "wui-switch",
           sizeClass,
           hasTrackLabels && "wui-switch--with-track-labels",
           className,
         )}
-        data-disabled={resolvedDisabled || undefined}
       >
         <span className="wui-switch__control">
           <input
-            ref={ref}
-            type="checkbox"
-            // biome-ignore lint/a11y/useAriaPropsForRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-            role="switch"
-            id={inputId}
+            ref={setRef}
+            {...domProps(
+              controller.getInputProps({
+                describedBy: {
+                  before: describedBy,
+                  after: computeFieldDescribedBy(ctx, undefined),
+                },
+              }),
+              props,
+            )}
             className="wui-switch__input"
-            aria-invalid={resolvedInvalid || undefined}
-            data-invalid={resolvedInvalid || undefined}
-            aria-describedby={describedBy}
-            {...props}
-            disabled={resolvedDisabled}
           />
           {hasTrackLabels && (
             <>
@@ -75,7 +118,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           )}
         </span>
         {label && (
-          <label htmlFor={inputId} className="wui-switch__label">
+          <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-switch__label">
             {label}
           </label>
         )}

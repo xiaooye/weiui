@@ -1,21 +1,23 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
-import { useOutsideClick } from "../../hooks/use-outside-click";
+import { domProps } from "../../utils/dom-props";
 import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
+import { useOutsidePress } from "./use-dialog";
 
 export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-export function DialogContent({ children, onKeyDown, ...props }: DialogContentProps) {
-  const { isOpen, onClose, contentId, titleId, descriptionId } = useDialogContext();
+export function DialogContent({ children, ...props }: DialogContentProps) {
+  const { controller } = useDialogContext();
+  const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen);
-  useOutsideClick(contentRef, onClose, isOpen);
+  useOutsidePress(contentRef, controller, isOpen);
 
   useEffect(() => {
     if (isOpen) {
@@ -41,25 +43,7 @@ export function DialogContent({ children, onKeyDown, ...props }: DialogContentPr
   if (!isOpen) return null;
 
   return (
-    <div
-      ref={contentRef}
-      id={contentId}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      data-wui-component="dialog"
-      data-part="content"
-      data-state="open"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-        }
-        onKeyDown?.(e);
-      }}
-      {...props}
-    >
+    <div ref={contentRef} {...domProps(controller.getContentProps(), props)}>
       {children}
     </div>
   );

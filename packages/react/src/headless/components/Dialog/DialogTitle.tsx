@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import { domProps } from "../../utils/dom-props";
 import { useDialogContext } from "./DialogContext";
 
 export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
@@ -6,10 +7,6 @@ export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 }
 
 export function DialogTitle({ children, ...props }: DialogTitleProps) {
-  const { titleId } = useDialogContext();
-  return (
-    <h2 id={titleId} data-wui-component="dialog" data-part="title" {...props}>
-      {children}
-    </h2>
-  );
+  const { controller } = useDialogContext();
+  return <h2 {...domProps(controller.getTitleProps(), props)}>{children}</h2>;
 }

@@ -1,33 +1,31 @@
 "use client";
+import type { DrawerController } from "@weiui/core";
 import {
   type ButtonHTMLAttributes,
   createContext,
   forwardRef,
   type HTMLAttributes,
   type ReactNode,
-  type PointerEvent as ReactPointerEvent,
-  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
-import {
-  getFirstFocusable,
-  type UseDisclosureProps,
-  useDisclosure,
-  useFocusTrap,
-} from "../../headless";
+import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
+import { askOnEscape, useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { useDrawer, useSwipeDismiss } from "../../headless/components/Drawer/use-drawer";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 
 type DrawerSide = "left" | "right" | "top" | "bottom";
 
+/**
+ * A new object on every render of the drawer, so that every part under it renders again and reads
+ * the controller afresh.
+ */
 interface DrawerContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  side: DrawerSide;
+  controller: DrawerController;
 }
 
 const DrawerContext = createContext<DrawerContextValue | null>(null);
@@ -46,13 +44,8 @@ export interface DrawerProps extends UseDisclosureProps {
 }
 
 export function Drawer({ children, side = "right", ...disclosureProps }: DrawerProps) {
-  const { isOpen, onOpen, onClose } = useDisclosure(disclosureProps);
-
-  return (
-    <DrawerContext.Provider value={{ isOpen, onOpen, onClose, side }}>
-      {children}
-    </DrawerContext.Provider>
-  );
+  const controller = useDrawer({ ...disclosureProps, side });
+  return <DrawerContext.Provider value={{ controller }}>{children}</DrawerContext.Provider>;
 }
 
 export interface DrawerTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -61,20 +54,13 @@ export interface DrawerTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onOpen, isOpen } = useDrawerContext();
+  ({ children, ...props }, ref) => {
+    const { controller } = useDrawerContext();
 
     return (
       <button
         ref={ref}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        onClick={(e) => {
-          onOpen();
-          onClick?.(e);
-        }}
-        {...props}
+        {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
       >
         {children}
       </button>
@@ -82,6 +68,11 @@ export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
   },
 );
 DrawerTrigger.displayName = "DrawerTrigger";
+
+type SwipeHandlers = Pick<
+  HTMLAttributes<HTMLElement>,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"
+>;
 
 /**
  * Pointer-drag-to-dismiss hook. Tracks pointer from drag start, translates
@@ -100,113 +91,11 @@ export function useSwipeToDismiss({
   onDismiss: () => void;
   enabled?: boolean;
 }) {
-  const stateRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    startTime: number;
-    lastX: number;
-    lastY: number;
-    lastTime: number;
-    element: HTMLElement;
-  } | null>(null);
-  const [dragOffset, setDragOffset] = useState(0);
-
-  const axis: "x" | "y" = side === "left" || side === "right" ? "x" : "y";
-  const closeDirection: 1 | -1 = side === "right" || side === "bottom" ? 1 : -1;
-
-  const prefersReducedMotion = (): boolean => {
-    if (typeof window === "undefined") return false;
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    return Boolean(mq && mq.matches);
-  };
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  const onPointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || prefersReducedMotion()) return;
-      // Only primary button / touch / pen
-      if (e.pointerType === "mouse" && e.button !== 0) return;
-      const target = e.currentTarget;
-      stateRef.current = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
-        startTime: performance.now(),
-        lastX: e.clientX,
-        lastY: e.clientY,
-        lastTime: performance.now(),
-        element: target,
-      };
-      try {
-        target.setPointerCapture(e.pointerId);
-      } catch {
-        // Some test envs don't support pointer capture; not critical.
-      }
-    },
-    [enabled],
-  );
-
-  const onPointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      const s = stateRef.current;
-      if (!s || s.pointerId !== e.pointerId) return;
-      s.lastX = e.clientX;
-      s.lastY = e.clientY;
-      s.lastTime = performance.now();
-      const delta = axis === "x" ? e.clientX - s.startX : e.clientY - s.startY;
-      // Cap so the user cannot drag past the open position
-      const toward = closeDirection === 1 ? Math.max(0, delta) : Math.min(0, delta);
-      setDragOffset(toward);
-    },
-    [axis, closeDirection],
-  );
-
-  const endDrag = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      const s = stateRef.current;
-      if (!s || s.pointerId !== e.pointerId) return;
-      const deltaRaw = axis === "x" ? s.lastX - s.startX : s.lastY - s.startY;
-      const delta = closeDirection === 1 ? Math.max(0, deltaRaw) : Math.min(0, deltaRaw);
-      const duration = Math.max(1, s.lastTime - s.startTime);
-      const velocity = Math.abs(delta) / duration; // px/ms
-      stateRef.current = null;
-      setDragOffset(0);
-      try {
-        s.element.releasePointerCapture(e.pointerId);
-      } catch {
-        // ignore
-      }
-      // Fire dismiss on: (a) clear distance threshold, OR (b) a flick —
-      // fast velocity paired with at least some travel so stray taps in
-      // low-resolution test environments don't register.
-      const isFlick = velocity >= 0.3 && Math.abs(delta) >= 10;
-      if (Math.abs(delta) >= 50 || isFlick) {
-        onDismiss();
-      }
-    },
-    [axis, closeDirection, onDismiss],
-  );
-
-  const handlers = enabled
-    ? {
-        onPointerDown,
-        onPointerMove,
-        onPointerUp: endDrag,
-        onPointerCancel: endDrag,
-      }
-    : {};
-
-  // Inline transform only during drag so we don't fight the enter animation.
-  const style =
-    dragOffset !== 0
-      ? axis === "x"
-        ? { transform: `translateX(${dragOffset}px)` }
-        : { transform: `translateY(${dragOffset}px)` }
-      : undefined;
-
-  return { handlers, style, isDragging: dragOffset !== 0 };
+  // Core follows the drag and decides; DrawerContent itself gets the same from Core's drawer.
+  const swipe = useSwipeDismiss({ side, onDismiss, enabled });
+  const { listeners, style } = swipe.getSwipeProps();
+  const handlers: SwipeHandlers = enabled ? domProps<SwipeHandlers>({ listeners }) : {};
+  return { handlers, style, isDragging: swipe.getState().offset !== 0 };
 }
 
 export interface DrawerContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -221,67 +110,40 @@ export interface DrawerContentProps extends HTMLAttributes<HTMLDivElement> {
 export function DrawerContent({
   children,
   className,
-  onKeyDown,
   onInteractOutside,
   onEscapeKeyDown,
   style,
   ...props
 }: DrawerContentProps) {
-  const { isOpen, onClose, side } = useDrawerContext();
+  const { controller } = useDrawerContext();
+  const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  // Tracks whether the drawer DOM is present. Stays mounted during the
-  // exit animation; set to `false` on `animationend` when state is "closed".
+  // Whether the drawer is on the page: from opening until its exit animation has played out.
   const [mounted, setMounted] = useState(isOpen);
-  const [dataState, setDataState] = useState<"open" | "closed">(isOpen ? "open" : "closed");
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     if (isOpen) {
       setMounted(true);
-      // Defer to next tick so the element is present and the "open"
-      // animation can start from scratch.
-      requestAnimationFrame(() => setDataState("open"));
       return;
     }
     if (!mounted) return;
-    setDataState("closed");
     // If the runtime has no active CSS animation (jsdom, reduced motion,
     // animations disabled), unmount immediately so consumers don't see
     // a stale dialog. Otherwise rely on onAnimationEnd, with a 300ms
     // fallback matching `--wui-motion-duration-base`.
     const el = contentRef.current;
-    const hasAnim =
-      el && typeof window !== "undefined"
-        ? (() => {
-            const name = window.getComputedStyle(el).animationName;
-            return Boolean(name) && name !== "none";
-          })()
-        : false;
-    if (!hasAnim) {
+    const animationName = el ? window.getComputedStyle(el).animationName : "";
+    if (!animationName || animationName === "none") {
       setMounted(false);
       return;
     }
     const t = setTimeout(() => setMounted(false), 300);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen]);
+  }, [isOpen, mounted]);
 
   useFocusTrap(contentRef, isOpen);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    function handler(e: MouseEvent) {
-      if (!contentRef.current) return;
-      if (contentRef.current.contains(e.target as Node)) return;
-      const ev = new Event("interactoutside", { cancelable: true });
-      Object.defineProperty(ev, "target", { value: e.target });
-      onInteractOutside?.(ev as unknown as MouseEvent);
-      if (!ev.defaultPrevented) onClose();
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen, onClose, onInteractOutside]);
+  useOutsidePress(contentRef, controller, isOpen, onInteractOutside);
 
   useEffect(() => {
     if (isOpen && mounted) {
@@ -312,42 +174,30 @@ export function DrawerContent({
     }
   }, [isOpen]);
 
-  const swipe = useSwipeToDismiss({ side, onDismiss: onClose, enabled: isOpen });
-
   const handleAnimationEnd = () => {
-    if (dataState === "closed") setMounted(false);
+    if (!isOpen) setMounted(false);
   };
 
   if (!mounted) return null;
 
-  // Merge user-provided style with swipe drag transform (drag wins for clarity).
-  const mergedStyle = swipe.style ? { ...style, ...swipe.style } : style;
-
+  // Core's `data-state` drives the stylesheet's slide in and out; while dragged, Core's transform
+  // wins over the consumer's style.
   return (
     <Portal>
-      {isOpen && <div className="wui-drawer-overlay" onClick={onClose} aria-hidden="true" />}
+      {isOpen && <div {...domProps(controller.getOverlayProps())} className="wui-drawer-overlay" />}
       <div
         ref={contentRef}
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        data-state={dataState}
-        className={cn("wui-drawer", `wui-drawer--${side}`, className)}
-        style={mergedStyle}
         onAnimationEnd={handleAnimationEnd}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            const ev = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-            onEscapeKeyDown?.(ev);
-            if (!ev.defaultPrevented) {
-              e.stopPropagation();
-              onClose();
-            }
-          }
-          onKeyDown?.(e);
-        }}
-        {...swipe.handlers}
-        {...props}
+        {...domProps(
+          controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+          {
+            // Focusable itself, for when nothing inside is.
+            tabIndex: -1,
+            ...props,
+            style,
+          },
+        )}
+        className={cn("wui-drawer", `wui-drawer--${controller.getSide()}`, className)}
       >
         {children}
       </div>
@@ -375,19 +225,11 @@ export interface DrawerCloseProps extends ButtonHTMLAttributes<HTMLButtonElement
 }
 
 export const DrawerClose = forwardRef<HTMLButtonElement, DrawerCloseProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onClose } = useDrawerContext();
-
+  ({ children, ...props }, ref) => {
+    const { controller } = useDrawerContext();
+    // Its children name the button: Core's default name would hide a label like "Cancel".
     return (
-      <button
-        ref={ref}
-        type="button"
-        onClick={(e) => {
-          onClose();
-          onClick?.(e);
-        }}
-        {...props}
-      >
+      <button ref={ref} {...domProps(controller.getCloseProps({ label: null }), props)}>
         {children}
       </button>
     );

@@ -1,4 +1,5 @@
 "use client";
+import type { StepperController } from "@weiui/core";
 import {
   Children,
   cloneElement,
@@ -10,11 +11,16 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { useStepper } from "../../headless/components/Stepper/use-stepper";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
+/**
+ * A new object on every render of the stepper, so that every step under it renders again and reads
+ * the controller afresh.
+ */
 interface StepperContextValue {
-  activeStep: number;
-  onStepClick?: (index: number) => void;
+  controller: StepperController;
 }
 
 const StepperContext = createContext<StepperContextValue | null>(null);
@@ -66,21 +72,24 @@ function injectIndices(children: ReactNode): ReactNode {
 }
 
 export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
-  ({ activeStep, orientation = "horizontal", onStepClick, className, children, ...props }, ref) => (
-    <StepperContext.Provider value={{ activeStep, onStepClick }}>
-      <div
-        ref={ref}
-        className={cn(
-          "wui-stepper",
-          orientation === "vertical" && "wui-stepper--vertical",
-          className,
-        )}
-        {...props}
-      >
-        {injectIndices(children)}
-      </div>
-    </StepperContext.Provider>
-  ),
+  ({ activeStep, orientation = "horizontal", onStepClick, className, children, ...props }, ref) => {
+    const controller = useStepper({ id: props.id, activeStep, orientation, onStepClick });
+    return (
+      <StepperContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps(controller.getRootProps(), props)}
+          className={cn(
+            "wui-stepper",
+            orientation === "vertical" && "wui-stepper--vertical",
+            className,
+          )}
+        >
+          {injectIndices(children)}
+        </div>
+      </StepperContext.Provider>
+    );
+  },
 );
 Stepper.displayName = "Stepper";
 
@@ -117,50 +126,25 @@ export const Step: StepComponent = forwardRef<HTMLDivElement, StepProps>(
       errorIcon,
       className,
       children,
-      onClick,
       ...props
     },
     ref,
   ) => {
-    const { activeStep, onStepClick } = useStepperContext();
-    const isActive = index === activeStep;
-    const isCompleted = !error && index < activeStep;
-    const clickable = !!onStepClick;
+    const { controller } = useStepperContext();
+    const { completed } = controller.getStepState(index, error);
 
     const renderIndicatorContent = () => {
       if (error) return errorIcon ?? "!";
-      if (isCompleted) return completedIcon ?? "\u2713";
+      if (completed) return completedIcon ?? "✓";
       if (icon) return icon;
       return index + 1;
     };
 
     return (
-      // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
+        {...domProps(controller.getStepProps(index, error), props)}
         className={cn("wui-step", className)}
-        data-active={isActive ? "" : undefined}
-        data-completed={isCompleted ? "" : undefined}
-        data-error={error ? "" : undefined}
-        data-clickable={clickable ? "" : undefined}
-        aria-current={isActive ? "step" : undefined}
-        role={clickable ? "button" : undefined}
-        tabIndex={clickable ? 0 : undefined}
-        onClick={(e) => {
-          if (clickable) onStepClick?.(index);
-          onClick?.(e);
-        }}
-        onKeyDown={
-          clickable
-            ? (e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onStepClick?.(index);
-                }
-              }
-            : undefined
-        }
-        {...props}
       >
         <div className="wui-step__indicator">{renderIndicatorContent()}</div>
         <div>
@@ -186,16 +170,12 @@ type StepSeparatorComponent = ReturnType<typeof forwardRef<HTMLDivElement, StepS
 
 export const StepSeparator: StepSeparatorComponent = forwardRef<HTMLDivElement, StepSeparatorProps>(
   ({ index = 0, className, ...props }, ref) => {
-    const { activeStep } = useStepperContext();
-    const isCompleted = index < activeStep;
-
+    const { controller } = useStepperContext();
     return (
       <div
         ref={ref}
+        {...domProps(controller.getSeparatorProps(index), props)}
         className={cn("wui-step__separator", className)}
-        data-completed={isCompleted ? "" : undefined}
-        aria-hidden="true"
-        {...props}
       />
     );
   },

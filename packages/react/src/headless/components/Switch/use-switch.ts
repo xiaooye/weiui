@@ -1,0 +1,38 @@
+import { type ChoiceController, createSwitchController } from "@weiui/core";
+import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useId } from "../../hooks/use-id";
+
+export interface UseSwitchOptions {
+  /** The native input's ID, which its label points at. Generated when absent. */
+  id?: string;
+  /** Whether the switch is on at first, when the switch holds its own state. */
+  defaultChecked?: boolean;
+  /** Whether the switch is on, when the owner holds the state. */
+  checked?: boolean;
+  disabled?: boolean;
+  invalid?: boolean;
+  /** Called with the state an interaction asks for. */
+  onCheckedChange?: (checked: boolean) => void;
+}
+
+/**
+ * Core's switch over a native checkbox input, bound to the calling component: the component
+ * renders again when the switch changes, and the controller always reads the options of the latest
+ * render.
+ */
+export function useSwitch(options: UseSwitchOptions): ChoiceController {
+  const generatedId = useId("switch");
+  const latest = useLatest(options);
+  const [controller] = useCoreController(() =>
+    createSwitchController({
+      id: () => latest.current.id ?? generatedId,
+      control: "input",
+      defaultChecked: options.defaultChecked,
+      checked: () => latest.current.checked,
+      disabled: () => latest.current.disabled ?? false,
+      invalid: () => latest.current.invalid ?? false,
+      onCheckedChange: (checked) => latest.current.onCheckedChange?.(checked),
+    }),
+  );
+  return controller;
+}

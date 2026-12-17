@@ -1,4 +1,5 @@
 "use client";
+import type { WeiDOMProps } from "@weiui/core";
 import {
   type ButtonHTMLAttributes,
   createContext,
@@ -9,37 +10,19 @@ import {
   useEffect,
   useRef,
 } from "react";
+import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
+import { DialogContext, useDialogContext } from "../../headless/components/Dialog/DialogContext";
 import {
-  getFirstFocusable,
-  type UseDisclosureProps,
-  useDisclosure,
-  useFocusTrap,
-  useId,
-} from "../../headless";
+  askOnEscape,
+  useDialog,
+  useOutsidePress,
+} from "../../headless/components/Dialog/use-dialog";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 
+/** How deep the dialog being rendered is nested in others: it stacks above each of them. */
 const DialogStackContext = createContext<number>(0);
-
-interface DialogContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  titleId: string;
-  descriptionId: string;
-  contentId: string;
-  triggerId: string;
-  modal: boolean;
-  depth: number;
-}
-
-const DialogContext = createContext<DialogContextValue | null>(null);
-
-function useDialogContext(): DialogContextValue {
-  const ctx = useContext(DialogContext);
-  if (!ctx) throw new Error("Dialog compound components must be used within <Dialog>");
-  return ctx;
-}
 
 export interface DialogProps extends UseDisclosureProps {
   /** DialogTrigger / DialogContent / DialogOverlay sub-components. */
@@ -49,28 +32,12 @@ export interface DialogProps extends UseDisclosureProps {
 }
 
 export function Dialog({ children, modal = true, ...disclosureProps }: DialogProps) {
-  const { isOpen, onOpen, onClose } = useDisclosure(disclosureProps);
-  const baseId = useId("dialog");
-  const parentDepth = useContext(DialogStackContext);
-  const depth = parentDepth + 1;
+  const controller = useDialog({ ...disclosureProps, modal });
+  const depth = useContext(DialogStackContext) + 1;
 
   return (
     <DialogStackContext.Provider value={depth}>
-      <DialogContext.Provider
-        value={{
-          isOpen,
-          onOpen,
-          onClose,
-          titleId: `${baseId}-title`,
-          descriptionId: `${baseId}-desc`,
-          contentId: `${baseId}-content`,
-          triggerId: `${baseId}-trigger`,
-          modal,
-          depth,
-        }}
-      >
-        {children}
-      </DialogContext.Provider>
+      <DialogContext.Provider value={{ controller }}>{children}</DialogContext.Provider>
     </DialogStackContext.Provider>
   );
 }
@@ -81,22 +48,13 @@ export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onOpen, isOpen, contentId, triggerId } = useDialogContext();
+  ({ children, ...props }, ref) => {
+    const { controller } = useDialogContext();
 
     return (
       <button
         ref={ref}
-        id={triggerId}
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? contentId : undefined}
-        onClick={(e) => {
-          onOpen();
-          onClick?.(e);
-        }}
-        {...props}
+        {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
       >
         {children}
       </button>
@@ -107,17 +65,22 @@ DialogTrigger.displayName = "DialogTrigger";
 
 export interface DialogOverlayProps extends HTMLAttributes<HTMLDivElement> {}
 
+/** An overlay rendered outside any dialog only dims the page: there is nothing in it to read. */
+const DETACHED_OVERLAY: WeiDOMProps = { attributes: { "aria-hidden": true } };
+
 export const DialogOverlay = forwardRef<HTMLDivElement, DialogOverlayProps>(
   ({ className, style, ...props }, ref) => {
     const ctx = useContext(DialogContext);
-    const depth = ctx?.depth ?? 1;
+    const stackDepth = useContext(DialogStackContext);
+    const depth = ctx ? stackDepth : 1;
     return (
       <div
         ref={ref}
+        {...domProps(ctx?.controller.getOverlayProps() ?? DETACHED_OVERLAY, {
+          ...props,
+          style: { zIndex: 50 + depth * 10, ...style },
+        })}
         className={cn("wui-dialog__overlay", className)}
-        style={{ zIndex: 50 + depth * 10, ...style }}
-        aria-hidden="true"
-        {...props}
       />
     );
   },
@@ -140,33 +103,21 @@ export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
 export function DialogContent({
   children,
   className,
-  onKeyDown,
   size = "md",
   onInteractOutside,
   onEscapeKeyDown,
   style,
   ...props
 }: DialogContentProps) {
-  const { isOpen, onClose, contentId, titleId, descriptionId, modal, depth } = useDialogContext();
+  const { controller } = useDialogContext();
+  const depth = useContext(DialogStackContext);
+  const isOpen = controller.isOpen();
+  const modal = controller.isModal();
   const contentRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen && modal);
-
-  // Custom outside-click with onInteractOutside preventable
-  useEffect(() => {
-    if (!isOpen) return;
-    function handler(e: MouseEvent) {
-      if (!contentRef.current) return;
-      if (contentRef.current.contains(e.target as Node)) return;
-      const ev = new Event("interactoutside", { cancelable: true });
-      Object.defineProperty(ev, "target", { value: e.target });
-      onInteractOutside?.(ev as unknown as MouseEvent);
-      if (!ev.defaultPrevented) onClose();
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [isOpen, onClose, onInteractOutside]);
+  useOutsidePress(contentRef, controller, isOpen, onInteractOutside);
 
   useEffect(() => {
     if (isOpen) {
@@ -201,26 +152,16 @@ export function DialogContent({
       {modal && <DialogOverlay />}
       <div
         ref={contentRef}
-        id={contentId}
-        role="dialog"
-        aria-modal={modal || undefined}
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-        tabIndex={-1}
+        {...domProps(
+          controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+          {
+            // Focusable itself, for when nothing inside is.
+            tabIndex: -1,
+            ...props,
+            style: { zIndex: 51 + depth * 10, ...style },
+          },
+        )}
         className={cn("wui-dialog__content", `wui-dialog__content--${size}`, className)}
-        style={{ zIndex: 51 + depth * 10, ...style }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            const ev = new KeyboardEvent("keydown", { key: "Escape", cancelable: true });
-            onEscapeKeyDown?.(ev);
-            if (!ev.defaultPrevented) {
-              e.stopPropagation();
-              onClose();
-            }
-          }
-          onKeyDown?.(e);
-        }}
-        {...props}
       >
         {children}
       </div>
@@ -234,12 +175,8 @@ export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
 }
 
 export function DialogTitle({ children, ...props }: DialogTitleProps) {
-  const { titleId } = useDialogContext();
-  return (
-    <h2 id={titleId} {...props}>
-      {children}
-    </h2>
-  );
+  const { controller } = useDialogContext();
+  return <h2 {...domProps(controller.getTitleProps(), props)}>{children}</h2>;
 }
 
 export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
@@ -248,12 +185,8 @@ export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElem
 }
 
 export function DialogDescription({ children, ...props }: DialogDescriptionProps) {
-  const { descriptionId } = useDialogContext();
-  return (
-    <p id={descriptionId} {...props}>
-      {children}
-    </p>
-  );
+  const { controller } = useDialogContext();
+  return <p {...domProps(controller.getDescriptionProps(), props)}>{children}</p>;
 }
 
 export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -262,18 +195,11 @@ export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement
 }
 
 export const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
-  ({ children, onClick, ...props }, ref) => {
-    const { onClose } = useDialogContext();
+  ({ children, ...props }, ref) => {
+    const { controller } = useDialogContext();
+    // Its children name the button: Core's default name would hide a label like "Cancel".
     return (
-      <button
-        ref={ref}
-        type="button"
-        onClick={(e) => {
-          onClose();
-          onClick?.(e);
-        }}
-        {...props}
-      >
+      <button ref={ref} {...domProps(controller.getCloseProps({ label: null }), props)}>
         {children}
       </button>
     );

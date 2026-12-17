@@ -1,16 +1,7 @@
 "use client";
-import {
-  Children,
-  forwardRef,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { Children, forwardRef, isValidElement, type ReactElement, type ReactNode } from "react";
+import { useSplitter } from "../../headless/components/Splitter/use-splitter";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 /** Sizes array — one entry per panel (percentage of total, summing to 100).
@@ -67,6 +58,8 @@ export interface SplitterProps {
 }
 
 interface ResolvedPanel {
+  /** The child's React key: what keeps a panel's element its own when children are reordered. */
+  key: string;
   node: ReactNode;
   minSize: number;
   maxSize: number;
@@ -88,10 +81,13 @@ function isSplitterPanelElement(el: ReactNode): el is ReactElement<SplitterPanel
  * and raw nodes (legacy). Raw-node mode uses the top-level minSize and no max. */
 function resolvePanels(children: ReactNode, defaultMinSize: number): ResolvedPanel[] {
   const childArray = Children.toArray(children);
-  return childArray.map((child) => {
+  return childArray.map((child, index) => {
+    // `Children.toArray` keys every element; text has no key, and only its place to go by.
+    const key = isValidElement(child) && child.key !== null ? child.key : `text-${index}`;
     if (isSplitterPanelElement(child)) {
       const p = child.props;
       return {
+        key,
         node: p.children,
         minSize: p.minSize ?? defaultMinSize,
         maxSize: p.maxSize ?? 100 - defaultMinSize,
@@ -102,6 +98,7 @@ function resolvePanels(children: ReactNode, defaultMinSize: number): ResolvedPan
       };
     }
     return {
+      key,
       node: child,
       minSize: defaultMinSize,
       maxSize: 100 - defaultMinSize,
@@ -112,71 +109,12 @@ function resolvePanels(children: ReactNode, defaultMinSize: number): ResolvedPan
   });
 }
 
-/** Compute initial sizes: use defaultSize where provided, distribute remainder evenly. */
-function computeInitialSizes(panels: ResolvedPanel[], defaultSizes?: number[]): number[] {
-  if (defaultSizes && defaultSizes.length === panels.length) {
-    return [...defaultSizes];
-  }
-  // Use per-panel defaultSize if present; distribute remaining evenly.
-  const provided = panels.map((p) => p.defaultSize ?? null);
-  const providedTotal = provided.reduce<number>((sum, v) => sum + (v ?? 0), 0);
-  const remaining = Math.max(0, 100 - providedTotal);
-  const unspecifiedCount = provided.filter((v) => v === null).length;
-  const perUnspecified = unspecifiedCount > 0 ? remaining / unspecifiedCount : 0;
-  return provided.map((v) => (v === null ? perUnspecified : v));
-}
-
-/** Clamp a candidate panel size to [min, max]. */
-function clampToBounds(size: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, size));
-}
-
-/**
- * Apply a delta (in percentage points) to the boundary between panel i and i+1.
- * Resulting sizes must respect per-panel min/max for both sides. Any surplus/deficit
- * after clamping is returned so the caller can cap the effective drag distance.
- */
-function applyBoundaryDelta(
-  sizes: number[],
-  panels: ResolvedPanel[],
-  boundaryIdx: number,
-  deltaPct: number,
-): number[] {
-  const next = [...sizes];
-  const leftIdx = boundaryIdx;
-  const rightIdx = boundaryIdx + 1;
-  const left = sizes[leftIdx] ?? 0;
-  const right = sizes[rightIdx] ?? 0;
-  const leftPanel = panels[leftIdx];
-  const rightPanel = panels[rightIdx];
-  if (!leftPanel || !rightPanel) return next;
-
-  let proposedLeft = left + deltaPct;
-  let proposedRight = right - deltaPct;
-
-  // Clamp left to its bounds.
-  proposedLeft = clampToBounds(proposedLeft, leftPanel.minSize, leftPanel.maxSize);
-  // Recompute right from the clamped left.
-  proposedRight = left + right - proposedLeft;
-  // Clamp right to its bounds and push any excess back to left.
-  const clampedRight = clampToBounds(proposedRight, rightPanel.minSize, rightPanel.maxSize);
-  const diff = proposedRight - clampedRight;
-  proposedRight = clampedRight;
-  proposedLeft = proposedLeft + diff;
-  // Final safety clamp on left (rare edge: both sides at bounds).
-  proposedLeft = clampToBounds(proposedLeft, leftPanel.minSize, leftPanel.maxSize);
-
-  next[leftIdx] = proposedLeft;
-  next[rightIdx] = proposedRight;
-  return next;
-}
-
 export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
   (
     {
       orientation = "horizontal",
       defaultSizes,
-      sizes: controlledSizes,
+      sizes,
       onSizesChange,
       minSize = 10,
       children,
@@ -184,166 +122,25 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
     },
     ref,
   ) => {
-    const panels = useMemo(() => resolvePanels(children, minSize), [children, minSize]);
-
-    const [uncontrolled, setUncontrolled] = useState<number[]>(() =>
-      computeInitialSizes(panels, defaultSizes),
-    );
-    const isControlled = controlledSizes !== undefined;
-    const sizes = controlledSizes ?? uncontrolled;
-
-    // If the number of panels changes (e.g., dynamic children), resync the
-    // uncontrolled state so we keep one entry per panel.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    useEffect(() => {
-      if (isControlled) return;
-      if (uncontrolled.length !== panels.length) {
-        setUncontrolled(computeInitialSizes(panels, defaultSizes));
-      }
-      // We intentionally exclude `uncontrolled` and `defaultSizes` from deps so
-      // user-driven size updates aren't reset. Only a panel-count change resyncs.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [panels.length, isControlled]);
-
-    const containerRef = useRef<HTMLDivElement>(null);
-    // Per-handle drag state, keyed by boundary index.
-    const draggingRef = useRef<{
-      boundaryIdx: number;
-      startPos: number;
-      startSizes: number[];
-    } | null>(null);
-    // Remember pre-collapse size per panel so a second double-click restores it.
-    const collapsedMemoryRef = useRef<Map<number, number>>(new Map());
-
-    const updateSizes = useCallback(
-      (next: number[]) => {
-        if (!isControlled) setUncontrolled(next);
-        onSizesChange?.(next);
-      },
-      [isControlled, onSizesChange],
-    );
-
-    const handlePointerDown = useCallback(
-      (e: React.PointerEvent, boundaryIdx: number) => {
-        if (!containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const isVertical = orientation === "vertical";
-        const pos = isVertical ? e.clientY - rect.top : e.clientX - rect.left;
-        draggingRef.current = {
-          boundaryIdx,
-          startPos: pos,
-          startSizes: [...sizes],
-        };
-        // JSDOM (test env) doesn't implement setPointerCapture — guard it.
-        if (typeof e.currentTarget.setPointerCapture === "function") {
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }
-      },
-      [orientation, sizes],
-    );
-
-    const handlePointerMove = useCallback(
-      (e: React.PointerEvent) => {
-        const drag = draggingRef.current;
-        if (!drag || !containerRef.current) return;
-        const rect = containerRef.current.getBoundingClientRect();
-        const isVertical = orientation === "vertical";
-        const total = isVertical ? rect.height : rect.width;
-        const pos = isVertical ? e.clientY - rect.top : e.clientX - rect.left;
-        const deltaPx = pos - drag.startPos;
-        const deltaPct = (deltaPx / total) * 100;
-        const next = applyBoundaryDelta(drag.startSizes, panels, drag.boundaryIdx, deltaPct);
-        updateSizes(next);
-      },
-      [orientation, panels, updateSizes],
-    );
-
-    const handlePointerUp = useCallback(() => {
-      draggingRef.current = null;
-    }, []);
-
-    const handleKeyDown = useCallback(
-      (e: React.KeyboardEvent, boundaryIdx: number) => {
-        const step = 5;
-        const leftIdx = boundaryIdx;
-        let deltaPct = 0;
-        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-          deltaPct = step;
-        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-          deltaPct = -step;
-        } else {
-          return;
-        }
-        e.preventDefault();
-        const next = applyBoundaryDelta(sizes, panels, leftIdx, deltaPct);
-        updateSizes(next);
-      },
-      [panels, sizes, updateSizes],
-    );
-
-    // Double-click a handle to collapse/restore the adjacent collapsible panel.
-    // Preference: if left is collapsible, collapse it; else right; else ignore.
-    const handleDoubleClick = useCallback(
-      (boundaryIdx: number) => {
-        const leftIdx = boundaryIdx;
-        const rightIdx = boundaryIdx + 1;
-        const leftPanel = panels[leftIdx];
-        const rightPanel = panels[rightIdx];
-        if (!leftPanel || !rightPanel) return;
-        const targetIdx = leftPanel.collapsible ? leftIdx : rightPanel.collapsible ? rightIdx : -1;
-        if (targetIdx === -1) return;
-        const panel = panels[targetIdx];
-        const currentSize = sizes[targetIdx];
-        if (!panel || currentSize === undefined) return;
-        const isCollapsed = currentSize <= panel.collapsedSize;
-        const next = [...sizes];
-        const siblingIdx = targetIdx === leftIdx ? rightIdx : leftIdx;
-        const siblingSize = sizes[siblingIdx] ?? 0;
-
-        if (isCollapsed) {
-          const restored = collapsedMemoryRef.current.get(targetIdx) ?? panel.minSize;
-          const delta = restored - currentSize;
-          next[targetIdx] = restored;
-          next[siblingIdx] = siblingSize - delta;
-        } else {
-          collapsedMemoryRef.current.set(targetIdx, currentSize);
-          const delta = panel.collapsedSize - currentSize;
-          next[targetIdx] = panel.collapsedSize;
-          next[siblingIdx] = siblingSize - delta;
-        }
-        updateSizes(next);
-      },
-      [panels, sizes, updateSizes],
-    );
-
-    const isVertical = orientation === "vertical";
-
-    const setContainerRef = useCallback(
-      (node: HTMLDivElement | null) => {
-        containerRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      },
-      [ref],
-    );
+    const panels = resolvePanels(children, minSize);
+    const controller = useSplitter({ panels, orientation, defaultSizes, sizes, onSizesChange });
 
     return (
       <div
-        ref={setContainerRef}
-        className={cn("wui-splitter", isVertical && "wui-splitter--vertical", className)}
+        ref={ref}
+        {...domProps(controller.getRootProps())}
+        className={cn(
+          "wui-splitter",
+          orientation === "vertical" && "wui-splitter--vertical",
+          className,
+        )}
       >
         {panels.flatMap((panel, i) => {
-          const size = sizes[i] ?? 0;
           const panelEl = (
             <div
-              key={`panel-${
-                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                i
-              }`}
+              key={`panel-${panel.key}`}
+              {...domProps(controller.getPanelProps(i))}
               className={cn("wui-splitter__panel", panel.className)}
-              data-panel-index={i}
-              data-collapsible={panel.collapsible || undefined}
-              style={isVertical ? { height: `${size}%` } : { width: `${size}%` }}
             >
               {panel.node}
             </div>
@@ -353,28 +150,11 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
             return [panelEl];
           }
 
-          const boundaryIdx = i;
-          const leftSize = sizes[boundaryIdx] ?? 0;
-          const leftMin = panel.minSize;
-          const leftMax = panel.maxSize;
-
           const handleEl = (
-            // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <div
-              key={`handle-${boundaryIdx}`}
+              key={`handle-${panel.key}`}
+              {...domProps(controller.getHandleProps(i))}
               className="wui-splitter__handle"
-              role="separator"
-              aria-orientation={orientation}
-              aria-valuenow={Math.round(leftSize)}
-              aria-valuemin={leftMin}
-              aria-valuemax={leftMax}
-              tabIndex={0}
-              data-boundary-index={boundaryIdx}
-              onPointerDown={(e) => handlePointerDown(e, boundaryIdx)}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onKeyDown={(e) => handleKeyDown(e, boundaryIdx)}
-              onDoubleClick={() => handleDoubleClick(boundaryIdx)}
             >
               <div className="wui-splitter__handle-dot" />
             </div>

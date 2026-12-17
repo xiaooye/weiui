@@ -8,50 +8,88 @@ import {
 } from "./disclosure";
 
 export interface DialogState extends DisclosureState {}
-export interface DialogOptions extends Omit<DisclosureOptions, "component"> {}
+export interface DialogOptions extends Omit<DisclosureOptions, "component"> {
+  /** The component its parts belong to, for a dialog by another name: a drawer. @default "dialog" */
+  component?: string;
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it. Give an accessor when the owner can change its mind. @default true
+   */
+  modal?: boolean | (() => boolean);
+  /**
+   * How a press outside the content is noticed. `"overlay"`: a click on the overlay closes the
+   * dialog. `"reported"`: the runtime watches the whole page and reports every press outside the
+   * content through `interactOutside()` — the overlay's included — so the overlay listens to
+   * nothing itself, and the owner, asked there, can keep the dialog open. @default "overlay"
+   */
+  outsideInteraction?: "overlay" | "reported";
+}
+export interface DialogCloseOptions {
+  /**
+   * The close button's accessible name. `"Close"` by default, for a button that shows only an
+   * icon; `null` for a button whose own content names it.
+   */
+  label?: string | null;
+}
 export interface DialogController extends DisclosureController {
+  isModal(): boolean;
   getOverlayProps(): WeiDOMProps;
   getTitleProps(): WeiDOMProps;
   getDescriptionProps(): WeiDOMProps;
-  getCloseProps(): WeiDOMProps;
+  getCloseProps(options?: DialogCloseOptions): WeiDOMProps;
 }
 export function createDialogController(options: DialogOptions): DialogController {
-  const base = createDisclosureController({ ...options, component: "dialog" });
-  const ids = createIds("dialog", options.id);
+  const component = options.component ?? "dialog";
+  const base = createDisclosureController({ ...options, component });
+  const ids = createIds(component, options.id);
+  const isModal = () =>
+    typeof options.modal === "function" ? options.modal() : (options.modal ?? true);
   return {
     ...base,
+    isModal,
     getTriggerProps: () => {
       const props = base.getTriggerProps();
       return { ...props, attributes: { ...props.attributes, "aria-haspopup": "dialog" } };
     },
-    getContentProps: () => {
-      const props = base.getContentProps();
+    getContentProps: (content) => {
+      const props = base.getContentProps(content);
       return {
         ...props,
         attributes: {
           ...props.attributes,
           role: "dialog",
-          "aria-modal": true,
+          "aria-modal": isModal() ? true : undefined,
           "aria-labelledby": ids.part("title"),
           "aria-describedby": ids.part("description"),
         },
       };
     },
     getOverlayProps: () => ({
-      attributes: semanticPart("dialog", "overlay", {
-        state: base.getState().open ? "open" : "closed",
-      }),
-      listeners: { click: () => base.close() },
+      attributes: {
+        ...semanticPart(component, "overlay", { state: base.isOpen() ? "open" : "closed" }),
+        // A backdrop: nothing in it to read.
+        "aria-hidden": true,
+      },
+      ...(options.outsideInteraction === "reported"
+        ? {}
+        : { listeners: { click: () => base.close() } }),
     }),
     getTitleProps: () => ({
-      attributes: { ...semanticPart("dialog", "title"), id: ids.part("title") },
+      attributes: { ...semanticPart(component, "title"), id: ids.part("title") },
     }),
     getDescriptionProps: () => ({
-      attributes: { ...semanticPart("dialog", "description"), id: ids.part("description") },
+      attributes: { ...semanticPart(component, "description"), id: ids.part("description") },
     }),
-    getCloseProps: () => ({
-      attributes: { ...semanticPart("dialog", "close"), type: "button", "aria-label": "Close" },
-      listeners: { click: () => base.close() },
-    }),
+    getCloseProps: (close = {}) => {
+      const label = close.label === undefined ? "Close" : close.label;
+      return {
+        attributes: {
+          ...semanticPart(component, "close"),
+          type: "button",
+          ...(label === null ? {} : { "aria-label": label }),
+        },
+        listeners: { click: () => base.close() },
+      };
+    },
   };
 }
