@@ -1,1 +1,98 @@
-/* MessageFeedback (group C): rules on [data-wui-component="message-feedback"], inside @layer wui-elements. */
+/* MessageFeedback (group C): rules on [data-wui-component="message-feedback"], inside
+   @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="message-feedback"][data-part="root"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  [data-wui-component="message-feedback"][data-part="up"],
+  [data-wui-component="message-feedback"][data-part="down"],
+  [data-wui-component="message-feedback"][data-part="reason"],
+  [data-wui-component="message-feedback"][data-part="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-2);
+    border: var(--wui-shape-border-width-thin) solid transparent;
+    border-radius: var(--wui-shape-radius-md);
+    background: transparent;
+    color: var(--wui-color-muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* Pressed: a filled background and a border, not a color change alone. */
+  [data-wui-component="message-feedback"][data-part="up"][data-state="on"],
+  [data-wui-component="message-feedback"][data-part="down"][data-state="on"],
+  [data-wui-component="message-feedback"][data-part="reason"][data-state="on"] {
+    border-color: var(--wui-color-border-control);
+    background: var(--wui-color-muted);
+    color: var(--wui-color-foreground);
+  }
+
+  [data-wui-component="message-feedback"][data-part="form"] {
+    display: flex;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    padding: var(--wui-spacing-3);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+  }
+
+  [data-wui-component="message-feedback"][data-part="form"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="message-feedback"][data-part="reasonLabel"] {
+    margin: 0;
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  [data-wui-component="message-feedback"][data-part="reasons"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+  }
+
+  [data-wui-component="message-feedback"][data-part="reason"] {
+    border-color: var(--wui-color-border-control);
+    color: inherit;
+  }
+
+  [data-wui-component="message-feedback"][data-part="comment"] {
+    min-block-size: 4rem;
+    padding: var(--wui-spacing-2);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    font: inherit;
+    resize: vertical;
+  }
+
+  [data-wui-component="message-feedback"][data-part="submit"] {
+    align-self: start;
+    padding-inline: var(--wui-spacing-4);
+    background: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  [data-wui-component="message-feedback"][data-part="thanks"] {
+    margin: 0;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="message-feedback"][data-state="on"] {
+      border-color: Highlight;
+    }
+  }
+}

@@ -1,1 +1,120 @@
-/* PromptInput (group B): rules on [data-wui-component="prompt-input"], inside @layer wui-elements. */
+/*
+ * PromptInput (group B, docs/design/ai-components.md §7.1): the composer. Rules on
+ * [data-wui-component="prompt-input"] and Core's state attributes only (D19).
+ */
+@layer wui-elements {
+  [data-wui-component="prompt-input"][data-part="root"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    padding: var(--wui-spacing-2);
+    color: var(--wui-color-foreground);
+    background: var(--wui-color-background);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-lg);
+  }
+
+  [data-wui-component="prompt-input"][data-part="root"][data-disabled] {
+    background: var(--wui-color-muted);
+  }
+
+  /* The textarea grows with its text between minRows and maxRows (field-sizing); where the
+     browser cannot, the runtime measures and sets the height. */
+  [data-wui-component="prompt-input"][data-part="textarea"] {
+    display: block;
+    inline-size: 100%;
+    field-sizing: content;
+    min-block-size: max(44px, calc(var(--wui-prompt-min-rows, 1) * 1lh + 2 * var(--wui-spacing-2)));
+    max-block-size: calc(var(--wui-prompt-max-rows, 8) * 1lh + 2 * var(--wui-spacing-2));
+    padding: var(--wui-spacing-2);
+    overflow-y: auto;
+    font: inherit;
+    line-height: var(--wui-font-lineHeight-normal);
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: var(--wui-shape-radius-md);
+    resize: none;
+  }
+
+  [data-wui-component="prompt-input"][data-part="textarea"]::placeholder {
+    color: var(--wui-color-muted-foreground);
+  }
+
+  /* The focus ring goes round the whole composer, where :has() can tell; elsewhere the
+     textarea keeps its own. */
+  @supports selector(:has(*)) {
+    [data-wui-component="prompt-input"][data-part="textarea"]:focus-visible {
+      outline: none;
+    }
+
+    [data-wui-component="prompt-input"][data-part="root"]:has(
+      > [data-part="textarea"]:focus-visible
+    ) {
+      outline: 3px solid var(--wui-color-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  [data-wui-component="prompt-input"][data-part="hint"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  [data-wui-component="prompt-input"][data-part="toolbar"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+  }
+
+  /* Send and Stop: one button, its look following data-state. */
+  [data-wui-component="prompt-input"][data-part="submit"] {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin-inline-start: auto;
+    padding: 0;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border: 1px solid transparent;
+    border-radius: var(--wui-shape-radius-full);
+    cursor: pointer;
+    transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+  }
+
+  [data-wui-component="prompt-input"][data-part="submit"][data-state="streaming"] {
+    color: var(--wui-color-background);
+    background: var(--wui-color-foreground);
+  }
+
+  [data-wui-component="prompt-input"][data-part="submit"][aria-disabled="true"] {
+    color: var(--wui-color-muted-foreground);
+    background: var(--wui-color-muted);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="prompt-input"][data-part="root"] {
+      border-color: CanvasText;
+    }
+
+    [data-wui-component="prompt-input"][data-part="submit"] {
+      border-color: ButtonText;
+    }
+
+    [data-wui-component="prompt-input"][data-part="submit"][aria-disabled="true"] {
+      color: GrayText;
+      border-color: GrayText;
+    }
+  }
+}

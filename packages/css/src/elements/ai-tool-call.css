@@ -1,1 +1,202 @@
 /* ToolCall (group C): rules on [data-wui-component="tool-call"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="tool-call"][data-part="root"] {
+    display: flex;
+    flex-direction: column;
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-card);
+    color: var(--wui-color-card-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  /* A failed call is marked by its icon's shape and its status word, and by a border. */
+  [data-wui-component="tool-call"][data-part="root"][data-status="failed"] {
+    border-color: var(--wui-color-danger);
+  }
+
+  [data-wui-component="tool-call"][data-part="trigger"] {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  [data-wui-component="tool-call"][data-part="trigger"]::after {
+    content: "";
+    flex: none;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-start: var(--wui-spacing-1);
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  [data-wui-component="tool-call"][data-part="trigger"][data-state="open"]::after {
+    transform: rotate(-135deg);
+  }
+
+  [data-wui-component="tool-call"][data-part="name"] {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="tool-call"][data-part="summary"] {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--wui-color-muted-foreground);
+    font-family: var(--wui-font-family-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-wui-component="tool-call"][data-part="status"] {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="tool-call"][data-part="status"][data-status="succeeded"] {
+    color: var(--wui-color-success-text);
+  }
+
+  [data-wui-component="tool-call"][data-part="status"][data-status="failed"] {
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="tool-call"][data-part="status"][data-status="awaiting-approval"] {
+    color: var(--wui-color-warning-text);
+  }
+
+  /* The status's shape: a ring (pending), a spinning arc (running), a disc (done), a square
+     (failed), a diamond (awaiting approval) — never color alone. */
+  [data-wui-component="tool-call"][data-part="statusIcon"] {
+    display: inline-block;
+    flex: none;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    border: 2px solid currentColor;
+    border-radius: var(--wui-shape-radius-full);
+  }
+
+  [data-wui-component="tool-call"][data-part="statusIcon"][data-status="running"] {
+    border-block-start-color: transparent;
+    animation: wui-tool-call-spin 1s linear infinite;
+  }
+
+  [data-wui-component="tool-call"][data-part="statusIcon"][data-status="succeeded"] {
+    background: currentColor;
+  }
+
+  [data-wui-component="tool-call"][data-part="statusIcon"][data-status="failed"] {
+    border-radius: 0;
+    background: currentColor;
+  }
+
+  [data-wui-component="tool-call"][data-part="statusIcon"][data-status="awaiting-approval"] {
+    border-radius: 0;
+    transform: rotate(45deg);
+  }
+
+  [data-wui-component="tool-call"][data-part="content"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-3);
+    padding-block: 0 var(--wui-spacing-3);
+    padding-inline: var(--wui-spacing-3);
+    overflow: hidden;
+  }
+
+  [data-wui-component="tool-call"][data-part="inputLabel"],
+  [data-wui-component="tool-call"][data-part="outputLabel"] {
+    margin: 0 0 var(--wui-spacing-1);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  [data-wui-component="tool-call"][data-part="inputValue"],
+  [data-wui-component="tool-call"][data-part="outputValue"] {
+    margin: 0;
+    max-block-size: 24rem;
+    overflow: auto;
+    padding: var(--wui-spacing-2);
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-xs);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-wui-component="tool-call"][data-part="output"][data-error] [data-part="outputLabel"],
+  [data-wui-component="tool-call"][data-part="output"][data-error] [data-part="outputValue"] {
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="tool-call"][data-part="truncated"] {
+    margin: 0;
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="tool-call"][data-part="showAll"] {
+    align-self: start;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-3);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-wui-component="tool-call"][data-part="approval"] {
+    padding: 0 var(--wui-spacing-3) var(--wui-spacing-3);
+  }
+
+  /* Expanding grows from nothing, where the browser can animate to an automatic size. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="tool-call"][data-part="content"] {
+      interpolate-size: allow-keywords;
+      transition: block-size var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+
+    @starting-style {
+      [data-wui-component="tool-call"][data-part="content"] {
+        block-size: 0;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-wui-component="tool-call"][data-part="statusIcon"][data-status="running"] {
+      animation: none;
+    }
+  }
+}
+
+/* The last frame is the resting state: the global reduced-motion rule ends the spin there. */
+@keyframes wui-tool-call-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

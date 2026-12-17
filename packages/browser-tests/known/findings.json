@@ -1,0 +1,842 @@
+{
+  "chromium": {
+    "elements": {
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]"
+      }
+    },
+    "react": {
+      "ai-confirmation": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/region-named-and-described after step 1 | Confirmation/announced-without-taking-focus after step 2]"
+      },
+      "ai-confirmation-destructive": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 4.95:1 < 7:1 [Confirmation/destructive-never-focuses-approve-first after step 1]"
+      },
+      "ai-confirmation-dialog": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/dialog-is-alertdialog-with-deny-focused after step 1 | Confirmation/dialog-is-alertdialog-with-deny-focused after step 4]"
+      },
+      "ai-confirmation-focus": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/focus-on-appear-goes-to-deny after step 1]"
+      },
+      "ai-confirmation-streaming": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/approve-unavailable-while-arguments-stream after step 3]"
+      },
+      "ai-conversation": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-message-feedback": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"submit\"] 5.23:1 < 7:1 [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]"
+      },
+      "ai-prompt-trigger": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): #prompt-trigger-_r_2_-description-summarize 6.52:1 < 7:1 [PromptTrigger/slash-at-start-opens-commands after step 2 | PromptTrigger/enter-inserts-and-does-not-send after step 5]"
+      },
+      "ai-tool-call-approval": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [ai-tool-call-approval]"
+      }
+    },
+    "svelte": {
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]"
+      }
+    },
+    "vue": {
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]"
+      }
+    }
+  },
+  "chromium-contrast-more": {
+    "react": {
+      "ai-confirmation": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/region-named-and-described after step 1 | Confirmation/announced-without-taking-focus after step 2]"
+      },
+      "ai-confirmation-destructive": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 4.95:1 < 7:1 [Confirmation/destructive-never-focuses-approve-first after step 1]"
+      },
+      "ai-confirmation-dialog": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/dialog-is-alertdialog-with-deny-focused after step 1 | Confirmation/dialog-is-alertdialog-with-deny-focused after step 4]"
+      },
+      "ai-confirmation-focus": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/focus-on-appear-goes-to-deny after step 1]"
+      },
+      "ai-confirmation-streaming": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/approve-unavailable-while-arguments-stream after step 3]"
+      },
+      "ai-conversation": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-message-feedback": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"submit\"] 5.23:1 < 7:1 [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]"
+      },
+      "ai-prompt-trigger": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): #prompt-trigger-_r_2_-description-summarize 6.52:1 < 7:1 [PromptTrigger/slash-at-start-opens-commands after step 2 | PromptTrigger/enter-inserts-and-does-not-send after step 5]"
+      },
+      "ai-tool-call-approval": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [ai-tool-call-approval]"
+      }
+    }
+  },
+  "chromium-dark": {
+    "elements": {
+      "dialog": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Dialog/enter-and-space-open after step 2]"
+      },
+      "popover": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Popover/click-opens-with-focus-inside after step 1]"
+      }
+    },
+    "react": {
+      "ai-code-block": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (3): #code-block-_r_0_-language 6.98:1 < 7:1; button[data-part=\"copy\"] 6.98:1 < 7:1; button[data-part=\"wrap\"] 6.98:1 < 7:1 [ai-code-block | CodeBlock/copy-button-named-and-announces-copied after step 1 | CodeBlock/copy-button-named-and-announces-copied after step 2 …]"
+      },
+      "ai-confirmation": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.1:1 < 7:1 [Confirmation/region-named-and-described after step 1 | Confirmation/announced-without-taking-focus after step 2]"
+      },
+      "ai-confirmation-destructive": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.13:1 < 7:1 [Confirmation/destructive-never-focuses-approve-first after step 1]"
+      },
+      "ai-confirmation-dialog": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.1:1 < 7:1 [Confirmation/dialog-is-alertdialog-with-deny-focused after step 1 | Confirmation/dialog-is-alertdialog-with-deny-focused after step 4]"
+      },
+      "ai-confirmation-focus": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.1:1 < 7:1 [Confirmation/focus-on-appear-goes-to-deny after step 1]"
+      },
+      "ai-confirmation-streaming": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.1:1 < 7:1 [Confirmation/approve-unavailable-while-arguments-stream after step 3]"
+      },
+      "ai-conversation": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-message-feedback": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"submit\"] 6.1:1 < 7:1 [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]"
+      },
+      "ai-streaming-text": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (3): #code-block-_r_1_-language 6.98:1 < 7:1; button[data-part=\"copy\"] 6.98:1 < 7:1; button[data-part=\"wrap\"] 6.98:1 < 7:1 [ai-streaming-text]"
+      },
+      "ai-tool-call-approval": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 6.1:1 < 7:1 [ai-tool-call-approval]"
+      },
+      "combobox": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): #combobox-_r_0_-input 1.04:1 < 4.5:1 [combobox | Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 …]"
+      },
+      "dialog": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "popover": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Popover/click-opens-with-focus-inside after step 1]"
+      }
+    },
+    "svelte": {
+      "dialog": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "popover": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Popover/click-opens-with-focus-inside after step 1]"
+      }
+    },
+    "vue": {
+      "dialog": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "popover": {
+        "axe:color-contrast": "Elements must meet minimum color contrast ratio thresholds (1): input 1.04:1 < 4.5:1 [Popover/click-opens-with-focus-inside after step 1]"
+      }
+    }
+  },
+  "chromium-forced-colors": {
+    "elements": {
+      "switch": {
+        "forced-colors:no-boundary:switch \"Airplane mode\"": "neither border nor outline [switch | Switch/click-toggles after step 1]",
+        "forced-colors:no-boundary:switch \"Wi-Fi\"": "neither border nor outline [switch | Switch/click-toggles after step 1]"
+      }
+    },
+    "react": {
+      "ai-conversation": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-prompt": {
+        "forced-colors:no-focus-outline:textbox \"Message\"": "no outline when focused [ai-prompt]"
+      },
+      "ai-prompt-attachments": {
+        "forced-colors:no-focus-outline:textbox \"Message\"": "no outline when focused [ai-prompt-attachments]"
+      },
+      "ai-prompt-suggestions": {
+        "forced-colors:no-focus-outline:textbox \"Message\"": "no outline when focused [ai-prompt-suggestions]"
+      },
+      "ai-prompt-suggestions-send": {
+        "forced-colors:no-focus-outline:textbox \"Message\"": "no outline when focused [ai-prompt-suggestions-send]"
+      },
+      "ai-prompt-trigger": {
+        "forced-colors:no-focus-outline:textbox \"Message\"": "no outline when focused [ai-prompt-trigger]"
+      },
+      "switch": {
+        "forced-colors:no-boundary:switch \"Airplane mode\"": "neither border nor outline [switch | Switch/click-toggles after step 1]",
+        "forced-colors:no-boundary:switch \"Wi-Fi\"": "neither border nor outline [switch | Switch/click-toggles after step 1]"
+      }
+    },
+    "svelte": {
+      "switch": {
+        "forced-colors:no-boundary:switch \"Airplane mode\"": "neither border nor outline [switch | Switch/click-toggles after step 1]",
+        "forced-colors:no-boundary:switch \"Wi-Fi\"": "neither border nor outline [switch | Switch/click-toggles after step 1]"
+      }
+    },
+    "vue": {
+      "switch": {
+        "forced-colors:no-boundary:switch \"Airplane mode\"": "neither border nor outline [switch | Switch/click-toggles after step 1]",
+        "forced-colors:no-boundary:switch \"Wi-Fi\"": "neither border nor outline [switch | Switch/click-toggles after step 1]"
+      }
+    }
+  },
+  "chromium-reduced-motion": {
+    "elements": {
+      "checkbox": {
+        "motion:checkbox \"Accept terms\" animates transform": "moves although reduced motion is asked for [Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "switch": {
+        "motion:switch \"Wi-Fi\" animates left": "moves although reduced motion is asked for [Switch/click-toggles after step 1]"
+      }
+    },
+    "react": {
+      "accordion": {
+        "motion:div animates padding-bottom": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]",
+        "motion:div animates padding-top": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]",
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]"
+      },
+      "accordion-multiple": {
+        "motion:div animates padding-bottom": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]",
+        "motion:div animates padding-top": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]",
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]"
+      },
+      "ai-reasoning": {
+        "motion:div animates height": "moves although reduced motion is asked for [Reasoning/enter-and-space-toggle after step 2 | Reasoning/reasoning-text-never-announced after step 2]"
+      },
+      "ai-response-error": {
+        "motion:pre animates height": "moves although reduced motion is asked for [ResponseError/details-disclosure after step 1]"
+      },
+      "ai-tool-call": {
+        "motion:div animates height": "moves although reduced motion is asked for [ToolCall/click-expands-input-and-output after step 1 | ToolCall/failure-announced after step 3]"
+      },
+      "ai-tool-call-long": {
+        "motion:div animates height": "moves although reduced motion is asked for [ai-tool-call-long | ToolCall/long-output-shortened-with-show-all after step 1]"
+      },
+      "ai-usage-meter": {
+        "motion:span animates width": "moves although reduced motion is asked for [UsageMeter/level-in-text-not-color-alone after step 1]"
+      },
+      "checkbox": {
+        "motion:checkbox \"Accept terms\" animates transform": "moves although reduced motion is asked for [Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "switch": {
+        "motion:switch \"Wi-Fi\" animates left": "moves although reduced motion is asked for [Switch/click-toggles after step 1]"
+      }
+    },
+    "svelte": {
+      "accordion": {
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]"
+      },
+      "accordion-multiple": {
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]"
+      },
+      "checkbox": {
+        "motion:checkbox \"Accept terms\" animates transform": "moves although reduced motion is asked for [Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "switch": {
+        "motion:switch \"Wi-Fi\" animates left": "moves although reduced motion is asked for [Switch/click-toggles after step 1]"
+      }
+    },
+    "vue": {
+      "accordion": {
+        "motion:div animates padding-bottom": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]",
+        "motion:div animates padding-top": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]",
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/click-toggles-panel after step 1 | Accordion/click-toggles-panel after step 2 | Accordion/single-keeps-one-open after step 2]"
+      },
+      "accordion-multiple": {
+        "motion:div animates padding-bottom": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]",
+        "motion:div animates padding-top": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]",
+        "motion:span animates transform": "moves although reduced motion is asked for [Accordion/multiple-keeps-several-open after step 1 | Accordion/multiple-keeps-several-open after step 2]"
+      },
+      "checkbox": {
+        "motion:checkbox \"Accept terms\" animates transform": "moves although reduced motion is asked for [Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "switch": {
+        "motion:switch \"Wi-Fi\" animates left": "moves although reduced motion is asked for [Switch/click-toggles after step 1]"
+      }
+    }
+  },
+  "chromium-reflow": {
+    "elements": {
+      "accordion": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion]"
+      },
+      "accordion-multiple": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion-multiple]"
+      },
+      "checkbox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [checkbox]"
+      },
+      "combobox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [combobox]"
+      },
+      "dialog": {
+        "reflow:clipped:label (dialog) \"Name\"": "text cut off [Dialog/enter-and-space-open after step 2]",
+        "reflow:outside-viewport:label (dialog) \"Name\"": "sticks out of the viewport [Dialog/enter-and-space-open after step 2]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [dialog]"
+      },
+      "menu": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [menu]"
+      },
+      "popover": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [popover]"
+      },
+      "select": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [select]"
+      },
+      "switch": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [switch]"
+      },
+      "tabs": {
+        "reflow:horizontal-scroll": "the page is 279px wider than the viewport: tablist \"Account\" [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:outside-viewport:div \"ProfilePasswordBillingNotifica\"": "sticks out of the viewport [Tabs/arrows-skip-disabled-and-wrap after step 3]",
+        "reflow:outside-viewport:tablist \"Account\"": "sticks out of the viewport [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tabs]"
+      },
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tooltip]"
+      }
+    },
+    "react": {
+      "accordion": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion]"
+      },
+      "accordion-multiple": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion-multiple]"
+      },
+      "ai-citations": {
+        "reflow:horizontal-scroll": "the page is 114px wider than the viewport: tooltip \"Paris — Wikipedia en.wikipedia.org Paris is the capital of France.\" [Citations/focus-shows-preview-as-description after step 1 | Citations/escape-hides-preview-and-keeps-focus after step 1 | Citations/enter-moves-focus-to-source after step 2]",
+        "reflow:outside-viewport:tooltip \"France facts example.com\"": "sticks out of the viewport [Citations/enter-moves-focus-to-source after step 2]",
+        "reflow:outside-viewport:tooltip \"Paris — Wikipedia en.wikipedia.org Paris is the capital of France.\"": "sticks out of the viewport [Citations/focus-shows-preview-as-description after step 1 | Citations/escape-hides-preview-and-keeps-focus after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-citations | Citations/marker-is-link-named-source-n | Citations/focus-shows-preview-as-description …]"
+      },
+      "ai-code-block": {
+        "reflow:clipped:span (code-block line) \"console.log(\"xxxxxxxxxxxxxxxxx\"": "text cut off [ai-code-block | CodeBlock/copy-button-named-and-announces-copied after step 1 | CodeBlock/copy-button-named-and-announces-copied after step 2]",
+        "reflow:clipped:span (code-block line) \"const greeting = \"hello\";\"": "text cut off [ai-code-block | CodeBlock/copy-button-named-and-announces-copied after step 1 | CodeBlock/copy-button-named-and-announces-copied after step 2]",
+        "reflow:outside-viewport:code (code-block) \"const greeting = \"hello\"; cons\"": "sticks out of the viewport [ai-code-block | CodeBlock/copy-button-named-and-announces-copied after step 1 | CodeBlock/copy-button-named-and-announces-copied after step 2]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-code-block]"
+      },
+      "ai-confirmation": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-confirmation]"
+      },
+      "ai-confirmation-destructive": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-confirmation-destructive]"
+      },
+      "ai-confirmation-dialog": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-confirmation-dialog]"
+      },
+      "ai-confirmation-focus": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-confirmation-focus]"
+      },
+      "ai-confirmation-streaming": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-confirmation-streaming]"
+      },
+      "ai-conversation": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-conversation]"
+      },
+      "ai-conversation-complete": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-conversation-complete]"
+      },
+      "ai-conversation-sentences": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-conversation-sentences]"
+      },
+      "ai-message-feedback": {
+        "reflow:horizontal-scroll": "the page is 15px wider than the viewport: div (message-feedback form) \"What could be better?Not accur\" [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]",
+        "reflow:outside-viewport:div (message-feedback form) \"What could be better?Not accur\"": "sticks out of the viewport [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-message-feedback]"
+      },
+      "ai-message-list": {
+        "reflow:horizontal-scroll": "the page is 13px wider than the viewport: textbox \"Prompt\" [ai-message-list | MessageList/page-down-and-up-move-between-messages after step 3 | MessageList/page-down-and-up-move-between-messages after step 4 …]",
+        "reflow:outside-viewport:textbox \"Prompt\"": "sticks out of the viewport [ai-message-list | MessageList/page-down-and-up-move-between-messages after step 3 | MessageList/page-down-and-up-move-between-messages after step 4 …]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-message-list]"
+      },
+      "ai-prompt": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-prompt]"
+      },
+      "ai-prompt-attachments": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-prompt-attachments]"
+      },
+      "ai-prompt-suggestions": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-prompt-suggestions]"
+      },
+      "ai-prompt-suggestions-send": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-prompt-suggestions-send]"
+      },
+      "ai-prompt-trigger": {
+        "reflow:outside-viewport:div (prompt-trigger popup) \"Ada LovelaceAlan TuringGrace H\"": "sticks out of the viewport [PromptTrigger/at-opens-mentions after step 9 | PromptTrigger/arrows-move-active-option after step 5 | PromptTrigger/arrows-move-active-option after step 6 …]",
+        "reflow:outside-viewport:div (prompt-trigger popup) \"Alan Turing\"": "sticks out of the viewport [PromptTrigger/escape-closes-and-keeps-text after step 7 | PromptTrigger/result-count-announced after step 8 | PromptTrigger/result-count-announced after step 9]",
+        "reflow:outside-viewport:div (prompt-trigger popup) \"Grace Hopper\"": "sticks out of the viewport [PromptTrigger/tab-inserts after step 11]",
+        "reflow:outside-viewport:div (prompt-trigger popup) \"No matches\"": "sticks out of the viewport [PromptTrigger/no-matches-shown after step 7]",
+        "reflow:outside-viewport:div (prompt-trigger popup) \"summarizeSummarize the convers\"": "sticks out of the viewport [PromptTrigger/slash-at-start-opens-commands after step 2 | PromptTrigger/enter-inserts-and-does-not-send after step 5]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-prompt-trigger]"
+      },
+      "ai-reasoning": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-reasoning]"
+      },
+      "ai-response-error": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-response-error]"
+      },
+      "ai-source-card": {
+        "reflow:clipped:span (source-card host) \"docs.example.com\"": "text cut off [ai-source-card | SourceCard/button-when-no-url after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-source-card]"
+      },
+      "ai-streaming-text": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-streaming-text]"
+      },
+      "ai-task-list": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-task-list]"
+      },
+      "ai-tool-call": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-tool-call]"
+      },
+      "ai-tool-call-approval": {
+        "reflow:horizontal-scroll": "the page is 55px wider than the viewport: span (tool-call status) \"Needs approval\" [ai-tool-call-approval]",
+        "reflow:outside-viewport:span (tool-call status) \"Needs approval\"": "sticks out of the viewport [ai-tool-call-approval]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-tool-call-approval]"
+      },
+      "ai-tool-call-long": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-tool-call-long]"
+      },
+      "ai-usage-meter": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-usage-meter]"
+      },
+      "ai-working-status": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [ai-working-status]"
+      },
+      "checkbox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [checkbox]"
+      },
+      "combobox": {
+        "reflow:horizontal-scroll": "the page is 67px wider than the viewport: combobox \"Fruit\" [combobox | Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 …]",
+        "reflow:outside-viewport:combobox \"Fruit\"": "sticks out of the viewport [combobox | Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 …]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [combobox]"
+      },
+      "dialog": {
+        "reflow:clipped:label (dialog) \"Name\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:label (dialog) \"Name\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [dialog]"
+      },
+      "menu": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [menu]"
+      },
+      "popover": {
+        "reflow:horizontal-scroll": "the page is 59px wider than the viewport: dialog \"Display settings\" [Popover/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:dialog \"Display settings\"": "sticks out of the viewport [Popover/click-opens-with-focus-inside after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [popover]"
+      },
+      "select": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [select]"
+      },
+      "switch": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [switch]"
+      },
+      "tabs": {
+        "reflow:horizontal-scroll": "the page is 279px wider than the viewport: tablist \"Account\" [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:outside-viewport:div \"ProfilePasswordBillingNotifica\"": "sticks out of the viewport [Tabs/arrows-skip-disabled-and-wrap after step 3]",
+        "reflow:outside-viewport:tablist \"Account\"": "sticks out of the viewport [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tabs]"
+      },
+      "tooltip": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tooltip]"
+      }
+    },
+    "svelte": {
+      "accordion": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion]"
+      },
+      "accordion-multiple": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion-multiple]"
+      },
+      "checkbox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [checkbox]"
+      },
+      "combobox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [combobox]"
+      },
+      "dialog": {
+        "reflow:clipped:label (dialog) \"Name\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:label (dialog) \"Name\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [dialog]"
+      },
+      "menu": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [menu]"
+      },
+      "popover": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [popover]"
+      },
+      "select": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [select]"
+      },
+      "switch": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [switch]"
+      },
+      "tabs": {
+        "reflow:horizontal-scroll": "the page is 279px wider than the viewport: tablist \"Account\" [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:outside-viewport:div \"Profile Password Billing Notif\"": "sticks out of the viewport [Tabs/arrows-skip-disabled-and-wrap after step 3 | Tabs/home-end-select-first-and-last after step 2]",
+        "reflow:outside-viewport:tablist \"Account\"": "sticks out of the viewport [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tabs]"
+      },
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tooltip]"
+      }
+    },
+    "vue": {
+      "accordion": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion]"
+      },
+      "accordion-multiple": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [accordion-multiple]"
+      },
+      "checkbox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [checkbox]"
+      },
+      "combobox": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [combobox]"
+      },
+      "dialog": {
+        "reflow:outside-viewport:label (dialog) \"Name\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [dialog]"
+      },
+      "menu": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [menu]"
+      },
+      "popover": {
+        "reflow:horizontal-scroll": "the page is 67px wider than the viewport: label (popover) \"Width\" [Popover/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:label (popover) \"Width\"": "sticks out of the viewport [Popover/click-opens-with-focus-inside after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [popover]"
+      },
+      "select": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [select]"
+      },
+      "switch": {
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [switch]"
+      },
+      "tabs": {
+        "reflow:horizontal-scroll": "the page is 279px wider than the viewport: tablist \"Account\" [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:outside-viewport:div \"ProfilePasswordBillingNotifica\"": "sticks out of the viewport [Tabs/arrows-skip-disabled-and-wrap after step 3 | Tabs/home-end-select-first-and-last after step 2]",
+        "reflow:outside-viewport:tablist \"Account\"": "sticks out of the viewport [tabs | Tabs/arrows-select after step 2 | Tabs/arrows-select after step 3 …]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tabs]"
+      },
+      "tooltip": {
+        "reflow:outside-viewport:tooltip \"Save changes\"": "sticks out of the viewport [Tooltip/hover-shows-and-describes after step 1]",
+        "reflow:text-size": "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px) [tooltip]"
+      }
+    }
+  },
+  "chromium-rtl": {
+    "elements": {
+      "dialog": {
+        "reflow:clipped:heading \"Edit profile\"": "text cut off [Dialog/enter-and-space-open after step 2]",
+        "reflow:clipped:p (dialog description) \"Change your name, then save.\"": "text cut off [Dialog/enter-and-space-open after step 2]",
+        "reflow:outside-viewport:dialog \"Edit profile\"": "sticks out of the viewport [Dialog/enter-and-space-open after step 2]"
+      }
+    },
+    "react": {
+      "ai-confirmation": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/region-named-and-described after step 1 | Confirmation/announced-without-taking-focus after step 2]"
+      },
+      "ai-confirmation-destructive": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 4.95:1 < 7:1 [Confirmation/destructive-never-focuses-approve-first after step 1]"
+      },
+      "ai-confirmation-dialog": {
+        "reflow:outside-viewport:alertdialog \"Send the email\"": "sticks out of the viewport [Confirmation/dialog-is-alertdialog-with-deny-focused after step 1 | Confirmation/dialog-is-alertdialog-with-deny-focused after step 4 | Confirmation/dialog-escape-denies after step 2]"
+      },
+      "ai-confirmation-focus": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/focus-on-appear-goes-to-deny after step 1]"
+      },
+      "ai-confirmation-streaming": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [Confirmation/approve-unavailable-while-arguments-stream after step 3]"
+      },
+      "ai-conversation": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "axe:target-size": "All touch targets must be 24px large, or leave sufficient space (1): button:nth-child(9) [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-message-feedback": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"submit\"] 5.23:1 < 7:1 [MessageFeedback/down-reveals-reason-form-without-moving-focus after step 3 | MessageFeedback/down-reveals-reason-form-without-moving-focus after step 4 | MessageFeedback/submit-announces-thanks after step 2]"
+      },
+      "ai-prompt-trigger": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): #prompt-trigger-_r_2_-description-summarize 6.52:1 < 7:1 [PromptTrigger/slash-at-start-opens-commands after step 2 | PromptTrigger/enter-inserts-and-does-not-send after step 5]"
+      },
+      "ai-tool-call-approval": {
+        "axe:color-contrast-enhanced": "Elements must meet enhanced color contrast ratio thresholds (1): button[data-part=\"approve\"] 5.23:1 < 7:1 [ai-tool-call-approval]"
+      },
+      "dialog": {
+        "reflow:clipped:heading \"Edit profile\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:clipped:p (dialog description) \"Change your name, then save.\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:dialog \"Edit profile\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]"
+      }
+    },
+    "svelte": {
+      "dialog": {
+        "reflow:clipped:heading \"Edit profile\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:clipped:p (dialog description) \"Change your name, then save.\"": "text cut off [Dialog/click-opens-with-focus-inside after step 1]",
+        "reflow:outside-viewport:dialog \"Edit profile\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]"
+      }
+    },
+    "vue": {
+      "dialog": {
+        "reflow:outside-viewport:dialog \"Edit profile\"": "sticks out of the viewport [Dialog/click-opens-with-focus-inside after step 1]"
+      }
+    }
+  },
+  "chromium-touch": {
+    "elements": {
+      "checkbox": {
+        "target-size:checkbox \"Accept terms\"": "117×24 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Select all\"": "86.6×24 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Subscribe\"": "92.7×24 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "combobox": {
+        "target-size:option \"Apple\"": "370×40 px [Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 | Combobox/arrows-move after step 4 …]",
+        "target-size:option \"Banana\"": "370×40 px [Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Blueberry\"": "370×40 px [Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Cherry\"": "370×40 px [Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 | Combobox/arrows-move after step 4 …]",
+        "target-size:option \"Durian\"": "370×40 px [Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 | Combobox/arrows-move after step 4 …]"
+      },
+      "dialog": {
+        "target-size:button \"Cancel\"": "46.7×24 px [Dialog/enter-and-space-open after step 2]",
+        "target-size:button \"Edit profile\"": "76.7×24 px [dialog | Dialog/enter-and-space-open after step 2 | Dialog/enter-and-space-open after step 3]",
+        "target-size:textbox \"Name\"": "231.6×28 px [Dialog/enter-and-space-open after step 2]"
+      },
+      "menu": {
+        "target-size:button \"Actions\"": "52.2×24 px [menu | Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 …]",
+        "target-size:menuitem \"Copy\"": "36.4×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Cut\"": "24.4×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Delete\"": "45.6×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Duplicate\"": "66.8×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Paste\"": "37.1×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitemcheckbox \"Word wrap\"": "85.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]"
+      },
+      "popover": {
+        "target-size:button \"Done\"": "38×24 px [Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Settings\"": "56.9×24 px [popover | Popover/click-opens-with-focus-inside after step 1 | Popover/escape-closes-and-returns-focus after step 3]",
+        "target-size:textbox \"Width\"": "232.1×28 px [Popover/click-opens-with-focus-inside after step 1]"
+      },
+      "select": {
+        "target-size:option \"Apple\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Banana\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Blueberry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Cherry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Durian\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]"
+      },
+      "switch": {
+        "target-size:switch \"Airplane mode\"": "144.3×26 px [switch | Switch/click-toggles after step 1]",
+        "target-size:switch \"Wi-Fi\"": "77.3×26 px [switch | Switch/click-toggles after step 1]"
+      },
+      "tooltip": {
+        "target-size:button \"Save\"": "32.7×24 px [tooltip | Tooltip/hover-shows-and-describes after step 1]"
+      }
+    },
+    "react": {
+      "ai-citations": {
+        "target-size:link \"Source 1\"": "16.8×16.8 px [ai-citations | Citations/marker-is-link-named-source-n | Citations/focus-shows-preview-as-description …]",
+        "target-size:link \"Source 2\"": "16.8×16.8 px [ai-citations | Citations/marker-is-link-named-source-n | Citations/focus-shows-preview-as-description …]"
+      },
+      "ai-confirmation": {
+        "target-size:checkbox \"Always allow\"": "95.3×19 px [Confirmation/region-named-and-described after step 1 | Confirmation/announced-without-taking-focus after step 2 | Confirmation/approve-disables-buttons-until-resolved after step 2 …]"
+      },
+      "ai-confirmation-destructive": {
+        "target-size:checkbox \"Always allow\"": "95.3×19 px [Confirmation/destructive-never-focuses-approve-first after step 1 | Confirmation/destructive-never-focuses-approve-first after step 2 | Confirmation/destructive-never-focuses-approve-first after step 3]"
+      },
+      "ai-confirmation-dialog": {
+        "target-size:checkbox \"Always allow\"": "95.3×19 px [Confirmation/dialog-is-alertdialog-with-deny-focused after step 1 | Confirmation/dialog-escape-denies after step 2 | Confirmation/dialog-escape-denies after step 3]"
+      },
+      "ai-confirmation-focus": {
+        "target-size:checkbox \"Always allow\"": "95.3×19 px [Confirmation/focus-on-appear-goes-to-deny after step 1]"
+      },
+      "ai-confirmation-streaming": {
+        "target-size:checkbox \"Always allow\"": "95.3×19 px [ai-confirmation-streaming | Confirmation/approve-unavailable-while-arguments-stream after step 2 | Confirmation/approve-unavailable-while-arguments-stream after step 3 …]"
+      },
+      "ai-conversation": {
+        "target-size:button \"Copy message\"": "102.5×24 px [ai-conversation | Message/streaming-message-is-busy after step 1 | Message/streaming-message-is-busy after step 2 …]"
+      },
+      "ai-conversation-complete": {
+        "target-size:button \"Copy message\"": "102.5×24 px [ai-conversation-complete | StreamingText/complete-mode-says-text-once after step 1 | StreamingText/complete-mode-says-text-once after step 3 …]"
+      },
+      "ai-conversation-sentences": {
+        "target-size:button \"Copy message\"": "102.5×24 px [ai-conversation-sentences | MessageList/content-before-status-in-one-flush after step 1 | MessageList/content-before-status-in-one-flush after step 3 …]"
+      },
+      "ai-streaming-text": {
+        "target-size:link \"the docs (opens in a new tab)\"": "60.2×21 px [ai-streaming-text]"
+      },
+      "checkbox": {
+        "target-size:checkbox \"Accept terms\"": "109×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Select all\"": "82.4×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Subscribe\"": "87.8×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "combobox": {
+        "target-size:combobox \"Fruit\"": "185×28 px [combobox | Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 …]",
+        "target-size:option \"Apple\"": "380×24 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Banana\"": "380×24 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Blueberry\"": "380×24 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Cherry\"": "380×24 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Durian\"": "380×24 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]"
+      },
+      "dialog": {
+        "target-size:button \"Cancel\"": "46.7×24 px [Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Edit profile\"": "76.7×24 px [dialog | Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Name\"": "231.6×28 px [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "menu": {
+        "target-size:button \"Actions\"": "52.2×24 px [menu | Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 …]",
+        "target-size:menuitem \"Copy\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Cut\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Delete\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Duplicate\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Paste\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitemcheckbox \"Word wrap\"": "109.7×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]"
+      },
+      "popover": {
+        "target-size:button \"Done\"": "38×24 px [Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Settings\"": "56.9×24 px [popover | Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Width\"": "232.1×28 px [Popover/click-opens-with-focus-inside after step 1]"
+      },
+      "select": {
+        "target-size:combobox \"Fruit\"": "74×24 px [select | Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 …]",
+        "target-size:option \"Apple\"": "380×24 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Banana\"": "380×24 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Blueberry\"": "380×24 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Cherry\"": "380×24 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Durian\"": "380×24 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]"
+      },
+      "switch": {
+        "target-size:switch \"Airplane mode\"": "135×21 px [switch | Switch/click-toggles after step 1]",
+        "target-size:switch \"Wi-Fi\"": "76.3×21 px [switch | Switch/click-toggles after step 1]"
+      },
+      "tooltip": {
+        "target-size:button \"Save\"": "32.7×24 px [tooltip | Tooltip/hover-shows-and-describes after step 1]"
+      }
+    },
+    "svelte": {
+      "checkbox": {
+        "target-size:checkbox \"Accept terms\"": "109×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Select all\"": "82.4×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Subscribe\"": "87.8×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "combobox": {
+        "target-size:option \"Apple\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Banana\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Blueberry\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Cherry\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Durian\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]"
+      },
+      "dialog": {
+        "target-size:button \"Cancel\"": "46.7×24 px [Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Edit profile\"": "76.7×24 px [dialog | Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Name\"": "231.6×28 px [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "menu": {
+        "target-size:button \"Actions\"": "52.2×24 px [menu | Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 …]",
+        "target-size:menuitem \"Copy\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Cut\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Delete\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Duplicate\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Paste\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitemcheckbox \"Word wrap\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]"
+      },
+      "popover": {
+        "target-size:button \"Done\"": "38×24 px [Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Settings\"": "56.9×24 px [popover | Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Width\"": "232.1×28 px [Popover/click-opens-with-focus-inside after step 1]"
+      },
+      "select": {
+        "target-size:option \"Apple\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Banana\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Blueberry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Cherry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Durian\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]"
+      },
+      "switch": {
+        "target-size:switch \"Airplane mode\"": "135×21 px [switch | Switch/click-toggles after step 1]",
+        "target-size:switch \"Wi-Fi\"": "76.3×21 px [switch | Switch/click-toggles after step 1]"
+      },
+      "tooltip": {
+        "target-size:button \"Save\"": "32.7×24 px [tooltip | Tooltip/hover-shows-and-describes after step 1]"
+      }
+    },
+    "vue": {
+      "checkbox": {
+        "target-size:checkbox \"Accept terms\"": "109×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Select all\"": "82.4×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]",
+        "target-size:checkbox \"Subscribe\"": "87.8×21 px [checkbox | Checkbox/click-toggles after step 1 | Checkbox/mixed-becomes-checked after step 1]"
+      },
+      "combobox": {
+        "target-size:option \"Apple\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Banana\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Blueberry\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/typing-filters after step 2 | Combobox/arrow-down-activates-first-option after step 2 …]",
+        "target-size:option \"Cherry\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]",
+        "target-size:option \"Durian\"": "370×40 px [Combobox/typing-filters after step 1 | Combobox/arrow-down-activates-first-option after step 2 | Combobox/arrows-move after step 3 …]"
+      },
+      "dialog": {
+        "target-size:button \"Cancel\"": "46.7×24 px [Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Edit profile\"": "76.7×24 px [dialog | Dialog/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Name\"": "231.6×28 px [Dialog/click-opens-with-focus-inside after step 1]"
+      },
+      "menu": {
+        "target-size:button \"Actions\"": "52.2×24 px [menu | Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 …]",
+        "target-size:menuitem \"Copy\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Cut\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Delete\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Duplicate\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitem \"Paste\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]",
+        "target-size:menuitemcheckbox \"Word wrap\"": "380×24 px [Menu/click-opens after step 1 | Menu/arrow-up-opens-on-last-item after step 2 | Menu/arrows-skip-disabled-and-wrap after step 3 …]"
+      },
+      "popover": {
+        "target-size:button \"Done\"": "38×24 px [Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:button \"Settings\"": "56.9×24 px [popover | Popover/click-opens-with-focus-inside after step 1]",
+        "target-size:textbox \"Width\"": "232.1×28 px [Popover/click-opens-with-focus-inside after step 1]"
+      },
+      "select": {
+        "target-size:option \"Apple\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Banana\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Blueberry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Cherry\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]",
+        "target-size:option \"Durian\"": "370×37 px [Select/click-toggles-listbox after step 1 | Select/arrow-down-opens-on-first-option after step 2 | Select/focus-stays-on-combobox after step 3 …]"
+      },
+      "switch": {
+        "target-size:switch \"Airplane mode\"": "135×21 px [switch | Switch/click-toggles after step 1]",
+        "target-size:switch \"Wi-Fi\"": "76.3×21 px [switch | Switch/click-toggles after step 1]"
+      },
+      "tooltip": {
+        "target-size:button \"Save\"": "32.7×24 px [tooltip | Tooltip/hover-shows-and-describes after step 1 | Tooltip/pointer-leave-hides after step 3]"
+      }
+    }
+  }
+}

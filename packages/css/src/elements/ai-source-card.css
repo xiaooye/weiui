@@ -1,1 +1,80 @@
 /* SourceCard (group C): rules on [data-wui-component="source-card"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="source-card"][data-part="root"] {
+    display: inline-grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      "icon title title"
+      "icon kind host";
+    align-items: center;
+    column-gap: var(--wui-spacing-2);
+    min-block-size: 44px;
+    max-inline-size: 20rem;
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-card);
+    color: var(--wui-color-card-foreground);
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    text-align: start;
+    text-decoration: none;
+  }
+
+  [data-wui-component="source-card"][data-part="root"]:is(a, button) {
+    cursor: pointer;
+  }
+
+  [data-wui-component="source-card"][data-part="root"]:is(a, button):hover {
+    border-color: var(--wui-color-border-control);
+  }
+
+  [data-wui-component="source-card"][data-part="icon"] {
+    grid-area: icon;
+    display: inline-flex;
+  }
+
+  [data-wui-component="source-card"][data-part="icon"]:empty {
+    display: none;
+  }
+
+  [data-wui-component="source-card"][data-part="title"] {
+    grid-area: title;
+    overflow: hidden;
+    font-weight: var(--wui-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-wui-component="source-card"][data-part="kind"],
+  [data-wui-component="source-card"][data-part="host"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="source-card"][data-part="kind"] {
+    grid-area: kind;
+  }
+
+  /* The host follows the kind on the same line. */
+  [data-wui-component="source-card"][data-part="host"] {
+    grid-area: host;
+    min-inline-size: 0;
+    overflow: hidden;
+    padding-inline-start: var(--wui-spacing-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-wui-component="source-card"][data-part="newTab"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

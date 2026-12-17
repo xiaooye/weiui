@@ -1,5 +1,42 @@
 /*
- * Group B (Prompt input, docs/design/ai-components.md §12.2): its controllers, re-exported from
- * `@weiui/core/ai`. Group B adds its modules to this folder and exports them here.
+ * Group B (Prompt input, docs/design/ai-components.md §7, §12.2): its controllers, re-exported from
+ * `@weiui/core/ai`.
  */
-export {};
+export {
+  createPromptAttachmentsController,
+  filesOf,
+  formatFileSize,
+  isTextWithImages,
+  type PromptAttachmentsController,
+  type PromptAttachmentsOptions,
+  type PromptAttachmentsState,
+} from "./attachments";
+export { type CaretMeasure, caretRect } from "./caret";
+export {
+  createPromptInputController,
+  editText,
+  isComposingKey,
+  type PromptEdit,
+  type PromptInputController,
+  type PromptInputOptions,
+  type PromptInputState,
+  type PromptSelection,
+  type PromptSubmitState,
+} from "./prompt-input";
+export {
+  createPromptSuggestionsController,
+  type PromptSuggestionAction,
+  type PromptSuggestionsController,
+  type PromptSuggestionsOptions,
+  type PromptSuggestionsState,
+} from "./suggestions";
+export {
+  createPromptTriggerController,
+  findTriggerToken,
+  type PromptTriggerController,
+  type PromptTriggerDefinition,
+  type PromptTriggerItem,
+  type PromptTriggerOptions,
+  type PromptTriggerState,
+  TRIGGER_ANNOUNCE_DELAY,
+} from "./trigger";

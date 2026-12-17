@@ -1,1 +1,108 @@
 /* CodeBlock (group A): rules on [data-wui-component="code-block"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="code-block"][data-part="root"] {
+    overflow: hidden;
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-muted);
+    color: var(--wui-color-foreground);
+  }
+
+  [data-wui-component="code-block"][data-part="header"] {
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    padding-inline: var(--wui-spacing-3) var(--wui-spacing-1);
+    border-block-end: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="code-block"][data-part="language"] {
+    margin-inline-end: auto;
+    color: var(--wui-color-muted-foreground);
+    font-family: var(--wui-font-family-mono);
+  }
+
+  [data-wui-component="code-block"]:is([data-part="copy"], [data-part="wrap"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-2);
+    border: 0;
+    border-radius: var(--wui-shape-radius-sm);
+    background: transparent;
+    color: var(--wui-color-muted-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  [data-wui-component="code-block"]:is([data-part="copy"], [data-part="wrap"]):first-child {
+    margin-inline-start: auto;
+  }
+
+  [data-wui-component="code-block"]:is([data-part="copy"], [data-part="wrap"]):hover {
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+  }
+
+  [data-wui-component="code-block"]:is([data-part="copy"], [data-part="wrap"]):focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+
+  [data-wui-component="code-block"][data-part="wrap"][aria-pressed="true"] {
+    color: var(--wui-color-primary-text);
+  }
+
+  [data-wui-component="code-block"][data-part="copy"][data-state="copied"] {
+    color: var(--wui-color-success-text);
+  }
+
+  [data-wui-component="code-block"][data-part="copy"][data-state="failed"] {
+    color: var(--wui-color-destructive-text);
+  }
+
+  [data-wui-component="code-block"][data-part="code"] {
+    margin: 0;
+    padding: var(--wui-spacing-3);
+    overflow-x: auto;
+    font-family: var(--wui-font-family-mono);
+    font-size: var(--wui-font-size-sm);
+    line-height: 1.5;
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  [data-wui-component="code-block"][data-part="root"][data-wrap] [data-part="code"] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  [data-wui-component="code-block"][data-part="code"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+
+  [data-wui-component="code-block"][data-part="line"] {
+    display: inline;
+  }
+
+  /* Line numbers, when the owner asks for them: a counter, not text, so Copy leaves them out. */
+  [data-wui-component="code-block"][data-part="root"][data-line-numbers] [data-part="code"] {
+    counter-reset: wui-code-line;
+  }
+
+  [data-wui-component="code-block"][data-part="root"][data-line-numbers]
+    [data-part="line"]::before {
+    counter-increment: wui-code-line;
+    content: counter(wui-code-line);
+    display: inline-block;
+    min-inline-size: 2.5ch;
+    margin-inline-end: var(--wui-spacing-3);
+    color: var(--wui-color-muted-foreground);
+    text-align: end;
+    user-select: none;
+  }
+}

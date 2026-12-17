@@ -1,1 +1,128 @@
 /* Citations (group C): rules on [data-wui-component="citations"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="citations"][data-part="anchor"] {
+    position: relative;
+    display: inline;
+  }
+
+  /* The marker is small to the eye; its hit area is padded out to 44 × 44. */
+  [data-wui-component="citations"][data-part="marker"] {
+    position: relative;
+    display: inline-block;
+    min-inline-size: 1.4em;
+    padding-inline: 0.2em;
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
+    color: var(--wui-color-primary-text);
+    font-size: var(--wui-font-size-xs);
+    font-weight: var(--wui-font-weight-medium);
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  [data-wui-component="citations"][data-part="marker"]::before {
+    content: "";
+    position: absolute;
+    inset-block: 50%;
+    inset-inline: 50%;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    transform: translate(-50%, -50%);
+  }
+
+  [data-wui-component="citations"][data-part="marker"][data-missing] {
+    background: transparent;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="citations"][data-part="preview"] {
+    position: absolute;
+    inset-block-end: calc(100% + var(--wui-spacing-2));
+    inset-inline-start: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    inline-size: max-content;
+    max-inline-size: min(22rem, 90vw);
+    padding: var(--wui-spacing-3);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    background: var(--wui-color-card);
+    color: var(--wui-color-card-foreground);
+    box-shadow: var(--wui-elevation-2);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-regular);
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  [data-wui-component="citations"][data-part="preview"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="citations"][data-part="previewTitle"] {
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="citations"][data-part="previewHost"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="citations"][data-part="sources"] {
+    margin-block-start: var(--wui-spacing-4);
+    font-size: var(--wui-font-size-sm);
+  }
+
+  [data-wui-component="citations"][data-part="sourcesHeading"] {
+    margin: 0 0 var(--wui-spacing-2);
+    font-size: var(--wui-font-size-sm);
+    font-weight: var(--wui-font-weight-semibold);
+  }
+
+  [data-wui-component="citations"][data-part="sourcesList"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    margin: 0;
+    padding-inline-start: var(--wui-spacing-6);
+  }
+
+  [data-wui-component="citations"][data-part="source"] {
+    border-radius: var(--wui-shape-radius-sm);
+    scroll-margin-block: var(--wui-spacing-8);
+  }
+
+  [data-wui-component="citations"][data-part="source"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+
+  [data-wui-component="citations"][data-part="sourceLink"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--wui-color-primary-text);
+  }
+
+  [data-wui-component="citations"][data-part="sourceHost"],
+  [data-wui-component="citations"][data-part="sourceKind"] {
+    margin-inline-start: var(--wui-spacing-2);
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="citations"][data-part="newTab"] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

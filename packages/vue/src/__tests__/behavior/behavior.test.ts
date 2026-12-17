@@ -3,7 +3,6 @@ import {
   createDomDriver,
   type FixtureName,
   type RuntimeAdapter,
-  requiredFixtures,
   scenarioCases,
   scenarioIds,
 } from "@weiui/scenarios";
@@ -44,7 +43,21 @@ const vueAdapter: RuntimeAdapter = {
 const driver = createDomDriver(vueAdapter);
 afterEach(() => driver.cleanup());
 
-const cases = scenarioCases(knownFailures);
+/** The components Vue ships: the scenarios it runs are theirs. */
+const SHIPPED = new Set([
+  "Accordion",
+  "Checkbox",
+  "Combobox",
+  "Dialog",
+  "Menu",
+  "Popover",
+  "Select",
+  "Switch",
+  "Tabs",
+  "Tooltip",
+]);
+
+const cases = scenarioCases(knownFailures).filter((each) => SHIPPED.has(each.component));
 
 for (const component of new Set(cases.map((each) => each.component)))
   describe(`behavior: ${component}`, () => {
@@ -57,7 +70,8 @@ for (const component of new Set(cases.map((each) => each.component)))
 
 describe("behavior scenarios: wiring", () => {
   it("Vue provides every fixture the scenarios mount", () => {
-    expect(requiredFixtures().filter((name) => vueFixtures[name] === undefined)).toEqual([]);
+    const mounted = new Set(cases.map((each) => each.scenario.fixture));
+    expect([...mounted].filter((name) => !(name in vueFixtures))).toEqual([]);
   });
 
   it("the specification records exactly the scenarios each component has", () => {

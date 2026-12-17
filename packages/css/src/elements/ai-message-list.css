@@ -1,1 +1,93 @@
 /* MessageList (group A): rules on [data-wui-component="message-list"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="message-list"][data-part="root"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+  }
+
+  /*
+   * Reversed: the scroller's start is the newest message, so the browser keeps the view at the
+   * end by itself (first paint and server render included) and history added at the far end
+   * does not move what the reader sees. Core compensates growth; the browser's own anchoring
+   * would fight it.
+   */
+  [data-wui-component="message-list"][data-part="scroller"] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column-reverse;
+    min-block-size: 0;
+    overflow-y: auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+  }
+
+  [data-wui-component="message-list"][data-part="scroller"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
+
+  [data-wui-component="message-list"][data-part="content"] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-4);
+    padding: var(--wui-spacing-4);
+  }
+
+  [data-wui-component="message-list"][data-part="historyStatus"] {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-xs);
+    text-align: center;
+  }
+
+  [data-wui-component="message-list"][data-part="historyStatus"]:empty {
+    display: none;
+  }
+
+  [data-wui-component="message-list"][data-part="jumpToLatest"] {
+    position: absolute;
+    inset-block-end: var(--wui-spacing-3);
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding-inline: var(--wui-spacing-4);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-full);
+    background: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    box-shadow: var(--wui-shadow-md);
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    cursor: pointer;
+    opacity: 1;
+    transition:
+      opacity var(--wui-motion-duration-fast) var(--wui-motion-easing-standard),
+      display var(--wui-motion-duration-fast) allow-discrete;
+  }
+
+  @starting-style {
+    [data-wui-component="message-list"][data-part="jumpToLatest"] {
+      opacity: 0;
+    }
+  }
+
+  [data-wui-component="message-list"][data-part="jumpToLatest"][hidden] {
+    display: none;
+    opacity: 0;
+  }
+
+  [data-wui-component="message-list"][data-part="jumpToLatest"]:hover {
+    background: var(--wui-color-muted);
+  }
+
+  [data-wui-component="message-list"][data-part="jumpToLatest"]:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+}

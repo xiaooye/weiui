@@ -1,0 +1,359 @@
+/*
+ * The Playwright side of the fixture pages: the options a project sets (theme, direction, text
+ * size, touch, which audits run), the real input and the accessibility-tree checks a page asks
+ * for, and the audits run on every new state the page reports.
+ */
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { test as base, type CDPSession, type Page } from "@playwright/test";
+import type { FixturePage, HostCall, QueryRecord } from "../src/page/api";
+
+export { engineMissing } from "./engines";
+
+export const RUNTIMES = ["react", "vue", "svelte", "elements"] as const;
+export type Runtime = (typeof RUNTIMES)[number];
+
+/** What an audit looks at. */
+export type AuditKind =
+  /** axe with WCAG 2.2 A/AA and 2.x AAA rules, AAA contrast (`color-contrast-enhanced`) on. */
+  | "axe"
+  /** axe without the contrast rules (forced colors: the system's colors, not WeiUI's). */
+  | "axe-no-contrast"
+  /** Every interactive element at least 44×44 CSS pixels, measured from layout. */
+  | "target-size"
+  /**
+   * No horizontal scrolling, nothing outside the viewport, no text cut off; with a text size set,
+   * text follows the browser's.
+   */
+  | "reflow"
+  /** Controls keep a boundary, and focus an outline, when the system forces its colors. */
+  | "forced-colors"
+  /** Nothing moves (transform, position, size) when reduced motion is asked for. */
+  | "motion"
+  /** No check: a screenshot of the page (`Wui.shots`). */
+  | "screenshot";
+
+export interface WuiOptions {
+  wuiTheme: "light" | "dark";
+  wuiDir: "ltr" | "rtl";
+  /** The browser's text size, as a factor of its default 16 px. */
+  wuiTextScale: number;
+  /** Pointer presses are taps on a touch screen. */
+  wuiTouch: boolean;
+  wuiAudits: readonly AuditKind[];
+}
+
+/** One thing an audit found, by a key stable from run to run. */
+export interface Finding {
+  readonly detail: string;
+  readonly states: Set<string>;
+}
+
+export interface Wui {
+  /** Opens `runtime`'s fixture page with the project's theme, direction and text size. */
+  open(runtime: Runtime): Promise<{ fixtures: readonly string[] }>;
+  /** What the audits found so far, by key. */
+  readonly findings: Map<string, Finding>;
+  /** The screenshots taken by the `screenshot` audit, with the state each shows. */
+  readonly shots: { label: string; png: Buffer }[];
+}
+
+type PageMethod =
+  "smallTargets" | "reflow" | "boundaryless" | "focusWithoutIndicator" | "takeMotion";
+
+/** Chromium's names for the roles whose computed name is not the ARIA one. */
+const CHROMIUM_ROLE: Record<string, string> = { img: "image" };
+
+/** Whitespace squashed, as the scenarios compare names (Chromium keeps a label's leading space). */
+const squash = (text: string) => text.replace(/\s+/g, " ").trim();
+
+const nameMatcher = (name: QueryRecord["name"]) =>
+  name === undefined
+    ? () => true
+    : typeof name === "string"
+      ? (actual: string) => squash(actual) === squash(name)
+      : (actual: string) => new RegExp(name.source, name.flags).test(squash(actual));
+
+const showQuery = (query: QueryRecord) =>
+  `${query.how}("${query.role}"${
+    query.name === undefined
+      ? ""
+      : `, ${typeof query.name === "string" ? `"${query.name}"` : `/${query.name.source}/${query.name.flags}`}`
+  })`;
+
+/**
+ * Asks Chromium's own accessibility tree (DevTools protocol: `Accessibility.queryAXTree`) each
+ * query a scenario made, and says where it found other elements than the scenarios' code did.
+ */
+async function checkInChromium(session: CDPSession, queries: readonly QueryRecord[]) {
+  const objectOf = async (expression: string) => {
+    const { result } = await session.send("Runtime.evaluate", { expression });
+    if (result.objectId === undefined) throw new Error(`${expression} is not an element`);
+    return result.objectId;
+  };
+  const backendOf = async (objectId: string) =>
+    (await session.send("DOM.describeNode", { objectId })).node.backendNodeId;
+  const describeBackend = async (backendNodeId: number) => {
+    const { object } = await session.send("DOM.resolveNode", { backendNodeId });
+    const { result } = await session.send("Runtime.callFunctionOn", {
+      objectId: object.objectId,
+      functionDeclaration: "function () { return window.__wui.describe(this); }",
+      returnByValue: true,
+    });
+    return String(result.value);
+  };
+  const problems: string[] = [];
+  for (const query of queries) {
+    const rootId = await objectOf(
+      query.within === undefined ? "document.body" : `window.__wuiRefs[${query.within}]`,
+    );
+    const root = await backendOf(rootId);
+    const { nodes } = await session.send("Accessibility.queryAXTree", {
+      objectId: rootId,
+      role: CHROMIUM_ROLE[query.role] ?? query.role,
+    });
+    const matches = nameMatcher(query.name);
+    const browser = new Set(
+      nodes
+        .filter(
+          (node) =>
+            !node.ignored &&
+            node.backendDOMNodeId !== undefined &&
+            node.backendDOMNodeId !== root &&
+            matches(String(node.name?.value ?? "")),
+        )
+        .map((node) => node.backendDOMNodeId as number),
+    );
+    const own = new Map<number, number>();
+    for (const index of query.results)
+      own.set(await backendOf(await objectOf(`window.__wuiRefs[${index}]`)), index);
+    const onlyOwn = [...own.keys()].filter((id) => !browser.has(id));
+    const onlyBrowser = [...browser].filter((id) => !own.has(id));
+    if (onlyOwn.length === 0 && onlyBrowser.length === 0) continue;
+    const said = [
+      onlyOwn.length > 0
+        ? `Chromium's tree has no ${(await Promise.all(onlyOwn.map(describeBackend))).join(", ")} with that role and name`
+        : "",
+      onlyBrowser.length > 0
+        ? `Chromium also finds ${(await Promise.all(onlyBrowser.map(describeBackend))).join(", ")}`
+        : "",
+    ].filter(Boolean);
+    problems.push(`${showQuery(query)}: ${said.join("; ")}`);
+  }
+  return problems;
+}
+
+/** Elsewhere, Playwright's role queries stand in for the engine's tree: compares the counts. */
+async function checkWithLocators(page: Page, queries: readonly QueryRecord[]) {
+  const problems: string[] = [];
+  for (const query of queries) {
+    if (query.within !== undefined) continue;
+    const name =
+      query.name === undefined
+        ? {}
+        : typeof query.name === "string"
+          ? { name: query.name, exact: true }
+          : { name: new RegExp(query.name.source, query.name.flags) };
+    const count = await page.getByRole(query.role as never, name).count();
+    if (count !== query.results.length)
+      problems.push(
+        `${showQuery(query)}: the scenarios' code finds ${query.results.length}, Playwright ${count}`,
+      );
+  }
+  return problems;
+}
+
+const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+/**
+ * axe-core, the engine `@axe-core/playwright` wraps. It is put in the page once, when the page
+ * opens, and run there directly for each state: the wrapper injects it again on every run, which
+ * costs twenty times the audit itself.
+ */
+const axeSource = (() => {
+  let source: string | undefined;
+  return () => {
+    const wrapper = createRequire(createRequire(import.meta.url).resolve("@axe-core/playwright"));
+    source ??= readFileSync(wrapper.resolve("axe-core/axe.min.js"), "utf8");
+    return source;
+  };
+})();
+
+interface AxeViolation {
+  id: string;
+  help: string;
+  nodes: {
+    target: string[];
+    any: { data?: unknown }[];
+    all: { data?: unknown }[];
+    none: { data?: unknown }[];
+  }[];
+}
+
+async function axe(page: Page, contrast: boolean) {
+  const violations = await page.evaluate(
+    async (options) => {
+      const engine = (window as unknown as { axe: { run(...args: unknown[]): Promise<unknown> } })
+        .axe;
+      const results = (await engine.run(document, options)) as { violations: AxeViolation[] };
+      return results.violations;
+    },
+    {
+      runOnly: { type: "tag", values: AXE_TAGS },
+      rules: {
+        "color-contrast": { enabled: contrast },
+        "color-contrast-enhanced": { enabled: contrast },
+      },
+      resultTypes: ["violations"],
+    },
+  );
+  return violations.map((violation) => {
+    const nodes = violation.nodes.slice(0, 4).map((node) => {
+      const data = (node.any[0] ?? node.all[0] ?? node.none[0])?.data as
+        | { contrastRatio?: number; expectedContrastRatio?: string }
+        | undefined;
+      const ratio =
+        data?.contrastRatio === undefined
+          ? ""
+          : ` ${data.contrastRatio}:1 < ${data.expectedContrastRatio}`;
+      return `${node.target.join(" ")}${ratio}`;
+    });
+    return {
+      key: `axe:${violation.id}`,
+      detail: `${violation.help} (${violation.nodes.length}): ${nodes.join("; ")}`,
+    };
+  });
+}
+
+export const test = base.extend<WuiOptions & { wui: Wui }>({
+  wuiTheme: ["light", { option: true }],
+  wuiDir: ["ltr", { option: true }],
+  wuiTextScale: [1, { option: true }],
+  wuiTouch: [false, { option: true }],
+  wuiAudits: [[], { option: true }],
+  wui: async ({ page, browserName, wuiTheme, wuiDir, wuiTextScale, wuiTouch, wuiAudits }, use) => {
+    const session =
+      browserName === "chromium" ? await page.context().newCDPSession(page) : undefined;
+    const findings = new Map<string, Finding>();
+    const shots: { label: string; png: Buffer }[] = [];
+    const found = (key: string, detail: string, state: string) => {
+      const known = findings.get(key);
+      if (known === undefined) findings.set(key, { detail, states: new Set([state]) });
+      else known.states.add(state);
+    };
+    /** Calls one of `window.__wui`'s methods in the page. */
+    const inPage = <K extends PageMethod>(method: K, ...args: Parameters<FixturePage[K]>) =>
+      page.evaluate(
+        ({ method, args }) => {
+          const wui = window.__wui as unknown as Record<string, (...values: unknown[]) => unknown>;
+          return wui[method]?.(...args);
+        },
+        { method, args: args as unknown[] },
+      ) as Promise<Awaited<ReturnType<FixturePage[K]>>>;
+
+    const audit = async (state: string, initial: boolean) => {
+      for (const kind of wuiAudits) {
+        if (kind === "axe" || kind === "axe-no-contrast")
+          for (const { key, detail } of await axe(page, kind === "axe")) found(key, detail, state);
+        if (kind === "target-size")
+          for (const small of await inPage("smallTargets", 44))
+            found(`target-size:${small.who}`, `${small.width}×${small.height} px`, state);
+        if (kind === "reflow") {
+          const report = await inPage("reflow");
+          if (report.overflow > 0)
+            found(
+              "reflow:horizontal-scroll",
+              `the page is ${report.overflow}px wider than the viewport: ${report.outside.join(", ")}`,
+              state,
+            );
+          // Content past the start edge (the left, or the right in RTL) scrolls nowhere: it is lost.
+          for (const who of report.outside)
+            found(`reflow:outside-viewport:${who}`, "sticks out of the viewport", state);
+          for (const who of report.clipped) found(`reflow:clipped:${who}`, "text cut off", state);
+          if (initial && !(await page.evaluate(() => window.__wui?.textFollowsBrowser)))
+            found(
+              "reflow:text-size",
+              "WeiUI's text stays at its pixel size when the browser's text size is doubled (font-size tokens are px)",
+              state,
+            );
+        }
+        if (kind === "forced-colors") {
+          for (const who of await inPage("boundaryless"))
+            found(`forced-colors:no-boundary:${who}`, "neither border nor outline", state);
+          if (initial) {
+            // A key press first, so that the focus moves below show as keyboard focus would.
+            await page.keyboard.press("Shift");
+            for (const who of await inPage("focusWithoutIndicator"))
+              found(`forced-colors:no-focus-outline:${who}`, "no outline when focused", state);
+          }
+        }
+        if (kind === "screenshot")
+          shots.push({ label: state, png: await page.screenshot({ fullPage: true }) });
+        if (kind === "motion")
+          for (const moved of await inPage("takeMotion"))
+            found(`motion:${moved}`, "moves although reduced motion is asked for", state);
+      }
+    };
+
+    const handle = async (call: HostCall): Promise<unknown> => {
+      switch (call.kind) {
+        case "key":
+          await page.keyboard.press(call.key);
+          return null;
+        case "pointer":
+          if (call.action === "move") await page.mouse.move(call.x, call.y);
+          else if (wuiTouch) await page.touchscreen.tap(call.x, call.y);
+          else await page.mouse.click(call.x, call.y);
+          return null;
+        case "advance":
+          await page.clock.runFor(call.ms);
+          return null;
+        case "check": {
+          const problems =
+            session === undefined
+              ? await checkWithLocators(page, call.queries)
+              : await checkInChromium(session, call.queries);
+          if (process.env.WUI_DEBUG === "1")
+            console.log(
+              `checked ${call.queries.map(showQuery).join(", ")}: ${problems.join("; ") || "agreed"}`,
+            );
+          return problems;
+        }
+        case "audit":
+          try {
+            await audit(call.label, call.initial);
+          } catch (error) {
+            found("audit-error", String(error), call.label);
+          }
+          return null;
+      }
+    };
+    await page.exposeBinding("__wuiHost", (_source, call: HostCall) => handle(call));
+
+    await use({
+      findings,
+      shots,
+      async open(runtime) {
+        if (wuiTextScale !== 1 && session !== undefined)
+          await session.send("Page.setFontSizes", {
+            fontSizes: { standard: 16 * wuiTextScale, fixed: 13 * wuiTextScale },
+          });
+        const query = new URLSearchParams({
+          theme: wuiTheme,
+          dir: wuiDir,
+          text: String(wuiTextScale),
+        });
+        // Playwright's clock, flowing with real time, so that a scenario can also move it at
+        // once (`advance`): timeouts, intervals, animation frames and `Date` are its.
+        await page.clock.install();
+        await page.goto(`/${runtime}.html?${query}`);
+        await page.waitForFunction(() => window.__wui !== undefined);
+        if (wuiAudits.some((kind) => kind.startsWith("axe")))
+          await page.addScriptTag({ content: axeSource() });
+        return { fixtures: await page.evaluate(() => window.__wui?.fixtures ?? []) };
+      },
+    });
+  },
+});
+
+export { expect } from "@playwright/test";

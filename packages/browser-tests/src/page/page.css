@@ -1,0 +1,6 @@
+/* The fixture page's own frame: a margin of page body around the fixture, in pixels so that it
+   stays the same whatever the text size. Nothing else: the fixture is styled by WeiUI alone. */
+body {
+  padding: 16px;
+  min-block-size: 100vh;
+}

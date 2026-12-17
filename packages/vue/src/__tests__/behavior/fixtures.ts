@@ -36,7 +36,7 @@ const accordion = (type: "single" | "multiple") =>
     <button type="button">After</button>
   `);
 
-export const vueFixtures: Record<FixtureName, Component> = {
+export const vueFixtures: Partial<Record<FixtureName, Component>> = {
   accordion: accordion("single"),
   "accordion-multiple": accordion("multiple"),
   // `indeterminate` is the owner's: it holds the mixed state until the user decides.

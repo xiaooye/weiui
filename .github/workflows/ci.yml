@@ -88,3 +88,37 @@ jobs:
           wc -c packages/a11y/dist/index.js
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js
+
+  browser:
+    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
+    name: Real browsers (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    # Firefox and WebKit have no known-failure lists of their own yet: they report, and do not
+    # block, until a first run of theirs is recorded in packages/browser-tests/known/.
+    continue-on-error: ${{ matrix.engine != 'chromium' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build the CSS and tokens the fixture pages load
+        run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
+      - name: Install ${{ matrix.engine }} for Playwright
+        run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Every scenario, audit and matrix point in ${{ matrix.engine }}
+        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*"
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.engine }}
+          path: packages/browser-tests/playwright-report
+          retention-days: 14

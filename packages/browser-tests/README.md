@@ -1,0 +1,119 @@
+# @weiui/browser-tests
+
+Private workspace package: WeiUI in a real browser. Every behavior test elsewhere in the
+repository runs in jsdom, which has no layout, no real focus rules, no top layer, no `inert`, no
+media queries. This package opens every runtime's fixtures in Chromium (and Firefox and WebKit
+where they are installed), runs every shared scenario with real input, and audits every state the
+scenarios reach.
+
+It needs browsers, so it is **not** part of `pnpm verify`. CI runs it in its own job, one engine
+per runner (`.github/workflows/ci.yml`, job `browser`).
+
+## Run it
+
+```bash
+pnpm build                                   # once: the pages load @weiui/css and @weiui/tokens from dist
+pnpm test:browser                            # everything: every project, every runtime
+pnpm --filter @weiui/browser-tests test:browser --project=chromium        # one point of the matrix
+pnpm --filter @weiui/browser-tests test:browser -g "vue "                 # one runtime (the space matters)
+pnpm --filter @weiui/browser-tests test:browser -g "react Dialog/"        # one component's scenarios
+pnpm --filter @weiui/browser-tests test:browser -g "svelte select$"       # one fixture's audit
+pnpm --filter @weiui/browser-tests shots vue                              # screenshots + contact sheet
+```
+
+Test titles are `<runtime> <Component>/<scenario-id>` (scenarios) and `<runtime> <fixture>`
+(audits); `-g` matches on them. The fixture pages are built by Vite and served by
+`scripts/serve.mjs`, which Playwright starts (port 4517, `WUI_PORT` to change it). To look at a
+fixture by hand: `node scripts/serve.mjs`, then open
+`http://127.0.0.1:4517/react.html?fixture=accordion&theme=dark&dir=rtl`.
+
+Install a browser with `pnpm --filter @weiui/browser-tests exec playwright install <engine>`.
+Without it, that engine's project is skipped with the command in the skip reason. When
+Playwright's own Chromium build is missing but another Playwright's is on the machine, that one is
+used (the run says so at the start).
+
+## What runs where
+
+| Project                   | Emulates                                                | Runs                                                                                                   |
+| ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `chromium`                | desktop, light, left to right                           | every scenario; axe (WCAG 2.2 A/AA + AAA, AAA contrast); nothing outside the viewport, no text cut off |
+| `chromium-dark`           | the tokens' `.dark` theme, `prefers-color-scheme: dark` | axe                                                                                                    |
+| `chromium-rtl`            | `dir="rtl"`                                             | axe; nothing outside the viewport, no text cut off                                                     |
+| `chromium-forced-colors`  | `forced-colors: active`                                 | axe without contrast; control boundaries; focus outlines                                               |
+| `chromium-reduced-motion` | `prefers-reduced-motion: reduce`                        | every scenario; nothing moves                                                                          |
+| `chromium-contrast-more`  | `prefers-contrast: more`                                | axe                                                                                                    |
+| `chromium-touch`          | Pixel 7: touch, coarse pointer                          | every scenario with taps; every target ≥ 44×44 px                                                      |
+| `chromium-reflow`         | 320 px wide, the browser's text size doubled            | no horizontal scrolling, no text cut off, text follows the browser's size                              |
+| `firefox`, `webkit`       | desktop                                                 | every scenario; axe                                                                                    |
+
+`tests/scenarios.spec.ts` runs each scenario once per runtime. `tests/audit.spec.ts` takes each
+fixture, mounts it, then runs every scenario on it; every state that is new (the markup, without
+ids and inline positions, not seen before) is audited — open, closed, and every step between.
+
+## How it works
+
+- **Pages** (`pages/*.html`, `src/adapters/*`, `src/page/boot.ts`): one per runtime, mounting the
+  fixtures of that runtime's own behavior tests (imported from
+  `packages/<runtime>/src/__tests__/behavior/` and `packages/elements/src/__tests__/`, never
+  copied) with `@weiui/tokens/tokens.css`, `@weiui/css` and `@weiui/css/ai.css` loaded as a
+  consumer loads them. `?theme=`, `?dir=`, `?text=` and `?fixture=` set the page up. Svelte is
+  compiled by a few-line Vite plugin over `svelte/compiler`; Vue's fixtures are templates, so the
+  page uses Vue's full build.
+- **Driver** (`src/page/driver.ts`): the scenarios' `Driver`, run in the page. Each user action goes
+  to Playwright (`window.__wuiHost`, `tests/harness.ts`) and comes back as real input: key presses
+  through the keyboard, clicks with the mouse (taps on the touch project) at the middle of the
+  element's box, so hit testing, focus rules and default actions are the browser's. After an
+  action the driver waits for conditions, never for a time: the runtime's own settle, a frame,
+  every running finite animation finished. Before each action, every role query the scenario made
+  is asked again of Chromium's own accessibility tree (DevTools protocol
+  `Accessibility.queryAXTree`; Playwright's `getByRole` on the other engines); a disagreement fails
+  the scenario. An input method, a clipboard, a file drop and a scroll distance have no real input
+  here yet: those stay the DOM driver's synthetic events. `advance(ms)` moves Playwright's
+  `page.clock`, installed only for a scenario that calls it.
+- **Audits** (`src/page/audits.ts`, `tests/harness.ts`): axe through `@axe-core/playwright`;
+  target sizes measured from layout (a form control's target joins its labels' boxes); reflow
+  (page wider than the viewport, elements outside it, text cut off by a non-scrolling ancestor);
+  forced-colors boundaries and focus outlines; motion seen while reduced motion is asked for.
+
+## Reading failures
+
+- **A scenario fails**: the message is the scenario's own (what the user should have found), or
+  `the browser's accessibility tree disagrees…` (the scenarios' accessibility code and the browser
+  read the page differently), `… has no box on the page` (a pointer cannot reach what the
+  scenario clicks) or `a pointer at the middle of … lands on …` (something covers it).
+  `playwright-report/index.html` has every failure with a page snapshot; on CI each also has a
+  trace (`pnpm exec playwright show-trace <trace.zip>`). Locally add `--trace=retain-on-failure`
+  (with a Chromium build other than Playwright's own, saving one can take a minute).
+- **A known failure**: a scenario that passes in jsdom and fails here is a finding. It stays in the
+  run, listed in `known/failures.ts` by project and runtime as `"Component/id": "what the browser
+  did"`, and runs as a test expected to fail. When it starts passing the run fails: take the line
+  out. Never bend a scenario or a fixture to make it pass here, and never fix it in this package.
+- **An audit fails**: it lists what is `new` (a regression, or something to record) and what is
+  `gone` (fixed: it comes off the list). The list is `known/findings.json`, by project → runtime →
+  fixture → key, each with what was measured and the states it was seen in. After a deliberate
+  change, record it again: `WUI_RECORD=1 pnpm --filter @weiui/browser-tests test:browser
+  --project=<project>` rewrites the entries of what ran, and the diff shows what changed.
+- `WUI_DEBUG=1` prints every accessibility-tree check as it happens.
+- Audits only measure WeiUI's own controls (inside a `[data-wui-component]`) for target size,
+  forced-colors boundaries and focus outlines: a fixture's plain "After" or "Elsewhere" button is
+  the page's, not WeiUI's. axe and reflow look at the whole page.
+
+`pnpm --filter @weiui/browser-tests typecheck` checks the page code and the tests; the adapters
+(`src/adapters/`) are left out, as they import each runtime's own test fixtures, which that
+runtime's package type-checks.
+
+## Adding a fixture
+
+A fixture is added where the scenarios say (`packages/scenarios/src/fixtures.ts`, then each
+runtime's `__tests__/behavior` fixtures): this package picks it up from there, and from
+`requiredFixtures()`, with nothing to change here. A runtime that lacks a fixture has its tests
+skipped with the reason (its own jsdom run says whether it should have it). A new runtime needs a
+page (`pages/<runtime>.html`), an adapter (`src/adapters/<runtime>.ts`: mount, and how its renderer
+settles) and its name in `RUNTIMES` (`tests/harness.ts`).
+
+## Screenshots
+
+`pnpm --filter @weiui/browser-tests shots [runtime]` (default `react`) writes every fixture ×
+light/dark × ltr/rtl, in every state its scenarios reach, to `screenshots/<runtime>/`, with a
+contact sheet at `screenshots/<runtime>/index.html`. The folder is git-ignored: nothing is
+committed and nothing is compared — there are no baselines yet.

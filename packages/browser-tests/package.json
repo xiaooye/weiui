@@ -1,0 +1,28 @@
+{
+  "name": "@weiui/browser-tests",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WeiUI in a real browser: every shared behavior scenario on every runtime through Playwright, with the theme, direction, forced-colors, motion, contrast, touch and reflow matrix and an axe audit.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build:pages": "vite build",
+    "test:browser": "playwright test",
+    "shots": "node scripts/shots.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10",
+    "@playwright/test": "^1.52",
+    "@types/node": "25.6.0",
+    "@weiui/css": "workspace:*",
+    "@weiui/scenarios": "workspace:*",
+    "@weiui/tokens": "workspace:*",
+    "react": "^19.1",
+    "react-dom": "^19.1",
+    "svelte": "^5.0.0",
+    "typescript": "^5.8",
+    "vite": "^7.3",
+    "vue": "^3.5.0"
+  }
+}

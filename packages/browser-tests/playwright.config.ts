@@ -1,0 +1,96 @@
+/*
+ * WeiUI in a real browser. Every project is a point of the matrix: what Chromium can emulate
+ * (theme, direction, forced colors, reduced motion, more contrast, a touch phone, a narrow window
+ * with large text), and Firefox and WebKit where they are installed. `scenarios.spec.ts` runs
+ * every shared behavior scenario on every runtime; `audit.spec.ts` visits every state the
+ * scenarios reach on every fixture and audits it. See README.md.
+ */
+import { defineConfig, devices } from "@playwright/test";
+import { otherChromium } from "./tests/engines";
+import type { AuditKind, WuiOptions } from "./tests/harness";
+
+const port = Number(process.env.WUI_PORT ?? 4517);
+const scenarios = /scenarios\.spec\.ts$/;
+const audit = /audit\.spec\.ts$/;
+const both = [scenarios, audit];
+
+/** Playwright's own Chromium build, or another one this machine has (see tests/engines.ts). */
+const chromiumBuild = otherChromium();
+if (chromiumBuild !== undefined && process.env.TEST_WORKER_INDEX === undefined)
+  console.warn(`Playwright's own Chromium build is not installed: using ${chromiumBuild}`);
+const chromiumLaunch =
+  chromiumBuild === undefined ? {} : { launchOptions: { executablePath: chromiumBuild } };
+
+const desktop = { ...devices["Desktop Chrome"], ...chromiumLaunch };
+
+/** A Chromium project: desktop Chrome with `options` on top. */
+const chromiumProject = (
+  name: string,
+  testMatch: RegExp | RegExp[],
+  audits: readonly AuditKind[],
+  use: Record<string, unknown> = {},
+) => ({
+  name,
+  testMatch,
+  use: { ...desktop, wuiAudits: audits, ...use },
+});
+
+export default defineConfig<WuiOptions>({
+  testDir: "./tests",
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  workers: process.env.CI ? 4 : "75%",
+  timeout: 60_000,
+  expect: { timeout: 5_000 },
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never" }]]
+    : [["dot"], ["html", { open: "never" }]],
+  globalTeardown: "./tests/teardown.ts",
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    // A trace per failure on CI. Locally, `--trace=retain-on-failure` when you want one: with a
+    // Chromium build other than Playwright's own, saving it can take a minute per failure.
+    trace: process.env.CI ? "retain-on-failure" : "off",
+    actionTimeout: 10_000,
+  },
+  projects: [
+    // Light, left to right: every scenario; axe with AAA contrast and the layout on every state.
+    chromiumProject("chromium", both, ["axe", "reflow"]),
+    chromiumProject("chromium-dark", audit, ["axe"], { wuiTheme: "dark", colorScheme: "dark" }),
+    chromiumProject("chromium-rtl", audit, ["axe", "reflow"], { wuiDir: "rtl" }),
+    chromiumProject("chromium-forced-colors", audit, ["axe-no-contrast", "forced-colors"], {
+      forcedColors: "active",
+    }),
+    chromiumProject("chromium-reduced-motion", both, ["motion"], { reducedMotion: "reduce" }),
+    chromiumProject("chromium-contrast-more", audit, ["axe"], { contrast: "more" }),
+    // A touch phone: a coarse pointer, taps for clicks, every target measured against 44×44.
+    {
+      name: "chromium-touch",
+      testMatch: both,
+      use: { ...devices["Pixel 7"], ...chromiumLaunch, wuiTouch: true, wuiAudits: ["target-size"] },
+    },
+    // WCAG reflow: 320 CSS pixels wide, the browser's text size doubled.
+    chromiumProject("chromium-reflow", audit, ["reflow"], {
+      viewport: { width: 320, height: 640 },
+      wuiTextScale: 2,
+    }),
+    // Other engines: skipped, with the reason, where they are not installed.
+    {
+      name: "firefox",
+      testMatch: both,
+      use: { ...devices["Desktop Firefox"], wuiAudits: ["axe"] },
+    },
+    { name: "webkit", testMatch: both, use: { ...devices["Desktop Safari"], wuiAudits: ["axe"] } },
+    // `pnpm shots`: screenshots of one runtime, never compared (no baselines yet).
+    ...(process.env.WUI_SHOTS === "1"
+      ? [{ name: "shots", testMatch: /shots\.spec\.ts$/, use: { ...desktop } }]
+      : []),
+  ],
+  webServer: {
+    command: `node scripts/serve.mjs ${port}`,
+    url: `http://127.0.0.1:${port}/react.html`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+  },
+});

@@ -1,1 +1,41 @@
-/* PromptSuggestions (group B): rules on [data-wui-component="prompt-suggestions"], inside @layer wui-elements. */
+/*
+ * PromptSuggestions (group B, docs/design/ai-components.md §7.4): a wrapping row of ready-made
+ * prompts. Rules on [data-wui-component="prompt-suggestions"] and Core's state attributes only (D19).
+ */
+@layer wui-elements {
+  [data-wui-component="prompt-suggestions"][data-part="root"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+  }
+
+  [data-wui-component="prompt-suggestions"][data-part="item"] {
+    min-block-size: 44px;
+    padding-block: var(--wui-spacing-2);
+    padding-inline: var(--wui-spacing-3);
+    font: inherit;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-foreground);
+    text-align: start;
+    background: var(--wui-color-background);
+    border: 1px solid var(--wui-color-border-control);
+    border-radius: var(--wui-shape-radius-full);
+    cursor: pointer;
+    transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+  }
+
+  [data-wui-component="prompt-suggestions"][data-part="item"]:hover {
+    background: var(--wui-color-muted);
+  }
+
+  [data-wui-component="prompt-suggestions"][data-part="item"][aria-disabled="true"] {
+    color: var(--wui-color-muted-foreground);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="prompt-suggestions"][data-part="item"] {
+      border-color: ButtonText;
+    }
+  }
+}

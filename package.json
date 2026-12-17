@@ -5,6 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "test:browser": "pnpm --filter @weiui/browser-tests test:browser",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",

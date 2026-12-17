@@ -1,1 +1,73 @@
 /* UsageMeter (group C): rules on [data-wui-component="usage-meter"], inside @layer wui-elements. */
+@layer wui-elements {
+  [data-wui-component="usage-meter"][data-part="root"] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--wui-spacing-1) var(--wui-spacing-2);
+    font-size: var(--wui-font-size-xs);
+  }
+
+  [data-wui-component="usage-meter"][data-part="label"] {
+    color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="usage-meter"][data-part="value"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-wui-component="usage-meter"][data-part="track"] {
+    grid-column: 1 / -1;
+    display: block;
+    block-size: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--wui-shape-radius-full);
+    background: var(--wui-color-muted);
+    outline: 1px solid transparent;
+  }
+
+  [data-wui-component="usage-meter"][data-part="bar"] {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--wui-color-primary);
+  }
+
+  [data-wui-component="usage-meter"][data-part="root"][data-level="warn"] [data-part="bar"] {
+    background: var(--wui-color-warning);
+  }
+
+  [data-wui-component="usage-meter"][data-part="root"][data-level="critical"] [data-part="bar"] {
+    background: var(--wui-color-danger);
+  }
+
+  /* The level in words, beside the bar: color is never its only sign. */
+  [data-wui-component="usage-meter"][data-part="level"] {
+    grid-column: 1 / -1;
+    font-weight: var(--wui-font-weight-medium);
+  }
+
+  [data-wui-component="usage-meter"][data-part="level"][hidden] {
+    display: none;
+  }
+
+  [data-wui-component="usage-meter"][data-part="root"][data-level="warn"] [data-part="level"] {
+    color: var(--wui-color-warning-text);
+  }
+
+  [data-wui-component="usage-meter"][data-part="root"][data-level="critical"] [data-part="level"] {
+    color: var(--wui-color-destructive-text);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-wui-component="usage-meter"][data-part="bar"] {
+      transition: inline-size var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-wui-component="usage-meter"][data-part="bar"] {
+      background: CanvasText;
+    }
+  }
+}
