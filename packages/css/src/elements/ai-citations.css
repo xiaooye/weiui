@@ -5,14 +5,21 @@
     display: inline;
   }
 
-  /* The marker is small to the eye; its hit area is padded out to 44 × 44. */
+  /*
+   * The marker is small to the eye and 44 × 44 to a finger: its own box is the target (a
+   * pseudo-element is not measured as one), the negative block margin keeps the line from
+   * growing, and the chip is drawn behind the number.
+   */
   [data-wui-component="citations"][data-part="marker"] {
     position: relative;
-    display: inline-block;
-    min-inline-size: 1.4em;
-    padding-inline: 0.2em;
-    border-radius: var(--wui-shape-radius-sm);
-    background: var(--wui-color-muted);
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    margin-block: -14px;
+    vertical-align: middle;
     color: var(--wui-color-primary-text);
     font-size: var(--wui-font-size-xs);
     font-weight: var(--wui-font-weight-medium);
@@ -24,16 +31,21 @@
   [data-wui-component="citations"][data-part="marker"]::before {
     content: "";
     position: absolute;
-    inset-block: 50%;
-    inset-inline: 50%;
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    transform: translate(-50%, -50%);
+    z-index: -1;
+    inset-block: calc(50% - 0.8em) auto;
+    inset-inline: calc(50% - 0.8em) auto;
+    inline-size: 1.6em;
+    block-size: 1.6em;
+    border-radius: var(--wui-shape-radius-sm);
+    background: var(--wui-color-muted);
   }
 
   [data-wui-component="citations"][data-part="marker"][data-missing] {
-    background: transparent;
     color: var(--wui-color-muted-foreground);
+  }
+
+  [data-wui-component="citations"][data-part="marker"][data-missing]::before {
+    background: transparent;
   }
 
   [data-wui-component="citations"][data-part="preview"] {

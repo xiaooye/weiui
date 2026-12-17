@@ -15,7 +15,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--wui-spacing-1);
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     cursor: pointer;
   }
   .wui-radio__row {
@@ -51,8 +51,10 @@
     transform: scale(0);
     background-color: currentColor;
   }
-  .wui-radio__input:hover:not(:disabled) {
-    border-color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-radio__input:hover:not(:disabled) {
+      border-color: var(--wui-color-primary);
+    }
   }
   .wui-radio__input:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -71,6 +73,16 @@
   .wui-radio__input[aria-invalid="true"],
   .wui-radio__input[data-invalid] {
     border-color: var(--wui-color-destructive);
+  }
+  /* The label is the control's hit area (a click on it toggles the control, and the browser joins
+     its box to the control's): a row --wui-size-target tall, with the box centred in it.
+     Elements wraps the control in a plain label. */
+  .wui-radio__label,
+  .wui-radio > label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    min-block-size: var(--wui-size-target);
   }
   .wui-radio__label {
     font-size: var(--wui-font-size-sm);
@@ -113,6 +125,29 @@
     }
     .wui-radio__input::before {
       transition: transform var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Checked is a dot: drawn in the system's selection colors. */
+    .wui-radio .wui-radio__input {
+      forced-color-adjust: none;
+      background-color: Canvas;
+      border-color: CanvasText;
+      color: Highlight;
+    }
+    .wui-radio .wui-radio__input:checked {
+      border-color: Highlight;
+    }
+    .wui-radio .wui-radio__input:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+    .wui-radio .wui-radio__input:is([aria-invalid="true"], [data-invalid]) {
+      border-width: var(--wui-shape-border-width-medium);
+    }
+    .wui-radio .wui-radio__input:focus-visible {
+      outline-color: Highlight;
     }
   }
 }

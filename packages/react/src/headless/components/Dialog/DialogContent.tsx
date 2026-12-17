@@ -1,23 +1,35 @@
 "use client";
-import { type HTMLAttributes, type ReactNode, useEffect, useMemo, useRef } from "react";
+import {
+  type HTMLAttributes,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useDiagnosticRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
 import { LayerContext, useLayer } from "../../hooks/use-layer";
 import { useOutsidePress } from "../../hooks/use-outside-press";
+import { useOverlayLayer } from "../../hooks/use-overlay-layer";
 import { checkOverlayName } from "../../utils/diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
 
-export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface DialogContentProps extends HTMLAttributes<HTMLDialogElement> {
   children: ReactNode;
 }
 
+/**
+ * The dialog, a `<dialog>`: shown with `showModal()` in the top layer where the browser has it,
+ * the page behind inert; otherwise rendered where it is written, with focus kept inside.
+ */
 export function DialogContent({ children, ...props }: DialogContentProps) {
   const { controller } = useDialogContext();
   const isOpen = controller.isOpen();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+  const contentRef = useRef<HTMLDialogElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDialogElement>(
     (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
     contentRef,
   );
@@ -36,9 +48,18 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   );
   useOutsidePress(contentRef, gate, isOpen);
 
+  // Where focus was, before the dialog opens and `showModal()` moves it in.
+  useLayoutEffect(() => {
+    if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
+  }, [isOpen]);
+  useOverlayLayer(contentRef, isOpen, {
+    modal: true,
+    lockScroll: true,
+    onDismiss: () => controller.close(),
+  });
+
   useEffect(() => {
     if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
       const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
       if (firstFocusable) firstFocusable.focus();
     } else if (previousFocusRef.current) {
@@ -47,21 +68,11 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (isOpen) {
-      const original = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = original;
-      };
-    }
-  }, [isOpen]);
-
   if (!isOpen) return null;
 
   return (
-    <div ref={checkedRef} {...domProps(controller.getContentProps(), props)}>
+    <dialog ref={checkedRef} {...domProps(controller.getContentProps(), props)}>
       <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
-    </div>
+    </dialog>
   );
 }

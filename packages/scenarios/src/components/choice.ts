@@ -66,8 +66,11 @@ export const checkboxScenarios = defineScenarios("Checkbox", [
       const subscribe = t.getByRole("checkbox", { name: "Subscribe" });
       await t.click(subscribe);
       expect.checked(subscribe, false);
-      await t.tab({ times: 3 });
-      expect.focusedOn(t, "checkbox", "Accept terms", "Tab past the last enabled checkbox");
+      await t.tab({ times: 2 });
+      expect.focusedOn(t, "checkbox", "Select all", "Tab to the last enabled checkbox");
+      // Past it there is nothing to focus on the page (a browser does not wrap): not the disabled one.
+      await t.tab();
+      expect.equal(t.focused() === subscribe, false, "the disabled checkbox was focused by Tab");
     },
   },
 ]);
@@ -123,8 +126,11 @@ export const switchScenarios = defineScenarios("Switch", [
       const airplane = t.getByRole("switch", { name: "Airplane mode" });
       await t.click(airplane);
       expect.checked(airplane, false);
-      await t.tab({ times: 2 });
-      expect.focusedOn(t, "switch", "Wi-Fi", "Tab past the only enabled switch");
+      await t.tab();
+      expect.focusedOn(t, "switch", "Wi-Fi", "Tab to the only enabled switch");
+      // Past it there is nothing to focus on the page (a browser does not wrap): not the disabled one.
+      await t.tab();
+      expect.equal(t.focused() === airplane, false, "the disabled switch was focused by Tab");
     },
   },
 ]);

@@ -57,9 +57,12 @@ describe("dialog: the overlay", () => {
       "data-part": "overlay",
       "data-state": "open",
       "aria-hidden": true,
+      hidden: false,
     });
     overlay.listeners?.click?.({});
     expect(controller.isOpen()).toBe(false);
+    // A closed dialog leaves nothing over the page to catch a press.
+    expect(controller.getOverlayProps().attributes?.hidden).toBe(true);
   });
 
   it("listens to nothing when the runtime reports every press outside itself", () => {

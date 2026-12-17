@@ -43,10 +43,20 @@
   .wui-progress--indeterminate .wui-progress__bar {
     inline-size: 30%;
   }
-  @media (prefers-reduced-motion: no-preference) {
+  /* Essential progress: the bar sweeps at full motion; at reduced it fills the track and pulses
+     without moving (a11y/motion.css). */
+  .wui-progress--indeterminate .wui-progress__bar {
+    animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) infinite;
+    --wui-motion-reduced-animation: wui-motion-pulse;
+  }
+  @media (prefers-reduced-motion: reduce) {
     .wui-progress--indeterminate .wui-progress__bar {
-      animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) infinite;
+      inline-size: 100%;
     }
+  }
+  [data-wui-motion="reduced"] .wui-progress--indeterminate .wui-progress__bar,
+  .wui-progress--indeterminate[data-wui-motion="reduced"] .wui-progress__bar {
+    inline-size: 100%;
   }
   @keyframes wui-progress-indeterminate {
     0% {
@@ -59,13 +69,13 @@
 
   .wui-progress--with-label {
     position: relative;
-    block-size: 18px;
+    block-size: 1.125rem;
   }
   .wui-progress--with-label.wui-progress--sm {
-    block-size: 14px;
+    block-size: 0.875rem;
   }
   .wui-progress--with-label.wui-progress--lg {
-    block-size: 22px;
+    block-size: 1.375rem;
   }
   .wui-progress__label {
     position: absolute;
@@ -79,5 +89,16 @@
     color: var(--wui-color-foreground);
     pointer-events: none;
     mix-blend-mode: difference;
+  }
+
+  @media (forced-colors: active) {
+    /* The bar is a fill on a fill: the track gets a border, the bar the selection color. */
+    .wui-progress {
+      border: 1px solid CanvasText;
+    }
+    .wui-progress__bar {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
   }
 }

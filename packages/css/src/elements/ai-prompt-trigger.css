@@ -11,7 +11,7 @@
     inset-inline-start: 0;
     z-index: var(--wui-zIndex-dropdown);
     inline-size: max-content;
-    min-inline-size: 14rem;
+    min-inline-size: min(14rem, 100vw - 2 * var(--wui-spacing-2));
     max-inline-size: min(24rem, 100vw - 2 * var(--wui-spacing-2));
     margin-block-end: var(--wui-spacing-1);
     padding: var(--wui-spacing-1);
@@ -48,6 +48,12 @@
     background: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
     outline: 2px solid var(--wui-color-primary);
     outline-offset: -2px;
+  }
+
+  /* The highlight's tint takes the description below 7:1 in muted-foreground. */
+  [data-wui-component="prompt-trigger"][data-part="item"][data-highlighted]
+    [data-part="itemDescription"] {
+    color: var(--wui-color-foreground);
   }
 
   [data-wui-component="prompt-trigger"][data-part="item"][data-disabled] {

@@ -2,8 +2,18 @@
  * What only the page can do — listen to the whole document, move focus — bound to a component's
  * life. Every one of these runs after the component is on the page, never on the server.
  */
-import { focusFirst, trapTabKey, type WeiUIEvent } from "@weiui/core";
-import { watchPostEffect } from "vue";
+import {
+  controlOf,
+  focusFirst,
+  type Layer,
+  type LayerOptions,
+  lockPageScroll,
+  openLayer,
+  pressedOutside,
+  trapTabKey,
+  type WeiUIEvent,
+} from "@weiui/core";
+import { onScopeDispose, watchPostEffect } from "vue";
 
 type MaybeElement = HTMLElement | null | undefined;
 
@@ -14,9 +24,15 @@ export function focusables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
 }
 
-/** Keeps Tab and Shift+Tab among the focusable elements of `container`: a modal's keydown. */
+/**
+ * Keeps Tab and Shift+Tab among the focusable elements of `container`: a modal's keydown. A Tab
+ * inside a modal nested in it is that modal's to keep.
+ */
 export function trapFocus(event: KeyboardEvent, container: MaybeElement): void {
-  if (event.key !== "Tab" || !container) return;
+  if (event.key !== "Tab" || !container || event.defaultPrevented) return;
+  const owner =
+    event.target instanceof Element ? event.target.closest('[aria-modal="true"]') : null;
+  if (owner !== null && owner !== container) return;
   const targets = focusables(container);
   const active = targets.indexOf(document.activeElement as HTMLElement);
   trapTabKey(event, targets, active < 0 ? (event.shiftKey ? 0 : -1) : active);
@@ -42,9 +58,8 @@ export function useOutsidePress(
   whileActive(active, () => {
     let pressed: EventTarget | null | undefined;
     const report = (event: Event) => {
-      const at = event.target;
-      if (at instanceof Node && inside().some((element) => element?.contains(at))) return;
-      target.interactOutside(event);
+      // A press on a modal's backdrop lands on the dialog itself, outside its box: outside.
+      if (pressedOutside(event, inside())) target.interactOutside(event);
     };
     const pointerDown = (event: Event) => {
       pressed = event.target;
@@ -64,6 +79,42 @@ export function useOutsidePress(
   });
 }
 
+/** How an overlay is shown: Core's `openLayer` options, its anchor found when not given. */
+export interface OverlayLayerOptions extends LayerOptions {
+  /** Placed against the control that names it (`aria-controls`, `aria-describedby`). */
+  anchored?: boolean;
+  /** Keeps the page behind from scrolling while it is open. */
+  lockScroll?: boolean;
+}
+
+/** Shows `content` through Core's `openLayer`; what it returns takes it out again. */
+function showLayer(content: HTMLElement, options: OverlayLayerOptions): () => void {
+  const { anchored, lockScroll, ...layer } = options;
+  const anchor = layer.anchor ?? (anchored ? controlOf(content) : null);
+  const opened: Layer = openLayer(content, { ...layer, anchor });
+  const unlock = lockScroll ? lockPageScroll(content.ownerDocument) : undefined;
+  return () => {
+    unlock?.();
+    opened.close();
+  };
+}
+
+/**
+ * While `open()` and mounted, shows `content` as an overlay — in the top layer and anchored
+ * where the browser can — for an overlay that moves no focus. One that does says so to
+ * `useFocusMoves` (`layer`), which shows it between noting focus and moving it.
+ */
+export function useOverlayLayer(
+  open: () => boolean,
+  content: () => MaybeElement,
+  options: () => OverlayLayerOptions,
+): void {
+  watchPostEffect((onCleanup) => {
+    const element = content();
+    if (open() && element) onCleanup(showLayer(element, options()));
+  });
+}
+
 export interface FocusMoves {
   open: () => boolean;
   content: () => MaybeElement;
@@ -76,6 +127,11 @@ export interface FocusMoves {
    * not when a press or Tab has already taken it somewhere else.
    */
   onlyWhenLost?: boolean;
+  /**
+   * Shown as an overlay as well (see `useOverlayLayer`): after focus is noted, before it moves
+   * in, as `showModal()` would move it otherwise.
+   */
+  layer?: () => OverlayLayerOptions;
 }
 
 /** Moves focus into an overlay as it opens, and back out as it closes. */
@@ -83,6 +139,7 @@ export function useFocusMoves(moves: FocusMoves): void {
   let was = false;
   let before: MaybeElement;
   let shown: MaybeElement;
+  let hide: (() => void) | undefined;
   watchPostEffect(() => {
     const open = moves.open();
     const content = moves.content();
@@ -91,13 +148,17 @@ export function useFocusMoves(moves: FocusMoves): void {
     was = open;
     if (open) {
       before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (moves.layer && content) hide = showLayer(content, moves.layer());
       if (moves.enter !== false && content && !focusFirst(focusables(content))) content.focus();
       return;
     }
+    hide?.();
+    hide = undefined;
     const focused = document.activeElement;
     const lost = focused === null || focused === document.body || shown?.contains(focused) === true;
     const target = moves.back?.() ?? before;
     before = undefined;
     if (lost || !moves.onlyWhenLost) target?.focus();
   });
+  onScopeDispose(() => hide?.());
 }

@@ -94,6 +94,10 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   change, record it again: `WUI_RECORD=1 pnpm --filter @weiui/browser-tests test:browser
   --project=<project>` rewrites the entries of what ran, and the diff shows what changed.
 - `WUI_DEBUG=1` prints every accessibility-tree check as it happens.
+- `WUI_OVERLAY=fallback` opens the pages with `?overlay=fallback`: every overlay keeps off the top
+  layer and anchor positioning (`data-wui-overlay="fallback"` on `<html>`), the path a browser
+  without them takes. Run the overlay scenarios both ways; the findings are recorded on the
+  native path only.
 - Audits only measure WeiUI's own controls (inside a `[data-wui-component]`) for target size,
   forced-colors boundaries and focus outlines: a fixture's plain "After" or "Elsewhere" button is
   the page's, not WeiUI's. axe and reflow look at the whole page.

@@ -12,12 +12,14 @@
     background-color: var(--wui-surface-raised);
     color: var(--wui-color-foreground);
   }
-  .wui-chip:hover {
-    background-color: color-mix(
-      in oklch,
-      var(--wui-color-foreground) 4%,
-      var(--wui-surface-raised)
-    );
+  @media (hover: hover) {
+    .wui-chip:hover {
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-foreground) 4%,
+        var(--wui-surface-raised)
+      );
+    }
   }
   .wui-chip:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -36,9 +38,11 @@
     border: none;
     font-size: var(--wui-font-size-xs);
   }
-  .wui-chip__remove:hover {
-    color: var(--wui-color-foreground);
-    background-color: var(--wui-color-border);
+  @media (hover: hover) {
+    .wui-chip__remove:hover {
+      color: var(--wui-color-foreground);
+      background-color: var(--wui-color-border);
+    }
   }
   .wui-chip__remove:focus-visible {
     outline: 2px solid var(--wui-color-ring);
@@ -110,8 +114,10 @@
     font-family: inherit;
     cursor: pointer;
   }
-  .wui-chip--clickable:hover:not([disabled]) {
-    filter: brightness(1.05);
+  @media (hover: hover) {
+    .wui-chip--clickable:hover:not([disabled]) {
+      filter: brightness(1.05);
+    }
   }
   .wui-chip--disabled,
   .wui-chip[disabled] {
@@ -125,6 +131,24 @@
       transition-property: background-color, color, border-color;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  /* Hit area: the 16px glyph stays as drawn; its ::after reaches --wui-size-target, centred
+     on it and out of the layout (runtime-contract.css). */
+  .wui-chip__remove {
+    position: relative;
+  }
+  .wui-chip__remove::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
+  }
+
+  @media (forced-colors: active) {
+    /* Variants are tints: each chip keeps its border (made visible) so its shape stays. */
+    .wui-chip {
+      border-color: CanvasText;
     }
   }
 }

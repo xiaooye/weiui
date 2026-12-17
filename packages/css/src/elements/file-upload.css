@@ -14,9 +14,11 @@
     min-block-size: 120px;
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
-  .wui-file-upload:hover {
-    border-color: var(--wui-color-primary);
-    background-color: var(--wui-color-muted);
+  @media (hover: hover) {
+    .wui-file-upload:hover {
+      border-color: var(--wui-color-primary);
+      background-color: var(--wui-color-muted);
+    }
   }
   .wui-file-upload:focus-within {
     border-color: var(--wui-color-ring);
@@ -56,8 +58,8 @@
     cursor: pointer;
     color: var(--wui-color-destructive-text);
     font-size: var(--wui-font-size-sm);
-    min-block-size: 44px;
-    min-inline-size: 44px;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
     display: inline-flex;
     align-items: center;
     justify-content: center;

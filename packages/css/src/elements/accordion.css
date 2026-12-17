@@ -27,9 +27,11 @@
     color: var(--wui-color-foreground);
     text-align: start;
   }
-  .wui-accordion__trigger:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary-text);
+  @media (hover: hover) {
+    .wui-accordion__trigger:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-accordion__trigger[aria-expanded="true"] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);

@@ -1,4 +1,15 @@
 @layer wui-elements {
+  /* The menu's surface: in the top layer it can no longer borrow the page's. */
+  [data-wui-component="menu"][data-part="content"] {
+    box-sizing: border-box;
+    min-inline-size: 10rem;
+    padding: var(--wui-spacing-1);
+    color: var(--wui-color-foreground);
+    background-color: var(--wui-surface-overlay);
+    border: 1px solid var(--wui-color-border);
+    border-radius: var(--wui-shape-radius-md);
+    box-shadow: var(--wui-elevation-2);
+  }
   .wui-menu__label {
     flex: 1;
   }

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { focusables, trapTab, watchOutsidePress } from "../../dom.ts";
+import { focusables, showLayer, trapTab, watchOutsidePress } from "../../dom.ts";
 import { popoverContext } from "./context.ts";
 import type { PopoverContentProps } from "./types.ts";
 
@@ -11,12 +11,15 @@ const content = $derived(popover.part((c) => c.getContentProps(), rest));
 
 let element: HTMLDivElement | undefined = $state();
 
-// Focus moves in as the popover opens, and back to where it was as it closes.
+// As the popover opens it is shown — in the top layer, anchored below its trigger, where the
+// browser can; measured where it cannot — and focus moves in; it goes back as it closes.
 $effect(() => {
   if (!isOpen || !element) return;
   const previous = document.activeElement;
+  const hide = showLayer(element, { anchored: true });
   focusables(element)[0]?.focus();
   return () => {
+    hide();
     if (previous instanceof HTMLElement || previous instanceof SVGElement) previous.focus();
   };
 });

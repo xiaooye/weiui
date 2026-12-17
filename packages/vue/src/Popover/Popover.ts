@@ -76,7 +76,8 @@ export const PopoverContent = defineComponent({
     const open = () => read().isOpen();
     // Core decides what a press outside does (one on the trigger is the trigger's own).
     useOutsidePress(() => [content.value], controller, open);
-    useFocusMoves({ open, content: () => content.value });
+    // In the top layer, anchored below its trigger, where the browser can; measured otherwise.
+    useFocusMoves({ open, content: () => content.value, layer: () => ({ anchored: true }) });
     const trap = (event: Event) => {
       if (controller.isModal()) trapFocus(event as KeyboardEvent, content.value);
     };

@@ -9,6 +9,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -16,6 +17,7 @@ import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../
 import { useDrawer, useSwipeDismiss } from "../../headless/components/Drawer/use-drawer";
 import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { checkOverlayName, requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
@@ -102,7 +104,7 @@ export function useSwipeToDismiss({
   return { handlers, style, isDragging: swipe.getState().offset !== 0 };
 }
 
-export interface DrawerContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface DrawerContentProps extends HTMLAttributes<HTMLDialogElement> {
   /** Drawer body content. */
   children: ReactNode;
   /** Called when a pointerdown fires outside the drawer content. Call `event.preventDefault()` to keep it open. */
@@ -121,94 +123,70 @@ export function DrawerContent({
 }: DrawerContentProps) {
   const { controller } = useDrawerContext();
   const isOpen = controller.isOpen();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+  const contentRef = useRef<HTMLDialogElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDialogElement>(
     (element) => checkOverlayName(element, "Drawer"),
     contentRef,
   );
   const previousFocusRef = useRef<HTMLElement | null>(null);
-  // Whether the drawer is on the page: from opening until its exit animation has played out.
-  const [mounted, setMounted] = useState(isOpen);
-
-  useEffect(() => {
-    if (isOpen) {
-      setMounted(true);
-      return;
-    }
-    if (!mounted) return;
-    // If the runtime has no active CSS animation (jsdom, reduced motion,
-    // animations disabled), unmount immediately so consumers don't see
-    // a stale dialog. Otherwise rely on onAnimationEnd, with a 300ms
-    // fallback matching `--wui-motion-duration-base`.
-    const el = contentRef.current;
-    const animationName = el ? window.getComputedStyle(el).animationName : "";
-    if (!animationName || animationName === "none") {
-      setMounted(false);
-      return;
-    }
-    const t = setTimeout(() => setMounted(false), 300);
-    return () => clearTimeout(t);
-  }, [isOpen, mounted]);
+  // On the page from its first opening on: closed, it stays, so that the stylesheet can slide it
+  // out (`transition-behavior: allow-discrete`) with no timer here. Never opened, it is not there.
+  const [opened, setOpened] = useState(isOpen);
+  if (isOpen && !opened) setOpened(true);
 
   useFocusTrap(contentRef, isOpen);
   useOutsidePress(contentRef, controller, isOpen, onInteractOutside);
 
+  // Where focus was, before the drawer opens and `showModal()` moves it in.
+  useLayoutEffect(() => {
+    if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
+  }, [isOpen]);
+  // A modal `<dialog>` in the top layer where the browser has it (`::backdrop` dims the page, the
+  // page behind is inert); otherwise through a portal, over an overlay. The page does not scroll.
+  const { native } = useOverlayLayer(contentRef, isOpen, {
+    modal: true,
+    lockScroll: true,
+    onDismiss: () => controller.close(),
+  });
+
   useEffect(() => {
-    if (isOpen && mounted) {
-      // Only capture the previous activeElement once when the drawer
-      // first becomes open.
-      if (!previousFocusRef.current) {
-        previousFocusRef.current = document.activeElement as HTMLElement;
-      }
+    if (isOpen) {
       const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
       if (firstFocusable) {
         firstFocusable.focus();
       } else if (contentRef.current) {
         contentRef.current.focus();
       }
-    } else if (!isOpen && previousFocusRef.current) {
+    } else if (previousFocusRef.current) {
       previousFocusRef.current.focus();
       previousFocusRef.current = null;
     }
-  }, [isOpen, mounted]);
-
-  useEffect(() => {
-    if (isOpen) {
-      const original = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = original;
-      };
-    }
   }, [isOpen]);
 
-  const handleAnimationEnd = () => {
-    if (!isOpen) setMounted(false);
-  };
-
-  if (!mounted) return null;
+  if (!opened) return null;
 
   // Core's `data-state` drives the stylesheet's slide in and out; while dragged, Core's transform
-  // wins over the consumer's style.
+  // wins over the consumer's style, and follows the finger without a transition.
+  const dragged = controller.getState().dragOffset !== 0;
+  const content = (
+    <dialog
+      ref={checkedRef}
+      {...domProps(controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), {
+        // Focusable itself, for when nothing inside is.
+        tabIndex: -1,
+        ...props,
+        style: dragged ? { ...style, transition: "none" } : style,
+      })}
+      className={cn("wui-drawer", `wui-drawer--${controller.getSide()}`, className)}
+    >
+      {children}
+    </dialog>
+  );
+  if (native) return content;
   return (
     <Portal>
       {isOpen && <div {...domProps(controller.getOverlayProps())} className="wui-drawer-overlay" />}
-      <div
-        ref={checkedRef}
-        onAnimationEnd={handleAnimationEnd}
-        {...domProps(
-          controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
-          {
-            // Focusable itself, for when nothing inside is.
-            tabIndex: -1,
-            ...props,
-            style,
-          },
-        )}
-        className={cn("wui-drawer", `wui-drawer--${controller.getSide()}`, className)}
-      >
-        {children}
-      </div>
+      {content}
     </Portal>
   );
 }

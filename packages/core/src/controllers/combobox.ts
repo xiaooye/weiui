@@ -4,6 +4,8 @@ import { createHiddenFormControl } from "../form";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
+  type ListboxContentOptions,
+  listboxName,
   type SelectOptions,
   type SelectState,
   sameCollectionItems,
@@ -99,7 +101,7 @@ export interface ComboboxController extends Controller<ComboboxState> {
   getRootProps(): WeiDOMProps;
   getInputProps(): WeiDOMProps;
   getTriggerProps(): WeiDOMProps;
-  getContentProps(): WeiDOMProps;
+  getContentProps(content?: ListboxContentOptions): WeiDOMProps;
   getItemProps(index: number): WeiDOMProps;
   /** The button that clears the text, for pointers only: the keyboard edits the text itself. */
   getClearTriggerProps(label?: string): WeiDOMProps;
@@ -348,13 +350,13 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
         },
       },
     }),
-    getContentProps: () => ({
+    getContentProps: (content = {}) => ({
       attributes: {
         ...semanticPart(component, "content", { state: state() }),
         id: ids.part("content"),
         role: "listbox",
         ...(closedContent === "hidden" ? { hidden: !isOpen() } : {}),
-        "aria-labelledby": ids.part("input"),
+        ...listboxName(content, ids.part("input")),
       },
     }),
     getItemProps: (index) => {

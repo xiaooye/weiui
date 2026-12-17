@@ -25,6 +25,27 @@ export interface SelectState extends DisclosureState {
  * point at an element that is not there.
  */
 export type ListboxClosedContent = "hidden" | "unmounted";
+/**
+ * What names the listbox: what names its control — the field's label, or the control's own
+ * `aria-label` — and never the control itself. A listbox `aria-labelledby` its combobox would be
+ * named by the combobox's value (an embedded control gives its value to a name it is part of).
+ * Read it from the control with `labelOf`. Without either, the listbox is labelled by its control.
+ */
+export interface ListboxContentOptions {
+  /** The IDs of the elements that label the control. */
+  labelledBy?: string;
+  /** The control's `aria-label`, when nothing labels it by reference. */
+  label?: string;
+}
+/** The listbox's name attributes for `content`, or its control's ID when nothing better is known. */
+export function listboxName(
+  content: ListboxContentOptions,
+  control: string,
+): { "aria-labelledby"?: string; "aria-label"?: string } {
+  if (content.labelledBy) return { "aria-labelledby": content.labelledBy };
+  if (content.label) return { "aria-label": content.label };
+  return { "aria-labelledby": control };
+}
 export interface SelectOptions {
   id: string;
   defaultValue?: string;
@@ -77,7 +98,7 @@ export interface SelectController extends Controller<SelectState> {
   highlight(index: number): void;
   getRootProps(): WeiDOMProps;
   getTriggerProps(): WeiDOMProps;
-  getContentProps(): WeiDOMProps;
+  getContentProps(content?: ListboxContentOptions): WeiDOMProps;
   getItemProps(index: number): WeiDOMProps;
   getHiddenInputProps(name?: string, required?: boolean, disabled?: boolean): WeiDOMProps;
 }
@@ -253,13 +274,13 @@ export function createSelectController(options: SelectOptions): SelectController
       },
       listeners: { click: () => setOpen(!isOpen()), keydown },
     }),
-    getContentProps: () => ({
+    getContentProps: (content = {}) => ({
       attributes: {
         ...semanticPart("select", "content", { state: state() }),
         id: ids.part("content"),
         role: "listbox",
         ...(closedContent === "hidden" ? { hidden: !isOpen() } : {}),
-        "aria-labelledby": ids.part("trigger"),
+        ...listboxName(content, ids.part("trigger")),
         "aria-activedescendant": activeDescendant(),
       },
       listeners: { keydown },

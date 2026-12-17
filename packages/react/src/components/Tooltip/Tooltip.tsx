@@ -7,15 +7,23 @@ import {
   type MutableRefObject,
   type ReactNode,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { useFloatingMenu } from "../../headless";
 import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
 import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
+import {
+  anchoredArrow,
+  arrowSide,
+  useLayerSupport,
+  useOverlayLayer,
+} from "../../headless/hooks/use-overlay-layer";
 import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Portal } from "../Portal";
 
 /** The side it opens on; `start` / `end` follow the writing direction. */
@@ -74,6 +82,10 @@ interface TooltipContextValue {
   arrowRef: MutableRefObject<HTMLElement | null>;
   arrowData: { x?: number; y?: number } | undefined;
   placement: string;
+  /** Where it was asked to go, for the browser's anchor positioning. */
+  side: TooltipSide;
+  align: TooltipAlign;
+  offset: number;
 }
 
 const TooltipContext = createContext<TooltipContextValue | null>(null);
@@ -132,6 +144,9 @@ export function Tooltip({
         arrowRef,
         arrowData: middlewareData.arrow,
         placement,
+        side,
+        align,
+        offset,
       }}
     >
       {children}
@@ -161,23 +176,36 @@ export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function TooltipContent({ children, style, ...props }: TooltipContentProps) {
-  const { controller, refs, floatingStyles } = useTooltipContext();
-
-  if (!controller.isOpen()) return null;
-
-  return (
-    <Portal>
-      <div
-        ref={refs.setFloating}
-        {...domProps(controller.getContentProps(), {
-          ...props,
-          style: { ...floatingStyles, ...style },
-        })}
-      >
-        {children}
-      </div>
-    </Portal>
+  const { controller, refs, floatingStyles, side, align, offset } = useTooltipContext();
+  const isOpen = controller.isOpen();
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  // In the top layer, anchored to the trigger, where the browser can; otherwise through a portal,
+  // placed by Floating UI.
+  const { native, anchored } = useOverlayLayer(contentRef, isOpen, {
+    anchor: () => refs.reference.current as Element | null,
+    side,
+    align,
+    offset,
+  });
+  const setRefs = useMemo(
+    () => mergeRefs<HTMLDivElement>(contentRef, anchored ? undefined : refs.setFloating),
+    [refs.setFloating, anchored],
   );
+
+  if (!isOpen) return null;
+
+  const content = (
+    <div
+      ref={setRefs}
+      {...domProps(controller.getContentProps(), {
+        ...props,
+        style: anchored ? style : { ...floatingStyles, ...style },
+      })}
+    >
+      {children}
+    </div>
+  );
+  return native ? content : <Portal>{content}</Portal>;
 }
 TooltipContent.displayName = "TooltipContent";
 
@@ -187,8 +215,12 @@ export interface TooltipArrowProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
-  const { controller, arrowRef, arrowData, placement } = useTooltipContext();
-  const side = placement.split("-")[0] as PhysicalSide;
+  const { controller, refs, arrowRef, arrowData, placement, side: asked } = useTooltipContext();
+  const { anchor: anchored } = useLayerSupport();
+  // Anchored by the browser, the arrow points at the trigger's middle on the side asked for.
+  const side = (
+    anchored ? arrowSide(asked, refs.reference.current) : placement.split("-")[0]
+  ) as PhysicalSide;
   const staticSide: PhysicalSide = (
     { top: "bottom", right: "left", bottom: "top", left: "right" } as const
   )[side];
@@ -205,8 +237,12 @@ export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
           width: size,
           height: size,
           background: "inherit",
-          left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
-          top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
+          ...(anchored
+            ? anchoredArrow(side, size)
+            : {
+                left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
+                top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
+              }),
           [staticSide]: `-${size / 2}px`,
           transform: "rotate(45deg)",
           ...style,

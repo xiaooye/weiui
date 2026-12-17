@@ -1,3 +1,4 @@
+import { labelOf } from "@weiui/core";
 import {
   type ComboboxController,
   createComboboxController,
@@ -69,6 +70,10 @@ export class WuiComboboxElement extends ListboxElement<WuiComboboxEventMap> {
     this.onCleanup(this.#controller.subscribe(() => this.update()));
   }
 
+  protected get listContent(): HTMLElement | null {
+    return this.#content;
+  }
+
   protected override scan(): void {
     this.#input = this.partOf("input");
     this.#content = this.partOf("content");
@@ -105,7 +110,9 @@ export class WuiComboboxElement extends ListboxElement<WuiComboboxEventMap> {
       },
     });
     this.patch(this.partOf("trigger"), "trigger", c.getTriggerProps());
-    this.patch(this.#content, "content", c.getContentProps(), this.keepFocus);
+    // Named as the field is named, never by the text in it.
+    const label = labelOf(this.#input);
+    this.patch(this.#content, "content", c.getContentProps(label), this.keepFocus);
     const shown = c.getItems();
     for (const { node, item } of this.options) {
       const index = shown.findIndex((each) => each.value === item.value);

@@ -103,6 +103,15 @@
     gap: var(--wui-spacing-1);
   }
 
+  /* What an owner puts in the actions (Copy, Retry…): each reaches a 44 × 44 target. */
+  [data-wui-component="message"][data-part="actions"] :is(button, [role="button"], a[href]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
   [data-wui-component="message"][data-part="actions"]:empty {
     display: none;
   }

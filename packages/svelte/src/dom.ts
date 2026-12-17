@@ -3,7 +3,15 @@
  * Core controller decides when, but leaves the DOM to the runtime. Called from effects only: none
  * of it runs on the server.
  */
-import type { WeiUIEvent } from "@weiui/core";
+import {
+  controlOf,
+  type LayerOptions,
+  layerSupport,
+  lockPageScroll,
+  openLayer,
+  pressedOutside,
+  type WeiUIEvent,
+} from "@weiui/core";
 
 const FOCUSABLE = [
   "a[href]",
@@ -18,9 +26,15 @@ export function focusables(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE));
 }
 
-/** Keeps Tab and Shift+Tab inside `container`, wrapping at either end. */
+/**
+ * Keeps Tab and Shift+Tab inside `container`, wrapping at either end. A Tab inside a modal nested
+ * in it is that modal's to keep.
+ */
 export function trapTab(event: KeyboardEvent, container: HTMLElement): void {
-  if (event.key !== "Tab") return;
+  if (event.key !== "Tab" || event.defaultPrevented) return;
+  const owner =
+    event.target instanceof Element ? event.target.closest('[aria-modal="true"]') : null;
+  if (owner !== null && owner !== container) return;
   const all = focusables(container);
   const first = all[0];
   const last = all[all.length - 1];
@@ -51,9 +65,8 @@ export function watchOutsidePress(
   const report = (event: Event) => {
     const regions = inside();
     if (!regions[0]) return;
-    const at = event.target;
-    if (at instanceof Node && regions.some((region) => region?.contains(at))) return;
-    target.interactOutside(event);
+    // A press on a modal's backdrop lands on the dialog itself, outside its box: outside.
+    if (pressedOutside(event, regions)) target.interactOutside(event);
   };
   const pointerDown = (event: Event) => {
     pressed = event.target;
@@ -79,4 +92,32 @@ export function watchOutsidePress(
 export function returnFocus(popup: HTMLElement | undefined, to: HTMLElement | undefined): void {
   const focused = document.activeElement;
   if (focused === null || focused === document.body || popup?.contains(focused)) to?.focus();
+}
+
+/** How an overlay is shown: Core's `openLayer` options, its anchor found when not given. */
+export interface OverlayLayerOptions extends LayerOptions {
+  /** Placed against the control that names it (`aria-controls`, `aria-describedby`). */
+  anchored?: boolean;
+  /** Keeps the page behind from scrolling while it is open. */
+  lockScroll?: boolean;
+}
+
+/**
+ * Shows `content` as an overlay through Core's `openLayer` — in the top layer and anchored where
+ * the browser can, measured where it cannot. Returns what takes it out again.
+ */
+export function showLayer(content: HTMLElement, options: OverlayLayerOptions = {}): () => void {
+  const { anchored, lockScroll, ...layer } = options;
+  const anchor = layer.anchor ?? (anchored ? controlOf(content) : null);
+  const opened = openLayer(content, { ...layer, anchor });
+  const unlock = lockScroll ? lockPageScroll(content.ownerDocument) : undefined;
+  return () => {
+    unlock?.();
+    opened.close();
+  };
+}
+
+/** Whether this page shows a modal `<dialog>` in the top layer (never on the server). */
+export function modalInTopLayer(): boolean {
+  return typeof document !== "undefined" && layerSupport(document).modal;
 }

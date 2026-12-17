@@ -31,7 +31,11 @@
   .wui-select__value--placeholder {
     color: var(--wui-color-muted-foreground);
   }
-  .wui-select__content {
+  /* The list's surface: every runtime's, the unstyled React parts' included (it is in the top layer). */
+  .wui-select__content,
+  [data-wui-component="select"][data-part="content"] {
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
     margin-block-start: var(--wui-spacing-1);
     padding: var(--wui-spacing-1);
     background-color: var(--wui-color-background);

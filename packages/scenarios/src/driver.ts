@@ -204,10 +204,16 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       index = after < 0 ? order.length : after;
       if (!backward) index -= 1;
     }
+    // A browser does not wrap: past the first or last tabbable element, focus leaves the page
+    // (to the browser's own UI) and the document has no focused element.
+    const wasOnPage = current !== null && current !== document.body;
     const next = backward
-      ? order[(index <= 0 ? order.length : index) - 1]
-      : order[(index + 1) % order.length];
-    next?.focus();
+      ? wasOnPage
+        ? order[index - 1]
+        : order[order.length - 1]
+      : order[index + 1];
+    if (next !== undefined) next.focus();
+    else if (wasOnPage) focusOn(null);
   };
 
   const keyEvent = (key: string, options: KeyOptions): EventInit => ({
@@ -236,6 +242,11 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     if (key === "Tab") moveFocusByTab(options.shift ?? false);
     else if (key === "Enter" && now === target && !shortcut) {
       if (isButtonLike(now) || (now.localName === "a" && now.hasAttribute("href"))) activate(now);
+      else if (now.localName === "textarea" && !(now as HTMLTextAreaElement).readOnly) {
+        // A textarea's Enter, with or without Shift, inserts a line break.
+        setValue(now as HTMLTextAreaElement, `${(now as HTMLTextAreaElement).value}\n`);
+        fire(now, "input", view.InputEvent, { inputType: "insertLineBreak" } as EventInit);
+      }
     } else if (key.length === 1 && !shortcut && isTextField(now) && !now.readOnly) {
       setValue(now, now.value + key);
       fire(now, "input", view.InputEvent, { data: key, inputType: "insertText" } as EventInit);

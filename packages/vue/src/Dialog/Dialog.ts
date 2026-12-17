@@ -1,5 +1,14 @@
-import { createDialogController, type DialogController } from "@weiui/core";
-import { defineComponent, h, ref, type SlotsType, Teleport, useId, type VNode } from "vue";
+import { createDialogController, type DialogController, layerSupport } from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  onMounted,
+  ref,
+  type SlotsType,
+  Teleport,
+  useId,
+  type VNode,
+} from "vue";
 import { createContext } from "../binding/context";
 import { trapFocus, useFocusMoves } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
@@ -70,7 +79,10 @@ export const DialogContent = defineComponent({
   name: "WuiDialogContent",
   inheritAttrs: false,
   props: {
-    /** Where the open dialog is rendered, through Vue's `Teleport`. */
+    /**
+     * Where the open dialog is rendered, through Vue's `Teleport`, where the browser has no top
+     * layer for it. In the top layer it is rendered where it is written.
+     */
     to: { type: String, default: "body" },
     /** Render it where it is written instead of teleporting it. */
     inline: Boolean,
@@ -78,20 +90,37 @@ export const DialogContent = defineComponent({
   setup(props, { attrs, slots }) {
     const { read } = DialogContext.use("DialogContent");
     const content = ref<HTMLElement | null>(null);
-    useFocusMoves({ open: () => read().isOpen(), content: () => content.value });
+    // The top layer, known once on the page: the server, and hydration, render the fallback.
+    const native = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = read().isModal() ? support.modal : support.popover;
+    });
+    // A `<dialog>`, shown with `showModal()` where the browser can (`::backdrop` dims the page,
+    // the page behind is inert); the page behind does not scroll.
+    useFocusMoves({
+      open: () => read().isOpen(),
+      content: () => content.value,
+      layer: () => ({
+        modal: read().isModal(),
+        lockScroll: read().isModal(),
+        onDismiss: () => read().close(),
+      }),
+    });
     const trap = (event: Event) => {
       if (read().isModal()) trapFocus(event as KeyboardEvent, content.value);
     };
     return () => {
       const controller = read();
+      // In the top layer the dialog's own ::backdrop stands for the overlay.
+      const overlay = native.value
+        ? []
+        : [h("div", { ...partProps(controller.getOverlayProps()), class: "wui-dialog__overlay" })];
       const open = controller.isOpen()
         ? [
-            h("div", {
-              ...partProps(controller.getOverlayProps()),
-              class: "wui-dialog__overlay",
-            }),
+            ...overlay,
             h(
-              "div",
+              "dialog",
               {
                 ...partProps(controller.getContentProps(), withListener(attrs, "onKeydown", trap)),
                 ref: content,
@@ -101,7 +130,7 @@ export const DialogContent = defineComponent({
             ),
           ]
         : [];
-      return h(Teleport, { to: props.to, disabled: props.inline }, open);
+      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
     };
   },
 });

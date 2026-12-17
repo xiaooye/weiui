@@ -13,6 +13,7 @@
     align-items: center;
     gap: var(--wui-spacing-1);
     padding-inline: var(--wui-spacing-3) var(--wui-spacing-1);
+    background: var(--wui-color-background);
     border-block-end: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
     font-size: var(--wui-font-size-xs);
   }
@@ -43,7 +44,7 @@
   }
 
   [data-wui-component="code-block"]:is([data-part="copy"], [data-part="wrap"]):hover {
-    background: var(--wui-color-background);
+    background: var(--wui-color-muted);
     color: var(--wui-color-foreground);
   }
 

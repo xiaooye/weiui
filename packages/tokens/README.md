@@ -64,9 +64,10 @@ weiui tokens build --brand "#155dfc" --out theme.css
 
 ## Categories
 
-- `color` — OKLCH, AAA-validated against background pairs
-- `typography` — font families, sizes, weights, line heights
+- `color` — OKLCH, AAA-validated against background pairs; `tokens.css` also declares `color-scheme` on `:root` (light) and `.dark` (dark)
+- `typography` — font families, sizes (in `rem`, so the browser's text size setting scales them; 16px = `1rem`), weights, unitless line heights
 - `spacing` — 4px scale
+- `size` — `size.target` (44px, the smallest hit area of a control) and `size.target-compact` (24px, the opt-in compact density)
 - `radius`, `elevation`, `motion` — shape, shadow, duration tokens
 
 ## Scripts

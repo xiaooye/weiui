@@ -16,6 +16,7 @@
     padding: var(--wui-spacing-4);
     border-radius: var(--wui-shape-radius-md);
     overflow-x: auto;
+    overscroll-behavior-inline: contain;
     line-height: var(--wui-font-lineHeight-normal);
   }
 

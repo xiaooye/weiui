@@ -11,7 +11,7 @@
     border: none;
     outline: none;
     text-align: center;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     inline-size: 80px;
     font-size: var(--wui-font-size-sm);
     background: var(--wui-color-background);
@@ -21,16 +21,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 44px;
-    min-inline-size: 44px;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
     background: var(--wui-color-muted);
     border: none;
     cursor: pointer;
     font-size: var(--wui-font-size-lg);
     color: var(--wui-color-foreground);
   }
-  .wui-input-number__btn:hover {
-    background-color: var(--wui-color-border);
+  @media (hover: hover) {
+    .wui-input-number__btn:hover {
+      background-color: var(--wui-color-border);
+    }
   }
   .wui-input-number__btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);

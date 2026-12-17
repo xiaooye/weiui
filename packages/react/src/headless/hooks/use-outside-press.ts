@@ -1,4 +1,4 @@
-import type { WeiUIEvent } from "@weiui/core";
+import { pressedOutside, type WeiUIEvent } from "@weiui/core";
 import { type RefObject, useEffect } from "react";
 import { useLatest } from "./use-core-controller";
 
@@ -37,8 +37,14 @@ export function useOutsidePress(
       const [content, ...beside] = regions.current;
       if (!content?.current) return;
       const target = event.target;
-      for (const region of [content, ...beside])
-        if (target instanceof Node && region.current?.contains(target)) return;
+      // A press on a modal's backdrop lands on the dialog itself, outside its box: outside.
+      if (
+        !pressedOutside(
+          event,
+          [content, ...beside].map((region) => region.current),
+        )
+      )
+        return;
       const outside = new Event("interactoutside", { cancelable: true });
       Object.defineProperty(outside, "target", { value: target });
       // The prop's type says MouseEvent; what it has always been given is this stand-in.

@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte";
-import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
+import type { HTMLAttributes, HTMLButtonAttributes, HTMLDialogAttributes } from "svelte/elements";
 
 export interface DialogProps {
   /** The dialog's ID; its parts' IDs are derived from it. Generated when absent. */
@@ -24,7 +24,7 @@ export interface DialogButtonProps extends HTMLButtonAttributes {
 export interface DialogTriggerProps extends DialogButtonProps {}
 export interface DialogCloseProps extends DialogButtonProps {}
 
-export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface DialogContentProps extends HTMLDialogAttributes {
   /** Width of the dialog. @default "md" */
   size?: "sm" | "md" | "lg" | "full";
 }

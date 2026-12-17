@@ -234,6 +234,16 @@ describe("select: parts", () => {
     );
   });
 
+  it("names the list by what labels its trigger, not by the trigger and its value", () => {
+    const { controller } = select();
+    const named = controller.getContentProps({ label: "Fruit" }).attributes;
+    expect(named?.["aria-label"]).toBe("Fruit");
+    expect(named?.["aria-labelledby"]).toBeUndefined();
+    const labelled = controller.getContentProps({ labelledBy: "fruit-label", label: "Fruit" });
+    expect(labelled.attributes?.["aria-labelledby"]).toBe("fruit-label");
+    expect(labelled.attributes?.["aria-label"]).toBeUndefined();
+  });
+
   it("marks a disabled item, which neither highlights nor chooses", () => {
     const { controller } = select();
     controller.open();

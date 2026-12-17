@@ -2843,6 +2843,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         attributes: [
           { name: "aria-hidden", values: ["true"] },
           { name: "data-state", values: ["closed", "open"] },
+          { name: "hidden", values: ["false", "true"] },
         ],
         listeners: ["click"],
         style: [],
@@ -3100,6 +3101,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         attributes: [
           { name: "aria-hidden", values: ["true"] },
           { name: "data-state", values: ["closed", "open"] },
+          { name: "hidden", values: ["false", "true"] },
         ],
         listeners: ["click"],
         style: [],

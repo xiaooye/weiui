@@ -90,12 +90,25 @@
     font-size: var(--wui-font-size-sm);
     line-height: 1;
   }
-  .wui-alert__close:hover {
-    color: var(--wui-color-foreground);
-    background-color: var(--wui-color-border);
+  @media (hover: hover) {
+    .wui-alert__close:hover {
+      color: var(--wui-color-foreground);
+      background-color: var(--wui-color-border);
+    }
   }
   .wui-alert__close:focus-visible {
     outline: 2px solid var(--wui-color-ring);
     outline-offset: 1px;
+  }
+
+  /* Hit area: the 24px glyph stays as drawn; its ::after reaches --wui-size-target, centred
+     on it and out of the layout (runtime-contract.css). */
+  .wui-alert__close {
+    position: relative;
+  }
+  .wui-alert__close::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
   }
 }

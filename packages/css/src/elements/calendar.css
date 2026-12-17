@@ -18,17 +18,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 44px;
-    min-inline-size: 44px;
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
     border-radius: var(--wui-shape-radius-md);
     cursor: pointer;
     background: none;
     border: none;
     color: var(--wui-color-foreground);
   }
-  .wui-calendar__nav:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary-text);
+  @media (hover: hover) {
+    .wui-calendar__nav:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-calendar__nav:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -50,8 +52,8 @@
     padding: 0;
   }
   .wui-calendar__day-btn {
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: max(var(--wui-size-target), 2.75rem);
+    block-size: max(var(--wui-size-target), 2.75rem);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -62,9 +64,11 @@
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-foreground);
   }
-  .wui-calendar__day-btn:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary-text);
+  @media (hover: hover) {
+    .wui-calendar__day-btn:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-calendar__day-btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -112,11 +116,13 @@
     border: 1px solid transparent;
     border-radius: var(--wui-shape-radius-sm);
     cursor: pointer;
-    min-block-size: 32px;
+    min-block-size: max(32px, var(--wui-size-target));
   }
-  .wui-calendar__select:hover {
-    border-color: var(--wui-color-border);
-    background-color: var(--wui-color-muted);
+  @media (hover: hover) {
+    .wui-calendar__select:hover {
+      border-color: var(--wui-color-border);
+      background-color: var(--wui-color-muted);
+    }
   }
   .wui-calendar__select:focus-visible {
     outline: 2px solid var(--wui-color-ring);
@@ -139,5 +145,18 @@
     border-end-end-radius: var(--wui-shape-radius-md);
     background-color: var(--wui-color-primary);
     color: var(--wui-color-primary-foreground);
+  }
+
+  @media (forced-colors: active) {
+    /* Selected and in-range days are fills, today a colored border: the selection colors, and a
+       border in the text color. */
+    .wui-calendar__day-btn:is([data-selected], [data-in-range]) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .wui-calendar__day-btn[data-today] {
+      border: 2px solid CanvasText;
+    }
   }
 }

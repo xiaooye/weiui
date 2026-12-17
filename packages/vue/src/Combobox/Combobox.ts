@@ -1,7 +1,7 @@
-import { type ComboboxController, createComboboxController } from "@weiui/core";
+import { type ComboboxController, createComboboxController, labelOf } from "@weiui/core";
 import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
-import { useOutsidePress } from "../binding/page";
+import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
 import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
@@ -116,12 +116,27 @@ export const ComboboxContent = defineComponent({
     const content = ref<HTMLElement | null>(null);
     const open = () => read().isOpen();
     useOutsidePress(() => [content.value, input.value], controller, open);
+    // In the top layer, below the field and at least as wide, where the browser can; measured
+    // otherwise.
+    useOverlayLayer(
+      open,
+      () => content.value,
+      () => ({
+        anchor: input.value,
+        offset: 4,
+        matchWidth: true,
+      }),
+    );
     return () =>
       open()
         ? h(
             "div",
             {
-              ...partProps(read().getContentProps(), withListener(attrs, "onMousedown", keepFocus)),
+              // Named as the field is named, never by the text in it.
+              ...partProps(
+                read().getContentProps(labelOf(input.value)),
+                withListener(attrs, "onMousedown", keepFocus),
+              ),
               ref: content,
               class: ["wui-combobox__content", attrs.class],
             },

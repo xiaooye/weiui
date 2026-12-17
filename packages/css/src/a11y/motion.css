@@ -1,12 +1,86 @@
+/*
+ * Motion, in three levels, decided here once for the whole library.
+ *
+ *   full     The default. Components animate with the motion tokens (--wui-motion-duration-*,
+ *            --wui-motion-easing-*), each inside `@media (prefers-reduced-motion: no-preference)`.
+ *   reduced  The user asked for it (`prefers-reduced-motion: reduce`), or a page section opts in
+ *            with `data-wui-motion="reduced"` on any ancestor. Nothing moves or scales: only
+ *            opacity and colors may change, in a short fade (every duration token collapses to
+ *            `fast`). Keyframe animations stop, except an essential progress cue (spinner,
+ *            indeterminate progress), which a component keeps by naming a non-moving replacement
+ *            in `--wui-motion-reduced-animation` (`wui-motion-pulse`: opacity only).
+ *   off      `data-wui-motion="off"` on any ancestor: no transitions and no animations at all,
+ *            progress cues included (they stay drawn, still).
+ *
+ * The user's `reduce` always wins: no attribute turns motion back on under it.
+ */
+@property --wui-motion-reduced-animation {
+  syntax: "*";
+  inherits: false;
+}
+
 @layer wui-base {
+  @keyframes wui-motion-pulse {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  /* Reduced, asked for by the user. */
   @media (prefers-reduced-motion: reduce) {
+    :root {
+      --wui-motion-duration-base: var(--wui-motion-duration-fast);
+      --wui-motion-duration-normal: var(--wui-motion-duration-fast);
+      --wui-motion-duration-slow: var(--wui-motion-duration-fast);
+      --wui-motion-duration-slower: var(--wui-motion-duration-fast);
+      --wui-motion-duration-entrance: var(--wui-motion-duration-fast);
+    }
     *,
     *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+    *::after,
+    ::backdrop {
+      transition-property:
+        opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+        stroke !important;
+      animation-name: var(--wui-motion-reduced-animation, none) !important;
       scroll-behavior: auto !important;
     }
+  }
+
+  /* Reduced, opted into by a page section. */
+  [data-wui-motion="reduced"] {
+    --wui-motion-duration-base: var(--wui-motion-duration-fast);
+    --wui-motion-duration-normal: var(--wui-motion-duration-fast);
+    --wui-motion-duration-slow: var(--wui-motion-duration-fast);
+    --wui-motion-duration-slower: var(--wui-motion-duration-fast);
+    --wui-motion-duration-entrance: var(--wui-motion-duration-fast);
+  }
+  [data-wui-motion="reduced"],
+  [data-wui-motion="reduced"] *,
+  [data-wui-motion="reduced"] *::before,
+  [data-wui-motion="reduced"] *::after {
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke !important;
+    animation-name: var(--wui-motion-reduced-animation, none) !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Off, opted into by a page section. */
+  [data-wui-motion="off"] {
+    --wui-motion-duration-fast: 0ms;
+    --wui-motion-duration-base: 0ms;
+    --wui-motion-duration-normal: 0ms;
+    --wui-motion-duration-slow: 0ms;
+    --wui-motion-duration-slower: 0ms;
+    --wui-motion-duration-entrance: 0ms;
+  }
+  [data-wui-motion="off"],
+  [data-wui-motion="off"] *,
+  [data-wui-motion="off"] *::before,
+  [data-wui-motion="off"] *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

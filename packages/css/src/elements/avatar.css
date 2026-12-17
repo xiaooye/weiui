@@ -5,8 +5,8 @@
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
     border-radius: var(--wui-shape-radius-full);
     background-color: var(--wui-color-muted);
     color: var(--wui-color-muted-foreground);
@@ -27,18 +27,18 @@
     block-size: 100%;
   }
   .wui-avatar--sm {
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 2rem;
+    block-size: 2rem;
     font-size: var(--wui-font-size-xs);
   }
   .wui-avatar--lg {
-    inline-size: 48px;
-    block-size: 48px;
+    inline-size: 3rem;
+    block-size: 3rem;
     font-size: var(--wui-font-size-base);
   }
   .wui-avatar--xl {
-    inline-size: 64px;
-    block-size: 64px;
+    inline-size: 4rem;
+    block-size: 4rem;
     font-size: var(--wui-font-size-lg);
   }
   .wui-avatar--square {

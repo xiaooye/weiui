@@ -11,8 +11,8 @@
     user-select: none;
   }
   .wui-input-otp__slot {
-    inline-size: 44px;
-    block-size: 44px;
+    inline-size: max(var(--wui-size-target), 2.75rem);
+    block-size: max(var(--wui-size-target), 2.75rem);
     text-align: center;
     font-size: var(--wui-font-size-xl);
     font-family: var(--wui-font-family-mono);

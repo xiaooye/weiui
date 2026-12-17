@@ -119,6 +119,8 @@ export const MenuContent = defineComponent({
       enter: false,
       back: () => trigger.value,
       onlyWhenLost: true,
+      // In the top layer, anchored below its trigger, where the browser can; measured otherwise.
+      layer: () => ({ anchor: trigger.value, offset: 4 }),
     });
     // Tab leaves the menu from its trigger, not from an item about to be gone.
     const tab = (event: Event) => {

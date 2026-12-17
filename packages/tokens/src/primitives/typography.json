@@ -6,16 +6,16 @@
       "display": { "$value": "'Inter', system-ui, sans-serif", "$type": "fontFamily" }
     },
     "size": {
-      "xs": { "$value": "12px", "$type": "dimension" },
-      "sm": { "$value": "14px", "$type": "dimension" },
-      "base": { "$value": "16px", "$type": "dimension" },
-      "lg": { "$value": "18px", "$type": "dimension" },
-      "xl": { "$value": "20px", "$type": "dimension" },
-      "2xl": { "$value": "24px", "$type": "dimension" },
-      "3xl": { "$value": "30px", "$type": "dimension" },
-      "4xl": { "$value": "36px", "$type": "dimension" },
-      "5xl": { "$value": "48px", "$type": "dimension" },
-      "6xl": { "$value": "60px", "$type": "dimension" }
+      "xs": { "$value": "0.75rem", "$type": "dimension" },
+      "sm": { "$value": "0.875rem", "$type": "dimension" },
+      "base": { "$value": "1rem", "$type": "dimension" },
+      "lg": { "$value": "1.125rem", "$type": "dimension" },
+      "xl": { "$value": "1.25rem", "$type": "dimension" },
+      "2xl": { "$value": "1.5rem", "$type": "dimension" },
+      "3xl": { "$value": "1.875rem", "$type": "dimension" },
+      "4xl": { "$value": "2.25rem", "$type": "dimension" },
+      "5xl": { "$value": "3rem", "$type": "dimension" },
+      "6xl": { "$value": "3.75rem", "$type": "dimension" }
     },
     "weight": {
       "regular": { "$value": 400, "$type": "number" },

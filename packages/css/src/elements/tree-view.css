@@ -24,7 +24,7 @@
     display: flex;
     align-items: center;
     gap: var(--wui-spacing-1);
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-1);
     border-radius: var(--wui-shape-radius-md);
@@ -36,8 +36,10 @@
     font-size: inherit;
     color: inherit;
   }
-  .wui-tree__node:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+  @media (hover: hover) {
+    .wui-tree__node:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 4%, transparent);
+    }
   }
   .wui-tree__node:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -103,5 +105,14 @@
   .wui-tree__node[disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    /* The selected node is a tint: it gets the system's selection colors. */
+    .wui-tree__node[data-selected] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
   }
 }

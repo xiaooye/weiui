@@ -78,6 +78,7 @@ InputOTPState	type
 InputOptions	type
 InputState	type
 ListboxClosedContent	type
+ListboxContentOptions	type
 ListboxFilter	type
 MenuController	type
 MenuItemOptions	type
@@ -246,6 +247,7 @@ isColorInput	value
 isHexColor	value
 isOklchColor	value
 labelContains	value
+listboxName	value
 matchesAccept	value
 matchesShortcut	value
 rgbToHsl	value

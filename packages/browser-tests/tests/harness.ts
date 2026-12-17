@@ -104,8 +104,10 @@ async function checkInChromium(session: CDPSession, queries: readonly QueryRecor
   };
   const problems: string[] = [];
   for (const query of queries) {
+    // The whole document, not `document.body`: Chromium's tree hangs a modal `<dialog>` in the
+    // top layer from its root, beside the body (which it hides while the dialog is open).
     const rootId = await objectOf(
-      query.within === undefined ? "document.body" : `window.__wuiRefs[${query.within}]`,
+      query.within === undefined ? "document.documentElement" : `window.__wuiRefs[${query.within}]`,
     );
     const root = await backendOf(rootId);
     const { nodes } = await session.send("Accessibility.queryAXTree", {
@@ -343,6 +345,9 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
           dir: wuiDir,
           text: String(wuiTextScale),
         });
+        // `WUI_OVERLAY=fallback` keeps every overlay off the top layer and anchor positioning:
+        // the path a browser without them takes (`data-wui-overlay="fallback"`).
+        if (process.env.WUI_OVERLAY === "fallback") query.set("overlay", "fallback");
         // Playwright's clock, flowing with real time, so that a scenario can also move it at
         // once (`advance`): timeouts, intervals, animation frames and `Date` are its.
         await page.clock.install();

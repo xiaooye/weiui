@@ -43,6 +43,8 @@ export function boot(adapter: RuntimeAdapter, fixtures: readonly string[]): void
   const root = document.documentElement;
   if (params.get("theme") === "dark") root.classList.add("dark");
   root.dir = params.get("dir") === "rtl" ? "rtl" : "ltr";
+  // Every overlay on the path a browser without the top layer or anchor positioning takes.
+  if (params.get("overlay") === "fallback") root.setAttribute("data-wui-overlay", "fallback");
   const factor = Number(params.get("text") ?? "1");
   const textFollowsBrowser = factor === 1 ? true : applyTextSize(factor);
 

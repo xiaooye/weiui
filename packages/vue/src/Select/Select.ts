@@ -1,7 +1,7 @@
-import { createSelectController, type SelectController } from "@weiui/core";
+import { createSelectController, labelOf, type SelectController } from "@weiui/core";
 import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
-import { useOutsidePress } from "../binding/page";
+import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
 import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
@@ -111,12 +111,27 @@ export const SelectContent = defineComponent({
     const content = ref<HTMLElement | null>(null);
     const open = () => read().isOpen();
     useOutsidePress(() => [content.value, trigger.value], controller, open);
+    // In the top layer, below the trigger and at least as wide, where the browser can; measured
+    // otherwise.
+    useOverlayLayer(
+      open,
+      () => content.value,
+      () => ({
+        anchor: trigger.value,
+        offset: 4,
+        matchWidth: true,
+      }),
+    );
     return () =>
       open()
         ? h(
             "div",
             {
-              ...partProps(read().getContentProps(), withListener(attrs, "onMousedown", keepFocus)),
+              // Named as the trigger is named, never by the trigger's value.
+              ...partProps(
+                read().getContentProps(labelOf(trigger.value)),
+                withListener(attrs, "onMousedown", keepFocus),
+              ),
               ref: content,
               class: ["wui-select__content", attrs.class],
             },

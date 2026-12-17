@@ -1,7 +1,7 @@
 import { createTooltipController, type TooltipController } from "@weiui/core";
-import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
+import { defineComponent, h, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
-import { whileActive } from "../binding/page";
+import { useOverlayLayer, whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
 
@@ -78,11 +78,19 @@ export const TooltipContent = defineComponent({
   inheritAttrs: false,
   setup(_props, { attrs, slots }) {
     const { read } = TooltipContext.use("TooltipContent");
+    const content = ref<HTMLElement | null>(null);
+    // In the top layer, anchored above its trigger, where the browser can; measured otherwise.
+    useOverlayLayer(
+      () => read().isOpen(),
+      () => content.value,
+      () => ({ anchored: true, side: "top", align: "center" }),
+    );
     return () =>
       h(
         "span",
         {
           ...partProps(read().getContentProps(), attrs),
+          ref: content,
           class: ["wui-tooltip__content", attrs.class],
         },
         slots.default?.(),

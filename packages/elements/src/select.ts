@@ -1,3 +1,4 @@
+import { labelOf } from "@weiui/core";
 import { createSelectController, type SelectController } from "@weiui/core/controllers";
 import { define, textOf } from "./internal/element.js";
 import { ListboxElement, type WuiListboxEventMap } from "./internal/listbox.js";
@@ -44,6 +45,10 @@ export class WuiSelectElement extends ListboxElement {
     this.onCleanup(this.#controller.subscribe(() => this.update()));
   }
 
+  protected get listContent(): HTMLElement | null {
+    return this.#content;
+  }
+
   protected override scan(): void {
     this.#trigger = this.partOf("trigger");
     this.#content = this.partOf("content");
@@ -72,7 +77,9 @@ export class WuiSelectElement extends ListboxElement {
         "aria-required": this.required ? true : undefined,
       },
     });
-    this.patch(this.#content, "content", c.getContentProps(), this.keepFocus);
+    // Named as the trigger is named, never by the trigger's value.
+    const label = labelOf(this.#trigger);
+    this.patch(this.#content, "content", c.getContentProps(label), this.keepFocus);
     this.options.forEach(({ node }, index) => {
       this.patch(node, "item", c.getItemProps(index));
     });

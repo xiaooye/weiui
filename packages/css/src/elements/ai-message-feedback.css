@@ -39,6 +39,8 @@
   [data-wui-component="message-feedback"][data-part="form"] {
     display: flex;
     flex-basis: 100%;
+    box-sizing: border-box;
+    max-inline-size: 100%;
     flex-direction: column;
     gap: var(--wui-spacing-2);
     padding: var(--wui-spacing-3);
@@ -80,9 +82,11 @@
   [data-wui-component="message-feedback"][data-part="submit"] {
     align-self: start;
     padding-inline: var(--wui-spacing-4);
-    background: var(--wui-color-primary);
-    color: var(--wui-color-primary-foreground);
-    font-weight: var(--wui-font-weight-medium);
+    /* As Confirmation's Approve: 7:1 needs the accent's text color on its tint. */
+    border-color: var(--wui-color-primary-text);
+    background: color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-background));
+    color: var(--wui-color-primary-text);
+    font-weight: var(--wui-font-weight-semibold);
   }
 
   [data-wui-component="message-feedback"][data-part="thanks"] {

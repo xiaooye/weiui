@@ -109,17 +109,21 @@ Without JavaScript: every panel shows, one after another; the tabs do nothing.
 <wui-dialog>
   <button type="button" data-part="trigger">Edit profile</button>
   <div data-part="overlay"></div>
-  <div data-part="content">
+  <dialog data-part="content">
     <h2 data-part="title">Edit profile</h2>
     <p data-part="description">Change your name, then save.</p>
     <label>Name <input name="name"></label>
     <button type="button" data-part="close">Cancel</button>
-  </div>
+  </dialog>
 </wui-dialog>
 ```
 
-Without JavaScript: the content shows in place, an ordinary section of the page (its form still
-works); the trigger does nothing. Modal by default (focus kept inside, the page does not scroll);
+A `<dialog>` content opens with `showModal()` in the browser's top layer where it can: its
+`::backdrop` dims the page, which is inert behind it, and the overlay stays hidden. Elsewhere it
+opens over the overlay. A `<div>` content works too, always over the overlay; unlike a
+`<dialog>`, it shows in place without JavaScript: an ordinary section of the page (its form still
+works), while the trigger does nothing. Add `data-wui-overlay="fallback"` to an ancestor (the
+`<html>` element for the page) to keep every overlay under it off the top layer. Modal by default (focus kept inside, the page does not scroll);
 `modal="false"` makes it non-modal. A `close` part with no text of its own is named "Close".
 Events: `open-change` (`boolean`, cancelable).
 

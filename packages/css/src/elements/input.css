@@ -3,7 +3,7 @@
     display: flex;
     align-items: center;
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     font-size: var(--wui-font-size-sm);
@@ -16,12 +16,14 @@
   .wui-input::placeholder {
     color: var(--wui-color-muted-foreground);
   }
-  .wui-input:hover {
-    border-color: color-mix(
-      in oklch,
-      var(--wui-color-border-control) 60%,
-      var(--wui-color-foreground)
-    );
+  @media (hover: hover) {
+    .wui-input:hover {
+      border-color: color-mix(
+        in oklch,
+        var(--wui-color-border-control) 60%,
+        var(--wui-color-foreground)
+      );
+    }
   }
   .wui-input:focus-within {
     border-color: var(--wui-color-ring);
@@ -54,7 +56,7 @@
     background-color: var(--wui-color-muted);
   }
   .wui-input--sm {
-    min-block-size: 36px;
+    min-block-size: max(36px, var(--wui-size-target));
     padding-inline: var(--wui-spacing-2);
     font-size: var(--wui-font-size-xs);
   }
@@ -93,7 +95,7 @@
     display: inline-flex;
     align-items: center;
     inline-size: 100%;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     background-color: var(--wui-color-background);
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
@@ -101,17 +103,19 @@
     overflow: hidden;
   }
   .wui-input-group.wui-input--sm {
-    min-block-size: 36px;
+    min-block-size: max(36px, var(--wui-size-target));
   }
   .wui-input-group.wui-input--lg {
     min-block-size: 48px;
   }
-  .wui-input-group:hover {
-    border-color: color-mix(
-      in oklch,
-      var(--wui-color-border-control) 60%,
-      var(--wui-color-foreground)
-    );
+  @media (hover: hover) {
+    .wui-input-group:hover {
+      border-color: color-mix(
+        in oklch,
+        var(--wui-color-border-control) 60%,
+        var(--wui-color-foreground)
+      );
+    }
   }
   .wui-input-group:focus-within {
     border-color: var(--wui-color-ring);
@@ -187,9 +191,11 @@
     margin-inline-end: var(--wui-spacing-1);
     flex: 0 0 auto;
   }
-  .wui-input-group__clear:hover {
-    color: var(--wui-color-foreground);
-    background-color: var(--wui-color-muted);
+  @media (hover: hover) {
+    .wui-input-group__clear:hover {
+      color: var(--wui-color-foreground);
+      background-color: var(--wui-color-muted);
+    }
   }
   .wui-input-group__clear:focus-visible {
     outline: 2px solid var(--wui-color-ring);
@@ -204,8 +210,8 @@
     pointer-events: none;
   }
   .wui-input-group__reveal {
-    min-inline-size: 44px;
-    min-block-size: 44px;
+    min-inline-size: var(--wui-size-target);
+    min-block-size: var(--wui-size-target);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -217,9 +223,11 @@
     margin-inline-end: var(--wui-spacing-1);
     flex: 0 0 auto;
   }
-  .wui-input-group__reveal:hover {
-    color: var(--wui-color-foreground);
-    background-color: var(--wui-color-muted);
+  @media (hover: hover) {
+    .wui-input-group__reveal:hover {
+      color: var(--wui-color-foreground);
+      background-color: var(--wui-color-muted);
+    }
   }
   .wui-input-group__reveal:focus-visible {
     outline: 2px solid var(--wui-color-ring);
@@ -250,5 +258,24 @@
     background-color: color-mix(in oklch, var(--wui-color-background) 80%, transparent);
     padding-inline: var(--wui-spacing-1);
     border-radius: var(--wui-shape-radius-sm);
+  }
+
+  /* Hit area: the 28px glyph stays as drawn; its ::after reaches --wui-size-target, centred
+     on it and out of the layout (runtime-contract.css). */
+  .wui-input-group__clear {
+    position: relative;
+  }
+  .wui-input-group__clear::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
+  }
+
+  @media (forced-colors: active) {
+    /* Invalid is a colored border: it gets thicker. */
+    .wui-input:is([data-invalid], :invalid),
+    .wui-input-group[data-invalid] {
+      border-width: var(--wui-shape-border-width-medium);
+    }
   }
 }

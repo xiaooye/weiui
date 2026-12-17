@@ -33,7 +33,7 @@ describe("CommandPalette", () => {
   });
 
   it("attaches the forwarded ref to the dialog", () => {
-    const ref = createRef<HTMLDivElement>();
+    const ref = createRef<HTMLDialogElement>();
     render(<CommandPalette ref={ref} items={items} open={true} onOpenChange={vi.fn()} />);
     expect(ref.current).toBe(screen.getByRole("dialog"));
   });

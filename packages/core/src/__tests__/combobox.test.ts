@@ -248,6 +248,10 @@ describe("combobox: parts", () => {
   it("names its list by the input, and points the input at the highlighted item", () => {
     const { controller, press } = combobox();
     expect(controller.getContentProps().attributes?.["aria-labelledby"]).toBe("c-input");
+    // Better: by what labels the input, which does not read its text into the name.
+    expect(controller.getContentProps({ labelledBy: "l" }).attributes?.["aria-labelledby"]).toBe(
+      "l",
+    );
     press("ArrowDown");
     expect(controller.getInputProps().attributes?.["aria-activedescendant"]).toBe(
       controller.getItemProps(0).attributes?.id,

@@ -1,12 +1,30 @@
 @layer wui-elements {
+  /* The overlay of the fallback path; in the top layer the drawer's own ::backdrop dims the page. */
   .wui-drawer-overlay {
     position: fixed;
     inset: 0;
     background-color: oklch(0 0 0 / 0.5);
     z-index: var(--wui-zIndex-overlay);
   }
+  .wui-drawer::backdrop {
+    background-color: oklch(0 0 0 / 0.5);
+  }
+  /*
+   * A `<dialog>`: the browser's own dialog box (centered, bordered, padded, kept off the edges)
+   * gives way to the drawer's. It keeps clear of the safe areas, and a bottom drawer of an
+   * on-screen keyboard (`--wui-keyboard-inset`, kept by `openLayer`); its body scrolls, and that
+   * scroll stops at its ends instead of moving the page behind it.
+   */
   .wui-drawer {
     position: fixed;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
+    overscroll-behavior: contain;
     z-index: var(--wui-zIndex-modal);
     background-color: var(--wui-surface-overlay);
     box-shadow: var(--wui-elevation-4);
@@ -22,45 +40,59 @@
     }
   }
   .wui-drawer--right {
+    inset-inline-start: auto;
+    block-size: auto;
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: 24rem;
-    max-inline-size: 100vw;
+    max-inline-size: 100%;
   }
   .wui-drawer--left {
+    inset-inline-end: auto;
+    block-size: auto;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 24rem;
-    max-inline-size: 100vw;
+    max-inline-size: 100%;
   }
   /* `start` and `end` follow the writing direction; `--wui-drawer-flip` mirrors the slide. */
   .wui-drawer--start {
     --wui-drawer-flip: 1;
+    inset-inline-end: auto;
+    block-size: auto;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 24rem;
-    max-inline-size: 100vw;
+    max-inline-size: 100%;
   }
   .wui-drawer--end {
     --wui-drawer-flip: 1;
+    inset-inline-start: auto;
+    block-size: auto;
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: 24rem;
-    max-inline-size: 100vw;
+    max-inline-size: 100%;
   }
   .wui-drawer--start:dir(rtl),
   .wui-drawer--end:dir(rtl) {
     --wui-drawer-flip: -1;
   }
   .wui-drawer--top {
+    inset-block-end: auto;
     inset-inline: 0;
     inset-block-start: 0;
-    block-size: 50vh;
+    inline-size: 100%;
+    block-size: 50dvh;
+    padding-block-start: env(safe-area-inset-top, 0px);
   }
   .wui-drawer--bottom {
+    inset-block-start: auto;
     inset-inline: 0;
-    inset-block-end: 0;
-    block-size: 50vh;
+    inset-block-end: var(--wui-keyboard-inset, 0px);
+    inline-size: 100%;
+    block-size: 50dvh;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
   }
   .wui-drawer__header {
     display: flex;
@@ -75,6 +107,8 @@
     padding-block: var(--wui-spacing-6);
     padding-inline: var(--wui-spacing-6);
     overflow-block: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .wui-drawer__footer {
     padding-block: var(--wui-spacing-4);
@@ -82,153 +116,76 @@
     border-block-start: 1px solid var(--wui-color-border);
   }
 
+  /*
+   * In and out without timers: the drawer slides from its edge as it opens (`@starting-style`)
+   * and back to it as it closes, while `display` and `overlay` hold it on the page and in the top
+   * layer until the slide is done. Where the browser has neither, it appears and goes at once.
+   * `--wui-drawer-out` is where it rests off the page.
+   */
+  .wui-drawer--right {
+    --wui-drawer-out: translateX(100%);
+  }
+  .wui-drawer--left {
+    --wui-drawer-out: translateX(-100%);
+  }
+  .wui-drawer--start {
+    --wui-drawer-out: translateX(calc(-100% * var(--wui-drawer-flip, 1)));
+  }
+  .wui-drawer--end {
+    --wui-drawer-out: translateX(calc(100% * var(--wui-drawer-flip, 1)));
+  }
+  .wui-drawer--top {
+    --wui-drawer-out: translateY(-100%);
+  }
+  .wui-drawer--bottom {
+    --wui-drawer-out: translateY(100%);
+  }
+  /* Closed but still on the page (it stays, once opened, for its exit): not shown. */
+  .wui-drawer[data-state="closed"]:not([open]) {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .wui-drawer--right[data-state="open"] {
-      animation: wui-drawer-slide-in-right var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
+    .wui-drawer,
+    .wui-drawer::backdrop {
+      transition-property: transform, opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-emphasized);
+      transition-behavior: allow-discrete;
     }
-    .wui-drawer--left[data-state="open"] {
-      animation: wui-drawer-slide-in-left var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
+    .wui-drawer[data-state="closed"] {
+      transform: var(--wui-drawer-out);
     }
-    .wui-drawer--start[data-state="open"] {
-      animation: wui-drawer-slide-in-start var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
+    .wui-drawer[data-state="closed"]::backdrop {
+      opacity: 0;
     }
-    .wui-drawer--end[data-state="open"] {
-      animation: wui-drawer-slide-in-end var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
-    }
-    .wui-drawer--top[data-state="open"] {
-      animation: wui-drawer-slide-in-top var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
-    }
-    .wui-drawer--bottom[data-state="open"] {
-      animation: wui-drawer-slide-in-bottom var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized);
-    }
-
-    .wui-drawer--right[data-state="closed"] {
-      animation: wui-drawer-slide-out-right var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
-    }
-    .wui-drawer--left[data-state="closed"] {
-      animation: wui-drawer-slide-out-left var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
-    }
-    .wui-drawer--start[data-state="closed"] {
-      animation: wui-drawer-slide-out-start var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
-    }
-    .wui-drawer--end[data-state="closed"] {
-      animation: wui-drawer-slide-out-end var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
-    }
-    .wui-drawer--top[data-state="closed"] {
-      animation: wui-drawer-slide-out-top var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
-    }
-    .wui-drawer--bottom[data-state="closed"] {
-      animation: wui-drawer-slide-out-bottom var(--wui-motion-duration-base)
-        var(--wui-motion-easing-emphasized) forwards;
+    @starting-style {
+      .wui-drawer[data-state="open"] {
+        transform: var(--wui-drawer-out);
+      }
+      .wui-drawer[data-state="open"]::backdrop {
+        opacity: 0;
+      }
     }
   }
-
-  @keyframes wui-drawer-slide-in-right {
-    from {
-      transform: translateX(100%);
+  /* Less motion: a short fade, nothing that slides. */
+  @media (prefers-reduced-motion: reduce) {
+    .wui-drawer,
+    .wui-drawer::backdrop {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
     }
-    to {
-      transform: translateX(0);
+    .wui-drawer[data-state="closed"],
+    .wui-drawer[data-state="closed"]::backdrop {
+      opacity: 0;
     }
-  }
-  @keyframes wui-drawer-slide-in-left {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-  @keyframes wui-drawer-slide-in-start {
-    from {
-      transform: translateX(calc(-100% * var(--wui-drawer-flip, 1)));
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-  @keyframes wui-drawer-slide-in-end {
-    from {
-      transform: translateX(calc(100% * var(--wui-drawer-flip, 1)));
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-  @keyframes wui-drawer-slide-in-top {
-    from {
-      transform: translateY(-100%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-  @keyframes wui-drawer-slide-in-bottom {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes wui-drawer-slide-out-right {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(100%);
-    }
-  }
-  @keyframes wui-drawer-slide-out-left {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-100%);
-    }
-  }
-  @keyframes wui-drawer-slide-out-start {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(calc(-100% * var(--wui-drawer-flip, 1)));
-    }
-  }
-  @keyframes wui-drawer-slide-out-end {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(calc(100% * var(--wui-drawer-flip, 1)));
-    }
-  }
-  @keyframes wui-drawer-slide-out-top {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(-100%);
-    }
-  }
-  @keyframes wui-drawer-slide-out-bottom {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(100%);
+    @starting-style {
+      .wui-drawer[data-state="open"],
+      .wui-drawer[data-state="open"]::backdrop {
+        opacity: 0;
+      }
     }
   }
 }

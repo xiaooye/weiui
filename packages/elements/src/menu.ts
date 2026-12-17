@@ -141,6 +141,8 @@ export class WuiMenuElement extends WuiElement<WuiMenuEventMap> {
     const was = this.#shown;
     this.#shown = open;
     const content = this.partOf("content");
+    // Below its trigger, in the top layer where the browser can.
+    this.followLayer(content, open, () => ({ offset: 4 }));
     if (open) {
       if (was === undefined) return;
       // Focus follows the highlight; with none, the content holds it so its keys still work.

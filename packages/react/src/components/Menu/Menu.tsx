@@ -14,6 +14,7 @@ import { useFloatingMenu } from "../../headless";
 import { MenuContext, useMenuContext } from "../../headless/components/Menu/MenuContext";
 import { numberMenuItems, useMenu, useMenuContent } from "../../headless/components/Menu/use-menu";
 import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
@@ -25,6 +26,10 @@ import { Portal } from "../Portal";
 interface MenuFloatingValue {
   refs: ReturnType<typeof useFloatingMenu>["refs"];
   floatingStyles: CSSProperties;
+  /** Where it was asked to go, for the browser's anchor positioning. */
+  side: FloatingSide;
+  align: FloatingAlign;
+  offset: number;
 }
 
 const MenuFloatingContext = createContext<MenuFloatingValue | null>(null);
@@ -63,7 +68,7 @@ export function Menu({ children, side = "bottom", align = "start", offset = 4 }:
 
   return (
     <MenuContext.Provider value={{ controller, triggerRef }}>
-      <MenuFloatingContext.Provider value={{ refs, floatingStyles }}>
+      <MenuFloatingContext.Provider value={{ refs, floatingStyles, side, align, offset }}>
         {children}
       </MenuFloatingContext.Provider>
     </MenuContext.Provider>
@@ -105,32 +110,40 @@ export interface MenuContentProps extends HTMLAttributes<HTMLDivElement> {
 
 export function MenuContent({ children, style, ...props }: MenuContentProps) {
   const menu = useMenuContext();
-  const { refs, floatingStyles } = useMenuFloating();
+  const { refs, floatingStyles, side, align, offset } = useMenuFloating();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const items = numberMenuItems(menu.controller, children);
+  const isOpen = menu.controller.isOpen();
 
+  // In the top layer, anchored to the trigger, where the browser can — before the focus moves of
+  // `useMenuContent` — and otherwise through a portal, placed by Floating UI.
+  const { native, anchored } = useOverlayLayer(contentRef, isOpen, {
+    anchor: menu.triggerRef,
+    side,
+    align,
+    offset,
+  });
   useMenuContent(menu, contentRef);
 
-  if (!menu.controller.isOpen()) return null;
+  if (!isOpen) return null;
 
   const setRefs = (el: HTMLDivElement | null) => {
     contentRef.current = el;
-    refs.setFloating(el);
+    if (!anchored) refs.setFloating(el);
   };
 
-  return (
-    <Portal>
-      <div
-        ref={setRefs}
-        {...domProps(menu.controller.getContentProps(), {
-          ...props,
-          style: { ...floatingStyles, ...style },
-        })}
-      >
-        {items}
-      </div>
-    </Portal>
+  const content = (
+    <div
+      ref={setRefs}
+      {...domProps(menu.controller.getContentProps(), {
+        ...props,
+        style: anchored ? style : { ...floatingStyles, ...style },
+      })}
+    >
+      {items}
+    </div>
   );
+  return native ? content : <Portal>{content}</Portal>;
 }
 MenuContent.displayName = "MenuContent";
 

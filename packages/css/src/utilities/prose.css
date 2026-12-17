@@ -50,8 +50,10 @@
     text-underline-offset: 3px;
   }
 
-  .wui-prose a:hover {
-    opacity: 0.8;
+  @media (hover: hover) {
+    .wui-prose a:hover {
+      opacity: 0.8;
+    }
   }
 
   /* Lists */
@@ -132,8 +134,10 @@
     border-block-end: 1px solid var(--wui-color-border);
   }
 
-  .wui-prose tbody tr:hover {
-    background-color: var(--wui-color-muted);
+  @media (hover: hover) {
+    .wui-prose tbody tr:hover {
+      background-color: var(--wui-color-muted);
+    }
   }
 
   /* Blockquotes */

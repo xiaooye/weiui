@@ -88,17 +88,19 @@ const messageListScenarios = defineScenarios("MessageList", [
     fixture: "ai-message-list",
     async run(t) {
       await t.mount("ai-message-list");
+      // Held by element: reading toward the start asks for history, which shifts every index.
+      const [, second, third] = articles();
       await click(t, "Before");
       await t.tab();
       await t.press("PageUp");
-      expect.focused(t, article(2), "Page Up");
+      expect.focused(t, third as HTMLElement, "Page Up");
       await t.press("PageUp");
-      expect.focused(t, article(1), "Page Up again");
+      expect.focused(t, second as HTMLElement, "Page Up again");
       await t.press("PageDown");
-      expect.focused(t, article(2), "Page Down");
+      expect.focused(t, third as HTMLElement, "Page Down");
       await t.tab({ shift: true });
       await t.tab();
-      expect.focused(t, article(2), "the message last focused is the list's Tab stop");
+      expect.focused(t, third as HTMLElement, "the message last focused is the list's Tab stop");
     },
   },
   {
@@ -107,12 +109,13 @@ const messageListScenarios = defineScenarios("MessageList", [
     fixture: "ai-message-list",
     async run(t) {
       await t.mount("ai-message-list");
+      const [first, , , last] = articles();
       await click(t, "Before");
       await t.tab();
       await t.press("Home");
-      expect.focused(t, article(0), "Home");
+      expect.focused(t, first as HTMLElement, "Home");
       await t.press("End");
-      expect.focused(t, article(3), "End");
+      expect.focused(t, last as HTMLElement, "End");
     },
   },
   {
@@ -153,8 +156,8 @@ const messageListScenarios = defineScenarios("MessageList", [
     async run(t) {
       await t.mount("ai-message-list");
       await t.scrollTo(t.getByRole("log", { name: "Conversation" }), 600);
-      // A test DOM has no height: any scroll is near the start, and asks for history. Let it load.
-      await t.advance(200);
+      // A scroll that far is at the start, where history is asked for. Let it load (1000 ms).
+      await t.advance(1100);
       await click(t, "Add reply");
       t.getByRole("button", { name: "Jump to latest, 1 new message" });
       await click(t, "Add reply");
@@ -167,9 +170,10 @@ const messageListScenarios = defineScenarios("MessageList", [
     fixture: "ai-message-list",
     async run(t) {
       await t.mount("ai-message-list");
+      const last = article(3);
       await t.scrollTo(t.getByRole("log", { name: "Conversation" }), 600);
       await click(t, "Jump to latest");
-      expect.focused(t, article(3), "after Jump to latest");
+      expect.focused(t, last, "after Jump to latest");
       expect.absent(t, "button", "Jump to latest");
     },
   },
@@ -185,7 +189,7 @@ const messageListScenarios = defineScenarios("MessageList", [
       const reading = article(2);
       expect.text("Hello", false);
       await t.scrollTo(t.getByRole("log", { name: "Conversation" }), 900);
-      await t.advance(200);
+      await t.advance(1100);
       expect.text("Hello", true);
       expect.focused(t, reading, "after history loaded");
       expect.equal(attribute(reading, "aria-posinset"), "5", "its new place");
@@ -201,7 +205,7 @@ const messageListScenarios = defineScenarios("MessageList", [
       await t.mount("ai-message-list");
       await t.scrollTo(t.getByRole("log", { name: "Conversation" }), 900);
       expect.text("Loading earlier messages", true);
-      await t.advance(200);
+      await t.advance(1100);
       await settleAnnouncer(t);
       expect.equal(said(t, "2 earlier messages loaded").length, 1, "times history was announced");
       expect.text("Start of conversation", true);

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CASCADE_LAYER_ORDER, generateCss, pathToCssVar } from "../generate-css";
+import { CASCADE_LAYER_ORDER, generateCss, generateDarkCss, pathToCssVar } from "../generate-css";
 import type { FlatToken } from "../types";
 
 describe("pathToCssVar", () => {
@@ -29,6 +29,24 @@ describe("generateCss", () => {
     expect(css).toContain(":root");
     expect(css).toContain("--wui-color-primary: oklch(0.546 0.245 263)");
     expect(css).toContain("--wui-spacing-4: 16px");
+  });
+
+  it("declares the color scheme wherever the theme is set, so native controls follow it", () => {
+    expect(generateCss([])).toMatch(/:root \{\s*color-scheme: light;/);
+    expect(generateDarkCss([])).toMatch(/\.dark \{\s*color-scheme: dark;/);
+  });
+});
+
+describe("text sizes", () => {
+  const typography = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "primitives", "typography.json"), "utf-8"),
+  );
+
+  it("are in rem, so the browser's text size setting scales them (16px by default)", () => {
+    for (const [, token] of Object.entries(typography.font.size)) {
+      expect((token as { $value: string }).$value).toMatch(/^\d*\.?\d+rem$/);
+    }
+    expect(typography.font.size.base.$value).toBe("1rem");
   });
 });
 

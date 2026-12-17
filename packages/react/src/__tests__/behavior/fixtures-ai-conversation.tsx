@@ -76,21 +76,24 @@ function MessageListFixture() {
   return (
     <>
       <button type="button">Before</button>
-      <MessageList
-        count={turns.length}
-        moreHistory={more}
-        loadingHistory={loading}
-        onLoadHistory={() => {
-          setLoading(true);
-          setTimeout(() => {
-            setTurns((now) => [...earlierTurns, ...now]);
-            setLoading(false);
-            setMore(false);
-          }, 100);
-        }}
-      >
-        <Turns turns={turns} />
-      </MessageList>
+      {/* A chat layout: the list fills a parent that has a height, and scrolls inside it. */}
+      <div style={{ display: "flex", flexDirection: "column", blockSize: "10rem" }}>
+        <MessageList
+          count={turns.length}
+          moreHistory={more}
+          loadingHistory={loading}
+          onLoadHistory={() => {
+            setLoading(true);
+            setTimeout(() => {
+              setTurns((now) => [...earlierTurns, ...now]);
+              setLoading(false);
+              setMore(false);
+            }, 1000);
+          }}
+        >
+          <Turns turns={turns} />
+        </MessageList>
+      </div>
       <textarea aria-label="Prompt" />
       <button
         type="button"
@@ -129,50 +132,52 @@ function Conversation({ announce }: { announce?: AnnounceMode }) {
       <MessageList count={turns.length} announce={announce}>
         <Turns turns={turns} actions />
       </MessageList>
-      <button
-        type="button"
-        onClick={() => setTurns((now) => [...now, { id: id(), role: "user", text: "Hello" }])}
-      >
-        Send
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          setTurns((now) => [
-            ...now,
-            { id: id(), role: "assistant", text: "", status: "streaming" },
-          ])
-        }
-      >
-        Start response
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          latest((turn) => ({ ...turn, text: `${turn.text}First sentence. Second sen` }))
-        }
-      >
-        Stream
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          latest((turn) => ({ ...turn, text: `${turn.text}tence.`, status: "complete" }))
-        }
-      >
-        Finish
-      </button>
-      <button type="button" onClick={() => latest((turn) => ({ ...turn, status: "stopped" }))}>
-        Stop
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          latest((turn) => ({ ...turn, status: "error", error: { message: "Network lost" } }))
-        }
-      >
-        Fail
-      </button>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+        <button
+          type="button"
+          onClick={() => setTurns((now) => [...now, { id: id(), role: "user", text: "Hello" }])}
+        >
+          Send
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            setTurns((now) => [
+              ...now,
+              { id: id(), role: "assistant", text: "", status: "streaming" },
+            ])
+          }
+        >
+          Start response
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            latest((turn) => ({ ...turn, text: `${turn.text}First sentence. Second sen` }))
+          }
+        >
+          Stream
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            latest((turn) => ({ ...turn, text: `${turn.text}tence.`, status: "complete" }))
+          }
+        >
+          Finish
+        </button>
+        <button type="button" onClick={() => latest((turn) => ({ ...turn, status: "stopped" }))}>
+          Stop
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            latest((turn) => ({ ...turn, status: "error", error: { message: "Network lost" } }))
+          }
+        >
+          Fail
+        </button>
+      </div>
     </>
   );
 }
@@ -206,7 +211,7 @@ function CodeBlockFixture() {
       <CodeBlock
         ref={root}
         language="typescript"
-        code={`const greeting = "hello";\nconsole.log(${JSON.stringify("x".repeat(120))});`}
+        code={`const greeting = "hello";\nconsole.log(${JSON.stringify("x".repeat(600))});`}
         copyText={() => {}}
       />
     </AiProvider>

@@ -67,8 +67,9 @@ export function createDialogController(options: DialogOptions): DialogController
     getOverlayProps: () => ({
       attributes: {
         ...semanticPart(component, "overlay", { state: base.isOpen() ? "open" : "closed" }),
-        // A backdrop: nothing in it to read.
+        // A backdrop: nothing in it to read, and nothing on the page while the dialog is closed.
         "aria-hidden": true,
+        hidden: !base.isOpen(),
       },
       ...(options.outsideInteraction === "reported"
         ? {}

@@ -21,7 +21,11 @@
     outline-offset: 2px;
   }
 
-  .wui-combobox__content {
+  /* The list's surface: every runtime's, the unstyled React parts' included (it is in the top layer). */
+  .wui-combobox__content,
+  [data-wui-component="combobox"][data-part="content"] {
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
     margin-block-start: var(--wui-spacing-1);
     padding: var(--wui-spacing-1);
     max-block-size: 240px;
@@ -39,6 +43,10 @@
     align-items: center;
     border-radius: var(--wui-shape-radius-sm);
     cursor: pointer;
+  }
+  /* An option the text filters out: `display: flex` above would show it all the same. */
+  .wui-combobox__item[hidden] {
+    display: none;
   }
 
   .wui-combobox__item[data-highlighted],

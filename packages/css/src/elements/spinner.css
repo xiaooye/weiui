@@ -6,11 +6,10 @@
     border-color: currentColor;
     border-inline-end-color: transparent;
     border-radius: var(--wui-shape-radius-full);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .wui-spinner {
-      animation: wui-spinner-rotate 0.8s linear infinite;
-    }
+    /* Essential progress: it turns at full motion and pulses, without moving, at reduced
+       (a11y/motion.css). */
+    animation: wui-spinner-rotate 0.8s linear infinite;
+    --wui-motion-reduced-animation: wui-motion-pulse;
   }
   @keyframes wui-spinner-rotate {
     from {

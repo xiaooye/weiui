@@ -6,6 +6,7 @@ export * from "./dom";
 export * from "./focus";
 export * from "./form";
 export * from "./ids";
+export * from "./layer";
 export * from "./positioning";
 export * from "./registry";
 export * from "./store";

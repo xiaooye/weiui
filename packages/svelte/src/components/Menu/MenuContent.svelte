@@ -1,6 +1,6 @@
 <script lang="ts">
 import { partSelector } from "@weiui/core";
-import { watchOutsidePress } from "../../dom.ts";
+import { showLayer, watchOutsidePress } from "../../dom.ts";
 import { menuContext } from "./context.ts";
 import type { MenuContentProps } from "./types.ts";
 
@@ -12,6 +12,12 @@ const isOpen = $derived(menu.state.open);
 const content = $derived(menu.part((c) => c.getContentProps(), rest));
 
 let element: HTMLDivElement | undefined = $state();
+
+// In the top layer, anchored below its trigger, where the browser can; measured where it cannot.
+$effect(() => {
+  if (!isOpen || !element) return;
+  return showLayer(element, { anchor: menu.trigger, offset: 4 });
+});
 
 // Focus is on the highlighted item, or on the content itself while none is, so its keys work.
 $effect(() => {

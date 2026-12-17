@@ -89,6 +89,11 @@ export class WuiTooltipElement extends WuiElement<WuiTooltipEventMap> {
     this.patch(this.partOf("content"), "content", c.getContentProps());
     this.patch(this.partOf("arrow"), "arrow", c.getArrowProps());
   }
+
+  protected override updated(): void {
+    // Above its trigger, in the top layer where the browser can.
+    this.followLayer(this.partOf("content"), this.open, () => ({ side: "top", align: "center" }));
+  }
 }
 
 /** Registers `<wui-tooltip>`; safe to call more than once. */

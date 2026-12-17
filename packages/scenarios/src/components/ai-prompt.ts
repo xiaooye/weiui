@@ -59,14 +59,14 @@ const promptInputScenarios = defineScenarios("PromptInput", [
   },
   {
     id: "shift-enter-adds-newline",
-    title: "Shift+Enter sends nothing: it is the textarea's new line",
+    title: "Shift+Enter sends nothing: the textarea takes a new line, as a browser's does",
     fixture: "ai-prompt",
     async run(t) {
       await focusMessage(t, "ai-prompt");
       await t.type("Line one");
       await t.press("Enter", { shift: true });
       expect.equal(sent(t).length, 0, "messages sent");
-      expect.value(message(t), "Line one");
+      expect.value(message(t), "Line one\n");
       expect.focused(t, message(t), "after Shift+Enter");
     },
   },

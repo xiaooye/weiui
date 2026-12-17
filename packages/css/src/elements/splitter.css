@@ -40,8 +40,10 @@
     inline-size: 4px;
     block-size: 100%;
   }
-  .wui-splitter__handle:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+  @media (hover: hover) {
+    .wui-splitter__handle:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+    }
   }
   .wui-splitter__handle:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -67,5 +69,30 @@
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
     }
+  }
+
+  @media (forced-colors: active) {
+    /* The handle is a fill: it gets the text color. */
+    .wui-splitter__handle {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  /* Hit area: the 4px handle stays as drawn; its ::after reaches --wui-size-target across it,
+     out of the layout (runtime-contract.css). */
+  .wui-splitter__handle {
+    position: relative;
+  }
+  .wui-splitter__handle::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .wui-splitter:not(.wui-splitter--vertical) > .wui-splitter__handle::after {
+    inset-inline: min(0px, calc((100% - var(--wui-size-target)) / 2));
+  }
+  .wui-splitter--vertical > .wui-splitter__handle::after {
+    inset-block: min(0px, calc((100% - var(--wui-size-target)) / 2));
   }
 }

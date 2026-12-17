@@ -13,6 +13,8 @@ const port = Number(process.env.WUI_PORT ?? 4517);
 const scenarios = /scenarios\.spec\.ts$/;
 const audit = /audit\.spec\.ts$/;
 const both = [scenarios, audit];
+/** The AI components' own real-browser specs (ai-*.spec.ts). */
+const aiSpecs = /ai-[a-z-]+\.spec\.ts$/;
 
 /** Playwright's own Chromium build, or another one this machine has (see tests/engines.ts). */
 const chromiumBuild = otherChromium();
@@ -56,7 +58,7 @@ export default defineConfig<WuiOptions>({
   },
   projects: [
     // Light, left to right: every scenario; axe with AAA contrast and the layout on every state.
-    chromiumProject("chromium", both, ["axe", "reflow"]),
+    chromiumProject("chromium", [...both, aiSpecs], ["axe", "reflow"]),
     chromiumProject("chromium-dark", audit, ["axe"], { wuiTheme: "dark", colorScheme: "dark" }),
     chromiumProject("chromium-rtl", audit, ["axe", "reflow"], { wuiDir: "rtl" }),
     chromiumProject("chromium-forced-colors", audit, ["axe-no-contrast", "forced-colors"], {

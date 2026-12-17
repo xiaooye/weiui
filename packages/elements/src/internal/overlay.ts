@@ -3,6 +3,7 @@
  * moved into the content as it opens and back as it closes, Tab kept inside a modal one, and a
  * press outside reported to Core.
  */
+import { controlOf, type LayerOptions, openLayer } from "@weiui/core";
 import type { DialogCloseOptions, DisclosureController } from "@weiui/core/controllers";
 import type { WeiDOMProps } from "@weiui/core/dom";
 import { focusables, trapTab, WuiElement } from "./element.js";
@@ -34,6 +35,7 @@ export abstract class OverlayElement<
   #shown: boolean | undefined;
   #returnTo: HTMLElement | null = null;
   #outside = false;
+  #hide: (() => void) | undefined;
 
   /** Whether it is open. Set it to open or close it; no `open-change` is dispatched then. */
   get open(): boolean {
@@ -69,8 +71,33 @@ export abstract class OverlayElement<
   }
 
   protected override disconnect(): void {
+    this.hideLayer();
     this.#shown = undefined;
     this.#returnTo = null;
+  }
+
+  /**
+   * How the open content is shown, through Core's `openLayer`: in the top layer and placed against
+   * its trigger where the browser can, measured where it cannot. A popover's by default.
+   */
+  protected layerOptions(): LayerOptions {
+    const content = this.content;
+    return { anchor: content === null ? null : controlOf(content) };
+  }
+
+  #showLayer(): void {
+    const content = this.content;
+    if (content === null || this.#hide !== undefined) return;
+    this.#hide = openLayer(content, {
+      onDismiss: () => this.controller.close(),
+      ...this.layerOptions(),
+    }).close;
+  }
+
+  /** Takes the content out of the top layer, if it is there. */
+  protected hideLayer(): void {
+    this.#hide?.();
+    this.#hide = undefined;
   }
 
   /** A press outside the content, told to Core, which decides whether it closes. */
@@ -103,7 +130,10 @@ export abstract class OverlayElement<
     // The state it was connected in is where it starts: opening on load takes no focus.
     if (this.#shown === undefined || this.#shown === open) {
       // Open on load: what the open state holds the page to, without taking focus.
-      if (this.#shown === undefined && open) this.opened();
+      if (this.#shown === undefined && open) {
+        this.#showLayer();
+        this.opened();
+      }
       this.#shown = open;
       return;
     }
@@ -113,12 +143,15 @@ export abstract class OverlayElement<
     if (open) {
       const active = document.activeElement;
       this.#returnTo = active instanceof HTMLElement && active !== document.body ? active : null;
+      // Shown after focus is noted, before it moves in: `showModal()` would move it first.
+      this.#showLayer();
       if (content !== null) (focusables(content)[0] ?? content).focus();
       this.opened();
       return;
     }
     const back = this.#returnTo;
     this.#returnTo = null;
+    this.hideLayer();
     this.closed();
     // A press outside leaves focus where it puts it; otherwise focus goes back where it was.
     if (this.#outside || back === null) return;

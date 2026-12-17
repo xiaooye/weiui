@@ -45,8 +45,10 @@
   /* The focus ring goes round the whole composer, where :has() can tell; elsewhere the
      textarea keeps its own. */
   @supports selector(:has(*)) {
+    /* Transparent, not none: forced colors turns a transparent outline into a visible one. */
     [data-wui-component="prompt-input"][data-part="textarea"]:focus-visible {
-      outline: none;
+      outline: 3px solid transparent;
+      outline-offset: 2px;
     }
 
     [data-wui-component="prompt-input"][data-part="root"]:has(
@@ -106,6 +108,19 @@
   @media (forced-colors: active) {
     [data-wui-component="prompt-input"][data-part="root"] {
       border-color: CanvasText;
+    }
+
+    /* The ring round the composer is an author color that forced colors drops from the
+       outline's color only: the textarea itself shows the system's focus outline. */
+    [data-wui-component="prompt-input"][data-part="textarea"]:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    [data-wui-component="prompt-input"][data-part="root"]:has(
+      > [data-part="textarea"]:focus-visible
+    ) {
+      outline: none;
     }
 
     [data-wui-component="prompt-input"][data-part="submit"] {

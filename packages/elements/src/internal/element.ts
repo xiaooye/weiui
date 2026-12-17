@@ -7,6 +7,7 @@
  * writes Core's attributes, listeners and style onto them, diffing against what it wrote last:
  * attributes Core does not own are left as the consumer wrote them.
  */
+import { controlOf, type LayerOptions, openLayer, pressedOutside } from "@weiui/core";
 import type { WeiAttributeValue, WeiDOMProps, WeiEventHandler } from "@weiui/core/dom";
 import { ElementBase } from "./define.js";
 
@@ -105,7 +106,11 @@ export function focusables(container: Element): HTMLElement[] {
 
 /** Keeps Tab and Shift+Tab inside `container`, wrapping at either end. */
 export function trapTab(event: KeyboardEvent, container: Element): void {
-  if (event.key !== "Tab") return;
+  if (event.key !== "Tab" || event.defaultPrevented) return;
+  // A Tab inside a modal nested in this one is that modal's to keep.
+  const owner =
+    event.target instanceof Element ? event.target.closest('[aria-modal="true"]') : null;
+  if (owner !== null && owner !== container) return;
   const targets = focusables(container);
   const active = container.ownerDocument.activeElement;
   const first = targets[0];
@@ -161,6 +166,7 @@ export abstract class WuiElement<
   #seen: Set<Element> | undefined;
   #updating = false;
   #again = false;
+  #layer: { content: HTMLElement; close(): void } | undefined;
 
   override addEventListener<Type extends keyof Events>(
     type: Type,
@@ -234,7 +240,28 @@ export abstract class WuiElement<
     this.#observer = undefined;
     for (const cleanup of this.#cleanups.splice(0)) cleanup();
     for (const node of [...this.#records.keys()]) this.#unbind(node);
+    this.followLayer(null, false);
     this.disconnect();
+  }
+
+  /**
+   * Shows `content` as an overlay while `open`, through Core's `openLayer` — in the top layer,
+   * placed against the control that names it, where the browser can; measured where it cannot —
+   * and takes it out again once closed. Call it on every update.
+   */
+  protected followLayer(
+    content: HTMLElement | null,
+    open: boolean,
+    options: () => LayerOptions = () => ({}),
+  ): void {
+    const shown = this.#layer;
+    if (shown !== undefined && (!open || shown.content !== content)) {
+      this.#layer = undefined;
+      shown.close();
+    }
+    if (!open || content === null || this.#layer !== undefined) return;
+    const layer = openLayer(content, { anchor: controlOf(content), ...options() });
+    this.#layer = { content, close: layer.close };
   }
 
   attributeChangedCallback(_name: string, before: string | null, after: string | null): void {
@@ -394,10 +421,9 @@ export abstract class WuiElement<
     report: (event: Event) => void,
   ): void {
     let pressed: EventTarget | null | undefined;
+    // A press on a modal's backdrop lands on the dialog itself, outside its box: outside.
     const check = (event: Event) => {
-      const target = event.target as Node | null;
-      if (target === null || inside().some((region) => region?.contains(target))) return;
-      report(event);
+      if (event.target !== null && pressedOutside(event, inside())) report(event);
     };
     this.listen(this.ownerDocument, "pointerdown", (event) => {
       pressed = event.target;

@@ -1,10 +1,12 @@
 "use client";
 import type { CommandPaletteRecent } from "@weiui/core";
 import { matchSorter } from "match-sorter";
-import { forwardRef, type ReactNode, useEffect, useMemo, useRef } from "react";
+import { forwardRef, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFocusTrap } from "../../headless";
 import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
 import { useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { warnUnnamedOverlay } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -83,7 +85,7 @@ function rankCommands(items: readonly CommandItem[], query: string): CommandItem
   });
 }
 
-export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
+export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>(
   (
     {
       items,
@@ -112,11 +114,11 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     });
     const isOpen = controller.isOpen();
     const inputRef = useRef<HTMLInputElement>(null);
-    const dialogRef = useRef<HTMLDivElement>(null);
+    const dialogRef = useRef<HTMLDialogElement>(null);
     // The forwarded ref reaches the dialog itself.
-    const setDialogRef = useMemo(() => mergeRefs<HTMLDivElement>(dialogRef, ref), [ref]);
+    const setDialogRef = useMemo(() => mergeRefs<HTMLDialogElement>(dialogRef, ref), [ref]);
     // Without a `label`, Core names the dialog "Command palette", which says nothing of this one.
-    const checkedRef = useDiagnosticRef<HTMLDivElement>(() => {
+    const checkedRef = useDiagnosticRef<HTMLDialogElement>(() => {
       if (label === undefined || label === "") warnUnnamedOverlay("CommandPalette");
     }, setDialogRef);
     const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -124,9 +126,23 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     // Focus trap keeps Tab inside the dialog
     useFocusTrap(dialogRef, isOpen);
 
+    // Where focus was, before the palette opens and `showModal()` moves it in.
+    useLayoutEffect(() => {
+      if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
+    }, [isOpen]);
+    // A modal `<dialog>` in the top layer where the browser has it, under its own ::backdrop;
+    // otherwise through a portal, inside the overlay. The page does not scroll.
+    const { native } = useOverlayLayer(dialogRef, isOpen, {
+      modal: true,
+      lockScroll: true,
+      onDismiss: () => controller.close(),
+    });
+    // In the top layer, a press on the backdrop around it closes it, as one on the overlay does.
+    const backdrop = useMemo(() => ({ interactOutside: () => controller.close() }), [controller]);
+    useOutsidePress(dialogRef, backdrop, isOpen && native);
+
     useEffect(() => {
       if (isOpen) {
-        previousFocusRef.current = document.activeElement as HTMLElement;
         controller.opened();
         requestAnimationFrame(() => inputRef.current?.focus());
       } else if (previousFocusRef.current) {
@@ -158,60 +174,64 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       );
     }
 
+    const palette = (
+      <dialog
+        ref={checkedRef}
+        {...domProps(controller.getContentProps())}
+        className={cn("wui-command", className)}
+      >
+        <div className="wui-command__input-wrapper">
+          <span className="wui-command__icon" aria-hidden="true">
+            &#x2315;
+          </span>
+          <input
+            ref={inputRef}
+            {...domProps(controller.getInputProps(), { placeholder })}
+            className="wui-command__input"
+            // React names the event of each keystroke `onChange`; Core keeps what was typed.
+            onChange={(event) => controller.setQuery(event.currentTarget.value)}
+          />
+        </div>
+        <div {...domProps(controller.getListProps())} className="wui-command__list">
+          {loading ? (
+            <div
+              {...domProps(controller.getLoadingProps())}
+              className="wui-command-palette__loading"
+            >
+              <Spinner size="sm" label={loadingLabel} />
+              <span className="wui-command-palette__loading-label" aria-hidden="true">
+                {loadingLabel}
+              </span>
+            </div>
+          ) : groups.length > 0 ? (
+            groups.map((group) => (
+              <div key={group.key} {...domProps(controller.getGroupProps(group))}>
+                {group.label && (
+                  <div
+                    {...domProps(controller.getGroupLabelProps(group))}
+                    className="wui-command__group-label"
+                  >
+                    {group.label}
+                  </div>
+                )}
+                {group.entries.map(({ item, index }) => renderItem(item, index))}
+              </div>
+            ))
+          ) : emptyState ? (
+            emptyState
+          ) : (
+            <div {...domProps(controller.getEmptyProps())} className="wui-command__empty">
+              {emptyText}
+            </div>
+          )}
+        </div>
+      </dialog>
+    );
+    if (native) return palette;
     return (
       <Portal>
         <div {...domProps(controller.getOverlayProps())} className="wui-command-overlay">
-          <div
-            ref={checkedRef}
-            {...domProps(controller.getContentProps())}
-            className={cn("wui-command", className)}
-          >
-            <div className="wui-command__input-wrapper">
-              <span className="wui-command__icon" aria-hidden="true">
-                &#x2315;
-              </span>
-              <input
-                ref={inputRef}
-                {...domProps(controller.getInputProps(), { placeholder })}
-                className="wui-command__input"
-                // React names the event of each keystroke `onChange`; Core keeps what was typed.
-                onChange={(event) => controller.setQuery(event.currentTarget.value)}
-              />
-            </div>
-            <div {...domProps(controller.getListProps())} className="wui-command__list">
-              {loading ? (
-                <div
-                  {...domProps(controller.getLoadingProps())}
-                  className="wui-command-palette__loading"
-                >
-                  <Spinner size="sm" label={loadingLabel} />
-                  <span className="wui-command-palette__loading-label" aria-hidden="true">
-                    {loadingLabel}
-                  </span>
-                </div>
-              ) : groups.length > 0 ? (
-                groups.map((group) => (
-                  <div key={group.key} {...domProps(controller.getGroupProps(group))}>
-                    {group.label && (
-                      <div
-                        {...domProps(controller.getGroupLabelProps(group))}
-                        className="wui-command__group-label"
-                      >
-                        {group.label}
-                      </div>
-                    )}
-                    {group.entries.map(({ item, index }) => renderItem(item, index))}
-                  </div>
-                ))
-              ) : emptyState ? (
-                emptyState
-              ) : (
-                <div {...domProps(controller.getEmptyProps())} className="wui-command__empty">
-                  {emptyText}
-                </div>
-              )}
-            </div>
-          </div>
+          {palette}
         </div>
       </Portal>
     );

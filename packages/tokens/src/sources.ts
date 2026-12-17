@@ -4,6 +4,7 @@ import color from "./primitives/color.json";
 import motion from "./primitives/motion.json";
 import shadow from "./primitives/shadow.json";
 import shape from "./primitives/shape.json";
+import size from "./primitives/size.json";
 import spacing from "./primitives/spacing.json";
 import typography from "./primitives/typography.json";
 import zIndex from "./primitives/z-index.json";
@@ -12,7 +13,18 @@ import semantic from "./semantic.json";
 import type { FlatToken, TokenGroup } from "./types";
 
 /** The token sources in order: primitives, then semantic. */
-const SOURCES = [color, spacing, typography, shape, shadow, motion, zIndex, breakpoint, semantic];
+const SOURCES = [
+  color,
+  spacing,
+  typography,
+  shape,
+  size,
+  shadow,
+  motion,
+  zIndex,
+  breakpoint,
+  semantic,
+];
 
 /**
  * The token template, merged, flattened and with references resolved: every token's name and

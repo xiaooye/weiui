@@ -76,6 +76,19 @@
     background: var(--wui-color-muted);
   }
 
+  /* What an owner puts in details (a checkbox and its label, a button): a 44 px target each. */
+  [data-wui-component="confirmation"][data-part="details"] label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-2);
+    min-block-size: 44px;
+  }
+
+  [data-wui-component="confirmation"][data-part="details"] :is(button, [role="button"], select) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
   [data-wui-component="confirmation"][data-part="actions"] {
     display: flex;
     flex-wrap: wrap;
@@ -101,18 +114,24 @@
     cursor: pointer;
   }
 
-  /* Approve sits last, apart from Deny and Edit. */
+  /*
+   * Approve sits last, apart from Deny and Edit. Its label is body-size text, which needs 7:1
+   * (AAA); a filled primary with primary-foreground measures 5.2:1 (the tokens ask 4.5:1 of
+   * that pair), so it is the accent's own text color on the accent's strongest tint, both
+   * enforced at 7:1, with the text color as its border.
+   */
   [data-wui-component="confirmation"][data-part="approve"] {
     margin-inline-start: auto;
-    border-color: var(--wui-color-primary);
-    background: var(--wui-color-primary);
-    color: var(--wui-color-primary-foreground);
+    border-color: var(--wui-color-primary-text);
+    background: color-mix(in oklch, var(--wui-color-primary) 20%, var(--wui-color-card));
+    color: var(--wui-color-primary-text);
+    font-weight: var(--wui-font-weight-semibold);
   }
 
   [data-wui-component="confirmation"][data-part="approve"][data-destructive] {
-    border-color: var(--wui-color-destructive);
-    background: var(--wui-color-destructive);
-    color: var(--wui-color-destructive-foreground);
+    border-color: var(--wui-color-destructive-text);
+    background: color-mix(in oklch, var(--wui-color-destructive) 20%, var(--wui-color-card));
+    color: var(--wui-color-destructive-text);
   }
 
   [data-wui-component="confirmation"][aria-disabled="true"] {

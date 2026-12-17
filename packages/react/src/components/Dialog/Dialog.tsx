@@ -8,6 +8,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
@@ -17,6 +18,7 @@ import { useDialog } from "../../headless/components/Dialog/use-dialog";
 import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { LayerContext, useLayer } from "../../headless/hooks/use-layer";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { checkOverlayName } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
@@ -24,7 +26,10 @@ import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 
-/** How deep the dialog being rendered is nested in others: it stacks above each of them. */
+/**
+ * How deep the dialog being rendered is nested in others: on the fallback path it stacks above
+ * each of them by z-index. In the top layer the order of opening stacks them.
+ */
 const DialogStackContext = createContext<number>(0);
 
 export interface DialogProps extends UseDisclosureProps {
@@ -97,7 +102,7 @@ DialogOverlay.displayName = "DialogOverlay";
 
 export type DialogSize = "sm" | "md" | "lg" | "full";
 
-export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
+export interface DialogContentProps extends HTMLAttributes<HTMLDialogElement> {
   /** Dialog body — typically includes `DialogTitle`, `DialogDescription`, and `DialogClose`. */
   children: ReactNode;
   /** Width preset for the dialog panel. @default "md" */
@@ -121,8 +126,8 @@ export function DialogContent({
   const depth = useContext(DialogStackContext);
   const isOpen = controller.isOpen();
   const modal = controller.isModal();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+  const contentRef = useRef<HTMLDialogElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDialogElement>(
     (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
     contentRef,
   );
@@ -141,9 +146,20 @@ export function DialogContent({
   );
   useOutsidePress(contentRef, gate, isOpen, onInteractOutside);
 
+  // Where focus was, before the dialog opens and `showModal()` moves it in.
+  useLayoutEffect(() => {
+    if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
+  }, [isOpen]);
+  // In the top layer where the browser has it (then `::backdrop` dims the page, and the page
+  // behind is inert); otherwise through a portal, over an overlay. The page does not scroll.
+  const { native } = useOverlayLayer(contentRef, isOpen, {
+    modal,
+    lockScroll: modal,
+    onDismiss: () => controller.close(),
+  });
+
   useEffect(() => {
     if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
       const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
       if (firstFocusable) {
         firstFocusable.focus();
@@ -157,36 +173,28 @@ export function DialogContent({
     }
   }, [isOpen]);
 
-  useEffect(() => {
-    if (isOpen && modal) {
-      const original = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = original;
-      };
-    }
-  }, [isOpen, modal]);
-
   if (!isOpen) return null;
 
+  const content = (
+    <dialog
+      ref={checkedRef}
+      {...domProps(controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), {
+        // Focusable itself, for when nothing inside is.
+        tabIndex: -1,
+        ...props,
+        // Stacked by z-index only on the fallback path: the top layer stacks by opening.
+        style: native ? style : { zIndex: 51 + depth * 10, ...style },
+      })}
+      className={cn("wui-dialog__content", `wui-dialog__content--${size}`, className)}
+    >
+      <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
+    </dialog>
+  );
+  if (native) return content;
   return (
     <Portal>
       {modal && <DialogOverlay />}
-      <div
-        ref={checkedRef}
-        {...domProps(
-          controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
-          {
-            // Focusable itself, for when nothing inside is.
-            tabIndex: -1,
-            ...props,
-            style: { zIndex: 51 + depth * 10, ...style },
-          },
-        )}
-        className={cn("wui-dialog__content", `wui-dialog__content--${size}`, className)}
-      >
-        <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
-      </div>
+      {content}
     </Portal>
   );
 }

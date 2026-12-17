@@ -18,6 +18,16 @@
     inset-block-start: 0;
     inset-inline: 0;
   }
+  /* At the top edge of the screen: clear of a notch or rounded corners (with
+     viewport-fit=cover), its content in the safe area, its background to the edge. */
+  .wui-app-bar:is([data-position="sticky"], [data-position="fixed"]) {
+    padding-block-start: env(safe-area-inset-top, 0px);
+    padding-inline: max(
+      var(--wui-spacing-4),
+      env(safe-area-inset-left, 0px),
+      env(safe-area-inset-right, 0px)
+    );
+  }
   .wui-app-bar[data-position="static"] {
     position: static;
   }
@@ -31,7 +41,6 @@
   .wui-app-bar[data-color="primary"] .wui-app-bar__link {
     color: var(--wui-color-primary-foreground);
   }
-  .wui-app-bar[data-color="primary"] .wui-app-bar__link:hover,
   .wui-app-bar[data-color="primary"] .wui-app-bar__link[data-active] {
     color: var(--wui-color-primary-foreground);
     background-color: color-mix(
@@ -39,6 +48,16 @@
       var(--wui-color-primary) 85%,
       oklch(from var(--wui-color-primary-foreground) calc(1 - l) 0 0)
     );
+  }
+  @media (hover: hover) {
+    .wui-app-bar[data-color="primary"] .wui-app-bar__link:hover {
+      color: var(--wui-color-primary-foreground);
+      background-color: color-mix(
+        in oklch,
+        var(--wui-color-primary) 85%,
+        oklch(from var(--wui-color-primary-foreground) calc(1 - l) 0 0)
+      );
+    }
   }
   .wui-app-bar[data-color="transparent"] {
     background-color: transparent;
@@ -60,7 +79,7 @@
   .wui-app-bar__link {
     display: flex;
     align-items: center;
-    min-block-size: 44px;
+    min-block-size: var(--wui-size-target);
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     font-size: var(--wui-font-size-sm);
@@ -70,9 +89,11 @@
     border: none;
     background: none;
   }
-  .wui-app-bar__link:hover {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary-text);
+  @media (hover: hover) {
+    .wui-app-bar__link:hover {
+      background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
+      color: var(--wui-color-primary-text);
+    }
   }
   .wui-app-bar__link[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
@@ -102,6 +123,15 @@
       transition-property: background-color, color;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* The current link is a tint: it is underlined instead. */
+    .wui-app-bar__link[data-active] {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
     }
   }
 }

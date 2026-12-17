@@ -1,5 +1,6 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useRef } from "react";
+import { useOverlayLayer } from "../../hooks/use-overlay-layer";
 import { domProps } from "../../utils/dom-props";
 import { useMenuContext } from "./MenuContext";
 import { numberMenuItems, useMenuContent } from "./use-menu";
@@ -13,6 +14,13 @@ export function MenuContent({ children, ...props }: MenuContentProps) {
   const contentRef = useRef<HTMLDivElement>(null);
   const items = numberMenuItems(menu.controller, children);
 
+  // In the top layer, anchored below the trigger, where the browser can do both; in the page's
+  // flow otherwise.
+  useOverlayLayer(contentRef, menu.controller.isOpen(), {
+    anchor: menu.triggerRef,
+    requireAnchor: true,
+    offset: 4,
+  });
   useMenuContent(menu, contentRef);
 
   if (!menu.controller.isOpen()) return null;

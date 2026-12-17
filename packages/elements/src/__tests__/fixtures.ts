@@ -60,12 +60,12 @@ const written = {
       <wui-dialog>
         <button type="button" data-part="trigger">Edit profile</button>
         <div data-part="overlay"></div>
-        <div data-part="content">
+        <dialog data-part="content">
           <h2 data-part="title">Edit profile</h2>
           <p data-part="description">Change your name, then save.</p>
           <label>Name <input type="text" name="name"></label>
           <button type="button" data-part="close">Cancel</button>
-        </div>
+        </dialog>
       </wui-dialog>`,
   },
   popover: {

@@ -52,9 +52,11 @@
       transition-duration: var(--wui-motion-duration-base);
       transition-timing-function: var(--wui-motion-easing-emphasized);
     }
-    .wui-card--interactive:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--wui-elevation-3);
+    @media (hover: hover) {
+      .wui-card--interactive:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--wui-elevation-3);
+      }
     }
   }
 }

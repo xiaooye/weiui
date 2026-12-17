@@ -17,6 +17,7 @@
 
   [data-wui-component="tool-call"][data-part="trigger"] {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--wui-spacing-2);
     inline-size: 100%;
@@ -52,7 +53,7 @@
   }
 
   [data-wui-component="tool-call"][data-part="summary"] {
-    flex: 1 1 0;
+    flex: 1 1 12ch;
     min-inline-size: 0;
     overflow: hidden;
     color: var(--wui-color-muted-foreground);

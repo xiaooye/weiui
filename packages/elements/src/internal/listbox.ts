@@ -193,10 +193,15 @@ export abstract class ListboxElement<
     );
   }
 
+  /** The list, which opens below its field. */
+  protected abstract get listContent(): HTMLElement | null;
+
   protected override updated(): void {
     const open = this.open;
     const was = this.#shown;
     this.#shown = open;
+    // Below its field and at least as wide, in the top layer where the browser can.
+    this.followLayer(this.listContent, open, () => ({ offset: 4, matchWidth: true }));
     if (was === undefined || was === open || open || this.#outside) return;
     // Closing returns focus to the field, unless a press outside put it somewhere else.
     const active = this.ownerDocument.activeElement;

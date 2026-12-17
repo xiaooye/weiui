@@ -15,7 +15,7 @@ import {
   relativeLuminance,
   srgbLuminance,
 } from "./color";
-import { CASCADE_LAYER_ORDER, pathToCssVar } from "./generate-css";
+import { CASCADE_LAYER_ORDER, COLOR_SCHEME, pathToCssVar } from "./generate-css";
 import { sourceTokens } from "./sources";
 import type { FlatToken } from "./types";
 
@@ -634,10 +634,10 @@ export function themeToCss(theme: Theme, comment?: string): string {
   const light = new Map(theme.light.map((t) => [t.path.join("."), t.token.$value]));
   const lines: string[] = [];
   if (comment) lines.push(`/* ${comment.replace(/\*\//g, "* /")} */`);
-  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", "  :root {");
+  lines.push(CASCADE_LAYER_ORDER, "", "@layer wui-theme {", COLOR_SCHEME.light);
   for (const { path, token } of theme.light)
     lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);
-  lines.push("  }", "", "  .dark {");
+  lines.push("  }", "", COLOR_SCHEME.dark);
   for (const { path, token } of theme.dark) {
     if (light.get(path.join(".")) !== token.$value) {
       lines.push(`    ${pathToCssVar(path)}: ${token.$value};`);

@@ -18,8 +18,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    inline-size: 32px;
-    block-size: 32px;
+    inline-size: 2rem;
+    block-size: 2rem;
     border-radius: var(--wui-shape-radius-full);
     border: 2px solid var(--wui-color-border);
     font-size: var(--wui-font-size-sm);
@@ -81,8 +81,10 @@
     outline: 3px solid var(--wui-color-ring);
     outline-offset: 2px;
   }
-  .wui-step[data-clickable]:hover .wui-step__indicator {
-    border-color: var(--wui-color-primary);
+  @media (hover: hover) {
+    .wui-step[data-clickable]:hover .wui-step__indicator {
+      border-color: var(--wui-color-primary);
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -95,6 +97,23 @@
       transition-property: inline-size;
       transition-duration: var(--wui-motion-duration-moderate);
       transition-timing-function: var(--wui-motion-easing-standard);
+    }
+  }
+
+  @media (forced-colors: active) {
+    /* Completed is a fill: the selection colors; active keeps its border, made thicker. */
+    .wui-step[data-completed] .wui-step__indicator {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
+    .wui-step[data-active] .wui-step__indicator {
+      border-width: 3px;
+    }
+    .wui-step__separator[data-completed]::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
     }
   }
 }
