@@ -282,7 +282,8 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
         attributes: {
           ...semanticPart("splitter", "handle", { orientation: orientation() }),
           role: "separator",
-          "aria-orientation": orientation(),
+          // The separator runs across the splitter's axis: side-by-side panels have a vertical one.
+          "aria-orientation": orientation() === "horizontal" ? "vertical" : "horizontal",
           "aria-valuenow": Math.round(getSizes()[boundary] ?? 0),
           "aria-valuemin": panel?.minSize,
           "aria-valuemax": panel?.maxSize,
@@ -306,6 +307,15 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
           pointerup: endDrag,
           pointercancel: endDrag,
           keydown: (event) => {
+            // Enter collapses or restores a collapsible panel beside the separator, as the window
+            // splitter pattern has it; with none beside it, Enter is left alone.
+            if (event.key === "Enter") {
+              const panels = options.panels();
+              if (!panels[boundary]?.collapsible && !panels[boundary + 1]?.collapsible) return;
+              prevent(event);
+              toggleCollapse(boundary);
+              return;
+            }
             const delta = keyDelta(event);
             if (delta === undefined) return;
             prevent(event);

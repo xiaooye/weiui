@@ -208,27 +208,30 @@ describe("RadioGroup", () => {
     expect(screen.getByLabelText("B")).not.toBeDisabled();
   });
 
-  it("group-level required forwards aria-required to every item", () => {
+  it("group-level required is aria-required on the radiogroup, not on the radios", () => {
     render(
       <RadioGroup aria-label="g" required>
         <RadioGroupItem value="a" label="A" />
         <RadioGroupItem value="b" label="B" />
       </RadioGroup>,
     );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-required", "true");
     for (const r of screen.getAllByRole("radio")) {
-      expect(r).toHaveAttribute("aria-required", "true");
+      expect(r).not.toHaveAttribute("aria-required");
     }
   });
 
-  it("group-level invalid forwards aria-invalid to every item", () => {
+  it("group-level invalid is aria-invalid on the radiogroup, and a styling hook on the radios", () => {
     render(
       <RadioGroup aria-label="g" invalid>
         <RadioGroupItem value="a" label="A" />
         <RadioGroupItem value="b" label="B" />
       </RadioGroup>,
     );
+    expect(screen.getByRole("radiogroup")).toHaveAttribute("aria-invalid", "true");
     for (const r of screen.getAllByRole("radio")) {
-      expect(r).toHaveAttribute("aria-invalid", "true");
+      expect(r).not.toHaveAttribute("aria-invalid");
+      expect(r).toHaveAttribute("data-invalid");
     }
   });
 });

@@ -199,7 +199,7 @@ describe("radio group: items", () => {
     expect(controller.getItemProps("c", { disabled: true }).attributes?.disabled).toBe(true);
   });
 
-  it("carry the group's required and invalid marks only while they are set", () => {
+  it("mark the group required and invalid on the radiogroup, only while they are set", () => {
     let marked = false;
     const controller = createRadioGroupController({
       id: "g",
@@ -208,14 +208,19 @@ describe("radio group: items", () => {
     });
     for (const absent of ["aria-invalid", "aria-required", "data-invalid"])
       expect(controller.getItemProps("a").attributes).not.toHaveProperty(absent);
-    expect(controller.getRootProps().attributes).not.toHaveProperty("aria-invalid");
+    for (const absent of ["aria-invalid", "aria-required"])
+      expect(controller.getRootProps().attributes).not.toHaveProperty(absent);
     marked = true;
-    expect(controller.getItemProps("a").attributes).toMatchObject({
+    expect(controller.getRootProps().attributes).toMatchObject({
+      role: "radiogroup",
       "aria-invalid": true,
       "aria-required": true,
-      "data-invalid": "",
     });
-    expect(controller.getRootProps().attributes).toMatchObject({ "aria-invalid": true });
+    // ARIA defines both on the radiogroup, not on a radio: a radio keeps only its styling hook.
+    const radio = controller.getItemProps("a").attributes;
+    expect(radio).toMatchObject({ "data-invalid": "" });
+    expect(radio).not.toHaveProperty("aria-invalid");
+    expect(radio).not.toHaveProperty("aria-required");
   });
 });
 

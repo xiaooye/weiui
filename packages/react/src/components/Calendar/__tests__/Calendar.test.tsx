@@ -10,6 +10,16 @@ describe("Calendar", () => {
     expect(screen.getByText("15")).toBeInTheDocument();
   });
 
+  it("a disabled calendar turns no month", async () => {
+    const user = userEvent.setup();
+    render(<Calendar defaultValue={new Date(2025, 0, 15)} disabled />);
+    const next = screen.getByRole("button", { name: "Next month" });
+    expect(next).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDisabled();
+    await user.click(next);
+    expect(screen.getByText("January 2025")).toBeInTheDocument();
+  });
+
   it("clicking a day calls onChange with a Date", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

@@ -1,4 +1,4 @@
-import { createTooltipController, type TooltipController } from "@weiui/core";
+import { createTooltipController, type TooltipController, type TooltipGroup } from "@weiui/core";
 import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
@@ -10,6 +10,8 @@ export interface UseTooltipOptions {
   delay?: number;
   /** Milliseconds between leave or blur and the closing. @default 0 */
   closeDelay?: number;
+  /** Tooltips that share a group open without delay just after one of them closed. */
+  group?: TooltipGroup;
 }
 
 /**
@@ -24,6 +26,7 @@ export function useTooltip(options: UseTooltipOptions = {}): TooltipController {
       id: options.id ?? generatedId,
       delay: () => latest.current.delay ?? 0,
       closeDelay: () => latest.current.closeDelay ?? 0,
+      group: options.group,
     }),
   );
 

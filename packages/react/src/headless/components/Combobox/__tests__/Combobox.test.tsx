@@ -96,4 +96,15 @@ describe("Combobox", () => {
     expect(input).toHaveAttribute("aria-expanded", "true");
     expect(input).toHaveAttribute("aria-controls");
   });
+
+  it("a click on the input while the list is open keeps it open", async () => {
+    const user = userEvent.setup();
+    render(<TestCombobox />);
+    const input = screen.getByPlaceholderText("Search fruits...");
+    await user.click(input);
+    await user.type(input, "a");
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    await user.click(input);
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
 });

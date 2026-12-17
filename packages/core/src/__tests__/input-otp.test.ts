@@ -248,3 +248,59 @@ describe("input-otp: focus", () => {
     expect(controller.getState().active).toBeUndefined();
   });
 });
+
+describe("input-otp: a slot is cleared and filled where it is", () => {
+  it("Backspace in a filled slot clears that slot and leaves the others where they are", () => {
+    const { slots } = code(4);
+    const onChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "1234", onChange });
+    press(controller, slots, 1, "Backspace");
+    expect(onChange).toHaveBeenLastCalledWith("134");
+    expect(controller.getSlotProps(0).attributes?.value).toBe("1");
+    expect(controller.getSlotProps(1).attributes?.value).toBe("");
+    expect(controller.getSlotProps(2).attributes?.value).toBe("3");
+    expect(controller.getSlotProps(3).attributes?.value).toBe("4");
+    // Focus stays: it is a deletion in place.
+    expect(slots[0]?.focus).not.toHaveBeenCalled();
+    expect(slots[2]?.focus).not.toHaveBeenCalled();
+  });
+
+  it("Backspace in the first slot clears it alone", () => {
+    const { slots } = code(3);
+    const controller = createInputOTPController({ length: 3, defaultValue: "123" });
+    press(controller, slots, 0, "Backspace");
+    expect(controller.getSlotProps(0).attributes?.value).toBe("");
+    expect(controller.getSlotProps(1).attributes?.value).toBe("2");
+    expect(controller.getSlotProps(2).attributes?.value).toBe("3");
+  });
+
+  it("typing into a slot puts the character in that slot, past a slot left empty too", () => {
+    const { slots } = code(4);
+    const onChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "1", onChange });
+    typeInto(controller, slots, 3, "9");
+    expect(controller.getSlotProps(0).attributes?.value).toBe("1");
+    expect(controller.getSlotProps(1).attributes?.value).toBe("");
+    expect(controller.getSlotProps(2).attributes?.value).toBe("");
+    expect(controller.getSlotProps(3).attributes?.value).toBe("9");
+    expect(onChange).toHaveBeenLastCalledWith("19");
+  });
+
+  it("completes only when every slot holds a character", () => {
+    const { slots } = code(3);
+    const onComplete = vi.fn();
+    const controller = createInputOTPController({ length: 3, defaultValue: "123", onComplete });
+    press(controller, slots, 0, "Backspace");
+    expect(onComplete).not.toHaveBeenCalled();
+    typeInto(controller, slots, 0, "7");
+    expect(onComplete).toHaveBeenCalledWith("723");
+  });
+
+  it("types a character over the one a slot holds, and moves on", () => {
+    const { slots } = code(3);
+    const controller = createInputOTPController({ length: 3, defaultValue: "123" });
+    typeInto(controller, slots, 1, "9");
+    expect(controller.getValue()).toBe("193");
+    expect(slots[2]?.focus).toHaveBeenCalled();
+  });
+});

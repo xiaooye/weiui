@@ -18,6 +18,41 @@ import {
  */
 export type TooltipScheduler = Scheduler;
 
+/**
+ * What tooltips that share a group know of each other: once one has shown, the next opens without
+ * its delay for as long as one is open, and for `skipDelayDuration` after the last one closed.
+ */
+export interface TooltipGroup {
+  /** A tooltip of the group opened. */
+  opened(): void;
+  /** A tooltip of the group closed. */
+  closed(): void;
+  /** Whether a tooltip asking to open now does so without waiting. */
+  skipsDelay(): boolean;
+}
+export interface TooltipGroupOptions {
+  /** Milliseconds after the last tooltip closed in which the next opens at once. @default 300 */
+  skipDelayDuration?: Live<number>;
+  /** The time, in milliseconds. @default the page's `Date.now` */
+  now?: () => number;
+}
+export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGroup {
+  const now = options.now ?? (() => Date.now());
+  let openCount = 0;
+  let closedAt = Number.NEGATIVE_INFINITY;
+  return {
+    opened: () => {
+      openCount += 1;
+    },
+    closed: () => {
+      openCount = Math.max(0, openCount - 1);
+      closedAt = now();
+    },
+    skipsDelay: () =>
+      openCount > 0 || now() - closedAt < Math.max(0, live(options.skipDelayDuration ?? 300)),
+  };
+}
+
 export interface TooltipState extends DisclosureState {}
 export interface TooltipOptions {
   id: string;
@@ -26,6 +61,8 @@ export interface TooltipOptions {
   /** Milliseconds between the ask to close (leave, blur) and the closing. @default 0 */
   closeDelay?: Live<number>;
   onOpenChange?: (open: boolean) => void;
+  /** The group of tooltips it belongs to: while one shows, or just after, the opening needs no delay. */
+  group?: TooltipGroup;
   /** How the delays are waited out. @default the page's `setTimeout` */
   scheduler?: TooltipScheduler;
 }
@@ -71,7 +108,10 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
   };
   const isOpen = () => store.getState().open;
   const syncOpen = (open: boolean) => {
-    if (store.getState().open !== open) store.setState({ open });
+    if (store.getState().open === open) return;
+    store.setState({ open });
+    if (open) options.group?.opened();
+    else options.group?.closed();
   };
   const setOpen = (open: boolean) => {
     if (isOpen() === open) return;
@@ -93,7 +133,7 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
     }, ms);
     pending = { open, cancel };
   };
-  const open = () => ask(true, live(options.delay ?? 0));
+  const open = () => ask(true, options.group?.skipsDelay() ? 0 : live(options.delay ?? 0));
   const close = () => ask(false, live(options.closeDelay ?? 0));
   const dismiss = () => {
     cancelPending();

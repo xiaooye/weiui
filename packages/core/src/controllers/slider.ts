@@ -77,6 +77,11 @@ export interface SliderController extends Controller<SliderState> {
   /** The thumbs' values, low to high: the owner's while it holds them. */
   getValues(): readonly number[];
   /**
+   * Puts the values the controller holds to `values`, as the runtime learns them from elsewhere (a
+   * form's reset). It reports nothing, and keeps them as given.
+   */
+  syncValue(values: readonly number[]): void;
+  /**
    * Moves one thumb to `value`, kept within bounds. The thumbs stay in order: a thumb moved past
    * its neighbour changes places with it. Returns where the moved value landed.
    */
@@ -254,6 +259,7 @@ export function createSliderController(options: SliderOptions): SliderController
   return {
     ...baseController(store),
     getValues,
+    syncValue: (values) => update({ values: [...values] }),
     setThumbValue,
     valueAt,
     startDrag,

@@ -53,6 +53,8 @@ jobs:
         run: pnpm check:boundaries
       - name: Build all packages and docs
         run: pnpm build
+      - name: Component specification matches the controllers
+        run: pnpm check:spec
       - name: Public API matches its snapshots
         run: pnpm check:api
       - name: Entry points within their size budgets

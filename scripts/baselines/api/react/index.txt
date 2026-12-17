@@ -123,6 +123,8 @@ MenuCheckboxItem	value
 MenuCheckboxItemProps	type
 MenuContent	value
 MenuContentProps	type
+MenuGroup	value
+MenuGroupProps	type
 MenuItem	value
 MenuItemProps	type
 MenuLabel	value

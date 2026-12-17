@@ -2,6 +2,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { useRating } from "../../headless/components/Rating/use-rating";
 import { domProps } from "../../headless/utils/dom-props";
+import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
 
 export interface RatingProps {
@@ -27,6 +28,12 @@ export interface RatingProps {
   allowClear?: boolean;
   /** Additional CSS classes merged onto the root element. */
   className?: string;
+  /** The name the rating is submitted under with a native form. */
+  name?: string;
+  /** The ID of the form the rating is submitted with, when not the one it sits in. */
+  form?: string;
+  /** The form is invalid while the rating is 0. */
+  required?: boolean;
 }
 
 export const Rating = forwardRef<HTMLDivElement, RatingProps>(
@@ -43,6 +50,9 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
       icon,
       allowClear,
       className,
+      name,
+      form,
+      required,
     },
     ref,
   ) => {
@@ -76,6 +86,18 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
             </button>
           );
         })}
+        <FormValue
+          component="rating"
+          name={name}
+          form={form}
+          required={required}
+          // A rating of 0 is no rating: the form is not valid while it is the one chosen.
+          empty={controller.getValue() === 0}
+          disabled={disabled}
+          value={String(controller.getValue())}
+          // A rating the owner holds stays as the owner has it.
+          onReset={() => value === undefined && controller.syncValue(defaultValue)}
+        />
       </div>
     );
   },

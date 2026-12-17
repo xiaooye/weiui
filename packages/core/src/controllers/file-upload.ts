@@ -216,6 +216,8 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
           if (!disabled()) options.openPicker?.();
         },
         keydown: (event) => {
+          // A key pressed on a button inside the zone (a file's remove button) is that button's.
+          if (event.target !== undefined && event.target !== event.currentTarget) return;
           if (keyIs(event, "Enter", " ") && !disabled()) {
             prevent(event);
             options.openPicker?.();

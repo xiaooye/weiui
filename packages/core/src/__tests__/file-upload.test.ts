@@ -132,6 +132,22 @@ describe("file-upload: the drop zone", () => {
     expect(enter.preventDefault).toHaveBeenCalled();
   });
 
+  it("leaves Enter and Space pressed on a part inside it to that part", () => {
+    const openPicker = vi.fn();
+    const upload = createFileUploadController({ openPicker });
+    const root = upload.getRootProps();
+    const remove = {};
+    for (const key of ["Enter", " "]) {
+      const event = { key, target: remove, currentTarget: root, preventDefault: vi.fn() };
+      root.listeners?.keydown?.(event);
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    }
+    expect(openPicker).not.toHaveBeenCalled();
+    const self = { key: "Enter", target: root, currentTarget: root, preventDefault: vi.fn() };
+    root.listeners?.keydown?.(self);
+    expect(openPicker).toHaveBeenCalledTimes(1);
+  });
+
   it("does nothing while disabled, and leaves the tab order", () => {
     const openPicker = vi.fn();
     const upload = createFileUploadController({ openPicker, disabled: true });

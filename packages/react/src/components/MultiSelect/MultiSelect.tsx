@@ -4,6 +4,7 @@ import { useMultiSelect } from "../../headless/components/MultiSelect/use-multi-
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
+import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
 
@@ -49,6 +50,23 @@ export interface MultiSelectProps {
    * consumer can keep typing while data is fetched.
    */
   loading?: boolean;
+  /** The name each chosen value is submitted under with a native form. */
+  name?: string;
+  /** The ID of the form the values are submitted with, when not the one it sits in. */
+  form?: string;
+  /** The form is invalid while nothing is chosen. */
+  required?: boolean;
+}
+
+/** `options` with those of one group together, groups in the order they first appear. */
+function groupInOrder(options: readonly MultiSelectOption[]): MultiSelectOption[] {
+  const buckets = new Map<string | undefined, MultiSelectOption[]>();
+  for (const option of options) {
+    const bucket = buckets.get(option.group);
+    if (bucket) bucket.push(option);
+    else buckets.set(option.group, [option]);
+  }
+  return [...buckets.values()].flat();
 }
 
 export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
@@ -68,11 +86,17 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       selectAll,
       grouped,
       loading,
+      name,
+      form,
+      required,
     },
     ref,
   ) => {
+    // Grouped, the options are listed group by group, in the order the groups first appear: the
+    // keys walk the list in that order too, so that they follow what is shown.
+    const ordered = grouped ? groupInOrder(options) : options;
     const controller = useMultiSelect({
-      options,
+      options: ordered,
       value: controlled,
       defaultValue,
       onValueChange: onChange,
@@ -92,7 +116,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
 
     const filtered = controller.getItems();
 
-    // Build grouped rendering buckets if enabled.
+    // The buckets of the grouped rendering: `filtered` is already in their order.
     const groupedOptions: Array<{ group?: string; items: MultiSelectOption[] }> = [];
     if (grouped) {
       const buckets = new Map<string | undefined, MultiSelectOption[]>();
@@ -151,12 +175,14 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           {isOpen && (
             <div
               ref={refs.setFloating}
-              {...domProps(controller.getContentProps(), { style: floatingStyles })}
+              style={floatingStyles}
               className="wui-multi-select__dropdown"
             >
+              {/* The search field sits beside the listbox, not in it: a listbox holds options. */}
               <input
                 {...domProps(controller.getInputProps(), {
                   placeholder: "Search…",
+                  "aria-label": label ? `Search ${label}` : undefined,
                   // A click in the search field goes no further up the page, as it never has.
                   onClick: (event: MouseEvent<HTMLInputElement>) => event.stopPropagation(),
                 })}
@@ -164,52 +190,64 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                 // React names the event of each keystroke `onChange`; Core keeps what was typed.
                 onChange={(event) => controller.setInputValue(event.currentTarget.value)}
               />
-              {loading ? (
-                <div
-                  {...domProps(controller.getLoadingProps())}
-                  className="wui-multi-select__loading"
-                >
-                  <Spinner size="sm" label="" aria-hidden="true" />
-                  <span>Loading…</span>
-                </div>
-              ) : (
-                <>
-                  {selectAll && (
-                    <div
-                      {...domProps(controller.getSelectAllProps())}
-                      className="wui-multi-select__option wui-multi-select__option--all"
-                    >
-                      {controller.isAllSelected() ? "Deselect all" : "Select all"}
-                    </div>
-                  )}
-                  {grouped
-                    ? groupedOptions.map((bucket) => (
-                        <Fragment key={bucket.group ?? "__ungrouped"}>
-                          {bucket.group && (
-                            <div
-                              {...domProps(controller.getGroupLabelProps())}
-                              className="wui-multi-select__group"
-                            >
-                              {bucket.group}
-                            </div>
-                          )}
-                          {bucket.items.map((opt) => renderOption(opt, filtered.indexOf(opt)))}
-                        </Fragment>
-                      ))
-                    : filtered.map((opt, i) => renderOption(opt, i))}
-                  {controller.canCreate() && (
-                    <div
-                      {...domProps(controller.getCreateProps())}
-                      className="wui-multi-select__option wui-multi-select__option--create"
-                    >
-                      Create "{controller.getState().inputValue.trim()}"
-                    </div>
-                  )}
-                </>
-              )}
+              <div {...domProps(controller.getContentProps(), { "aria-label": label })}>
+                {loading ? (
+                  <div
+                    {...domProps(controller.getLoadingProps())}
+                    className="wui-multi-select__loading"
+                  >
+                    <Spinner size="sm" label="" aria-hidden="true" />
+                    <span>Loading…</span>
+                  </div>
+                ) : (
+                  <>
+                    {selectAll && (
+                      <div
+                        {...domProps(controller.getSelectAllProps())}
+                        className="wui-multi-select__option wui-multi-select__option--all"
+                      >
+                        {controller.isAllSelected() ? "Deselect all" : "Select all"}
+                      </div>
+                    )}
+                    {grouped
+                      ? groupedOptions.map((bucket) => (
+                          <Fragment key={bucket.group ?? "__ungrouped"}>
+                            {bucket.group && (
+                              <div
+                                {...domProps(controller.getGroupLabelProps())}
+                                className="wui-multi-select__group"
+                              >
+                                {bucket.group}
+                              </div>
+                            )}
+                            {bucket.items.map((opt) => renderOption(opt, filtered.indexOf(opt)))}
+                          </Fragment>
+                        ))
+                      : filtered.map((opt, i) => renderOption(opt, i))}
+                    {controller.canCreate() && (
+                      <div
+                        {...domProps(controller.getCreateProps())}
+                        className="wui-multi-select__option wui-multi-select__option--create"
+                      >
+                        Create "{controller.getState().inputValue.trim()}"
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>
+        <FormValue
+          component="multi-select"
+          name={name}
+          form={form}
+          required={required}
+          disabled={disabled}
+          value={selected}
+          // Values the owner holds stay as the owner has them.
+          onReset={() => controlled === undefined && controller.syncValue(defaultValue)}
+        />
       </div>
     );
   },

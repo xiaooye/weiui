@@ -1,5 +1,5 @@
 "use client";
-import type { TooltipController } from "@weiui/core";
+import { createTooltipGroup, type TooltipController, type TooltipGroup } from "@weiui/core";
 import {
   type CSSProperties,
   createContext,
@@ -8,6 +8,7 @@ import {
   type ReactNode,
   useContext,
   useRef,
+  useState,
 } from "react";
 import { useFloatingMenu } from "../../headless";
 import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
@@ -40,6 +41,8 @@ function toPlacement(side: TooltipSide, align: TooltipAlign): FloatingPlacement 
 interface TooltipProviderValue {
   delayDuration: number;
   skipDelayDuration: number;
+  /** What the tooltips under the provider know of one another; none without a provider. */
+  group?: TooltipGroup;
 }
 
 // Default `delayDuration: 0` when no provider is used keeps backward
@@ -63,8 +66,11 @@ export function TooltipProvider({
   delayDuration = 700,
   skipDelayDuration = 300,
 }: TooltipProviderProps) {
+  const latest = useRef(skipDelayDuration);
+  latest.current = skipDelayDuration;
+  const [group] = useState(() => createTooltipGroup({ skipDelayDuration: () => latest.current }));
   return (
-    <TooltipProviderContext.Provider value={{ delayDuration, skipDelayDuration }}>
+    <TooltipProviderContext.Provider value={{ delayDuration, skipDelayDuration, group }}>
       {children}
     </TooltipProviderContext.Provider>
   );
@@ -116,7 +122,11 @@ export function Tooltip({
   offset = 8,
 }: TooltipProps) {
   const providerValue = useContext(TooltipProviderContext);
-  const controller = useTooltip({ delay: delay ?? providerValue.delayDuration, closeDelay });
+  const controller = useTooltip({
+    delay: delay ?? providerValue.delayDuration,
+    closeDelay,
+    group: providerValue.group,
+  });
   const arrowRef = useRef<HTMLElement | null>(null);
 
   const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({

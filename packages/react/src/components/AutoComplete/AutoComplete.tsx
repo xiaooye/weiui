@@ -1,9 +1,11 @@
 "use client";
-import { forwardRef, type ReactNode, useRef } from "react";
+import { forwardRef, type ReactNode, useMemo, useRef } from "react";
 import { useAutoComplete } from "../../headless/components/AutoComplete/use-autocomplete";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
+import { FormValue } from "../../headless/utils/form-value";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 
 export interface AutoCompleteOption {
@@ -52,6 +54,12 @@ export interface AutoCompleteProps {
   label?: string;
   /** Shows a loading indicator in the suggestion list. */
   loading?: boolean;
+  /** The name the chosen value is submitted under with a native form. */
+  name?: string;
+  /** The ID of the form the value is submitted with, when not the one it sits in. */
+  form?: string;
+  /** The form is invalid while no value is chosen. */
+  required?: boolean;
 }
 
 export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
@@ -77,6 +85,9 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
       emptyText = "No results",
       label,
       loading,
+      name,
+      form,
+      required,
     },
     ref,
   ) => {
@@ -99,6 +110,11 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     const containerRef = useRef<HTMLDivElement>(null);
 
     const { refs, floatingStyles } = useFloatingMenu({ open: isOpen });
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const setInputRef = useMemo(
+      () => mergeRefs<HTMLInputElement>(inputRef, refs.setReference),
+      [refs.setReference],
+    );
 
     useOutsidePress(containerRef, controller, isOpen);
 
@@ -115,7 +131,7 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
       >
         <div ref={containerRef} className="wui-autocomplete__wrapper">
           <input
-            ref={refs.setReference}
+            ref={setInputRef}
             {...domProps(controller.getInputProps(), { placeholder, "aria-label": label })}
             className="wui-autocomplete__input"
             // React names the event of each keystroke `onChange`; Core keeps what was typed.
@@ -123,7 +139,10 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
           />
           {clearable && controller.canClear() && (
             <button
-              {...domProps(controller.getClearTriggerProps())}
+              {...domProps(controller.getClearTriggerProps(), {
+                // The button goes with the text it clears: focus goes back to the input.
+                onClick: () => inputRef.current?.focus(),
+              })}
               className="wui-autocomplete__clear"
             >
               <svg
@@ -173,6 +192,24 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
             </div>
           )}
         </div>
+        <FormValue
+          component="autocomplete"
+          name={name}
+          form={form}
+          required={required}
+          disabled={disabled}
+          value={value ?? controller.getState().value}
+          onReset={() => {
+            // What the owner holds stays as the owner has it.
+            if (value === undefined) controller.syncValue(defaultValue ?? "");
+            if (inputValue === undefined)
+              controller.syncInputValue(
+                defaultInputValue ??
+                  options.find((option) => option.value === defaultValue)?.label ??
+                  "",
+              );
+          }}
+        />
       </div>
     );
   },

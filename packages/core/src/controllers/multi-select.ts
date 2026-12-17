@@ -167,18 +167,24 @@ export function createMultiSelectController<Item extends CollectionItem>(
     if (max !== undefined && chosen.length >= max) return;
     setValue([...chosen, value]);
   };
+  // A disabled item is out of reach of "all": it is neither chosen nor unchosen by it.
+  const reachable = () => source().filter((item) => !item.disabled);
   const isAllSelected = () => {
-    const items = source();
+    const items = reachable();
     return items.length > 0 && items.every((item) => isSelected(item.value));
   };
   const toggleAll = () => {
     if (isAllSelected()) {
-      setValue([]);
+      const reached = new Set(reachable().map((item) => item.value));
+      setValue(current().filter((value) => !reached.has(value)));
       return;
     }
-    const every = source().map((item) => item.value);
+    const every = reachable().map((item) => item.value);
     const max = live(options.max);
-    setValue(max === undefined ? every : every.slice(0, max));
+    // What is chosen stays; the rest come in as far as `max` allows.
+    const missing = every.filter((value) => !isSelected(value));
+    const room = max === undefined ? missing.length : Math.max(0, max - current().length);
+    setValue([...current(), ...missing.slice(0, room)]);
   };
   const canCreate = () =>
     live(options.creatable ?? false) &&
@@ -296,6 +302,8 @@ export function createMultiSelectController<Item extends CollectionItem>(
       attributes: {
         ...semanticPart("multi-select", "input"),
         type: "text",
+        "aria-label": "Search",
+        "aria-controls": ids.part("content"),
         value: store.getState().inputValue,
         "aria-activedescendant": activeDescendant(),
       },

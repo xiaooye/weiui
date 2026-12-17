@@ -90,6 +90,8 @@ export {
   type MenuCheckboxItemProps,
   MenuContent,
   type MenuContentProps,
+  MenuGroup,
+  type MenuGroupProps,
   MenuItem,
   type MenuItemProps,
   MenuLabel,

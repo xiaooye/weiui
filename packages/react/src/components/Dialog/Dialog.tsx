@@ -8,14 +8,17 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useMemo,
   useRef,
 } from "react";
 import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
 import { DialogContext, useDialogContext } from "../../headless/components/Dialog/DialogContext";
 import { useDialog } from "../../headless/components/Dialog/use-dialog";
+import { LayerContext, useLayer } from "../../headless/hooks/use-layer";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { domProps } from "../../headless/utils/dom-props";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 
@@ -43,17 +46,21 @@ export function Dialog({ children, modal = true, ...disclosureProps }: DialogPro
 export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Trigger content (typically a `<Button>`). */
   children: ReactNode;
+  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+  asChild?: boolean;
 }
 
 export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
-  ({ children, ...props }, ref) => {
+  ({ children, asChild, ...props }, ref) => {
     const { controller } = useDialogContext();
+    const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
 
-    return (
-      <button
-        ref={ref}
-        {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
-      >
+    return asChild ? (
+      <Slot ref={ref} {...dom}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={ref} {...dom}>
         {children}
       </button>
     );
@@ -115,7 +122,17 @@ export function DialogContent({
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen && modal);
-  useOutsidePress(contentRef, controller, isOpen, onInteractOutside);
+  // Of nested dialogs only the topmost answers a press outside.
+  const { layer, isTop } = useLayer(isOpen);
+  const gate = useMemo(
+    () => ({
+      interactOutside: (...args: Parameters<typeof controller.interactOutside>) => {
+        if (isTop()) controller.interactOutside(...args);
+      },
+    }),
+    [controller, isTop],
+  );
+  useOutsidePress(contentRef, gate, isOpen, onInteractOutside);
 
   useEffect(() => {
     if (isOpen) {
@@ -161,7 +178,7 @@ export function DialogContent({
         )}
         className={cn("wui-dialog__content", `wui-dialog__content--${size}`, className)}
       >
-        {children}
+        <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
       </div>
     </Portal>
   );
@@ -190,14 +207,21 @@ export function DialogDescription({ children, ...props }: DialogDescriptionProps
 export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Button content (text or icon). */
   children: ReactNode;
+  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+  asChild?: boolean;
 }
 
 export const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
-  ({ children, ...props }, ref) => {
+  ({ children, asChild, ...props }, ref) => {
     const { controller } = useDialogContext();
     // Its children name the button: Core's default name would hide a label like "Cancel".
-    return (
-      <button ref={ref} {...domProps(controller.getCloseProps({ label: null }), props)}>
+    const dom = domProps(controller.getCloseProps({ label: null }), props);
+    return asChild ? (
+      <Slot ref={ref} {...dom}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={ref} {...dom}>
         {children}
       </button>
     );

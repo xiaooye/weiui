@@ -16,6 +16,27 @@ describe("Accordion", () => {
     expect(screen.getByRole("button", { name: /Title 1/i })).toBeInTheDocument();
   });
 
+  it("wraps each trigger in a heading, level 3 unless told otherwise", () => {
+    render(
+      <Accordion type="single">
+        <AccordionItem value="a">
+          <AccordionTrigger>Title A</AccordionTrigger>
+          <AccordionContent>Content A</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger headingLevel={4}>Title B</AccordionTrigger>
+          <AccordionContent>Content B</AccordionContent>
+        </AccordionItem>
+      </Accordion>,
+    );
+    expect(screen.getByRole("heading", { level: 3, name: /Title A/ })).toContainElement(
+      screen.getByRole("button", { name: /Title A/ }),
+    );
+    expect(screen.getByRole("heading", { level: 4, name: /Title B/ })).toBeInTheDocument();
+    // The stylesheet's class stays on the button.
+    expect(screen.getByRole("button", { name: /Title A/ })).toHaveClass("wui-accordion__trigger");
+  });
+
   it("content panel is rendered but marked closed by default", () => {
     render(
       <Accordion type="single">

@@ -196,6 +196,13 @@ describe("AutoComplete", () => {
       expect(onInputChange).toHaveBeenCalledWith("");
     });
 
+    it("clear button returns focus to the input", async () => {
+      const user = userEvent.setup();
+      render(<AutoComplete options={options} clearable defaultInputValue="React" />);
+      await user.click(screen.getByLabelText("Clear"));
+      expect(screen.getByRole("combobox")).toHaveFocus();
+    });
+
     it("allowsCustomValue fires onChange with the typed input on Enter", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();

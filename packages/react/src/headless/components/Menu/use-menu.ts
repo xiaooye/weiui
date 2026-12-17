@@ -47,6 +47,8 @@ export function useMenu(options: UseMenuOptions = {}): MenuController {
 /** A part the content does not count among its items: a separator, a label. */
 interface NotAnItem {
   isSeparator?: boolean;
+  /** A wrapper whose children are items (or more of these): they are numbered through it. */
+  isMenuGroup?: boolean;
 }
 
 /**
@@ -57,15 +59,20 @@ interface NotAnItem {
  */
 export function numberMenuItems(controller: MenuController, children: ReactNode): ReactNode {
   const items: CollectionItem[] = [];
-  const numbered = Children.map(children, (child) => {
-    if (!isValidElement<{ disabled?: boolean; _menuIndex?: number }>(child)) return child;
-    if (typeof child.type === "function" && (child.type as NotAnItem).isSeparator === true)
-      return child;
-    const index = items.length;
-    // No label here: typeahead reads each item's label from the page, where it is rendered.
-    items.push({ value: String(index), label: "", disabled: Boolean(child.props.disabled) });
-    return cloneElement(child, { _menuIndex: index });
-  });
+  const number = (nodes: ReactNode): ReactNode =>
+    Children.map(nodes, (child) => {
+      if (!isValidElement<{ disabled?: boolean; _menuIndex?: number; children?: ReactNode }>(child))
+        return child;
+      const part = typeof child.type === "function" ? (child.type as NotAnItem) : undefined;
+      if (part?.isSeparator === true) return child;
+      if (part?.isMenuGroup === true)
+        return cloneElement(child, undefined, number(child.props.children));
+      const index = items.length;
+      // No label here: typeahead reads each item's label from the page, where it is rendered.
+      items.push({ value: String(index), label: "", disabled: Boolean(child.props.disabled) });
+      return cloneElement(child, { _menuIndex: index });
+    });
+  const numbered = number(children);
   controller.setItems(items);
   return numbered;
 }
@@ -94,6 +101,18 @@ export function useMenuContent(
     const item = highlighted < 0 ? null : content.querySelector<HTMLElement>(HIGHLIGHTED_ITEM);
     (item ?? content).focus();
   }, [contentRef, open, highlighted]);
+
+  // Tab leaves the menu: Core closes it, and focus goes back to the trigger before the browser
+  // moves it on, so that it continues from there instead of from an item that is gone.
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!open || !content) return;
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key === "Tab") triggerRef.current?.focus();
+    };
+    content.addEventListener("keydown", onTab);
+    return () => content.removeEventListener("keydown", onTab);
+  }, [contentRef, open, triggerRef]);
 
   const wasOpen = useRef(false);
   useEffect(() => {

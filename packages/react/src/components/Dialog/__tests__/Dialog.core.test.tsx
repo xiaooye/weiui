@@ -113,6 +113,48 @@ describe("Dialog on Core: what the runtime wires", () => {
     expect(screen.getByTestId("outer")).toBeInTheDocument();
   });
 
+  it("closes only the innermost of nested dialogs on a press outside both", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Page</button>
+        <Dialog defaultOpen>
+          <DialogContent data-testid="outer">
+            <Dialog defaultOpen>
+              <DialogContent data-testid="inner">
+                <button type="button">Inner</button>
+              </DialogContent>
+            </Dialog>
+          </DialogContent>
+        </Dialog>
+      </>,
+    );
+    await user.click(screen.getByText("Page"));
+    expect(screen.queryByTestId("inner")).toBeNull();
+    expect(screen.getByTestId("outer")).toBeInTheDocument();
+    // With the inner one gone, the outer is the topmost: the next press outside closes it.
+    await user.click(screen.getByText("Page"));
+    expect(screen.queryByTestId("outer")).toBeNull();
+  });
+
+  it("does not close the outer dialog on a press inside the inner one", async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog defaultOpen>
+        <DialogContent data-testid="outer">
+          <Dialog defaultOpen>
+            <DialogContent data-testid="inner">
+              <button type="button">Inner</button>
+            </DialogContent>
+          </Dialog>
+        </DialogContent>
+      </Dialog>,
+    );
+    await user.click(screen.getByText("Inner"));
+    expect(screen.getByTestId("inner")).toBeInTheDocument();
+    expect(screen.getByTestId("outer")).toBeInTheDocument();
+  });
+
   it("keeps the outer dialog open too when the inner one is kept open on Escape", async () => {
     const user = userEvent.setup();
     render(

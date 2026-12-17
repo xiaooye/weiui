@@ -95,3 +95,55 @@ describe("Select", () => {
     expect(cherryOption).toHaveAttribute("aria-selected", "true");
   });
 });
+
+function Fruits() {
+  return (
+    <Select>
+      <SelectTrigger>
+        <SelectValue placeholder="Choose..." />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="apple">Apple</SelectItem>
+        <SelectItem value="banana">Banana</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+}
+
+describe("Select: trigger, focus and the shown value", () => {
+  it("a click on the trigger while open closes the list and leaves it closed", async () => {
+    const user = userEvent.setup();
+    render(<Fruits />);
+    await user.click(screen.getByRole("combobox"));
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox"));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("returns focus to the trigger when the list closes", async () => {
+    const user = userEvent.setup();
+    render(<Fruits />);
+    await user.click(screen.getByRole("combobox"));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveFocus();
+    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("option", { name: "Banana" }));
+    expect(screen.getByRole("combobox")).toHaveFocus();
+  });
+
+  it("shows the text of a defaultValue before the list has been opened", () => {
+    render(
+      <Select defaultValue="banana">
+        <SelectTrigger>
+          <SelectValue placeholder="Choose..." />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    expect(screen.getByRole("combobox")).toHaveTextContent("Banana");
+  });
+});

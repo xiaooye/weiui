@@ -109,6 +109,33 @@ describe("Tooltip P1 additions", () => {
     expect(await screen.findByText("Hi")).toBeInTheDocument();
   });
 
+  it("TooltipProvider's skipDelayDuration opens the next tooltip at once after one closed", async () => {
+    render(
+      <TooltipProvider delayDuration={200} skipDelayDuration={5000}>
+        <Tooltip>
+          <TooltipTrigger>
+            <button>One</button>
+          </TooltipTrigger>
+          <TooltipContent>First tip</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger>
+            <button>Two</button>
+          </TooltipTrigger>
+          <TooltipContent>Second tip</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    fireEvent.focus(screen.getByText("One"));
+    // The delay is real the first time.
+    expect(screen.queryByText("First tip")).not.toBeInTheDocument();
+    expect(await screen.findByText("First tip")).toBeInTheDocument();
+    fireEvent.blur(screen.getByText("One"));
+    expect(screen.queryByText("First tip")).not.toBeInTheDocument();
+    fireEvent.focus(screen.getByText("Two"));
+    expect(screen.getByText("Second tip")).toBeInTheDocument();
+  });
+
   it("side prop changes placement", async () => {
     render(
       <Tooltip side="bottom">

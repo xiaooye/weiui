@@ -55,6 +55,12 @@
     color: var(--wui-color-success);
     border-color: transparent;
   }
+  /* The warning color is too light to be text on its own tint: the chip keeps the foreground. */
+  .wui-chip--warning {
+    background-color: color-mix(in oklch, var(--wui-color-warning) 18%, transparent);
+    color: var(--wui-color-foreground);
+    border-color: transparent;
+  }
   .wui-chip--destructive {
     background-color: color-mix(in oklch, var(--wui-color-destructive) 12%, transparent);
     color: var(--wui-color-destructive);
@@ -90,6 +96,11 @@
   .wui-chip--outlined.wui-chip--success {
     color: var(--wui-color-success);
     border-color: var(--wui-color-success);
+  }
+  .wui-chip--outlined.wui-chip--warning {
+    background-color: transparent;
+    color: var(--wui-color-foreground);
+    border-color: var(--wui-color-warning);
   }
   .wui-chip--outlined.wui-chip--destructive {
     color: var(--wui-color-destructive);

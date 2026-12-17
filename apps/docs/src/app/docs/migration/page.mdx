@@ -483,11 +483,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 
 ```tsx
 // After (WeiUI) — identical
-import { DialogTrigger, Link } from "@weiui/react";
+import { Dialog, DialogTrigger, Link } from "@weiui/react";
 
-<DialogTrigger asChild>
-  <Link href="/profile">Open profile</Link>
-</DialogTrigger>
+<Dialog>
+  <DialogTrigger asChild>
+    <Link href="/profile">Open profile</Link>
+  </DialogTrigger>
+</Dialog>
 ```
 
 ### Imports

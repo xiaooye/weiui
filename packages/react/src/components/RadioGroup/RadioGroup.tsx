@@ -5,13 +5,17 @@ import {
   type InputHTMLAttributes,
   type LabelHTMLAttributes,
   type ReactNode,
+  useMemo,
+  useRef,
 } from "react";
 import {
   RadioGroupContext,
   useRadioGroupContext,
 } from "../../headless/components/RadioGroup/RadioGroupContext";
 import { useRadioGroup } from "../../headless/components/RadioGroup/use-radio-group";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 
 export interface RadioGroupProps extends HTMLAttributes<HTMLDivElement> {
@@ -31,9 +35,9 @@ export interface RadioGroupProps extends HTMLAttributes<HTMLDivElement> {
   size?: "sm" | "md" | "lg";
   /** Disables every item in the group; individual items may still disable themselves. */
   disabled?: boolean;
-  /** Forwards `aria-required="true"` to every item. */
+  /** Marks the group `aria-required="true"` (on the `radiogroup`). */
   required?: boolean;
-  /** Forwards `aria-invalid="true"` to every item. */
+  /** Marks the group `aria-invalid="true"` (on the `radiogroup`). */
   invalid?: boolean;
 }
 
@@ -67,13 +71,18 @@ export const RadioGroup = forwardRef<HTMLDivElement, RadioGroupProps>(
       invalid,
     });
 
+    // A native reset puts the radios back where the page first had them, past the group's state.
+    const rootRef = useRef<HTMLDivElement>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(rootRef, ref), [ref]);
+    useFormReset(rootRef, () => value === undefined && controller.syncValue(defaultValue));
+
     const sizeClass =
       size === "sm" ? "wui-radio-group--sm" : size === "lg" ? "wui-radio-group--lg" : "";
 
     return (
       <RadioGroupContext.Provider value={{ controller }}>
         <div
-          ref={ref}
+          ref={setRef}
           {...domProps(controller.getRootProps(), props)}
           className={cn(
             "wui-radio-group",

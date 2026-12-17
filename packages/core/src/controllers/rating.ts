@@ -75,6 +75,11 @@ export interface RatingController extends Controller<RatingState> {
   /** Sets the rating, unless the control is disabled or read-only. Always reports it. */
   setValue(value: number): void;
   /**
+   * Puts the rating the controller holds to `value`, as the runtime learns it from elsewhere (a
+   * form's reset). It reports nothing, and is not blocked by a control that is disabled or read-only.
+   */
+  syncValue(value: number): void;
+  /**
    * A star is picked: its whole, or with `half`, its first half where halves are allowed. Picking
    * the current rating again clears it where that is allowed.
    */
@@ -104,6 +109,10 @@ export function createRatingController(options: RatingOptions): RatingController
     if (!interactive()) return;
     if (options.value?.() === undefined) store.setState({ ...store.getState(), value });
     options.onValueChange?.(value);
+  };
+
+  const syncValue = (value: number) => {
+    if (value !== store.getState().value) store.setState({ ...store.getState(), value });
   };
 
   const pick = (star: number, half = false) => {
@@ -158,6 +167,7 @@ export function createRatingController(options: RatingOptions): RatingController
     getItems: () => Array.from({ length: Math.max(0, max()) }, (_, index) => index + 1),
     getItemState,
     setValue,
+    syncValue,
     pick,
     getRootProps: () => ({
       attributes: {

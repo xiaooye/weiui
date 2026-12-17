@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
   Menu,
   MenuCheckboxItem,
   MenuContent,
+  MenuGroup,
   MenuItem,
   MenuLabel,
   MenuRadioItem,
@@ -157,9 +158,53 @@ describe("Menu P1 additions", () => {
     );
     await user.click(screen.getByText("Open"));
     const label = await screen.findByText("Appearance");
-    expect(label).toHaveAttribute("role", "presentation");
+    expect(label).not.toHaveAttribute("role");
     // Focused index should skip past the label to the first MenuItem
     expect(screen.getByText("Light")).toHaveFocus();
+  });
+
+  it("MenuGroup is a group labelled by its MenuLabel, and its items are still walked", async () => {
+    const user = userEvent.setup();
+    render(
+      <Menu>
+        <MenuTrigger>Open</MenuTrigger>
+        <MenuContent>
+          <MenuGroup>
+            <MenuLabel>Appearance</MenuLabel>
+            <MenuItem>Light</MenuItem>
+            <MenuItem>Dark</MenuItem>
+          </MenuGroup>
+        </MenuContent>
+      </Menu>,
+    );
+    await user.click(screen.getByText("Open"));
+    const group = await screen.findByRole("group", { name: "Appearance" });
+    expect(group).toContainElement(screen.getByText("Light"));
+    expect(screen.getByText("Light")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Dark")).toHaveFocus();
+  });
+
+  it("Tab closes the open menu and leaves focus on the trigger, so that it moves on from there", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Menu>
+          <MenuTrigger>Open</MenuTrigger>
+          <MenuContent>
+            <MenuItem>Light</MenuItem>
+          </MenuContent>
+        </Menu>
+        <button type="button">After</button>
+      </>,
+    );
+    await user.click(screen.getByText("Open"));
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    // The key is not prevented, so the browser carries on from the focused trigger to what follows.
+    const notPrevented = fireEvent.keyDown(screen.getByText("Light"), { key: "Tab" });
+    expect(notPrevented).toBe(true);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByText("Open")).toHaveFocus();
   });
 
   it("MenuItem shortcut renders inside item", async () => {

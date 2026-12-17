@@ -148,6 +148,27 @@ describe("menu: keyboard in the content", () => {
     expect(press(controller, "ArrowUp")).toBe(4);
   });
 
+  it("stops at the ends when `loop` is off, and wraps by default", () => {
+    const controller = menu({ loop: false, highlightOnOpen: "first" });
+    controller.open();
+    expect(press(controller, "End")).toBe(4);
+    expect(press(controller, "ArrowDown")).toBe(4);
+    expect(press(controller, "Home")).toBe(0);
+    expect(press(controller, "ArrowUp")).toBe(0);
+    const wrapping = menu({ loop: true, highlightOnOpen: "first" });
+    wrapping.open();
+    expect(press(wrapping, "ArrowUp")).toBe(4);
+  });
+
+  it("closes on Tab without preventing it, so that focus moves on", () => {
+    const controller = menu({ highlightOnOpen: "first" });
+    controller.open();
+    const event = key("Tab");
+    controller.getContentProps().listeners?.keydown?.(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(controller.getState()).toEqual({ open: false, highlightedIndex: -1 });
+  });
+
   it("closes on Escape", () => {
     const controller = menu({ highlightOnOpen: "first" });
     controller.open();
@@ -387,9 +408,14 @@ describe("menu: semantics", () => {
       "data-part": "separator",
       role: "separator",
     });
-    expect(controller.getLabelProps().attributes).toMatchObject({
+    expect(controller.getLabelProps("a").attributes).toMatchObject({
       "data-part": "label",
-      role: "presentation",
+      id: "m-label-a",
+    });
+    expect(controller.getLabelProps("a").attributes).not.toHaveProperty("role");
+    expect(controller.getGroupProps("a").attributes).toMatchObject({
+      role: "group",
+      "aria-labelledby": "m-label-a",
     });
     expect(controller.getItemIndicatorProps(true).attributes).toMatchObject({
       "data-part": "itemIndicator",

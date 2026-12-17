@@ -147,8 +147,9 @@ describe("date picker: the date", () => {
     expect(controller.getClearProps().attributes).toMatchObject({
       type: "button",
       "aria-label": "Clear date",
-      tabindex: -1,
     });
+    // Reachable by the keyboard: it is in the tab order.
+    expect(controller.getClearProps().attributes).not.toHaveProperty("tabindex");
     controller.clear();
     expect(controller.getValue()).toBeNull();
     expect(controller.canClear()).toBe(false);
@@ -223,6 +224,60 @@ describe("date picker: typing a date", () => {
     }
     expect(onValueChange).not.toHaveBeenCalled();
     expect(controller.getValue()).toEqual(day(2025, 0, 1));
+  });
+
+  it("reads the date as the picker shows it, in the picker's locale", () => {
+    const controller = picker({ defaultValue: day(2025, 0, 1) });
+    type(controller, "Jan 15, 2025");
+    expect(controller.getValue()).toEqual(day(2025, 0, 15));
+    type(controller, "  dec 3,  2024 ");
+    expect(controller.getValue()).toEqual(day(2024, 11, 3));
+    type(controller, "Feb 30, 2025");
+    expect(controller.getValue()).toEqual(day(2024, 11, 3));
+    const german = picker({ locale: "de-DE" });
+    const shown = german.format(day(2025, 2, 9));
+    type(german, shown);
+    expect(german.getValue()).toEqual(day(2025, 2, 9));
+    // Not the English month in a German picker.
+    type(german, "Mar 9, 2025");
+    expect(german.getValue()).toEqual(day(2025, 2, 9));
+    const roundTrip = picker({ locale: "en-GB" });
+    type(roundTrip, roundTrip.format(day(2025, 8, 21)));
+    expect(roundTrip.getValue()).toEqual(day(2025, 8, 21));
+  });
+
+  it("takes no typed date that is before min, after max, or ruled out", () => {
+    const onValueChange = vi.fn();
+    const controller = picker({
+      onValueChange,
+      min: day(2025, 0, 10),
+      max: day(2025, 0, 20),
+      isDateDisabled: (date) => date.getDay() === 0,
+    });
+    for (const text of ["01/09/2025", "01/21/2025", "01/12/2025"]) {
+      type(controller, text);
+      expect(controller.getText()).toBe(text);
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(controller.getValue()).toBeNull();
+    type(controller, "01/10/2025");
+    expect(controller.getValue()).toEqual(day(2025, 0, 10));
+    type(controller, "Jan 20, 2025");
+    expect(controller.getValue()).toEqual(day(2025, 0, 20));
+  });
+
+  it("goes into the calendar on ArrowDown in the field, opening the popup first if need be", () => {
+    const controller = picker();
+    const down = key("ArrowDown");
+    controller.getInputProps().listeners?.keydown?.(down);
+    expect(down.preventDefault).toHaveBeenCalled();
+    expect(controller.isOpen()).toBe(true);
+    expect(controller.getState().calendarEntry).toBe(1);
+    controller.getInputProps().listeners?.keydown?.(key("ArrowDown"));
+    expect(controller.getState().calendarEntry).toBe(2);
+    const off = picker({ disabled: true });
+    off.getInputProps().listeners?.keydown?.(key("ArrowDown"));
+    expect(off.getState().calendarEntry).toBe(0);
   });
 
   it("means the year it says, even below 100", () => {

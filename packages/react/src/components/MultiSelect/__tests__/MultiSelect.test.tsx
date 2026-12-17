@@ -137,7 +137,8 @@ describe("MultiSelect", () => {
     const trigger = screen.getByRole("combobox");
     await user.click(trigger);
     const listbox = screen.getByRole("listbox");
-    expect(listbox.style.position).toBe("absolute");
+    // The floating box holds the search field and the listbox.
+    expect(listbox.parentElement?.style.position).toBe("absolute");
   });
 
   describe("P1 features", () => {
@@ -171,6 +172,47 @@ describe("MultiSelect", () => {
       await user.click(screen.getByRole("combobox"));
       await user.click(screen.getByRole("option", { name: /select all/i }));
       expect(onChange).toHaveBeenCalledWith(["react", "vue", "angular"]);
+    });
+
+    it("selectAll leaves disabled options out", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const withDisabled = [
+        { value: "react", label: "React" },
+        { value: "vue", label: "Vue", disabled: true },
+        { value: "angular", label: "Angular" },
+      ];
+      render(
+        <MultiSelect options={withDisabled} selectAll onChange={onChange} label="Frameworks" />,
+      );
+      await user.click(screen.getByRole("combobox"));
+      await user.click(screen.getByRole("option", { name: /select all/i }));
+      expect(onChange).toHaveBeenCalledWith(["react", "angular"]);
+    });
+
+    it("keeps the search field out of the listbox and gives it a name", async () => {
+      const user = userEvent.setup();
+      render(<MultiSelect options={options} label="Frameworks" />);
+      await user.click(screen.getByRole("combobox"));
+      const search = screen.getByRole("textbox", { name: "Search Frameworks" });
+      expect(screen.getByRole("listbox")).not.toContainElement(search);
+    });
+
+    it("walks grouped options in the order they are shown", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const mixed = [
+        { value: "react", label: "React", group: "JS" },
+        { value: "svelte", label: "Svelte", group: "Compiler" },
+        { value: "vue", label: "Vue", group: "JS" },
+      ];
+      render(<MultiSelect options={mixed} grouped label="Fw" onChange={onChange} />);
+      await user.click(screen.getByRole("combobox"));
+      const shownOrder = screen.getAllByRole("option").map((option) => option.textContent);
+      expect(shownOrder).toEqual(["React", "Vue", "Svelte"]);
+      // ArrowDown twice from the search field lands on the second shown option, Vue.
+      await user.type(screen.getByRole("textbox"), "{ArrowDown}{ArrowDown}{Enter}");
+      expect(onChange).toHaveBeenCalledWith(["vue"]);
     });
 
     it("grouped renders group headings", async () => {

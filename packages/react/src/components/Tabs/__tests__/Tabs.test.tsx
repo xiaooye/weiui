@@ -1,8 +1,30 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../Tabs";
 
 describe("Tabs (React re-export)", () => {
+  it("forwards a ref from each part to its element", () => {
+    const list = createRef<HTMLDivElement>();
+    const trigger = createRef<HTMLButtonElement>();
+    const content = createRef<HTMLDivElement>();
+    render(
+      <Tabs defaultValue="a">
+        <TabsList ref={list}>
+          <TabsTrigger ref={trigger} value="a">
+            A
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent ref={content} value="a">
+          content-a
+        </TabsContent>
+      </Tabs>,
+    );
+    expect(list.current).toBe(screen.getByRole("tablist"));
+    expect(trigger.current).toBe(screen.getByRole("tab", { name: "A" }));
+    expect(content.current).toBe(screen.getByRole("tabpanel"));
+  });
+
   it("renders tab triggers and content", () => {
     render(
       <Tabs defaultValue="a">

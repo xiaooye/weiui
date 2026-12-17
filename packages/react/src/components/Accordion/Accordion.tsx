@@ -81,25 +81,30 @@ AccordionItem.displayName = "AccordionItem";
 export interface AccordionTriggerProps extends HTMLAttributes<HTMLButtonElement> {
   /** Optional override of item-level `disabled`. */
   disabled?: boolean;
+  /** The level of the heading that wraps the trigger, as the accordion pattern asks. @default 3 */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 export const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
-  ({ className, children, disabled: disabledProp, ...props }, ref) => {
+  ({ className, children, disabled: disabledProp, headingLevel = 3, ...props }, ref) => {
     const { controller } = useAccordionContext();
     const item = useAccordionItemContext();
     const disabled = disabledProp ?? item.disabled;
+    const Heading = `h${headingLevel}` as const;
 
     return (
-      <button
-        ref={ref}
-        {...domProps(controller.getTriggerProps(item.value, disabled), props)}
-        className={cn("wui-accordion__trigger", className)}
-      >
-        {children}
-        <span className="wui-accordion__icon" aria-hidden="true">
-          {"▾"}
-        </span>
-      </button>
+      <Heading>
+        <button
+          ref={ref}
+          {...domProps(controller.getTriggerProps(item.value, disabled), props)}
+          className={cn("wui-accordion__trigger", className)}
+        >
+          {children}
+          <span className="wui-accordion__icon" aria-hidden="true">
+            {"▾"}
+          </span>
+        </button>
+      </Heading>
     );
   },
 );

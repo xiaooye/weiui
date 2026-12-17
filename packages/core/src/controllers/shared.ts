@@ -172,6 +172,13 @@ export function updateStore<State extends object>(
 }
 
 /** Whether two dates fall on the same calendar day; no date is the same day only as no date. */
+/** Orders days, whatever their time of day: negative, zero or positive, as `a` is before, on or after `b`. */
+export function compareDays(a: Date, b: Date): number {
+  // Each year spans 512 numbers and each month 32: more than any month and day can count up to.
+  const ordinal = (date: Date) => date.getFullYear() * 512 + date.getMonth() * 32 + date.getDate();
+  return ordinal(a) - ordinal(b);
+}
+
 export function isSameDay(a: Date | null, b: Date | null): boolean {
   if (a === null || b === null) return a === b;
   return (

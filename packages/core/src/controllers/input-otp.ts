@@ -13,7 +13,10 @@ import { baseController, type Controller, keyIs, type Live, live, prevent } from
 export type OtpPattern = "numeric" | "alphanumeric" | RegExp;
 
 export interface InputOTPState {
-  /** The characters entered, as far as the controller holds them. */
+  /**
+   * The characters entered, as far as the controller holds them, slot by slot: a slot left empty
+   * between two filled ones is a space.
+   */
   value: string;
   /** The slot that has focus, or `undefined` while none does. */
   active: number | undefined;
@@ -28,13 +31,17 @@ export interface InputOTPOptions {
   /** Sizes of the visual groups the slots fall into, as `[3, 3]`. */
   groups?: Live<readonly number[] | undefined>;
   disabled?: Live<boolean | undefined>;
-  /** Called with the new value whenever an entry changes it. */
+  /**
+   * Called with the new value whenever an entry changes it: the characters of the filled slots, in
+   * order. An owner that holds the value holds it so, without the empty slots: a slot cleared
+   * between two filled ones closes up when the owner gives the value back.
+   */
   onChange?: (value: string) => void;
   /** Called with the whole value when an entry fills every slot. */
   onComplete?: (value: string) => void;
 }
 export interface InputOTPController extends Controller<InputOTPState> {
-  /** The characters shown: the owner's when it holds them, the controller's own otherwise. */
+  /** The characters of the filled slots: the owner's when it holds them, the controller's own otherwise. */
   getValue(): string;
   getLength(): number;
   /** Whether a separator is drawn after the slot at `index`. */
@@ -43,6 +50,9 @@ export interface InputOTPController extends Controller<InputOTPState> {
   getSlotProps(index: number): WeiDOMProps;
   getSeparatorProps(): WeiDOMProps;
 }
+
+/** An empty slot among the characters of a value held here. */
+const GAP = " ";
 
 const PATTERNS: Readonly<Record<"numeric" | "alphanumeric", RegExp>> = {
   numeric: /^[0-9]$/,
@@ -74,21 +84,35 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
   const length = () => Math.max(0, live(options.length) ?? 6);
   const initial = (options.defaultValue ?? "").slice(0, length());
   const store = createStore<InputOTPState>({ value: initial, active: undefined });
-  const getValue = () => {
+  /** What the slots hold, one character or none (a space) for each position that has one. */
+  const held = () => {
     const owned = options.value?.();
     return owned === undefined ? store.getState().value : owned.slice(0, length());
   };
+  const slotsHeld = (): string[] =>
+    Array.from({ length: length() }, (_, index) => {
+      const char = held()[index];
+      return char === undefined || char === GAP ? "" : char;
+    });
+  const getValue = () => slotsHeld().join("");
   const rule = () => ruleFor(live(options.pattern));
   const disabled = () => live(options.disabled) ?? false;
   const setActive = (active: number | undefined) => {
     if (active !== store.getState().active) store.setState({ ...store.getState(), active });
   };
   /** Takes a new value as the owner's input: its own state unless the owner holds the value. */
-  const update = (next: string) => {
-    const safe = next.slice(0, length());
-    if (options.value?.() === undefined) store.setState({ ...store.getState(), value: safe });
-    options.onChange?.(safe);
-    if (safe.length === length() && options.onComplete) options.onComplete(safe);
+  const update = (slots: readonly string[]) => {
+    const filled = slots.slice(0, length()).join("");
+    if (options.value?.() === undefined) {
+      const kept = slots
+        .slice(0, length())
+        .map((char) => char || GAP)
+        .join("")
+        .trimEnd();
+      store.setState({ ...store.getState(), value: kept });
+    }
+    options.onChange?.(filled);
+    if (filled.length === length() && options.onComplete) options.onComplete(filled);
   };
   const focusSlot = (event: WeiUIEvent, index: number) => slotsOf(event)[index]?.focus();
   const separators = (): ReadonlySet<number> => {
@@ -129,7 +153,7 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
           type: "text",
           inputmode: pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric",
           maxlength: 1,
-          value: getValue()[index] ?? "",
+          value: slotsHeld()[index] ?? "",
           disabled: disabled() || undefined,
           "aria-label": `Digit ${index + 1}`,
           autocomplete: index === 0 ? "one-time-code" : undefined,
@@ -138,21 +162,22 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
           input: (event) => {
             const typed = (event.currentTarget as SlotFields | null)?.value;
             const char = typeof typed === "string" ? typed.slice(-1) : "";
-            if (!rule().test(char)) return;
-            const slots = getValue().split("");
+            // A space is no character: it stands for an empty slot.
+            if (char.trim() === "" || !rule().test(char)) return;
+            const slots = slotsHeld();
             slots[index] = char;
-            update(slots.join("").slice(0, length()));
+            update(slots);
             if (index + 1 < length()) focusSlot(event, index + 1);
           },
           keydown: (event) => {
             if (keyIs(event, "Backspace")) {
-              const slots = getValue().split("");
+              const slots = slotsHeld();
               if (slots[index]) {
                 slots[index] = "";
-                update(slots.join(""));
+                update(slots);
               } else if (index > 0) {
                 slots[index - 1] = "";
-                update(slots.join(""));
+                update(slots);
                 focusSlot(event, index - 1);
               }
             } else if (keyIs(event, "ArrowLeft") && index > 0) {
@@ -176,7 +201,7 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
               .filter((char) => rule().test(char))
               .join("")
               .slice(0, length());
-            update(accepted);
+            update(accepted.split(""));
             focusSlot(event, Math.min(accepted.length, length() - 1));
           },
           focus: (event) => {

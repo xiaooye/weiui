@@ -36,6 +36,18 @@ describe("popover: parts and relationships", () => {
     });
   });
 
+  it("gives the content the role its trigger announces, and says so when it is modal", () => {
+    expect(createPopoverController({ id: "p" }).getContentProps().attributes).toMatchObject({
+      role: "dialog",
+    });
+    expect(
+      createPopoverController({ id: "p" }).getContentProps().attributes?.["aria-modal"],
+    ).toBeUndefined();
+    expect(
+      createPopoverController({ id: "p", modal: true }).getContentProps().attributes,
+    ).toMatchObject({ role: "dialog", "aria-modal": true });
+  });
+
   it("points at content that is not rendered while closed only once it is open", () => {
     const controller = createPopoverController({ id: "p", closedContent: "unmounted" });
     expect(controller.getTriggerProps().attributes?.["aria-controls"]).toBeUndefined();

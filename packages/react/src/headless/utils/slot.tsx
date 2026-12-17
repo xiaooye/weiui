@@ -1,0 +1,44 @@
+import type { WeiEventHandler } from "@weiui/core";
+import { cloneElement, forwardRef, isValidElement, type ReactNode, type Ref, useMemo } from "react";
+import { composeHandlers, type Handler } from "./dom-props";
+import { mergeRefs } from "./merge-refs";
+
+export interface SlotProps {
+  /** The one element that takes on the part's props. */
+  children?: ReactNode;
+  [prop: string]: unknown;
+}
+
+const HANDLER = /^on[A-Z]/;
+
+/**
+ * What a part with `asChild` renders in place of its own element: its single child element, with
+ * the part's props merged on. The child's own props win, except that handlers for the same event
+ * are composed (the child's first, and its `preventDefault` stops the part's), `style` objects are
+ * merged, `className`s are joined and refs are both kept.
+ */
+export const Slot = forwardRef<HTMLElement, SlotProps>(({ children, ...slotProps }, ref) => {
+  const child = isValidElement<Record<string, unknown>>(children) ? children : null;
+  const childRef = child?.props.ref as Ref<HTMLElement> | undefined;
+  const setRef = useMemo(() => mergeRefs<HTMLElement>(ref, childRef), [ref, childRef]);
+  if (!child) {
+    throw new Error("`asChild` needs a single React element as its child");
+  }
+
+  const merged: Record<string, unknown> = { ...slotProps };
+  for (const [name, value] of Object.entries(child.props)) {
+    const own = merged[name];
+    if (name === "ref" || (value === undefined && name in merged)) continue;
+    if (HANDLER.test(name) && typeof value === "function" && typeof own === "function") {
+      merged[name] = composeHandlers(value as Handler, own as WeiEventHandler);
+    } else if (name === "style" && own && value) {
+      merged[name] = { ...(own as object), ...(value as object) };
+    } else if (name === "className" && typeof own === "string" && typeof value === "string") {
+      merged[name] = `${own} ${value}`;
+    } else {
+      merged[name] = value;
+    }
+  }
+  return cloneElement(child, { ...merged, ref: setRef });
+});
+Slot.displayName = "Slot";

@@ -22,6 +22,7 @@ import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
 import { Portal } from "../Portal";
 
 type PopoverSide = "top" | "right" | "bottom" | "left";
@@ -130,20 +131,24 @@ Popover.displayName = "Popover";
 export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Trigger content (typically a `<Button>`). */
   children: ReactNode;
+  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+  asChild?: boolean;
 }
 
 export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
-  ({ children, ...props }, ref) => {
+  ({ children, asChild, ...props }, ref) => {
     const { controller, refs } = usePopoverContext();
     const setRef = useMemo(
       () => mergeRefs<HTMLButtonElement>(refs.setReference, ref),
       [refs.setReference, ref],
     );
-    return (
-      <button
-        ref={setRef}
-        {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
-      >
+    const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
+    return asChild ? (
+      <Slot ref={setRef} {...dom}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={setRef} {...dom}>
         {children}
       </button>
     );

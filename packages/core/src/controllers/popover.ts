@@ -64,6 +64,19 @@ export function createPopoverController(options: PopoverOptions): PopoverControl
       const props = base.getTriggerProps();
       return { ...props, attributes: { ...props.attributes, "aria-haspopup": "dialog" } };
     },
+    // The trigger says it opens a dialog: the content is one. It is named by what the owner gives
+    // it (`aria-label` or `aria-labelledby`), as a popover has no title part of its own.
+    getContentProps: (content) => {
+      const props = base.getContentProps(content);
+      return {
+        ...props,
+        attributes: {
+          ...props.attributes,
+          role: "dialog",
+          "aria-modal": options.modal !== undefined && live(options.modal) ? true : undefined,
+        },
+      };
+    },
     getCloseProps: (close = {}) => {
       const label = close.label === undefined ? "Close" : close.label;
       return {

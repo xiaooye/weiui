@@ -32,9 +32,9 @@ export interface RadioGroupOptions {
   orientation?: RadioGroupOrientation | (() => RadioGroupOrientation);
   /** Disables every item that does not set its own `disabled`. */
   disabled?: boolean | (() => boolean);
-  /** Marks every item required (`aria-required`). */
+  /** Marks the group required (`aria-required` on the radiogroup). */
   required?: boolean | (() => boolean);
-  /** Marks the group and every item invalid (`aria-invalid`, `data-invalid` on the items). */
+  /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   invalid?: boolean | (() => boolean);
 }
 /** What one item says about itself, beyond its value. */
@@ -93,8 +93,9 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
         }),
         id: ids().root,
         role: "radiogroup",
-        // Written only while invalid, so an owner's own marking is not cleared.
+        // Written only while set, so an owner's own marking is not cleared.
         ...(invalid() ? { "aria-invalid": true } : {}),
+        ...(live(options.required) ? { "aria-required": true } : {}),
       },
       listeners: {
         // The arrow keys of both axes, Home and End walk the radios that can take focus, and choose
@@ -115,12 +116,9 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
       const off = item.disabled ?? disabled();
       const own = itemIds(value, item);
       const describedBy = joinIds(item.describedBy, item.description ? own.description : undefined);
-      // ARIA defines `aria-invalid` and `aria-required` on the radiogroup, not on a radio; each
-      // radio carries them as well, because that is where this group has always put them.
-      const marks: Record<string, WeiAttributeValue> = {
-        ...(invalid() ? { "aria-invalid": true, "data-invalid": "" } : {}),
-        ...(live(options.required) ? { "aria-required": true } : {}),
-      };
+      // ARIA defines `aria-invalid` and `aria-required` on the radiogroup, not on a radio: a radio
+      // keeps only the hook its styling reads.
+      const marks: Record<string, WeiAttributeValue> = invalid() ? { "data-invalid": "" } : {};
       return {
         attributes: {
           ...semanticPart("radio-group", "item", {

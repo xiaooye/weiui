@@ -3,7 +3,7 @@ import { cn } from "../../utils/cn";
 
 type CommonProps = {
   children: ReactNode;
-  color?: "default" | "primary" | "success" | "destructive";
+  color?: "default" | "primary" | "success" | "warning" | "destructive";
   /** Icon rendered before the label. */
   icon?: ReactNode;
   /** Visual size. */

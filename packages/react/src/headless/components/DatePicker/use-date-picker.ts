@@ -28,6 +28,12 @@ export interface UseDatePickerOptions {
   locale?: string;
   /** Offers a button that clears the date. */
   clearable?: boolean;
+  /** The earliest date that can be chosen; typed dates are held to it too. */
+  minDate?: Date;
+  /** The latest date that can be chosen; typed dates are held to it too. */
+  maxDate?: Date;
+  /** Rules out any other date; typed dates are held to it too. */
+  isDateDisabled?: (date: Date) => boolean;
 }
 
 /**
@@ -51,6 +57,9 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       label: () => latest.current.label,
       locale: () => latest.current.locale,
       clearable: () => latest.current.clearable ?? false,
+      min: () => latest.current.minDate,
+      max: () => latest.current.maxDate,
+      isDateDisabled: (date) => latest.current.isDateDisabled?.(date) === true,
     }),
   );
   return controller;

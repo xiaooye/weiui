@@ -1,5 +1,5 @@
 import type { SelectController } from "@weiui/core";
-import { createContext, useContext } from "react";
+import { createContext, type RefObject, useContext } from "react";
 import type { ListboxOptions } from "../../hooks/use-listbox-items";
 
 /**
@@ -10,6 +10,15 @@ export interface SelectContextValue {
   controller: SelectController;
   /** The options rendered in the list, for Core's collection. */
   options: ListboxOptions;
+  /** The trigger, which a press on is not a press outside the list. */
+  triggerRef: RefObject<HTMLButtonElement | null>;
+  /**
+   * What the declared items read, by value, found among the children as the select renders: the
+   * list's own items are not rendered while it is closed, yet a chosen value is shown by its text.
+   */
+  declaredLabels: ReadonlyMap<string, string>;
+  /** The value that is chosen now. */
+  value: string;
 }
 
 export const SelectContext = createContext<SelectContextValue | null>(null);

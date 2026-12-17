@@ -10,6 +10,7 @@ import {
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { DisclosureClosedContent, DisclosureState } from "./disclosure";
+import { stepListboxHighlight } from "./select";
 import {
   baseController,
   type Controller,
@@ -85,8 +86,13 @@ export interface MenuController extends Controller<MenuState> {
   /** The mark that shows a checkbox or radio item checked: decoration, hidden from assistive technology. */
   getItemIndicatorProps(checked?: boolean): WeiDOMProps;
   getSeparatorProps(): WeiDOMProps;
-  /** A heading over a group of items. It is not an item: the keys pass over it. */
-  getLabelProps(): WeiDOMProps;
+  /**
+   * A heading over a group of items. It is not an item: the keys pass over it. Given the `key` of
+   * its group, it carries the id the group is labelled by.
+   */
+  getLabelProps(key?: string | number): WeiDOMProps;
+  /** A group of items, labelled by the label made with the same `key`. */
+  getGroupProps(key: string | number): WeiDOMProps;
 }
 
 /** How long a pause in typing ends a typeahead search, in milliseconds. */
@@ -155,7 +161,14 @@ export function createMenuController(options: MenuOptions): MenuController {
       store.setState({ ...store.getState(), highlightedIndex });
   };
   const move = (direction: 1 | -1) => {
-    highlight(collection.nextEnabled(store.getState().highlightedIndex, direction));
+    highlight(
+      stepListboxHighlight(
+        collection.items,
+        store.getState().highlightedIndex,
+        direction,
+        options.loop ?? true,
+      ),
+    );
   };
 
   let search = "";
@@ -195,6 +208,9 @@ export function createMenuController(options: MenuOptions): MenuController {
       highlight(edge("last"));
     } else if (keyIs(event, "Escape")) {
       prevent(event);
+      setOpen(false);
+    } else if (keyIs(event, "Tab")) {
+      // Not prevented: focus moves on, out of a menu that is no longer open.
       setOpen(false);
     } else typeahead(event);
   };
@@ -310,8 +326,14 @@ export function createMenuController(options: MenuOptions): MenuController {
     getSeparatorProps: () => ({
       attributes: { ...semanticPart("menu", "separator"), role: "separator" },
     }),
-    getLabelProps: () => ({
-      attributes: { ...semanticPart("menu", "label"), role: "presentation" },
+    getLabelProps: (key) => ({
+      attributes: {
+        ...semanticPart("menu", "label"),
+        ...(key === undefined ? {} : { id: ids.part("label", key) }),
+      },
+    }),
+    getGroupProps: (key) => ({
+      attributes: { role: "group", "aria-labelledby": ids.part("label", key) },
     }),
   };
 }

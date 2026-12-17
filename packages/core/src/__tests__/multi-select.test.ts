@@ -61,7 +61,8 @@ describe("multi-select: choosing", () => {
   it("chooses every item, as many as allowed, or none once every one is chosen", () => {
     const { controller } = multiSelect();
     controller.getSelectAllProps().listeners?.click?.({});
-    expect(controller.getValue()).toEqual(["react", "vue", "svelte"]);
+    // "vue" is disabled: out of reach of "all".
+    expect(controller.getValue()).toEqual(["react", "svelte"]);
     expect(controller.isAllSelected()).toBe(true);
     expect(controller.getSelectAllProps().attributes).toMatchObject({ "aria-selected": true });
     controller.toggleAll();
@@ -69,7 +70,18 @@ describe("multi-select: choosing", () => {
 
     const capped = multiSelect({ max: 2 });
     capped.controller.toggleAll();
-    expect(capped.controller.getValue()).toEqual(["react", "vue"]);
+    expect(capped.controller.getValue()).toEqual(["react", "svelte"]);
+    const one = multiSelect({ max: 1 });
+    one.controller.toggleAll();
+    expect(one.controller.getValue()).toEqual(["react"]);
+  });
+
+  it("leaves a disabled item chosen beforehand as it is, whether selecting or deselecting all", () => {
+    const { controller } = multiSelect({ defaultValue: ["vue"] });
+    controller.toggleAll();
+    expect(controller.getValue()).toEqual(["vue", "react", "svelte"]);
+    controller.toggleAll();
+    expect(controller.getValue()).toEqual(["vue"]);
   });
 
   it("removes a chosen value from its button, or the last one", () => {
@@ -150,6 +162,14 @@ describe("multi-select: the trigger", () => {
     });
     controller.getValueRemoveProps("react").listeners?.click?.({});
     expect(controller.getValue()).toEqual([]);
+  });
+
+  it("names the search field, which points at the list it is not part of", () => {
+    const { controller } = multiSelect();
+    expect(controller.getInputProps().attributes).toMatchObject({
+      "aria-label": "Search",
+      "aria-controls": "m-content",
+    });
   });
 
   it("points at the highlighted item, and names the list only while it is there", () => {

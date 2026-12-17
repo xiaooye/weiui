@@ -34,11 +34,18 @@ import { cn } from "../../utils/cn";
 
 export type DataTableSize = "comfortable" | "dense";
 
+/**
+ * One column, of whatever value type: the columns `createColumnHelper` makes, each of the type of
+ * its own value, and plain `ColumnDef<TData>`. (`ColumnDef<TData, unknown>` alone takes only the
+ * columns whose value is `unknown`.)
+ */
+export type DataTableColumn<TData> = ColumnDef<TData, never> | ColumnDef<TData, unknown>;
+
 export interface DataTableProps<TData> {
   /** Array of row objects rendered into the table. */
   data: TData[];
   /** TanStack Table column definitions (with `accessorKey` / `header` / optional `cell`). */
-  columns: ColumnDef<TData, unknown>[];
+  columns: DataTableColumn<TData>[];
   /** Renders a global search input above the table. */
   searchable?: boolean;
   /** Placeholder for the global search input. @default "Search..." */
@@ -211,7 +218,8 @@ function DataTableInner<TData>(
           ) : null,
       });
     }
-    cols.push(...columns);
+    // Whatever the type of a column's value, the table reads it as one it knows nothing of.
+    cols.push(...(columns as ColumnDef<TData, unknown>[]));
     return cols;
   }, [columns, selectable, enableExpanding]);
 

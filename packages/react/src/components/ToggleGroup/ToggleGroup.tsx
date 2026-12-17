@@ -6,6 +6,7 @@ import {
 } from "../../headless/components/ToggleGroup/ToggleGroupContext";
 import { useToggleGroup } from "../../headless/components/ToggleGroup/use-toggle-group";
 import { domProps } from "../../headless/utils/dom-props";
+import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
 
 export interface ToggleGroupProps {
@@ -29,6 +30,12 @@ export interface ToggleGroupProps {
   orientation?: "horizontal" | "vertical";
   /** Visual size. Controls item height, padding, and font size. @default "md" */
   size?: "sm" | "md" | "lg";
+  /** The name each pressed value is submitted under with a native form. */
+  name?: string;
+  /** The ID of the form the values are submitted with, when not the one it sits in. */
+  form?: string;
+  /** The form is invalid while nothing is pressed. */
+  required?: boolean;
 }
 
 /** The props' one value or many, as the list of pressed items the group holds. */
@@ -67,6 +74,9 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
       label,
       orientation = "horizontal",
       size = "md",
+      name,
+      form,
+      required,
     },
     ref,
   ) => {
@@ -96,6 +106,18 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
           )}
         >
           {children}
+          <FormValue
+            component="toggle-group"
+            name={name}
+            form={form}
+            required={required}
+            disabled={disabled}
+            value={asList(controlled) ?? controller.getState().value}
+            // Values the owner holds stay as the owner has them.
+            onReset={() =>
+              controlled === undefined && controller.syncValue(asList(defaultValue) ?? [])
+            }
+          />
         </div>
       </ToggleGroupContext.Provider>
     );

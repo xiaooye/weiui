@@ -5,6 +5,7 @@ export interface SelectValueProps {
 }
 
 export function SelectValue({ placeholder = "Select..." }: SelectValueProps) {
-  const { controller } = useSelectContext();
-  return <span>{controller.getSelectedItem()?.label || placeholder}</span>;
+  const { controller, declaredLabels, value } = useSelectContext();
+  const label = controller.getSelectedItem()?.label ?? declaredLabels.get(value);
+  return <span>{label || placeholder}</span>;
 }

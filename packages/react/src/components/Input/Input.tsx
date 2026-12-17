@@ -1,8 +1,10 @@
 "use client";
-import { forwardRef, type ReactNode, useCallback, useRef } from "react";
+import { forwardRef, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { useInput } from "../../headless/components/Input/use-input";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 import { useFieldController } from "../Field/Field";
 
@@ -56,15 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
   ) => {
     const field = useFieldController();
     const innerRef = useRef<HTMLInputElement | null>(null);
-    const setRefs = useCallback(
-      (node: HTMLInputElement | null) => {
-        innerRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref && typeof ref === "object")
-          (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
-      },
-      [ref],
-    );
+    const setRefs = useMemo(() => mergeRefs<HTMLInputElement>(innerRef, ref), [ref]);
 
     const handleClear = useCallback(() => {
       const input = innerRef.current;
@@ -96,6 +90,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       field,
       onClear: handleClear,
     });
+
+    // A native reset puts the input back to its default value: the count and the clear button
+    // follow it. (A value the owner holds stays as the owner has it.)
+    useFormReset(innerRef, () => input.setValue(innerRef.current?.defaultValue ?? ""));
 
     const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
     const hasAddons = Boolean(startAddon || endAddon);

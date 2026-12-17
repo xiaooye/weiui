@@ -11,6 +11,7 @@ import { createStore } from "../store";
 import {
   baseController,
   type Controller,
+  compareDays,
   fieldValue,
   isSameDay,
   type Live,
@@ -212,13 +213,6 @@ function addMonths(date: Date, months: number): Date {
   const year = first.getFullYear();
   const month = first.getMonth();
   return makeDay(year, month, Math.min(date.getDate(), daysInMonth(year, month)));
-}
-
-/** Orders days, whatever their time of day: negative, zero or positive, as `a` is before, on or after `b`. */
-function compareDays(a: Date, b: Date): number {
-  // Each year spans 512 numbers and each month 32: more than any month and day can count up to.
-  const ordinal = (date: Date) => date.getFullYear() * 512 + date.getMonth() * 32 + date.getDate();
-  return ordinal(a) - ordinal(b);
 }
 
 /** A day as `YYYY-MM-DD`: how the grid marks its days, so that one can be found again. */
@@ -447,9 +441,19 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     return Number.isInteger(chosen) ? chosen : undefined;
   };
 
+  // A disabled calendar is not turned to another month either.
   const trigger = (part: string, label: string, act: () => void): WeiDOMProps => ({
-    attributes: { ...semanticPart("calendar", part), type: "button", "aria-label": label },
-    listeners: { click: act },
+    attributes: {
+      ...semanticPart("calendar", part),
+      type: "button",
+      "aria-label": label,
+      disabled: disabled() || undefined,
+    },
+    listeners: {
+      click: () => {
+        if (!disabled()) act();
+      },
+    },
   });
 
   const showPreviousMonth = () => {
@@ -535,9 +539,11 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
         ...semanticPart("calendar", "monthSelect"),
         "aria-label": "Select month",
         value: store.getState().month,
+        disabled: disabled() || undefined,
       },
       listeners: {
         change: (event) => {
+          if (disabled()) return;
           const month = chosenNumber(event);
           if (month !== undefined) showMonth(store.getState().year, month);
         },
@@ -548,9 +554,11 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
         ...semanticPart("calendar", "yearSelect"),
         "aria-label": "Select year",
         value: store.getState().year,
+        disabled: disabled() || undefined,
       },
       listeners: {
         change: (event) => {
+          if (disabled()) return;
           const year = chosenNumber(event);
           if (year !== undefined) showMonth(year, store.getState().month);
         },

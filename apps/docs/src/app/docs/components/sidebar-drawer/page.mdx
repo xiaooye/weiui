@@ -165,7 +165,7 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
 
 ## Drawer
 
-A transient panel that slides in from any edge, renders in a Portal, traps focus while open, and closes on Escape + overlay click. Four sides (`left`, `right`, `top`, `bottom`) and safe to nest.
+A transient panel that slides in from any edge, renders in a Portal, traps focus while open, and closes on Escape + overlay click. Six sides — the physical `left`, `right`, `top` and `bottom`, and the logical `start` and `end`, which follow the writing direction (the left and the right in left-to-right text, the right and the left in right-to-left) — and safe to nest.
 
 <Preview label="Right-side drawer">
   <DrawerDemo />
@@ -187,7 +187,7 @@ import {
 </Drawer>
 ```
 
-### All four sides
+### All sides
 
 ```tsx
 import { Drawer, DrawerContent } from "@weiui/react";
@@ -196,6 +196,8 @@ import { Drawer, DrawerContent } from "@weiui/react";
 <Drawer side="right"><DrawerContent>Right (default)</DrawerContent></Drawer>
 <Drawer side="top"><DrawerContent>Top</DrawerContent></Drawer>
 <Drawer side="bottom"><DrawerContent>Bottom</DrawerContent></Drawer>
+<Drawer side="start"><DrawerContent>Start (left in LTR, right in RTL)</DrawerContent></Drawer>
+<Drawer side="end"><DrawerContent>End (right in LTR, left in RTL)</DrawerContent></Drawer>
 ```
 
 ### Nested drawers

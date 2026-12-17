@@ -219,3 +219,36 @@ describe("swipe to dismiss, on its own", () => {
     expect(onDismiss).toHaveBeenCalled();
   });
 });
+
+describe("drawer: logical sides", () => {
+  const rtl = (element: unknown) => (element === rtlElement ? "rtl" : "ltr");
+  const rtlElement = element();
+
+  it("reports `start` and `end` as given", () => {
+    expect(drawer("start").controller.getSide()).toBe("start");
+    expect(drawer("end").controller.getContentProps().attributes?.["data-side"]).toBe("end");
+  });
+
+  it("dismisses toward the start edge: the left in left to right, the right in right to left", () => {
+    let result = drawer("start");
+    drag(result.content, [100, 100], [40, 100]);
+    expect(result.onOpenChange).toHaveBeenCalledWith(false);
+
+    const onOpenChange = vi.fn();
+    const controller = createDrawerController({
+      id: "dr",
+      defaultOpen: true,
+      side: "start",
+      direction: rtl,
+      onOpenChange,
+    });
+    drag(() => controller.getContentProps(), [100, 100], [40, 100], { target: rtlElement });
+    expect(onOpenChange).not.toHaveBeenCalled();
+    drag(() => controller.getContentProps(), [100, 100], [160, 100], { target: rtlElement });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+
+    result = drawer("end");
+    drag(result.content, [100, 100], [160, 100]);
+    expect(result.onOpenChange).toHaveBeenCalledWith(false);
+  });
+});

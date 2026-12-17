@@ -29,6 +29,21 @@ describe("SpeedDial", () => {
     expect(screen.getByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
   });
 
+  it("keeps one tab stop in the menu, which the arrows move along", async () => {
+    const user = userEvent.setup();
+    render(<SpeedDial actions={actions} />);
+    await user.click(screen.getByRole("button", { name: /open actions/i }));
+    const add = screen.getByRole("menuitem", { name: "Add" });
+    const edit = screen.getByRole("menuitem", { name: "Edit" });
+    expect(add).toHaveAttribute("tabindex", "0");
+    expect(edit).toHaveAttribute("tabindex", "-1");
+    add.focus();
+    await user.keyboard("{ArrowDown}");
+    expect(edit).toHaveFocus();
+    expect(edit).toHaveAttribute("tabindex", "0");
+    expect(add).toHaveAttribute("tabindex", "-1");
+  });
+
   it("click action calls onClick and closes", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();

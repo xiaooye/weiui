@@ -19,7 +19,7 @@ import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 
-type DrawerSide = "left" | "right" | "top" | "bottom";
+type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end";
 
 /**
  * A new object on every render of the drawer, so that every part under it renders again and reads
@@ -40,7 +40,7 @@ function useDrawerContext(): DrawerContextValue {
 export interface DrawerProps extends UseDisclosureProps {
   /** DrawerTrigger / DrawerContent / DrawerClose sub-components. */
   children: ReactNode;
-  /** Edge the drawer slides in from. @default "right" */
+  /** Edge the drawer slides in from; `start` and `end` follow the writing direction. @default "right" */
   side?: DrawerSide;
 }
 

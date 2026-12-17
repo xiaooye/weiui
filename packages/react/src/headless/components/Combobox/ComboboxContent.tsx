@@ -10,11 +10,12 @@ export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function ComboboxContent({ children, ...props }: ComboboxContentProps) {
-  const { controller, options } = useComboboxContext();
+  const { controller, options, inputRef } = useComboboxContext();
   const ref = useRef<HTMLDivElement>(null);
   const isOpen = controller.isOpen();
 
-  useOutsidePress(ref, controller, isOpen);
+  // The input's own events drive the list: a press on it is not one outside.
+  useOutsidePress([ref, inputRef], controller, isOpen);
   useCollectOptions(ref, options, "combobox", controller.syncItems);
 
   if (!isOpen) return null;

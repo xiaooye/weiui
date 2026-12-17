@@ -244,3 +244,13 @@ describe("rating: ARIA and data", () => {
     });
   });
 });
+
+describe("rating syncValue", () => {
+  it("puts the held rating back without reporting it, even when read-only", () => {
+    const onValueChange = vi.fn();
+    const control = rating({ defaultValue: 4, readOnly: true, onValueChange });
+    control.syncValue(1);
+    expect(control.getValue()).toBe(1);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});

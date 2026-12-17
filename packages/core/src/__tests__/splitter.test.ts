@@ -120,6 +120,31 @@ describe("splitter: collapsing", () => {
     expect(fresh.getSizes()).toEqual([15, 85]);
   });
 
+  it("collapses and restores on Enter, and leaves Enter alone beside panels that cannot collapse", () => {
+    const controller = splitter([plain({ collapsible: true }), plain()], {
+      defaultSizes: [30, 70],
+    });
+    const enter = { key: "Enter", preventDefault: vi.fn() };
+    controller.getHandleProps(0).listeners?.keydown?.(enter);
+    expect(enter.preventDefault).toHaveBeenCalled();
+    expect(controller.getSizes()).toEqual([0, 100]);
+    controller.getHandleProps(0).listeners?.keydown?.({ key: "Enter", preventDefault: vi.fn() });
+    expect(controller.getSizes()).toEqual([30, 70]);
+
+    const fixed = splitter([plain(), plain()], { defaultSizes: [30, 70] });
+    const plainEnter = { key: "Enter", preventDefault: vi.fn() };
+    fixed.getHandleProps(0).listeners?.keydown?.(plainEnter);
+    expect(plainEnter.preventDefault).not.toHaveBeenCalled();
+    expect(fixed.getSizes()).toEqual([30, 70]);
+  });
+
+  it("gives a vertical stack of panels a horizontal separator", () => {
+    const controller = splitter([plain(), plain()], { orientation: "vertical" });
+    expect(controller.getHandleProps(0).attributes).toMatchObject({
+      "aria-orientation": "horizontal",
+    });
+  });
+
   it("does nothing beside panels that cannot collapse", () => {
     const onSizesChange = vi.fn();
     const controller = splitter(undefined, { onSizesChange });
@@ -218,7 +243,8 @@ describe("splitter: ARIA and data", () => {
     expect(controller.getHandleProps(0).attributes).toMatchObject({
       role: "separator",
       tabindex: 0,
-      "aria-orientation": "horizontal",
+      // Side-by-side panels: the separator between them is a vertical one.
+      "aria-orientation": "vertical",
       "aria-valuenow": 33,
       "aria-valuemin": 20,
       "aria-valuemax": 70,

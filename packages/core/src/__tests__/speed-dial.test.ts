@@ -209,6 +209,26 @@ describe("speed dial: keyboard", () => {
     expect(third?.focus).toHaveBeenCalledTimes(2);
   });
 
+  it("makes the menu one tab stop: the focused action holds it, and the arrows move it", () => {
+    const controller = dial({ defaultOpen: true });
+    const tabindexes = () =>
+      [0, 1, 2].map((i) => controller.getActionProps(i, "x").attributes?.tabindex);
+    expect(tabindexes()).toEqual([0, -1, -1]);
+    const set = (value: string[]) => (name: string, v: string) => {
+      if (name === "tabindex") value.push(v);
+    };
+    const seen: string[][] = [[], [], []];
+    const { actions } = page(3);
+    actions.forEach((action, i) => {
+      (action as { setAttribute?: unknown }).setAttribute = set(seen[i] as string[]);
+    });
+    controller.getActionProps(2, "x").listeners?.focus?.({ currentTarget: actions[2] });
+    expect(tabindexes()).toEqual([-1, -1, 0]);
+    expect(seen.map((values) => values[values.length - 1])).toEqual(["-1", "-1", "0"]);
+    controller.close();
+    expect(tabindexes()).toEqual([0, -1, -1]);
+  });
+
   it("takes the arrows even from a lone action, and leaves other keys alone", () => {
     const { actions } = page(1);
     const controller = dial({ defaultOpen: true });

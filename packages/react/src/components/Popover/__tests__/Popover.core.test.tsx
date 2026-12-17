@@ -18,6 +18,18 @@ describe("Popover on Core", () => {
     expect(screen.queryByText("Body")).not.toBeInTheDocument();
   });
 
+  it("gives its content the dialog role its trigger announces, named by what the owner gives", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover>
+        <PopoverTrigger>Open</PopoverTrigger>
+        <PopoverContent aria-label="Filters">Body</PopoverContent>
+      </Popover>,
+    );
+    await user.click(screen.getByText("Open"));
+    expect(screen.getByRole("dialog", { name: "Filters" })).toHaveTextContent("Body");
+  });
+
   it("points its trigger at the content only while the content is there", async () => {
     const user = userEvent.setup();
     render(

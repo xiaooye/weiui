@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createTooltipController, type TooltipOptions, type TooltipScheduler } from "../index";
+import {
+  createTooltipController,
+  createTooltipGroup,
+  type TooltipOptions,
+  type TooltipScheduler,
+} from "../index";
 
 /** A clock the test moves by hand: what is waiting, and for how long. */
 function manualClock() {
@@ -106,6 +111,36 @@ describe("tooltip: hover and focus", () => {
     controller.cancelPending();
     clock.advance(1000);
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("tooltip: a group's skip delay", () => {
+  it("opens the next tooltip without its delay within the window after one closed", () => {
+    let time = 0;
+    const group = createTooltipGroup({ skipDelayDuration: 300, now: () => time });
+    const first = tooltip({ delay: 700, group });
+    const second = tooltip({ delay: 700, group });
+    first.trigger().pointerenter?.({});
+    first.clock.advance(700);
+    expect(first.controller.isOpen()).toBe(true);
+    first.trigger().pointerleave?.({});
+    time = 200;
+    second.trigger().pointerenter?.({});
+    expect(second.controller.isOpen()).toBe(true);
+    // After the window, and with nothing open, the delay is back.
+    second.trigger().pointerleave?.({});
+    time = 200 + 300;
+    second.trigger().pointerenter?.({});
+    expect(second.controller.isOpen()).toBe(false);
+    second.clock.advance(700);
+    expect(second.controller.isOpen()).toBe(true);
+  });
+
+  it("does not skip anything for tooltips outside the group's history", () => {
+    const group = createTooltipGroup({ now: () => 0 });
+    const lone = tooltip({ delay: 500, group });
+    lone.trigger().pointerenter?.({});
+    expect(lone.controller.isOpen()).toBe(false);
   });
 });
 

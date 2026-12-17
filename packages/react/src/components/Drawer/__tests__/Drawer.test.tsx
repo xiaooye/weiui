@@ -60,6 +60,20 @@ describe("Drawer", () => {
     await userEvent.setup().click(screen.getByText("Open"));
     expect(screen.getByRole("dialog")).toHaveClass("wui-drawer--left");
   });
+
+  it.each(["start", "end"] as const)("accepts the logical side %s", async (side) => {
+    render(
+      <Drawer side={side}>
+        <DrawerTrigger>Open</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>Head</DrawerHeader>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await userEvent.setup().click(screen.getByText("Open"));
+    expect(screen.getByRole("dialog")).toHaveClass(`wui-drawer--${side}`);
+    expect(screen.getByRole("dialog")).toHaveAttribute("data-side", side);
+  });
 });
 
 describe("Drawer P1 additions", () => {

@@ -8,10 +8,11 @@ export interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
 }
 
 export function ComboboxInput({ onChange, ...props }: ComboboxInputProps) {
-  const { controller } = useComboboxContext();
+  const { controller, inputRef } = useComboboxContext();
 
   return (
     <input
+      ref={inputRef}
       type="text"
       {...domProps(controller.getInputProps(), props)}
       // React names the event of each keystroke `onChange`; Core keeps what was typed.

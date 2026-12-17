@@ -1,8 +1,10 @@
 "use client";
-import { forwardRef, useCallback, useEffect, useRef } from "react";
+import { forwardRef, useEffect, useMemo, useRef } from "react";
 import { useTextarea } from "../../headless/components/Textarea/use-textarea";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 import { useFieldController } from "../Field/Field";
 
@@ -56,15 +58,10 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
 
     const innerRef = useRef<HTMLTextAreaElement | null>(null);
-    const setRefs = useCallback(
-      (node: HTMLTextAreaElement | null) => {
-        innerRef.current = node;
-        if (typeof ref === "function") ref(node);
-        else if (ref && typeof ref === "object")
-          (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = node;
-      },
-      [ref],
-    );
+    const setRefs = useMemo(() => mergeRefs<HTMLTextAreaElement>(innerRef, ref), [ref]);
+    // A native reset puts the textarea back to its default value: the count follows it. (A value
+    // the owner holds stays as the owner has it.)
+    useFormReset(innerRef, () => textarea.setValue(innerRef.current?.defaultValue ?? ""));
 
     // Fits the height to the content, after every render: whatever changed the content, typing or
     // an owner's new value, has been rendered by then. The page measures; Core decides the height.

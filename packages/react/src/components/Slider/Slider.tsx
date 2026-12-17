@@ -2,6 +2,7 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { useSlider } from "../../headless/components/Slider/use-slider";
 import { domProps } from "../../headless/utils/dom-props";
+import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
 
 type SliderValue = number | [number, number];
@@ -46,6 +47,8 @@ export interface SliderProps
   marks?: SliderMark[];
   /** Form field name. Renders a hidden input so the value submits with a <form>. */
   name?: string;
+  /** The ID of the form the value is submitted with, when not the one it sits in. */
+  form?: string;
 }
 
 /** The thumbs' values, as Core counts them: one, or two for a range. */
@@ -70,6 +73,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       orientation = "horizontal",
       marks,
       name,
+      form,
       className,
       ...props
     },
@@ -134,7 +138,18 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           {renderThumb(0)}
           {renderThumb(1)}
         </div>
-        {name && <input {...domProps(controller.getHiddenInputProps(name))} readOnly />}
+        <FormValue
+          component="slider"
+          name={name}
+          form={form}
+          disabled={disabled}
+          value={values.join(",")}
+          // A value the owner holds stays as the owner has it.
+          onReset={() =>
+            value === undefined &&
+            controller.syncValue(toValues(defaultValue ?? (mode === "range" ? [min, max] : 0)))
+          }
+        />
       </div>
     );
   },

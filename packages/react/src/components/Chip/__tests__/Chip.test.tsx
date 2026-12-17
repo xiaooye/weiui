@@ -51,6 +51,12 @@ describe("Chip", () => {
     expect(el.className).toContain("wui-chip--success");
   });
 
+  it("applies warning color class", () => {
+    render(<Chip color="warning">label</Chip>);
+    const el = screen.getByText("label").closest(".wui-chip") as HTMLElement;
+    expect(el.className).toContain("wui-chip--warning");
+  });
+
   it("applies destructive color class", () => {
     render(<Chip color="destructive">label</Chip>);
     const el = screen.getByText("label").closest(".wui-chip") as HTMLElement;

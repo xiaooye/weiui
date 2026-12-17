@@ -8,7 +8,11 @@ export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 export function SelectTrigger({ children, ...props }: SelectTriggerProps) {
-  const { controller } = useSelectContext();
+  const { controller, triggerRef } = useSelectContext();
 
-  return <button {...domProps(controller.getTriggerProps(), props)}>{children}</button>;
+  return (
+    <button ref={triggerRef} {...domProps(controller.getTriggerProps(), props)}>
+      {children}
+    </button>
+  );
 }

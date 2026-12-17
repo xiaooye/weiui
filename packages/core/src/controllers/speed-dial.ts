@@ -82,6 +82,17 @@ function actionsFrom(element: unknown): PartElement[] {
   return root ? ownParts(root, COMPONENT, "action") : [];
 }
 
+/**
+ * Gives the one action `active` the tab stop and takes it from the others, on the page itself:
+ * the focus moves on without a render in between.
+ */
+function rove(actions: readonly PartElement[], active: number): void {
+  actions.forEach((action, index) => {
+    const element = action as { setAttribute?: (name: string, value: string) => void };
+    element.setAttribute?.("tabindex", index === active ? "0" : "-1");
+  });
+}
+
 function focusTrigger(from: unknown): void {
   const root = rootOf(from);
   if (root) ownParts(root, COMPONENT, "trigger")[0]?.focus();
@@ -118,9 +129,14 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
     pendingClose?.();
     pendingClose = undefined;
   };
+  /** The action that holds the menu's one tab stop. */
+  let active = 0;
   const setOpen = (open: boolean) => {
     cancelPending();
-    if (!open) enterMenu = false;
+    if (!open) {
+      enterMenu = false;
+      active = 0;
+    }
     base.setOpen(open);
   };
   const state = () => (isOpen() ? "open" : "closed");
@@ -220,12 +236,18 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
         type: "button",
         role: "menuitem",
         "aria-label": actionLabel,
+        // Roving: the menu is one tab stop, and the arrows move between its actions.
+        tabindex: index === active ? 0 : -1,
         "data-tooltip": actionLabel,
         "data-index": index,
       },
       // The stylesheet staggers the actions' entrance by their place.
       style: { "--wui-speed-dial-index": index },
       listeners: {
+        focus: (event) => {
+          active = index;
+          rove(actionsFrom(event.currentTarget), index);
+        },
         // The action has done its work: the dial closes, and focus goes back to its trigger.
         click: (event) => {
           setOpen(false);

@@ -33,6 +33,25 @@
     inline-size: 24rem;
     max-inline-size: 100vw;
   }
+  /* `start` and `end` follow the writing direction; `--wui-drawer-flip` mirrors the slide. */
+  .wui-drawer--start {
+    --wui-drawer-flip: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 24rem;
+    max-inline-size: 100vw;
+  }
+  .wui-drawer--end {
+    --wui-drawer-flip: 1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 24rem;
+    max-inline-size: 100vw;
+  }
+  .wui-drawer--start:dir(rtl),
+  .wui-drawer--end:dir(rtl) {
+    --wui-drawer-flip: -1;
+  }
   .wui-drawer--top {
     inset-inline: 0;
     inset-block-start: 0;
@@ -72,6 +91,14 @@
       animation: wui-drawer-slide-in-left var(--wui-motion-duration-base)
         var(--wui-motion-easing-emphasized);
     }
+    .wui-drawer--start[data-state="open"] {
+      animation: wui-drawer-slide-in-start var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized);
+    }
+    .wui-drawer--end[data-state="open"] {
+      animation: wui-drawer-slide-in-end var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized);
+    }
     .wui-drawer--top[data-state="open"] {
       animation: wui-drawer-slide-in-top var(--wui-motion-duration-base)
         var(--wui-motion-easing-emphasized);
@@ -87,6 +114,14 @@
     }
     .wui-drawer--left[data-state="closed"] {
       animation: wui-drawer-slide-out-left var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized) forwards;
+    }
+    .wui-drawer--start[data-state="closed"] {
+      animation: wui-drawer-slide-out-start var(--wui-motion-duration-base)
+        var(--wui-motion-easing-emphasized) forwards;
+    }
+    .wui-drawer--end[data-state="closed"] {
+      animation: wui-drawer-slide-out-end var(--wui-motion-duration-base)
         var(--wui-motion-easing-emphasized) forwards;
     }
     .wui-drawer--top[data-state="closed"] {
@@ -110,6 +145,22 @@
   @keyframes wui-drawer-slide-in-left {
     from {
       transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes wui-drawer-slide-in-start {
+    from {
+      transform: translateX(calc(-100% * var(--wui-drawer-flip, 1)));
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes wui-drawer-slide-in-end {
+    from {
+      transform: translateX(calc(100% * var(--wui-drawer-flip, 1)));
     }
     to {
       transform: translateX(0);
@@ -146,6 +197,22 @@
     }
     to {
       transform: translateX(-100%);
+    }
+  }
+  @keyframes wui-drawer-slide-out-start {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% * var(--wui-drawer-flip, 1)));
+    }
+  }
+  @keyframes wui-drawer-slide-out-end {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(100% * var(--wui-drawer-flip, 1)));
     }
   }
   @keyframes wui-drawer-slide-out-top {

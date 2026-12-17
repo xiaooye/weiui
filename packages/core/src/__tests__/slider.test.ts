@@ -294,3 +294,13 @@ describe("slider: ARIA and data", () => {
     });
   });
 });
+
+describe("slider syncValue", () => {
+  it("puts the held values back without reporting them", () => {
+    const onValueChange = vi.fn();
+    const controller = slider({ defaultValue: [10, 90], onValueChange });
+    controller.syncValue([20, 80]);
+    expect(controller.getValues()).toEqual([20, 80]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});

@@ -40,23 +40,7 @@ const DOCS_ROOT = join(process.cwd(), "src", "app", "docs");
 const APP_ROOT = process.cwd();
 
 /** Known failures: `"<page>#<n>"` (n = index among that page's blocks, any language) -> reason. */
-const ASCHILD =
-  "DialogTrigger/DialogClose/MenuTrigger have no `asChild` (Button and SidebarItem do); the migration page promises Radix-style asChild";
-const KNOWN_FAILURES: Record<string, string> = {
-  "components/data#0":
-    "DataTableProps.columns is ColumnDef<TData, unknown>[] so the library's own createColumnHelper columns (AccessorKeyColumnDef<User, string>) do not type-check; should be ColumnDef<TData, any>[]",
-  "components/toast-chip-progress#5":
-    'Chip has no color="warning" (no type, no .wui-chip--warning) while Badge/ProgressBar/Checkbox do',
-  "migration#1": ASCHILD,
-  "migration#5": ASCHILD,
-  "migration#9": ASCHILD,
-  "migration#20": ASCHILD,
-  "migration#22": ASCHILD,
-  "migration#29": ASCHILD,
-  "migration#33": ASCHILD,
-  "patterns/form-decisions#3":
-    "Select has no `name` prop, so its value cannot take part in native form submission as the page says",
-};
+const KNOWN_FAILURES: Record<string, string> = {};
 
 interface Block {
   id: string;

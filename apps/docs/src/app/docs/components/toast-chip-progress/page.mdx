@@ -149,7 +149,7 @@ Returns the original promise so you can `await` or chain it. Throws if the promi
 ### Toast accessibility
 
 - `<Toaster>` is `role="region"` + `aria-label="Notifications"` so assistive tech can jump to the landmark.
-- Each toast is `role="alert"` — screen readers announce immediately on mount.
+- A toast is `role="status"` (`aria-live="polite"`, announced when the reader is free); an error or a warning is `role="alert"` and is announced immediately on mount.
 - Hover pauses dismiss timers; focus entering a toast also pauses — keyboard users aren't rushed.
 - The close button has `aria-label="Close notification"`.
 - Action buttons are plain `<button>`s; Enter / Space activate.

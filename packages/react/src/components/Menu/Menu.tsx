@@ -7,12 +7,15 @@ import {
   type HTMLAttributes,
   type ReactNode,
   useContext,
+  useId,
   useRef,
 } from "react";
 import { useFloatingMenu } from "../../headless";
 import { MenuContext, useMenuContext } from "../../headless/components/Menu/MenuContext";
 import { numberMenuItems, useMenu, useMenuContent } from "../../headless/components/Menu/use-menu";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
 import { Portal } from "../Portal";
 
 /** Where the content is placed beside the trigger: positioning is this layer's own. */
@@ -85,20 +88,22 @@ Menu.displayName = "Menu";
 export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Trigger content (typically a `<Button>`). */
   children: ReactNode;
+  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+  asChild?: boolean;
 }
 
 export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
-  ({ children, ...props }, ref) => {
+  ({ children, asChild, ...props }, ref) => {
     const { controller, triggerRef } = useMenuContext();
     const { refs } = useMenuFloating();
-    const setRef = (el: HTMLButtonElement | null) => {
-      triggerRef.current = el;
-      refs.setReference(el);
-      if (typeof ref === "function") ref(el);
-      else if (ref) ref.current = el;
-    };
-    return (
-      <button ref={setRef} {...domProps(controller.getTriggerProps(), props)}>
+    const setRef = mergeRefs<HTMLButtonElement>(triggerRef, refs.setReference, ref);
+    const dom = domProps(controller.getTriggerProps(), props);
+    return asChild ? (
+      <Slot ref={setRef} {...dom}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={setRef} {...dom}>
         {children}
       </button>
     );
@@ -267,6 +272,27 @@ export function MenuRadioItem({
 }
 MenuRadioItem.displayName = "MenuRadioItem";
 
+/** The key of the group a label sits in, so that the group is labelled by it. */
+const MenuGroupContext = createContext<string | undefined>(undefined);
+
+export interface MenuGroupProps extends HTMLAttributes<HTMLDivElement> {
+  /** A `MenuLabel` and the items it heads. */
+  children: ReactNode;
+}
+
+/** A group of items, labelled by the `MenuLabel` inside it. */
+export function MenuGroup({ children, ...props }: MenuGroupProps) {
+  const { controller } = useMenuContext();
+  const key = useId();
+  return (
+    <MenuGroupContext.Provider value={key}>
+      <div {...domProps(controller.getGroupProps(key), props)}>{children}</div>
+    </MenuGroupContext.Provider>
+  );
+}
+MenuGroup.displayName = "MenuGroup";
+MenuGroup.isMenuGroup = true;
+
 export interface MenuLabelProps extends HTMLAttributes<HTMLDivElement> {
   /** Group heading text. */
   children: ReactNode;
@@ -274,7 +300,8 @@ export interface MenuLabelProps extends HTMLAttributes<HTMLDivElement> {
 
 export function MenuLabel({ children, ...props }: MenuLabelProps) {
   const { controller } = useMenuContext();
-  return <div {...domProps(controller.getLabelProps(), props)}>{children}</div>;
+  const groupKey = useContext(MenuGroupContext);
+  return <div {...domProps(controller.getLabelProps(groupKey), props)}>{children}</div>;
 }
 MenuLabel.displayName = "MenuLabel";
 

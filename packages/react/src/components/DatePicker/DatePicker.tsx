@@ -1,5 +1,6 @@
 "use client";
-import { forwardRef, type ReactNode, useCallback, useRef } from "react";
+import { partSelector } from "@weiui/core";
+import { type FocusEvent, forwardRef, type ReactNode, useCallback, useEffect, useRef } from "react";
 import { useFloatingMenu } from "../../headless";
 import { useDatePicker } from "../../headless/components/DatePicker/use-date-picker";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
@@ -97,6 +98,9 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       rangeValue,
       onRangeChange,
       clearable,
+      minDate,
+      maxDate,
+      isDateDisabled,
     });
     const open = controller.isOpen();
 
@@ -127,8 +131,35 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     // The trigger and the field are the picker's own: their click is what opens and closes it.
     useOutsidePress([contentRef, controlRef], controller, open);
-    // The field keeps focus while the popup is open; only the trigger hands it over and back.
+    // The trigger hands focus over to the popup and takes it back.
     useReturnFocus(open && variant === "trigger", contentRef, triggerRef);
+
+    // The field keeps focus while the popup is open, unless the keyboard goes into the calendar
+    // (ArrowDown): Core counts those asks, and the page moves focus to the calendar's day.
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const refocusing = useRef(false);
+    const entry = controller.getState().calendarEntry;
+    useEffect(() => {
+      if (entry === 0) return;
+      const day = contentRef.current?.querySelector<HTMLElement>(
+        `${partSelector("calendar", "day")}[tabindex="0"]`,
+      );
+      day?.focus();
+    }, [entry]);
+    // ... and Escape, or a day picked, closes the popup and gives focus back to the field, which
+    // must not open the popup again as it takes it.
+    useEffect(() => {
+      const popup = contentRef.current;
+      if (!open || variant !== "input" || popup === null) return;
+      return () => {
+        const focused = document.activeElement;
+        if (focused === null || focused === document.body || popup.contains(focused)) {
+          refocusing.current = true;
+          inputRef.current?.focus();
+          refocusing.current = false;
+        }
+      };
+    }, [open, variant]);
 
     const [start, end] = controller.getRange();
     const clear = controller.canClear() && (
@@ -147,7 +178,14 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
           {variant === "input" ? (
             <div ref={refs.setReference} className="wui-date-picker__input-wrapper">
               <input
-                {...domProps(controller.getInputProps(), { placeholder })}
+                ref={inputRef}
+                {...domProps(controller.getInputProps(), {
+                  placeholder,
+                  // Taking focus back from the popup is no ask to open it.
+                  onFocus: (event: FocusEvent<HTMLInputElement>) => {
+                    if (refocusing.current) event.preventDefault();
+                  },
+                })}
                 // React names the event of each keystroke `onChange`; Core keeps what was typed.
                 onChange={(event) => controller.input(event.currentTarget.value)}
                 className="wui-date-picker__input"

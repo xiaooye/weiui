@@ -10,6 +10,7 @@ import {
 import {
   baseController,
   type Controller,
+  compareDays,
   isSameDay,
   type Live,
   live,
@@ -34,6 +35,11 @@ export interface DatePickerState extends DisclosureState {
   range: CalendarRange;
   /** The text being typed into the field; `null` shows the value, formatted. */
   draft: DatePickerDraft | null;
+  /**
+   * How many times the keyboard has asked to go from the field into the calendar (ArrowDown): the
+   * runtime moves focus there each time this changes.
+   */
+  calendarEntry: number;
 }
 
 export interface DatePickerOptions {
@@ -61,6 +67,12 @@ export interface DatePickerOptions {
   locale?: Live<string | undefined>;
   /** Offers a button that clears the date. @default false */
   clearable?: Live<boolean>;
+  /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
+  min?: Live<Date | undefined>;
+  /** The latest date that can be chosen, by the day. */
+  max?: Live<Date | undefined>;
+  /** A rule ruling out any other date: typed text for one is not taken either. */
+  isDateDisabled?: (date: Date) => boolean;
 }
 
 /** What a preset sets: a date, or a span by its first and last day. */
@@ -91,7 +103,8 @@ export interface DatePickerController
   input(text: string): void;
   /**
    * Typing is over (the field is left, or Enter is pressed): text that reads as a date —
-   * `MM/DD/YYYY` or `YYYY-MM-DD`, a day the month has — sets it. Other text is left as typed.
+   * `MM/DD/YYYY`, `YYYY-MM-DD`, or the date as the picker shows it in its locale ("Jan 15, 2025"),
+   * a day the month has, one that is not ruled out — sets it. Other text is left as typed.
    */
   commitText(): void;
   getRootProps(): WeiDOMProps;
@@ -116,14 +129,62 @@ function existingDay(year: number, month: number, day: number): Date | null {
   return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
-/** Typed text as a date: `MM/DD/YYYY` or `YYYY-MM-DD`. Anything else is no date. */
-function parseDate(text: string): Date | null {
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Text as the picker shows a date in `locale`, read back: the same parts in the same order, the
+ * month by its name there. No date for text that does not match, or a locale that is not known.
+ */
+function parseShown(text: string, locale: string): Date | null {
+  try {
+    const formatter = new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const partsOf = (date: Date) => formatter.formatToParts(date);
+    // The month's name as it stands inside a whole date: some languages inflect it there.
+    const names = Array.from({ length: 12 }, (_, month) =>
+      (
+        partsOf(new Date(2025, month, 15)).find((part) => part.type === "month")?.value ?? ""
+      ).toLocaleLowerCase(locale),
+    );
+    const sample = partsOf(new Date(2025, 0, 15));
+    const pattern = sample
+      .map((part) => {
+        if (part.type === "month") return `(${names.map(escapeRegExp).join("|")})`;
+        if (part.type === "day") return "(\\d{1,2})";
+        if (part.type === "year") return "(\\d{4})";
+        return escapeRegExp(part.value).replace(/\s+/g, "\\s*");
+      })
+      .join("");
+    const order = sample
+      .map((part) => part.type)
+      .filter((type) => type === "month" || type === "day" || type === "year");
+    const found = new RegExp(`^${pattern}$`, "u").exec(
+      text.trim().replace(/\s+/g, " ").toLocaleLowerCase(locale),
+    );
+    if (!found) return null;
+    const read: Record<string, string> = {};
+    order.forEach((type, index) => {
+      read[type] = found[index + 1] ?? "";
+    });
+    const month = names.indexOf(read.month ?? "");
+    if (month < 0) return null;
+    return existingDay(Number(read.year), month + 1, Number(read.day));
+  } catch {
+    return null;
+  }
+}
+
+/** Typed text as a date: `MM/DD/YYYY`, `YYYY-MM-DD`, or as shown in `locale`. Anything else is no date. */
+function parseDate(text: string, locale: string): Date | null {
   const trimmed = text.trim();
   const us = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
   if (us) return existingDay(Number(us[3]), Number(us[1]), Number(us[2]));
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
   if (iso) return existingDay(Number(iso[1]), Number(iso[2]), Number(iso[3]));
-  return null;
+  return parseShown(trimmed, locale);
 }
 
 export function createDatePickerController(options: DatePickerOptions): DatePickerController {
@@ -132,6 +193,7 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     value: options.defaultValue ?? null,
     range: [null, null],
     draft: null,
+    calendarEntry: 0,
   });
   const disabled = () => live(options.disabled ?? false);
   const update = (patch: Partial<DatePickerState>) => updateStore(store, patch);
@@ -191,11 +253,21 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
 
   const clear = () => commit(null, null);
 
+  const isRuledOut = (date: Date) => {
+    const min = live(options.min);
+    if (min !== undefined && compareDays(date, min) < 0) return true;
+    const max = live(options.max);
+    if (max !== undefined && compareDays(date, max) > 0) return true;
+    return options.isDateDisabled?.(date) === true;
+  };
+
   const commitText = () => {
     const draft = store.getState().draft;
-    const date = draft === null ? null : parseDate(draft.text);
-    // What was typed stays on screen as typed, now over the date it set.
-    if (draft !== null && date !== null) commit(date, { text: draft.text, base: date });
+    const date = draft === null ? null : parseDate(draft.text, live(options.locale) ?? "en-US");
+    // A date ruled out is no more taken from the keyboard than from the calendar.
+    if (draft !== null && date !== null && !isRuledOut(date))
+      // What was typed stays on screen as typed, now over the date it set.
+      commit(date, { text: draft.text, base: date });
   };
 
   const isoString = (date: Date | null) => (date === null ? "" : date.toISOString());
@@ -252,6 +324,12 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         blur: commitText,
         keydown: (event) => {
           if (event.key === "Enter") commitText();
+          // Down from the field goes into the calendar, opening the popup if it is not open.
+          if (event.key === "ArrowDown" && !disabled()) {
+            prevent(event);
+            disclosure.open();
+            update({ calendarEntry: store.getState().calendarEntry + 1 });
+          }
           // Focus stays in the field while the popup is open: Escape closes it from here.
           if (event.key === "Escape" && disclosure.isOpen()) {
             prevent(event);
@@ -265,8 +343,6 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         ...semanticPart("date-picker", "clear"),
         type: "button",
         "aria-label": "Clear date",
-        // Out of the tab order, where it has always been: Tab goes from the control on.
-        tabindex: -1,
       },
       listeners: { click: clear },
     }),

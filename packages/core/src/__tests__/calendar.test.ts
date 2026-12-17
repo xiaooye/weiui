@@ -255,6 +255,28 @@ describe("calendar: days ruled out", () => {
     expect(controller.getRootProps().attributes).toMatchObject({ "data-disabled": "" });
   });
 
+  it("turns no month while disabled: the month buttons and choices do nothing", () => {
+    const controller = calendar({
+      defaultValue: day(2025, 0, 15),
+      disabled: true,
+      monthChoice: true,
+    });
+    const month = () => controller.getState().month;
+    for (const props of [controller.getPreviousTriggerProps(), controller.getNextTriggerProps()]) {
+      expect(props.attributes).toMatchObject({ disabled: true });
+      props.listeners?.click?.({});
+    }
+    controller.getMonthSelectProps().listeners?.change?.({ currentTarget: { value: "5" } });
+    controller.getYearSelectProps().listeners?.change?.({ currentTarget: { value: "2030" } });
+    expect(month()).toBe(0);
+    expect(controller.getState().year).toBe(2025);
+    expect(controller.getMonthSelectProps().attributes).toMatchObject({ disabled: true });
+    const enabled = calendar({ defaultValue: day(2025, 0, 15) });
+    expect(enabled.getNextTriggerProps().attributes?.disabled).toBeUndefined();
+    enabled.getNextTriggerProps().listeners?.click?.({});
+    expect(enabled.getState().month).toBe(1);
+  });
+
   it("keeps the grid reachable: a focused day that is ruled out hands the tab stop on", () => {
     const controller = calendar({ defaultValue: day(2025, 0, 3), min: day(2025, 0, 6) });
     expect(tabStop(controller)).toBe("2025-01-06");

@@ -192,6 +192,8 @@ ToggleGroupOrientation	type
 ToggleGroupState	type
 ToggleGroupType	type
 TooltipController	type
+TooltipGroup	type
+TooltipGroupOptions	type
 TooltipOptions	type
 TooltipScheduler	type
 TooltipState	type
@@ -265,6 +267,7 @@ createToastQueue	value
 createToasterController	value
 createToggleGroupController	value
 createTooltipController	value
+createTooltipGroup	value
 createTransferController	value
 createTreeViewController	value
 fieldControlProps	value

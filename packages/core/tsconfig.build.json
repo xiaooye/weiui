@@ -1,4 +1,11 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["dist", "src/**/*.test.ts", "src/**/__tests__/**"]
+  "exclude": [
+    "dist",
+    "src/**/*.test.ts",
+    "src/**/__tests__/**",
+    "src/spec/samples.ts",
+    "src/spec/introspect.ts",
+    "src/spec/facts.ts"
+  ]
 }

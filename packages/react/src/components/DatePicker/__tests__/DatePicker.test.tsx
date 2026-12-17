@@ -199,4 +199,48 @@ describe("DatePicker", () => {
       expect(triggerAfter).toHaveTextContent("Jan 20, 2024");
     });
   });
+
+  describe("typed dates and the keyboard", () => {
+    it("takes a typed date that is inside min and max, and turns down one outside", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <DatePicker
+          variant="input"
+          label="Date"
+          minDate={new Date(2025, 0, 10)}
+          maxDate={new Date(2025, 0, 20)}
+          onChange={onChange}
+        />,
+      );
+      const input = screen.getByRole("textbox", { name: "Date" });
+      await user.type(input, "01/25/2025");
+      await user.tab();
+      expect(onChange).not.toHaveBeenCalled();
+      await user.clear(input);
+      await user.type(input, "Jan 15, 2025");
+      await user.tab();
+      expect(onChange).toHaveBeenCalledWith(new Date(2025, 0, 15));
+    });
+
+    it("the clear button is in the tab order", () => {
+      render(<DatePicker clearable value={new Date(2025, 0, 1)} />);
+      expect(screen.getByLabelText("Clear date")).not.toHaveAttribute("tabindex", "-1");
+    });
+
+    it("ArrowDown in the field moves focus into the calendar, and Escape returns it", async () => {
+      const user = userEvent.setup();
+      render(<DatePicker variant="input" label="Date" defaultValue={new Date(2025, 0, 15)} />);
+      const input = screen.getByRole("textbox", { name: "Date" });
+      await user.click(input);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      await user.keyboard("{ArrowDown}");
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toContainElement(document.activeElement as HTMLElement);
+      expect(document.activeElement).toHaveTextContent("15");
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(input).toHaveFocus();
+    });
+  });
 });

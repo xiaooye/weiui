@@ -7,6 +7,7 @@ import {
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
+import { readDirection } from "../../utils/page";
 
 export interface UseDrawerOptions {
   /** The drawer's ID; its parts' IDs are derived from it. Generated when absent. */
@@ -17,7 +18,7 @@ export interface UseDrawerOptions {
   open?: boolean;
   /** Called with the open state an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
-  /** Edge the drawer slides in from. @default "right" */
+  /** Edge the drawer slides in from; `start` and `end` follow the writing direction. @default "right" */
   side?: DrawerSide;
 }
 
@@ -42,6 +43,7 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
       swipeable: () => !prefersReducedMotion(),
+      direction: readDirection,
       // The content is rendered only while open, and through its exit animation.
       closedContent: "unmounted",
       // As a dialog's: see `useDialog`.
@@ -66,6 +68,7 @@ export function useSwipeDismiss(options: UseSwipeDismissOptions): SwipeDismissCo
       side: () => latest.current.side,
       enabled: () => (latest.current.enabled ?? true) && !prefersReducedMotion(),
       onDismiss: () => latest.current.onDismiss(),
+      direction: readDirection,
     }),
   );
   return controller;

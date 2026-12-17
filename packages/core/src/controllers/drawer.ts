@@ -4,8 +4,11 @@ import { createDialogController, type DialogController, type DialogOptions } fro
 import type { DisclosureState } from "./disclosure";
 import { baseController, type Controller, capturePointer, live, releasePointer } from "./shared";
 
-/** The edge of the page a drawer slides in from. */
-export type DrawerSide = "left" | "right" | "top" | "bottom";
+/**
+ * The edge of the page a drawer slides in from. `start` and `end` follow the writing direction:
+ * the left and the right in left to right text, the right and the left in right to left.
+ */
+export type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end";
 
 /** What a swipe reads from a pointer event. Structural, as Core reads every event. */
 export interface SwipePointerEvent extends WeiUIEvent {
@@ -29,6 +32,11 @@ export interface SwipeDismissOptions {
   enabled?: () => boolean;
   /** Called when a drag is released far enough, or fast enough, toward the edge. */
   onDismiss: () => void;
+  /**
+   * Reads the writing direction an element is laid out in, which `start` and `end` follow.
+   * @default left to right
+   */
+  direction?: (element: unknown) => "ltr" | "rtl";
 }
 export interface SwipeDismissController extends Controller<SwipeDismissState> {
   /** The listeners that follow the drag, and while it lasts the transform that shows it. */
@@ -51,10 +59,19 @@ const FLICK_DISTANCE = 10;
 export function createSwipeDismissController(options: SwipeDismissOptions): SwipeDismissController {
   const store = createStore<SwipeDismissState>({ offset: 0 });
   const side = () => live(options.side);
-  const horizontal = () => side() === "left" || side() === "right";
+  const horizontal = () => side() !== "top" && side() !== "bottom";
+  /** Whether the edge is the right or the bottom one, as `start` and `end` stand in `element`. */
+  const farEdge = (element: unknown) => {
+    const current = side();
+    if (current === "start" || current === "end") {
+      const toTheRight = (options.direction?.(element) ?? "ltr") === "rtl";
+      return current === "start" ? toTheRight : !toTheRight;
+    }
+    return current === "right" || current === "bottom";
+  };
   /** The part of a movement that goes toward the edge; the rest is ignored. */
-  const towardEdge = (delta: number) =>
-    side() === "right" || side() === "bottom" ? Math.max(0, delta) : Math.min(0, delta);
+  const towardEdge = (delta: number, element: unknown) =>
+    farEdge(element) ? Math.max(0, delta) : Math.min(0, delta);
   let drag: {
     pointerId: number;
     element: unknown;
@@ -66,7 +83,10 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
     time: number;
   } | null = null;
   const travel = (current: NonNullable<typeof drag>) =>
-    towardEdge(horizontal() ? current.x - current.startX : current.y - current.startY);
+    towardEdge(
+      horizontal() ? current.x - current.startX : current.y - current.startY,
+      current.element,
+    );
 
   const end = (event: SwipePointerEvent) => {
     const current = drag;
@@ -134,6 +154,8 @@ export interface DrawerOptions extends Omit<DialogOptions, "component" | "modal"
    * answers from what it knows of the reader, a preference for reduced motion. @default always
    */
   swipeable?: () => boolean;
+  /** See `SwipeDismissOptions.direction`. */
+  direction?: (element: unknown) => "ltr" | "rtl";
 }
 /**
  * A drawer is a modal dialog that slides in from an edge of the page, and can be dragged back out
@@ -158,6 +180,7 @@ export function createDrawerController(options: DrawerOptions): DrawerController
     side: getSide,
     enabled: () => dialog.isOpen() && (options.swipeable?.() ?? true),
     onDismiss: () => dialog.close(),
+    direction: options.direction,
   });
   // One snapshot of both, replaced only when either changes: a runtime may compare it by identity.
   let snapshot: DrawerState = { open: dialog.getState().open, dragOffset: 0 };

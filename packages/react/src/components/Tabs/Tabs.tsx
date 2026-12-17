@@ -22,22 +22,22 @@ export function Tabs({ className, ...props }: TabsProps) {
 }
 
 export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
-  ({ className, ...props }, _ref) => (
-    <HeadlessTabsList className={cn("wui-tabs__list", className)} {...props} />
+  ({ className, ...props }, ref) => (
+    <HeadlessTabsList ref={ref} className={cn("wui-tabs__list", className)} {...props} />
   ),
 );
 TabsList.displayName = "TabsList";
 
 export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, ...props }, _ref) => (
-    <HeadlessTabsTrigger className={cn("wui-tabs__trigger", className)} {...props} />
+  ({ className, ...props }, ref) => (
+    <HeadlessTabsTrigger ref={ref} className={cn("wui-tabs__trigger", className)} {...props} />
   ),
 );
 TabsTrigger.displayName = "TabsTrigger";
 
 export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, ...props }, _ref) => (
-    <HeadlessTabsContent className={cn("wui-tabs__content", className)} {...props} />
+  ({ className, ...props }, ref) => (
+    <HeadlessTabsContent ref={ref} className={cn("wui-tabs__content", className)} {...props} />
   ),
 );
 TabsContent.displayName = "TabsContent";
