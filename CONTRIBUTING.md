@@ -4,10 +4,10 @@
 
 1. Fork/clone the repository.
 2. `pnpm install --frozen-lockfile`
-3. `pnpm check:boundaries`
-4. `pnpm build`
-5. `pnpm test`
-6. `pnpm check:parity && pnpm check:ssr && pnpm check:fixtures`
+3. `pnpm verify` — everything CI runs: lint and format, package boundaries, build, type checks, tests, runtime parity, SSR import safety, consumption fixtures, token contrast.
+4. While working: `pnpm lint:fix` formats and applies the safe lint fixes; `pnpm typecheck` and `pnpm test` run alone.
+
+The code is formatted and linted by [Biome](https://biomejs.dev) (`biome.json`); line endings are LF everywhere (`.gitattributes`). A `biome-ignore … baseline 2026-12-16` comment marks a finding that predates the linter: settle it when you rework that code, and do not add new ones with that reason.
 
 ## Architecture
 

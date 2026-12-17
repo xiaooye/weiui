@@ -11,6 +11,9 @@ export default defineConfig({
           name: "scripts",
           include: ["scripts/**/__tests__/**/*.test.ts"],
           environment: "node",
+          // These tests run the real build scripts (ts-morph over every component): seconds of CPU
+          // each, more while the other packages' suites run beside them.
+          testTimeout: 30_000,
         },
       },
       {

@@ -9,17 +9,41 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
+  lint:
     if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
-    name: Build, Test & Runtime Contracts
+    name: Lint & Format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Lint, format and import order (warnings fail)
+        run: pnpm exec biome ci --error-on-warnings .
+
+  verify:
+    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
+    name: Build, Types, Tests & Contracts (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -27,13 +51,10 @@ jobs:
         run: pnpm check:boundaries
       - name: Build all packages and docs
         run: pnpm build
-      - name: Run package unit and adapter contract tests
-        run: pnpm turbo run test --filter='!@weiui/docs'
-      - name: Run docs tests with known registry timeout allowance
-        # build-registry is a pre-existing CPU-bound suite that intermittently
-        # exceeds Vitest's 5s default on hosted runners. Keep product logic and
-        # the local test contract unchanged; CI only gives the suite headroom.
-        run: pnpm --filter @weiui/docs exec vitest run --testTimeout 15000
+      - name: Type-check every package and the docs app
+        run: pnpm typecheck
+      - name: Run unit, adapter contract and docs tests
+        run: pnpm test
       - name: Verify required cross-runtime parity
         run: pnpm check:parity
       - name: Verify SSR/import safety
@@ -42,7 +63,8 @@ jobs:
         run: pnpm check:fixtures
       - name: Validate token contrast (WCAG AAA/AA)
         run: pnpm --filter @weiui/tokens validate
-      - name: Check bundle sizes
+      - name: Report bundle sizes
+        if: runner.os == 'Linux'
         run: |
           echo "=== Package sizes ==="
           wc -c packages/tokens/dist/tokens.css
@@ -58,36 +80,3 @@ jobs:
           wc -c packages/a11y/dist/index.js
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js
-
-  typecheck:
-    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
-    name: Type & Source Checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - run: pnpm install --frozen-lockfile
-      - name: Build source and declaration surfaces
-        run: |
-          pnpm --filter @weiui/tokens build
-          pnpm --filter @weiui/css build
-          pnpm --filter @weiui/core build
-          pnpm --filter @weiui/headless build
-          pnpm --filter @weiui/react build
-          pnpm --filter @weiui/a11y build
-      - name: Strict checks for migration-owned typed packages
-        run: |
-          pnpm exec tsc -p packages/core/tsconfig.json --noEmit
-          (cd packages/headless && pnpm exec tsc --noEmit)
-          (cd packages/a11y && pnpm exec tsc --noEmit)
-      - name: Native runtime source checks
-        run: |
-          pnpm --filter @weiui/vue typecheck
-          pnpm --filter @weiui/solid typecheck
-          pnpm --filter @weiui/svelte typecheck
-          pnpm --filter @weiui/elements typecheck
-          pnpm check:boundaries

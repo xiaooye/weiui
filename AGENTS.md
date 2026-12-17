@@ -25,4 +25,4 @@
 
 ## Verification
 
-Run `pnpm check:boundaries`, `pnpm build`, `pnpm test`, `pnpm check:parity`, `pnpm check:ssr`, `pnpm check:fixtures`, plus token/a11y checks before merging architecture changes.
+Run `pnpm verify` before merging: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.

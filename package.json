@@ -5,7 +5,7 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
-    "lint": "biome check .",
+    "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "typecheck": "turbo run typecheck",
@@ -18,7 +18,7 @@
     "check:parity": "node scripts/check-runtime-parity.mjs",
     "check:ssr": "node scripts/check-ssr-imports.mjs",
     "check:fixtures": "node scripts/check-runtime-fixtures.mjs",
-    "verify:runtimes": "pnpm check:boundaries && pnpm build && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures"
+    "verify": "pnpm lint && pnpm check:boundaries && pnpm build && pnpm typecheck && pnpm test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

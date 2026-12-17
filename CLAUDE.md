@@ -42,13 +42,11 @@ Core behavior tests run once. Adapter tests verify native integration/data/ARIA/
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm check:boundaries
-pnpm build
-pnpm test
-pnpm check:parity
-pnpm check:ssr
-pnpm check:fixtures
-pnpm --filter @weiui/tokens validate
+pnpm verify
 ```
+
+`pnpm verify` is everything CI runs, in CI's order: `lint` (Biome: lint, format, import order — warnings fail), `check:boundaries`, `build`, `typecheck` (every TypeScript package and the docs app), `test`, `check:parity`, `check:ssr`, `check:fixtures`, the token contrast validation. `pnpm lint:fix` applies the safe fixes and formats.
+
+A `biome-ignore … baseline 2026-12-16` comment marks a finding that was in the code before the linter was: it is a debt, not a precedent. Settle it when you rework that code, and never add a new one with that reason.
 
 See `MULTI-RUNTIME-ARCHITECTURE.md` and `MIGRATION-MULTI-RUNTIME.md`.
