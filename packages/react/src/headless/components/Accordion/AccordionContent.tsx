@@ -1,26 +1,20 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { useAccordionItemContext } from "./AccordionContext";
+import { domProps } from "../../utils/dom-props";
+import { useAccordionContext, useAccordionItemContext } from "./AccordionContext";
 
 export interface AccordionContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
+/** Rendered only while its item is open: this layer has no stylesheet to collapse a closed panel. */
 export function AccordionContent({ children, ...props }: AccordionContentProps) {
-  const { isExpanded, contentId, triggerId } = useAccordionItemContext();
+  const { controller } = useAccordionContext();
+  const item = useAccordionItemContext();
 
-  if (!isExpanded) return null;
+  if (!controller.isExpanded(item.value)) return null;
 
   return (
-    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    <div
-      id={contentId}
-      role="region"
-      aria-labelledby={triggerId}
-      {...props}
-      data-wui-component="accordion"
-      data-part="content"
-      data-state="open"
-    >
+    <div {...domProps(controller.getContentProps(item.value), props)}>
       <div>{children}</div>
     </div>
   );

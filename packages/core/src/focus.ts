@@ -40,3 +40,47 @@ export function trapTabKey(
   targets[next]?.focus({ preventScroll: true });
   return next;
 }
+
+export type FocusMove = "next" | "previous" | "first" | "last";
+
+const FOCUS_MOVES: Readonly<Record<"horizontal" | "vertical", ReadonlyMap<string, FocusMove>>> = {
+  vertical: new Map([
+    ["ArrowDown", "next"],
+    ["ArrowUp", "previous"],
+    ["Home", "first"],
+    ["End", "last"],
+  ]),
+  horizontal: new Map([
+    ["ArrowRight", "next"],
+    ["ArrowLeft", "previous"],
+    ["Home", "first"],
+    ["End", "last"],
+  ]),
+};
+
+/**
+ * Arrow-key movement among sibling targets: accordion headers, tabs, toolbar buttons. It acts only
+ * on an event that comes from one of `targets` — a key pressed anywhere else, in a text field
+ * inside a panel for one, is not this list's to take. The list wraps around. Returns whether focus
+ * moved; when it did, the key's default action is prevented.
+ */
+export function moveFocusByKey(
+  event: FocusKeyEvent & { target?: unknown },
+  targets: readonly FocusTarget[],
+  orientation: "horizontal" | "vertical" = "vertical",
+): boolean {
+  const move = event.key === undefined ? undefined : FOCUS_MOVES[orientation].get(event.key);
+  if (move === undefined) return false;
+  const current = targets.indexOf(event.target as FocusTarget);
+  if (current < 0) return false;
+  const next =
+    move === "first"
+      ? 0
+      : move === "last"
+        ? targets.length - 1
+        : nextFocusIndex(current, targets.length, move === "next" ? 1 : -1);
+  if (next === current) return false;
+  event.preventDefault?.();
+  targets[next]?.focus();
+  return true;
+}

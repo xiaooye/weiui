@@ -1,9 +1,12 @@
+import type { AccordionController } from "@weiui/core";
 import { createContext, useContext } from "react";
 
+/**
+ * A new object on every render of the accordion, so that every part under it renders again and
+ * reads the controller afresh.
+ */
 export interface AccordionContextValue {
-  expandedItems: Set<string>;
-  toggleItem: (value: string) => void;
-  type: "single" | "multiple";
+  controller: AccordionController;
 }
 
 export const AccordionContext = createContext<AccordionContextValue | null>(null);
@@ -16,9 +19,7 @@ export function useAccordionContext(): AccordionContextValue {
 
 export interface AccordionItemContextValue {
   value: string;
-  isExpanded: boolean;
-  triggerId: string;
-  contentId: string;
+  disabled: boolean;
 }
 
 export const AccordionItemContext = createContext<AccordionItemContextValue | null>(null);

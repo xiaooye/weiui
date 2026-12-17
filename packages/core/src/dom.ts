@@ -74,3 +74,45 @@ export function mergeDOMProps(...items: readonly WeiDOMProps[]): WeiDOMProps {
     style: Object.keys(style).length > 0 ? style : undefined,
   };
 }
+
+/** The selector of one part of one component, as `semanticPart` marks it. */
+export function partSelector(component: string, part: string): string {
+  return `[data-wui-component="${component}"][data-part="${part}"]`;
+}
+
+/**
+ * What the behavior layer reads from the page, and only while handling an event. Structural, so
+ * Core depends on no DOM library and stays importable anywhere.
+ */
+export interface PartElement {
+  closest(selector: string): unknown;
+  querySelectorAll(selector: string): ArrayLike<unknown>;
+  focus(options?: { preventScroll?: boolean }): void;
+}
+
+export function isPartElement(value: unknown): value is PartElement {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as Partial<PartElement>).querySelectorAll === "function" &&
+    typeof (value as Partial<PartElement>).closest === "function"
+  );
+}
+
+/**
+ * The parts of `root`'s own component, in document order; `filter` narrows them with any further
+ * selector. A component of the same kind nested inside `root` keeps its parts to itself.
+ */
+export function ownParts(
+  root: PartElement,
+  component: string,
+  part: string,
+  filter = "",
+): PartElement[] {
+  const rootSelector = partSelector(component, "root");
+  const found = Array.from(root.querySelectorAll(`${partSelector(component, part)}${filter}`));
+  return found.filter(
+    (element): element is PartElement =>
+      isPartElement(element) && element.closest(rootSelector) === root,
+  );
+}

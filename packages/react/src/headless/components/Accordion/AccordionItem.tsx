@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useId } from "../../hooks/use-id";
+import { domProps } from "../../utils/dom-props";
 import { AccordionItemContext, useAccordionContext } from "./AccordionContext";
 
 export interface AccordionItemProps {
@@ -8,26 +8,10 @@ export interface AccordionItemProps {
 }
 
 export function AccordionItem({ value, children }: AccordionItemProps) {
-  const { expandedItems } = useAccordionContext();
-  const baseId = useId("accordion");
-  const isExpanded = expandedItems.has(value);
-
+  const { controller } = useAccordionContext();
   return (
-    <AccordionItemContext.Provider
-      value={{
-        value,
-        isExpanded,
-        triggerId: `${baseId}-trigger`,
-        contentId: `${baseId}-content`,
-      }}
-    >
-      <div
-        data-wui-component="accordion"
-        data-part="item"
-        data-state={isExpanded ? "open" : "closed"}
-      >
-        {children}
-      </div>
+    <AccordionItemContext.Provider value={{ value, disabled: false }}>
+      <div {...domProps(controller.getItemProps(value))}>{children}</div>
     </AccordionItemContext.Provider>
   );
 }

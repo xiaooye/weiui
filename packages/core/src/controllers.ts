@@ -1,5 +1,6 @@
 import { type CollectionItem, type CollectionStore, createCollection } from "./collection";
-import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "./dom";
+import { isPartElement, ownParts, semanticPart, type WeiDOMProps, type WeiUIEvent } from "./dom";
+import { moveFocusByKey } from "./focus";
 import { createHiddenFormControl } from "./form";
 import { createIds } from "./ids";
 import { createStore, type WeiStore } from "./store";
@@ -92,14 +93,28 @@ export function createDisclosureController(options: DisclosureOptions): Disclosu
   };
 }
 
+export type AccordionType = "single" | "multiple";
 export interface AccordionState {
   expanded: ReadonlySet<string>;
 }
 export interface AccordionOptions {
   id: string;
-  type?: "single" | "multiple";
+  /** How many items may be open at once. Give an accessor when the owner can change its mind. */
+  type?: AccordionType | (() => AccordionType);
   defaultValue?: readonly string[];
+  /**
+   * The owner's value, for an owner that holds the state itself. While this returns a value, the
+   * controller shows exactly that and changes nothing on its own: a toggle only reports the value
+   * it asks for, through `onValueChange`. `getState()` stays the controller's own state.
+   */
+  value?: () => readonly string[] | undefined;
   onValueChange?: (value: readonly string[]) => void;
+  /**
+   * How a closed panel is kept out of reach. `"hidden"` (the default) sets the `hidden` attribute:
+   * it needs no stylesheet, and cannot animate. `"inert"` leaves the panel rendered and `inert`,
+   * for a stylesheet that collapses it from `data-state` and so can animate it.
+   */
+  closedContent?: "hidden" | "inert";
 }
 export interface AccordionController extends Controller<AccordionState> {
   toggle(value: string): void;
@@ -112,39 +127,48 @@ export interface AccordionController extends Controller<AccordionState> {
 }
 export function createAccordionController(options: AccordionOptions): AccordionController {
   const ids = createIds("accordion", options.id);
-  const type = options.type ?? "single";
+  const type = (): AccordionType =>
+    typeof options.type === "function" ? options.type() : (options.type ?? "single");
   const store = createStore<AccordionState>({ expanded: new Set(options.defaultValue ?? []) });
-  const isExpanded = (value: string) => store.getState().expanded.has(value);
+  const owned = () => options.value?.();
+  const isExpanded = (value: string) =>
+    owned()?.includes(value) ?? store.getState().expanded.has(value);
   const syncValue = (value: readonly string[]) =>
-    store.setState({ expanded: new Set(type === "single" ? value.slice(-1) : value) });
+    store.setState({ expanded: new Set(type() === "single" ? value.slice(-1) : value) });
   const toggle = (value: string) => {
-    const next = new Set(store.getState().expanded);
+    const held = owned();
+    const next = new Set(held ?? store.getState().expanded);
     if (next.has(value)) next.delete(value);
     else {
-      if (type === "single") next.clear();
+      if (type() === "single") next.clear();
       next.add(value);
     }
-    store.setState({ expanded: next });
+    if (held === undefined) store.setState({ expanded: next });
     options.onValueChange?.([...next]);
   };
+  const state = (value: string) => (isExpanded(value) ? "open" : "closed");
   return {
     ...baseController(store),
     toggle,
     isExpanded,
     syncValue,
-    getRootProps: () => ({ attributes: { ...semanticPart("accordion", "root"), id: ids.root } }),
+    getRootProps: () => ({
+      attributes: { ...semanticPart("accordion", "root"), id: ids.root },
+      listeners: {
+        // Arrow keys, Home and End walk the headers that can take focus.
+        keydown: (event) => {
+          const root = event.currentTarget;
+          if (isPartElement(root))
+            moveFocusByKey(event, ownParts(root, "accordion", "trigger", ":not([disabled])"));
+        },
+      },
+    }),
     getItemProps: (value, disabled = false) => ({
-      attributes: semanticPart("accordion", "item", {
-        state: isExpanded(value) ? "open" : "closed",
-        disabled,
-      }),
+      attributes: semanticPart("accordion", "item", { state: state(value), disabled }),
     }),
     getTriggerProps: (value, disabled = false) => ({
       attributes: {
-        ...semanticPart("accordion", "trigger", {
-          state: isExpanded(value) ? "open" : "closed",
-          disabled,
-        }),
+        ...semanticPart("accordion", "trigger", { state: state(value), disabled }),
         id: ids.part("trigger", value),
         type: "button",
         disabled,
@@ -159,11 +183,13 @@ export function createAccordionController(options: AccordionOptions): AccordionC
     }),
     getContentProps: (value) => ({
       attributes: {
-        ...semanticPart("accordion", "content", { state: isExpanded(value) ? "open" : "closed" }),
+        ...semanticPart("accordion", "content", { state: state(value) }),
         id: ids.part("content", value),
         role: "region",
         "aria-labelledby": ids.part("trigger", value),
-        hidden: !isExpanded(value),
+        ...(options.closedContent === "inert"
+          ? { inert: !isExpanded(value) }
+          : { hidden: !isExpanded(value) }),
       },
     }),
   };

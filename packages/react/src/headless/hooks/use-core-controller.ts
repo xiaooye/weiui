@@ -1,14 +1,12 @@
 import type { Controller } from "@weiui/core";
 import { useRef, useSyncExternalStore } from "react";
 
-// biome-ignore lint/suspicious/noExplicitAny: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-type ControllerState<CoreController extends Controller<any>> = ReturnType<
+type ControllerState<CoreController extends Controller<unknown>> = ReturnType<
   CoreController["getState"]
 >;
 
 /** React binding for an observable framework-neutral WeiUI controller. */
-// biome-ignore lint/suspicious/noExplicitAny: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-export function useCoreController<CoreController extends Controller<any>>(
+export function useCoreController<CoreController extends Controller<unknown>>(
   create: () => CoreController,
 ): readonly [CoreController, ControllerState<CoreController>] {
   const controllerRef = useRef<CoreController | null>(null);
