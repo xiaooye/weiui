@@ -1,2 +1,195 @@
-// Reserved for this component's controller: its migration fills it in.
-export {};
+import {
+  isPartElement,
+  ownParts,
+  partSelector,
+  semanticPart,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
+import { createStore } from "../store";
+import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+
+/** Which characters a slot takes: digits, letters and digits, or whatever one-character rule says. */
+export type OtpPattern = "numeric" | "alphanumeric" | RegExp;
+
+export interface InputOTPState {
+  /** The characters entered, as far as the controller holds them. */
+  value: string;
+  /** The slot that has focus, or `undefined` while none does. */
+  active: number | undefined;
+}
+export interface InputOTPOptions {
+  /** How many slots there are. Give an accessor when it can change. @default 6 */
+  length?: Live<number>;
+  defaultValue?: string;
+  /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
+  value?: () => string | undefined;
+  pattern?: Live<OtpPattern | undefined>;
+  /** Sizes of the visual groups the slots fall into, as `[3, 3]`. */
+  groups?: Live<readonly number[] | undefined>;
+  disabled?: Live<boolean | undefined>;
+  /** Called with the new value whenever an entry changes it. */
+  onChange?: (value: string) => void;
+  /** Called with the whole value when an entry fills every slot. */
+  onComplete?: (value: string) => void;
+}
+export interface InputOTPController extends Controller<InputOTPState> {
+  /** The characters shown: the owner's when it holds them, the controller's own otherwise. */
+  getValue(): string;
+  getLength(): number;
+  /** Whether a separator is drawn after the slot at `index`. */
+  hasSeparatorAfter(index: number): boolean;
+  getRootProps(): WeiDOMProps;
+  getSlotProps(index: number): WeiDOMProps;
+  getSeparatorProps(): WeiDOMProps;
+}
+
+const PATTERNS: Readonly<Record<"numeric" | "alphanumeric", RegExp>> = {
+  numeric: /^[0-9]$/,
+  alphanumeric: /^[0-9a-zA-Z]$/,
+};
+
+function ruleFor(pattern: OtpPattern | undefined): RegExp {
+  if (pattern instanceof RegExp) return pattern;
+  return PATTERNS[pattern ?? "numeric"] ?? PATTERNS.numeric;
+}
+
+/** What Core reads of a slot's native input, and of a paste event. */
+interface SlotFields {
+  value?: unknown;
+  select?: () => void;
+}
+interface PasteFields {
+  clipboardData?: { getData?: (type: string) => unknown } | null;
+}
+
+/** The slots of the code that `event` happened in, in order. */
+function slotsOf(event: WeiUIEvent) {
+  const slot = event.currentTarget;
+  const root = isPartElement(slot) ? slot.closest(partSelector("input-otp", "root")) : undefined;
+  return isPartElement(root) ? ownParts(root, "input-otp", "slot") : [];
+}
+
+export function createInputOTPController(options: InputOTPOptions = {}): InputOTPController {
+  const length = () => Math.max(0, live(options.length) ?? 6);
+  const initial = (options.defaultValue ?? "").slice(0, length());
+  const store = createStore<InputOTPState>({ value: initial, active: undefined });
+  const getValue = () => {
+    const owned = options.value?.();
+    return owned === undefined ? store.getState().value : owned.slice(0, length());
+  };
+  const rule = () => ruleFor(live(options.pattern));
+  const disabled = () => live(options.disabled) ?? false;
+  const setActive = (active: number | undefined) => {
+    if (active !== store.getState().active) store.setState({ ...store.getState(), active });
+  };
+  /** Takes a new value as the owner's input: its own state unless the owner holds the value. */
+  const update = (next: string) => {
+    const safe = next.slice(0, length());
+    if (options.value?.() === undefined) store.setState({ ...store.getState(), value: safe });
+    options.onChange?.(safe);
+    if (safe.length === length() && options.onComplete) options.onComplete(safe);
+  };
+  const focusSlot = (event: WeiUIEvent, index: number) => slotsOf(event)[index]?.focus();
+  const separators = (): ReadonlySet<number> => {
+    const after = new Set<number>();
+    const groups = live(options.groups);
+    if (groups && groups.length > 1) {
+      let sum = 0;
+      for (const size of groups.slice(0, -1)) {
+        sum += size;
+        after.add(sum - 1);
+      }
+    }
+    return after;
+  };
+  return {
+    ...baseController(store),
+    getValue,
+    getLength: length,
+    hasSeparatorAfter: (index) => separators().has(index),
+    getRootProps: () => ({
+      attributes: {
+        ...semanticPart("input-otp", "root", { disabled: disabled() }),
+        role: "group",
+        "aria-label": "One-time password",
+      },
+    }),
+    getSeparatorProps: () => ({
+      attributes: { ...semanticPart("input-otp", "separator"), "aria-hidden": true },
+    }),
+    getSlotProps: (index) => {
+      const pattern = live(options.pattern);
+      return {
+        attributes: {
+          ...semanticPart("input-otp", "slot", {
+            disabled: disabled(),
+            highlighted: store.getState().active === index,
+          }),
+          type: "text",
+          inputmode: pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric",
+          maxlength: 1,
+          value: getValue()[index] ?? "",
+          disabled: disabled() || undefined,
+          "aria-label": `Digit ${index + 1}`,
+          autocomplete: index === 0 ? "one-time-code" : undefined,
+        },
+        listeners: {
+          input: (event) => {
+            const typed = (event.currentTarget as SlotFields | null)?.value;
+            const char = typeof typed === "string" ? typed.slice(-1) : "";
+            if (!rule().test(char)) return;
+            const slots = getValue().split("");
+            slots[index] = char;
+            update(slots.join("").slice(0, length()));
+            if (index + 1 < length()) focusSlot(event, index + 1);
+          },
+          keydown: (event) => {
+            if (keyIs(event, "Backspace")) {
+              const slots = getValue().split("");
+              if (slots[index]) {
+                slots[index] = "";
+                update(slots.join(""));
+              } else if (index > 0) {
+                slots[index - 1] = "";
+                update(slots.join(""));
+                focusSlot(event, index - 1);
+              }
+            } else if (keyIs(event, "ArrowLeft") && index > 0) {
+              prevent(event);
+              focusSlot(event, index - 1);
+            } else if (keyIs(event, "ArrowRight") && index < length() - 1) {
+              prevent(event);
+              focusSlot(event, index + 1);
+            }
+          },
+          paste: (event) => {
+            prevent(event);
+            const data = (event as WeiUIEvent & PasteFields).clipboardData;
+            const pasted = data?.getData?.("text");
+            const text = (typeof pasted === "string" ? pasted : "")
+              .replace(/\s/g, "")
+              .slice(0, length());
+            // Only the characters the pattern takes are kept.
+            const accepted = text
+              .split("")
+              .filter((char) => rule().test(char))
+              .join("")
+              .slice(0, length());
+            update(accepted);
+            focusSlot(event, Math.min(accepted.length, length() - 1));
+          },
+          focus: (event) => {
+            setActive(index);
+            // A slot holds one character: focusing it selects that character, so typing replaces it.
+            const slot = event.currentTarget as SlotFields | null;
+            slot?.select?.();
+          },
+          blur: () => {
+            if (store.getState().active === index) setActive(undefined);
+          },
+        },
+      };
+    },
+  };
+}

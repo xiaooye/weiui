@@ -1,16 +1,10 @@
 "use client";
+import type { CommandPaletteRecent } from "@weiui/core";
 import { matchSorter } from "match-sorter";
-import {
-  forwardRef,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { forwardRef, type ReactNode, useEffect, useRef } from "react";
 import { useFocusTrap } from "../../headless";
+import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { Spinner } from "../Spinner";
@@ -62,7 +56,7 @@ function readRecent(storageKey: string): string[] {
   }
 }
 
-function writeRecent(storageKey: string, ids: string[]) {
+function writeRecent(storageKey: string, ids: readonly string[]) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(storageKey, JSON.stringify(ids.slice(0, 5)));
@@ -71,35 +65,19 @@ function writeRecent(storageKey: string, ids: string[]) {
   }
 }
 
-/**
- * Parse a shortcut string like "Cmd+K" or "Ctrl+Shift+P" and return a
- * predicate that returns true when the given KeyboardEvent matches.
- */
-function parseShortcut(shortcut: string): (e: KeyboardEvent) => boolean {
-  const parts = shortcut.split("+").map((p) => p.trim().toLowerCase());
-  let needsMeta = false;
-  let needsCtrl = false;
-  let needsShift = false;
-  let needsAlt = false;
-  let key = "";
-  for (const p of parts) {
-    if (p === "cmd" || p === "meta" || p === "⌘") needsMeta = true;
-    else if (p === "ctrl" || p === "control") needsCtrl = true;
-    else if (p === "shift" || p === "⇧") needsShift = true;
-    else if (p === "alt" || p === "option" || p === "⌥") needsAlt = true;
-    else key = p;
-  }
-  return (e: KeyboardEvent) => {
-    if (needsMeta && !e.metaKey) return false;
-    if (needsCtrl && !e.ctrlKey) return false;
-    if (needsShift && !e.shiftKey) return false;
-    if (needsAlt && !e.altKey) return false;
-    // When no meta/ctrl is required and the user IS holding them, ignore
-    // so "p" doesn't fire when the user presses Cmd+P.
-    if (!needsMeta && e.metaKey) return false;
-    if (!needsCtrl && e.ctrlKey) return false;
-    return e.key.toLowerCase() === key;
-  };
+/** Where the palette of `id` keeps its recent commands: this browser's storage. */
+function recentStorage(id: string | undefined): CommandPaletteRecent | undefined {
+  if (!id) return undefined;
+  const storageKey = `wui-cp-recent-${id}`;
+  return { read: () => readRecent(storageKey), write: (ids) => writeRecent(storageKey, ids) };
+}
+
+/** Fuzzy search: ranked by match-sorter over `label` (first) and `group`. */
+function rankCommands(items: readonly CommandItem[], query: string): CommandItem[] {
+  return matchSorter(items, query, {
+    keys: ["label", "group"],
+    threshold: matchSorter.rankings.CONTAINS,
+  });
 }
 
 export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
@@ -119,187 +97,46 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     },
     _ref,
   ) => {
-    const [internalOpen, setInternalOpen] = useState(false);
-    const isOpen = controlledOpen ?? internalOpen;
-    const setOpen = useCallback(
-      (v: boolean) => {
-        if (controlledOpen === undefined) setInternalOpen(v);
-        onOpenChange?.(v);
-      },
-      [controlledOpen, onOpenChange],
-    );
-
-    const [query, setQuery] = useState("");
-    const [highlightedIndex, setHighlightedIndex] = useState(0);
-    const [recentIds, setRecentIds] = useState<string[]>([]);
+    const controller = useCommandPalette<CommandItem>({
+      items,
+      open: controlledOpen,
+      onOpenChange,
+      onSelect: (item) => item.onSelect?.(),
+      filter: rankCommands,
+      recent: recentStorage(paletteId),
+      loading,
+      label,
+    });
+    const isOpen = controller.isOpen();
     const inputRef = useRef<HTMLInputElement>(null);
     const dialogRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
-    const listboxId = useId();
-
-    const storageKey = paletteId ? `wui-cp-recent-${paletteId}` : null;
 
     // Focus trap keeps Tab inside the dialog
     useFocusTrap(dialogRef, isOpen);
 
-    // Load recent IDs when opened
-    useEffect(() => {
-      if (isOpen && storageKey) {
-        setRecentIds(readRecent(storageKey));
-      }
-    }, [isOpen, storageKey]);
-
-    // Fuzzy filter: when query empty, show full list; otherwise rank by
-    // match-sorter over `label` (primary) and `group` (secondary).
-    const filtered = useMemo(() => {
-      if (query.trim() === "") return items;
-      return matchSorter(items, query, {
-        keys: ["label", "group"],
-        threshold: matchSorter.rankings.CONTAINS,
-      });
-    }, [items, query]);
-
-    // Build recent items list (only when input is empty)
-    const isInputEmpty = query.trim() === "";
-    const recentItems =
-      isInputEmpty && recentIds.length > 0
-        ? recentIds
-            .map((id) => items.find((it) => it.id === id))
-            .filter((it): it is CommandItem => Boolean(it))
-        : [];
-
-    // Flatten for keyboard nav: recents first (if shown), then rest of filtered
-    // (deduped against recents).
-    const recentSet = new Set(recentItems.map((it) => it.id));
-    const restItems = filtered.filter((it) => !recentSet.has(it.id));
-    const flatItems = [...recentItems, ...restItems];
-
-    // Group the non-recent items. When fuzzy ranking is active (query non-empty)
-    // we preserve match-sorter order and bucket into a single nameless group
-    // so grouping doesn't fight the ranking.
-    const groups = new Map<string, CommandItem[]>();
-    if (isInputEmpty) {
-      for (const item of restItems) {
-        const group = item.group || "";
-        if (!groups.has(group)) groups.set(group, []);
-        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        groups.get(group)!.push(item);
-      }
-    } else {
-      groups.set("", restItems);
-    }
-
     useEffect(() => {
       if (isOpen) {
         previousFocusRef.current = document.activeElement as HTMLElement;
-        setQuery("");
-        setHighlightedIndex(0);
+        controller.opened();
         requestAnimationFrame(() => inputRef.current?.focus());
       } else if (previousFocusRef.current) {
         previousFocusRef.current.focus();
         previousFocusRef.current = null;
       }
-    }, [isOpen]);
-
-    const selectItem = useCallback(
-      (item: CommandItem) => {
-        if (item.disabled) return;
-        item.onSelect?.();
-        if (storageKey) {
-          const next = [item.id, ...recentIds.filter((x) => x !== item.id)].slice(0, 5);
-          setRecentIds(next);
-          writeRecent(storageKey, next);
-        }
-        setOpen(false);
-      },
-      [recentIds, setOpen, storageKey],
-    );
-
-    // Global Cmd/Ctrl+K toggle + per-item shortcut execution when open.
-    useEffect(() => {
-      const shortcutItems = items.filter((i) => i.shortcut && !i.disabled);
-      const matchers = shortcutItems.map((item) => ({
-        item,
-        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        matches: parseShortcut(item.shortcut!),
-      }));
-      const handleGlobalKey = (e: KeyboardEvent) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          setOpen(!isOpen);
-          return;
-        }
-        // Per-item shortcuts fire only while the palette is open so we
-        // don't hijack consumer shortcuts globally.
-        if (!isOpen) return;
-        for (const { item, matches } of matchers) {
-          if (matches(e)) {
-            e.preventDefault();
-            selectItem(item);
-            return;
-          }
-        }
-      };
-      document.addEventListener("keydown", handleGlobalKey);
-      return () => document.removeEventListener("keydown", handleGlobalKey);
-    }, [isOpen, setOpen, items, selectItem]);
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          setHighlightedIndex((p) => {
-            let next = p + 1;
-            while (next < flatItems.length && flatItems[next]?.disabled) next++;
-            return next < flatItems.length ? next : p;
-          });
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          setHighlightedIndex((p) => {
-            let next = p - 1;
-            while (next >= 0 && flatItems[next]?.disabled) next--;
-            return next >= 0 ? next : p;
-          });
-          break;
-        case "Enter":
-          e.preventDefault();
-          if (flatItems[highlightedIndex] && !flatItems[highlightedIndex]?.disabled) {
-            // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-            selectItem(flatItems[highlightedIndex]!);
-          }
-          break;
-        case "Escape":
-          setOpen(false);
-          break;
-      }
-    };
+    }, [isOpen, controller]);
 
     if (!isOpen) return null;
 
-    const activeDescendant = flatItems[highlightedIndex]
-      ? `${listboxId}-item-${flatItems[highlightedIndex].id}`
-      : undefined;
+    const groups = controller.getGroups();
 
-    const hasAnyResults = flatItems.length > 0;
-
-    function renderItem(item: CommandItem) {
-      const flatIdx = flatItems.indexOf(item);
+    function renderItem(item: CommandItem, index: number) {
       return (
-        // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+        // The input keeps focus and points at the highlighted command: an item takes no focus.
         <div
           key={item.id}
-          id={`${listboxId}-item-${item.id}`}
+          {...domProps(controller.getItemProps(index))}
           className="wui-command__item"
-          role="option"
-          aria-selected={flatIdx === highlightedIndex}
-          aria-disabled={item.disabled || undefined}
-          data-highlighted={flatIdx === highlightedIndex || undefined}
-          data-disabled={item.disabled || undefined}
-          onClick={() => {
-            if (!item.disabled) selectItem(item);
-          }}
         >
           {item.icon && (
             <span className="wui-command__item-icon" aria-hidden="true">
@@ -314,20 +151,11 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     return (
       <Portal>
-        {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
-        <div
-          className="wui-command-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-          role="presentation"
-        >
+        <div {...domProps(controller.getOverlayProps())} className="wui-command-overlay">
           <div
             ref={dialogRef}
+            {...domProps(controller.getContentProps())}
             className={cn("wui-command", className)}
-            role="dialog"
-            aria-label={label || "Command palette"}
-            aria-modal="true"
           >
             <div className="wui-command__input-wrapper">
               <span className="wui-command__icon" aria-hidden="true">
@@ -335,57 +163,43 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               </span>
               <input
                 ref={inputRef}
+                {...domProps(controller.getInputProps(), { placeholder })}
                 className="wui-command__input"
-                placeholder={placeholder}
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setHighlightedIndex(0);
-                }}
-                onKeyDown={handleKeyDown}
-                role="combobox"
-                aria-expanded={true}
-                aria-controls={listboxId}
-                aria-activedescendant={activeDescendant}
-                aria-autocomplete="list"
+                // React names the event of each keystroke `onChange`; Core keeps what was typed.
+                onChange={(event) => controller.setQuery(event.currentTarget.value)}
               />
             </div>
-            <div
-              className="wui-command__list"
-              role="listbox"
-              id={listboxId}
-              aria-busy={loading || undefined}
-            >
+            <div {...domProps(controller.getListProps())} className="wui-command__list">
               {loading ? (
-                <div className="wui-command-palette__loading" aria-live="polite">
+                <div
+                  {...domProps(controller.getLoadingProps())}
+                  className="wui-command-palette__loading"
+                >
                   <Spinner size="sm" label={loadingLabel} />
                   <span className="wui-command-palette__loading-label" aria-hidden="true">
                     {loadingLabel}
                   </span>
                 </div>
-              ) : hasAnyResults ? (
-                <>
-                  {recentItems.length > 0 && (
-                    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                    <div role="group" aria-label="Recent">
-                      <div className="wui-command__group-label">Recent</div>
-                      {recentItems.map((item) => renderItem(item))}
-                    </div>
-                  )}
-                  {Array.from(groups.entries()).map(([groupName, groupItems]) =>
-                    groupItems.length === 0 ? null : (
-                      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                      <div key={groupName || "_"} role="group" aria-label={groupName || undefined}>
-                        {groupName && <div className="wui-command__group-label">{groupName}</div>}
-                        {groupItems.map((item) => renderItem(item))}
+              ) : groups.length > 0 ? (
+                groups.map((group) => (
+                  <div key={group.key} {...domProps(controller.getGroupProps(group))}>
+                    {group.label && (
+                      <div
+                        {...domProps(controller.getGroupLabelProps(group))}
+                        className="wui-command__group-label"
+                      >
+                        {group.label}
                       </div>
-                    ),
-                  )}
-                </>
+                    )}
+                    {group.entries.map(({ item, index }) => renderItem(item, index))}
+                  </div>
+                ))
               ) : emptyState ? (
                 emptyState
               ) : (
-                <div className="wui-command__empty">{emptyText}</div>
+                <div {...domProps(controller.getEmptyProps())} className="wui-command__empty">
+                  {emptyText}
+                </div>
               )}
             </div>
           </div>

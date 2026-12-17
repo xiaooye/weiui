@@ -1,0 +1,7 @@
+RegistryComponentSchema	type
+RegistryExampleSchema	type
+RegistryIndex	type
+RegistryPropSchema	type
+RegistryRuntimeMetadata	type
+defaultLoadComponent	value
+defaultLoadIndex	value

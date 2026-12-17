@@ -1,0 +1,57 @@
+import {
+  type ColorPickerController,
+  type ColorPickerFormat,
+  createColorPickerController,
+} from "@weiui/core";
+import { useEffect } from "react";
+import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useId } from "../../hooks/use-id";
+import { measureElement } from "../Slider/page";
+
+export interface UseColorPickerOptions {
+  /** The root's ID. Generated when absent. */
+  id?: string;
+  /** The color, when the owner holds it. */
+  value?: string;
+  /** The color at first, when the picker holds it itself. @default "#000000" */
+  defaultValue?: string;
+  /** Called with the color a change asks for. */
+  onChange?: (color: string) => void;
+  disabled?: boolean;
+  /** The picker's accessible name. */
+  label?: string;
+  /** Whether there is an alpha slider. */
+  showAlpha?: boolean;
+  /** The opacity at first, 0–1. @default 1 */
+  defaultAlpha?: number;
+  /** The output format, when the owner holds it. */
+  format?: ColorPickerFormat;
+  onFormatChange?: (format: ColorPickerFormat) => void;
+}
+
+/**
+ * Core's color picker, bound to the calling component: the component renders again when the
+ * picker changes, and the controller always reads the options of the latest render.
+ */
+export function useColorPicker(options: UseColorPickerOptions): ColorPickerController {
+  const generatedId = useId("color-picker");
+  const latest = useLatest(options);
+  const [controller] = useCoreController(() =>
+    createColorPickerController({
+      id: options.id ?? generatedId,
+      defaultValue: options.defaultValue,
+      defaultAlpha: options.defaultAlpha,
+      value: () => latest.current.value,
+      onChange: (color) => latest.current.onChange?.(color),
+      disabled: () => latest.current.disabled ?? false,
+      label: () => latest.current.label,
+      showAlpha: () => latest.current.showAlpha ?? false,
+      format: () => latest.current.format,
+      onFormatChange: (format) => latest.current.onFormatChange?.(format),
+      measure: measureElement,
+    }),
+  );
+  // The live region's timer lives no longer than the picker on the page.
+  useEffect(() => () => controller.dispose(), [controller]);
+  return controller;
+}

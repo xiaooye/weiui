@@ -45,7 +45,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` is everything CI runs, in CI's order: `lint` (Biome: lint, format, import order — warnings fail), `check:boundaries`, `build`, `typecheck` (every TypeScript package and the docs app), `test`, `check:parity`, `check:ssr`, `check:fixtures`, the token contrast validation. `pnpm lint:fix` applies the safe fixes and formats.
+`pnpm verify` is everything CI runs, in CI's order: `lint` (Biome: lint, format, import order — warnings fail), `check:exemptions` (lint and type-check exemptions only go down), `check:boundaries`, `build`, `check:api` (every entry point's exported names match the snapshots in `scripts/baselines/api`), `check:size` (every entry point within its budget in `scripts/baselines/size.txt`), `typecheck` (every TypeScript package and the docs app), `test`, `check:parity`, `check:ssr`, `check:fixtures`, the token contrast validation. `pnpm lint:fix` applies the safe fixes and formats. A meant change to the public API or to a size goes in with `pnpm api:update` / `pnpm size:update`, so it shows in the diff.
 
 A `biome-ignore … baseline 2026-12-16` comment marks a finding that was in the code before the linter was: it is a debt, not a precedent. Settle it when you rework that code, and never add a new one with that reason.
 

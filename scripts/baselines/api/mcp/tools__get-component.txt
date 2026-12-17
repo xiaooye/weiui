@@ -1,0 +1,4 @@
+GetComponentDeps	type
+GetComponentInput	type
+GetComponentOutput	type
+getComponent	value

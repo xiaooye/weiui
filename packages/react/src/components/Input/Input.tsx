@@ -1,8 +1,9 @@
 "use client";
-import { type ChangeEvent, forwardRef, type ReactNode, useCallback, useRef, useState } from "react";
-import { useControllable } from "../../headless";
+import { forwardRef, type ReactNode, useCallback, useRef } from "react";
+import { useInput } from "../../headless/components/Input/use-input";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
-import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
+import { useFieldController } from "../Field/Field";
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
@@ -30,6 +31,8 @@ export interface InputProps
   revealable?: boolean;
 }
 
+function keepTyped() {}
+
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
@@ -46,22 +49,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       type,
       value,
       defaultValue,
-      onChange,
       maxLength,
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
-    const ctx = useFieldContext();
-    const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
-    const hasAddons = Boolean(startAddon || endAddon);
-    const showReveal = Boolean(revealable && type === "password");
-    const hasGroupChrome = Boolean(
-      hasAddons || clearable || prefix || suffix || showCount || showReveal,
-    );
-    const [revealed, setRevealed] = useState(false);
-    const resolvedType = showReveal && revealed ? "text" : type;
-
+    const field = useFieldController();
     const innerRef = useRef<HTMLInputElement | null>(null);
     const setRefs = useCallback(
       (node: HTMLInputElement | null) => {
@@ -71,20 +65,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           (ref as React.MutableRefObject<HTMLInputElement | null>).current = node;
       },
       [ref],
-    );
-
-    const [internalValue, setInternalValue] = useControllable<string>({
-      value: value as string | undefined,
-      defaultValue: (defaultValue as string | undefined) ?? "",
-      onChange: undefined,
-    });
-
-    const handleChange = useCallback(
-      (e: ChangeEvent<HTMLInputElement>) => {
-        setInternalValue(e.target.value);
-        onChange?.(e);
-      },
-      [onChange, setInternalValue],
     );
 
     const handleClear = useCallback(() => {
@@ -98,49 +78,53 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       // Synthesize change for React consumers that listen via onChange.
       const event = new Event("change", { bubbles: true });
       input.dispatchEvent(event);
-      setInternalValue("");
       input.focus();
-    }, [setInternalValue]);
+    }, []);
 
-    // Field context auto-wires id, aria-describedby, aria-invalid when not explicitly set.
-    const resolvedId = props.id ?? ctx?.fieldId;
-    const resolvedDescribedBy = computeFieldDescribedBy(
-      ctx,
-      props["aria-describedby"] as string | undefined,
+    const input = useInput({
+      type,
+      defaultValue: defaultValue === undefined ? undefined : String(defaultValue),
+      value: value === undefined ? undefined : String(value),
+      maxLength,
+      clearable,
+      showCount,
+      revealable,
+      id: props.id,
+      describedBy,
+      invalid,
+      disabled: props.disabled,
+      readOnly: props.readOnly,
+      field,
+      onClear: handleClear,
+    });
+
+    const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
+    const hasAddons = Boolean(startAddon || endAddon);
+    const showReveal = input.hasRevealToggle();
+    const hasGroupChrome = Boolean(
+      hasAddons || clearable || prefix || suffix || showCount || showReveal,
     );
-    const resolvedInvalid = invalid ?? ctx?.hasError ?? undefined;
-    const resolvedDisabled = props.disabled ?? ctx?.disabled;
-
-    const currentValue = internalValue ?? "";
-    const showClear =
-      clearable &&
-      typeof currentValue === "string" &&
-      currentValue.length > 0 &&
-      !resolvedDisabled &&
-      !props.readOnly;
-    const countValue = currentValue.length;
+    const resolvedDisabled = input.isDisabled();
 
     const inputEl = (
       <input
-        ref={setRefs}
-        className={cn(
-          "wui-input",
-          sizeClass,
-          resolvedDisabled && "wui-input--disabled",
-          (hasAddons || hasGroupChrome) && "wui-input--with-addons",
-          !hasGroupChrome && className,
-        )}
-        type={resolvedType}
-        aria-invalid={resolvedInvalid || undefined}
-        data-invalid={resolvedInvalid || undefined}
-        aria-describedby={resolvedDescribedBy}
-        value={value as string | undefined}
-        defaultValue={defaultValue as string | undefined}
-        onChange={handleChange}
-        maxLength={maxLength}
-        {...props}
-        disabled={resolvedDisabled}
-        id={resolvedId}
+        {...domProps(input.getInputProps(), {
+          ref: setRefs,
+          className: cn(
+            "wui-input",
+            sizeClass,
+            resolvedDisabled && "wui-input--disabled",
+            (hasAddons || hasGroupChrome) && "wui-input--with-addons",
+            !hasGroupChrome && className,
+          ),
+          value: value as string | undefined,
+          defaultValue: defaultValue as string | undefined,
+          maxLength,
+          // React asks a field that is given a value for an `onChange`; Core takes the typing from
+          // the input event.
+          onChange: value === undefined ? undefined : keepTyped,
+          ...props,
+        })}
       />
     );
 
@@ -148,26 +132,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
     return (
       <div
-        className={cn("wui-input-group", sizeClass, className)}
-        data-invalid={resolvedInvalid || undefined}
+        {...domProps(input.getGroupProps(), {
+          className: cn("wui-input-group", sizeClass, className),
+        })}
       >
         {startAddon && <span className="wui-input-group__addon">{startAddon}</span>}
         {prefix && <span className="wui-input-group__prefix">{prefix}</span>}
         {inputEl}
         {showCount && (
-          <span className="wui-input-group__count" aria-live="polite">
-            {countValue}
-            {maxLength !== undefined ? ` / ${maxLength}` : ""}
+          <span {...domProps(input.getCountProps(), { className: "wui-input-group__count" })}>
+            {input.getCountText()}
           </span>
         )}
-        {showClear && (
-          <button
-            type="button"
-            aria-label="Clear input"
-            className="wui-input-group__clear"
-            onClick={handleClear}
-            tabIndex={-1}
-          >
+        {input.hasClearButton() && (
+          <button {...domProps(input.getClearProps(), { className: "wui-input-group__clear" })}>
             <svg
               viewBox="0 0 24 24"
               width="14"
@@ -185,14 +163,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           </button>
         )}
         {showReveal && (
-          <button
-            type="button"
-            aria-label={revealed ? "Hide password" : "Show password"}
-            aria-pressed={revealed}
-            className="wui-input-group__reveal"
-            onClick={() => setRevealed((v) => !v)}
-          >
-            {revealed ? (
+          <button {...domProps(input.getRevealProps(), { className: "wui-input-group__reveal" })}>
+            {input.isRevealed() ? (
               <svg
                 viewBox="0 0 24 24"
                 width="16"

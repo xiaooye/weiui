@@ -47,10 +47,16 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Exemptions only go down
+        run: pnpm check:exemptions
       - name: Enforce package boundaries
         run: pnpm check:boundaries
       - name: Build all packages and docs
         run: pnpm build
+      - name: Public API matches its snapshots
+        run: pnpm check:api
+      - name: Entry points within their size budgets
+        run: pnpm check:size
       - name: Type-check every package and the docs app
         run: pnpm typecheck
       - name: Run unit, adapter contract and docs tests

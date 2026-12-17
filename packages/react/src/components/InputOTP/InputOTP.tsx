@@ -1,5 +1,7 @@
 "use client";
-import { Fragment, forwardRef, useRef, useState } from "react";
+import { Fragment, forwardRef } from "react";
+import { useInputOTP } from "../../headless/components/InputOTP/use-input-otp";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export type InputOTPPattern = "numeric" | "alphanumeric" | RegExp;
@@ -25,18 +27,10 @@ export interface InputOTPProps {
   className?: string;
 }
 
-const PATTERNS: Record<string, RegExp> = {
-  numeric: /^[0-9]$/,
-  alphanumeric: /^[0-9a-zA-Z]$/,
-};
+/** What a field with a `value` needs beside it: the typing itself is handled on the input event. */
+function keepTyped() {}
 
-function patternFor(p: InputOTPPattern | undefined): RegExp {
-  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  if (!p) return PATTERNS.numeric!;
-  if (p instanceof RegExp) return p;
-  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  return PATTERNS[p] ?? PATTERNS.numeric!;
-}
+const slotIndexes = (length: number) => Array.from({ length }, (_, index) => index);
 
 export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
   (
@@ -53,105 +47,37 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
     },
     ref,
   ) => {
-    const [internal, setInternal] = useState(defaultValue.slice(0, length));
-    const slots = controlled !== undefined ? controlled.slice(0, length) : internal;
-    const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-    const rule = patternFor(pattern);
-
-    const update = (next: string) => {
-      const safe = next.slice(0, length);
-      if (controlled === undefined) setInternal(safe);
-      onChange?.(safe);
-      if (safe.length === length && onComplete) onComplete(safe);
-    };
-
-    const handleChange = (i: number, e: React.ChangeEvent<HTMLInputElement>) => {
-      const char = e.target.value.slice(-1);
-      if (!rule.test(char)) return;
-      const arr = slots.split("");
-      arr[i] = char;
-      const next = arr.join("").slice(0, length);
-      update(next);
-      if (i + 1 < length) inputRefs.current[i + 1]?.focus();
-    };
-
-    const handleKeyDown = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Backspace") {
-        const arr = slots.split("");
-        if (arr[i]) {
-          arr[i] = "";
-          update(arr.join(""));
-        } else if (i > 0) {
-          arr[i - 1] = "";
-          update(arr.join(""));
-          inputRefs.current[i - 1]?.focus();
-        }
-      } else if (e.key === "ArrowLeft" && i > 0) {
-        e.preventDefault();
-        inputRefs.current[i - 1]?.focus();
-      } else if (e.key === "ArrowRight" && i < length - 1) {
-        e.preventDefault();
-        inputRefs.current[i + 1]?.focus();
-      }
-    };
-
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-      e.preventDefault();
-      const text = e.clipboardData.getData("text").replace(/\s/g, "").slice(0, length);
-      // Apply pattern: filter out chars that don't match
-      const filtered = text
-        .split("")
-        .filter((ch) => rule.test(ch))
-        .join("")
-        .slice(0, length);
-      update(filtered);
-      const focusIdx = Math.min(filtered.length, length - 1);
-      inputRefs.current[focusIdx]?.focus();
-    };
-
-    // Compute group boundaries — indices that should show a separator *after* them.
-    const separatorAfter = new Set<number>();
-    if (groups && groups.length > 1) {
-      let acc = 0;
-      for (let k = 0; k < groups.length - 1; k++) {
-        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        acc += groups[k]!;
-        separatorAfter.add(acc - 1);
-      }
-    }
+    const otp = useInputOTP({
+      length,
+      defaultValue,
+      value: controlled,
+      pattern,
+      groups,
+      disabled,
+      onChange,
+      onComplete,
+    });
 
     return (
-      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
-        className={cn("wui-input-otp", className)}
-        role="group"
-        aria-label="One-time password"
+        {...domProps(otp.getRootProps(), { className: cn("wui-input-otp", className) })}
       >
-        {Array.from({ length }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+        {/* A slot is its position: the slots never reorder, so the position is its key. */}
+        {slotIndexes(otp.getLength()).map((i) => (
           <Fragment key={i}>
             <input
-              ref={(el) => {
-                inputRefs.current[i] = el;
-              }}
-              type="text"
-              inputMode={
-                pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric"
-              }
-              maxLength={1}
-              className="wui-input-otp__slot"
-              value={slots[i] ?? ""}
-              disabled={disabled}
-              aria-label={`Digit ${i + 1}`}
-              autoComplete={i === 0 ? "one-time-code" : undefined}
-              onChange={(e) => handleChange(i, e)}
-              onKeyDown={(e) => handleKeyDown(i, e)}
-              onPaste={handlePaste}
-              onFocus={(e) => e.target.select()}
+              {...domProps(otp.getSlotProps(i), {
+                className: "wui-input-otp__slot",
+                // React asks a field that is given a value for an `onChange`; Core takes the
+                // typing from the input event.
+                onChange: keepTyped,
+              })}
             />
-            {separatorAfter.has(i) && (
-              <span className="wui-input-otp__separator" aria-hidden="true">
+            {otp.hasSeparatorAfter(i) && (
+              <span
+                {...domProps(otp.getSeparatorProps(), { className: "wui-input-otp__separator" })}
+              >
                 -
               </span>
             )}

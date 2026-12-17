@@ -1,8 +1,9 @@
 "use client";
-import { type ChangeEvent, forwardRef, useCallback, useEffect, useRef } from "react";
-import { useControllable } from "../../headless";
+import { forwardRef, useCallback, useEffect, useRef } from "react";
+import { useTextarea } from "../../headless/components/Textarea/use-textarea";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
-import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
+import { useFieldController } from "../Field/Field";
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Marks the textarea as invalid. Falls back to the parent `<Field>` error state when omitted. */
@@ -19,6 +20,8 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
   showCount?: boolean;
 }
 
+function keepTyped() {}
+
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
   (
     {
@@ -31,21 +34,27 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       showCount,
       value,
       defaultValue,
-      onChange,
       maxLength,
+      "aria-describedby": describedBy,
       ...props
     },
     ref,
   ) => {
-    const ctx = useFieldContext();
+    const field = useFieldController();
+    const textarea = useTextarea({
+      defaultValue: defaultValue === undefined ? undefined : String(defaultValue),
+      value: value === undefined ? undefined : String(value),
+      maxLength,
+      autosize,
+      minRows,
+      maxRows,
+      id: props.id,
+      describedBy,
+      invalid,
+      disabled: props.disabled,
+      field,
+    });
     const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
-    const resolvedId = props.id ?? ctx?.fieldId;
-    const resolvedDescribedBy = computeFieldDescribedBy(
-      ctx,
-      props["aria-describedby"] as string | undefined,
-    );
-    const resolvedInvalid = invalid ?? ctx?.hasError ?? undefined;
-    const resolvedDisabled = props.disabled ?? ctx?.disabled;
 
     const innerRef = useRef<HTMLTextAreaElement | null>(null);
     const setRefs = useCallback(
@@ -58,77 +67,54 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       [ref],
     );
 
-    const [internalValue, setInternalValue] = useControllable<string>({
-      value: value as string | undefined,
-      defaultValue: (defaultValue as string | undefined) ?? "",
-      onChange: undefined,
-    });
-
-    const resize = useCallback(() => {
-      if (!autosize) return;
-      const ta = innerRef.current;
-      if (!ta) return;
-      const styles = typeof window !== "undefined" ? window.getComputedStyle(ta) : null;
-      const lineHeight = styles ? parseFloat(styles.lineHeight) || 20 : 20;
-      const paddingY = styles
-        ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
-        : 0;
-      const borderY = styles
-        ? (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0)
-        : 0;
-      ta.style.height = "auto";
-      const scrollH = ta.scrollHeight;
-      const minH = minRows * lineHeight + paddingY + borderY;
-      const maxH = maxRows * lineHeight + paddingY + borderY;
-      const clamped = Math.min(Math.max(scrollH, minH), maxH);
-      ta.style.height = `${clamped}px`;
-      ta.style.overflowY = scrollH > maxH ? "auto" : "hidden";
-    }, [autosize, minRows, maxRows]);
-
-    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+    // Fits the height to the content, after every render: whatever changed the content, typing or
+    // an owner's new value, has been rendered by then. The page measures; Core decides the height.
     useEffect(() => {
-      if (autosize) resize();
-    }, [autosize, resize, internalValue]);
-
-    const handleChange = useCallback(
-      (e: ChangeEvent<HTMLTextAreaElement>) => {
-        setInternalValue(e.target.value);
-        onChange?.(e);
-        if (autosize) resize();
-      },
-      [autosize, onChange, resize, setInternalValue],
-    );
-
-    const currentValue = internalValue ?? "";
-    const countValue = typeof currentValue === "string" ? currentValue.length : 0;
+      const ta = innerRef.current;
+      if (!ta || !textarea.isAutosize()) return;
+      const styles = typeof window !== "undefined" ? window.getComputedStyle(ta) : null;
+      ta.style.height = "auto";
+      const fit = textarea.fit({
+        scrollHeight: ta.scrollHeight,
+        lineHeight: styles ? parseFloat(styles.lineHeight) || 20 : 20,
+        paddingY: styles
+          ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
+          : 0,
+        borderY: styles
+          ? (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0)
+          : 0,
+      });
+      ta.style.height = `${fit.height}px`;
+      ta.style.overflowY = fit.overflowY;
+    });
 
     const textareaEl = (
       <textarea
-        ref={setRefs}
-        className={cn("wui-input", sizeClass, showCount ? "wui-textarea--with-count" : className)}
-        aria-invalid={resolvedInvalid || undefined}
-        data-invalid={resolvedInvalid || undefined}
-        aria-describedby={resolvedDescribedBy}
-        value={value as string | undefined}
-        defaultValue={defaultValue as string | undefined}
-        onChange={handleChange}
-        onInput={autosize ? resize : undefined}
-        maxLength={maxLength}
-        rows={autosize ? minRows : props.rows}
-        {...props}
-        disabled={resolvedDisabled}
-        id={resolvedId}
+        {...domProps(textarea.getTextareaProps(), {
+          ref: setRefs,
+          className: cn("wui-input", sizeClass, showCount ? "wui-textarea--with-count" : className),
+          value: value as string | undefined,
+          defaultValue: defaultValue as string | undefined,
+          maxLength,
+          // React asks a field that is given a value for an `onChange`; Core takes the typing from
+          // the input event.
+          onChange: value === undefined ? undefined : keepTyped,
+          ...props,
+        })}
       />
     );
 
     if (!showCount) return textareaEl;
 
     return (
-      <div className={cn("wui-textarea-wrapper", className)}>
+      <div
+        {...domProps(textarea.getWrapperProps(), {
+          className: cn("wui-textarea-wrapper", className),
+        })}
+      >
         {textareaEl}
-        <span className="wui-textarea__count" aria-live="polite">
-          {countValue}
-          {maxLength !== undefined ? ` / ${maxLength}` : ""}
+        <span {...domProps(textarea.getCountProps(), { className: "wui-textarea__count" })}>
+          {textarea.getCountText()}
         </span>
       </div>
     );

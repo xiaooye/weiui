@@ -1,3 +1,4 @@
+import { createToastQueue } from "@weiui/core";
 import type { ReactNode } from "react";
 
 type ToastVariant = "default" | "success" | "destructive" | "warning" | "loading";
@@ -18,42 +19,32 @@ interface ToastItem {
 
 type Listener = () => void;
 
-let toasts: ToastItem[] = [];
-let listeners: Listener[] = [];
-let counter = 0;
-
-function emit() {
-  // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  listeners.forEach((l) => l());
-}
+/**
+ * The one queue every `toast()` call writes to and every `<Toaster>` shows. Creating it reads no
+ * clock and touches no page, so importing this module is safe anywhere.
+ */
+const queue = createToastQueue<ToastItem>();
 
 export function addToast(
   props: Omit<ToastItem, "id" | "duration"> & { duration?: number },
 ): string {
-  const id = `toast-${++counter}`;
-  toasts = [...toasts, { ...props, id, duration: props.duration ?? 5000 }];
-  emit();
-  return id;
+  return queue.add(props);
 }
 
 export function updateToast(id: string, partial: Partial<Omit<ToastItem, "id">>) {
-  toasts = toasts.map((t) => (t.id === id ? { ...t, ...partial } : t));
-  emit();
+  queue.update(id, partial);
 }
 
 export function removeToast(id: string) {
-  toasts = toasts.filter((t) => t.id !== id);
-  emit();
+  queue.dismiss(id);
 }
 
 export function getToasts(): ToastItem[] {
-  return toasts;
+  // The queue hands out a read-only view; this function's signature has always said a plain array.
+  return queue.getToasts() as ToastItem[];
 }
 export function subscribe(listener: Listener): () => void {
-  listeners = [...listeners, listener];
-  return () => {
-    listeners = listeners.filter((l) => l !== listener);
-  };
+  return queue.subscribe(() => listener());
 }
 
 // Convenience functions
@@ -71,8 +62,7 @@ toast.dismiss = (id?: string) => {
     removeToast(id);
     return;
   }
-  toasts = [];
-  emit();
+  queue.dismissAll();
 };
 
 type PromiseMessages<T> = {
@@ -94,7 +84,7 @@ toast.promise = function promise<T>(p: Promise<T>, messages: PromiseMessages<T>)
           ? (messages.success as (v: T) => ReactNode)(value)
           : messages.success;
       updateToast(id, { title, variant: "success", duration: 4000 });
-      setTimeout(() => removeToast(id), 4000);
+      queue.dismissAfter(id, 4000);
     },
     (err) => {
       const title =
@@ -102,7 +92,7 @@ toast.promise = function promise<T>(p: Promise<T>, messages: PromiseMessages<T>)
           ? (messages.error as (e: unknown) => ReactNode)(err)
           : messages.error;
       updateToast(id, { title, variant: "destructive", duration: 6000 });
-      setTimeout(() => removeToast(id), 6000);
+      queue.dismissAfter(id, 6000);
     },
   );
   return p;

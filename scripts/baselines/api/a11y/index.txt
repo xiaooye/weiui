@@ -1,0 +1,2 @@
+getContrastRatio	value
+validateContrastAAA	value

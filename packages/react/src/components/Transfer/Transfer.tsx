@@ -1,5 +1,8 @@
 "use client";
-import { forwardRef, type KeyboardEvent, useMemo, useState } from "react";
+import type { TransferMove, TransferSide } from "@weiui/core";
+import { forwardRef } from "react";
+import { useTransfer } from "../../headless/components/Transfer/use-transfer";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export interface TransferItem {
@@ -47,172 +50,32 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
     },
     ref,
   ) => {
-    const isControlled = targetValues !== undefined;
-    const [uncontrolledTargetValues, setUncontrolledTargetValues] = useState<string[]>(
-      initialTarget.map((i) => i.value),
-    );
-    const activeTargetValues = isControlled ? targetValues : uncontrolledTargetValues;
+    const controller = useTransfer<TransferItem>({
+      sourceItems,
+      targetItems: initialTarget,
+      targetValues,
+      defaultTargetValues: initialTarget.map((i) => i.value),
+      onTargetValuesChange,
+      onChange,
+      sourceTitle,
+      targetTitle,
+    });
 
-    const itemPool = useMemo(() => {
-      const map = new Map<string, TransferItem>();
-      for (const i of sourceItems) map.set(i.value, i);
-      for (const i of initialTarget) if (!map.has(i.value)) map.set(i.value, i);
-      return map;
-    }, [sourceItems, initialTarget]);
-
-    const targetSet = useMemo(() => new Set(activeTargetValues), [activeTargetValues]);
-    const source = useMemo(
-      () => Array.from(itemPool.values()).filter((i) => !targetSet.has(i.value)),
-      [itemPool, targetSet],
-    );
-    const target = useMemo(
-      () =>
-        activeTargetValues
-          .map((v) => itemPool.get(v))
-          .filter((i): i is TransferItem => i !== undefined),
-      [itemPool, activeTargetValues],
-    );
-
-    const [sourceSelected, setSourceSelected] = useState<Set<string>>(new Set());
-    const [targetSelected, setTargetSelected] = useState<Set<string>>(new Set());
-    const [sourceSearch, setSourceSearch] = useState("");
-    const [targetSearch, setTargetSearch] = useState("");
-    const [sourceFocusedIdx, setSourceFocusedIdx] = useState(0);
-    const [targetFocusedIdx, setTargetFocusedIdx] = useState(0);
-
-    const filteredSource = useMemo(
-      () =>
-        source.filter((i) =>
-          sourceSearch ? i.label.toLowerCase().includes(sourceSearch.toLowerCase()) : true,
-        ),
-      [source, sourceSearch],
-    );
-    const filteredTarget = useMemo(
-      () =>
-        target.filter((i) =>
-          targetSearch ? i.label.toLowerCase().includes(targetSearch.toLowerCase()) : true,
-        ),
-      [target, targetSearch],
-    );
-
-    const updateTargetValues = (next: string[]) => {
-      if (!isControlled) setUncontrolledTargetValues(next);
-      onTargetValuesChange?.(next);
-      const nextTarget = next
-        .map((v) => itemPool.get(v))
-        .filter((i): i is TransferItem => i !== undefined);
-      const nextSource = Array.from(itemPool.values()).filter((i) => !next.includes(i.value));
-      onChange?.(nextSource, nextTarget);
-    };
-
-    const toggleSelection = (value: string, set: Set<string>, setter: (s: Set<string>) => void) => {
-      const next = new Set(set);
-      if (next.has(value)) next.delete(value);
-      else next.add(value);
-      setter(next);
-    };
-
-    const moveRight = () => {
-      const movingValues = source
-        .filter((i) => sourceSelected.has(i.value) && !i.disabled)
-        .map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues([...activeTargetValues, ...movingValues]);
-      setSourceSelected(new Set());
-    };
-
-    const moveLeft = () => {
-      const movingValues = target
-        .filter((i) => targetSelected.has(i.value) && !i.disabled)
-        .map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues(activeTargetValues.filter((v) => !movingValues.includes(v)));
-      setTargetSelected(new Set());
-    };
-
-    const moveAllRight = () => {
-      const movingValues = source.filter((i) => !i.disabled).map((i) => i.value);
-      if (movingValues.length === 0) return;
-      updateTargetValues([...activeTargetValues, ...movingValues]);
-      setSourceSelected(new Set());
-    };
-
-    const moveAllLeft = () => {
-      const stayingValues = target.filter((i) => i.disabled).map((i) => i.value);
-      updateTargetValues(stayingValues);
-      setTargetSelected(new Set());
-    };
-
-    const renderList = (
-      items: TransferItem[],
-      selected: Set<string>,
-      setter: (s: Set<string>) => void,
-      title: string,
-      listLabel: string,
-      isSource: boolean,
-      search: string,
-      setSearch: (s: string) => void,
-      focusedIdx: number,
-      setFocusedIdx: (i: number) => void,
-    ) => {
-      const allItems = isSource ? source : target;
-      const allEnabled = allItems.filter((i) => !i.disabled);
-      const allSelected = allEnabled.length > 0 && allEnabled.every((i) => selected.has(i.value));
-      const someSelected = allEnabled.some((i) => selected.has(i.value));
-
-      const toggleAll = (checked: boolean) => {
-        const next = new Set(selected);
-        if (checked) {
-          for (const i of allEnabled) next.add(i.value);
-        } else {
-          for (const i of allEnabled) next.delete(i.value);
-        }
-        setter(next);
-      };
-
-      const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (items.length === 0) return;
-        switch (e.key) {
-          case "ArrowDown":
-            e.preventDefault();
-            setFocusedIdx(Math.min(items.length - 1, focusedIdx + 1));
-            break;
-          case "ArrowUp":
-            e.preventDefault();
-            setFocusedIdx(Math.max(0, focusedIdx - 1));
-            break;
-          case "Home":
-            e.preventDefault();
-            setFocusedIdx(0);
-            break;
-          case "End":
-            e.preventDefault();
-            setFocusedIdx(items.length - 1);
-            break;
-          case " ":
-          case "Enter": {
-            e.preventDefault();
-            const item = items[focusedIdx];
-            if (item && !item.disabled) toggleSelection(item.value, selected, setter);
-            break;
-          }
-        }
-      };
-
+    const renderList = (side: TransferSide, title: string) => {
+      const items = controller.getItems(side);
+      const checkedState = controller.getCheckedState(side);
+      const count = controller.getCount(side);
       return (
-        <div className="wui-transfer__list">
+        <div {...domProps(controller.getPanelProps(side))} className="wui-transfer__list">
           <div className="wui-transfer__header">
             <label className="wui-transfer__header-label">
               <input
-                type="checkbox"
+                {...domProps(controller.getSelectAllProps(side))}
                 className="wui-transfer__select-all"
-                aria-label={`Select all ${title.toLowerCase()}`}
-                checked={allSelected}
+                // "Some checked" is a property of the box, not an attribute Core can write.
                 ref={(el) => {
-                  if (el) el.indeterminate = !allSelected && someSelected;
+                  if (el) el.indeterminate = checkedState === "mixed";
                 }}
-                onChange={(e) => toggleAll(e.target.checked)}
-                disabled={allEnabled.length === 0}
               />
               <span>{title}</span>
             </label>
@@ -222,50 +85,28 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
                 color: "var(--wui-color-muted-foreground)",
               }}
             >
-              {selected.size}/{items.length}
+              {count.checked}/{count.shown}
             </span>
           </div>
           {searchable && (
             <div className="wui-transfer__search-wrap">
               <input
-                type="text"
+                {...domProps(controller.getSearchProps(side), { placeholder: searchPlaceholder })}
                 className="wui-transfer__search"
-                placeholder={searchPlaceholder}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label={`Search ${title.toLowerCase()}`}
+                // React names the event of each keystroke `onChange`; Core keeps what was typed.
+                onChange={(e) => controller.setSearch(side, e.currentTarget.value)}
               />
             </div>
           )}
-          <div
-            className="wui-transfer__items"
-            role="listbox"
-            aria-label={listLabel}
-            aria-multiselectable="true"
-            tabIndex={0}
-            onKeyDown={handleKeyDown}
-          >
+          <div {...domProps(controller.getListProps(side))} className="wui-transfer__items">
             {items.map((item, idx) => (
-              // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-              // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+              // The list holds focus and points at the focused item: an item takes no focus.
               <div
                 key={item.value}
+                {...domProps(controller.getItemProps(side, idx))}
                 className="wui-transfer__item"
-                role="option"
-                aria-selected={selected.has(item.value)}
-                data-selected={selected.has(item.value) || undefined}
-                data-disabled={item.disabled || undefined}
-                data-focused={idx === focusedIdx || undefined}
-                onClick={() => !item.disabled && toggleSelection(item.value, selected, setter)}
               >
-                <input
-                  type="checkbox"
-                  checked={selected.has(item.value)}
-                  disabled={item.disabled}
-                  onChange={() => toggleSelection(item.value, selected, setter)}
-                  tabIndex={-1}
-                  aria-hidden="true"
-                />
+                <input {...domProps(controller.getItemCheckboxProps(side, idx))} />
                 {item.label}
               </div>
             ))}
@@ -274,80 +115,29 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
       );
     };
 
+    const moveButton = (from: TransferSide, which: TransferMove, glyph: string) => (
+      <button
+        {...domProps(controller.getMoveTriggerProps(from, which))}
+        className="wui-transfer__move-btn"
+      >
+        {glyph}
+      </button>
+    );
+
     return (
-      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
+        {...domProps(controller.getRootProps())}
         className={cn("wui-transfer", className)}
-        role="group"
-        aria-label="Transfer list"
       >
-        {renderList(
-          filteredSource,
-          sourceSelected,
-          setSourceSelected,
-          sourceTitle,
-          "Available items",
-          true,
-          sourceSearch,
-          setSourceSearch,
-          sourceFocusedIdx,
-          setSourceFocusedIdx,
-        )}
-        <div className="wui-transfer__actions">
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveAllRight}
-            disabled={source.filter((i) => !i.disabled).length === 0}
-            data-disabled={source.filter((i) => !i.disabled).length === 0 || undefined}
-            aria-label="Move all to target"
-          >
-            {"\u00BB"}
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveRight}
-            disabled={sourceSelected.size === 0}
-            data-disabled={sourceSelected.size === 0 || undefined}
-            aria-label="Move selected to target"
-          >
-            &rsaquo;
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveLeft}
-            disabled={targetSelected.size === 0}
-            data-disabled={targetSelected.size === 0 || undefined}
-            aria-label="Move selected to source"
-          >
-            &lsaquo;
-          </button>
-          <button
-            type="button"
-            className="wui-transfer__move-btn"
-            onClick={moveAllLeft}
-            disabled={target.filter((i) => !i.disabled).length === 0}
-            data-disabled={target.filter((i) => !i.disabled).length === 0 || undefined}
-            aria-label="Move all to source"
-          >
-            {"\u00AB"}
-          </button>
+        {renderList("source", sourceTitle)}
+        <div {...domProps(controller.getControlsProps())} className="wui-transfer__actions">
+          {moveButton("source", "all", "\u00BB")}
+          {moveButton("source", "checked", "\u203A")}
+          {moveButton("target", "checked", "\u2039")}
+          {moveButton("target", "all", "\u00AB")}
         </div>
-        {renderList(
-          filteredTarget,
-          targetSelected,
-          setTargetSelected,
-          targetTitle,
-          "Selected items",
-          false,
-          targetSearch,
-          setTargetSearch,
-          targetFocusedIdx,
-          setTargetFocusedIdx,
-        )}
+        {renderList("target", targetTitle)}
       </div>
     );
   },

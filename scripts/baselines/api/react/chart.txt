@@ -1,0 +1,9 @@
+AreaChart	value
+BarChart	value
+ChartProps	type
+DonutChart	value
+LineChart	value
+PieChart	value
+PieChartProps	type
+RadarChart	value
+RadarChartProps	type

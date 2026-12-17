@@ -13,9 +13,14 @@ export interface ContentSignals {
   "ai-train"?: Signal;
 }
 
-/** The policy of this site. Until a use is declared here, robots.txt says nothing about it. */
+/**
+ * The policy of this site: every use is welcome. These pages document an open-source library that
+ * is meant to be found, quoted and learned — by people and by the models that write code for them.
+ */
 export const contentSignals: ContentSignals = {
-  // Not declared yet — the site owner's call: `search`, `ai-input` and `ai-train`, each "yes" | "no".
+  search: "yes",
+  "ai-input": "yes",
+  "ai-train": "yes",
 };
 
 /** The text of robots.txt: every crawler allowed, the declared content signals, the sitemap. */

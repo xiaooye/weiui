@@ -1,6 +1,7 @@
 "use client";
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
-import { useControllable } from "../../headless";
+import { forwardRef, useEffect, useMemo, useRef } from "react";
+import { useFileUpload } from "../../headless/components/FileUpload/use-file-upload";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export type FileUploadError = {
@@ -40,21 +41,13 @@ export interface FileUploadProps {
   thumbnails?: boolean;
 }
 
-function matchesAccept(file: File, accept: string): boolean {
-  const patterns = accept
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  if (patterns.length === 0) return true;
-  return patterns.some((pattern) => {
-    if (pattern.startsWith(".")) {
-      return file.name.toLowerCase().endsWith(pattern.toLowerCase());
-    }
-    if (pattern.endsWith("/*")) {
-      const base = pattern.slice(0, -1);
-      return file.type.startsWith(base);
-    }
-    return file.type === pattern;
+/** Keys for a list whose entries can repeat: a repeat is told from the first by its turn. */
+function uniqueKeys(names: readonly string[]): string[] {
+  const seen = new Map<string, number>();
+  return names.map((name) => {
+    const turn = seen.get(name) ?? 0;
+    seen.set(name, turn + 1);
+    return `${name}#${turn}`;
   });
 }
 
@@ -78,14 +71,22 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
     },
     ref,
   ) => {
-    const [files, setFiles] = useControllable<File[]>({
-      value: controlledFiles,
-      defaultValue: [],
-      onChange: onFilesChange,
-    });
-    const [errors, setErrors] = useState<FileUploadError[]>([]);
-    const [isDragOver, setIsDragOver] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
+    const upload = useFileUpload({
+      accept,
+      multiple,
+      maxSize,
+      maxFiles,
+      disabled,
+      label,
+      files: controlledFiles,
+      progress,
+      onFilesChange,
+      onChange,
+      onError,
+      openPicker: () => inputRef.current?.click(),
+    });
+    const files = upload.getFiles();
 
     // Object URLs keyed by file reference so we can revoke on unmount / replace.
     const urlMapRef = useRef<Map<File, string>>(new Map());
@@ -93,7 +94,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
     const previewUrls = useMemo(() => {
       if (!thumbnails) return new Map<File, string>();
       const fresh = new Map<File, string>();
-      for (const file of files ?? []) {
+      for (const file of files) {
         if (!file.type.startsWith("image/")) continue;
         const existing = urlMapRef.current.get(file);
         if (existing) {
@@ -134,120 +135,27 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
       };
     }, []);
 
-    const handleFiles = (fileList: FileList | null) => {
-      if (!fileList) return;
-      const incoming = Array.from(fileList);
-      const accepted: File[] = [];
-      const rejections: FileUploadError[] = [];
-
-      for (const file of incoming) {
-        if (maxSize !== undefined && file.size > maxSize) {
-          rejections.push({
-            reason: "size",
-            file,
-            message: `${file.name} exceeds the maximum size of ${maxSize} bytes.`,
-          });
-          continue;
-        }
-        if (accept && !matchesAccept(file, accept)) {
-          rejections.push({
-            reason: "type",
-            file,
-            message: `${file.name} is not an accepted file type.`,
-          });
-          continue;
-        }
-        accepted.push(file);
-      }
-
-      const limit = maxFiles;
-      const current = files ?? [];
-      let final = multiple ? [...current, ...accepted] : accepted.slice(0, 1);
-      if (limit !== undefined && final.length > limit) {
-        const overflow = final.slice(limit);
-        final = final.slice(0, limit);
-        for (const file of overflow) {
-          rejections.push({
-            reason: "count",
-            file,
-            message: `${file.name} exceeds the maximum of ${limit} files.`,
-          });
-        }
-      }
-
-      for (const rejection of rejections) {
-        onError?.(rejection);
-      }
-
-      setErrors(rejections);
-      setFiles(final);
-      onChange?.(final);
-    };
-
-    const removeFile = (index: number) => {
-      const current = files ?? [];
-      const updated = current.filter((_, i) => i !== index);
-      setFiles(updated);
-      onChange?.(updated);
-    };
-
-    const currentFiles = files ?? [];
+    const rejections = upload.getState().rejections;
+    const fileKeys = uniqueKeys(files.map((file) => file.name));
+    const rejectionKeys = uniqueKeys(rejections.map((entry) => `${entry.reason}:${entry.message}`));
 
     return (
-      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
-        className={cn("wui-file-upload", className)}
-        data-disabled={disabled || undefined}
-        data-dragover={isDragOver || undefined}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        onClick={() => !disabled && inputRef.current?.click()}
-        onKeyDown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && !disabled) {
-            e.preventDefault();
-            inputRef.current?.click();
-          }
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          if (!disabled) setIsDragOver(true);
-        }}
-        onDragLeave={() => setIsDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragOver(false);
-          if (!disabled) handleFiles(e.dataTransfer.files);
-        }}
+        {...domProps(upload.getRootProps(), { className: cn("wui-file-upload", className) })}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          aria-label="Upload file"
-          onChange={(e) => handleFiles(e.target.files)}
-          style={{ display: "none" }}
-          tabIndex={-1}
-        />
+        <input ref={inputRef} {...domProps(upload.getInputProps())} />
         <span className="wui-file-upload__text">{label}</span>
         {hint && <span className="wui-file-upload__hint">{hint}</span>}
-        {currentFiles.length > 0 && (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-          // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-          <div className="wui-file-upload__list" onClick={(e) => e.stopPropagation()}>
-            {currentFiles.map((file, i) => {
-              const pct = progress ? progress[file.name] : undefined;
+        {files.length > 0 && (
+          <div {...domProps(upload.getListProps(), { className: "wui-file-upload__list" })}>
+            {files.map((file, i) => {
+              const pct = upload.getProgress(i);
               const thumb = thumbnails ? previewUrls.get(file) : undefined;
               return (
                 <div
-                  key={`${file.name}-${
-                    // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                    i
-                  }`}
-                  className="wui-file-upload__file"
+                  key={fileKeys[i]}
+                  {...domProps(upload.getItemProps(i), { className: "wui-file-upload__file" })}
                 >
                   {thumb && (
                     <img src={thumb} alt="" className="wui-file-upload__thumb" aria-hidden="true" />
@@ -256,28 +164,22 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
                     <span className="wui-file-upload__file-name">{file.name}</span>
                     {pct !== undefined && (
                       <div
-                        className="wui-file-upload__progress"
-                        role="progressbar"
-                        aria-label={`${file.name} upload progress`}
-                        aria-valuenow={pct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
+                        {...domProps(upload.getProgressProps(i, pct), {
+                          className: "wui-file-upload__progress",
+                        })}
                       >
                         <div
-                          className="wui-file-upload__progress-bar"
-                          style={{ inlineSize: `${Math.max(0, Math.min(100, pct))}%` }}
+                          {...domProps(upload.getProgressBarProps(pct), {
+                            className: "wui-file-upload__progress-bar",
+                          })}
                         />
                       </div>
                     )}
                   </div>
                   <button
-                    type="button"
-                    className="wui-file-upload__file-remove"
-                    aria-label={`Remove ${file.name}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeFile(i);
-                    }}
+                    {...domProps(upload.getItemRemoveProps(i), {
+                      className: "wui-file-upload__file-remove",
+                    })}
                   >
                     &times;
                   </button>
@@ -286,17 +188,10 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
             })}
           </div>
         )}
-        {errors.length > 0 && (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-          <div
-            className="wui-file-upload__errors"
-            role="alert"
-            aria-live="polite"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {errors.map((err, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-              <div key={i} className="wui-file-upload__error">
+        {rejections.length > 0 && (
+          <div {...domProps(upload.getErrorsProps(), { className: "wui-file-upload__errors" })}>
+            {rejections.map((err, i) => (
+              <div key={rejectionKeys[i]} className="wui-file-upload__error">
                 {err.message}
               </div>
             ))}

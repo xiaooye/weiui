@@ -1,2 +1,429 @@
-// Reserved for this component's controller: its migration fills it in.
-export {};
+import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { createIds } from "../ids";
+import { createStore } from "../store";
+import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+
+const component = "command-palette";
+/** How many recent commands are remembered. */
+const RECENT_LIMIT = 5;
+
+export interface CommandPaletteItem {
+  id: string;
+  label: string;
+  /** The heading the command is listed under while nothing is searched for. */
+  group?: string;
+  /** A key combination such as "Cmd+S" or "Ctrl+Shift+P" that runs it while the palette is open. */
+  shortcut?: string;
+  disabled?: boolean;
+}
+
+/**
+ * The commands a search asks for, best first. It is asked only for a search that is not blank,
+ * and may rank as well as narrow.
+ */
+export type CommandPaletteFilter<Item extends CommandPaletteItem = CommandPaletteItem> = (
+  items: readonly Item[],
+  query: string,
+) => readonly Item[];
+
+/** Where the palette keeps the IDs of the commands run last, most recent first. */
+export interface CommandPaletteRecent {
+  read(): readonly string[];
+  write(ids: readonly string[]): void;
+}
+
+export interface CommandPaletteState {
+  /** Whether the palette is open, while the owner does not hold that itself. */
+  open: boolean;
+  query: string;
+  /** Where the highlight is among the commands shown (`getItems()`). */
+  highlightedIndex: number;
+  /** The IDs of the commands run last, most recent first. */
+  recent: readonly string[];
+}
+
+/** One heading's commands, each with its place among all the commands shown. */
+export interface CommandPaletteGroup<Item extends CommandPaletteItem = CommandPaletteItem> {
+  /** Unique among the groups. */
+  key: string;
+  /** The heading, or `undefined` for commands that have none. */
+  label: string | undefined;
+  /** Whether this is the group of recent commands. */
+  recent: boolean;
+  entries: readonly { item: Item; index: number }[];
+}
+
+export interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem> {
+  /** The palette's ID; its parts' IDs are derived from it. */
+  id: string;
+  items: Live<readonly Item[]>;
+  /** The owner's open state, for an owner that holds it: while it returns a value, that rules. */
+  open?: () => boolean | undefined;
+  onOpenChange?: (open: boolean) => void;
+  /** A command was chosen: by a press, Enter, or its shortcut. */
+  onSelect?: (item: Item) => void;
+  /**
+   * The search, read each time it is needed (Core imports no library: a fuzzy ranking comes in
+   * here). While there is none, `commandContains` narrows the list without reordering it.
+   */
+  filter?: () => CommandPaletteFilter<Item> | undefined;
+  /** Where recent commands are kept. While there is none, no command is remembered. */
+  recent?: Live<CommandPaletteRecent | undefined>;
+  /** While true, the list shows its loading status (`getLoadingProps`) and no command. */
+  loading?: Live<boolean>;
+  /** The dialog's accessible name. @default "Command palette" */
+  label?: Live<string | undefined>;
+}
+
+export interface CommandPaletteController<Item extends CommandPaletteItem = CommandPaletteItem>
+  extends Controller<CommandPaletteState> {
+  /** Whether the palette is open: the owner's value, when it holds one. */
+  isOpen(): boolean;
+  setOpen(open: boolean): void;
+  open(): void;
+  close(): void;
+  toggle(): void;
+  /**
+   * The palette has just come up: the search starts blank, the first command is highlighted, and
+   * the recent commands are read anew. A runtime calls it as the palette's content appears, which
+   * also covers an owner that opened it without a word to the controller.
+   */
+  opened(): void;
+  setQuery(query: string): void;
+  highlight(index: number): void;
+  /** Runs `item`, remembers it among the recent commands, and closes. A disabled one does nothing. */
+  select(item: Item): void;
+  /** The commands shown, in the order they are listed and walked by the arrow keys. */
+  getItems(): readonly Item[];
+  /** The commands shown, under their headings: the recent ones first, while nothing is searched. */
+  getGroups(): readonly CommandPaletteGroup<Item>[];
+  /**
+   * A key pressed anywhere on the page, for a runtime to pass on from its document-level listener.
+   * Cmd/Ctrl+K opens or closes the palette; while it is open, a command's own shortcut runs it.
+   */
+  shortcutKeydown(event: WeiUIEvent): void;
+  /** The backdrop: a press on it, and not on the dialog, closes. */
+  getOverlayProps(): WeiDOMProps;
+  /** The dialog. */
+  getContentProps(): WeiDOMProps;
+  /** The search field: it holds focus and points at the highlighted command. */
+  getInputProps(): WeiDOMProps;
+  getListProps(): WeiDOMProps;
+  getGroupProps(group: CommandPaletteGroup<Item>): WeiDOMProps;
+  getGroupLabelProps(group: CommandPaletteGroup<Item>): WeiDOMProps;
+  getItemProps(index: number): WeiDOMProps;
+  /** What the list shows when nothing matches. */
+  getEmptyProps(): WeiDOMProps;
+  /** The loading status, announced as it appears; see `loading`. */
+  getLoadingProps(): WeiDOMProps;
+}
+
+/** The plain search: the command's label or heading contains the text, case aside. */
+export function commandContains<Item extends CommandPaletteItem>(
+  items: readonly Item[],
+  query: string,
+): readonly Item[] {
+  const needle = query.trim().toLocaleLowerCase();
+  return items.filter(
+    (item) =>
+      item.label.toLocaleLowerCase().includes(needle) ||
+      (item.group?.toLocaleLowerCase().includes(needle) ?? false),
+  );
+}
+
+/** What Core reads of a key event's modifiers, structurally: it names no DOM type. */
+interface ModifierFields {
+  metaKey?: unknown;
+  ctrlKey?: unknown;
+  shiftKey?: unknown;
+  altKey?: unknown;
+}
+
+function held(event: WeiUIEvent, modifier: keyof ModifierFields): boolean {
+  return (event as WeiUIEvent & ModifierFields)[modifier] === true;
+}
+
+/**
+ * Whether `event` is the key combination `shortcut` names, as "Cmd+K" or "Ctrl+Shift+P" write it
+ * (⌘, ⇧ and ⌥ are understood too). Without Cmd or Ctrl in the shortcut, a key pressed with either
+ * is another shortcut, not this one.
+ */
+export function matchesShortcut(shortcut: string, event: WeiUIEvent): boolean {
+  let meta = false;
+  let ctrl = false;
+  let shift = false;
+  let alt = false;
+  let key = "";
+  for (const part of shortcut.split("+").map((piece) => piece.trim().toLowerCase())) {
+    if (part === "cmd" || part === "meta" || part === "⌘") meta = true;
+    else if (part === "ctrl" || part === "control") ctrl = true;
+    else if (part === "shift" || part === "⇧") shift = true;
+    else if (part === "alt" || part === "option" || part === "⌥") alt = true;
+    else key = part;
+  }
+  if (meta !== held(event, "metaKey") || ctrl !== held(event, "ctrlKey")) return false;
+  if ((shift && !held(event, "shiftKey")) || (alt && !held(event, "altKey"))) return false;
+  return event.key?.toLowerCase() === key;
+}
+
+/** The next command from `from` that can be chosen, in `direction`; where it was when there is none. */
+function stepEnabled(
+  items: readonly CommandPaletteItem[],
+  from: number,
+  direction: 1 | -1,
+): number {
+  for (let index = from + direction; index >= 0 && index < items.length; index += direction)
+    if (!items[index]?.disabled) return index;
+  return from;
+}
+
+interface View<Item extends CommandPaletteItem> {
+  items: readonly Item[];
+  groups: readonly CommandPaletteGroup<Item>[];
+}
+
+export function createCommandPaletteController<Item extends CommandPaletteItem>(
+  options: CommandPaletteOptions<Item>,
+): CommandPaletteController<Item> {
+  const ids = createIds(component, options.id);
+  const store = createStore<CommandPaletteState>({
+    open: false,
+    query: "",
+    highlightedIndex: 0,
+    recent: [],
+  });
+  const ownsOpen = () => options.open?.() !== undefined;
+  const isOpen = () => options.open?.() ?? store.getState().open;
+  const loading = () => live(options.loading ?? false);
+
+  // Each part asks for the list as it renders: it is worked out once per change, not per part.
+  let last:
+    | {
+        items: readonly Item[];
+        query: string;
+        filter: CommandPaletteFilter<Item> | undefined;
+        recent: readonly string[];
+        loading: boolean;
+        view: View<Item>;
+      }
+    | undefined;
+  const view = (): View<Item> => {
+    const items = live(options.items);
+    const { query, recent } = store.getState();
+    const filter = options.filter?.();
+    const isLoading = loading();
+    if (
+      last?.items === items &&
+      last.query === query &&
+      last.filter === filter &&
+      last.recent === recent &&
+      last.loading === isLoading
+    )
+      return last.view;
+    const next = isLoading ? { items: [], groups: [] } : arrange(items, query, filter, recent);
+    last = { items, query, filter, recent, loading: isLoading, view: next };
+    return next;
+  };
+
+  const setOpen = (open: boolean) => {
+    if (open === isOpen()) return;
+    if (!ownsOpen()) store.setState({ ...store.getState(), open });
+    options.onOpenChange?.(open);
+  };
+  const highlight = (highlightedIndex: number) =>
+    store.setState({ ...store.getState(), highlightedIndex });
+  const select = (item: Item) => {
+    if (item.disabled) return;
+    options.onSelect?.(item);
+    const keeper = live(options.recent);
+    if (keeper !== undefined) {
+      const recent = [item.id, ...store.getState().recent.filter((id) => id !== item.id)].slice(
+        0,
+        RECENT_LIMIT,
+      );
+      store.setState({ ...store.getState(), recent });
+      keeper.write(recent);
+    }
+    setOpen(false);
+  };
+  const keydown = (event: WeiUIEvent) => {
+    const items = view().items;
+    const index = store.getState().highlightedIndex;
+    if (keyIs(event, "ArrowDown", "ArrowUp")) {
+      prevent(event);
+      highlight(stepEnabled(items, index, event.key === "ArrowDown" ? 1 : -1));
+    } else if (keyIs(event, "Enter")) {
+      prevent(event);
+      const item = items[index];
+      if (item !== undefined) select(item);
+    } else if (keyIs(event, "Escape")) {
+      setOpen(false);
+    }
+  };
+  const highlightedId = () => {
+    const item = view().items[store.getState().highlightedIndex];
+    return item === undefined ? undefined : ids.part("item", item.id);
+  };
+  const state = () => (isOpen() ? "open" : "closed");
+
+  return {
+    ...baseController(store),
+    isOpen,
+    setOpen,
+    open: () => setOpen(true),
+    close: () => setOpen(false),
+    toggle: () => setOpen(!isOpen()),
+    opened: () => {
+      const keeper = live(options.recent);
+      store.setState({
+        ...store.getState(),
+        query: "",
+        highlightedIndex: 0,
+        recent: keeper === undefined ? store.getState().recent : keeper.read(),
+      });
+    },
+    setQuery: (query) => store.setState({ ...store.getState(), query, highlightedIndex: 0 }),
+    highlight,
+    select,
+    getItems: () => view().items,
+    getGroups: () => view().groups,
+    shortcutKeydown: (event) => {
+      if ((held(event, "metaKey") || held(event, "ctrlKey")) && event.key?.toLowerCase() === "k") {
+        prevent(event);
+        setOpen(!isOpen());
+        return;
+      }
+      // A command's own shortcut counts only while the palette is open, so that the page's
+      // shortcuts are not taken over.
+      if (!isOpen()) return;
+      const item = live(options.items).find(
+        (entry) =>
+          entry.shortcut !== undefined && !entry.disabled && matchesShortcut(entry.shortcut, event),
+      );
+      if (item === undefined) return;
+      prevent(event);
+      select(item);
+    },
+    getOverlayProps: () => ({
+      attributes: {
+        ...semanticPart(component, "overlay", { state: state() }),
+        role: "presentation",
+      },
+      listeners: {
+        click: (event) => {
+          if (event.target === event.currentTarget) setOpen(false);
+        },
+      },
+    }),
+    getContentProps: () => ({
+      attributes: {
+        ...semanticPart(component, "root", { state: state() }),
+        id: ids.root,
+        role: "dialog",
+        "aria-label": live(options.label) || "Command palette",
+        "aria-modal": "true",
+      },
+    }),
+    getInputProps: () => ({
+      attributes: {
+        ...semanticPart(component, "input"),
+        id: ids.part("input"),
+        role: "combobox",
+        "aria-expanded": isOpen(),
+        "aria-controls": ids.part("list"),
+        "aria-activedescendant": highlightedId(),
+        "aria-autocomplete": "list",
+        value: store.getState().query,
+      },
+      listeners: { keydown },
+    }),
+    getListProps: () => ({
+      attributes: {
+        ...semanticPart(component, "list"),
+        id: ids.part("list"),
+        role: "listbox",
+        "aria-busy": loading() || undefined,
+      },
+    }),
+    getGroupProps: (group) => ({
+      attributes: {
+        ...semanticPart(component, "group"),
+        role: "group",
+        "aria-label": group.label,
+      },
+    }),
+    getGroupLabelProps: () => ({ attributes: semanticPart(component, "groupLabel") }),
+    getItemProps: (index) => {
+      const item = view().items[index];
+      const disabled = item?.disabled ?? false;
+      const highlighted = item !== undefined && index === store.getState().highlightedIndex;
+      return {
+        attributes: {
+          ...semanticPart(component, "item", { disabled }),
+          // "true", not semanticPart's empty value: the attribute's value is part of the contract.
+          "data-highlighted": highlighted ? "true" : undefined,
+          id: item === undefined ? undefined : ids.part("item", item.id),
+          role: "option",
+          // The highlighted command is the one Enter would run: that is what is announced as chosen.
+          "aria-selected": highlighted,
+          "aria-disabled": disabled || undefined,
+        },
+        listeners: {
+          click: () => {
+            if (item !== undefined) select(item);
+          },
+        },
+      };
+    },
+    getEmptyProps: () => ({ attributes: semanticPart(component, "empty") }),
+    getLoadingProps: () => ({
+      attributes: { ...semanticPart(component, "loading"), "aria-live": "polite" },
+    }),
+  };
+}
+
+/**
+ * The commands to list. While nothing is searched for: the recent ones first, then the rest under
+ * their headings, each heading where its first command was. A search keeps the filter's order in
+ * one group without a heading, so that the headings do not undo the ranking. The arrow keys walk
+ * the commands in the order they are listed.
+ */
+function arrange<Item extends CommandPaletteItem>(
+  items: readonly Item[],
+  query: string,
+  filter: CommandPaletteFilter<Item> | undefined,
+  recentIds: readonly string[],
+): View<Item> {
+  const blank = query.trim() === "";
+  const matched = blank ? items : (filter ?? commandContains)(items, query);
+  const recent = blank
+    ? recentIds
+        .map((id) => items.find((item) => item.id === id))
+        .filter((item): item is Item => item !== undefined)
+    : [];
+  const recentSet = new Set(recent.map((item) => item.id));
+  const buckets = new Map<string, Item[]>();
+  for (const item of matched) {
+    if (recentSet.has(item.id)) continue;
+    const heading = blank ? (item.group ?? "") : "";
+    const bucket = buckets.get(heading);
+    if (bucket === undefined) buckets.set(heading, [item]);
+    else bucket.push(item);
+  }
+  const lists: { key: string; label: string | undefined; recent: boolean; items: Item[] }[] = [];
+  if (recent.length > 0)
+    lists.push({ key: "recent", label: "Recent", recent: true, items: recent });
+  for (const [heading, bucket] of buckets)
+    lists.push({
+      key: `group:${heading}`,
+      label: heading || undefined,
+      recent: false,
+      items: bucket,
+    });
+  let index = 0;
+  const groups = lists.map(({ items: listed, ...group }) => ({
+    ...group,
+    entries: listed.map((item) => ({ item, index: index++ })),
+  }));
+  return { items: groups.flatMap((group) => group.entries.map((entry) => entry.item)), groups };
+}

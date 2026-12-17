@@ -1,5 +1,7 @@
 "use client";
-import { forwardRef, type HTMLAttributes, type ReactNode, useState } from "react";
+import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+import { useAlert } from "../../headless/components/Alert/use-alert";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export type AlertVariant = "info" | "success" | "warning" | "destructive";
@@ -31,37 +33,32 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(
     { variant = "info", children, icon, dismissible, onDismiss, action, className, ...props },
     ref,
   ) => {
-    const [visible, setVisible] = useState(true);
-    if (!visible) return null;
+    const alert = useAlert({ variant, onDismiss });
+    if (alert.isDismissed()) return null;
 
     const resolvedIcon = icon === undefined ? DEFAULT_ICONS[variant] : icon;
-
-    function handleDismiss() {
-      onDismiss?.();
-      setVisible(false);
-    }
 
     return (
       <div
         ref={ref}
-        role="alert"
-        className={cn("wui-alert", `wui-alert--${variant}`, className)}
-        {...props}
+        {...domProps(alert.getRootProps(), {
+          className: cn("wui-alert", `wui-alert--${variant}`, className),
+          ...props,
+        })}
       >
         {resolvedIcon != null && resolvedIcon !== false && (
-          <span className="wui-alert__icon" aria-hidden="true">
+          <span {...domProps(alert.getIconProps(), { className: "wui-alert__icon" })}>
             {resolvedIcon}
           </span>
         )}
-        <div className="wui-alert__body">{children}</div>
-        {action && <div className="wui-alert__action">{action}</div>}
+        <div {...domProps(alert.getBodyProps(), { className: "wui-alert__body" })}>{children}</div>
+        {action && (
+          <div {...domProps(alert.getActionProps(), { className: "wui-alert__action" })}>
+            {action}
+          </div>
+        )}
         {dismissible && (
-          <button
-            type="button"
-            aria-label="Dismiss"
-            className="wui-alert__close"
-            onClick={handleDismiss}
-          >
+          <button {...domProps(alert.getCloseProps(), { className: "wui-alert__close" })}>
             {"\u2715"}
           </button>
         )}

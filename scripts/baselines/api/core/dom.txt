@@ -1,0 +1,12 @@
+PartElement	type
+SemanticPartOptions	type
+WeiAttributeValue	type
+WeiDOMProps	type
+WeiEventHandler	type
+WeiStyleValue	type
+WeiUIEvent	type
+isPartElement	value
+mergeDOMProps	value
+ownParts	value
+partSelector	value
+semanticPart	value

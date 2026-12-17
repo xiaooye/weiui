@@ -8,8 +8,9 @@
 ## 现在在哪
 
 - 工程底座：完成。`pnpm verify` 一条命令覆盖 CI 的全部检查。
-- React 行为迁入 core：36 个组件里 15 个已完成并验证，10 个进行中，11 个待开始。
-- 全部改动还在工作区，没有提交，没有推送。
+- React 行为迁入 core：36 个组件里 25 个已完成并验证，11 个进行中。
+- 已分步提交到本地分支 `refactor/core-behavior`，没有推送。
+- 怎么一步步做完，见 [SUBAGENT-PLAN.md](SUBAGENT-PLAN.md)。
 
 ## 服务谁
 
@@ -40,16 +41,17 @@
 2. 侦察：只读的便宜模型把下一批切成文件互不重叠的组，列出各组都要用的工具
 3. 备料：主代理先把共用工具和预留文件放好，子代理只引用不重写
 4. 铺开：每组一个子代理，设计重的用最强的模型，机械的用便宜的；一组做完就补下一组，不等整批
-5. 复核：另一个没看过实现过程的子代理，对照旧代码找测试没锁住而丢掉的行为
-6. 把关：把关脚本加 `pnpm verify`，通过才记快照或提交
-7. 收割：子代理把行为变更、欠账、建议共享的工具写成结构化文件，本清单和确认表由它汇总
+5. 把关：把关脚本加 `pnpm verify`，通过才本地提交。不做独立复核
+6. 收割：子代理把行为变更、欠账、建议共享的工具写成结构化文件，本清单和确认表由它汇总
+
+省 token 的规则：能写成脚本、生成器或 codemod 的不逐个派子代理；子代理只读点名的一个参考实现；只修重写时顺手能修的缺陷，其余记欠账；验证优先用不花 token 的手段（测试、类型检查、把关脚本、CI）。
 
 实测（2026-12-16，前两批）：每个子代理 13–34 万 token、18–35 分钟、1–4 个组件；4 个并行没有文件冲突。
 
 ## A. 迁移收尾（阶段 3 的 React 部分）
 
 - [x] 第一批：Accordion、Tabs、Pagination、Stepper、Checkbox、Switch、RadioGroup、ToggleGroup、Dialog、Drawer、Sidebar、Slider、Rating、Splitter、InputNumber
-- [ ] 第二批：Popover、Tooltip、SpeedDial、Menu、Select、Combobox、AutoComplete、MultiSelect、Calendar、DatePicker
+- [x] 第二批：Popover、Tooltip、SpeedDial、Menu、Select、Combobox、AutoComplete、MultiSelect、Calendar、DatePicker
 - [ ] 第三批：CommandPalette、Transfer、Field、Input、Textarea、InputOTP、FileUpload、Alert、TreeView、ColorPicker、Toast
 - [ ] 合并各模块重复写的小工具（指针坐标、小数取整、ID 列表拼接、元素测量、表单重置、ref 合并、默认计时调度器、外部按下的订阅、浮层的聚焦与还原）
 - [ ] `moveFocusByKey` 补上不循环、双轴、返回目标三种用法
@@ -58,7 +60,7 @@
 - [ ] typeahead、选项登记（`use-listbox-items`）、`ownerPrevented` 提到共享位置
 - [ ] 新部件登记进 `core/registry` 和 `anatomy`（分页、步骤条、选择类的说明与错误、抽屉、侧栏）
 - [ ] `@weiui/react/headless` 导出全部新 hook
-- [ ] 统一 `data-disabled` 的写法（现在有的是 `"true"`，有的是空值）
+- [ ] 布尔类的 `data-*` 状态一律写成空值（`data-disabled=""`），断言 `"true"` 的旧测试随之改
 - [ ] 删掉没用上的预留模块
 - [ ] 把"有意改变的行为"汇总成一张表，逐条确认
 
@@ -66,7 +68,8 @@
 
 ## B. 落地
 
-- [ ] 把工作区的改动整理成分步的提交，推到分支
+- [x] 把工作区的改动整理成分步的提交（本地分支 `refactor/core-behavior`）
+- [ ] 推送（等放行）
 - [ ] CI 第一次在 GitHub 上真正跑通
 - [ ] 浏览器里人工过一遍已迁移的组件
 - [ ] 把把关脚本收进仓库：原有测试不许改、公开导出不许少、注册表不许漂移、不许新增豁免
@@ -176,7 +179,7 @@
 ## J. 文档站（已搁置，不急）
 
 - [ ] Composer 页面的服务端内容（有一份未验证的草稿）
-- [ ] `robots.txt` 的内容使用声明（等站点所有者决定）
+- [x] `robots.txt` 的内容使用声明：搜索、回答时引用、模型训练全部允许
 - [ ] `/weiui.min.css`、`/schema.json` 目前没有提供
 - [ ] 清理 `docs/superpowers/*`、`DESIGNSYSTEM-PLAN.md`、重复的 `css-foundation.yml`
 
@@ -253,6 +256,11 @@
 - 2026-12-16：G（环境适配）和 K–Q 全部纳入范围，包括 AI 界面组件（N）和生成式界面（O）
 - 2026-12-16：事件合并按 Radix 的约定；使用者传的属性盖过 core 推导的默认值
 - 2026-12-16：Web Components 保留为独立的发行版，light DOM，不用 Shadow DOM
+- 2026-12-16：验证通过后本地提交，不推送到 GitHub
+- 2026-12-16：不做独立复核；token 性价比优先
+- 2026-12-17：文档站允许搜索、回答时引用和模型训练（Content-Signal 三项都是 yes）
+- 2026-12-17：布尔类的 `data-*` 状态只看有无，值为空（和 Radix、Base UI 一致）；CSS 只按属性存在选择
+- 2026-12-17：接口命名统一为"状态 / default 状态 / on 状态 Change"（`value`、`open`、`checked` 等）；不留旧名的别名，改名随 `@wx-dev/ui` 的首次发布一次做完，并附迁移脚本
 
 ## 等你决定
 
@@ -260,4 +268,3 @@
 - 浏览器支持线（F）
 - 改名后何时发布（E）
 - "有意改变的行为"清单逐条确认（A）
-- 文档站是否允许被抓取用于模型训练（J 的内容使用声明）
