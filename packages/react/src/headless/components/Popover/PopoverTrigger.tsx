@@ -1,30 +1,19 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { domProps } from "../../utils/dom-props";
 import { usePopoverContext } from "./PopoverContext";
 
 export interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-export function PopoverTrigger({ children, onClick, ...props }: PopoverTriggerProps) {
-  const { onToggle, isOpen, popoverId, triggerId, refs } = usePopoverContext();
+export function PopoverTrigger({ children, ...props }: PopoverTriggerProps) {
+  const { controller, refs } = usePopoverContext();
 
   return (
     <button
-      id={triggerId}
-      ref={refs.setReference as React.Ref<HTMLButtonElement>}
-      type="button"
-      aria-haspopup="true"
-      aria-expanded={isOpen}
-      aria-controls={isOpen ? popoverId : undefined}
-      data-wui-component="popover"
-      data-part="trigger"
-      data-state={isOpen ? "open" : "closed"}
-      onClick={(e) => {
-        onToggle();
-        onClick?.(e);
-      }}
-      {...props}
+      ref={refs.setReference}
+      {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
     >
       {children}
     </button>

@@ -1,9 +1,8 @@
 "use client";
-import { createComboboxController } from "@weiui/core";
 import type { ReactNode } from "react";
-import { useCoreController, useLatest } from "../../hooks/use-core-controller";
-import { useId } from "../../hooks/use-id";
+import { useListboxOptions } from "../Select/use-listbox-items";
 import { ComboboxContext } from "./ComboboxContext";
+import { useCombobox } from "./use-combobox";
 
 export interface ComboboxProps {
   children: ReactNode;
@@ -12,40 +11,9 @@ export interface ComboboxProps {
 }
 
 export function Combobox({ children, defaultValue = "", onValueChange }: ComboboxProps) {
-  const baseId = useId("combobox");
-  const callbackRef = useLatest(onValueChange);
-  const [controller, state] = useCoreController(() =>
-    createComboboxController({
-      id: baseId,
-      defaultValue,
-      onValueChange: (next) => callbackRef.current?.(next),
-    }),
-  );
-  const onSelect = (value: string, label: string) => {
-    // Legacy React items provide the visible label through children. Keep that
-    // adapter concern here while Core owns the semantic state shape.
-    controller.syncInputValue(label);
-    controller.select(value);
-  };
+  const controller = useCombobox({ defaultValue, onValueChange });
+  const options = useListboxOptions();
   return (
-    <ComboboxContext.Provider
-      value={{
-        isOpen: state.open,
-        inputValue: state.inputValue,
-        setInputValue: controller.setInputValue,
-        selectedValue: state.value,
-        selectedLabel: state.inputValue,
-        onSelect,
-        highlightedIndex: state.highlightedIndex,
-        setHighlightedIndex: controller.highlight,
-        onOpen: controller.open,
-        onClose: controller.close,
-        baseId,
-        inputId: `${baseId}-input`,
-        listboxId: `${baseId}-listbox`,
-      }}
-    >
-      {children}
-    </ComboboxContext.Provider>
+    <ComboboxContext.Provider value={{ controller, options }}>{children}</ComboboxContext.Provider>
   );
 }

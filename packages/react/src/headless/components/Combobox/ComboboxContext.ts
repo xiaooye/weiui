@@ -1,19 +1,15 @@
+import type { ComboboxController } from "@weiui/core";
 import { createContext, useContext } from "react";
+import type { ListboxOptions } from "../Select/use-listbox-items";
 
+/**
+ * A new object on every render of the combobox, so that every part under it renders again and
+ * reads the controller afresh.
+ */
 export interface ComboboxContextValue {
-  isOpen: boolean;
-  inputValue: string;
-  setInputValue: (value: string) => void;
-  selectedValue: string;
-  selectedLabel: string;
-  onSelect: (value: string, label: string) => void;
-  highlightedIndex: number;
-  setHighlightedIndex: (index: number) => void;
-  onOpen: () => void;
-  onClose: () => void;
-  baseId: string;
-  inputId: string;
-  listboxId: string;
+  controller: ComboboxController;
+  /** The options rendered in the list, for Core's collection. */
+  options: ListboxOptions;
 }
 
 export const ComboboxContext = createContext<ComboboxContextValue | null>(null);

@@ -1,0 +1,106 @@
+import {
+  type CollectionItem,
+  createMenuController,
+  type MenuController,
+  partSelector,
+} from "@weiui/core";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+} from "react";
+import { useCoreController } from "../../hooks/use-core-controller";
+import { useId } from "../../hooks/use-id";
+import { useOutsidePress } from "../Dialog/use-dialog";
+import type { MenuContextValue } from "./MenuContext";
+
+export interface UseMenuOptions {
+  /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
+  id?: string;
+}
+
+/**
+ * Core's menu, bound to the calling component: the component renders again when the menu
+ * changes.
+ */
+export function useMenu(options: UseMenuOptions = {}): MenuController {
+  const generatedId = useId("menu");
+  const [controller] = useCoreController(() =>
+    createMenuController({
+      id: options.id ?? generatedId,
+      // Focus follows the highlighted item, so the first one takes it as the menu opens.
+      highlightOnOpen: "first",
+      // A press outside the content, the trigger's included, closes the menu; a click on the
+      // trigger only ever opens it.
+      triggerAction: "open",
+      // The content is rendered only while open.
+      closedContent: "unmounted",
+    }),
+  );
+  return controller;
+}
+
+/** A part the content does not count among its items: a separator, a label. */
+interface NotAnItem {
+  isSeparator?: boolean;
+}
+
+/**
+ * Numbers the items among a menu content's children — each is told its place through
+ * `_menuIndex` — and hands their list to the controller, which walks it with the keys. It is
+ * handed over while rendering: only the children say what the items are, and the controller needs
+ * them before the menu opens, to highlight the first one that can be chosen.
+ */
+export function numberMenuItems(controller: MenuController, children: ReactNode): ReactNode {
+  const items: CollectionItem[] = [];
+  const numbered = Children.map(children, (child) => {
+    if (!isValidElement<{ disabled?: boolean; _menuIndex?: number }>(child)) return child;
+    if (typeof child.type === "function" && (child.type as NotAnItem).isSeparator === true)
+      return child;
+    const index = items.length;
+    // No label here: typeahead reads each item's label from the page, where it is rendered.
+    items.push({ value: String(index), label: "", disabled: Boolean(child.props.disabled) });
+    return cloneElement(child, { _menuIndex: index });
+  });
+  controller.setItems(items);
+  return numbered;
+}
+
+const HIGHLIGHTED_ITEM = `${partSelector("menu", "item")}[data-highlighted]`;
+
+/**
+ * What an open menu's content does on the page, which only the DOM can do: it reports a press
+ * outside it to Core, which closes the menu; it moves focus to the highlighted item — to the
+ * content itself while none is, so that its keys still work — and it returns focus to the trigger
+ * once the menu closes.
+ */
+export function useMenuContent(
+  menu: MenuContextValue,
+  contentRef: RefObject<HTMLElement | null>,
+): void {
+  const { controller, triggerRef } = menu;
+  const open = controller.isOpen();
+  const highlighted = controller.getState().highlightedIndex;
+
+  useOutsidePress(contentRef, controller, open);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!open || !content) return;
+    const item = highlighted < 0 ? null : content.querySelector<HTMLElement>(HIGHLIGHTED_ITEM);
+    (item ?? content).focus();
+  }, [contentRef, open, highlighted]);
+
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) wasOpen.current = true;
+    else if (wasOpen.current) {
+      wasOpen.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open, triggerRef]);
+}

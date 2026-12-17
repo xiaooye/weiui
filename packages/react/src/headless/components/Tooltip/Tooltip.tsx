@@ -1,10 +1,8 @@
 "use client";
 import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/react";
-import { createTooltipController } from "@weiui/core";
 import type { ReactNode } from "react";
-import { useCoreController } from "../../hooks/use-core-controller";
-import { useId } from "../../hooks/use-id";
 import { TooltipContext } from "./TooltipContext";
+import { useTooltip } from "./use-tooltip";
 
 export interface TooltipProps {
   children: ReactNode;
@@ -12,28 +10,15 @@ export interface TooltipProps {
 }
 
 export function Tooltip({ children, delay = 0 }: TooltipProps) {
-  const tooltipId = useId("tooltip");
-  const [controller, state] = useCoreController(() =>
-    createTooltipController({ id: tooltipId, delay }),
-  );
+  const controller = useTooltip({ delay });
   const { refs, floatingStyles } = useFloating({
-    open: state.open,
-    onOpenChange: (open) => (open ? controller.open() : controller.close()),
+    open: controller.isOpen(),
     placement: "top",
     middleware: [offset(8), flip(), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
   return (
-    <TooltipContext.Provider
-      value={{
-        isOpen: state.open,
-        open: controller.open,
-        close: controller.close,
-        tooltipId,
-        refs,
-        floatingStyles,
-      }}
-    >
+    <TooltipContext.Provider value={{ controller, refs, floatingStyles }}>
       {children}
     </TooltipContext.Provider>
   );

@@ -1,30 +1,17 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { domProps } from "../../utils/dom-props";
 import { useMenuContext } from "./MenuContext";
 
 export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
 }
 
-export function MenuTrigger({ children, onClick, ...props }: MenuTriggerProps) {
-  const { isOpen, onOpen, menuId, triggerId } = useMenuContext();
+export function MenuTrigger({ children, ...props }: MenuTriggerProps) {
+  const { controller, triggerRef } = useMenuContext();
 
   return (
-    <button
-      id={triggerId}
-      type="button"
-      aria-haspopup="menu"
-      aria-expanded={isOpen}
-      aria-controls={isOpen ? menuId : undefined}
-      data-wui-component="menu"
-      data-part="trigger"
-      data-state={isOpen ? "open" : "closed"}
-      onClick={(e) => {
-        onOpen();
-        onClick?.(e);
-      }}
-      {...props}
-    >
+    <button ref={triggerRef} {...domProps(controller.getTriggerProps(), props)}>
       {children}
     </button>
   );

@@ -4,24 +4,66 @@ import { createHiddenFormControl } from "../form";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { DisclosureState } from "./disclosure";
-import { baseController, type Controller, keyIs, prevent } from "./shared";
+import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
 
 export interface SelectState extends DisclosureState {
   value: string;
   highlightedIndex: number;
 }
+/**
+ * How a closed list is kept out of reach. `"hidden"` sets the `hidden` attribute on it.
+ * `"unmounted"` is for a runtime that does not render a closed list at all: the list carries no
+ * `hidden`, and the parts name it in `aria-controls` only while it is open, so that they never
+ * point at an element that is not there.
+ */
+export type ListboxClosedContent = "hidden" | "unmounted";
 export interface SelectOptions {
   id: string;
   defaultValue?: string;
+  /**
+   * The owner's value, for an owner that holds the state itself. While this returns a value, the
+   * controller shows exactly that and changes nothing on its own: a choice only reports the value
+   * it asks for, through `onValueChange`. `getState()` stays the controller's own state.
+   */
+  value?: () => string | undefined;
   onValueChange?: (value: string) => void;
+  /**
+   * Whether the list is open, for an owner that holds that itself. While this returns a value,
+   * opening and closing only report what they ask for, through `onOpenChange`.
+   */
+  open?: () => boolean | undefined;
   onOpenChange?: (open: boolean) => void;
+  /** See `ListboxClosedContent`. @default "hidden" */
+  closedContent?: ListboxClosedContent;
+  /** Whether the arrow keys wrap from the last item to the first and back. @default true */
+  loop?: Live<boolean>;
 }
 export interface SelectController extends Controller<SelectState> {
   readonly collection: CollectionStore;
   setItems(items: readonly CollectionItem[]): void;
+  /**
+   * The items as the runtime has just rendered them, for a runtime that learns them from its own
+   * rendering (React's children). Unlike `setItems`: subscribers hear of a change; a highlighted
+   * item stays highlighted wherever it has moved; and a key that opened the list before it had any
+   * items gets to highlight one now.
+   */
+  syncItems(items: readonly CollectionItem[]): void;
+  /** Where the item of `value` is in the collection; -1 when it is not there. */
+  indexOf(value: string): number;
+  /** The item of the chosen value, as far as the collection knows it. */
+  getSelectedItem(): CollectionItem | undefined;
   open(): void;
   close(): void;
+  toggle(): void;
+  setOpen(open: boolean): void;
   syncOpen(open: boolean): void;
+  /** Whether the list is open: the owner's value, when it holds one. */
+  isOpen(): boolean;
+  /**
+   * A press outside, as the runtime detects it (it alone can tell what is outside).
+   * `onInteractOutside` is asked first; unless it prevents `event`, the list closes.
+   */
+  interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void;
   select(value: string): void;
   syncValue(value: string): void;
   highlight(index: number): void;
@@ -31,53 +73,141 @@ export interface SelectController extends Controller<SelectState> {
   getItemProps(index: number): WeiDOMProps;
   getHiddenInputProps(name?: string, required?: boolean, disabled?: boolean): WeiDOMProps;
 }
+
+/**
+ * Where a step in `direction` takes the highlight from `from`, passing over disabled items. From
+ * nowhere (`from` outside the list) a step forward lands on the first item and a step back on the
+ * last. At an end the highlight wraps around when `loop`, and stays where it is otherwise. -1 when
+ * no item can be highlighted.
+ */
+export function stepListboxHighlight(
+  items: readonly CollectionItem[],
+  from: number,
+  direction: 1 | -1,
+  loop = true,
+): number {
+  const count = items.length;
+  const enabled = (index: number) => {
+    const item = items[index];
+    return item !== undefined && !item.disabled;
+  };
+  const scan = (start: number, stop: number) => {
+    for (let index = start; index !== stop; index += direction) if (enabled(index)) return index;
+    return -1;
+  };
+  const first = direction === 1 ? 0 : count - 1;
+  const end = direction === 1 ? count : -1;
+  if (from < 0 || from >= count) return scan(first, end);
+  const ahead = scan(from + direction, end);
+  if (ahead >= 0) return ahead;
+  const wrapped = loop ? scan(first, from) : -1;
+  if (wrapped >= 0) return wrapped;
+  return enabled(from) ? from : -1;
+}
+
+/** Whether two lists name the same items, in the same order. */
+export function sameCollectionItems(
+  left: readonly CollectionItem[],
+  right: readonly CollectionItem[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((item, index) => {
+      const other = right[index];
+      return (
+        other !== undefined &&
+        item.value === other.value &&
+        item.label === other.label &&
+        (item.disabled ?? false) === (other.disabled ?? false)
+      );
+    })
+  );
+}
+
+/**
+ * Asks the owner about `event` before acting on it: whether the owner prevented it. An event that
+ * was prevented before it was asked about tells nothing about the owner, so it does not count.
+ */
+function ownerPrevented(
+  event: WeiUIEvent,
+  ask: ((event: WeiUIEvent) => void) | undefined,
+): boolean {
+  if (ask === undefined) return false;
+  const before = event.defaultPrevented === true;
+  ask(event);
+  return !before && event.defaultPrevented === true;
+}
+
 export function createSelectController(options: SelectOptions): SelectController {
   const ids = createIds("select", options.id);
   const collection = createCollection();
+  const closedContent = options.closedContent ?? "hidden";
   const store = createStore<SelectState>({
     open: false,
     value: options.defaultValue ?? "",
     highlightedIndex: -1,
   });
+  // A key that opened the list before it had items: the step it asked for, still to be taken.
+  let pendingStep: 1 | -1 | undefined;
+  const ownsOpen = () => options.open?.() !== undefined;
+  const isOpen = () => options.open?.() ?? store.getState().open;
+  const current = () => options.value?.() ?? store.getState().value;
+  // An owner can close the list without a word to the controller: a list it holds closed shows
+  // no highlight, whatever the controller last had.
+  const highlighted = () =>
+    options.open !== undefined && !isOpen() ? -1 : store.getState().highlightedIndex;
   const syncOpen = (open: boolean) =>
     store.setState({
       ...store.getState(),
       open,
       highlightedIndex: open ? store.getState().highlightedIndex : -1,
     });
+  const highlight = (highlightedIndex: number) => {
+    pendingStep = undefined;
+    store.setState({ ...store.getState(), highlightedIndex });
+  };
+  // Closing, without a word to the owner yet: what the controller holds itself, it changes.
+  const closeQuietly = () => {
+    pendingStep = undefined;
+    if (ownsOpen()) highlight(-1);
+    else syncOpen(false);
+  };
   const setOpen = (open: boolean) => {
-    if (open === store.getState().open) return;
-    syncOpen(open);
+    if (open === isOpen()) return;
+    if (!open) closeQuietly();
+    else if (!ownsOpen()) syncOpen(true);
     options.onOpenChange?.(open);
   };
   const syncValue = (value: string) => {
     if (value !== store.getState().value) store.setState({ ...store.getState(), value });
   };
-  const highlight = (highlightedIndex: number) =>
-    store.setState({ ...store.getState(), highlightedIndex });
-  const move = (direction: 1 | -1) =>
-    highlight(collection.nextEnabled(store.getState().highlightedIndex, direction));
+  const move = (direction: 1 | -1) => {
+    const items = collection.items;
+    highlight(stepListboxHighlight(items, highlighted(), direction, live(options.loop ?? true)));
+    if (items.length === 0) pendingStep = direction;
+  };
   const select = (value: string) => {
-    const changed = value !== store.getState().value;
-    syncValue(value);
-    syncOpen(false);
+    const changed = value !== current();
+    if (options.value?.() === undefined) syncValue(value);
+    closeQuietly();
     if (changed) options.onValueChange?.(value);
     options.onOpenChange?.(false);
   };
   const keydown = (event: WeiUIEvent) => {
-    if (keyIs(event, "ArrowDown")) {
+    if (keyIs(event, "ArrowDown", "ArrowUp")) {
       prevent(event);
-      if (!store.getState().open) setOpen(true);
-      move(1);
-    } else if (keyIs(event, "ArrowUp")) {
+      if (!isOpen()) setOpen(true);
+      move(event.key === "ArrowDown" ? 1 : -1);
+    } else if (keyIs(event, "Home", "End") && isOpen()) {
       prevent(event);
-      if (!store.getState().open) setOpen(true);
-      move(-1);
-    } else if (keyIs(event, "Enter", " ") && store.getState().open) {
+      highlight(stepListboxHighlight(collection.items, -1, event.key === "Home" ? 1 : -1));
+    } else if (keyIs(event, "Enter", " ") && isOpen()) {
       prevent(event);
-      const item = collection.items[store.getState().highlightedIndex];
+      const item = collection.items[highlighted()];
       if (item && !item.disabled) select(item.value);
     } else if (keyIs(event, "Escape")) {
+      // Only an open list has anything to close: an Escape on a closed one is left to the page.
+      if (!isOpen()) return;
       prevent(event);
       setOpen(false);
     } else if (event.key?.length === 1) {
@@ -85,51 +215,79 @@ export function createSelectController(options: SelectOptions): SelectController
       if (found >= 0) highlight(found);
     }
   };
+  const state = () => (isOpen() ? "open" : "closed");
+  const controls = () =>
+    closedContent === "unmounted" && !isOpen() ? undefined : ids.part("content");
+  const activeDescendant = () => {
+    const index = highlighted();
+    return isOpen() && collection.items[index] !== undefined ? ids.part("item", index) : undefined;
+  };
   return {
     ...baseController(store),
     collection,
     setItems: (items) => collection.setItems(items),
+    syncItems: (items) => {
+      const before = collection.items;
+      if (sameCollectionItems(before, items)) return;
+      const kept = before[store.getState().highlightedIndex]?.value;
+      collection.setItems(items);
+      let index = kept === undefined ? -1 : items.findIndex((item) => item.value === kept);
+      if (index < 0 && pendingStep !== undefined && isOpen())
+        index = stepListboxHighlight(items, -1, pendingStep);
+      if (items.length > 0) pendingStep = undefined;
+      // A new state object even when the highlight stays put: the items changed.
+      store.setState({ ...store.getState(), highlightedIndex: index });
+    },
+    indexOf: (value) => collection.items.findIndex((item) => item.value === value),
+    getSelectedItem: () => collection.items.find((item) => item.value === current()),
     open: () => setOpen(true),
     close: () => setOpen(false),
+    toggle: () => setOpen(!isOpen()),
+    setOpen,
     syncOpen,
+    isOpen,
+    interactOutside: (event = {}, onInteractOutside) => {
+      if (!isOpen() || ownerPrevented(event, onInteractOutside)) return;
+      setOpen(false);
+    },
     select,
     syncValue,
     highlight,
     getRootProps: () => ({
-      attributes: semanticPart("select", "root", {
-        state: store.getState().open ? "open" : "closed",
-      }),
+      attributes: semanticPart("select", "root", { state: state() }),
     }),
     getTriggerProps: () => ({
       attributes: {
-        ...semanticPart("select", "trigger", { state: store.getState().open ? "open" : "closed" }),
+        ...semanticPart("select", "trigger", { state: state() }),
         id: ids.part("trigger"),
         role: "combobox",
         type: "button",
-        "aria-expanded": store.getState().open,
-        "aria-controls": ids.part("content"),
+        "aria-expanded": isOpen(),
+        "aria-controls": controls(),
         "aria-haspopup": "listbox",
+        "aria-activedescendant": activeDescendant(),
       },
-      listeners: { click: () => setOpen(!store.getState().open), keydown },
+      listeners: { click: () => setOpen(!isOpen()), keydown },
     }),
     getContentProps: () => ({
       attributes: {
-        ...semanticPart("select", "content", { state: store.getState().open ? "open" : "closed" }),
+        ...semanticPart("select", "content", { state: state() }),
         id: ids.part("content"),
         role: "listbox",
-        hidden: !store.getState().open,
+        ...(closedContent === "hidden" ? { hidden: !isOpen() } : {}),
         "aria-labelledby": ids.part("trigger"),
+        "aria-activedescendant": activeDescendant(),
       },
       listeners: { keydown },
     }),
     getItemProps: (index) => {
       const item = collection.items[index];
       const disabled = item?.disabled ?? false;
-      const selected = item?.value === store.getState().value;
-      const highlighted = index === store.getState().highlightedIndex;
+      const selected = item !== undefined && item.value === current();
+      const isHighlighted = index === highlighted();
       return {
         attributes: {
-          ...semanticPart("select", "item", { selected, highlighted, disabled }),
+          ...semanticPart("select", "item", { selected, highlighted: isHighlighted, disabled }),
           id: ids.part("item", index),
           role: "option",
           "aria-selected": selected,
@@ -149,7 +307,7 @@ export function createSelectController(options: SelectOptions): SelectController
       createHiddenFormControl({
         component: "select",
         name,
-        value: store.getState().value,
+        value: current(),
         required,
         disabled,
       }),

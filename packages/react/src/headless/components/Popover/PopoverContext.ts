@@ -1,15 +1,15 @@
 import type { UseFloatingReturn } from "@floating-ui/react";
-import { createContext, useContext } from "react";
+import type { PopoverController } from "@weiui/core";
+import { type CSSProperties, createContext, useContext } from "react";
 
+/**
+ * A new object on every render of the popover, so that every part under it renders again and
+ * reads the controller afresh.
+ */
 export interface PopoverContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onToggle: () => void;
-  popoverId: string;
-  triggerId: string;
+  controller: PopoverController;
   refs: UseFloatingReturn["refs"];
-  floatingStyles: React.CSSProperties;
+  floatingStyles: CSSProperties;
 }
 
 export const PopoverContext = createContext<PopoverContextValue | null>(null);

@@ -1,5 +1,6 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
+import { domProps } from "../../utils/dom-props";
 import { useTooltipContext } from "./TooltipContext";
 
 export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -7,20 +8,14 @@ export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function TooltipContent({ children, ...props }: TooltipContentProps) {
-  const { isOpen, tooltipId, refs, floatingStyles } = useTooltipContext();
+  const { controller, refs, floatingStyles } = useTooltipContext();
 
-  if (!isOpen) return null;
+  if (!controller.isOpen()) return null;
 
   return (
     <div
       ref={refs.setFloating}
-      id={tooltipId}
-      role="tooltip"
-      style={floatingStyles}
-      data-wui-component="tooltip"
-      data-part="content"
-      data-state="open"
-      {...props}
+      {...domProps(controller.getContentProps(), { style: floatingStyles, ...props })}
     >
       {children}
     </div>

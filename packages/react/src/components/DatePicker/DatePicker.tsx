@@ -1,14 +1,12 @@
 "use client";
+import { forwardRef, type ReactNode, useCallback, useRef } from "react";
+import { useFloatingMenu } from "../../headless";
 import {
-  forwardRef,
-  type MutableRefObject,
-  type ReactNode,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { useControllable, useFloatingMenu, useOutsideClick } from "../../headless";
+  useDatePicker,
+  useReturnFocus,
+} from "../../headless/components/DatePicker/use-date-picker";
+import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Calendar } from "../Calendar";
 import { Portal } from "../Portal";
@@ -63,34 +61,6 @@ export interface DatePickerProps {
   topSlot?: ReactNode;
 }
 
-function formatDate(d: Date, locale: string) {
-  return d.toLocaleDateString(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function parseTypedDate(input: string): Date | null {
-  if (!input) return null;
-  const trimmed = input.trim();
-  const slash = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(trimmed);
-  if (slash) {
-    const [, mm, dd, yyyy] = slash;
-    const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-    // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    return isNaN(d.getTime()) ? null : d;
-  }
-  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
-  if (iso) {
-    const [, yyyy, mm, dd] = iso;
-    const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-    // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    return isNaN(d.getTime()) ? null : d;
-  }
-  return null;
-}
-
 export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
   (
     {
@@ -118,197 +88,131 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     },
     ref,
   ) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-    const calendarId = useId();
-
-    // Controlled + uncontrolled single-mode value. `null` means "no date".
-    const [currentValue, setCurrentValue] = useControllable<Date | null>({
-      value: value ?? undefined,
-      defaultValue: defaultValue ?? null,
+    const controller = useDatePicker({
+      value,
+      defaultValue,
       onChange,
+      disabled,
+      label,
+      locale,
+      mode,
+      rangeValue,
+      onRangeChange,
+      clearable,
     });
-
-    const [typedValue, setTypedValue] = useState(
-      currentValue ? formatDate(currentValue, locale) : "",
-    );
-    const [pendingRange, setPendingRange] = useState<[Date | null, Date | null]>(
-      rangeValue ?? [null, null],
-    );
+    const open = controller.isOpen();
 
     const { refs, floatingStyles } = useFloatingMenu({
-      open: isOpen,
+      open,
       placement: "bottom-start",
       offsetPx: 4,
       collisionPadding: 8,
     });
 
-    const floatingRef = useRef<HTMLDivElement | null>(null);
-    useOutsideClick(floatingRef, () => setIsOpen(false), isOpen, containerRef);
-
-    const displayValue = currentValue ? formatDate(currentValue, locale) : null;
-
-    const setFloatingRef = (el: HTMLDivElement | null) => {
-      (floatingRef as MutableRefObject<HTMLDivElement | null>).current = el;
-      refs.setFloating(el);
-    };
-
-    const handlePresetClick = (preset: DatePickerPreset) => {
-      if (Array.isArray(preset.value)) {
-        setPendingRange([preset.value[0], preset.value[1]]);
-        onRangeChange?.([preset.value[0], preset.value[1]]);
-      } else {
-        setCurrentValue(preset.value);
-      }
-      setIsOpen(false);
-    };
-
-    const hiddenValue = useMemo(() => {
-      if (mode === "range") {
-        const r = rangeValue ?? pendingRange;
-        const a = r[0] ? r[0].toISOString() : "";
-        const b = r[1] ? r[1].toISOString() : "";
-        return `${a},${b}`;
-      }
-      return currentValue ? currentValue.toISOString() : "";
-    }, [mode, rangeValue, pendingRange, currentValue]);
-
-    const calendar = (
-      <>
-        {topSlot}
-        {presets && presets.length > 0 && (
-          // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-          <div className="wui-date-picker__presets" role="group" aria-label="Presets">
-            {presets.map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                className="wui-date-picker__preset"
-                onClick={() => handlePresetClick(p)}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <Calendar
-          value={mode === "single" ? (currentValue ?? undefined) : undefined}
-          rangeValue={mode === "range" ? (rangeValue ?? pendingRange) : undefined}
-          mode={mode}
-          onChange={(date) => {
-            setCurrentValue(date);
-            setTypedValue(formatDate(date, locale));
-            setIsOpen(false);
-          }}
-          onRangeChange={(range) => {
-            setPendingRange(range);
-            onRangeChange?.(range);
-            if (range[0] && range[1]) setIsOpen(false);
-          }}
-          minDate={minDate}
-          maxDate={maxDate}
-          locale={locale}
-          firstDayOfWeek={firstDayOfWeek}
-          isDateDisabled={isDateDisabled}
-          showYearMonthDropdowns={showYearMonthDropdowns}
-        />
-      </>
+    const controlRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement | null>(null);
+    const triggerRef = useRef<HTMLButtonElement | null>(null);
+    const setContent = useCallback(
+      (element: HTMLDivElement | null) => {
+        contentRef.current = element;
+        refs.setFloating(element);
+      },
+      [refs],
+    );
+    const setTrigger = useCallback(
+      (element: HTMLButtonElement | null) => {
+        triggerRef.current = element;
+        refs.setReference(element);
+      },
+      [refs],
     );
 
-    const renderTrigger = () => {
-      if (variant === "input") {
-        return (
-          <div
-            ref={refs.setReference as unknown as React.RefCallback<HTMLDivElement>}
-            className="wui-date-picker__input-wrapper"
-          >
-            <input
-              type="text"
-              className="wui-date-picker__input"
-              placeholder={placeholder}
-              disabled={disabled}
-              aria-label={label}
-              value={typedValue}
-              onChange={(e) => setTypedValue(e.target.value)}
-              onBlur={() => {
-                const parsed = parseTypedDate(typedValue);
-                if (parsed) setCurrentValue(parsed);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  const parsed = parseTypedDate(typedValue);
-                  if (parsed) setCurrentValue(parsed);
-                }
-              }}
-              onFocus={() => setIsOpen(true)}
-            />
-            {clearable && (typedValue || currentValue) && (
-              <button
-                type="button"
-                className="wui-date-picker__clear"
-                aria-label="Clear date"
-                onClick={() => {
-                  setTypedValue("");
-                  setCurrentValue(null);
-                }}
-                tabIndex={-1}
-              >
-                &times;
-              </button>
-            )}
-          </div>
-        );
-      }
-      return (
-        <div className="wui-date-picker__trigger-row">
-          <button
-            ref={refs.setReference}
-            type="button"
-            className="wui-date-picker__trigger"
-            onClick={() => !disabled && setIsOpen(!isOpen)}
-            disabled={disabled}
-            aria-haspopup="dialog"
-            aria-expanded={isOpen}
-            aria-controls={calendarId}
-            aria-label={label}
-          >
-            {displayValue || <span className="wui-date-picker__placeholder">{placeholder}</span>}
-          </button>
-          {clearable && currentValue && (
-            <button
-              type="button"
-              className="wui-date-picker__clear"
-              aria-label="Clear date"
-              onClick={() => setCurrentValue(null)}
-              tabIndex={-1}
-            >
-              &times;
-            </button>
-          )}
-        </div>
-      );
-    };
+    useOutsidePress(contentRef, controller, open, (event) => {
+      // The trigger and the field are the picker's own: their click is what opens and closes it.
+      if (event.target instanceof Node && controlRef.current?.contains(event.target))
+        event.preventDefault();
+    });
+    // The field keeps focus while the popup is open; only the trigger hands it over and back.
+    useReturnFocus(open && variant === "trigger", contentRef, triggerRef);
+
+    const [start, end] = controller.getRange();
+    const clear = controller.canClear() && (
+      <button {...domProps(controller.getClearProps())} className="wui-date-picker__clear">
+        &times;
+      </button>
+    );
 
     return (
       <div
         ref={ref}
+        {...domProps(controller.getRootProps())}
         className={cn("wui-date-picker", className)}
-        data-disabled={disabled || undefined}
       >
-        <div ref={containerRef}>
-          {renderTrigger()}
-          {name && <input type="hidden" name={name} value={hiddenValue} readOnly />}
-          {isOpen && (
+        <div ref={controlRef}>
+          {variant === "input" ? (
+            <div ref={refs.setReference} className="wui-date-picker__input-wrapper">
+              <input
+                {...domProps(controller.getInputProps(), { placeholder })}
+                // React names the event of each keystroke `onChange`; Core keeps what was typed.
+                onChange={(event) => controller.input(event.currentTarget.value)}
+                className="wui-date-picker__input"
+              />
+              {clear}
+            </div>
+          ) : (
+            <div className="wui-date-picker__trigger-row">
+              <button
+                ref={setTrigger}
+                {...domProps(controller.getTriggerProps())}
+                className="wui-date-picker__trigger"
+              >
+                {controller.getText() || (
+                  <span className="wui-date-picker__placeholder">{placeholder}</span>
+                )}
+              </button>
+              {clear}
+            </div>
+          )}
+          {name && <input {...domProps(controller.getHiddenInputProps(name))} />}
+          {open && (
             <Portal>
               <div
-                ref={setFloatingRef}
+                ref={setContent}
+                {...domProps(controller.getContentProps(), { style: floatingStyles })}
                 className="wui-date-picker__dropdown"
-                id={calendarId}
-                role="dialog"
-                aria-label="Choose date"
-                style={floatingStyles}
               >
-                {calendar}
+                {topSlot}
+                {presets && presets.length > 0 && (
+                  <div
+                    {...domProps(controller.getPresetsProps())}
+                    className="wui-date-picker__presets"
+                  >
+                    {presets.map((preset) => (
+                      <button
+                        key={preset.label}
+                        {...domProps(controller.getPresetProps(preset.value))}
+                        className="wui-date-picker__preset"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <Calendar
+                  value={mode === "single" ? (controller.getValue() ?? undefined) : undefined}
+                  rangeValue={mode === "range" ? [start, end] : undefined}
+                  mode={mode}
+                  // Opened from the trigger, focus goes to the chosen day, or today.
+                  autoFocus={variant === "trigger"}
+                  onChange={controller.choose}
+                  onRangeChange={controller.chooseRange}
+                  minDate={minDate}
+                  maxDate={maxDate}
+                  locale={locale}
+                  firstDayOfWeek={firstDayOfWeek}
+                  isDateDisabled={isDateDisabled}
+                  showYearMonthDropdowns={showYearMonthDropdowns}
+                />
               </div>
             </Portal>
           )}

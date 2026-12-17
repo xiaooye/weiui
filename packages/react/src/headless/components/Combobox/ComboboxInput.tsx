@@ -1,42 +1,24 @@
 "use client";
 import type { InputHTMLAttributes } from "react";
-import { Keys } from "../../utils/keyboard";
+import { domProps } from "../../utils/dom-props";
 import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value"> {
   placeholder?: string;
 }
 
-export function ComboboxInput({ placeholder, onKeyDown, onChange, ...props }: ComboboxInputProps) {
-  const { inputValue, setInputValue, isOpen, onOpen, onClose, inputId, listboxId } =
-    useComboboxContext();
+export function ComboboxInput({ onChange, ...props }: ComboboxInputProps) {
+  const { controller } = useComboboxContext();
 
   return (
     <input
-      id={inputId}
       type="text"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-expanded={isOpen}
-      aria-controls={isOpen ? listboxId : undefined}
-      data-wui-component="combobox"
-      data-part="input"
-      data-state={isOpen ? "open" : "closed"}
-      value={inputValue}
-      placeholder={placeholder}
-      onChange={(e) => {
-        setInputValue(e.target.value);
-        onChange?.(e);
+      {...domProps(controller.getInputProps(), props)}
+      // React names the event of each keystroke `onChange`; Core keeps what was typed.
+      onChange={(event) => {
+        onChange?.(event);
+        if (!event.defaultPrevented) controller.setInputValue(event.currentTarget.value);
       }}
-      onFocus={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === Keys.Escape) {
-          e.preventDefault();
-          onClose();
-        }
-        onKeyDown?.(e);
-      }}
-      {...props}
     />
   );
 }

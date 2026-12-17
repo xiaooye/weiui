@@ -1,13 +1,15 @@
 import type { UseFloatingReturn } from "@floating-ui/react";
-import { createContext, useContext } from "react";
+import type { TooltipController } from "@weiui/core";
+import { type CSSProperties, createContext, useContext } from "react";
 
+/**
+ * A new object on every render of the tooltip, so that every part under it renders again and
+ * reads the controller afresh.
+ */
 export interface TooltipContextValue {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-  tooltipId: string;
+  controller: TooltipController;
   refs: UseFloatingReturn["refs"];
-  floatingStyles: React.CSSProperties;
+  floatingStyles: CSSProperties;
 }
 
 export const TooltipContext = createContext<TooltipContextValue | null>(null);

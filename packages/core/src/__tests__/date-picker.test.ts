@@ -1,0 +1,288 @@
+import { describe, expect, it, vi } from "vitest";
+import { createDatePickerController, type DatePickerOptions, type WeiUIEvent } from "../index";
+
+function picker(options: Partial<DatePickerOptions> = {}) {
+  return createDatePickerController({ id: "p", ...options });
+}
+
+const day = (year: number, month: number, date: number) => new Date(year, month, date);
+
+/** A key event whose `preventDefault` really prevents. */
+function key(name: string) {
+  const event: WeiUIEvent & { defaultPrevented: boolean } = {
+    key: name,
+    defaultPrevented: false,
+    preventDefault: vi.fn(() => {
+      event.defaultPrevented = true;
+    }),
+  };
+  return event;
+}
+
+/** Text typed into the field, then the field left. */
+function type(controller: ReturnType<typeof picker>, text: string) {
+  const listeners = controller.getInputProps().listeners;
+  listeners?.focus?.({});
+  controller.input(text);
+  listeners?.blur?.({});
+}
+
+describe("date picker: the popup", () => {
+  it("opens and closes from the trigger, and not while disabled", () => {
+    let off = false;
+    const controller = picker({ disabled: () => off });
+    const click = () => controller.getTriggerProps().listeners?.click?.({});
+    click();
+    expect(controller.isOpen()).toBe(true);
+    expect(controller.getState().open).toBe(true);
+    click();
+    expect(controller.isOpen()).toBe(false);
+    off = true;
+    click();
+    expect(controller.isOpen()).toBe(false);
+    expect(controller.getTriggerProps().attributes).toMatchObject({ disabled: true });
+  });
+
+  it("opens when the field takes focus, and not while disabled", () => {
+    const controller = picker();
+    controller.getInputProps().listeners?.focus?.({});
+    expect(controller.isOpen()).toBe(true);
+    const off = picker({ disabled: true });
+    off.getInputProps().listeners?.focus?.({});
+    expect(off.isOpen()).toBe(false);
+  });
+
+  it("closes on Escape, in the popup or in the field", () => {
+    const controller = picker();
+    controller.open();
+    const inPopup = key("Escape");
+    controller.getContentProps().listeners?.keydown?.(inPopup);
+    expect(inPopup.preventDefault).toHaveBeenCalled();
+    expect(controller.isOpen()).toBe(false);
+
+    controller.open();
+    const inField = key("Escape");
+    controller.getInputProps().listeners?.keydown?.(inField);
+    expect(inField.preventDefault).toHaveBeenCalled();
+    expect(controller.isOpen()).toBe(false);
+    // Closed, the field leaves Escape alone.
+    const again = key("Escape");
+    controller.getInputProps().listeners?.keydown?.(again);
+    expect(again.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("leaves an Escape the calendar has handled already alone", () => {
+    const controller = picker();
+    controller.open();
+    const handled = key("Escape");
+    handled.defaultPrevented = true;
+    controller.getContentProps().listeners?.keydown?.(handled);
+    expect(controller.isOpen()).toBe(true);
+  });
+
+  it("closes on a press outside, unless the one asked first keeps it open", () => {
+    const controller = picker();
+    controller.open();
+    controller.interactOutside(key(""), (event) => event.preventDefault?.());
+    expect(controller.isOpen()).toBe(true);
+    controller.interactOutside();
+    expect(controller.isOpen()).toBe(false);
+  });
+
+  it("is a dialog the trigger points at only while it is open", () => {
+    const controller = picker({ label: "Due" });
+    expect(controller.getTriggerProps().attributes).toMatchObject({
+      type: "button",
+      "aria-haspopup": "dialog",
+      "aria-expanded": false,
+      "aria-label": "Due",
+      "data-wui-component": "date-picker",
+      "data-part": "trigger",
+    });
+    expect(controller.getTriggerProps().attributes?.["aria-controls"]).toBeUndefined();
+    controller.open();
+    const content = controller.getContentProps().attributes;
+    expect(content).toMatchObject({ role: "dialog", "aria-label": "Choose date", id: "p-content" });
+    expect(controller.getTriggerProps().attributes).toMatchObject({
+      "aria-expanded": true,
+      "aria-controls": "p-content",
+    });
+    expect(controller.getRootProps().attributes).toMatchObject({ "data-state": "open" });
+  });
+});
+
+describe("date picker: the date", () => {
+  it("holds a day picked in the calendar, shows it in the locale, and closes", () => {
+    const onValueChange = vi.fn();
+    let locale = "en-US";
+    const controller = picker({ onValueChange, locale: () => locale });
+    expect(controller.getText()).toBe("");
+    controller.open();
+    controller.choose(day(2024, 0, 20));
+    expect(onValueChange).toHaveBeenLastCalledWith(day(2024, 0, 20));
+    expect(controller.getValue()).toEqual(day(2024, 0, 20));
+    expect(controller.getText()).toBe("Jan 20, 2024");
+    expect(controller.isOpen()).toBe(false);
+    locale = "fr-FR";
+    expect(controller.getText()).toMatch(/janv/);
+  });
+
+  it("shows the owner's date and only asks, when the owner holds it", () => {
+    let held: Date | null = day(2025, 5, 15);
+    const onValueChange = vi.fn();
+    const controller = picker({ value: () => held, onValueChange, clearable: true });
+    expect(controller.getText()).toBe("Jun 15, 2025");
+    controller.getClearProps().listeners?.click?.({});
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(controller.getText()).toBe("Jun 15, 2025");
+    held = null;
+    expect(controller.getText()).toBe("");
+    expect(controller.canClear()).toBe(false);
+  });
+
+  it("offers to clear only what there is, where clearing is wanted", () => {
+    expect(picker({ defaultValue: day(2025, 0, 1) }).canClear()).toBe(false);
+    const controller = picker({ clearable: true, defaultValue: day(2025, 0, 1) });
+    expect(controller.canClear()).toBe(true);
+    expect(controller.getClearProps().attributes).toMatchObject({
+      type: "button",
+      "aria-label": "Clear date",
+      tabindex: -1,
+    });
+    controller.clear();
+    expect(controller.getValue()).toBeNull();
+    expect(controller.canClear()).toBe(false);
+    controller.input("01/0");
+    expect(controller.canClear()).toBe(true);
+  });
+
+  it("sets a preset's date or span, and closes", () => {
+    const onValueChange = vi.fn();
+    const onRangeChange = vi.fn();
+    const controller = picker({ onValueChange, onRangeChange });
+    controller.open();
+    controller.getPresetProps(day(2024, 5, 1)).listeners?.click?.({});
+    expect(onValueChange).toHaveBeenLastCalledWith(day(2024, 5, 1));
+    expect(controller.isOpen()).toBe(false);
+    controller.open();
+    controller.choosePreset([day(2024, 5, 1), day(2024, 5, 7)]);
+    expect(onRangeChange).toHaveBeenLastCalledWith([day(2024, 5, 1), day(2024, 5, 7)]);
+    expect(controller.getRange()).toEqual([day(2024, 5, 1), day(2024, 5, 7)]);
+    expect(controller.isOpen()).toBe(false);
+    expect(controller.getPresetsProps().attributes).toMatchObject({
+      role: "group",
+      "aria-label": "Presets",
+    });
+  });
+
+  it("holds a span picked in the calendar, unless the owner holds it, and closes", () => {
+    const onRangeChange = vi.fn();
+    const span = [day(2025, 0, 10), day(2025, 0, 20)] as const;
+    const own = picker({ mode: "range", onRangeChange });
+    own.open();
+    own.chooseRange(span);
+    expect(own.getRange()).toEqual(span);
+    expect(own.isOpen()).toBe(false);
+    const held = picker({ mode: "range", range: () => [null, null], onRangeChange });
+    held.chooseRange(span);
+    expect(onRangeChange).toHaveBeenCalledTimes(2);
+    expect(held.getRange()).toEqual([null, null]);
+  });
+});
+
+describe("date picker: typing a date", () => {
+  it("reads MM/DD/YYYY and YYYY-MM-DD when the field is left, and keeps the text as typed", () => {
+    const onValueChange = vi.fn();
+    const controller = picker({ onValueChange });
+    type(controller, " 01/20/2024 ");
+    expect(onValueChange).toHaveBeenLastCalledWith(day(2024, 0, 20));
+    expect(controller.getText()).toBe(" 01/20/2024 ");
+    type(controller, "2024-2-3");
+    expect(controller.getValue()).toEqual(day(2024, 1, 3));
+  });
+
+  it("reads the text on Enter as well, and leaves other keys alone", () => {
+    const controller = picker();
+    controller.input("2025-03-04");
+    const tab = key("Tab");
+    controller.getInputProps().listeners?.keydown?.(tab);
+    expect(controller.getValue()).toBeNull();
+    const enter = key("Enter");
+    controller.getInputProps().listeners?.keydown?.(enter);
+    expect(controller.getValue()).toEqual(day(2025, 2, 4));
+    // Enter is still the form's: it is not prevented.
+    expect(enter.preventDefault).not.toHaveBeenCalled();
+  });
+
+  it("leaves text that is no date as typed, and sets nothing", () => {
+    const onValueChange = vi.fn();
+    const controller = picker({ onValueChange, defaultValue: day(2025, 0, 1) });
+    for (const text of ["02/31/2025", "2025-13-01", "tomorrow", ""]) {
+      type(controller, text);
+      expect(controller.getText()).toBe(text);
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(controller.getValue()).toEqual(day(2025, 0, 1));
+  });
+
+  it("means the year it says, even below 100", () => {
+    const controller = picker();
+    type(controller, "0050-06-01");
+    expect(controller.getValue()?.getFullYear()).toBe(50);
+  });
+
+  it("gives up the text when the date changes another way", () => {
+    let held: Date | null = day(2025, 0, 1);
+    const controller = picker({ value: () => held });
+    controller.input("01/0");
+    expect(controller.getText()).toBe("01/0");
+    held = day(2025, 5, 1);
+    expect(controller.getText()).toBe("Jun 1, 2025");
+
+    const own = picker();
+    own.input("2025-0");
+    own.choose(day(2025, 0, 9));
+    expect(own.getText()).toBe("Jan 9, 2025");
+  });
+
+  it("shows the owner's date, not the text, when the owner turns the typed date down", () => {
+    const controller = picker({ value: () => day(2025, 0, 1) });
+    type(controller, "02/02/2025");
+    expect(controller.getText()).toBe("Jan 1, 2025");
+  });
+
+  it("is a text field named like the trigger", () => {
+    const controller = picker({ label: "Due", defaultValue: day(2025, 0, 1) });
+    expect(controller.getInputProps().attributes).toMatchObject({
+      type: "text",
+      value: "Jan 1, 2025",
+      "aria-label": "Due",
+      disabled: false,
+    });
+  });
+});
+
+describe("date picker: forms", () => {
+  it("carries the date, or the span, as ISO strings", () => {
+    const date = new Date(2025, 0, 15, 13, 45);
+    expect(picker({ defaultValue: date }).getHiddenInputProps("dob").attributes).toMatchObject({
+      type: "hidden",
+      name: "dob",
+      value: date.toISOString(),
+      readonly: true,
+    });
+    expect(picker().getHiddenInputProps("dob").attributes?.value).toBe("");
+    const start = day(2025, 0, 1);
+    const range = picker({ mode: "range", range: () => [start, null] });
+    expect(range.getHiddenInputProps("span").attributes?.value).toBe(`${start.toISOString()},`);
+  });
+
+  it("marks the root disabled", () => {
+    expect(picker({ disabled: true }).getRootProps().attributes).toMatchObject({
+      "data-wui-component": "date-picker",
+      "data-part": "root",
+      "data-disabled": "",
+      "data-state": "closed",
+    });
+  });
+});

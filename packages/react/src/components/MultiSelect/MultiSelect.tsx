@@ -1,6 +1,9 @@
 "use client";
-import { Fragment, forwardRef, useId, useRef, useState } from "react";
-import { useFloatingMenu, useOutsideClick } from "../../headless";
+import { Fragment, forwardRef, type MouseEvent, useRef } from "react";
+import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { useMultiSelect } from "../../headless/components/MultiSelect/use-multi-select";
+import { useFloatingMenu } from "../../headless/use-floating-menu";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
 
@@ -68,152 +71,46 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
     },
     ref,
   ) => {
-    const [internal, setInternal] = useState(defaultValue);
-    const selected = controlled ?? internal;
-    const [isOpen, setIsOpen] = useState(false);
-    const [highlightedIndex, setHighlightedIndex] = useState(-1);
-    const [filter, setFilter] = useState("");
+    const controller = useMultiSelect({
+      options,
+      value: controlled,
+      defaultValue,
+      onValueChange: onChange,
+      max,
+      creatable,
+      onCreate,
+      disabled,
+      loading,
+    });
+    const selected = controller.getValue();
+    const isOpen = controller.isOpen();
     const containerRef = useRef<HTMLDivElement>(null);
-    const listboxId = useId();
 
     const { refs, floatingStyles } = useFloatingMenu({ open: isOpen });
 
-    useOutsideClick(containerRef, () => setIsOpen(false), isOpen);
+    useOutsidePress(containerRef, controller, isOpen);
 
-    const setSelected = (next: string[]) => {
-      if (controlled === undefined) setInternal(next);
-      onChange?.(next);
-    };
-
-    const toggle = (val: string) => {
-      const opt = options.find((o) => o.value === val);
-      if (opt?.disabled) return;
-      if (selected.includes(val)) {
-        setSelected(selected.filter((v) => v !== val));
-      } else {
-        if (max !== undefined && selected.length >= max) return;
-        setSelected([...selected, val]);
-      }
-    };
-
-    const handleSelectAll = () => {
-      const allValues = options.map((o) => o.value);
-      const allSelected = allValues.every((v) => selected.includes(v));
-      if (allSelected) {
-        setSelected([]);
-      } else {
-        const capped = max !== undefined ? allValues.slice(0, max) : allValues;
-        setSelected(capped);
-      }
-    };
-
-    const filtered = options.filter((o) => o.label.toLowerCase().includes(filter.toLowerCase()));
+    const filtered = controller.getItems();
 
     // Build grouped rendering buckets if enabled.
     const groupedOptions: Array<{ group?: string; items: MultiSelectOption[] }> = [];
     if (grouped) {
-      const map = new Map<string | undefined, MultiSelectOption[]>();
+      const buckets = new Map<string | undefined, MultiSelectOption[]>();
       for (const opt of filtered) {
-        const key = opt.group;
-        if (!map.has(key)) map.set(key, []);
-        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        map.get(key)!.push(opt);
+        const bucket = buckets.get(opt.group);
+        if (bucket) bucket.push(opt);
+        else buckets.set(opt.group, [opt]);
       }
-      for (const [group, items] of map) groupedOptions.push({ group, items });
+      for (const [group, items] of buckets) groupedOptions.push({ group, items });
     }
 
-    const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === "Backspace" && filter.length === 0 && selected.length > 0) {
-        e.preventDefault();
-        setSelected(selected.slice(0, -1));
-        return;
-      }
-      if (e.key === "Enter") {
-        if (creatable && filter.trim().length > 0 && filtered.length === 0) {
-          e.preventDefault();
-          onCreate?.(filter.trim());
-          setFilter("");
-          return;
-        }
-      }
-      handleKeyDown(e);
-    };
-
-    /** Returns the next non-disabled index in `dir` direction, or -1 if none. */
-    const stepHighlighted = (from: number, dir: 1 | -1) => {
-      let i = from + dir;
-      while (i >= 0 && i < filtered.length) {
-        if (!filtered[i]?.disabled) return i;
-        i += dir;
-      }
-      // No movable target — stay put if the current cursor is non-disabled,
-      // else fall back to the first non-disabled index.
-      if (from >= 0 && from < filtered.length && !filtered[from]?.disabled) return from;
-      const firstEnabled = filtered.findIndex((o) => !o.disabled);
-      return firstEnabled;
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          if (!isOpen) {
-            setIsOpen(true);
-            setHighlightedIndex(stepHighlighted(-1, 1));
-          } else {
-            setHighlightedIndex((p) => {
-              const next = stepHighlighted(p, 1);
-              return next === -1 ? p : next;
-            });
-          }
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          setHighlightedIndex((p) => {
-            const prev = stepHighlighted(p, -1);
-            return prev === -1 ? p : prev;
-          });
-          break;
-        case "Enter":
-        case " ":
-          e.preventDefault();
-          if (isOpen && highlightedIndex >= 0 && filtered[highlightedIndex]) {
-            toggle(filtered[highlightedIndex].value);
-          } else if (!isOpen) {
-            setIsOpen(true);
-            setHighlightedIndex(stepHighlighted(-1, 1));
-          }
-          break;
-        case "Escape":
-          setIsOpen(false);
-          setHighlightedIndex(-1);
-          break;
-      }
-    };
-
-    const activeDescendant =
-      isOpen && highlightedIndex >= 0 && filtered[highlightedIndex]
-        ? `${listboxId}-opt-${highlightedIndex}`
-        : undefined;
-
-    const allOptionValues = options.map((o) => o.value);
-    const allSelected =
-      allOptionValues.length > 0 && allOptionValues.every((v) => selected.includes(v));
-
     const renderOption = (opt: MultiSelectOption, i: number) => (
-      // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-      // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+      // An option takes no focus: the trigger or the search field keeps it, and points at the
+      // highlighted option.
       <div
         key={opt.value}
-        id={`${listboxId}-opt-${i}`}
+        {...domProps(controller.getItemProps(i))}
         className="wui-multi-select__option"
-        role="option"
-        aria-selected={selected.includes(opt.value)}
-        aria-disabled={opt.disabled || undefined}
-        data-selected={selected.includes(opt.value) || undefined}
-        data-highlighted={highlightedIndex === i || undefined}
-        data-disabled={opt.disabled || undefined}
-        onClick={() => toggle(opt.value)}
       >
         {opt.label}
       </div>
@@ -222,43 +119,31 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
     return (
       <div
         ref={ref}
+        {...domProps(controller.getRootProps())}
         className={cn("wui-multi-select", className)}
-        data-disabled={disabled || undefined}
       >
         <div ref={containerRef}>
           <div
             ref={refs.setReference}
+            {...domProps(controller.getTriggerProps(), { "aria-label": label })}
             className="wui-multi-select__trigger"
-            role="combobox"
-            aria-expanded={isOpen}
-            aria-controls={listboxId}
-            aria-activedescendant={activeDescendant}
-            aria-label={label}
-            tabIndex={disabled ? -1 : 0}
-            onClick={() => !disabled && setIsOpen(!isOpen)}
-            onKeyDown={handleKeyDown}
           >
             {selected.length > 0 ? (
-              selected.map((val) => {
-                const opt = options.find((o) => o.value === val);
-                return (
-                  <span key={val} className="wui-multi-select__tag">
-                    {opt?.label ?? val}
-                    <button
-                      type="button"
-                      className="wui-multi-select__tag-remove"
-                      aria-label={`Remove ${opt?.label ?? val}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelected(selected.filter((v) => v !== val));
-                      }}
-                      tabIndex={-1}
-                    >
-                      &times;
-                    </button>
-                  </span>
-                );
-              })
+              selected.map((val) => (
+                <span
+                  key={val}
+                  {...domProps(controller.getValueProps(val))}
+                  className="wui-multi-select__tag"
+                >
+                  {controller.labelOf(val)}
+                  <button
+                    {...domProps(controller.getValueRemoveProps(val))}
+                    className="wui-multi-select__tag-remove"
+                  >
+                    &times;
+                  </button>
+                </span>
+              ))
             ) : (
               <span className="wui-multi-select__placeholder">{placeholder}</span>
             )}
@@ -266,72 +151,58 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
           {isOpen && (
             <div
               ref={refs.setFloating}
-              style={floatingStyles}
+              {...domProps(controller.getContentProps(), { style: floatingStyles })}
               className="wui-multi-select__dropdown"
-              role="listbox"
-              id={listboxId}
-              aria-multiselectable="true"
             >
               <input
-                type="text"
+                {...domProps(controller.getInputProps(), {
+                  placeholder: "Search…",
+                  // A click in the search field goes no further up the page, as it never has.
+                  onClick: (event: MouseEvent<HTMLInputElement>) => event.stopPropagation(),
+                })}
                 className="wui-multi-select__search"
-                placeholder="Search…"
-                value={filter}
-                onChange={(e) => {
-                  setFilter(e.target.value);
-                  setHighlightedIndex(0);
-                }}
-                onKeyDown={handleSearchKeyDown}
-                onClick={(e) => e.stopPropagation()}
+                // React names the event of each keystroke `onChange`; Core keeps what was typed.
+                onChange={(event) => controller.setInputValue(event.currentTarget.value)}
               />
               {loading ? (
-                <div className="wui-multi-select__loading" role="status" aria-live="polite">
+                <div
+                  {...domProps(controller.getLoadingProps())}
+                  className="wui-multi-select__loading"
+                >
                   <Spinner size="sm" label="" aria-hidden="true" />
                   <span>Loading…</span>
                 </div>
               ) : (
                 <>
                   {selectAll && (
-                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                     <div
+                      {...domProps(controller.getSelectAllProps())}
                       className="wui-multi-select__option wui-multi-select__option--all"
-                      role="option"
-                      aria-selected={allSelected}
-                      data-selected={allSelected || undefined}
-                      onClick={handleSelectAll}
                     >
-                      {allSelected ? "Deselect all" : "Select all"}
+                      {controller.isAllSelected() ? "Deselect all" : "Select all"}
                     </div>
                   )}
                   {grouped
                     ? groupedOptions.map((bucket) => (
                         <Fragment key={bucket.group ?? "__ungrouped"}>
                           {bucket.group && (
-                            <div className="wui-multi-select__group" role="presentation">
+                            <div
+                              {...domProps(controller.getGroupLabelProps())}
+                              className="wui-multi-select__group"
+                            >
                               {bucket.group}
                             </div>
                           )}
-                          {bucket.items.map((opt) => {
-                            const i = filtered.indexOf(opt);
-                            return renderOption(opt, i);
-                          })}
+                          {bucket.items.map((opt) => renderOption(opt, filtered.indexOf(opt)))}
                         </Fragment>
                       ))
                     : filtered.map((opt, i) => renderOption(opt, i))}
-                  {creatable && filter.trim().length > 0 && filtered.length === 0 && (
-                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                  {controller.canCreate() && (
                     <div
+                      {...domProps(controller.getCreateProps())}
                       className="wui-multi-select__option wui-multi-select__option--create"
-                      role="option"
-                      aria-selected={false}
-                      onClick={() => {
-                        onCreate?.(filter.trim());
-                        setFilter("");
-                      }}
                     >
-                      Create "{filter.trim()}"
+                      Create "{controller.getState().inputValue.trim()}"
                     </div>
                   )}
                 </>

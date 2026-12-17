@@ -1,57 +1,36 @@
 "use client";
-import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
+import { type HTMLAttributes, type ReactNode, useMemo, useRef } from "react";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
-import { useOutsideClick } from "../../hooks/use-outside-click";
-import { getFirstFocusable } from "../../utils/focus";
+import { domProps } from "../../utils/dom-props";
+import { useOutsidePress } from "../Dialog/use-dialog";
+import { mergeRefs } from "./merge-refs";
 import { usePopoverContext } from "./PopoverContext";
+import { usePopoverFocus } from "./use-popover";
 
 export interface PopoverContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 
-export function PopoverContent({ children, onKeyDown, ...props }: PopoverContentProps) {
-  const { isOpen, onClose, popoverId, refs, floatingStyles } = usePopoverContext();
+export function PopoverContent({ children, ...props }: PopoverContentProps) {
+  const { controller, refs, floatingStyles } = usePopoverContext();
+  const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const setRefs = useMemo(
+    () => mergeRefs<HTMLDivElement>(contentRef, refs.setFloating),
+    [refs.setFloating],
+  );
 
-  const setRefs = (el: HTMLDivElement | null) => {
-    (contentRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
-    refs.setFloating(el);
-  };
-
-  useFocusTrap(contentRef, isOpen);
-  useOutsideClick(contentRef, onClose, isOpen);
-
-  useEffect(() => {
-    if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement;
-      const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
-      if (firstFocusable) firstFocusable.focus();
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [isOpen]);
+  useFocusTrap(contentRef, isOpen && controller.isModal());
+  // Core decides what a press outside does; only the page can tell what is outside.
+  useOutsidePress(contentRef, controller, isOpen);
+  usePopoverFocus(contentRef, isOpen);
 
   if (!isOpen) return null;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <div
       ref={setRefs}
-      id={popoverId}
-      style={floatingStyles}
-      data-wui-component="popover"
-      data-part="content"
-      data-state="open"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-        }
-        onKeyDown?.(e);
-      }}
-      {...props}
+      {...domProps(controller.getContentProps(), { style: floatingStyles, ...props })}
     >
       {children}
     </div>

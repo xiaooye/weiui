@@ -1,6 +1,9 @@
 "use client";
-import { forwardRef, type ReactNode, useId, useRef, useState } from "react";
-import { useControllable, useFloatingMenu, useOutsideClick } from "../../headless";
+import { forwardRef, type ReactNode, useRef } from "react";
+import { useAutoComplete } from "../../headless/components/AutoComplete/use-autocomplete";
+import { useOutsidePress } from "../../headless/components/Dialog/use-dialog";
+import { useFloatingMenu } from "../../headless/use-floating-menu";
+import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
 export interface AutoCompleteOption {
@@ -77,86 +80,29 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     },
     ref,
   ) => {
-    const [isOpen, setIsOpen] = useControllable<boolean>({
-      value: open,
-      defaultValue: false,
-      onChange: onOpenChange,
-    });
-    const [textValue, setTextValue] = useControllable<string>({
-      value: inputValue,
-      defaultValue:
-        defaultInputValue ?? options.find((o) => o.value === (value ?? defaultValue))?.label ?? "",
-      onChange: onInputChange,
-    });
-    const [selectedValue, setSelectedValue] = useControllable<string>({
+    const controller = useAutoComplete({
+      options,
       value,
-      defaultValue: defaultValue ?? "",
-      onChange,
+      defaultValue,
+      onValueChange: onChange,
+      inputValue,
+      defaultInputValue,
+      onInputValueChange: onInputChange,
+      open,
+      onOpenChange,
+      filter,
+      allowsCustomValue,
+      disabled,
+      loading,
     });
-    const [highlightedIndex, setHighlightedIndex] = useState(-1);
+    const isOpen = controller.isOpen();
     const containerRef = useRef<HTMLDivElement>(null);
-    const listboxId = useId();
 
     const { refs, floatingStyles } = useFloatingMenu({ open: isOpen });
 
-    useOutsideClick(containerRef, () => setIsOpen(false), isOpen);
+    useOutsidePress(containerRef, controller, isOpen);
 
-    const defaultFilter = (q: string, opt: AutoCompleteOption) =>
-      opt.label.toLowerCase().includes(q.toLowerCase());
-    const predicate = filter ?? defaultFilter;
-    const filtered = options.filter((o) => predicate(textValue ?? "", o));
-
-    const handleSelect = (opt: AutoCompleteOption) => {
-      setSelectedValue(opt.value);
-      setTextValue(opt.label);
-      setIsOpen(false);
-      setHighlightedIndex(-1);
-    };
-
-    const handleKeyDown = (e: React.KeyboardEvent) => {
-      switch (e.key) {
-        case "ArrowDown":
-          e.preventDefault();
-          if (!isOpen) {
-            setIsOpen(true);
-            setHighlightedIndex(0);
-          } else {
-            setHighlightedIndex((prev) => Math.min(prev + 1, filtered.length - 1));
-          }
-          break;
-        case "ArrowUp":
-          e.preventDefault();
-          setHighlightedIndex((prev) => Math.max(prev - 1, 0));
-          break;
-        case "Enter":
-          e.preventDefault();
-          if (isOpen && highlightedIndex >= 0 && filtered[highlightedIndex]) {
-            handleSelect(filtered[highlightedIndex]);
-          } else if (allowsCustomValue && textValue && textValue.length > 0) {
-            setSelectedValue(textValue);
-            setIsOpen(false);
-            setHighlightedIndex(-1);
-          }
-          break;
-        case "Escape":
-          setIsOpen(false);
-          setHighlightedIndex(-1);
-          break;
-      }
-    };
-
-    const handleClear = () => {
-      setTextValue("");
-      setSelectedValue("");
-    };
-
-    const currentText = textValue ?? "";
-    const showClear = clearable && currentText.length > 0 && !disabled;
-
-    const activeDescendant =
-      isOpen && highlightedIndex >= 0 && filtered[highlightedIndex]
-        ? `${listboxId}-opt-${highlightedIndex}`
-        : undefined;
+    const shown = controller.getItems();
 
     const renderEmpty = () =>
       emptyState ?? <div className="wui-autocomplete__empty">{emptyText}</div>;
@@ -164,37 +110,21 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     return (
       <div
         ref={ref}
+        {...domProps(controller.getRootProps())}
         className={cn("wui-autocomplete", className)}
-        data-disabled={disabled || undefined}
       >
         <div ref={containerRef} className="wui-autocomplete__wrapper">
           <input
             ref={refs.setReference}
+            {...domProps(controller.getInputProps(), { placeholder, "aria-label": label })}
             className="wui-autocomplete__input"
-            value={currentText}
-            placeholder={placeholder}
-            disabled={disabled}
-            role="combobox"
-            aria-expanded={isOpen}
-            aria-autocomplete="list"
-            aria-controls={listboxId}
-            aria-activedescendant={activeDescendant}
-            aria-label={label}
-            onChange={(e) => {
-              setTextValue(e.target.value);
-              setIsOpen(true);
-              setHighlightedIndex(0);
-            }}
-            onFocus={() => setIsOpen(true)}
-            onKeyDown={handleKeyDown}
+            // React names the event of each keystroke `onChange`; Core keeps what was typed.
+            onChange={(event) => controller.setInputValue(event.currentTarget.value)}
           />
-          {showClear && (
+          {clearable && controller.canClear() && (
             <button
-              type="button"
-              aria-label="Clear"
+              {...domProps(controller.getClearTriggerProps())}
               className="wui-autocomplete__clear"
-              onClick={handleClear}
-              tabIndex={-1}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -215,29 +145,24 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
           {isOpen && (
             <div
               ref={refs.setFloating}
-              style={floatingStyles}
+              {...domProps(controller.getContentProps(), { style: floatingStyles })}
               className="wui-autocomplete__list"
-              role="listbox"
-              id={listboxId}
             >
               {loading && (
-                <div role="status" aria-live="polite" className="wui-autocomplete__loading">
+                <div
+                  {...domProps(controller.getLoadingProps())}
+                  className="wui-autocomplete__loading"
+                >
                   Loading…
                 </div>
               )}
-              {!loading && filtered.length > 0
-                ? filtered.map((opt, i) => (
-                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+              {!loading && shown.length > 0
+                ? shown.map((opt, i) => (
+                    // An option takes no focus: the input keeps it, pointing at the highlighted one.
                     <div
                       key={opt.value}
-                      id={`${listboxId}-opt-${i}`}
+                      {...domProps(controller.getItemProps(i))}
                       className="wui-autocomplete__item"
-                      role="option"
-                      aria-selected={selectedValue === opt.value}
-                      data-selected={selectedValue === opt.value || undefined}
-                      data-highlighted={highlightedIndex === i || undefined}
-                      onClick={() => handleSelect(opt)}
                     >
                       {renderOption ? renderOption(opt) : opt.label}
                     </div>

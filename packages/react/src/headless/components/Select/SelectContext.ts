@@ -1,17 +1,15 @@
+import type { SelectController } from "@weiui/core";
 import { createContext, useContext } from "react";
+import type { ListboxOptions } from "./use-listbox-items";
 
+/**
+ * A new object on every render of the select, so that every part under it renders again and reads
+ * the controller afresh.
+ */
 export interface SelectContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  selectedValue: string;
-  onSelect: (value: string, label: string) => void;
-  highlightedIndex: number;
-  setHighlightedIndex: (index: number) => void;
-  baseId: string;
-  triggerId: string;
-  listboxId: string;
-  selectedLabel: string;
+  controller: SelectController;
+  /** The options rendered in the list, for Core's collection. */
+  options: ListboxOptions;
 }
 
 export const SelectContext = createContext<SelectContextValue | null>(null);

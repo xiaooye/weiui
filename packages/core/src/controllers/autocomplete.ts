@@ -1,2 +1,37 @@
-// Reserved for this component's controller: its migration fills it in.
-export {};
+import {
+  type ComboboxController,
+  type ComboboxOptions,
+  createComboboxController,
+  labelContains,
+} from "./combobox";
+
+/**
+ * An autocomplete is Core's combobox, set as one behaves: it opens as the input takes focus,
+ * shows the items whose label contains the text unless given a filter of its own, highlights the
+ * best match as the text changes, and its arrow keys stop at the ends of the list. Each of these
+ * can still be given otherwise.
+ */
+export type AutocompleteOptions = Omit<ComboboxOptions, "component">;
+
+export function createAutocompleteController(options: AutocompleteOptions): ComboboxController {
+  const base = createComboboxController({
+    ...options,
+    component: "autocomplete",
+    openOnFocus: options.openOnFocus ?? true,
+    autoHighlight: options.autoHighlight ?? true,
+    loop: options.loop ?? false,
+    filter: options.filter ?? (() => labelContains),
+  });
+  return {
+    ...base,
+    getItemProps: (index) => {
+      const props = base.getItemProps(index);
+      const highlighted = props.attributes?.["data-highlighted"] !== undefined;
+      return {
+        ...props,
+        // "true", not semanticPart's empty value: the attribute's value is part of the contract.
+        attributes: { ...props.attributes, "data-highlighted": highlighted ? "true" : undefined },
+      };
+    },
+  };
+}

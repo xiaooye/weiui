@@ -1,19 +1,18 @@
 "use client";
+import type { TooltipController } from "@weiui/core";
 import {
   type CSSProperties,
-  cloneElement,
   createContext,
   type HTMLAttributes,
-  isValidElement,
   type MutableRefObject,
   type ReactNode,
-  useCallback,
   useContext,
-  useEffect,
   useRef,
-  useState,
 } from "react";
-import { useFloatingMenu, useId } from "../../headless";
+import { useFloatingMenu } from "../../headless";
+import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
+import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
+import { domProps } from "../../headless/utils/dom-props";
 import { Portal } from "../Portal";
 
 type TooltipSide = "top" | "right" | "bottom" | "left";
@@ -72,11 +71,12 @@ export function TooltipProvider({
 }
 TooltipProvider.displayName = "TooltipProvider";
 
+/**
+ * A new object on every render of the tooltip, so that every part under it renders again and
+ * reads the controller afresh.
+ */
 interface TooltipContextValue {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-  tooltipId: string;
+  controller: TooltipController;
   refs: ReturnType<typeof useFloatingMenu>["refs"];
   floatingStyles: CSSProperties;
   arrowRef: MutableRefObject<HTMLElement | null>;
@@ -116,71 +116,21 @@ export function Tooltip({
   offset = 8,
 }: TooltipProps) {
   const providerValue = useContext(TooltipProviderContext);
-  const resolvedDelay = delay ?? providerValue.delayDuration;
-
-  const [isOpen, setIsOpen] = useState(false);
-  const tooltipId = useId("tooltip");
-  const openTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const controller = useTooltip({ delay: delay ?? providerValue.delayDuration, closeDelay });
   const arrowRef = useRef<HTMLElement | null>(null);
 
   const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({
-    open: isOpen,
+    open: controller.isOpen(),
     placement: toPlacement(side, align),
     offsetPx: offset,
     collisionPadding: 8,
     arrowRef,
   });
 
-  const open = useCallback(() => {
-    clearTimeout(closeTimeoutRef.current);
-    if (resolvedDelay > 0) {
-      openTimeoutRef.current = setTimeout(() => setIsOpen(true), resolvedDelay);
-    } else {
-      setIsOpen(true);
-    }
-  }, [resolvedDelay]);
-
-  const close = useCallback(() => {
-    clearTimeout(openTimeoutRef.current);
-    if (closeDelay > 0) {
-      closeTimeoutRef.current = setTimeout(() => setIsOpen(false), closeDelay);
-    } else {
-      setIsOpen(false);
-    }
-  }, [closeDelay]);
-
-  // Clear any pending open/close timers when unmounted so they don't fire
-  // setState on a dead component.
-  useEffect(
-    () => () => {
-      clearTimeout(openTimeoutRef.current);
-      clearTimeout(closeTimeoutRef.current);
-    },
-    [],
-  );
-
-  // Escape closes tooltip globally while open
-  useEffect(() => {
-    if (!isOpen) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        clearTimeout(openTimeoutRef.current);
-        clearTimeout(closeTimeoutRef.current);
-        setIsOpen(false);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen]);
-
   return (
     <TooltipContext.Provider
       value={{
-        isOpen,
-        open,
-        close,
-        tooltipId,
+        controller,
         refs,
         floatingStyles,
         arrowRef,
@@ -200,33 +150,11 @@ export interface TooltipTriggerProps {
 }
 
 export function TooltipTrigger({ children }: TooltipTriggerProps) {
-  const { open, close, isOpen, tooltipId, refs } = useTooltipContext();
-
-  if (isValidElement(children)) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    // biome-ignore lint/suspicious/noExplicitAny: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    return cloneElement(children as React.ReactElement<any>, {
-      ref: refs.setReference,
-      onPointerEnter: open,
-      onPointerLeave: close,
-      onFocus: open,
-      onBlur: close,
-      "aria-describedby": isOpen ? tooltipId : undefined,
-    });
-  }
-
+  const { controller, refs } = useTooltipContext();
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    <span
-      ref={refs.setReference as React.Ref<HTMLSpanElement>}
-      onPointerEnter={open}
-      onPointerLeave={close}
-      onFocus={open}
-      onBlur={close}
-      aria-describedby={isOpen ? tooltipId : undefined}
-    >
+    <TooltipTriggerElement controller={controller} setReference={refs.setReference}>
       {children}
-    </span>
+    </TooltipTriggerElement>
   );
 }
 TooltipTrigger.displayName = "TooltipTrigger";
@@ -237,18 +165,18 @@ export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function TooltipContent({ children, style, ...props }: TooltipContentProps) {
-  const { isOpen, tooltipId, refs, floatingStyles } = useTooltipContext();
+  const { controller, refs, floatingStyles } = useTooltipContext();
 
-  if (!isOpen) return null;
+  if (!controller.isOpen()) return null;
 
   return (
     <Portal>
       <div
         ref={refs.setFloating}
-        id={tooltipId}
-        role="tooltip"
-        style={{ ...floatingStyles, ...style }}
-        {...props}
+        {...domProps(controller.getContentProps(), {
+          ...props,
+          style: { ...floatingStyles, ...style },
+        })}
       >
         {children}
       </div>
@@ -263,7 +191,7 @@ export interface TooltipArrowProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
-  const { arrowRef, arrowData, placement } = useTooltipContext();
+  const { controller, arrowRef, arrowData, placement } = useTooltipContext();
   const side = placement.split("-")[0] as TooltipSide;
   const staticSide: TooltipSide = (
     { top: "bottom", right: "left", bottom: "top", left: "right" } as const
@@ -274,19 +202,20 @@ export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
       ref={(el) => {
         arrowRef.current = el;
       }}
-      aria-hidden="true"
-      style={{
-        position: "absolute",
-        width: size,
-        height: size,
-        background: "inherit",
-        left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
-        top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
-        [staticSide]: `-${size / 2}px`,
-        transform: "rotate(45deg)",
-        ...style,
-      }}
-      {...props}
+      {...domProps(controller.getArrowProps(), {
+        ...props,
+        style: {
+          position: "absolute",
+          width: size,
+          height: size,
+          background: "inherit",
+          left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
+          top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
+          [staticSide]: `-${size / 2}px`,
+          transform: "rotate(45deg)",
+          ...style,
+        },
+      })}
     />
   );
 }

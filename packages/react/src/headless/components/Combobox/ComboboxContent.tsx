@@ -1,6 +1,8 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useRef } from "react";
-import { useOutsideClick } from "../../hooks/use-outside-click";
+import { domProps } from "../../utils/dom-props";
+import { useOutsidePress } from "../Dialog/use-dialog";
+import { useCollectOptions } from "../Select/use-listbox-items";
 import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {
@@ -8,24 +10,17 @@ export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export function ComboboxContent({ children, ...props }: ComboboxContentProps) {
-  const { isOpen, onClose, listboxId, inputId } = useComboboxContext();
+  const { controller, options } = useComboboxContext();
   const ref = useRef<HTMLDivElement>(null);
+  const isOpen = controller.isOpen();
 
-  useOutsideClick(ref, onClose, isOpen);
+  useOutsidePress(ref, controller, isOpen);
+  useCollectOptions(ref, options, "combobox", controller.syncItems);
 
   if (!isOpen) return null;
 
   return (
-    <div
-      ref={ref}
-      id={listboxId}
-      role="listbox"
-      aria-labelledby={inputId}
-      data-wui-component="combobox"
-      data-part="content"
-      data-state="open"
-      {...props}
-    >
+    <div ref={ref} {...domProps(controller.getContentProps(), props)}>
       {children}
     </div>
   );

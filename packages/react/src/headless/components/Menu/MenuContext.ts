@@ -1,16 +1,14 @@
-import { createContext, useContext } from "react";
+import type { MenuController } from "@weiui/core";
+import { createContext, type RefObject, useContext } from "react";
 
+/**
+ * A new object on every render of the menu, so that every part under it renders again and reads
+ * the controller afresh.
+ */
 export interface MenuContextValue {
-  isOpen: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  activeIndex: number;
-  setActiveIndex: (index: number) => void;
-  menuId: string;
-  triggerId: string;
-  registerItem: (index: number, ref: HTMLElement) => void;
-  itemCount: number;
-  setItemCount: (count: number) => void;
+  controller: MenuController;
+  /** The trigger: focus returns to it when the menu closes. */
+  triggerRef: RefObject<HTMLButtonElement | null>;
 }
 
 export const MenuContext = createContext<MenuContextValue | null>(null);
