@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CommandPalette } from "../CommandPalette";
 
@@ -93,6 +93,8 @@ describe("CommandPalette", () => {
   it("skips disabled items during keyboard navigation", async () => {
     const user = userEvent.setup();
     render(<CommandPalette items={items} open={true} onOpenChange={vi.fn()} />);
+    // The palette focuses its input on the next frame; a key pressed before that reaches nothing.
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveFocus());
 
     // Navigate down past Profile (index 2) — next would be disabled item (index 3), should stay at 2
     await user.keyboard("{ArrowDown}"); // index 1 (Settings)
