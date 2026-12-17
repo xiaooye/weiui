@@ -1,3 +1,6 @@
+import { activityFacts } from "../ai/activity/spec-facts";
+import { conversationFacts } from "../ai/conversation/spec-facts";
+import { promptFacts } from "../ai/prompt/spec-facts";
 import type { ComponentFacts } from "./types";
 
 /**
@@ -130,4 +133,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "escape-hides-and-keeps-focus",
     ],
   },
+  ...conversationFacts,
+  ...promptFacts,
+  ...activityFacts,
 };

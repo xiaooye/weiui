@@ -19,6 +19,17 @@ export const DIAGNOSTIC_CODES = {
   WUI106: "A component switches between owner-held and self-held state",
   WUI107: "Two items share the same value",
   WUI108: "A tooltip trigger cannot receive focus",
+  // The AI interface components (docs/design/ai-components.md §5.4).
+  WUI201: "A message list has no accessible name",
+  WUI202: "Two messages in one list share an id",
+  WUI203: "Text was appended to a stream that is no longer streaming",
+  WUI204: "A message part has a type no renderer handles",
+  WUI205: "A destructive confirmation was asked to focus Approve first (ignored: Deny is focused)",
+  WUI206: "Images or a custom renderer were allowed in model output without an allow-list",
+  WUI207: "A citation marker names a source that is not in the message",
+  WUI208: "An AI component announces with no announcer around it",
+  WUI209: "A usage meter's value is outside 0…max, or max is not positive",
+  WUI210: "A prompt trigger is not one character, or two triggers share one",
 } as const;
 
 export type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES;

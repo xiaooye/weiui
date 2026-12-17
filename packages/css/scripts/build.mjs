@@ -81,6 +81,19 @@ for (let order = 0; order < imports.length; order += 1) {
   });
 }
 
+// The AI components' bundle, apart from weiui.css and its manifest (an app without them pays
+// nothing): src/ai.css and each fragment it imports, built beside the others.
+const AI = path.join(SRC, "ai.css");
+const aiImports = [
+  ...(await readFile(AI, "utf8")).matchAll(/@import\s+["']\.\/([^"']+)["'];/g),
+].map((match) => match[1]);
+await compile(AI, path.join(DIST, "ai.css"));
+for (const relative of aiImports) {
+  if (!relative.startsWith("elements/ai-"))
+    throw new Error(`src/ai.css may import only elements/ai-*.css: ${relative}`);
+  await compile(path.join(SRC, relative), path.join(DIST, relative));
+}
+
 const manifest = {
   schema: MANIFEST_SCHEMA,
   layer_order: layerOrder,
@@ -127,5 +140,6 @@ console.log(
     schema: MANIFEST_SCHEMA,
     fragments: fragments.length,
     elements: elementIds.length,
+    ai: aiImports.length,
   }),
 );

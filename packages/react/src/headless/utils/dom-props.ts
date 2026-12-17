@@ -7,6 +7,7 @@ export type Handler = (event: SyntheticEvent) => void;
 /** Core names its listeners as the DOM does; React has its own spelling for each. */
 const EVENT_PROPS: Readonly<Record<string, string>> = {
   animationend: "onAnimationEnd",
+  beforeinput: "onBeforeInput",
   blur: "onBlur",
   change: "onChange",
   click: "onClick",
@@ -23,6 +24,9 @@ const EVENT_PROPS: Readonly<Record<string, string>> = {
   dragstart: "onDragStart",
   drop: "onDrop",
   focus: "onFocus",
+  // React has no focusin/focusout props: its onFocus and onBlur bubble, as focusin and focusout do.
+  focusin: "onFocus",
+  focusout: "onBlur",
   input: "onInput",
   invalid: "onInvalid",
   keydown: "onKeyDown",

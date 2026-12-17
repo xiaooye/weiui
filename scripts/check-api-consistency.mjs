@@ -410,12 +410,19 @@ const { componentSpecs } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
-const coreProgram = load(join(core, "tsconfig.json"), [join(core, "src", "controllers.ts")]);
-const coreModule = coreProgram.checker.getSymbolAtLocation(
-  coreProgram.program.getSourceFile(coreProgram.files[0]),
-);
+// Core's controllers: `@weiui/core/controllers` and `@weiui/core/ai`.
+const coreProgram = load(join(core, "tsconfig.json"), [
+  join(core, "src", "controllers.ts"),
+  join(core, "src", "ai", "index.ts"),
+]);
 const coreExports = new Map(
-  coreProgram.checker.getExportsOfModule(coreModule).map((symbol) => [symbol.getName(), symbol]),
+  coreProgram.files.flatMap((file) =>
+    coreProgram.checker
+      .getExportsOfModule(
+        coreProgram.checker.getSymbolAtLocation(coreProgram.program.getSourceFile(file)),
+      )
+      .map((symbol) => [symbol.getName(), symbol]),
+  ),
 );
 
 /** Core's state names per controller, for the React types that match one. */

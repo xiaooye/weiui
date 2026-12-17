@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import * as aiControllers from "../src/ai";
 import * as controllers from "../src/controllers";
 import { componentCatalog, coreComponentOf } from "../src/registry-catalog";
 import { componentFacts } from "../src/spec/facts";
@@ -26,8 +27,8 @@ const partsFile = join(core, "src", "spec", "parts.generated.ts");
 const mode = process.argv.includes("--write") ? "write" : "check";
 const problems: string[] = [];
 
-/* Which controllers there are: every `create<Name>Controller` Core exports. */
-const factories = Object.keys(controllers)
+/* Which controllers there are: every `create<Name>Controller` Core exports, `@weiui/core/ai` too. */
+const factories = [...Object.keys(controllers), ...Object.keys(aiControllers)]
   .filter((name) => /^create\w+Controller$/.test(name))
   .sort();
 const nameOf = (factory: string) => factory.slice("create".length, -"Controller".length);
@@ -53,15 +54,17 @@ const config = ts.getParsedCommandLineOfConfigFile(
   },
 );
 if (config === undefined) throw new Error(`cannot read ${configPath}`);
-const entryFile = join(core, "src", "controllers.ts");
-const program = ts.createProgram([entryFile], config.options);
+const entryFiles = [join(core, "src", "controllers.ts"), join(core, "src", "ai", "index.ts")];
+const program = ts.createProgram(entryFiles, config.options);
 const checker = program.getTypeChecker();
-const entrySource = program.getSourceFile(entryFile);
-const moduleSymbol = entrySource && checker.getSymbolAtLocation(entrySource);
-if (moduleSymbol === undefined) throw new Error("cannot read src/controllers.ts");
-const exported = new Map(
-  checker.getExportsOfModule(moduleSymbol).map((symbol) => [symbol.name, symbol] as const),
-);
+const exported = new Map<string, ts.Symbol>();
+for (const entryFile of entryFiles) {
+  const entrySource = program.getSourceFile(entryFile);
+  const moduleSymbol = entrySource && checker.getSymbolAtLocation(entrySource);
+  if (moduleSymbol === undefined) throw new Error(`cannot read ${relative(core, entryFile)}`);
+  for (const symbol of checker.getExportsOfModule(moduleSymbol))
+    if (!exported.has(symbol.name)) exported.set(symbol.name, symbol);
+}
 
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 const describe = (symbol: ts.Symbol) =>
@@ -85,7 +88,8 @@ interface Declared {
 
 function declared(factory: string): Declared {
   const symbol = exported.get(factory);
-  if (symbol === undefined) throw new Error(`${factory} is not exported from src/controllers.ts`);
+  if (symbol === undefined)
+    throw new Error(`${factory} is exported from neither src/controllers.ts nor src/ai/index.ts`);
   const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   const declaration = target.declarations?.find(ts.isFunctionDeclaration);
   if (declaration === undefined) throw new Error(`${factory} is not a function declaration`);

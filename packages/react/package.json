@@ -36,6 +36,14 @@
       "types": "./dist/headless-entry.d.ts",
       "import": "./dist/headless-entry.js"
     },
+    "./ai": {
+      "types": "./dist/ai-entry.d.ts",
+      "import": "./dist/ai-entry.js"
+    },
+    "./ai/headless": {
+      "types": "./dist/ai-headless-entry.d.ts",
+      "import": "./dist/ai-headless-entry.js"
+    },
     "./editor": {
       "types": "./dist/editor-entry.d.ts",
       "import": "./dist/editor-entry.js"
@@ -55,7 +63,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsup src/index.ts src/headless-entry.ts src/editor-entry.ts src/chart-entry.ts src/data-table-entry.ts --format esm --dts --external react --external react-dom",
+    "build": "tsup src/index.ts src/headless-entry.ts src/ai-entry.ts src/ai-headless-entry.ts src/editor-entry.ts src/chart-entry.ts src/data-table-entry.ts --format esm --dts --external react --external react-dom",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

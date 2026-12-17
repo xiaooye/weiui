@@ -31,9 +31,9 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node ./scripts/build.cjs",
-    "test": "node ./scripts/contract-test.mjs && node ./scripts/runtime-test.mjs",
-    "typecheck": "node --check ./src/index.js"
+    "build": "node ./scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@weiui/core": "workspace:*",

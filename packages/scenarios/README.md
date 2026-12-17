@@ -19,7 +19,15 @@ read from source (`src/index.ts`): no build.
   render (roles, names, states). This is the contract a runtime's fixtures fulfil.
 - `src/driver.ts` — `Driver` (what a scenario can do and see) and `createDomDriver(adapter)`,
   which implements it with plain DOM events for any runtime: keys with their browser default
-  actions (Tab moves focus, Enter/Space activate, typing fills a field), clicks, hover, frames.
+  actions (Tab moves focus, Enter/Space activate, typing fills a field), clicks, hover, frames;
+  and for the AI components: `compose` (an input method's events, committing Enter with `keyCode`
+  229), `paste` (text or files), `drop` (files onto a target), `scrollTo` (a distance from a
+  scroller's end), `announcements()` (what the announcer's live regions said, in order) and
+  `advance(ms)` (the clock, through the adapter's optional `advance`). Tested on plain DOM in
+  `src/__tests__/driver.test.ts` (`vitest run`).
+- `src/components/ai-{conversation,prompt,activity}.ts`, `src/fixtures/ai-{conversation,prompt,activity}.ts`
+  — the AI components' scenarios and fixture contracts, one file each per group
+  (docs/design/ai-components.md §12.2), spread into `behaviorScenarios` and `fixtureContracts`.
 - `src/a11y.ts` — roles, accessible names and descriptions, states, accessibility-tree membership.
 - `src/index.ts` — `behaviorScenarios`, `scenarioCases(knownFailures)`, `requiredFixtures()`,
   `scenarioIds()`.
@@ -42,6 +50,9 @@ scenario means changing `facts.ts` too, then `pnpm spec:update`.
    - `settle(action)`: run `action` and resolve once the runtime has rendered what it caused and
      run its effects — React wraps it in `act`; Vue awaits `nextTick()` after it; Svelte
      `flushSync()`/`tick()`; Elements a microtask or the element's own update promise.
+   - `advance(ms)` (optional): move the test runner's fake timers. Only scenarios that wait need
+     it; React installs fake timers that also follow the real clock for its whole run
+     (`installScenarioClock` in its `driver.tsx`) and moves them with `vi.advanceTimersByTime`.
 4. **Run.** One test per case, known failures as tests expected to fail:
 
    ```ts

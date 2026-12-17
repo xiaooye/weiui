@@ -1,0 +1,37 @@
+/*
+ * @weiui/css/ai.css: the AI interface components (docs/design/ai-components.md), apart from
+ * weiui.css so an app without them pays nothing. Load it after weiui.css.
+ *
+ * Conventions (D19): a rule selects only on Core's attributes — [data-wui-component][data-part]
+ * and data-* state (data-state, data-streaming, …) — never on a class, so every runtime that
+ * renders Core's attributes is styled. Logical properties and --wui-* tokens only; motion as §9.
+ * One fragment per component; each group edits only its own fragments.
+ */
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities;
+
+/* Shared (step zero) */
+@import "./elements/ai-announcer.css";
+
+/* Group A: Conversation */
+@import "./elements/ai-message-list.css";
+@import "./elements/ai-message.css";
+@import "./elements/ai-streaming-text.css";
+@import "./elements/ai-code-block.css";
+
+/* Group B: Prompt input */
+@import "./elements/ai-prompt-input.css";
+@import "./elements/ai-prompt-attachments.css";
+@import "./elements/ai-prompt-trigger.css";
+@import "./elements/ai-prompt-suggestions.css";
+
+/* Group C: Agent activity */
+@import "./elements/ai-tool-call.css";
+@import "./elements/ai-reasoning.css";
+@import "./elements/ai-citations.css";
+@import "./elements/ai-confirmation.css";
+@import "./elements/ai-task-list.css";
+@import "./elements/ai-usage-meter.css";
+@import "./elements/ai-message-feedback.css";
+@import "./elements/ai-source-card.css";
+@import "./elements/ai-response-error.css";
+@import "./elements/ai-working-status.css";

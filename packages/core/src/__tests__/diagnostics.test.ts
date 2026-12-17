@@ -30,6 +30,16 @@ describe("diagnostics", () => {
       "WUI106",
       "WUI107",
       "WUI108",
+      "WUI201",
+      "WUI202",
+      "WUI203",
+      "WUI204",
+      "WUI205",
+      "WUI206",
+      "WUI207",
+      "WUI208",
+      "WUI209",
+      "WUI210",
     ]);
   });
 

@@ -4,6 +4,9 @@
  */
 
 import { accordionScenarios } from "./components/accordion";
+import { aiActivityScenarios } from "./components/ai-activity";
+import { aiConversationScenarios } from "./components/ai-conversation";
+import { aiPromptScenarios } from "./components/ai-prompt";
 import { checkboxScenarios, switchScenarios } from "./components/choice";
 import { comboboxScenarios, selectScenarios } from "./components/listbox";
 import { menuScenarios } from "./components/menu";
@@ -14,8 +17,18 @@ import type { ComponentScenarios, Scenario } from "./scenario";
 
 export type { RoleQuery } from "./a11y";
 export * as a11y from "./a11y";
-export { createDomDriver, type Driver, type KeyOptions, type RuntimeAdapter } from "./driver";
+export {
+  type AnnouncePriority,
+  type ComposeOptions,
+  createDomDriver,
+  type Driver,
+  type KeyOptions,
+  type RuntimeAdapter,
+} from "./driver";
 export { type FixtureName, fixtureContracts } from "./fixtures";
+export type { AiActivityFixtureName } from "./fixtures/ai-activity";
+export type { AiConversationFixtureName } from "./fixtures/ai-conversation";
+export type { AiPromptFixtureName } from "./fixtures/ai-prompt";
 export {
   type ComponentScenarios,
   defineScenarios,
@@ -24,7 +37,10 @@ export {
   ScenarioError,
 } from "./scenario";
 
-/** Every component's scenarios, by the specification's component name, alphabetically. */
+/**
+ * Every component's scenarios, by the specification's component name: alphabetically, then the AI
+ * components' by group.
+ */
 export const behaviorScenarios: readonly ComponentScenarios[] = [
   accordionScenarios,
   checkboxScenarios,
@@ -36,6 +52,9 @@ export const behaviorScenarios: readonly ComponentScenarios[] = [
   switchScenarios,
   tabsScenarios,
   tooltipScenarios,
+  ...aiConversationScenarios,
+  ...aiPromptScenarios,
+  ...aiActivityScenarios,
 ];
 
 /** The scenario ids of each component: what the specification records as guaranteed. */

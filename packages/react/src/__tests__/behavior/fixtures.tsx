@@ -42,6 +42,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../headless";
+import { aiActivityFixtures } from "./fixtures-ai-activity";
+import { aiConversationFixtures } from "./fixtures-ai-conversation";
+import { aiPromptFixtures } from "./fixtures-ai-prompt";
 
 function AccordionFixture({ type }: { type: "single" | "multiple" }) {
   return (
@@ -233,4 +236,7 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   combobox: ComboboxFixture,
   tabs: TabsFixture,
   tooltip: TooltipFixture,
+  ...aiConversationFixtures,
+  ...aiPromptFixtures,
+  ...aiActivityFixtures,
 };

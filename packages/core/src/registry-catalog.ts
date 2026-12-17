@@ -1,3 +1,6 @@
+import { activityCatalog } from "./ai/activity/catalog";
+import { conversationCatalog } from "./ai/conversation/catalog";
+import { promptCatalog } from "./ai/prompt/catalog";
 import type { ComponentRegistryEntry, PortabilityClass } from "./registry";
 
 /**
@@ -141,4 +144,7 @@ export const componentCatalog: readonly CatalogEntry[] = [
     notes: "Recharts integration",
     parts: ["root", "legend", "tooltip"],
   }),
+  ...conversationCatalog,
+  ...promptCatalog,
+  ...activityCatalog,
 ];

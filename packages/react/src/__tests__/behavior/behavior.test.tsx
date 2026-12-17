@@ -1,7 +1,7 @@
 import { componentSpecs } from "@weiui/core/spec";
 import { requiredFixtures, scenarioCases, scenarioIds } from "@weiui/scenarios";
 import { afterEach, describe, expect, it } from "vitest";
-import { createReactDriver } from "./driver";
+import { createReactDriver, installScenarioClock } from "./driver";
 import { reactFixtures } from "./fixtures";
 
 /**
@@ -12,6 +12,7 @@ import { reactFixtures } from "./fixtures";
 const knownFailures: Record<string, string> = {};
 
 const driver = createReactDriver();
+installScenarioClock();
 afterEach(() => driver.cleanup());
 
 const cases = scenarioCases(knownFailures);

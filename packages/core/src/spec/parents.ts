@@ -1,3 +1,7 @@
+import { activityParents } from "../ai/activity/spec-facts";
+import { conversationParents } from "../ai/conversation/spec-facts";
+import { promptParents } from "../ai/prompt/spec-facts";
+
 /**
  * Where a part sits inside another: what a controller cannot tell by being called (its part
  * methods give an element's attributes, not what holds it). By `data-wui-component`: child part →
@@ -59,4 +63,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   tabs: { trigger: "list" },
   tooltip: { arrow: "content" },
   "tree-view": { trigger: "item", indicator: "item", checkbox: "item", branch: "item" },
+  ...conversationParents,
+  ...promptParents,
+  ...activityParents,
 };

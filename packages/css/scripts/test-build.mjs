@@ -70,6 +70,33 @@ assert.throws(
   (error) => error instanceof WeiUIConfigError && error.code === "unknown_selection",
 );
 
+// The AI bundle: built apart, every fragment it imports built too, styled on attributes only (D19).
+const aiCss = await readFile(path.join(DIST, "ai.css"), "utf8");
+const aiImports = [
+  ...(await readFile(path.join(SRC, "ai.css"), "utf8")).matchAll(
+    /@import\s+["']\.\/([^"']+)["'];/g,
+  ),
+].map((match) => match[1]);
+assert.equal(aiImports.length, 19, "ai.css imports the announcer and the 18 AI components");
+for (const relative of aiImports) {
+  assert.match(relative, /^elements\/ai-[a-z-]+\.css$/);
+  await access(path.join(DIST, relative));
+}
+assert.ok(
+  aiCss.trimStart().startsWith("@layer wui-reset, wui-tokens"),
+  "ai.css declares the layer order first",
+);
+assert.ok(aiCss.includes('[data-wui-component="announcer"][data-part]'));
+assert.doesNotMatch(
+  aiCss.replace(/\/\*[\s\S]*?\*\//g, ""),
+  /(?:^|[\s,>+~(])\.[A-Za-z_-]/m,
+  "AI CSS selects on data attributes, never on a class",
+);
+assert.ok(
+  !manifest.fragments.some((fragment) => fragment.path.startsWith("elements/ai-")),
+  "weiui.css and its manifest hold none of the AI components",
+);
+
 const temp = await mkdtemp(path.join(os.tmpdir(), "weiui-css-config-"));
 try {
   const configPath = path.join(temp, "weiui.config.json");

@@ -34,6 +34,23 @@ export interface RuntimeAdapter {
    * microtask).
    */
   settle(action: () => void | Promise<void>): Promise<void>;
+  /**
+   * Optional: moves the runtime's clock `ms` forward, running every timer that falls due (the test
+   * runner's fake timers: `vi.advanceTimersByTime`). Without it, `Driver.advance` throws, and only
+   * the scenarios that wait need it.
+   */
+  advance?(ms: number): void | Promise<void>;
+}
+
+/** Which of the announcer's two regions said something. */
+export type AnnouncePriority = "polite" | "assertive";
+
+export interface ComposeOptions {
+  /**
+   * Safari's order: `compositionend` before the committing `keydown`, which then has `keyCode`
+   * 229 and `isComposing` false. @default false
+   */
+  endBeforeKeydown?: boolean;
 }
 
 export interface KeyOptions {
@@ -75,11 +92,42 @@ export interface Driver {
    * `aria-activedescendant` points at (a highlighted option or menu item).
    */
   active(): Element | null;
+  /**
+   * Types `text` through an input method into the focused field and commits it with Enter, in the
+   * order the browser sends it: `compositionstart`, `input` (the composed text, `isComposing`), the
+   * committing `keydown` (`key` "Enter", `keyCode` 229, `isComposing`), `compositionend`. The
+   * committing Enter has no default action: it ends the composition, never adds a line.
+   */
+  compose(text: string, options?: ComposeOptions): Promise<void>;
+  /**
+   * Pastes into the focused element: text, or files. Unless the `paste` event is prevented, pasted
+   * text goes into a text field as typed text would.
+   */
+  paste(content: string | readonly File[]): Promise<void>;
+  /**
+   * Drags `files` onto `target` and drops them: `dragenter`, `dragover`, then `drop` if the
+   * `dragover` was prevented (as a browser drops only on a target that accepts), else `dragleave`.
+   */
+  drop(target: Element, files: readonly File[]): Promise<void>;
+  /**
+   * Scrolls `element` so that `distanceFromEnd` pixels of it lie past its end, and fires `scroll`.
+   * In a `flex-direction: column-reverse` scroller the end is at `scrollTop` 0.
+   */
+  scrollTo(element: Element, distanceFromEnd: number): Promise<void>;
+  /**
+   * What the announcer's live regions (`data-wui-component="announcer"`) held since the fixture
+   * was mounted, in order, each text once each time it was written; only one region's with
+   * `priority`.
+   */
+  announcements(options?: { priority?: AnnouncePriority }): string[];
+  /** Moves the clock `ms` forward through the runtime's `RuntimeAdapter.advance`, and settles. */
+  advance(ms: number): Promise<void>;
   /** Unmounts whatever is mounted. */
   cleanup(): Promise<void>;
 }
 
-type EventInit = MouseEventInit & KeyboardEventInit & { pointerType?: string; isPrimary?: boolean };
+type EventInit = MouseEventInit &
+  KeyboardEventInit & { pointerType?: string; isPrimary?: boolean; keyCode?: number };
 /** Any event constructor: `MouseEvent`, `KeyboardEvent`… */
 type EventKind = new (type: string, init?: EventInit) => Event;
 
@@ -90,6 +138,10 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
   let container: HTMLElement | undefined;
   let unmount: (() => void | Promise<void>) | undefined;
   let hovered: Element | undefined;
+  let heard: { text: string; priority: AnnouncePriority }[] = [];
+  let listening: MutationObserver | undefined;
+  /** What each announcer region held when last looked at. */
+  const lastHeld = new WeakMap<Element, string>();
 
   const fire = (target: EventTarget, type: string, Kind: EventKind, init: EventInit = {}) =>
     target.dispatchEvent(
@@ -292,6 +344,110 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     hovered = target;
   };
 
+  /** Records what each announcer region says now, if it says something new. */
+  const listen = () => {
+    for (const region of document.querySelectorAll('[data-wui-component="announcer"][data-part]')) {
+      const part = region.getAttribute("data-part");
+      if (part !== "polite" && part !== "assertive") continue;
+      const text = (region.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (text === (lastHeld.get(region) ?? "")) continue;
+      lastHeld.set(region, text);
+      if (text !== "") heard.push({ text, priority: part });
+    }
+  };
+  const startListening = () => {
+    heard = [];
+    listening?.disconnect();
+    if (typeof view.MutationObserver !== "function") return;
+    listening = new view.MutationObserver(listen);
+    listening.observe(document.body, { subtree: true, childList: true, characterData: true });
+  };
+  const stopListening = () => {
+    if (listening !== undefined) listen();
+    listening?.disconnect();
+    listening = undefined;
+  };
+
+  /**
+   * A `DataTransfer` holding `files` and `text`: the page's own where it can make one, else an
+   * object with the same reading surface (a test DOM such as jsdom has none).
+   */
+  const transferOf = (files: readonly File[], text?: string): DataTransfer => {
+    if (typeof view.DataTransfer === "function") {
+      try {
+        const real = new view.DataTransfer();
+        for (const file of files) real.items.add(file);
+        if (text !== undefined) real.setData("text/plain", text);
+        return real;
+      } catch {
+        // An engine that cannot build one by hand: fall through to the stand-in.
+      }
+    }
+    const list = Object.assign([...files], {
+      item: (index: number) => files[index] ?? null,
+    });
+    const items = [
+      ...files.map((file) => ({
+        kind: "file",
+        type: file.type,
+        getAsFile: () => file,
+        getAsString: () => {},
+      })),
+      ...(text === undefined
+        ? []
+        : [
+            {
+              kind: "string",
+              type: "text/plain",
+              getAsFile: () => null,
+              getAsString: (callback: (value: string) => void) => callback(text),
+            },
+          ]),
+    ];
+    const types = [
+      ...(files.length > 0 ? ["Files"] : []),
+      ...(text === undefined ? [] : ["text/plain"]),
+    ];
+    return {
+      files: list,
+      items,
+      types,
+      dropEffect: "none",
+      effectAllowed: "all",
+      getData: (type: string) => (type === "text/plain" || type === "text" ? (text ?? "") : ""),
+      setData: () => {},
+      clearData: () => {},
+      setDragImage: () => {},
+    } as unknown as DataTransfer;
+  };
+
+  /** An event of `type` carrying `field` (`clipboardData`, `dataTransfer`) as a browser's does. */
+  const fireCarrying = (
+    target: EventTarget,
+    type: string,
+    Kind: EventKind,
+    field: "clipboardData" | "dataTransfer",
+    transfer: DataTransfer,
+  ) => {
+    const event = new Kind(type, { bubbles: true, cancelable: true, composed: true });
+    Object.defineProperty(event, field, { value: transfer, configurable: true });
+    return target.dispatchEvent(event);
+  };
+
+  /** A keydown whose legacy `keyCode` is `keyCode`, as an input method sends it. */
+  const fireKeyCode = (target: EventTarget, init: EventInit, keyCode: number) => {
+    const event = new view.KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ...init,
+      keyCode,
+    } as KeyboardEventInit);
+    if (event.keyCode !== keyCode) Object.defineProperty(event, "keyCode", { value: keyCode });
+    if (event.which !== keyCode) Object.defineProperty(event, "which", { value: keyCode });
+    return target.dispatchEvent(event);
+  };
+
   const nextFrame = () =>
     new Promise<void>((resolve) => {
       if (typeof view.requestAnimationFrame === "function")
@@ -319,6 +475,7 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       await driver.cleanup();
       container = document.createElement("div");
       document.body.append(container);
+      startListening();
       const host = container;
       let done: (() => void | Promise<void>) | undefined;
       await adapter.settle(async () => {
@@ -381,7 +538,119 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       if (focused === null) return null;
       return activeDescendantOf(focused) ?? focused;
     },
+    async compose(text, options = {}) {
+      const target = focusedOrBody();
+      const field = isTextField(target) && !target.readOnly ? target : undefined;
+      const composing = { key: "Enter", code: "Enter", isComposing: true } as EventInit;
+      await step(() => {
+        fire(target, "compositionstart", view.CompositionEvent ?? view.Event, {
+          data: "",
+        } as EventInit);
+      });
+      await step(() => {
+        if (field !== undefined) setValue(field, field.value + text);
+        fire(target, "input", view.InputEvent ?? view.Event, {
+          data: text,
+          inputType: "insertCompositionText",
+          isComposing: true,
+        } as EventInit);
+      });
+      const end = () =>
+        fire(target, "compositionend", view.CompositionEvent ?? view.Event, {
+          data: text,
+        } as EventInit);
+      if (options.endBeforeKeydown) {
+        await step(end);
+        await step(() => {
+          fireKeyCode(target, { ...composing, isComposing: false } as EventInit, 229);
+        });
+      } else {
+        await step(() => {
+          fireKeyCode(target, composing, 229);
+        });
+        await step(end);
+      }
+    },
+    async paste(content) {
+      const target = focusedOrBody();
+      const text = typeof content === "string" ? content : undefined;
+      const files = typeof content === "string" ? [] : content;
+      let proceed = true;
+      await step(() => {
+        proceed = fireCarrying(
+          target,
+          "paste",
+          view.ClipboardEvent ?? view.Event,
+          "clipboardData",
+          transferOf(files, text),
+        );
+      });
+      if (proceed && text !== undefined && isTextField(target) && !target.readOnly)
+        await step(() => {
+          setValue(target, target.value + text);
+          fire(target, "input", view.InputEvent ?? view.Event, {
+            data: text,
+            inputType: "insertFromPaste",
+          } as EventInit);
+        });
+    },
+    async drop(target, files) {
+      assertAlive(target);
+      const transfer = transferOf(files);
+      const drag = view.DragEvent ?? view.MouseEvent;
+      let accepted = false;
+      await step(() => {
+        fireCarrying(target, "dragenter", drag, "dataTransfer", transfer);
+      });
+      await step(() => {
+        accepted = !fireCarrying(target, "dragover", drag, "dataTransfer", transfer);
+      });
+      await step(() => {
+        fireCarrying(target, accepted ? "drop" : "dragleave", drag, "dataTransfer", transfer);
+      });
+    },
+    async scrollTo(element, distanceFromEnd) {
+      assertAlive(element);
+      const scroller = element as HTMLElement;
+      const reversed = view.getComputedStyle(scroller).flexDirection === "column-reverse";
+      const top = reversed
+        ? -distanceFromEnd
+        : scroller.scrollHeight - scroller.clientHeight - distanceFromEnd;
+      await step(() => {
+        scroller.scrollTop = top;
+        // A test DOM lays nothing out and keeps scrollTop at 0: the element remembers it itself.
+        if (scroller.scrollTop !== top) {
+          let held = top;
+          Object.defineProperty(scroller, "scrollTop", {
+            configurable: true,
+            get: () => held,
+            set: (value: number) => {
+              held = value;
+            },
+          });
+        }
+        scroller.dispatchEvent(new view.Event("scroll", { bubbles: false, cancelable: false }));
+      });
+    },
+    announcements(options = {}) {
+      if (listening !== undefined) {
+        listening.takeRecords();
+        listen();
+      }
+      return heard
+        .filter((entry) => options.priority === undefined || entry.priority === options.priority)
+        .map((entry) => entry.text);
+    },
+    async advance(ms) {
+      const clock = adapter.advance;
+      if (clock === undefined)
+        throw new Error(
+          `The ${adapter.name} runtime's adapter has no clock: give its RuntimeAdapter an advance(ms) (fake timers) to run a scenario that waits`,
+        );
+      await adapter.settle(() => clock.call(adapter, ms));
+    },
     async cleanup() {
+      stopListening();
       const done = unmount;
       unmount = undefined;
       hovered = undefined;

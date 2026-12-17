@@ -1,3 +1,7 @@
+import { aiActivityFixtureContracts } from "./fixtures/ai-activity";
+import { aiConversationFixtureContracts } from "./fixtures/ai-conversation";
+import { aiPromptFixtureContracts } from "./fixtures/ai-prompt";
+
 /**
  * The fixtures the scenarios mount, by name, and what each must render. A runtime builds every
  * one of them the plain, documented way a consumer of that runtime would, and nothing more: the
@@ -24,6 +28,9 @@ export const fixtureContracts = {
   tabs: 'Horizontal tabs with automatic activation: a tab list named "Account" with tabs "Profile" (selected), "Password", "Billing" (disabled), "Notifications"; each panel holds only the text "<Tab> panel" (e.g. "Profile panel").',
   tooltip:
     'A button "Save" with the tooltip "Save changes", shown with no delay, then a button "Other".',
+  ...aiConversationFixtureContracts,
+  ...aiPromptFixtureContracts,
+  ...aiActivityFixtureContracts,
 } as const satisfies Record<string, string>;
 
 export type FixtureName = keyof typeof fixtureContracts;

@@ -397,14 +397,18 @@ export function describe(element: Element | null): string {
   return name ? `${role} "${name}"` : role;
 }
 
-/** Whether `text` is read somewhere in the accessibility tree under `root`. */
+/**
+ * Whether `text` is read somewhere in the accessibility tree under `root`: the text nodes
+ * assistive technology reaches, in document order, contain it. Text of a hidden or inert subtree
+ * is not read, whatever whitespace or empty anchor nodes a runtime leaves beside it.
+ */
 export function isTextInTree(root: Element, text: string): boolean {
   const walker = root.ownerDocument.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
-  const wanted = squash(text);
+  let read = "";
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const parent = node.parentElement;
     if (parent === null || isInaccessible(parent)) continue;
-    if (squash(parent.textContent ?? "").includes(wanted)) return true;
+    read += `${node.nodeValue ?? ""} `;
   }
-  return false;
+  return squash(read).includes(squash(text));
 }

@@ -6,6 +6,7 @@
 import { createDomDriver, type Driver, type RuntimeAdapter } from "@weiui/scenarios";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, vi } from "vitest";
 import { reactFixtures } from "./fixtures";
 
 // `act` is how this driver waits for React: tell React the environment is one that uses it.
@@ -25,7 +26,32 @@ export const reactAdapter: RuntimeAdapter = {
       await action();
     });
   },
+  // The behavior run installs the test runner's fake timers (`installScenarioClock`); this moves them.
+  advance(ms) {
+    if (!vi.isFakeTimers())
+      throw new Error(
+        "advance(ms) needs fake timers: call installScenarioClock() in the test file",
+      );
+    vi.advanceTimersByTime(ms);
+  },
 };
+
+/**
+ * Fake timers for every scenario of the run, so a scenario can move the clock with `advance(ms)`:
+ * timeouts, intervals and `Date`. They also follow the real clock, so a scenario that never calls
+ * `advance` runs as it did with real timers; animation frames and microtasks stay real.
+ */
+export function installScenarioClock(): void {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+      shouldAdvanceTime: true,
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+}
 
 export function createReactDriver(): Driver {
   return createDomDriver(reactAdapter);

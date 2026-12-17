@@ -2,7 +2,7 @@ import { DIAGNOSTIC_CODES } from "@weiui/core";
 
 # Diagnostics
 
-When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`. The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone.
+When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone.
 
 <table>
   <thead>
@@ -234,3 +234,47 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 ```ts
 configureDiagnostics({ silence: ["WUI108"] });
 ```
+
+## AI components
+
+The codes from WUI201 on belong to the AI interface components (`@weiui/core/ai`, `@weiui/react/ai`).
+
+<h2 id="wui201">WUI201</h2>
+
+{DIAGNOSTIC_CODES.WUI201}. A `log` with no name is announced as nothing a user can tell apart. Give the message list `label` (default "Conversation") or `labelledBy`.
+
+<h2 id="wui202">WUI202</h2>
+
+{DIAGNOSTIC_CODES.WUI202}. Positions, focus and rendering go by id, so two messages with one id are confused with each other. Give every message an id unique in its list.
+
+<h2 id="wui203">WUI203</h2>
+
+{DIAGNOSTIC_CODES.WUI203}. Text arrived after `syncStreaming(false)` closed every block, so it is not shown as streamed. Start a new stream (`reset`, or `setText` with the full text) instead of appending.
+
+<h2 id="wui204">WUI204</h2>
+
+{DIAGNOSTIC_CODES.WUI204}. A part whose `type` no renderer handles shows nothing. Map the part to a component in your message renderer, or drop it before rendering.
+
+<h2 id="wui205">WUI205</h2>
+
+{DIAGNOSTIC_CODES.WUI205}. An approval that cannot be undone must never be one stray Enter away, so `initialFocus: "approve"` is ignored when `destructive` is set and Deny takes focus. Leave `initialFocus` at its default.
+
+<h2 id="wui206">WUI206</h2>
+
+{DIAGNOSTIC_CODES.WUI206}. A model's output is untrusted: an image URL is a known way to leak data, and a custom renderer owns everything it outputs. Give `allowImage` a check of the URL against an allow-list, never `() => true`.
+
+<h2 id="wui207">WUI207</h2>
+
+{DIAGNOSTIC_CODES.WUI207}. A marker that points at no source cannot be followed, so it renders as text. Add a source part with that `sourceId` to the message, or drop the citation.
+
+<h2 id="wui208">WUI208</h2>
+
+{DIAGNOSTIC_CODES.WUI208}. The component had something to say and nobody to say it through, so a screen reader hears nothing. Render it inside an `AiProvider` (a `MessageList` renders one when none is above it).
+
+<h2 id="wui209">WUI209</h2>
+
+{DIAGNOSTIC_CODES.WUI209}. A meter cannot show a value outside its range. Keep `used` between 0 and `max`, and `max` above 0.
+
+<h2 id="wui210">WUI210</h2>
+
+{DIAGNOSTIC_CODES.WUI210}. A trigger opens on one typed character, and each character opens one list. Give every trigger a single, distinct `char`.

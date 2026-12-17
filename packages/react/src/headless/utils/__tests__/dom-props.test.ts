@@ -48,6 +48,22 @@ describe("domProps", () => {
     expect(props).toEqual({ id: "accordion-trigger-a", title: undefined });
   });
 
+  it("knows the events the AI components listen to", () => {
+    const seen: string[] = [];
+    const props = domProps<Record<string, (event: SyntheticEvent) => void>>({
+      listeners: {
+        beforeinput: () => seen.push("beforeinput"),
+        focusin: () => seen.push("focusin"),
+        focusout: () => seen.push("focusout"),
+      },
+    });
+    // React's onFocus and onBlur bubble, as focusin and focusout do.
+    props.onBeforeInput?.(event);
+    props.onFocus?.(event);
+    props.onBlur?.(event);
+    expect(seen).toEqual(["beforeinput", "focusin", "focusout"]);
+  });
+
   it("gives one event to the consumer's handler, then to Core's", () => {
     const order: string[] = [];
     const props = domProps(

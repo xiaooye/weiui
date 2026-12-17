@@ -25,7 +25,7 @@
     ".": {
       "types": "./dist/index.d.ts",
       "svelte": "./dist/index.js",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     }
   },
   "files": [
@@ -33,21 +33,16 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node ./scripts/build.cjs",
-    "test": "node ./scripts/contract-test.mjs && node ./scripts/runtime-test.mjs",
-    "typecheck": "node --check ./src/index.js && node --check ./src/internal.js"
+    "build": "node ./scripts/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@weiui/core": "workspace:*",
     "@weiui/css": "workspace:*"
   },
   "peerDependencies": {
-    "svelte": "^5.0.0"
-  },
-  "peerDependenciesMeta": {
-    "svelte": {
-      "optional": true
-    }
+    "svelte": "^5.29.0"
   },
   "devDependencies": {
     "svelte": "^5.0.0"
