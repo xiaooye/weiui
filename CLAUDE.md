@@ -23,7 +23,7 @@ A11y  ─► Core ─► React
 - Official runtime packages are peers and may not depend on one another.
 - Share semantics, state, accessibility and anatomy; keep rendering/lifecycle native.
 - `@weiui/css` is the canonical visual contract. State is expressed with WeiUI-owned data attributes where practical.
-- `@weiui/headless` is deprecated React compatibility; do not add duplicate generic behavior there.
+- `@weiui/react/headless` (`packages/react/src/headless`) is React's unstyled layer: Core's semantics bound to React, no styles. Styled components build on it; generic behavior belongs in Core, not there.
 - React Editor/DataTable/Chart stay isolated ecosystem integrations on explicit subpaths.
 - Core/public runtimes must be SSR/import safe: no import-time browser globals, DOM measurement or random/time-based IDs.
 - Web Components use the `wui-` prefix, explicit duplicate-safe registration, scalar attributes and properties for complex values. They are a distribution target, not the canonical implementation model.

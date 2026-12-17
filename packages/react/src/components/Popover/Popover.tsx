@@ -1,13 +1,5 @@
 "use client";
 import {
-  getFirstFocusable,
-  type UseDisclosureProps,
-  useDisclosure,
-  useFloatingMenu,
-  useFocusTrap,
-  useId,
-} from "@weiui/headless";
-import {
   type ButtonHTMLAttributes,
   type CSSProperties,
   createContext,
@@ -19,6 +11,14 @@ import {
   useEffect,
   useRef,
 } from "react";
+import {
+  getFirstFocusable,
+  type UseDisclosureProps,
+  useDisclosure,
+  useFloatingMenu,
+  useFocusTrap,
+  useId,
+} from "../../headless";
 import { Portal } from "../Portal";
 
 type PopoverSide = "top" | "right" | "bottom" | "left";

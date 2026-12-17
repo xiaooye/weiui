@@ -7,7 +7,7 @@ WeiUI is pre-1.0 so no breaking changes have shipped yet between our own version
 Closest cousin. shadcn/ui and WeiUI share the "copy-paste-to-own" ethos (`weiui add <component>` mirrors `npx shadcn add`). Big differences:
 
 - WeiUI ships a real CSS layer (`@weiui/css`) with cascade layers, OKLCH, AAA contrast — shadcn uses Tailwind utility classes.
-- WeiUI's headless layer (`@weiui/headless`) is standalone; shadcn depends on Radix Primitives.
+- WeiUI's headless layer (`@weiui/react/headless`) is its own; shadcn depends on Radix Primitives.
 - WeiUI has tokens as a first-class package (`@weiui/tokens`) with build-time contrast validation.
 
 ### Component name map
@@ -480,10 +480,10 @@ import {
 
 ### Styling
 
-Radix primitives are unstyled; you bring your own CSS. WeiUI ships styles. If you want pure headless, depend on `@weiui/headless` only — same compound pattern, no styles included:
+Radix primitives are unstyled; you bring your own CSS. WeiUI ships styles. If you want pure headless, import from `@weiui/react/headless` only — same compound pattern, no styles included:
 
 ```ts
-import { useDisclosure, useFocusTrap, Portal } from "@weiui/headless";
+import { useDisclosure, useFocusTrap } from "@weiui/react/headless";
 ```
 
 Then style with your own CSS or Tailwind.

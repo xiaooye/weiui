@@ -70,7 +70,6 @@ jobs:
           wc -c packages/tokens/dist/tokens.css
           wc -c packages/css/dist/weiui.css packages/css/dist/weiui.min.css
           wc -c packages/core/dist/index.js
-          wc -c packages/headless/dist/index.js
           wc -c packages/react/dist/index.js
           wc -c packages/vue/dist/index.js
           wc -c packages/solid/dist/index.js

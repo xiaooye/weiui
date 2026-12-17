@@ -1,5 +1,4 @@
 "use client";
-import { useFloatingMenu, useId } from "@weiui/headless";
 import {
   type CSSProperties,
   cloneElement,
@@ -14,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useFloatingMenu, useId } from "../../headless";
 import { Portal } from "../Portal";
 
 type TooltipSide = "top" | "right" | "bottom" | "left";

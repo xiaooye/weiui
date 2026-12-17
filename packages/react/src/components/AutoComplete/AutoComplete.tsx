@@ -1,6 +1,6 @@
 "use client";
-import { useControllable, useFloatingMenu, useOutsideClick } from "@weiui/headless";
 import { forwardRef, type ReactNode, useId, useRef, useState } from "react";
+import { useControllable, useFloatingMenu, useOutsideClick } from "../../headless";
 import { cn } from "../../utils/cn";
 
 export interface AutoCompleteOption {

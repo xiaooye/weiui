@@ -1,5 +1,4 @@
 "use client";
-import { Keys, useDisclosure, useFloatingMenu, useId, useOutsideClick } from "@weiui/headless";
 import {
   type ButtonHTMLAttributes,
   Children,
@@ -18,6 +17,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Keys, useDisclosure, useFloatingMenu, useId, useOutsideClick } from "../../headless";
 import { Portal } from "../Portal";
 
 interface MenuContextValue {

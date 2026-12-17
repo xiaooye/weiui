@@ -1,11 +1,5 @@
 "use client";
 import {
-  getFirstFocusable,
-  type UseDisclosureProps,
-  useDisclosure,
-  useFocusTrap,
-} from "@weiui/headless";
-import {
   type ButtonHTMLAttributes,
   createContext,
   forwardRef,
@@ -18,6 +12,12 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  getFirstFocusable,
+  type UseDisclosureProps,
+  useDisclosure,
+  useFocusTrap,
+} from "../../headless";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 

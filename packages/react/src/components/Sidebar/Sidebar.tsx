@@ -1,5 +1,4 @@
 "use client";
-import { type UseDisclosureProps, useDisclosure } from "@weiui/headless";
 import {
   type ButtonHTMLAttributes,
   Children,
@@ -13,6 +12,7 @@ import {
   useContext,
   useState,
 } from "react";
+import { type UseDisclosureProps, useDisclosure } from "../../headless";
 import { cn } from "../../utils/cn";
 
 interface SidebarContextValue {

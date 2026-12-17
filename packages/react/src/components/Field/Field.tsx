@@ -1,5 +1,4 @@
 "use client";
-import { useId } from "@weiui/headless";
 import {
   Children,
   cloneElement,
@@ -11,6 +10,7 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { useId } from "../../headless";
 import { cn } from "../../utils/cn";
 
 export interface FieldContextValue {

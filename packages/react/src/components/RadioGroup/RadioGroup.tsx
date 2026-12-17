@@ -1,5 +1,4 @@
 "use client";
-import { useControllable, useId } from "@weiui/headless";
 import {
   createContext,
   forwardRef,
@@ -12,6 +11,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { useControllable, useId } from "../../headless";
 import { cn } from "../../utils/cn";
 
 interface RadioGroupContextValue {

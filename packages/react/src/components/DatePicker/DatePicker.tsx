@@ -1,5 +1,4 @@
 "use client";
-import { useControllable, useFloatingMenu, useOutsideClick } from "@weiui/headless";
 import {
   forwardRef,
   type MutableRefObject,
@@ -9,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useControllable, useFloatingMenu, useOutsideClick } from "../../headless";
 import { cn } from "../../utils/cn";
 import { Calendar } from "../Calendar";
 import { Portal } from "../Portal";

@@ -16,12 +16,11 @@ packages/tokens   framework-neutral design decisions
 packages/css      canonical visual contract
 packages/a11y     accessibility validation utilities
 packages/core     framework-neutral behavior/state/ARIA/anatomy/registry
-packages/react    native React renderer + heavy ecosystem subpaths
+packages/react    native React renderer: unstyled layer (src/headless) + styled components + heavy ecosystem subpaths
 packages/vue      native Vue 3 renderer
 packages/solid    native Solid renderer
 packages/svelte   native Svelte 5 renderer
 packages/elements optional native Custom Elements distribution
-packages/headless deprecated React compatibility layer
 packages/icons    neutral icon data + generated runtime adapters
 packages/cli      runtime-aware CLI
 packages/mcp      runtime-aware AI tooling

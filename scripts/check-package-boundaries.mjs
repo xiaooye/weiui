@@ -61,7 +61,7 @@ for (const runtime of runtimes) {
       errors.push(`${runtime} bypasses Core semantic controller API: ${file}`);
   }
 }
-for (const file of await files(join(root, "packages/headless/src"))) {
+for (const file of await files(join(root, "packages/react/src/headless"))) {
   const source = await readFile(file, "utf8");
   if (/\bcontroller\.store\b/.test(source))
     errors.push(`React headless bypasses Core semantic controller API: ${file}`);

@@ -6,7 +6,6 @@
 "@weiui/solid": minor
 "@weiui/svelte": minor
 "@weiui/elements": minor
-"@weiui/headless": minor
 "@weiui/icons": minor
 "@weiui/cli": minor
 "@weiui/mcp": minor

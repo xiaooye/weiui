@@ -15,7 +15,7 @@
 > [!IMPORTANT]
 > WeiUI is no longer architected as “React plus framework-neutral CSS.” `@weiui/core` owns reusable state, event intent, ARIA derivation, collection logic and anatomy; each official framework package renders natively. `@weiui/css` remains the canonical visual contract.
 >
-> `@weiui/headless` is a deprecated React compatibility surface. New React unstyled code should use `@weiui/react/headless`.
+> Unstyled React code uses `@weiui/react/headless`: accessible compound components and hooks, no styles.
 
 ## Quick start
 
@@ -100,7 +100,6 @@ See [`MULTI-RUNTIME-ARCHITECTURE.md`](MULTI-RUNTIME-ARCHITECTURE.md) for the con
 | `@weiui/solid`    | Native SolidJS renderer                                                             |
 | `@weiui/svelte`   | Native Svelte 5 source runtime                                                      |
 | `@weiui/elements` | Optional light-DOM Custom Elements distribution with explicit registration          |
-| `@weiui/headless` | **Deprecated** React compatibility package                                          |
 | `@weiui/icons`    | Framework-neutral icon data plus React/Vue/Solid/Svelte/SVG adapters                |
 | `@weiui/cli`      | Runtime detection, scaffolding and token workflows                                  |
 | `@weiui/mcp`      | Framework-neutral component metadata and runtime-aware examples for AI tooling      |

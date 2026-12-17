@@ -1,18 +1,5 @@
 // Provider
 
-// Re-export headless Select for convenience
-export {
-  Select,
-  SelectContent,
-  type SelectContentProps,
-  SelectItem,
-  type SelectItemProps,
-  type SelectProps,
-  SelectTrigger,
-  type SelectTriggerProps,
-  SelectValue,
-  type SelectValueProps,
-} from "@weiui/headless";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
 export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
 export { AutoComplete, type AutoCompleteProps } from "./components/AutoComplete";
@@ -221,6 +208,19 @@ export {
 export { type TreeNode, TreeView, type TreeViewProps } from "./components/TreeView";
 // Utility
 export { VisuallyHidden } from "./components/VisuallyHidden";
+// Re-export headless Select for convenience
+export {
+  Select,
+  SelectContent,
+  type SelectContentProps,
+  SelectItem,
+  type SelectItemProps,
+  type SelectProps,
+  SelectTrigger,
+  type SelectTriggerProps,
+  SelectValue,
+  type SelectValueProps,
+} from "./headless";
 export {
   useWeiUI,
   type WeiUILocale,

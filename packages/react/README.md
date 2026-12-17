@@ -1,6 +1,6 @@
 # @weiui/react
 
-Styled React components built on `@weiui/headless` and `@weiui/css`. The top layer of the WeiUI stack — drop it in, get an accessible, theme-aware UI.
+Styled React components built on their own unstyled layer (`@weiui/react/headless`) and `@weiui/css`. The top layer of the WeiUI stack — drop it in, get an accessible, theme-aware UI.
 
 ## Install
 

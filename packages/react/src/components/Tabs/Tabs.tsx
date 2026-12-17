@@ -1,4 +1,5 @@
 "use client";
+import { forwardRef } from "react";
 import {
   Tabs as HeadlessTabs,
   TabsContent as HeadlessTabsContent,
@@ -8,8 +9,7 @@ import {
   type TabsProps as HeadlessTabsProps,
   TabsTrigger as HeadlessTabsTrigger,
   type TabsTriggerProps as HeadlessTabsTriggerProps,
-} from "@weiui/headless";
-import { forwardRef } from "react";
+} from "../../headless";
 import { cn } from "../../utils/cn";
 
 export interface TabsProps extends HeadlessTabsProps {}

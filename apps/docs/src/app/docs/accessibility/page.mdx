@@ -75,10 +75,10 @@ Components ship with the appropriate ARIA roles, states, and properties. You do 
 
 ### Live-region announcer
 
-For imperative announcements — copy-to-clipboard success, async save confirmations, form submissions — use the `announce` helper from `@weiui/headless`. It creates (once) a visually-hidden live region and writes your message into it, so assistive technology reads it aloud without moving focus.
+For imperative announcements — copy-to-clipboard success, async save confirmations, form submissions — use the `announce` helper from `@weiui/react/headless`. It creates (once) a visually-hidden live region and writes your message into it, so assistive technology reads it aloud without moving focus.
 
 ```tsx
-import { announce } from "@weiui/headless";
+import { announce } from "@weiui/react/headless";
 
 async function onCopy(value: string) {
   await navigator.clipboard.writeText(value);

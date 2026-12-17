@@ -1,6 +1,6 @@
 "use client";
-import { useControllable } from "@weiui/headless";
 import { type ChangeEvent, forwardRef, type ReactNode, useCallback, useRef, useState } from "react";
+import { useControllable } from "../../headless";
 import { cn } from "../../utils/cn";
 import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 

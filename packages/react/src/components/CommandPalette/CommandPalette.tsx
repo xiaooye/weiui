@@ -1,5 +1,4 @@
 "use client";
-import { useFocusTrap } from "@weiui/headless";
 import { matchSorter } from "match-sorter";
 import {
   forwardRef,
@@ -11,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useFocusTrap } from "../../headless";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { Spinner } from "../Spinner";

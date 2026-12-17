@@ -8,7 +8,7 @@ const project = new Project({
 
 project.addSourceFilesAtPaths([
   "packages/react/src/components/**/*.tsx",
-  "packages/headless/src/**/*.ts",
+  "packages/react/src/headless/**/*.ts",
 ]);
 
 for (const file of project.getSourceFiles()) {

@@ -20,7 +20,7 @@ import { BarChart } from "@weiui/react/chart";
 
 ## `@weiui/headless`
 
-`@weiui/headless` remains a React compatibility package but is deprecated as an architectural layer. Reusable behavior now belongs to `@weiui/core`.
+The `@weiui/headless` package is gone: its components and hooks are the unstyled layer of `@weiui/react`, at `@weiui/react/headless`. Reusable behavior belongs to `@weiui/core`.
 
 Old:
 
@@ -28,7 +28,7 @@ Old:
 import { Dialog, DialogTrigger, DialogContent } from "@weiui/headless";
 ```
 
-Preferred for new React code:
+Now:
 
 ```tsx
 import { Dialog, DialogTrigger, DialogContent } from "@weiui/react/headless";

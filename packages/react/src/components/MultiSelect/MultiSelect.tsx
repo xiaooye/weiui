@@ -1,6 +1,6 @@
 "use client";
-import { useFloatingMenu, useOutsideClick } from "@weiui/headless";
 import { Fragment, forwardRef, useId, useRef, useState } from "react";
+import { useFloatingMenu, useOutsideClick } from "../../headless";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
 
