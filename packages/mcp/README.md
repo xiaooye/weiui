@@ -1,6 +1,6 @@
 # @weiui/mcp
 
-Model Context Protocol server for [WeiUI](https://weiui.dev). Lets AI agents
+Model Context Protocol server for [WeiUI](https://ui.wei-dev.com). Lets AI agents
 (Claude Desktop, Cursor, Codex, Windsurf, Copilot, etc.) introspect the
 component library at runtime — discover components, read their props, grab
 canonical examples, and lint draft code before shipping it.
@@ -46,7 +46,7 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 ## How it works
 
 Each tool reads JSON emitted by `apps/docs/scripts/build-registry.ts` and
-served at `https://weiui.dev/registry/<Name>.json`. The published npm
+served at `https://ui.wei-dev.com/registry/<Name>.json`. The published npm
 package ships a snapshot under `./registry/` so offline use works without
 any network call.
 

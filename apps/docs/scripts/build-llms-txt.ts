@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 export interface BuildLlmsTxtOptions {
   /** Directory to emit the two files into (will be created). */
   outDir: string;
-  /** Absolute URL root for generated links (e.g. "https://weiui.dev"). */
+  /** Absolute URL root for generated links (e.g. "https://ui.wei-dev.com"). */
   siteUrl: string;
 }
 
@@ -231,7 +231,7 @@ const isMain =
   process.argv[1].replace(/\\/g, "/").endsWith("scripts/build-llms-txt.ts");
 
 if (isMain) {
-  const siteUrl = process.env.SITE_URL ?? "https://weiui.dev";
+  const siteUrl = process.env.SITE_URL ?? "https://ui.wei-dev.com";
   const outDir = join(process.cwd(), "public");
   buildLlmsTxt({ outDir, siteUrl });
   console.log(`Wrote llms.txt + llms-full.txt to ${outDir}`);

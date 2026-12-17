@@ -109,7 +109,7 @@ describe("generateCode — html", () => {
     const tree: ComponentNode[] = [makeNode("Button", { variant: "solid" }, "Go")];
     const out = generateCode(tree, mainBarrel, { target: "html" });
     expect(out).toContain("<!DOCTYPE html>");
-    expect(out).toContain('<link rel="stylesheet" href="https://weiui.dev/weiui.min.css"');
+    expect(out).toContain('<link rel="stylesheet" href="https://ui.wei-dev.com/weiui.min.css"');
     expect(out).toContain('<button class="wui-button wui-button--solid">Go</button>');
   });
 

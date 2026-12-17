@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import postcss from "postcss";
@@ -89,12 +90,17 @@ await writeFile(path.join(DIST, "bundle-manifest.json"), `${JSON.stringify(manif
 await writeFile(path.join(DIST, "config.mjs"), await readFile(path.join(HERE, "config.mjs"), "utf8"), "utf8");
 await writeFile(path.join(DIST, "config-cli.mjs"), await readFile(path.join(HERE, "config-cli.mjs"), "utf8"), "utf8");
 
-const lightning = process.platform === "win32" ? "lightningcss.cmd" : "lightningcss";
+// The package's own binary, not the package manager's shim: on Windows the shim is a .cmd, which Node does not
+// spawn without a shell.
+const lightning = path.join(
+  path.dirname(createRequire(import.meta.url).resolve("lightningcss-cli/package.json")),
+  process.platform === "win32" ? "lightningcss.exe" : "lightningcss",
+);
 const minify = spawnSync(lightning, ["--minify", path.join(DIST, "weiui.css"), "-o", path.join(DIST, "weiui.min.css")], {
   stdio: "inherit",
 });
 if (minify.status !== 0) {
-  throw new Error(`lightningcss failed with status ${minify.status ?? "unknown"}`);
+  throw new Error(`lightningcss failed: ${minify.error?.message ?? `status ${minify.status}`}`);
 }
 
 console.log(JSON.stringify({ schema: MANIFEST_SCHEMA, fragments: fragments.length, elements: elementIds.length }));

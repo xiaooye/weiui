@@ -424,7 +424,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
       name,
       category: component.category,
       description: component.description,
-      url: `https://weiui.dev/registry/${name}.json`,
+      url: `https://ui.wei-dev.com/registry/${name}.json`,
     });
   }
 

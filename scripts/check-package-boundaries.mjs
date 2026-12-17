@@ -1,6 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-const root = new URL("..", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("..", import.meta.url));
 const runtimes = ["react", "vue", "solid", "svelte", "elements"];
 const bannedCore = ["react", "react-dom", "vue", "solid-js", "svelte", "@weiui/react", "@weiui/vue", "@weiui/solid", "@weiui/svelte", "@weiui/elements"];
 async function files(dir) { const out=[]; for(const entry of await readdir(dir,{withFileTypes:true})){const path=join(dir,entry.name);if(entry.isDirectory())out.push(...await files(path));else if(/\.(?:[cm]?[jt]sx?|svelte)$/.test(entry.name))out.push(path)} return out; }

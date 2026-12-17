@@ -356,7 +356,7 @@ function generateHtml(tree: ComponentNode[]): string {
     '  <meta charset="utf-8" />',
     '  <meta name="viewport" content="width=device-width, initial-scale=1" />',
     "  <title>WeiUI Composition</title>",
-    '  <link rel="stylesheet" href="https://weiui.dev/weiui.min.css" />',
+    '  <link rel="stylesheet" href="https://ui.wei-dev.com/weiui.min.css" />',
     "</head>",
     "<body>",
     body,
