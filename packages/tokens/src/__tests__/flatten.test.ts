@@ -8,8 +8,8 @@ describe("flatten", () => {
     };
     const result = flatten(tree);
     expect(result).toHaveLength(1);
-    expect(result[0].path).toEqual(["color", "blue", "500"]);
-    expect(result[0].token.$value).toBe("oklch(0.623 0.214 262)");
+    expect(result[0]?.path).toEqual(["color", "blue", "500"]);
+    expect(result[0]?.token.$value).toBe("oklch(0.623 0.214 262)");
   });
 
   it("skips keys starting with $", () => {
@@ -19,7 +19,7 @@ describe("flatten", () => {
     };
     const result = flatten(tree);
     expect(result).toHaveLength(1);
-    expect(result[0].path).toEqual(["color", "primary"]);
+    expect(result[0]?.path).toEqual(["color", "primary"]);
   });
 
   it("handles multiple levels of nesting", () => {

@@ -157,6 +157,9 @@ importers:
         specifier: ^13.1
         version: 13.1.0
     devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.39
       tsup:
         specifier: ^8.4
         version: 8.5.1(postcss@8.5.26)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.3)
@@ -402,12 +405,15 @@ importers:
         specifier: workspace:*
         version: link:../a11y
     devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.39
       tsx:
         specifier: ^4.19
         version: 4.21.0
       vitest:
         specifier: ^4.1
-        version: 4.1.10(@types/node@25.6.0)(jsdom@26.1.0)(vite@7.3.2(@types/node@25.6.0)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.3))
+        version: 4.1.10(@types/node@20.19.39)(jsdom@26.1.0)(vite@7.3.2(@types/node@20.19.39)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.3))
 
   packages/vue:
     dependencies:

@@ -96,7 +96,7 @@ describe("ButtonGroup", () => {
       </ButtonGroup>,
     );
     const [a, b] = screen.getAllByRole("button");
-    expect(a.className).toContain("wui-button--sm");
-    expect(b.className).toContain("wui-button--lg");
+    expect(a?.className).toContain("wui-button--sm");
+    expect(b?.className).toContain("wui-button--lg");
   });
 });

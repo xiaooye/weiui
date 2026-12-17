@@ -28,6 +28,7 @@
   "files": ["dist", "README.md"],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": { "colorjs.io": "^0.5" },

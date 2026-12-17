@@ -135,7 +135,7 @@ describe("Slider", () => {
           onRangeChange={onRangeChange}
         />,
       );
-      const [low, high] = screen.getAllByRole("slider");
+      const [low, high] = screen.getAllByRole("slider") as [HTMLElement, HTMLElement];
       low.focus();
       await user.keyboard("{ArrowRight}");
       expect(onRangeChange).toHaveBeenLastCalledWith([21, 80]);

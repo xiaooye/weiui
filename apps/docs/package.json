@@ -10,6 +10,7 @@
     "cf:upload": "wrangler versions upload",
     "start": "next start",
     "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:visual": "playwright test e2e/visual",
     "test:a11y": "playwright test e2e/a11y"

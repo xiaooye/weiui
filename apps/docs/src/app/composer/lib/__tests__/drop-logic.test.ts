@@ -25,7 +25,7 @@ describe("computeDropAction", () => {
       btn,
     );
     // Center on a non-container at root wraps in a Stack (default column when not a row/column edge).
-    expect(actions[0].type).toBe("WRAP_WITH");
+    expect(actions[0]?.type).toBe("WRAP_WITH");
   });
 
   it("right-edge drop on node in row-Stack inserts as sibling in Stack", () => {
@@ -66,9 +66,7 @@ describe("computeDropAction", () => {
       target,
     );
     expect(actions[0]).toMatchObject({ type: "WRAP_WITH", wrapperType: "Stack" });
-    expect((actions[0] as { wrapperProps: { direction: string } }).wrapperProps).toMatchObject({
-      direction: "row",
-    });
+    expect(actions[0]).toMatchObject({ wrapperProps: { direction: "row" } });
   });
 
   it("left-edge drop on root node wraps in Stack(row) with sibling before", () => {
@@ -97,9 +95,7 @@ describe("computeDropAction", () => {
       target,
     );
     expect(actions[0]).toMatchObject({ type: "WRAP_WITH" });
-    expect((actions[0] as { wrapperProps: { direction: string } }).wrapperProps).toMatchObject({
-      direction: "column",
-    });
+    expect(actions[0]).toMatchObject({ wrapperProps: { direction: "column" } });
   });
 
   it("top-edge drop on node in column-Stack inserts as sibling before", () => {
@@ -128,9 +124,7 @@ describe("computeDropAction", () => {
       child,
     );
     expect(actions[0]).toMatchObject({ type: "WRAP_WITH" });
-    expect((actions[0] as { wrapperProps: { direction: string } }).wrapperProps).toMatchObject({
-      direction: "column",
-    });
+    expect(actions[0]).toMatchObject({ wrapperProps: { direction: "column" } });
   });
 
   it("Stack with no explicit direction defaults to column", () => {

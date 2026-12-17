@@ -143,8 +143,8 @@ describe("Splitter P1 additions", () => {
     );
     const separators = screen.getAllByRole("separator");
     // Boundary 0 (left of B) controls A's size; boundary 1 controls B's size.
-    const aSize = Number(separators[0].getAttribute("aria-valuenow"));
-    const bSize = Number(separators[1].getAttribute("aria-valuenow"));
+    const aSize = Number(separators[0]?.getAttribute("aria-valuenow"));
+    const bSize = Number(separators[1]?.getAttribute("aria-valuenow"));
     // Each panel should be ~33.33 by default; final panel = 100 - a - b.
     expect(aSize).toBeCloseTo(33, 0);
     expect(bSize).toBeCloseTo(33, 0);
@@ -265,7 +265,7 @@ describe("Splitter P1 additions", () => {
         <SplitterPanel>C</SplitterPanel>
       </Splitter>,
     );
-    const [h0] = screen.getAllByRole("separator");
+    const [h0] = screen.getAllByRole("separator") as [HTMLElement];
     h0.focus();
     await user.keyboard("{ArrowRight}");
     // Dragging boundary 0 right: A grows, B shrinks, C stays at 40.

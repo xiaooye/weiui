@@ -10,8 +10,8 @@ describe("findContrastPairs", () => {
     ];
     const pairs = findContrastPairs(tokens);
     expect(pairs).toHaveLength(1);
-    expect(pairs[0].fg.path).toEqual(["color", "primary-foreground"]);
-    expect(pairs[0].bg.path).toEqual(["color", "primary"]);
+    expect(pairs[0]?.fg.path).toEqual(["color", "primary-foreground"]);
+    expect(pairs[0]?.bg.path).toEqual(["color", "primary"]);
   });
 });
 
@@ -23,8 +23,8 @@ describe("validateTokenContrast", () => {
     ];
     const results = validateTokenContrast(tokens);
     // primary-foreground is accent — requires 4.5:1, not 7:1
-    expect(results[0].required).toBe(4.5);
-    expect(results[0].passes).toBe(true);
+    expect(results[0]?.required).toBe(4.5);
+    expect(results[0]?.passes).toBe(true);
   });
 
   it("requires AAA (7:1) for content text pairs", () => {
@@ -33,8 +33,8 @@ describe("validateTokenContrast", () => {
       { path: ["color", "card-foreground"], token: { $value: "oklch(0.145 0.010 240)" } },
     ];
     const results = validateTokenContrast(tokens);
-    expect(results[0].required).toBe(7.0);
-    expect(results[0].passes).toBe(true);
+    expect(results[0]?.required).toBe(7.0);
+    expect(results[0]?.passes).toBe(true);
   });
 
   it("fails for low-contrast pairs", () => {

@@ -39,12 +39,14 @@
   "scripts": {
     "build": "tsx scripts/build.ts",
     "validate": "tsx scripts/validate.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@weiui/a11y": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^20",
     "tsx": "^4.19",
     "vitest": "^4.1"
   }

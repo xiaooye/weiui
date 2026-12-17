@@ -13,7 +13,7 @@ vi.mock("recharts", async (importOriginal) => {
     width: _w,
     height,
   }: {
-    children: React.ReactElement;
+    children: React.ReactElement<{ width?: number; height?: number }>;
     width?: number | string;
     height?: number | string;
   }) =>
