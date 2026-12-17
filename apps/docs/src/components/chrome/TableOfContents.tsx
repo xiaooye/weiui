@@ -42,6 +42,7 @@ export function TableOfContents() {
       },
       { rootMargin: "-80px 0px -60% 0px", threshold: 1.0 },
     );
+    // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     nodes.forEach((n) => observer.observe(n));
     return () => observer.disconnect();
   }, []);

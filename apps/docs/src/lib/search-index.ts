@@ -42,7 +42,7 @@ export function buildSearchIndex(): SearchEntry[] {
     const rel = relative(MDX_ROOT, file)
       .replace(/\\/g, "/")
       .replace(/\/page\.mdx$/, "");
-    const href = "/" + rel;
+    const href = `/${rel}`;
     const { title, content } = extractTitleAndText(raw);
     const group: SearchEntry["group"] = href.startsWith("/docs/components/")
       ? "Component"

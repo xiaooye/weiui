@@ -227,6 +227,8 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
               )}
               {!loading && filtered.length > 0
                 ? filtered.map((opt, i) => (
+                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                     <div
                       key={opt.value}
                       id={`${listboxId}-opt-${i}`}

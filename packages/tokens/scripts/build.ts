@@ -40,7 +40,7 @@ writeFileSync(join(DIST, "tokens.css"), generateCss(resolved));
 const darkTokens = generateDarkTokens(resolved);
 const darkCss = generateDarkCss(darkTokens);
 const lightCss = readFileSync(join(DIST, "tokens.css"), "utf-8");
-writeFileSync(join(DIST, "tokens.css"), lightCss + "\n" + darkCss);
+writeFileSync(join(DIST, "tokens.css"), `${lightCss}\n${darkCss}`);
 
 // Keep the TypeScript source artifact for tooling while also emitting the
 // JavaScript and declaration files advertised by package.json exports.

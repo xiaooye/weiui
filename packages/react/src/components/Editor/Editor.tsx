@@ -107,6 +107,7 @@ export interface EditorProps {
 }
 
 interface ToolbarBtnProps {
+  // biome-ignore lint/suspicious/noConfusingVoidType: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   action: () => boolean | void;
   isActive?: boolean;
   label: string;
@@ -467,6 +468,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     };
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={rootRef}
         className={cn("wui-editor", className)}

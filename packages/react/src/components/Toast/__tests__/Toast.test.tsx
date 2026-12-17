@@ -6,6 +6,7 @@ import { addToast, getToasts, removeToast, subscribe, toast } from "../toast-sto
 
 // Reset store state between tests
 function clearToasts() {
+  // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   getToasts().forEach((t) => removeToast(t.id));
 }
 

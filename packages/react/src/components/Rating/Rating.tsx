@@ -134,7 +134,9 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
           // an interactive rating. Keyboard and real value are unaffected.
           const isHovered = hoverValue !== null && i < hoverValue;
           return (
+            // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <button
+              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               key={i}
               ref={(el) => {
                 starsRef.current[i] = el;

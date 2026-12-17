@@ -26,6 +26,7 @@ export function nextSelection(
       const idx = siblings.findIndex((n) => n.id === currentId);
       const next = key === "ArrowUp" ? idx - 1 : idx + 1;
       if (next < 0 || next >= siblings.length) return currentId;
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       return siblings[next]!.id;
     }
     case "ArrowLeft":
@@ -41,6 +42,7 @@ export function nextSelection(
       if (pos < 0) return null;
       const target = key === "Tab" ? pos + 1 : pos - 1;
       if (target < 0 || target >= ids.length) return currentId;
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       return ids[target]!;
     }
     default:

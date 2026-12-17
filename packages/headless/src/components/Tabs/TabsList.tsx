@@ -40,6 +40,7 @@ export function TabsList({
       );
       if (triggers.length === 0) return;
       const active = document.activeElement as HTMLElement | null;
+      // biome-ignore lint/complexity/useIndexOf: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const currentIdx = triggers.findIndex((t) => t === active);
       let nextIdx = currentIdx;
       if (e.key === nextKey) {
@@ -52,7 +53,9 @@ export function TabsList({
       else if (e.key === "End") nextIdx = triggers.length - 1;
       if (nextIdx !== currentIdx && triggers[nextIdx]) {
         e.preventDefault();
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         triggers[nextIdx]!.focus();
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         if (activationMode === "automatic") triggers[nextIdx]!.click();
       }
     },

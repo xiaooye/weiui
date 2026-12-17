@@ -67,7 +67,7 @@ function renderNodeJsx(node: ComponentNode, depth: number): string {
     .filter(([k]) => k !== "children")
     .map(([k, v]) => serializeProp(k, v))
     .filter((p): p is string => p !== null);
-  const propsStr = propsEntries.length > 0 ? " " + propsEntries.join(" ") : "";
+  const propsStr = propsEntries.length > 0 ? ` ${propsEntries.join(" ")}` : "";
 
   const hasText = typeof node.text === "string" && node.text.length > 0;
   const hasChildren = node.children.length > 0;
@@ -100,7 +100,7 @@ function generateJsxOrTsx(
   collectUsedNames(tree, used);
 
   if (opts.componentWrap) {
-    const importsBlock = includeImports ? emitImports(groupImports(used, resolver)) + "\n\n" : "";
+    const importsBlock = includeImports ? `${emitImports(groupImports(used, resolver))}\n\n` : "";
     const body = emitJsx(tree, 2);
     const lines = [
       `${importsBlock}export default function Composition() {`,
@@ -115,7 +115,7 @@ function generateJsxOrTsx(
   }
 
   const importsBlock =
-    includeImports && used.size > 0 ? emitImports(groupImports(used, resolver)) + "\n\n" : "";
+    includeImports && used.size > 0 ? `${emitImports(groupImports(used, resolver))}\n\n` : "";
   return importsBlock + emitJsx(tree, 0);
 }
 
@@ -313,7 +313,7 @@ function renderNodeHtml(node: ComponentNode, depth: number): string {
     const a = htmlAttr(k, v);
     if (a) attrs.push(a);
   }
-  const attrStr = attrs.length > 0 ? " " + attrs.join(" ") : "";
+  const attrStr = attrs.length > 0 ? ` ${attrs.join(" ")}` : "";
 
   if (HTML_VOID_TAGS.has(tag)) {
     return `${indent}<${tag}${attrStr} />`;

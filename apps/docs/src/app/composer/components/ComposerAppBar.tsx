@@ -102,6 +102,7 @@ export function ComposerAppBar({
           <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
         </ToggleGroup>
         <span className="wui-composer__appbar-sep" aria-hidden="true" />
+        {/** biome-ignore lint/a11y/noLabelWithoutControl: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <label className="wui-composer__appbar-switch">
           <Switch
             checked={im.state.previewMode}
@@ -109,6 +110,7 @@ export function ComposerAppBar({
           />
           Preview
         </label>
+        {/** biome-ignore lint/a11y/noLabelWithoutControl: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <label className="wui-composer__appbar-switch">
           <Switch
             checked={im.state.rulers}

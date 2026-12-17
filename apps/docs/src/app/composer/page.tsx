@@ -84,6 +84,7 @@ function ComposerShell() {
     };
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     if (!selectedNode) {
       setSelectedSchema(null);
@@ -281,6 +282,7 @@ function ComposerShell() {
     return () => document.removeEventListener("keydown", onKey);
   }, [im]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     const add = searchParams?.get("add");
     if (!add) return;

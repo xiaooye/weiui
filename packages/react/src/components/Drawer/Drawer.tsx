@@ -118,9 +118,11 @@ export function useSwipeToDismiss({
   const prefersReducedMotion = (): boolean => {
     if (typeof window === "undefined") return false;
     const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return Boolean(mq && mq.matches);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const onPointerDown = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
       if (!enabled || prefersReducedMotion()) return;
@@ -233,6 +235,7 @@ export function DrawerContent({
   const [mounted, setMounted] = useState(isOpen);
   const [dataState, setDataState] = useState<"open" | "closed">(isOpen ? "open" : "closed");
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     if (isOpen) {
       setMounted(true);

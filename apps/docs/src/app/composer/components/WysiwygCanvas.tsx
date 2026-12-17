@@ -69,6 +69,7 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
       const mode = e.shiftKey ? "add" : e.metaKey || e.ctrlKey ? "toggle" : "replace";
       im.select(target.dataset.composerId, mode);
     } else if (tree.length > 0) {
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       im.select(tree[0]!.id, "replace");
     } else {
       im.clearSelection();
@@ -237,6 +238,7 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
   // While a drag session is active, track pointer moves to update the
   // visual indicators (hover outline, edge/between highlight). The actual
   // drop commit is handled via commitRef above — called by palette's onDragEnd.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     if (!drag) {
       setHoverNodeId(null);
@@ -279,6 +281,9 @@ export function WysiwygCanvas({ tree, onDropActions, onUpdateProps }: WysiwygCan
   return (
     <div className="wui-composer__canvas" data-dragging={isDragging ? "true" : undefined}>
       <div className="wui-composer__stage-wrap" style={{ position: "relative", maxInlineSize }}>
+        {/** biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
+        {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
+        {/** biome-ignore lint/a11y/useKeyWithMouseEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           className="wui-composer__stage"
           ref={stageRef}
@@ -448,9 +453,12 @@ function BetweenDropIndicator({
   const style: React.CSSProperties = isRow
     ? {
         position: "absolute",
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         top: rPrev?.top ?? rCurr!.top,
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         left: rPrev ? rPrev.left + rPrev.width : rCurr!.left,
         width: 2,
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         height: rPrev?.height ?? rCurr!.height,
         background: "var(--wui-color-primary)",
         borderRadius: 2,
@@ -458,9 +466,12 @@ function BetweenDropIndicator({
       }
     : {
         position: "absolute",
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         top: rPrev ? rPrev.top + rPrev.height : rCurr!.top,
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         left: rPrev?.left ?? rCurr!.left,
         height: 2,
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         width: rPrev?.width ?? rCurr!.width,
         background: "var(--wui-color-primary)",
         borderRadius: 2,

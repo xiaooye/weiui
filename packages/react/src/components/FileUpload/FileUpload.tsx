@@ -194,6 +194,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
     const currentFiles = files ?? [];
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn("wui-file-upload", className)}
@@ -234,12 +235,20 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
         <span className="wui-file-upload__text">{label}</span>
         {hint && <span className="wui-file-upload__hint">{hint}</span>}
         {currentFiles.length > 0 && (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+          // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <div className="wui-file-upload__list" onClick={(e) => e.stopPropagation()}>
             {currentFiles.map((file, i) => {
               const pct = progress ? progress[file.name] : undefined;
               const thumb = thumbnails ? previewUrls.get(file) : undefined;
               return (
-                <div key={`${file.name}-${i}`} className="wui-file-upload__file">
+                <div
+                  key={`${file.name}-${
+                    // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                    i
+                  }`}
+                  className="wui-file-upload__file"
+                >
                   {thumb && (
                     <img src={thumb} alt="" className="wui-file-upload__thumb" aria-hidden="true" />
                   )}
@@ -278,6 +287,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
           </div>
         )}
         {errors.length > 0 && (
+          // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <div
             className="wui-file-upload__errors"
             role="alert"
@@ -285,6 +295,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
             onClick={(e) => e.stopPropagation()}
           >
             {errors.map((err, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               <div key={i} className="wui-file-upload__error">
                 {err.message}
               </div>

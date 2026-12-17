@@ -39,10 +39,13 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
 
     let rendered: ReactNode;
     if (!shouldTruncate) {
+      // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       rendered = items.map((i, idx) => <Fragment key={idx}>{i.node}</Fragment>);
     } else {
       // Keep first item + last (maxItems - 1) items; replace middle non-separators with ellipsis.
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const keepLast = maxItems! - 1;
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const firstItem = nonSep[0]!;
       const lastItems = nonSep.slice(nonSep.length - keepLast);
       const parts: ReactNode[] = [];
@@ -57,14 +60,17 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(
       // Ellipsis.
       parts.push(<BreadcrumbEllipsis key="ellipsis" />);
       // Separator after ellipsis (from last's preceding sibling if available).
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const firstKeptIdx = items.indexOf(lastItems[0]!);
       const sepBeforeLast = items[firstKeptIdx - 1];
       if (sepBeforeLast?.isSeparator) {
         parts.push(<Fragment key={`sep-ellipsis-${sepCount}`}>{sepBeforeLast.node}</Fragment>);
       }
       // Append last kept items (with their intervening separators).
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const startIdx = items.indexOf(lastItems[0]!);
       for (let i = startIdx; i < items.length; i++) {
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         const it = items[i]!;
         parts.push(<Fragment key={`k-${i}`}>{it.node}</Fragment>);
       }

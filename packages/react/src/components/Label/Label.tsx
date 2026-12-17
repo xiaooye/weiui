@@ -12,6 +12,7 @@ export interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
 
 export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   ({ required, size = "md", disabled, children, className, ...props }, ref) => (
+    // biome-ignore lint/a11y/noLabelWithoutControl: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <label
       ref={ref}
       className={cn(

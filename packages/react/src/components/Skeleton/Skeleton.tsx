@@ -70,6 +70,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
     // map over their own data.
     const items = Array.from({ length: count }, (_, i) => (
       <div
+        // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         key={i}
         ref={i === 0 ? ref : undefined}
         aria-hidden="true"

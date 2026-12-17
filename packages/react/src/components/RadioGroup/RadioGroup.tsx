@@ -239,6 +239,7 @@ export const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
     return (
       <div className={cn("wui-radio", className)}>
         <div className="wui-radio__row">
+          {/** biome-ignore lint/a11y/useAriaPropsSupportedByRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
           <input
             ref={setRef}
             type="radio"

@@ -36,6 +36,7 @@ export function PopoverContent({ children, onKeyDown, ...props }: PopoverContent
   if (!isOpen) return null;
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <div
       ref={setRefs}
       id={popoverId}

@@ -43,6 +43,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
           <input
             ref={ref}
             type="checkbox"
+            // biome-ignore lint/a11y/useAriaPropsForRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             role="switch"
             id={inputId}
             className="wui-switch__input"

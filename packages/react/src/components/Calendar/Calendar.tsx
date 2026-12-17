@@ -108,6 +108,7 @@ function getWeekdays(locale: string, firstDayOfWeek: number): string[] {
     }
   } catch {
     for (let i = 0; i < 7; i++) {
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       out.push(DEFAULT_WEEKDAYS[(firstDayOfWeek + i) % 7]!);
     }
   }
@@ -195,6 +196,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     // Track the pending range start so the second click completes the range.
     const pendingStartRef = useRef<Date | null>(rangeValue?.[0] ?? null);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     useEffect(() => {
       if (!autoFocus) return;
       const key = toKey(selectedDate ?? new Date());
@@ -206,6 +208,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
       if (disabled) return true;
       if (minDate && d < minDate) return true;
       if (maxDate && d > maxDate) return true;
+      // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       if (isDateDisabledProp && isDateDisabledProp(d)) return true;
       return false;
     };
@@ -309,6 +312,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
     };
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn("wui-calendar", className)}
@@ -333,6 +337,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                 onChange={(e) => dispatch({ type: "SET_MONTH", month: Number(e.target.value) })}
               >
                 {monthNames.map((name, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                   <option key={i} value={i}>
                     {name}
                   </option>
@@ -365,11 +370,20 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
             &rsaquo;
           </button>
         </div>
+        {/** biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <table className="wui-calendar__grid" role="grid" aria-labelledby={`${calendarId}-title`}>
           <thead>
             <tr>
               {weekdays.map((wd, i) => (
-                <th key={`${wd}-${i}`} className="wui-calendar__weekday" scope="col" abbr={wd}>
+                <th
+                  key={`${wd}-${
+                    // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                    i
+                  }`}
+                  className="wui-calendar__weekday"
+                  scope="col"
+                  abbr={wd}
+                >
                   {wd}
                 </th>
               ))}
@@ -377,6 +391,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
           </thead>
           <tbody>
             {Array.from({ length: 6 }, (_, row) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               <tr key={row}>
                 {days.slice(row * 7, row * 7 + 7).map((day) => {
                   const outside = day.getMonth() !== state.viewMonth;
@@ -396,6 +411,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
                   };
                   return (
                     <td key={day.toISOString()} className="wui-calendar__day">
+                      {/** biome-ignore lint/a11y/useAriaPropsSupportedByRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
                       <button
                         ref={(el) => {
                           if (el) dayButtonRefs.current.set(toKey(day), el);

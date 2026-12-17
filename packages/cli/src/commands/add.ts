@@ -9,10 +9,13 @@ export interface AddOptions {
   framework?: CliFramework;
 }
 function pascal(value: string): string {
-  return value
-    .split(/[-_\s]+/)
-    .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : ""))
-    .join("");
+  return (
+    value
+      .split(/[-_\s]+/)
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+      .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : ""))
+      .join("")
+  );
 }
 export async function runAdd(componentName: string, opts: AddOptions): Promise<string> {
   const name = pascal(componentName),

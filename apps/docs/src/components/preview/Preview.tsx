@@ -128,7 +128,10 @@ export function Preview({ children, code, label, component }: PreviewProps) {
             )}
             {isComposable ? (
               <Link
-                href={`/composer?add=${encodeURIComponent(component!)}`}
+                href={`/composer?add=${
+                  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                  encodeURIComponent(component!)
+                }`}
                 className="wui-preview__edit-link"
               >
                 Edit in Composer <span aria-hidden="true">→</span>

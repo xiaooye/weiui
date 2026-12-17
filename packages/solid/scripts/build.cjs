@@ -14,6 +14,7 @@ const result = transformFileSync(path.join(src, "index.jsx"), {
   presets: [[solid, { generate: "dom", hydratable: true }]],
   sourceMaps: false,
 });
+// biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
 if (!result || !result.code) throw new Error("Solid client compilation produced no output");
 fs.writeFileSync(path.join(dist, "index.js"), `${result.code}\n`);
 fs.copyFileSync(path.join(src, "index.jsx"), path.join(dist, "index.jsx"));

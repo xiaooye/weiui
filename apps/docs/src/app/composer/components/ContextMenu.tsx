@@ -88,8 +88,10 @@ function ContextMenuInner({
       if (!target) return;
       // Ignore clicks inside the menu portal (role="menu")
       const menuEl = document.querySelector<HTMLElement>('[role="menu"]');
+      // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       if (menuEl && menuEl.contains(target)) return;
       // Ignore clicks on our invisible trigger itself
+      // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       if (anchorRef.current && anchorRef.current.contains(target)) return;
       onClose();
     }

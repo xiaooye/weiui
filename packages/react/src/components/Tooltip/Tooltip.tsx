@@ -204,6 +204,7 @@ export function TooltipTrigger({ children }: TooltipTriggerProps) {
 
   if (isValidElement(children)) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return cloneElement(children as React.ReactElement<any>, {
       ref: refs.setReference,
       onPointerEnter: open,
@@ -215,6 +216,7 @@ export function TooltipTrigger({ children }: TooltipTriggerProps) {
   }
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <span
       ref={refs.setReference as React.Ref<HTMLSpanElement>}
       onPointerEnter={open}

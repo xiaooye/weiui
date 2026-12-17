@@ -58,7 +58,9 @@ function detectTailwind(line: string): boolean {
 function detectHeavyImport(line: string): { name: string; subpath: string } | null {
   const match = line.match(/import\s*\{([^}]+)\}\s*from\s*["']@weiui\/react["']/);
   if (!match) return null;
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const names = match[1]!.split(",").map((s) =>
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     s
       .trim()
       .split(/\s+as\s+/)[0]!
@@ -66,6 +68,7 @@ function detectHeavyImport(line: string): { name: string; subpath: string } | nu
   );
   for (const name of names) {
     if (name in HEAVY_SUBPATHS) {
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       return { name, subpath: HEAVY_SUBPATHS[name]! };
     }
   }
@@ -85,6 +88,7 @@ export function lintCode(code: string): LintWarning[] {
   const warnings: LintWarning[] = [];
   const lines = code.split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const line = lines[i]!;
     const lineNumber = i + 1;
 

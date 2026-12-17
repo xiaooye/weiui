@@ -229,6 +229,7 @@ export function PopoverContent({
     if (stickyOnScroll) return;
     function onScroll(e: Event) {
       const content = contentRef.current;
+      // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       if (content && content.contains(e.target as Node)) return;
       onClose();
     }
@@ -259,6 +260,7 @@ export function PopoverContent({
 
   return (
     <Portal>
+      {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <div
         ref={setRefs}
         id={popoverId}

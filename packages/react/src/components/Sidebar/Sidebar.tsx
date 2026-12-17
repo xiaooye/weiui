@@ -179,6 +179,7 @@ export interface SidebarGroupProps extends HTMLAttributes<HTMLDivElement> {
 
 export const SidebarGroup = forwardRef<HTMLDivElement, SidebarGroupProps>(
   ({ className, children, ...props }, ref) => (
+    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <div ref={ref} role="group" className={cn("wui-sidebar__group", className)} {...props}>
       {children}
     </div>
@@ -244,6 +245,7 @@ export const SidebarSubMenu = forwardRef<HTMLDivElement, SidebarSubMenuProps>(
           </span>
         </button>
         {isOpen && (
+          // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <div className="wui-sidebar__submenu-children" role="group">
             {children}
           </div>

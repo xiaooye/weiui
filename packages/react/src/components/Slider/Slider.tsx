@@ -99,6 +99,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       [controlledValue, onChange, onRangeChange],
     );
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const valueFromPointer = useCallback(
       (clientX: number, clientY: number) => {
         if (!trackRef.current) return min;

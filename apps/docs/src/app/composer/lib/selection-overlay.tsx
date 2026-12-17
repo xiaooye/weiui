@@ -28,6 +28,7 @@ export function useComposerRects(
 ): Map<string, Rect> {
   const [rects, setRects] = useState<Map<string, Rect>>(new Map());
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;

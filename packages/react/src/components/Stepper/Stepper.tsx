@@ -135,6 +135,7 @@ export const Step: StepComponent = forwardRef<HTMLDivElement, StepProps>(
     };
 
     return (
+      // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn("wui-step", className)}

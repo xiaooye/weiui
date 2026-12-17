@@ -78,12 +78,14 @@ function parseTypedDate(input: string): Date | null {
   if (slash) {
     const [, mm, dd, yyyy] = slash;
     const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return isNaN(d.getTime()) ? null : d;
   }
   const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(trimmed);
   if (iso) {
     const [, yyyy, mm, dd] = iso;
     const d = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return isNaN(d.getTime()) ? null : d;
   }
   return null;
@@ -175,6 +177,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       <>
         {topSlot}
         {presets && presets.length > 0 && (
+          // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <div className="wui-date-picker__presets" role="group" aria-label="Presets">
             {presets.map((p) => (
               <button

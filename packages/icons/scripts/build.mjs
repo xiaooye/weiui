@@ -27,6 +27,7 @@ function parseAttrs(source) {
   const attrs = {};
   const pattern = /([:\w-]+)="([^"]*)"/g;
   let match;
+  // biome-ignore lint/suspicious/noAssignInExpressions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   while ((match = pattern.exec(source))) attrs[match[1]] = match[2];
   return attrs;
 }
@@ -44,6 +45,7 @@ for (const file of files) {
   const nodes = [];
   const tagPattern = /<(path|circle|ellipse|line|polyline|polygon|rect)\b([^>]*)\/?\s*>/gi;
   let tag;
+  // biome-ignore lint/suspicious/noAssignInExpressions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   while ((tag = tagPattern.exec(inner)))
     nodes.push({ tag: tag[1].toLowerCase(), attrs: parseAttrs(tag[2]) });
   const data = { name, viewBox, nodes };
@@ -65,12 +67,12 @@ const imports = records
   .join("\n");
 await writeFile(
   join(out, "index.js"),
-  records
+  `${records
     .map(
       (record) =>
         `export { ${record.variable} as ${record.component}IconData } from "./data/${record.name}.js";`,
     )
-    .join("\n") + "\n",
+    .join("\n")}\n`,
 );
 const react = `${imports}\nimport { createElement, forwardRef } from "react";\nconst reactAttrs = attrs => Object.fromEntries(Object.entries(attrs).map(([key,value]) => [({"stroke-width":"strokeWidth","stroke-linecap":"strokeLinecap","stroke-linejoin":"strokeLinejoin","fill-rule":"fillRule","clip-rule":"clipRule"}[key] ?? key), value]));\nexport function createReactIcon(data){const Icon=forwardRef(function WeiIcon({size=24,width,height,...props},ref){return createElement("svg",{ref,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round",width:width??size,height:height??size,...props},data.nodes.map((node,index)=>createElement(node.tag,{key:index,...reactAttrs(node.attrs)})))});Icon.displayName=data.name;return Icon;}\n${records.map((record) => `export const ${record.component} = createReactIcon(${record.component}IconData);`).join("\n")}\n`;
 await writeFile(join(out, "react.js"), react);
@@ -80,12 +82,12 @@ const solid = `${imports}\nimport h from "solid-js/h";\nexport function createSo
 await writeFile(join(out, "solid.js"), solid);
 await writeFile(
   join(out, "svelte.js"),
-  records
+  `${records
     .map(
       (record) =>
         `export { default as ${record.component} } from "./svelte/${record.component}.svelte";`,
     )
-    .join("\n") + "\n",
+    .join("\n")}\n`,
 );
 const svg = `const escape=value=>String(value).replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[char]));export function toSvg(data,{size=24,width=size,height=size,...attrs}={}){const extra=Object.entries(attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("");const body=data.nodes.map(node=>\`<${"${"}node.tag}${"${"}Object.entries(node.attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("")}/>\`).join("");return \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${"${"}escape(data.viewBox)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="${"${"}escape(width)}" height="${"${"}escape(height)}"${"${"}extra}>${"${"}body}</svg>\`;}\n`;
 await writeFile(join(out, "svg.js"), svg);

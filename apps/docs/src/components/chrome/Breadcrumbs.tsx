@@ -27,7 +27,7 @@ export function Breadcrumbs() {
   const crumbs: Crumb[] = [
     { href: "/", label: "Home", active: false },
     ...segments.map((seg, idx) => {
-      const href = "/" + segments.slice(0, idx + 1).join("/");
+      const href = `/${segments.slice(0, idx + 1).join("/")}`;
       const isLast = idx === segments.length - 1;
       const label = seg.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
       return { href, label, active: isLast };
@@ -36,7 +36,8 @@ export function Breadcrumbs() {
 
   const truncate = crumbs.length > MAX_VISIBLE;
   const visibleCrumbs: Array<Crumb | "ellipsis"> = truncate
-    ? [crumbs[0]!, "ellipsis", ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2))]
+    ? // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+      [crumbs[0]!, "ellipsis", ...crumbs.slice(crumbs.length - (MAX_VISIBLE - 2))]
     : crumbs;
 
   return (

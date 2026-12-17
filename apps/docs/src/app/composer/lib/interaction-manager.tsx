@@ -94,6 +94,7 @@ function reduceSelection(prev: Selection, id: string, mode: SelectMode): Selecti
   if (next.has(id)) {
     next.delete(id);
     const primary =
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       id === prev.primary ? (next.size ? [...next][next.size - 1]! : null) : prev.primary;
     return { primary, all: next };
   }

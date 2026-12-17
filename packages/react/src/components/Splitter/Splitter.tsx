@@ -194,6 +194,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
 
     // If the number of panels changes (e.g., dynamic children), resync the
     // uncontrolled state so we keep one entry per panel.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     useEffect(() => {
       if (isControlled) return;
       if (uncontrolled.length !== panels.length) {
@@ -335,7 +336,10 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
           const size = sizes[i] ?? 0;
           const panelEl = (
             <div
-              key={`panel-${i}`}
+              key={`panel-${
+                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                i
+              }`}
               className={cn("wui-splitter__panel", panel.className)}
               data-panel-index={i}
               data-collapsible={panel.collapsible || undefined}
@@ -355,6 +359,7 @@ export const Splitter = forwardRef<HTMLDivElement, SplitterProps>(
           const leftMax = panel.maxSize;
 
           const handleEl = (
+            // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <div
               key={`handle-${boundaryIdx}`}
               className="wui-splitter__handle"

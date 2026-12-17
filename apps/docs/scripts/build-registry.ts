@@ -310,6 +310,7 @@ function extractExamples(section: string, name: string, limit = 4): RegistryExam
   const fence = /```tsx\s*\n([\s\S]*?)```/g;
   const refTag = new RegExp(`<${name}[\\s/>]|${name}\\(`);
   let match: RegExpExecArray | null;
+  // biome-ignore lint/suspicious/noAssignInExpressions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   while ((match = fence.exec(section)) !== null) {
     const code = match[1]?.trim() ?? "";
     if (!code) continue;
@@ -336,6 +337,7 @@ function extractAccessibility(section: string, limit = 10): string[] {
   for (const line of body.split(/\r?\n/)) {
     const bullet = /^-\s+(.+)$/.exec(line.trim());
     if (!bullet) continue;
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     bullets.push(bullet[1]!.trim());
     if (bullets.length >= limit) break;
   }
@@ -384,6 +386,7 @@ function extractCompound(project: Project, tsxPath: string, name: string): strin
   }
   for (const fn of source.getFunctions()) {
     const fnName = fn.getName();
+    // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     if (fnName && fnName.startsWith(name) && fnName !== name && fn.isExported()) {
       found.add(fnName);
     }
@@ -433,7 +436,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
 
   for (const name of names) {
     const component = buildComponent(project, name);
-    writeFileSync(join(outDir, `${name}.json`), JSON.stringify(component, null, 2) + "\n", "utf-8");
+    writeFileSync(join(outDir, `${name}.json`), `${JSON.stringify(component, null, 2)}\n`, "utf-8");
     indexEntries.push({
       name,
       category: component.category,
@@ -447,7 +450,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
     generatedAt: new Date().toISOString(),
     version: REGISTRY_VERSION,
   };
-  writeFileSync(join(outDir, "index.json"), JSON.stringify(index, null, 2) + "\n", "utf-8");
+  writeFileSync(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf-8");
 
   return index;
 }

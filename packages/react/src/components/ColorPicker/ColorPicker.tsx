@@ -213,6 +213,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
       : value;
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn(
@@ -231,9 +232,11 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
           style={{ backgroundColor: value, opacity: showAlpha ? alpha : undefined }}
           aria-hidden="true"
         />
+        {/** biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           ref={svRef}
           className="wui-color-picker__sv"
+          // biome-ignore lint/a11y/useAriaPropsForRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           role="slider"
           aria-label="Saturation and value"
           aria-valuetext={
@@ -293,6 +296,7 @@ export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
         {showFormatToggle && (
           <div className="wui-color-picker__format" role="radiogroup" aria-label="Output format">
             {(["hex", "rgb", "hsl", "oklch"] as const).map((f) => (
+              // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               <button
                 key={f}
                 type="button"

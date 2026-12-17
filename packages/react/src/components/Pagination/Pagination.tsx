@@ -75,6 +75,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
 
     const submitJump = () => {
       const n = parseInt(jumpValue, 10);
+      // biome-ignore lint/suspicious/noGlobalIsNan: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       if (!isNaN(n) && n >= 1 && n <= totalPages) {
         onPageChange(n);
         setJumpValue("");
@@ -122,7 +123,14 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
         </button>
         {pages.map((p, i) =>
           p === "..." ? (
-            <span key={`ellipsis-${i}`} className="wui-pagination__ellipsis" aria-hidden="true">
+            <span
+              key={`ellipsis-${
+                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                i
+              }`}
+              className="wui-pagination__ellipsis"
+              aria-hidden="true"
+            >
               &hellip;
             </span>
           ) : (

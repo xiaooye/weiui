@@ -41,7 +41,14 @@ export function ShortcutHelp({ open, onOpenChange }: ShortcutHelpProps) {
               <Text size="sm">{r.label}</Text>
               <Stack direction="row" gap={1}>
                 {r.keys.map((k, i) => (
-                  <Kbd key={`${r.label}-${i}`}>{k}</Kbd>
+                  <Kbd
+                    key={`${r.label}-${
+                      // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                      i
+                    }`}
+                  >
+                    {k}
+                  </Kbd>
                 ))}
               </Stack>
             </Stack>

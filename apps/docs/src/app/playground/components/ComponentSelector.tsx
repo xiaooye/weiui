@@ -92,6 +92,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
     }
     if (filteredGroups.length === 0) return;
     const owning = filteredGroups.find((g) => g.items.some((i) => i.name === selected));
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     setExpanded([owning?.category ?? filteredGroups[0]!.category]);
   }, [query, filteredGroups, selected]);
 
@@ -105,6 +106,7 @@ export function ComponentSelector({ selected, onSelect }: Props) {
     const buttons = Array.from(
       list.querySelectorAll<HTMLButtonElement>(".wui-playground-selector__item"),
     );
+    // biome-ignore lint/complexity/useIndexOf: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const idx = buttons.findIndex((b) => b === event.currentTarget);
     if (idx < 0) return;
     if (event.key === "ArrowDown") {

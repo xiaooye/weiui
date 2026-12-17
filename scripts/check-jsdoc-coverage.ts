@@ -35,6 +35,7 @@ const coverage = total === 0 ? 100 : (documented / total) * 100;
 console.log(`JSDoc coverage on Props: ${documented}/${total} (${coverage.toFixed(1)}%)`);
 if (coverage < 95) {
   console.log(`\n${missing.length} undocumented props:`);
+  // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   missing.slice(0, 30).forEach((m) => console.log(`  ${m}`));
   if (missing.length > 30) console.log(`  ...and ${missing.length - 30} more`);
   process.exit(1);

@@ -282,10 +282,12 @@ function DataTableInner<TData>(
     overscan: 8,
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const paddingTop = virtualize && virtualRows.length > 0 ? virtualRows[0]!.start : 0;
   const paddingBottom =
     virtualize && virtualRows.length > 0
-      ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end
+      ? // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+        rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end
       : 0;
 
   const onGridKeyDown = useCallback((e: KeyboardEvent<HTMLTableElement>) => {
@@ -411,6 +413,7 @@ function DataTableInner<TData>(
         style={virtualize ? { overflowY: "auto", maxBlockSize: virtualHeight } : undefined}
       >
         <table
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           role="grid"
           aria-busy={loading || undefined}
           onKeyDown={onGridKeyDown}
@@ -484,6 +487,7 @@ function DataTableInner<TData>(
                         )}
                       </div>
                       {canResize && (
+                        // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                         <span
                           className="wui-data-table__resizer"
                           role="separator"
@@ -537,10 +541,12 @@ function DataTableInner<TData>(
             ) : rows.length > 0 ? (
               <>
                 {paddingTop > 0 && (
+                  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                   <tr aria-hidden="true" style={{ blockSize: paddingTop }}>
                     <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
                   </tr>
                 )}
+                {/** biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
                 {(virtualize ? virtualRows.map((v) => rows[v.index]!) : rows).map((row) => (
                   <RowFragment<TData>
                     key={row.id}
@@ -552,6 +558,7 @@ function DataTableInner<TData>(
                   />
                 ))}
                 {paddingBottom > 0 && (
+                  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                   <tr aria-hidden="true" style={{ blockSize: paddingBottom }}>
                     <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
                   </tr>

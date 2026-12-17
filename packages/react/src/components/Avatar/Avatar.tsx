@@ -49,6 +49,7 @@ export const Avatar = forwardRef<HTMLSpanElement, AvatarProps>(
   ) => {
     const [imgFailed, setImgFailed] = useState(false);
     const initials = name ? getInitials(name) : "";
+    // biome-ignore lint/complexity/noUselessTernary: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const useColor = colorize ?? (name ? true : false);
     const colorToken = name && useColor ? colorFromName(name) : null;
     const showImage = !!src && !imgFailed;
@@ -118,6 +119,7 @@ export const AvatarGroup = forwardRef<HTMLDivElement, AvatarGroupProps>(
       <div ref={ref} className={cn("wui-avatar-group", className)} {...props}>
         {visible}
         {overflow > 0 && (
+          // biome-ignore lint/a11y/useAriaPropsSupportedByRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <span className="wui-avatar wui-avatar--overflow" aria-label={`${overflow} more`}>
             +{overflow}
           </span>

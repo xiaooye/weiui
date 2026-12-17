@@ -159,6 +159,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 
     const tabStopValue = selected[0] ?? firstChildValue;
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const ctxValue = useMemo(
       () => ({
         selected,
@@ -174,6 +175,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 
     return (
       <ToggleGroupContext.Provider value={ctxValue}>
+        {/** biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           ref={ref}
           className={cn(

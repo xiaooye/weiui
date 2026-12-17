@@ -9,6 +9,7 @@ type Api = ReturnType<typeof useInteractionManager>;
 
 function renderWithProvider(tree: ComponentNode[]) {
   let api: Api | null = null;
+  // biome-ignore lint/correctness/noComponentHookFactories: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   function Capture() {
     api = useInteractionManager();
     return null;

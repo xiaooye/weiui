@@ -155,6 +155,7 @@ export function Dialog(props = {}) {
   const panel = () => (
     <>
       <div {...p(revision, controller.getOverlayProps)} class={cls("dialog", "overlay")} />
+      {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <div
         ref={contentEl}
         {...p(revision, controller.getContentProps)}
@@ -242,6 +243,8 @@ export function Menu(props = {}) {
           const base = p(revision, dom);
           const click = base.onClick;
           return (
+            // biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+            // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <div
               {...base}
               class={cls("menu", "item")}
@@ -277,6 +280,7 @@ export function Select(props = {}) {
     "Select…";
   return (
     <div {...p(revision, controller.getRootProps)} class={cls("select", "root")}>
+      {/** biome-ignore lint/a11y/useAriaPropsSupportedByRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <button
         {...p(revision, controller.getTriggerProps)}
         class={cls("select", "trigger")}
@@ -349,6 +353,7 @@ export function Tooltip(props = {}) {
       <span
         {...p(revision, controller.getTriggerProps)}
         class={cls("tooltip", "trigger")}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         tabindex="0"
       >
         {props.children}

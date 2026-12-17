@@ -182,6 +182,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       for (const item of restItems) {
         const group = item.group || "";
         if (!groups.has(group)) groups.set(group, []);
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         groups.get(group)!.push(item);
       }
     } else {
@@ -219,6 +220,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       const shortcutItems = items.filter((i) => i.shortcut && !i.disabled);
       const matchers = shortcutItems.map((item) => ({
         item,
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         matches: parseShortcut(item.shortcut!),
       }));
       const handleGlobalKey = (e: KeyboardEvent) => {
@@ -263,6 +265,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
         case "Enter":
           e.preventDefault();
           if (flatItems[highlightedIndex] && !flatItems[highlightedIndex]?.disabled) {
+            // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             selectItem(flatItems[highlightedIndex]!);
           }
           break;
@@ -283,6 +286,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     function renderItem(item: CommandItem) {
       const flatIdx = flatItems.indexOf(item);
       return (
+        // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+        // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         <div
           key={item.id}
           id={`${listboxId}-item-${item.id}`}
@@ -309,6 +314,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
 
     return (
       <Portal>
+        {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           className="wui-command-overlay"
           onClick={(e) => {
@@ -360,6 +366,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
               ) : hasAnyResults ? (
                 <>
                   {recentItems.length > 0 && (
+                    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                     <div role="group" aria-label="Recent">
                       <div className="wui-command__group-label">Recent</div>
                       {recentItems.map((item) => renderItem(item))}
@@ -367,6 +374,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
                   )}
                   {Array.from(groups.entries()).map(([groupName, groupItems]) =>
                     groupItems.length === 0 ? null : (
+                      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                       <div key={groupName || "_"} role="group" aria-label={groupName || undefined}>
                         {groupName && <div className="wui-command__group-label">{groupName}</div>}
                         {groupItems.map((item) => renderItem(item))}

@@ -100,6 +100,7 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
     // Resync display when the numeric value changes externally (controlled
     // prop update, stepper click, keyboard arrow) but never while typing —
     // that would clobber the user's partial string.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     useEffect(() => {
       if (!isFocused.current) setDisplayValue(formatValue(value));
       // eslint-disable-next-line react-hooks/exhaustive-deps

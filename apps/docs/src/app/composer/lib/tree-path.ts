@@ -28,6 +28,7 @@ export function findPath(
   parentId: string | null = null,
 ): { parentId: string | null; index: number } | null {
   for (let i = 0; i < tree.length; i++) {
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const n = tree[i]!;
     if (n.id === id) return { parentId, index: i };
     const inner = findPath(n.children, id, n.id);

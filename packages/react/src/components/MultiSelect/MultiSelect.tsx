@@ -116,6 +116,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       for (const opt of filtered) {
         const key = opt.group;
         if (!map.has(key)) map.set(key, []);
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         map.get(key)!.push(opt);
       }
       for (const [group, items] of map) groupedOptions.push({ group, items });
@@ -200,6 +201,8 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       allOptionValues.length > 0 && allOptionValues.every((v) => selected.includes(v));
 
     const renderOption = (opt: MultiSelectOption, i: number) => (
+      // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+      // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         key={opt.value}
         id={`${listboxId}-opt-${i}`}
@@ -289,6 +292,8 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
               ) : (
                 <>
                   {selectAll && (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                     <div
                       className="wui-multi-select__option wui-multi-select__option--all"
                       role="option"
@@ -315,6 +320,8 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
                       ))
                     : filtered.map((opt, i) => renderOption(opt, i))}
                   {creatable && filter.trim().length > 0 && filtered.length === 0 && (
+                    // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+                    // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                     <div
                       className="wui-multi-select__option wui-multi-select__option--create"
                       role="option"

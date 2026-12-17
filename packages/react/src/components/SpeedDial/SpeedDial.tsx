@@ -173,6 +173,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
 
     return (
       <TooltipProvider delayDuration={0}>
+        {/** biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           ref={setRootRef}
           className={cn("wui-speed-dial", `wui-speed-dial--${direction}`, className)}

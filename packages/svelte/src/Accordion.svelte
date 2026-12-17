@@ -28,9 +28,12 @@ function p(kind: "root" | "item" | "trigger" | "content", item?: Item) {
   state;
   if (kind === "root") return normalizeSvelteProps(controller.getRootProps());
   if (kind === "item")
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return normalizeSvelteProps(controller.getItemProps(item!.value, item!.disabled));
   if (kind === "trigger")
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     return normalizeSvelteProps(controller.getTriggerProps(item!.value, item!.disabled));
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   return normalizeSvelteProps(controller.getContentProps(item!.value));
 }
 </script>

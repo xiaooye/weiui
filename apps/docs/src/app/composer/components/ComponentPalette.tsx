@@ -83,16 +83,19 @@ export function ComponentPalette({ onAdd, onLoadTemplate }: Props) {
   const matches = (label: string) => q === "" || label.toLowerCase().includes(q);
 
   // Bucket palette items once per render so the Accordion can iterate cheaply.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const grouped = useMemo(() => {
     const map = new Map<PaletteCategory, PaletteItem[]>();
     for (const cat of PALETTE_CATEGORIES) map.set(cat, []);
     for (const item of PALETTE_ITEMS) {
       if (!matches(item.label)) continue;
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       map.get(item.category)!.push(item);
     }
     return map;
   }, [q]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const filteredTemplates = useMemo(
     () => (q === "" ? TEMPLATES : TEMPLATES.filter((t) => matches(t.label))),
     [q],

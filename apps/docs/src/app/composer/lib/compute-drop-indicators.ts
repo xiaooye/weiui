@@ -65,7 +65,9 @@ function computeBetween(
 ): number | null {
   if (target.children.length < 2) return null;
   for (let i = 1; i < target.children.length; i++) {
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const prev = target.children[i - 1]!;
+    // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     const curr = target.children[i]!;
     const rPrev = rects.get(prev.id);
     const rCurr = rects.get(curr.id);
@@ -129,6 +131,7 @@ export interface DropContext {
 }
 
 function stackDirection(node: ComponentNode | null): "row" | "column" | null {
+  // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   if (!node || node.type !== "Stack") return null;
   const dir = node.props.direction;
   return dir === "row" ? "row" : "column";
@@ -196,6 +199,7 @@ export function computeDropAction(
 export function locateNode(tree: ComponentNode[], id: string): DropContext | null {
   const walk = (list: ComponentNode[], parent: ComponentNode | null): DropContext | null => {
     for (let i = 0; i < list.length; i++) {
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       const n = list[i]!;
       if (n.id === id) {
         return {

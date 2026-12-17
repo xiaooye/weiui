@@ -87,6 +87,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         );
         if (triggers.length === 0) return;
 
+        // biome-ignore lint/complexity/useIndexOf: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         const currentIdx = triggers.findIndex((t) => t === document.activeElement);
         let nextIdx = currentIdx;
         if (e.key === "ArrowDown")
@@ -101,6 +102,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
 
         if (nextIdx !== currentIdx && triggers[nextIdx]) {
           e.preventDefault();
+          // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           triggers[nextIdx]!.focus();
         }
       },
@@ -109,6 +111,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
 
     return (
       <AccordionContext.Provider value={{ expandedItems, toggle }}>
+        {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
         <div
           ref={(el) => {
             rootRef.current = el;
@@ -211,6 +214,7 @@ export const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps
     // the closed→open transition. `inert` prevents hidden content from being
     // focusable or clickable, and conveys aria-hidden semantics.
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         id={item.contentId}

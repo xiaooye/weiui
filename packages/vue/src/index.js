@@ -172,6 +172,7 @@ function disclosure(name, createController, renderContent) {
         if (state.open) {
           previousFocus =
             document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          // biome-ignore lint/style/useVueNextTickPromise: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           nextTick(() => {
             const targets = contentEl.value
               ? [...contentEl.value.querySelectorAll(focusableSelector)]

@@ -23,6 +23,7 @@ export function Toaster({ position = "bottom-right" }: ToasterProps = {}) {
   const [expanded, setExpanded] = useState(false);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     <div
       className={cn("wui-toaster", `wui-toaster--${position}`)}
       role="region"
@@ -42,6 +43,7 @@ export function Toaster({ position = "bottom-right" }: ToasterProps = {}) {
 function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
   const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   return Boolean(mq && mq.matches);
 }
 
@@ -86,6 +88,7 @@ function ToastItem({
     timerRef.current = setTimeout(() => removeToast(t.id), ms);
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   useEffect(() => {
     remainingRef.current = t.duration;
     armTimer(t.duration);
@@ -199,6 +202,7 @@ function ToastItem({
           type="button"
           className="wui-toast__action"
           onClick={() => {
+            // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             t.action!.onClick();
             removeToast(t.id);
           }}
@@ -206,6 +210,7 @@ function ToastItem({
           {t.action.label}
         </button>
       )}
+      {/** biome-ignore lint/a11y/useButtonType: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <button
         className="wui-toast__close"
         onClick={() => removeToast(t.id)}

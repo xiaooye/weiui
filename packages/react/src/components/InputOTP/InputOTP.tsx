@@ -31,8 +31,10 @@ const PATTERNS: Record<string, RegExp> = {
 };
 
 function patternFor(p: InputOTPPattern | undefined): RegExp {
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   if (!p) return PATTERNS.numeric!;
   if (p instanceof RegExp) return p;
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   return PATTERNS[p] ?? PATTERNS.numeric!;
 }
 
@@ -112,12 +114,14 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
     if (groups && groups.length > 1) {
       let acc = 0;
       for (let k = 0; k < groups.length - 1; k++) {
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         acc += groups[k]!;
         separatorAfter.add(acc - 1);
       }
     }
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn("wui-input-otp", className)}
@@ -125,6 +129,7 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
         aria-label="One-time password"
       >
         {Array.from({ length }, (_, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           <Fragment key={i}>
             <input
               ref={(el) => {

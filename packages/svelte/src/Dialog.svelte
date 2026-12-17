@@ -42,6 +42,7 @@ $effect(() => {
     previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     queueMicrotask(() => {
       const targets = [
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         ...contentEl!.querySelectorAll<HTMLElement>(
           'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
         ),

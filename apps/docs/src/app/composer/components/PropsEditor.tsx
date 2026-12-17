@@ -109,6 +109,7 @@ function renderBreadcrumb(ancestors: ComponentNode[], onSelect?: (id: string) =>
     ancestors.length <= 5
       ? ancestors.map((n) => ({ node: n }))
       : [
+          // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           { node: ancestors[0]! },
           { isEllipsis: true },
           ...ancestors.slice(-3).map((n) => ({ node: n })),
@@ -117,6 +118,7 @@ function renderBreadcrumb(ancestors: ComponentNode[], onSelect?: (id: string) =>
   return (
     <Breadcrumb>
       {display.map((entry, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         <Fragment key={i}>
           {i > 0 ? <BreadcrumbSeparator /> : null}
           <BreadcrumbItem>

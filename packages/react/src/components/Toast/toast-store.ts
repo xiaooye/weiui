@@ -23,6 +23,7 @@ let listeners: Listener[] = [];
 let counter = 0;
 
 function emit() {
+  // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   listeners.forEach((l) => l());
 }
 

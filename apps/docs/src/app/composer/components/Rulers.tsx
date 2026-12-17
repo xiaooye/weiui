@@ -55,11 +55,13 @@ export function Rulers({ enabled, stageRef, zoom = 100 }: RulersProps) {
 
   return (
     <>
+      {/** biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <canvas
         ref={topRef}
         className="wui-composer__ruler wui-composer__ruler--top"
         aria-hidden="true"
       />
+      {/** biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
       <canvas
         ref={leftRef}
         className="wui-composer__ruler wui-composer__ruler--left"

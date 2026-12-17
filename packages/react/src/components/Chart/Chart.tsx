@@ -79,8 +79,10 @@ function ChartDataTable({ columns, rows, caption }: DataTableProps) {
         </thead>
         <tbody>
           {rows.map((row, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <tr key={i}>
               {row.map((cell, j) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
                 <td key={j}>{cell}</td>
               ))}
             </tr>
@@ -516,6 +518,7 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
             isAnimationActive={animated}
           >
             {data.map((_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               <Cell key={i} fill={colors[i % colors.length]} />
             ))}
           </Pie>

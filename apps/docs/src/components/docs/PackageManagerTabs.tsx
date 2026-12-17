@@ -40,6 +40,7 @@ export function PackageManagerTabs({ command }: Props) {
     localStorage.setItem("wui-pm", active);
   }, [active]);
 
+  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   const current = MANAGERS.find((m) => m.id === active)!;
   const full = `${current.prefix} ${command}`;
 

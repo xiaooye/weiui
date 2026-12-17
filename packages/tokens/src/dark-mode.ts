@@ -21,6 +21,7 @@ export function generateDarkTokens(tokens: FlatToken[]): FlatToken[] {
     .filter((t) => DARK_OVERRIDES[t.path.join(".")])
     .map((t) => ({
       path: t.path,
+      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       token: { ...t.token, $value: DARK_OVERRIDES[t.path.join(".")]! },
     }));
 }

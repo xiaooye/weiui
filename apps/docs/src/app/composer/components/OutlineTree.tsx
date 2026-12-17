@@ -5,7 +5,7 @@ import { useInteractionManager } from "../lib/interaction-manager";
 import type { ComponentNode } from "../lib/tree";
 
 function truncate(s: string, n: number): string {
-  return s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
+  return s.length > n ? `${s.slice(0, n - 1)}\u2026` : s;
 }
 
 function toTreeNodes(list: ComponentNode[]): TreeNode[] {
@@ -88,8 +88,10 @@ export function OutlineTree({ tree }: OutlineTreeProps) {
             im.clearSelection();
             return;
           }
+          // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
           im.select(next[next.length - 1]!, "replace");
           for (let i = 0; i < next.length - 1; i++) {
+            // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             im.select(next[i]!, "add");
           }
         }}

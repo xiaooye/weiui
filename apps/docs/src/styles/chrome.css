@@ -189,9 +189,11 @@
   }
   @media (max-width: 1024px) {
     .wui-tool-shell__layout--playground {
+      /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: 180px minmax(0, 1fr) !important;
     }
     .wui-tool-shell__layout--composer {
+      /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: 220px minmax(0, 1fr) !important;
     }
   }
@@ -202,6 +204,7 @@
     .wui-tool-shell__layout--playground,
     .wui-tool-shell__layout--themes,
     .wui-tool-shell__layout--composer {
+      /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: minmax(0, 1fr) !important;
       gap: var(--wui-spacing-4);
     }

@@ -267,6 +267,7 @@ describe("Accordion", () => {
   });
 
   describe("arrow key navigation (P0)", () => {
+    // biome-ignore lint/correctness/noComponentHookFactories: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     function ThreeItems() {
       return (
         <Accordion type="single">

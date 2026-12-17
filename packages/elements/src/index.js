@@ -425,6 +425,7 @@ export class WuiSelectElement extends ControllerElement {
     if (this.hasAttribute("required")) trigger.setAttribute("aria-required", "true");
     root.append(trigger);
     const content = node("div", "select", "content", c.getContentProps());
+    // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     this._items.forEach((item, index) =>
       content.append(
         node("div", "select", "item", c.getItemProps(index), item.label ?? item.value),
@@ -592,6 +593,7 @@ export class WuiComboboxElement extends ControllerElement {
     input.required = this.hasAttribute("required");
     input.addEventListener("input", (event) => c.setInputValue(event.currentTarget.value));
     const content = node("div", "combobox", "content", c.getContentProps());
+    // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
     this._items.forEach((item, index) =>
       content.append(
         node("div", "combobox", "item", c.getItemProps(index), item.label ?? item.value),
@@ -678,6 +680,7 @@ const definitions = [
   ["wui-checkbox", WuiCheckboxElement],
   ["wui-switch", WuiSwitchElement],
 ];
+// biome-ignore lint/suspicious/noShadowRestrictedNames: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
 function define(name, constructor) {
   if (typeof customElements === "undefined") return;
   if (!customElements.get(name)) customElements.define(name, constructor);
@@ -694,6 +697,7 @@ export const defineCombobox = () => define("wui-combobox", WuiComboboxElement);
 export const defineCheckbox = () => define("wui-checkbox", WuiCheckboxElement);
 export const defineSwitch = () => define("wui-switch", WuiSwitchElement);
 export function defineAll() {
+  // biome-ignore lint/suspicious/noShadowRestrictedNames: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
   for (const [name, constructor] of definitions) define(name, constructor);
 }
 export { applyDOMProps as normalizeElementProps };

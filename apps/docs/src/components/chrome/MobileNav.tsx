@@ -52,6 +52,8 @@ export function MobileNav() {
               <span aria-hidden="true">{"\u00D7"}</span>
             </Button>
           </DrawerHeader>
+          {/** biome-ignore lint/a11y/noStaticElementInteractions: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
+          {/** biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
           <div
             className="wui-docs-mobile-nav__body"
             onClick={(e) => {

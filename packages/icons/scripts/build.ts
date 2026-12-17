@@ -68,5 +68,5 @@ ${componentName}.displayName = "${componentName}";
 }
 
 // Write index
-writeFileSync(join(ROOT, "src", "index.ts"), exports.join("\n") + "\n");
+writeFileSync(join(ROOT, "src", "index.ts"), `${exports.join("\n")}\n`);
 console.log(`Generated ${files.length} icon components`);

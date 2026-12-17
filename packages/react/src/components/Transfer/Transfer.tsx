@@ -246,6 +246,8 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
             onKeyDown={handleKeyDown}
           >
             {items.map((item, idx) => (
+              // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+              // biome-ignore lint/a11y/useKeyWithClickEvents: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
               <div
                 key={item.value}
                 className="wui-transfer__item"
@@ -273,6 +275,7 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
     };
 
     return (
+      // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
       <div
         ref={ref}
         className={cn("wui-transfer", className)}

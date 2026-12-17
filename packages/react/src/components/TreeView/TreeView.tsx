@@ -250,6 +250,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
       (e: React.KeyboardEvent, nodeId: string) => {
         const idx = flat.findIndex((n) => n.id === nodeId);
         if (idx === -1) return;
+        // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         const current = flat[idx]!;
 
         // Typeahead: single printable character advances to next node whose label starts with it.
@@ -262,6 +263,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
           ta.last = now;
           // Find next node (starting after idx, wrapping) whose label starts with buffer.
           for (let i = 1; i <= flat.length; i++) {
+            // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             const candidate = flat[(idx + i) % flat.length]!;
             if (candidate.label.toLowerCase().startsWith(ta.buf)) {
               focusId(candidate.id);
@@ -357,6 +359,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
       const checkState = checkboxes ? getCheckState(node) : undefined;
 
       return (
+        // biome-ignore lint/a11y/useFocusableInteractive: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         <li
           key={node.id}
           className="wui-tree__item"
@@ -428,6 +431,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
             )}
           </button>
           {hasChildren && isExpanded && node.children?.length && (
+            // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
             <ul className="wui-tree__group" role="group">
               {node.children.map((child) => renderNode(child, depth + 1))}
             </ul>
@@ -440,6 +444,7 @@ export const TreeView = forwardRef<HTMLUListElement, TreeViewProps>(
       <ul
         ref={ref}
         className={cn("wui-tree", className)}
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
         role="tree"
         aria-label={label || "Tree view"}
         aria-multiselectable={selectionMode === "multiple" ? true : undefined}

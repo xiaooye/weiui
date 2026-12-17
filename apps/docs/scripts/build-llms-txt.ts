@@ -118,7 +118,7 @@ function readDocs(): DocPage[] {
     const rel = relative(DOCS_ROOT, file)
       .replace(/\\/g, "/")
       .replace(/\/page\.mdx$/, "");
-    const href = rel === "" ? "/docs" : "/docs/" + rel;
+    const href = rel === "" ? "/docs" : `/docs/${rel}`;
     const title = extractTitle(raw);
     const description = extractDescription(raw);
     const body = stripMdxJsx(raw);
