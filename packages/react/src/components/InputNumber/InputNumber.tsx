@@ -13,12 +13,12 @@ export interface InputNumberProps
   max?: number;
   /** Step increment for +/- buttons and arrow keys. @default 1 */
   step?: number;
-  /** Controlled value. Pair with onChange. */
+  /** Controlled value. Pair with onValueChange. */
   value?: number;
   /** Initial value for uncontrolled mode. @default 0 */
   defaultValue?: number;
   /** Called when the value changes. */
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
   /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
   /** Intl.NumberFormat options applied when formatting the displayed value. */
@@ -44,7 +44,7 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
       step = 1,
       value,
       defaultValue = 0,
-      onChange,
+      onValueChange,
       disabled,
       formatOptions,
       locale = "en-US",
@@ -56,7 +56,9 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
     },
     ref,
   ) => {
-    useOwnerHeldDiagnostics("InputNumber", { value, onChange, disabled }, [["value", "onChange"]]);
+    useOwnerHeldDiagnostics("InputNumber", { value, onValueChange, disabled }, [
+      ["value", "onValueChange"],
+    ]);
     const controller = useInputNumber({
       diagnostics: false,
       id: props.id,
@@ -65,7 +67,7 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
       step,
       value,
       defaultValue,
-      onValueChange: onChange,
+      onValueChange,
       disabled,
       formatOptions,
       locale,

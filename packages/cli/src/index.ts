@@ -46,4 +46,16 @@ program
     console.log(await checkUsageCommand(file));
   });
 
+program
+  .command("migrate [paths...]")
+  .description(
+    "Rename the props, options and imports this release renames (dry run; --write applies)",
+  )
+  .option("-w, --write", "Write the rewrites instead of listing them")
+  .option("--package-names", "Also move @weiui/<pkg> imports to @wx-dev/ui/<pkg>")
+  .action(async (paths: string[], opts: { write?: boolean; packageNames?: boolean }) => {
+    const { migrateCommand } = await import("./commands/migrate.js");
+    console.log(migrateCommand(paths, opts));
+  });
+
 program.parse();

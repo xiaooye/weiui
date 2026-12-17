@@ -9,7 +9,7 @@ export interface UseInputOTPOptions {
   pattern?: OtpPattern;
   groups?: number[];
   disabled?: boolean;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   onComplete?: (value: string) => void;
 }
 
@@ -28,7 +28,7 @@ export function useInputOTP(options: UseInputOTPOptions): InputOTPController {
       pattern: () => latest.current.pattern,
       groups: () => latest.current.groups,
       disabled: () => latest.current.disabled,
-      onChange: (value) => latest.current.onChange?.(value),
+      onValueChange: (value) => latest.current.onValueChange?.(value),
       onComplete: (value) => latest.current.onComplete?.(value),
     }),
   );

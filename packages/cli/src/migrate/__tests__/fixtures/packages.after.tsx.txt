@@ -1,0 +1,14 @@
+import "@wx-dev/ui/css";
+import { Button } from "@wx-dev/ui/react";
+import { useDialog } from '@wx-dev/ui/react/headless';
+import type { ComponentSpec } from "@wx-dev/ui/core/spec";
+import { vi } from "vitest";
+import { thing } from "elsewhere";
+
+export { createDialogController } from "@wx-dev/ui/core";
+export type Spec = ComponentSpec | import("@wx-dev/ui/core").DialogController;
+
+vi.mock("@wx-dev/ui/icons", () => ({}));
+const lazy = () => import("@wx-dev/ui/react/editor");
+
+export const parts = { Button, useDialog, thing, lazy };

@@ -9,7 +9,7 @@ import { getExample } from "./tools/get-example.js";
 import { listComponents } from "./tools/list-components.js";
 import { searchComponents } from "./tools/search-components.js";
 
-const framework = z.enum(["react", "vue", "solid", "svelte", "elements"]);
+const framework = z.enum(["react", "vue", "svelte", "elements"]);
 const listComponentsInputSchema = z.object({
   category: z.string().optional(),
   framework: framework.optional(),
@@ -45,7 +45,7 @@ export function createServer(options: CreateServerOptions = {}): Server {
           type: "object",
           properties: {
             category: { type: "string" },
-            framework: { type: "string", enum: ["react", "vue", "solid", "svelte", "elements"] },
+            framework: { type: "string", enum: ["react", "vue", "svelte", "elements"] },
           },
         },
       },
@@ -71,14 +71,14 @@ export function createServer(options: CreateServerOptions = {}): Server {
       {
         name: "get_example",
         description:
-          "Return a native WeiUI example for React, Vue, Solid, Svelte or Elements when supported.",
+          "Return a native WeiUI example for React, Vue, Svelte or Elements when supported.",
         inputSchema: {
           type: "object",
           required: ["name"],
           properties: {
             name: { type: "string" },
             variant: { type: "string" },
-            framework: { type: "string", enum: ["react", "vue", "solid", "svelte", "elements"] },
+            framework: { type: "string", enum: ["react", "vue", "svelte", "elements"] },
           },
         },
       },

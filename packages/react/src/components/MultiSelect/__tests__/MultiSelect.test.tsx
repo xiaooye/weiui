@@ -28,7 +28,7 @@ describe("MultiSelect", () => {
   it("toggles selection when clicking an option", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<MultiSelect options={options} onChange={onChange} label="Frameworks" />);
+    render(<MultiSelect options={options} onValueChange={onChange} label="Frameworks" />);
 
     await user.click(screen.getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "React" }));
@@ -50,7 +50,7 @@ describe("MultiSelect", () => {
   it("removes selection when clicking tag remove button", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<MultiSelect options={options} onChange={onChange} label="Frameworks" />);
+    render(<MultiSelect options={options} onValueChange={onChange} label="Frameworks" />);
 
     // Select React
     await user.click(screen.getByRole("combobox"));
@@ -100,7 +100,7 @@ describe("MultiSelect", () => {
   it("calls onChange with updated value array", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<MultiSelect options={options} onChange={onChange} label="Frameworks" />);
+    render(<MultiSelect options={options} onValueChange={onChange} label="Frameworks" />);
 
     await user.click(screen.getByRole("combobox"));
     // Dropdown is open, click React option
@@ -145,7 +145,7 @@ describe("MultiSelect", () => {
     it("max limits selection to N values", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<MultiSelect options={options} max={2} onChange={onChange} label="Frameworks" />);
+      render(<MultiSelect options={options} max={2} onValueChange={onChange} label="Frameworks" />);
       await user.click(screen.getByRole("combobox"));
       await user.click(screen.getByRole("option", { name: "React" }));
       await user.click(screen.getByRole("option", { name: "Vue" }));
@@ -168,7 +168,9 @@ describe("MultiSelect", () => {
     it("selectAll toggles all options at once", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<MultiSelect options={options} selectAll onChange={onChange} label="Frameworks" />);
+      render(
+        <MultiSelect options={options} selectAll onValueChange={onChange} label="Frameworks" />,
+      );
       await user.click(screen.getByRole("combobox"));
       await user.click(screen.getByRole("option", { name: /select all/i }));
       expect(onChange).toHaveBeenCalledWith(["react", "vue", "angular"]);
@@ -183,7 +185,12 @@ describe("MultiSelect", () => {
         { value: "angular", label: "Angular" },
       ];
       render(
-        <MultiSelect options={withDisabled} selectAll onChange={onChange} label="Frameworks" />,
+        <MultiSelect
+          options={withDisabled}
+          selectAll
+          onValueChange={onChange}
+          label="Frameworks"
+        />,
       );
       await user.click(screen.getByRole("combobox"));
       await user.click(screen.getByRole("option", { name: /select all/i }));
@@ -206,7 +213,7 @@ describe("MultiSelect", () => {
         { value: "svelte", label: "Svelte", group: "Compiler" },
         { value: "vue", label: "Vue", group: "JS" },
       ];
-      render(<MultiSelect options={mixed} grouped label="Fw" onChange={onChange} />);
+      render(<MultiSelect options={mixed} grouped label="Fw" onValueChange={onChange} />);
       await user.click(screen.getByRole("combobox"));
       const shownOrder = screen.getAllByRole("option").map((option) => option.textContent);
       expect(shownOrder).toEqual(["React", "Vue", "Svelte"]);
@@ -235,7 +242,7 @@ describe("MultiSelect", () => {
         <MultiSelect
           options={options}
           defaultValue={["react", "vue"]}
-          onChange={onChange}
+          onValueChange={onChange}
           label="Fw"
         />,
       );
@@ -269,7 +276,7 @@ describe("MultiSelect", () => {
         { value: "react", label: "React" },
         { value: "vue", label: "Vue", disabled: true },
       ];
-      render(<MultiSelect options={disabledOpts} onChange={onChange} label="Fw" />);
+      render(<MultiSelect options={disabledOpts} onValueChange={onChange} label="Fw" />);
       await user.click(screen.getByRole("combobox"));
       await user.click(screen.getByRole("option", { name: "Vue" }));
       expect(onChange).not.toHaveBeenCalled();

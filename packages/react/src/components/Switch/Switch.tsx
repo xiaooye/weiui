@@ -26,6 +26,11 @@ export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   onLabel?: ReactNode;
   /** Decorative label rendered inside the track when the switch is off. */
   offLabel?: ReactNode;
+  /**
+   * Called with the checked state a click asks for. The platform's `onChange` (the input's own
+   * event) is accepted too.
+   */
+  onCheckedChange?: (checked: boolean) => void;
 }
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
@@ -40,6 +45,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
       offLabel,
       checked,
       defaultChecked,
+      onCheckedChange,
       disabled,
       "aria-describedby": describedBy,
       ...props
@@ -47,14 +53,17 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     ref,
   ) => {
     const ctx = useFieldContext();
-    useOwnerHeldDiagnostics("Switch", { checked, onChange: props.onChange, disabled }, [
-      ["checked", "onChange"],
-    ]);
+    useOwnerHeldDiagnostics(
+      "Switch",
+      { checked, onChange: props.onChange, onCheckedChange, disabled },
+      [["checked", ["onChange", "onCheckedChange"]]],
+    );
     const controller = useSwitch({
       diagnostics: false,
       id: id ?? ctx?.fieldId,
       defaultChecked,
       checked,
+      onCheckedChange,
       disabled: disabled ?? ctx?.disabled,
       // An explicit `invalid` first, then the enclosing field's error.
       invalid: Boolean(invalid ?? ctx?.hasError),

@@ -27,7 +27,7 @@ export function MultiSelectDemo() {
       <MultiSelect
         options={options}
         value={values}
-        onChange={setValues}
+        onValueChange={setValues}
         placeholder="Pick teams"
         label="Teams"
       />

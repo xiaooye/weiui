@@ -10,12 +10,10 @@ const sourceItems: CollectionItem[] = [
 
 function transfer(overrides: Partial<TransferOptions> = {}) {
   const onTargetValuesChange = vi.fn();
-  const onChange = vi.fn();
   const controller = createTransferController({
     id: "t",
     sourceItems,
     onTargetValuesChange,
-    onChange,
     ...overrides,
   });
   const values = (side: "source" | "target") => controller.getItems(side).map((item) => item.value);
@@ -28,7 +26,7 @@ function transfer(overrides: Partial<TransferOptions> = {}) {
     controller.getItemProps(side, index).listeners?.click?.({ target: {} });
   const press = (from: "source" | "target", which: "checked" | "all") =>
     controller.getMoveTriggerProps(from, which).listeners?.click?.({});
-  return { controller, onTargetValuesChange, onChange, values, key, click, press };
+  return { controller, onTargetValuesChange, values, key, click, press };
 }
 
 describe("transfer: lists", () => {
@@ -112,17 +110,16 @@ describe("transfer: checking", () => {
 
 describe("transfer: moving", () => {
   it("moves the checked items across, and clears what was checked", () => {
-    const { controller, click, press, values, onTargetValuesChange, onChange } = transfer();
+    const { controller, click, press, values, onTargetValuesChange } = transfer();
     expect(controller.canMove("source", "checked")).toBe(false);
     click("source", 1);
     click("source", 0);
     press("source", "checked");
     // In the order of the list, after what was there.
-    expect(onTargetValuesChange).toHaveBeenCalledWith(["a", "b"]);
-    expect(onChange).toHaveBeenCalledWith(
-      [sourceItems[2], sourceItems[3]],
-      [sourceItems[0], sourceItems[1]],
-    );
+    expect(onTargetValuesChange).toHaveBeenCalledWith(["a", "b"], {
+      source: [sourceItems[2], sourceItems[3]],
+      target: [sourceItems[0], sourceItems[1]],
+    });
     expect(values("target")).toEqual(["a", "b"]);
     expect(controller.getState().checked.source).toEqual([]);
 
@@ -168,7 +165,7 @@ describe("transfer: moving", () => {
     });
     click("source", 0);
     press("source", "checked");
-    expect(onTargetValuesChange).toHaveBeenCalledWith(["a"]);
+    expect(onTargetValuesChange).toHaveBeenCalledWith(["a"], expect.anything());
     expect(values("target")).toEqual([]);
     held = ["a"];
     expect(values("target")).toEqual(["a"]);

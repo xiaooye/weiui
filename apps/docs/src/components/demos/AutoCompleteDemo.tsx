@@ -28,7 +28,7 @@ export function AutoCompleteDemo() {
       <AutoComplete
         options={options}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         placeholder="Pick a language"
         label="Programming language"
       />

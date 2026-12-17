@@ -54,7 +54,7 @@ describe("tooltip: hover and focus", () => {
   });
 
   it("waits out the open delay, and a leave before it calls the opening off", () => {
-    const { controller, clock, trigger } = tooltip({ delay: 300 });
+    const { controller, clock, trigger } = tooltip({ openDelay: 300 });
     trigger().pointerenter?.({});
     clock.advance(299);
     expect(controller.isOpen()).toBe(false);
@@ -69,7 +69,7 @@ describe("tooltip: hover and focus", () => {
   });
 
   it("does not restart, nor double, an opening already on its way", () => {
-    const { controller, clock, trigger, onOpenChange } = tooltip({ delay: 300 });
+    const { controller, clock, trigger, onOpenChange } = tooltip({ openDelay: 300 });
     trigger().pointerenter?.({});
     clock.advance(200);
     trigger().focus?.({});
@@ -97,7 +97,7 @@ describe("tooltip: hover and focus", () => {
 
   it("reads the delays when it is asked, so the owner can change them", () => {
     let delay = 0;
-    const { controller, clock, trigger } = tooltip({ delay: () => delay });
+    const { controller, clock, trigger } = tooltip({ openDelay: () => delay });
     delay = 100;
     trigger().focus?.({});
     expect(controller.isOpen()).toBe(false);
@@ -106,7 +106,7 @@ describe("tooltip: hover and focus", () => {
   });
 
   it("calls off whatever waits when the runtime lets the tooltip go", () => {
-    const { controller, clock, trigger, onOpenChange } = tooltip({ delay: 100 });
+    const { controller, clock, trigger, onOpenChange } = tooltip({ openDelay: 100 });
     trigger().pointerenter?.({});
     controller.cancelPending();
     clock.advance(1000);
@@ -118,8 +118,8 @@ describe("tooltip: a group's skip delay", () => {
   it("opens the next tooltip without its delay within the window after one closed", () => {
     let time = 0;
     const group = createTooltipGroup({ skipDelayDuration: 300, now: () => time });
-    const first = tooltip({ delay: 700, group });
-    const second = tooltip({ delay: 700, group });
+    const first = tooltip({ openDelay: 700, group });
+    const second = tooltip({ openDelay: 700, group });
     first.trigger().pointerenter?.({});
     first.clock.advance(700);
     expect(first.controller.isOpen()).toBe(true);
@@ -138,7 +138,7 @@ describe("tooltip: a group's skip delay", () => {
 
   it("does not skip anything for tooltips outside the group's history", () => {
     const group = createTooltipGroup({ now: () => 0 });
-    const lone = tooltip({ delay: 500, group });
+    const lone = tooltip({ openDelay: 500, group });
     lone.trigger().pointerenter?.({});
     expect(lone.controller.isOpen()).toBe(false);
   });
@@ -155,7 +155,7 @@ describe("tooltip: Escape", () => {
   });
 
   it("hides it from anywhere on the page, as the runtime reports the key", () => {
-    const { controller, clock, trigger } = tooltip({ delay: 100 });
+    const { controller, clock, trigger } = tooltip({ openDelay: 100 });
     trigger().pointerenter?.({});
     clock.advance(100);
     controller.documentKeyDown({ key: "a" });
@@ -165,7 +165,7 @@ describe("tooltip: Escape", () => {
   });
 
   it("calls off an opening that was waiting", () => {
-    const { controller, clock, trigger } = tooltip({ delay: 100 });
+    const { controller, clock, trigger } = tooltip({ openDelay: 100 });
     trigger().pointerenter?.({});
     trigger().keydown?.({ key: "Escape" });
     clock.advance(100);
@@ -215,7 +215,7 @@ describe("tooltip: the page's timers", () => {
   it("are what it waits with when given no scheduler", () => {
     vi.useFakeTimers();
     try {
-      const controller = createTooltipController({ id: "t", delay: 50 });
+      const controller = createTooltipController({ id: "t", openDelay: 50 });
       controller.getTriggerProps().listeners?.focus?.({});
       vi.advanceTimersByTime(49);
       expect(controller.isOpen()).toBe(false);

@@ -4,11 +4,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@w
 
 export function AccordionDemo() {
   return (
-    <Accordion
-      type="single"
-      defaultExpanded={["faq-1"]}
-      style={{ width: "100%", maxWidth: "480px" }}
-    >
+    <Accordion type="single" defaultValue={["faq-1"]} style={{ width: "100%", maxWidth: "480px" }}>
       <AccordionItem value="faq-1">
         <AccordionTrigger>What is WeiUI?</AccordionTrigger>
         <AccordionContent>

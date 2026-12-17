@@ -24,7 +24,7 @@ describe("Slider", () => {
   it("increments value on ArrowRight", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={50} onChange={onChange} />);
+    render(<Slider defaultValue={50} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowRight}");
@@ -34,7 +34,7 @@ describe("Slider", () => {
   it("decrements value on ArrowLeft", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={50} onChange={onChange} />);
+    render(<Slider defaultValue={50} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowLeft}");
@@ -44,7 +44,7 @@ describe("Slider", () => {
   it("jumps to min on Home key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={50} min={0} onChange={onChange} />);
+    render(<Slider defaultValue={50} min={0} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{Home}");
@@ -54,7 +54,7 @@ describe("Slider", () => {
   it("jumps to max on End key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={50} max={100} onChange={onChange} />);
+    render(<Slider defaultValue={50} max={100} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{End}");
@@ -70,7 +70,7 @@ describe("Slider", () => {
   it("fires onChange callback on keyboard interaction", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={0} onChange={onChange} />);
+    render(<Slider defaultValue={0} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowRight}");
@@ -85,7 +85,7 @@ describe("Slider", () => {
   it("respects step when using keyboard", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={50} step={10} onChange={onChange} />);
+    render(<Slider defaultValue={50} step={10} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowRight}");
@@ -95,7 +95,7 @@ describe("Slider", () => {
   it("does not exceed max on ArrowRight", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={100} max={100} onChange={onChange} />);
+    render(<Slider defaultValue={100} max={100} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowRight}");
@@ -105,7 +105,7 @@ describe("Slider", () => {
   it("does not go below min on ArrowLeft", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Slider defaultValue={0} min={0} onChange={onChange} />);
+    render(<Slider defaultValue={0} min={0} onValueChange={onChange} />);
     const thumb = screen.getByRole("slider");
     thumb.focus();
     await user.keyboard("{ArrowLeft}");
@@ -128,7 +128,7 @@ describe("Slider", () => {
     it("keyboard moves only the focused thumb and reports pair", async () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
-      render(<Slider mode="range" defaultValue={[20, 80]} onRangeChange={onRangeChange} />);
+      render(<Slider mode="range" defaultValue={[20, 80]} onValueChange={onRangeChange} />);
       const [low, high] = screen.getAllByRole("slider") as [HTMLElement, HTMLElement];
       low.focus();
       await user.keyboard("{ArrowRight}");
@@ -199,7 +199,7 @@ describe("Slider", () => {
     it("PageUp increases by step*10", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<Slider defaultValue={20} step={2} onChange={onChange} />);
+      render(<Slider defaultValue={20} step={2} onValueChange={onChange} />);
       const thumb = screen.getByRole("slider");
       thumb.focus();
       await user.keyboard("{PageUp}");
@@ -209,7 +209,7 @@ describe("Slider", () => {
     it("PageDown decreases by step*10", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<Slider defaultValue={50} step={2} onChange={onChange} />);
+      render(<Slider defaultValue={50} step={2} onValueChange={onChange} />);
       const thumb = screen.getByRole("slider");
       thumb.focus();
       await user.keyboard("{PageDown}");

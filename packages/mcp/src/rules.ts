@@ -400,6 +400,14 @@ const overlayWithoutTitle: LintRule = {
 // ---------------------------------------------------------------------------------------------
 // WUI006  a controlled value without its change handler
 // ---------------------------------------------------------------------------------------------
+/**
+ * Owned state that needs no handler: the handler is what makes the component interactive, so
+ * without it the owner's value is simply shown (a Stepper moved by the page's own Next / Back).
+ */
+const SHOWN_WITHOUT_HANDLER: Readonly<Record<string, readonly string[]>> = {
+  Stepper: ["activeStep"],
+};
+
 const controlledWithoutHandler: LintRule = {
   code: "WUI006",
   title: "A controlled prop (value, open, checked…) without its on…Change handler",
@@ -413,7 +421,8 @@ const controlledWithoutHandler: LintRule = {
       for (const attr of element.attributes) {
         const handler = `on${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}Change`;
         if (!valid.has(handler) || present.has(handler)) continue;
-        // `onRangeChange`, `onChange`: some handler of a change answers for the value.
+        if (SHOWN_WITHOUT_HANDLER[resolved.component]?.includes(attr.name)) continue;
+        // `onRangeChange`, a native `onChange`: some handler of a change answers for the value.
         if ([...present].some((name) => /^on\w*Change$/.test(name))) continue;
         const initial = `default${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}`;
         out.push({

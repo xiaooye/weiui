@@ -65,7 +65,7 @@ function propsSvelte(props: Record<string, unknown>): string {
     )
     .join(" ");
 }
-function renderJsx(node: WeiNode, depth: number, target: "react" | "solid"): string {
+function renderJsx(node: WeiNode, depth: number, target: "react"): string {
   const i = "  ".repeat(depth);
   if (node.type === "text") return i + node.value;
   if (!supported(node.component, target))

@@ -39,7 +39,7 @@ export interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   /** Layout orientation. @default "horizontal" */
   orientation?: "horizontal" | "vertical";
   /** When provided, Step indicators and labels become clickable to jump between steps. */
-  onStepClick?: (index: number) => void;
+  onActiveStepChange?: (index: number) => void;
 }
 
 // Auto-inject `index` into <Step> and <StepSeparator> children when the
@@ -72,8 +72,11 @@ function injectIndices(children: ReactNode): ReactNode {
 }
 
 export const Stepper = forwardRef<HTMLDivElement, StepperProps>(
-  ({ activeStep, orientation = "horizontal", onStepClick, className, children, ...props }, ref) => {
-    const controller = useStepper({ id: props.id, activeStep, orientation, onStepClick });
+  (
+    { activeStep, orientation = "horizontal", onActiveStepChange, className, children, ...props },
+    ref,
+  ) => {
+    const controller = useStepper({ id: props.id, activeStep, orientation, onActiveStepChange });
     return (
       <StepperContext.Provider value={{ controller }}>
         <div

@@ -212,8 +212,8 @@ describe("Editor", () => {
       <Editor
         ref={ref}
         defaultValue="<p>x</p>"
-        onChange={onChange}
-        onChangeMarkdown={onChangeMarkdown}
+        onValueChange={onChange}
+        onMarkdownChange={onChangeMarkdown}
       />,
     );
     act(() => {
@@ -234,12 +234,12 @@ describe("Editor", () => {
   // P1 group G (task 9): setContent loop guard — does NOT trigger onChange feedback loop
   it("controlled value prop does not cause an infinite onChange loop", () => {
     const onChange = vi.fn();
-    const { rerender } = render(<Editor value="<p>a</p>" onChange={onChange} />);
+    const { rerender } = render(<Editor value="<p>a</p>" onValueChange={onChange} />);
     onChange.mockClear();
     // Re-render with the SAME value — the guard should prevent setContent.
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
-    rerender(<Editor value="<p>a</p>" onChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor value="<p>a</p>" onValueChange={onChange} />);
     // Guard should prevent redundant setContent, hence zero onChange from the loop.
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -247,8 +247,8 @@ describe("Editor", () => {
   it("controlled value prop updates editor content on real change (no loop)", () => {
     const onChange = vi.fn();
     const ref = createRef<EditorHandle>();
-    const { rerender } = render(<Editor ref={ref} value="<p>a</p>" onChange={onChange} />);
-    rerender(<Editor ref={ref} value="<p>b</p>" onChange={onChange} />);
+    const { rerender } = render(<Editor ref={ref} value="<p>a</p>" onValueChange={onChange} />);
+    rerender(<Editor ref={ref} value="<p>b</p>" onValueChange={onChange} />);
     expect(ref.current?.getHTML()).toMatch(/<p>b<\/p>/);
   });
 

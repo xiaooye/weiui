@@ -37,6 +37,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -45,6 +46,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [
@@ -56,6 +58,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "item",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -72,6 +75,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "item",
         methods: ["getContentProps"],
         roles: ["region"],
         attributes: [
@@ -106,10 +110,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
     stability: "stable",
     options: [
       {
-        name: "variant",
+        name: "color",
         type: "Live<AlertVariant>",
         optional: true,
-        description: "How severe the message is. Give an accessor when the owner can change it.",
+        description:
+          "How severe the message is: its intent, as `color` names it on every component. Shown as the root's `data-variant`. Give an accessor when the owner can change it.",
       },
       {
         name: "onDismiss",
@@ -128,6 +133,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["alert"],
         attributes: [{ name: "data-variant", values: ["destructive", "warning"] }],
@@ -136,6 +142,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "icon",
+        parent: "root",
         methods: ["getIconProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -144,6 +151,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "body",
+        parent: "root",
         methods: ["getBodyProps"],
         roles: [],
         attributes: [],
@@ -152,6 +160,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "action",
+        parent: "root",
         methods: ["getActionProps"],
         roles: [],
         attributes: [],
@@ -160,6 +169,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "close",
+        parent: "root",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -220,7 +230,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "As the text changes, highlight the first item it leaves, so that Enter takes the best match. While the list is empty, its first place stays highlighted for the items still to come. Without it, typing leaves nothing highlighted.",
       },
       {
-        name: "allowsCustomValue",
+        name: "allowCustomValue",
         type: "Live<boolean>",
         optional: true,
         default: "false",
@@ -312,6 +322,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -320,6 +331,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: ["combobox"],
         attributes: [
@@ -337,6 +349,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -349,6 +362,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["listbox"],
         attributes: [
@@ -362,6 +376,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "content",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -375,6 +390,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "clearTrigger",
+        parent: "root",
         methods: ["getClearTriggerProps"],
         roles: [],
         attributes: [
@@ -387,6 +403,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "empty",
+        parent: "content",
         methods: ["getEmptyProps"],
         roles: ["presentation"],
         attributes: [],
@@ -395,6 +412,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "loading",
+        parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -403,6 +421,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -580,6 +599,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [
@@ -592,6 +612,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "header",
+        parent: "root",
         methods: ["getHeaderProps"],
         roles: [],
         attributes: [],
@@ -600,6 +621,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "previousTrigger",
+        parent: "header",
         methods: ["getPreviousTriggerProps"],
         roles: [],
         attributes: [
@@ -612,6 +634,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "nextTrigger",
+        parent: "header",
         methods: ["getNextTriggerProps"],
         roles: [],
         attributes: [
@@ -624,6 +647,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "title",
+        parent: "header",
         methods: ["getTitleProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -632,6 +656,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "monthSelect",
+        parent: "header",
         methods: ["getMonthSelectProps"],
         roles: [],
         attributes: [
@@ -644,6 +669,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "yearSelect",
+        parent: "header",
         methods: ["getYearSelectProps"],
         roles: [],
         attributes: [
@@ -656,6 +682,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "grid",
+        parent: "root",
         methods: ["getGridProps"],
         roles: ["grid"],
         attributes: [{ name: "aria-label" }, { name: "aria-labelledby" }],
@@ -664,6 +691,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "weekday",
+        parent: "grid",
         methods: ["getWeekdayProps"],
         roles: [],
         attributes: [{ name: "abbr" }, { name: "scope" }],
@@ -672,6 +700,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "cell",
+        parent: "grid",
         methods: ["getCellProps"],
         roles: ["gridcell"],
         attributes: [
@@ -683,6 +712,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "day",
+        parent: "cell",
         methods: ["getDayProps"],
         roles: [],
         attributes: [
@@ -785,6 +815,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -797,6 +828,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "control",
+        parent: "root",
         methods: ["getControlProps", "getInputProps"],
         roles: ["checkbox"],
         attributes: [
@@ -818,6 +850,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -834,6 +867,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "root",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }],
@@ -842,6 +876,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -850,6 +885,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "error",
+        parent: "root",
         methods: ["getErrorProps"],
         roles: ["alert"],
         attributes: [{ name: "id" }],
@@ -947,6 +983,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["checked", "unchecked"] }, { name: "id" }],
@@ -955,6 +992,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "control",
+        parent: "root",
         methods: ["getControlProps", "getInputProps"],
         roles: ["checkbox"],
         attributes: [
@@ -971,6 +1009,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -986,6 +1025,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "root",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }],
@@ -994,6 +1034,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -1002,6 +1043,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "error",
+        parent: "root",
         methods: ["getErrorProps"],
         roles: ["alert"],
         attributes: [{ name: "id" }],
@@ -1030,10 +1072,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "() => string | undefined",
         optional: true,
         description:
-          "The owner's color. While this returns one, the picker shows exactly that and changes nothing on its own: a change only reports the color it asks for, through `onChange`.",
+          "The owner's color. While this returns one, the picker shows exactly that and changes nothing on its own: a change only reports the color it asks for, through `onValueChange`.",
       },
       {
-        name: "onChange",
+        name: "onValueChange",
         type: "(color: string) => void",
         optional: true,
         description: "Called with the color a change asks for.",
@@ -1121,6 +1163,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [
@@ -1133,6 +1176,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "preview",
+        parent: "root",
         methods: ["getPreviewProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -1141,6 +1185,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "area",
+        parent: "root",
         methods: ["getAreaProps"],
         roles: ["slider"],
         attributes: [
@@ -1159,6 +1204,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "areaThumb",
+        parent: "area",
         methods: ["getAreaThumbProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -1167,6 +1213,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "slider",
+        parent: "root",
         methods: ["getHueProps", "getAlphaProps"],
         roles: [],
         attributes: [
@@ -1185,6 +1232,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "formatGroup",
+        parent: "root",
         methods: ["getFormatGroupProps"],
         roles: ["radiogroup"],
         attributes: [{ name: "aria-label" }],
@@ -1193,6 +1241,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "format",
+        parent: "formatGroup",
         methods: ["getFormatProps"],
         roles: ["radio"],
         attributes: [
@@ -1205,6 +1254,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: [],
         attributes: [
@@ -1220,6 +1270,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "liveRegion",
+        parent: "root",
         methods: ["getLiveRegionProps"],
         roles: [],
         attributes: [
@@ -1240,6 +1291,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "swatchGroup",
+        parent: "root",
         methods: ["getSwatchGroupProps"],
         roles: ["listbox"],
         attributes: [{ name: "aria-label" }],
@@ -1248,6 +1300,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "swatch",
+        parent: "swatchGroup",
         methods: ["getSwatchProps"],
         roles: ["option"],
         attributes: [
@@ -1322,7 +1375,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "As the text changes, highlight the first item it leaves, so that Enter takes the best match. While the list is empty, its first place stays highlighted for the items still to come. Without it, typing leaves nothing highlighted.",
       },
       {
-        name: "allowsCustomValue",
+        name: "allowCustomValue",
         type: "Live<boolean>",
         optional: true,
         default: "false",
@@ -1414,6 +1467,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -1425,6 +1479,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: ["combobox"],
         attributes: [
@@ -1443,6 +1498,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -1455,6 +1511,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["listbox"],
         attributes: [
@@ -1468,6 +1525,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "content",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -1483,6 +1541,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "clearTrigger",
+        parent: "root",
         methods: ["getClearTriggerProps"],
         roles: [],
         attributes: [
@@ -1495,6 +1554,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "empty",
+        parent: "content",
         methods: ["getEmptyProps"],
         roles: ["presentation"],
         attributes: [],
@@ -1503,6 +1563,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "loading",
+        parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -1511,6 +1572,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -1633,6 +1695,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "overlay",
+        parent: null,
         methods: ["getOverlayProps"],
         roles: ["presentation"],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -1641,6 +1704,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "root",
+        parent: null,
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
@@ -1654,6 +1718,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: ["combobox"],
         attributes: [
@@ -1669,6 +1734,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "list",
+        parent: "root",
         methods: ["getListProps"],
         roles: ["listbox"],
         attributes: [{ name: "aria-busy", values: ["true"] }, { name: "id" }],
@@ -1677,6 +1743,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "group",
+        parent: "list",
         methods: ["getGroupProps"],
         roles: ["group"],
         attributes: [{ name: "aria-label" }],
@@ -1685,6 +1752,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "groupLabel",
+        parent: "group",
         methods: ["getGroupLabelProps"],
         roles: [],
         attributes: [],
@@ -1693,6 +1761,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "list",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -1707,6 +1776,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "empty",
+        parent: "list",
         methods: ["getEmptyProps"],
         roles: [],
         attributes: [],
@@ -1715,6 +1785,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "loading",
+        parent: "list",
         methods: ["getLoadingProps"],
         roles: [],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -1863,6 +1934,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -1874,6 +1946,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -1890,6 +1963,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
@@ -1902,6 +1976,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: [],
         attributes: [
@@ -1915,6 +1990,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "clear",
+        parent: "root",
         methods: ["getClearProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -1923,6 +1999,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "presets",
+        parent: "root",
         methods: ["getPresetsProps"],
         roles: ["group"],
         attributes: [{ name: "aria-label" }],
@@ -1931,6 +2008,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "preset",
+        parent: "presets",
         methods: ["getPresetProps"],
         roles: [],
         attributes: [{ name: "type", values: ["button"] }],
@@ -1939,6 +2017,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -2026,6 +2105,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -2034,6 +2114,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -2048,6 +2129,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
@@ -2063,6 +2145,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "overlay",
+        parent: "root",
         methods: ["getOverlayProps"],
         roles: [],
         attributes: [
@@ -2074,6 +2157,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "title",
+        parent: "content",
         methods: ["getTitleProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -2082,6 +2166,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "content",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -2090,6 +2175,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "close",
+        parent: "content",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -2159,6 +2245,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -2167,6 +2254,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -2180,6 +2268,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: [],
         attributes: [
@@ -2274,6 +2363,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -2282,6 +2372,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -2296,6 +2387,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
@@ -2310,6 +2402,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "overlay",
+        parent: "root",
         methods: ["getOverlayProps"],
         roles: [],
         attributes: [
@@ -2321,6 +2414,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "close",
+        parent: "content",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -2387,6 +2481,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -2400,6 +2495,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "root",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }],
@@ -2408,6 +2504,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "required",
+        parent: "root",
         methods: ["getRequiredMarkProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -2416,6 +2513,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -2424,6 +2522,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "control",
+        parent: "root",
         methods: ["getControlWrapperProps", "getControlProps"],
         roles: [],
         attributes: [
@@ -2439,6 +2538,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "error",
+        parent: "root",
         methods: ["getErrorProps"],
         roles: ["alert"],
         attributes: [{ name: "id" }],
@@ -2447,6 +2547,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "success",
+        parent: "root",
         methods: ["getSuccessProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -2455,6 +2556,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "validating",
+        parent: "root",
         methods: ["getValidatingProps"],
         roles: [],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -2521,12 +2623,6 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Called with the new file list whenever it changes, whoever holds it.",
       },
       {
-        name: "onChange",
-        type: "(files: Item[]) => void",
-        optional: true,
-        description: "Called with the new file list when an addition or a removal changes it.",
-      },
-      {
         name: "onError",
         type: "(rejection: FileRejection<Item>) => void",
         optional: true,
@@ -2560,6 +2656,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["button"],
         attributes: [
@@ -2572,6 +2669,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: [],
         attributes: [
@@ -2586,6 +2684,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "list",
+        parent: "root",
         methods: ["getListProps"],
         roles: [],
         attributes: [],
@@ -2594,6 +2693,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [],
@@ -2602,6 +2702,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "remove",
+        parent: "item",
         methods: ["getItemRemoveProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -2610,6 +2711,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "progress",
+        parent: "item",
         methods: ["getProgressProps"],
         roles: ["progressbar"],
         attributes: [
@@ -2623,6 +2725,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "progress-bar",
+        parent: "root",
         methods: ["getProgressBarProps"],
         roles: [],
         attributes: [],
@@ -2631,6 +2734,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "errors",
+        parent: "root",
         methods: ["getErrorsProps"],
         roles: ["alert"],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -2748,6 +2852,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "group",
+        parent: null,
         methods: ["getGroupProps"],
         roles: [],
         attributes: [
@@ -2759,6 +2864,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "group",
         methods: ["getInputProps"],
         roles: [],
         attributes: [
@@ -2773,6 +2879,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "clear",
+        parent: "group",
         methods: ["getClearProps"],
         roles: [],
         attributes: [
@@ -2785,6 +2892,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "reveal",
+        parent: "group",
         methods: ["getRevealProps"],
         roles: [],
         attributes: [
@@ -2797,6 +2905,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "count",
+        parent: "group",
         methods: ["getCountProps"],
         roles: [],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -2897,6 +3006,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-disabled", values: [""] }, { name: "id" }],
@@ -2905,6 +3015,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: ["spinbutton"],
         attributes: [
@@ -2923,6 +3034,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "incrementTrigger",
+        parent: "root",
         methods: ["getIncrementTriggerProps"],
         roles: [],
         attributes: [
@@ -2937,6 +3049,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "decrementTrigger",
+        parent: "root",
         methods: ["getDecrementTriggerProps"],
         roles: [],
         attributes: [
@@ -2982,7 +3095,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "disabled", type: "Live<boolean | undefined>", optional: true },
       {
-        name: "onChange",
+        name: "onValueChange",
         type: "(value: string) => void",
         optional: true,
         description:
@@ -3010,6 +3123,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [{ name: "aria-label" }, { name: "data-disabled", values: [""] }],
@@ -3018,6 +3132,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "separator",
+        parent: "root",
         methods: ["getSeparatorProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -3026,6 +3141,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "slot",
+        parent: "root",
         methods: ["getSlotProps"],
         roles: [],
         attributes: [
@@ -3094,6 +3210,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -3102,6 +3219,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -3117,6 +3235,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["menu"],
         attributes: [
@@ -3131,6 +3250,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "content",
         methods: ["getItemProps"],
         roles: ["menuitem", "menuitemcheckbox", "menuitemradio"],
         attributes: [
@@ -3148,6 +3268,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "itemIndicator",
+        parent: "item",
         methods: ["getItemIndicatorProps"],
         roles: [],
         attributes: [
@@ -3159,6 +3280,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "separator",
+        parent: "content",
         methods: ["getSeparatorProps"],
         roles: ["separator"],
         attributes: [],
@@ -3167,6 +3289,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "content",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -3334,6 +3457,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -3345,6 +3469,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: ["combobox"],
         attributes: [
@@ -3360,6 +3485,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["listbox"],
         attributes: [
@@ -3373,6 +3499,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "input",
+        parent: "root",
         methods: ["getInputProps"],
         roles: [],
         attributes: [
@@ -3386,6 +3513,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "content",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -3401,6 +3529,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "selectAll",
+        parent: "content",
         methods: ["getSelectAllProps"],
         roles: ["option"],
         attributes: [{ name: "aria-selected", values: ["false"] }],
@@ -3409,6 +3538,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "create",
+        parent: "content",
         methods: ["getCreateProps"],
         roles: ["option"],
         attributes: [{ name: "aria-selected", values: ["false"] }],
@@ -3417,6 +3547,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "groupLabel",
+        parent: "content",
         methods: ["getGroupLabelProps"],
         roles: ["presentation"],
         attributes: [],
@@ -3425,6 +3556,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "loading",
+        parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -3433,6 +3565,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "value",
+        parent: "root",
         methods: ["getValueProps"],
         roles: [],
         attributes: [],
@@ -3441,6 +3574,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "valueRemove",
+        parent: "root",
         methods: ["getValueRemoveProps"],
         roles: [],
         attributes: [
@@ -3535,6 +3669,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "id" }],
@@ -3543,6 +3678,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "first",
+        parent: "root",
         methods: ["getFirstProps"],
         roles: [],
         attributes: [
@@ -3556,6 +3692,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "previous",
+        parent: "root",
         methods: ["getPreviousProps"],
         roles: [],
         attributes: [
@@ -3569,6 +3706,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "next",
+        parent: "root",
         methods: ["getNextProps"],
         roles: [],
         attributes: [
@@ -3582,6 +3720,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "last",
+        parent: "root",
         methods: ["getLastProps"],
         roles: [],
         attributes: [
@@ -3595,6 +3734,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [
@@ -3607,6 +3747,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "ellipsis",
+        parent: "root",
         methods: ["getEllipsisProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -3615,6 +3756,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "pageSizeSelect",
+        parent: "root",
         methods: ["getPageSizeSelectProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "value" }],
@@ -3623,6 +3765,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "jumpInput",
+        parent: "root",
         methods: ["getJumpInputProps"],
         roles: [],
         attributes: [
@@ -3710,6 +3853,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -3718,6 +3862,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -3732,6 +3877,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["dialog"],
         attributes: [
@@ -3744,6 +3890,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "close",
+        parent: "content",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -3752,6 +3899,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "arrow",
+        parent: "content",
         methods: ["getArrowProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -3830,6 +3978,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["radiogroup"],
         attributes: [
@@ -3844,6 +3993,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [
@@ -3863,6 +4013,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "root",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }],
@@ -3871,6 +4022,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -3969,6 +4121,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["radiogroup"],
         attributes: [
@@ -3982,6 +4135,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: ["radio"],
         attributes: [
@@ -4075,6 +4229,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -4083,6 +4238,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: ["combobox"],
         attributes: [
@@ -4099,6 +4255,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["listbox"],
         attributes: [
@@ -4113,6 +4270,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "content",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -4128,6 +4286,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -4186,6 +4345,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -4198,6 +4358,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -4211,6 +4372,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "group",
+        parent: "root",
         methods: ["getGroupProps"],
         roles: ["group"],
         attributes: [],
@@ -4219,6 +4381,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [
@@ -4267,6 +4430,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "submenu",
+        parent: "root",
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -4275,6 +4439,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "submenuTrigger",
+        parent: "submenu",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -4290,6 +4455,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "submenuIndicator",
+        parent: "submenuTrigger",
         methods: ["getIndicatorProps"],
         roles: [],
         attributes: [
@@ -4302,6 +4468,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "submenuContent",
+        parent: "submenu",
         methods: ["getContentProps"],
         roles: ["group"],
         attributes: [
@@ -4442,6 +4609,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -4454,6 +4622,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "track",
+        parent: "root",
         methods: ["getTrackProps"],
         roles: [],
         attributes: [{ name: "data-orientation", values: ["horizontal", "vertical"] }],
@@ -4462,6 +4631,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "range",
+        parent: "track",
         methods: ["getRangeProps"],
         roles: [],
         attributes: [{ name: "data-orientation", values: ["horizontal", "vertical"] }],
@@ -4470,6 +4640,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "thumb",
+        parent: "root",
         methods: ["getThumbProps"],
         roles: ["slider"],
         attributes: [
@@ -4489,6 +4660,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "tooltip",
+        parent: "root",
         methods: ["getTooltipProps"],
         roles: ["tooltip"],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -4497,6 +4669,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "mark",
+        parent: "root",
         methods: ["getMarkProps"],
         roles: [],
         attributes: [
@@ -4508,6 +4681,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [{ name: "type", values: ["hidden"] }, { name: "value" }],
@@ -4585,6 +4759,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [
@@ -4599,6 +4774,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -4616,6 +4792,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "menu",
+        parent: "root",
         methods: ["getMenuProps"],
         roles: ["menu"],
         attributes: [
@@ -4629,6 +4806,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "action",
+        parent: "menu",
         methods: ["getActionProps"],
         roles: ["menuitem"],
         attributes: [
@@ -4720,6 +4898,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -4731,6 +4910,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "panel",
+        parent: "root",
         methods: ["getPanelProps"],
         roles: [],
         attributes: [
@@ -4743,6 +4923,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "handle",
+        parent: "root",
         methods: ["getHandleProps"],
         roles: ["separator"],
         attributes: [
@@ -4780,7 +4961,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "() => number | undefined",
         optional: true,
         description:
-          "The owner's step, for an owner that holds the state itself. While this returns a value, the controller shows exactly that and changes nothing on its own: picking a step only reports it, through `onStepSelect`. `getState()` stays the controller's own state.",
+          "The owner's step, for an owner that holds the state itself. While this returns a value, the controller shows exactly that and changes nothing on its own: picking a step only reports it, through `onActiveStepChange`. `getState()` stays the controller's own state.",
       },
       {
         name: "orientation",
@@ -4797,7 +4978,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Whether a step can be picked, by click or by Enter / Space on it.",
       },
       {
-        name: "onStepSelect",
+        name: "onActiveStepChange",
         type: "(index: number) => void",
         optional: true,
         description:
@@ -4819,6 +5000,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -4830,6 +5012,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "step",
+        parent: "root",
         methods: ["getStepProps"],
         roles: ["button"],
         attributes: [
@@ -4845,6 +5028,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "separator",
+        parent: "root",
         methods: ["getSeparatorProps"],
         roles: [],
         attributes: [
@@ -4985,6 +5169,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -4997,6 +5182,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "control",
+        parent: "root",
         methods: ["getControlProps", "getInputProps"],
         roles: ["switch"],
         attributes: [
@@ -5018,6 +5204,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "hiddenInput",
+        parent: "root",
         methods: ["getHiddenInputProps"],
         roles: [],
         attributes: [
@@ -5034,6 +5221,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "label",
+        parent: "root",
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "for" }],
@@ -5042,6 +5230,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -5050,6 +5239,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "error",
+        parent: "root",
         methods: ["getErrorProps"],
         roles: ["alert"],
         attributes: [{ name: "id" }],
@@ -5109,6 +5299,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [
@@ -5120,6 +5311,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "list",
+        parent: "root",
         methods: ["getListProps"],
         roles: ["tablist"],
         attributes: [
@@ -5131,6 +5323,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "list",
         methods: ["getTriggerProps"],
         roles: ["tab"],
         attributes: [
@@ -5150,6 +5343,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["tabpanel"],
         attributes: [
@@ -5250,6 +5444,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "wrapper",
+        parent: null,
         methods: ["getWrapperProps"],
         roles: [],
         attributes: [],
@@ -5258,6 +5453,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "textarea",
+        parent: "wrapper",
         methods: ["getTextareaProps"],
         roles: [],
         attributes: [
@@ -5272,6 +5468,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "count",
+        parent: "wrapper",
         methods: ["getCountProps"],
         roles: [],
         attributes: [{ name: "aria-live", values: ["polite"] }],
@@ -5344,6 +5541,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["alert", "status"],
         attributes: [
@@ -5365,6 +5563,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: [],
         attributes: [],
@@ -5373,6 +5572,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "title",
+        parent: "root",
         methods: ["getTitleProps"],
         roles: [],
         attributes: [],
@@ -5381,6 +5581,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "description",
+        parent: "root",
         methods: ["getDescriptionProps"],
         roles: [],
         attributes: [],
@@ -5389,6 +5590,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "action",
+        parent: "root",
         methods: ["getActionProps"],
         roles: [],
         attributes: [{ name: "type", values: ["button"] }],
@@ -5397,6 +5599,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "close",
+        parent: "root",
         methods: ["getCloseProps"],
         roles: [],
         attributes: [{ name: "aria-label" }, { name: "type", values: ["button"] }],
@@ -5418,6 +5621,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "viewport",
+        parent: "root",
         methods: ["getViewportProps"],
         roles: ["region"],
         attributes: [
@@ -5485,6 +5689,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [
@@ -5497,6 +5702,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: [],
         attributes: [
@@ -5522,7 +5728,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       { name: "id", type: "string", optional: false },
       {
-        name: "delay",
+        name: "openDelay",
         type: "Live<number>",
         optional: true,
         default: "0",
@@ -5554,7 +5760,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     methods: [
       {
         name: "open",
-        description: "Asks to open: after `delay`, and calls off a close that was waiting.",
+        description: "Asks to open: after `openDelay`, and calls off a close that was waiting.",
       },
       {
         name: "close",
@@ -5581,6 +5787,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: [],
         attributes: [{ name: "data-state", values: ["closed", "open"] }],
@@ -5589,6 +5796,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "root",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -5600,6 +5808,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "content",
+        parent: "root",
         methods: ["getContentProps"],
         roles: ["tooltip"],
         attributes: [
@@ -5612,6 +5821,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "arrow",
+        parent: "content",
         methods: ["getArrowProps"],
         roles: [],
         attributes: [{ name: "aria-hidden", values: ["true"] }],
@@ -5670,15 +5880,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onTargetValuesChange",
-        type: "(values: string[]) => void",
+        type: "(values: string[], details: TransferChangeDetails<Item>) => void",
         optional: true,
-        description: "Called with the target values a move asks for.",
-      },
-      {
-        name: "onChange",
-        type: "(source: Item[], target: Item[]) => void",
-        optional: true,
-        description: "Called with both lists as a move leaves them.",
+        description:
+          "Called with the target values a move asks for, and both lists as the move leaves them.",
       },
       {
         name: "filter",
@@ -5737,6 +5942,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["group"],
         attributes: [{ name: "aria-label" }, { name: "id" }],
@@ -5745,6 +5951,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "source",
+        parent: "root",
         methods: ["getPanelProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -5753,6 +5960,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "target",
+        parent: "root",
         methods: ["getPanelProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -5761,6 +5969,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "selectAll",
+        parent: "root",
         methods: ["getSelectAllProps"],
         roles: [],
         attributes: [
@@ -5775,6 +5984,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "search",
+        parent: "root",
         methods: ["getSearchProps"],
         roles: [],
         attributes: [
@@ -5788,6 +5998,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "list",
+        parent: "root",
         methods: ["getListProps"],
         roles: ["listbox"],
         attributes: [
@@ -5803,6 +6014,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -5817,6 +6029,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "itemCheckbox",
+        parent: "root",
         methods: ["getItemCheckboxProps"],
         roles: [],
         attributes: [
@@ -5831,6 +6044,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "controls",
+        parent: "root",
         methods: ["getControlsProps"],
         roles: [],
         attributes: [],
@@ -5839,6 +6053,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "moveTrigger",
+        parent: "root",
         methods: ["getMoveTriggerProps"],
         roles: [],
         attributes: [
@@ -5968,6 +6183,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     parts: [
       {
         name: "root",
+        parent: null,
         methods: ["getRootProps"],
         roles: ["tree"],
         attributes: [
@@ -5980,6 +6196,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "item",
+        parent: "root",
         methods: ["getItemProps"],
         roles: ["treeitem"],
         attributes: [
@@ -5996,6 +6213,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "trigger",
+        parent: "item",
         methods: ["getTriggerProps"],
         roles: [],
         attributes: [
@@ -6011,6 +6229,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "indicator",
+        parent: "item",
         methods: ["getIndicatorProps"],
         roles: [],
         attributes: [
@@ -6023,6 +6242,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "checkbox",
+        parent: "item",
         methods: ["getCheckboxProps"],
         roles: [],
         attributes: [
@@ -6037,6 +6257,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "branch",
+        parent: "item",
         methods: ["getBranchProps"],
         roles: ["group"],
         attributes: [],

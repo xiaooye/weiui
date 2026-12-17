@@ -21,12 +21,12 @@ export interface MultiSelectOption {
 export interface MultiSelectProps {
   /** Options shown in the dropdown list. */
   options: MultiSelectOption[];
-  /** Controlled selected values. Pair with onChange. */
+  /** Controlled selected values. Pair with onValueChange. */
   value?: string[];
   /** Initial selected values for uncontrolled mode. */
   defaultValue?: string[];
   /** Called when the selection changes. */
-  onChange?: (value: string[]) => void;
+  onValueChange?: (value: string[]) => void;
   /** Placeholder text shown when empty. */
   placeholder?: string;
   /** Disables interaction and applies the disabled styling. */
@@ -76,7 +76,7 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
       options,
       value: controlled,
       defaultValue = [],
-      onChange,
+      onValueChange,
       placeholder = "Select...",
       disabled,
       className,
@@ -96,15 +96,15 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
     // Grouped, the options are listed group by group, in the order the groups first appear: the
     // keys walk the list in that order too, so that they follow what is shown.
     const ordered = grouped ? groupInOrder(options) : options;
-    useOwnerHeldDiagnostics("MultiSelect", { value: controlled, onChange, disabled }, [
-      ["value", "onChange"],
+    useOwnerHeldDiagnostics("MultiSelect", { value: controlled, onValueChange, disabled }, [
+      ["value", "onValueChange"],
     ]);
     const controller = useMultiSelect({
       diagnostics: false,
       options: ordered,
       value: controlled,
       defaultValue,
-      onValueChange: onChange,
+      onValueChange,
       max,
       creatable,
       onCreate,

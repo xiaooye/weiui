@@ -9,7 +9,7 @@ export function runInit(
   const resolved = framework ?? detectFramework(cwd);
   if (!resolved)
     throw new Error(
-      "Could not detect a WeiUI runtime. Re-run with --framework react|vue|solid|svelte|elements.",
+      "Could not detect a WeiUI runtime. Re-run with --framework react|vue|svelte|elements.",
     );
   const configPath = join(cwd, "weiui.config.json");
   let created = false;
@@ -33,7 +33,7 @@ export function runInit(
 }
 export const initCommand = new Command("init")
   .description("Initialize WeiUI and detect the native runtime")
-  .option("--framework <framework>", "react | vue | solid | svelte | elements")
+  .option("--framework <framework>", "react | vue | svelte | elements")
   .action((opts: { framework?: string }) => {
     try {
       const result = runInit(process.cwd(), parseFramework(opts.framework));

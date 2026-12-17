@@ -157,12 +157,7 @@ function SelectFixture() {
         </SelectTrigger>
         <SelectContent>
           {FRUIT.map((fruit) => (
-            // SelectItem takes no `disabled`: an ARIA attribute is all a consumer can give it.
-            <SelectItem
-              key={fruit}
-              value={fruit.toLowerCase()}
-              aria-disabled={fruit === "Cherry" || undefined}
-            >
+            <SelectItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>
               {fruit}
             </SelectItem>
           ))}
@@ -182,12 +177,7 @@ function ComboboxFixture() {
         <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
         <ComboboxContent>
           {shown.map((fruit) => (
-            // ComboboxItem takes no `disabled`: an ARIA attribute is all a consumer can give it.
-            <ComboboxItem
-              key={fruit}
-              value={fruit.toLowerCase()}
-              aria-disabled={fruit === "Cherry" || undefined}
-            >
+            <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>
               {fruit}
             </ComboboxItem>
           ))}

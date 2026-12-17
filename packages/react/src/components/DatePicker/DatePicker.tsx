@@ -16,12 +16,12 @@ export interface DatePickerPreset {
 }
 
 export interface DatePickerProps {
-  /** Controlled date value in single-mode. Pair with onChange. */
+  /** Controlled date value in single-mode. Pair with onValueChange. */
   value?: Date;
   /** Uncontrolled initial value in single-mode. Ignored when `value` is set. */
   defaultValue?: Date;
   /** Called when the selected date changes in single-mode. */
-  onChange?: (date: Date | null) => void;
+  onValueChange?: (date: Date | null) => void;
   /** Placeholder text shown when empty. */
   placeholder?: string;
   /** Disables interaction and applies the disabled styling. */
@@ -45,7 +45,7 @@ export interface DatePickerProps {
   /** "single" for a single date, "range" for start+end tuple. */
   mode?: "single" | "range";
   /** Range-mode value. */
-  rangeValue?: [Date | null, Date | null];
+  range?: [Date | null, Date | null];
   /** Fires in range mode when a complete range is selected. */
   onRangeChange?: (range: [Date, Date]) => void;
   /** Preset chips rendered above the calendar. */
@@ -65,7 +65,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     {
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       placeholder = "Select date...",
       disabled,
       minDate,
@@ -77,7 +77,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       isDateDisabled,
       variant = "trigger",
       mode = "single",
-      rangeValue,
+      range,
       onRangeChange,
       presets,
       clearable,
@@ -90,12 +90,12 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const controller = useDatePicker({
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       disabled,
       label,
       locale,
       mode,
-      rangeValue,
+      range,
       onRangeChange,
       clearable,
       minDate,
@@ -106,7 +106,8 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
 
     const { refs, floatingStyles } = useFloatingMenu({
       open,
-      placement: "bottom-start",
+      side: "bottom",
+      align: "start",
       offsetPx: 4,
       collisionPadding: 8,
     });
@@ -233,11 +234,11 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
                 )}
                 <Calendar
                   value={mode === "single" ? (controller.getValue() ?? undefined) : undefined}
-                  rangeValue={mode === "range" ? [start, end] : undefined}
+                  range={mode === "range" ? [start, end] : undefined}
                   mode={mode}
                   // Opened from the trigger, focus goes to the chosen day, or today.
                   autoFocus={variant === "trigger"}
-                  onChange={controller.choose}
+                  onValueChange={controller.choose}
                   onRangeChange={controller.chooseRange}
                   minDate={minDate}
                   maxDate={maxDate}

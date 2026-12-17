@@ -4,7 +4,7 @@ import { createAlertController } from "../index";
 describe("alert", () => {
   it("is an alert at every severity, and names the variant", () => {
     for (const variant of ["info", "success", "warning", "destructive"] as const) {
-      const attributes = createAlertController({ variant }).getRootProps().attributes;
+      const attributes = createAlertController({ color: variant }).getRootProps().attributes;
       expect(attributes).toMatchObject({
         "data-wui-component": "alert",
         "data-part": "root",
@@ -17,7 +17,7 @@ describe("alert", () => {
   it("is informational unless told otherwise, and reads an accessor each time", () => {
     expect(createAlertController().getRootProps().attributes?.["data-variant"]).toBe("info");
     let variant: "info" | "warning" = "info";
-    const controller = createAlertController({ variant: () => variant });
+    const controller = createAlertController({ color: () => variant });
     variant = "warning";
     expect(controller.getRootProps().attributes?.["data-variant"]).toBe("warning");
   });

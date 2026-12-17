@@ -56,7 +56,7 @@ export const SpeedDial = forwardRef<HTMLDivElement, SpeedDialProps>(
     const tooltipSide = OPPOSITE_SIDE[direction];
 
     return (
-      <TooltipProvider delayDuration={0}>
+      <TooltipProvider openDelay={0}>
         <div
           ref={setRootRef}
           {...domProps(controller.getRootProps())}

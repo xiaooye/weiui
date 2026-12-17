@@ -14,6 +14,7 @@ import { useFloatingMenu } from "../../headless";
 import { MenuContext, useMenuContext } from "../../headless/components/Menu/MenuContext";
 import { numberMenuItems, useMenu, useMenuContent } from "../../headless/components/Menu/use-menu";
 import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -33,26 +34,9 @@ function useMenuFloating(): MenuFloatingValue {
   return requireRoot(ctx, "Menu");
 }
 
-type MenuSide = "top" | "right" | "bottom" | "left";
-type MenuAlign = "start" | "center" | "end";
-type FloatingPlacement =
-  | "top"
-  | "right"
-  | "bottom"
-  | "left"
-  | "top-start"
-  | "top-end"
-  | "right-start"
-  | "right-end"
-  | "bottom-start"
-  | "bottom-end"
-  | "left-start"
-  | "left-end";
-
-function toPlacement(side: MenuSide, align: MenuAlign): FloatingPlacement {
-  if (align === "center") return side;
-  return `${side}-${align}` as FloatingPlacement;
-}
+/** The side it opens on; `start` / `end` follow the writing direction. */
+type MenuSide = FloatingSide;
+type MenuAlign = FloatingAlign;
 
 export interface MenuProps {
   /** MenuTrigger / MenuContent and menu items. */
@@ -71,7 +55,8 @@ export function Menu({ children, side = "bottom", align = "start", offset = 4 }:
 
   const { refs, floatingStyles } = useFloatingMenu({
     open: controller.isOpen(),
-    placement: toPlacement(side, align),
+    side,
+    align,
     offsetPx: offset,
     collisionPadding: 8,
   });

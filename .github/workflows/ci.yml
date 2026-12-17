@@ -57,6 +57,8 @@ jobs:
         run: pnpm check:spec
       - name: Public API matches its snapshots
         run: pnpm check:api
+      - name: Public props and options follow the naming rules
+        run: pnpm check:consistency
       - name: Entry points within their size budgets
         run: pnpm check:size
       - name: Type-check every package and the docs app
@@ -80,10 +82,9 @@ jobs:
           wc -c packages/core/dist/index.js
           wc -c packages/react/dist/index.js
           wc -c packages/vue/dist/index.js
-          wc -c packages/solid/dist/index.js
           wc -c packages/svelte/dist/index.js
           wc -c packages/elements/dist/index.js
-          wc -c packages/icons/dist/index.js packages/icons/dist/react.js packages/icons/dist/vue.js packages/icons/dist/solid.js
+          wc -c packages/icons/dist/index.js packages/icons/dist/react.js packages/icons/dist/vue.js
           wc -c packages/a11y/dist/index.js
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js

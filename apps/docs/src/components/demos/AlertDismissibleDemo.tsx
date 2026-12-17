@@ -17,7 +17,7 @@ export function AlertDismissibleDemo() {
     >
       {shown ? (
         <Alert
-          variant="info"
+          color="info"
           dismissible
           onDismiss={() => setShown(false)}
           action={

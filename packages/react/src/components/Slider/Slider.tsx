@@ -14,7 +14,7 @@ export interface SliderMark {
   label?: string;
 }
 
-export interface SliderProps
+interface SliderBaseProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Minimum value. @default 0 */
   min?: number;
@@ -22,19 +22,6 @@ export interface SliderProps
   max?: number;
   /** Step increment between values. @default 1 */
   step?: number;
-  /** Single-value or range-selection mode. @default "single" */
-  mode?: "single" | "range";
-  /**
-   * Single-mode: a `number`. Range-mode: a `[number, number]` tuple.
-   * Use `onChange` for single-mode; use `onRangeChange` for range-mode.
-   */
-  value?: SliderValue;
-  /** Initial value for uncontrolled mode. */
-  defaultValue?: SliderValue;
-  /** Called in single-mode when the value changes. */
-  onChange?: (value: number) => void;
-  /** Called in range-mode when either thumb moves. */
-  onRangeChange?: (value: [number, number]) => void;
   /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
   /** Accessible label for the slider. */
@@ -53,6 +40,32 @@ export interface SliderProps
   form?: string;
 }
 
+/** One thumb: the value is a `number`. */
+export interface SliderSingleProps extends SliderBaseProps {
+  /** Single-value or range-selection mode. @default "single" */
+  mode?: "single";
+  /** Controlled value. Pair with `onValueChange`. */
+  value?: number;
+  /** Initial value for uncontrolled mode. */
+  defaultValue?: number;
+  /** Called with the value a thumb's move asks for. */
+  onValueChange?: (value: number) => void;
+}
+
+/** Two thumbs: the value is a `[low, high]` pair. */
+export interface SliderRangeProps extends SliderBaseProps {
+  mode: "range";
+  /** Controlled pair. Pair with `onValueChange`. */
+  value?: [number, number];
+  /** Initial pair for uncontrolled mode. @default [min, max] */
+  defaultValue?: [number, number];
+  /** Called with the pair either thumb's move asks for. */
+  onValueChange?: (value: [number, number]) => void;
+}
+
+/** A single value, or with `mode="range"` a pair: `value` / `defaultValue` / `onValueChange` alike. */
+export type SliderProps = SliderSingleProps | SliderRangeProps;
+
 /** The thumbs' values, as Core counts them: one, or two for a range. */
 const toValues = (value: SliderValue): readonly number[] =>
   typeof value === "number" ? [value] : value;
@@ -66,8 +79,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       mode = "single",
       value,
       defaultValue,
-      onChange,
-      onRangeChange,
+      onValueChange,
       disabled,
       label,
       showTooltip = false,
@@ -81,8 +93,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     },
     ref,
   ) => {
-    useOwnerHeldDiagnostics("Slider", { value, onChange, onRangeChange, disabled }, [
-      ["value", ["onChange", "onRangeChange"]],
+    useOwnerHeldDiagnostics("Slider", { value, onValueChange, disabled }, [
+      ["value", "onValueChange"],
     ]);
     const controller = useSlider({
       diagnostics: false,
@@ -92,11 +104,11 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       step,
       defaultValue: toValues(defaultValue ?? (mode === "range" ? [min, max] : 0)),
       value: value === undefined ? undefined : toValues(value),
-      // The shape of the value says which callback hears of it: a pair is a range.
+      // The mode says the shape: a number for one thumb, a pair for a range.
       onValueChange: ([low, high]) => {
         if (low === undefined) return;
-        if (high === undefined) onChange?.(low);
-        else onRangeChange?.([low, high]);
+        const report = onValueChange as ((next: SliderValue) => void) | undefined;
+        report?.(high === undefined ? low : [low, high]);
       },
       disabled,
       label,

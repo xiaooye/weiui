@@ -50,7 +50,7 @@ export default function PlaygroundPage() {
       await navigator.clipboard.writeText(window.location.href);
       toast.success("Share link copied");
     } catch {
-      toast.error("Copy failed");
+      toast.destructive("Copy failed");
     }
   };
 
@@ -105,7 +105,7 @@ export default function PlaygroundPage() {
                     type="single"
                     size="sm"
                     value={state.theme}
-                    onChange={onThemeChange}
+                    onValueChange={onThemeChange}
                     label="Preview theme"
                   >
                     <ToggleGroupItem value="auto">Auto</ToggleGroupItem>
@@ -121,7 +121,7 @@ export default function PlaygroundPage() {
                     type="single"
                     size="sm"
                     value={state.viewport}
-                    onChange={onViewportChange}
+                    onValueChange={onViewportChange}
                     label="Preview viewport"
                   >
                     <ToggleGroupItem value="mobile">375</ToggleGroupItem>

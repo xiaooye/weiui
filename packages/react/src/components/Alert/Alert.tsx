@@ -7,11 +7,11 @@ import { cn } from "../../utils/cn";
 export type AlertVariant = "info" | "success" | "warning" | "destructive";
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
-  /** Severity variant. @default "info" */
-  variant?: AlertVariant;
+  /** The intent: how severe the message is. @default "info" */
+  color?: AlertVariant;
   /** Alert body content. */
   children: ReactNode;
-  /** Icon override. Defaults to a variant-specific glyph. Pass `null` to hide. */
+  /** Icon override. Defaults to a glyph for the color. Pass `null` to hide. */
   icon?: ReactNode | null;
   /** When true, renders a close button that hides the alert on click. */
   dismissible?: boolean;
@@ -30,19 +30,19 @@ const DEFAULT_ICONS: Record<AlertVariant, string> = {
 
 export const Alert = forwardRef<HTMLDivElement, AlertProps>(
   (
-    { variant = "info", children, icon, dismissible, onDismiss, action, className, ...props },
+    { color = "info", children, icon, dismissible, onDismiss, action, className, ...props },
     ref,
   ) => {
-    const alert = useAlert({ variant, onDismiss });
+    const alert = useAlert({ color, onDismiss });
     if (alert.isDismissed()) return null;
 
-    const resolvedIcon = icon === undefined ? DEFAULT_ICONS[variant] : icon;
+    const resolvedIcon = icon === undefined ? DEFAULT_ICONS[color] : icon;
 
     return (
       <div
         ref={ref}
         {...domProps(alert.getRootProps(), {
-          className: cn("wui-alert", `wui-alert--${variant}`, className),
+          className: cn("wui-alert", `wui-alert--${color}`, className),
           ...props,
         })}
       >

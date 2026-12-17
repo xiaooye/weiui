@@ -78,7 +78,7 @@ When collapsed, labels are visually hidden but remain in the DOM for screen read
 import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
 import { Home, Settings } from "@weiui/icons/react";
 
-<Sidebar defaultOpen={false} aria-label="App">
+<Sidebar defaultCollapsed={false} aria-label="App">
   <SidebarContent>
     <SidebarItem icon={<Home />} tooltip="Dashboard" active>Dashboard</SidebarItem>
     <SidebarItem icon={<Settings />} tooltip="Settings">Settings</SidebarItem>
@@ -140,9 +140,9 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
 
 | Prop           | Type                               | Default  | Description                                                |
 |----------------|------------------------------------|----------|------------------------------------------------------------|
-| `open`         | `boolean`                          | —        | Controlled collapsed state (`true` = expanded)             |
-| `defaultOpen`  | `boolean`                          | `true`   | Initial uncontrolled state                                 |
-| `onOpenChange` | `(open: boolean) => void`          | —        | Fired when collapse toggles                                |
+| `collapsed`         | `boolean`                     | —        | Controlled collapsed state (`true` = icons only)           |
+| `defaultCollapsed`  | `boolean`                     | `false`  | Initial uncontrolled state                                 |
+| `onCollapsedChange` | `(collapsed: boolean) => void` | —       | Fired when collapse toggles                                |
 
 ### Sub-component props
 

@@ -32,7 +32,7 @@ describe("FileUpload", () => {
   it("fires onChange with accepted files", async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<FileUpload onChange={onChange} />);
+    render(<FileUpload onFilesChange={onChange} />);
     const input = screen.getByLabelText(/upload/i) as HTMLInputElement;
     const file = new File(["abc"], "ok.txt", { type: "text/plain" });
     await user.upload(input, file);

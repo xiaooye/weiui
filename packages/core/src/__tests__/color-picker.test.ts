@@ -79,15 +79,15 @@ describe("color conversions", () => {
 
 describe("color picker: value", () => {
   it("keeps and reports a color it holds, and only asks for one the owner holds", () => {
-    const onChange = vi.fn();
-    const free = picker({ onChange });
+    const onValueChange = vi.fn();
+    const free = picker({ onValueChange });
     expect(free.getValue()).toBe("#000000");
     free.setValue("#112233");
     expect(free.getValue()).toBe("#112233");
-    expect(onChange).toHaveBeenCalledWith("#112233");
+    expect(onValueChange).toHaveBeenCalledWith("#112233");
 
     let held: string | undefined = "#ff0000";
-    const owned = picker({ value: () => held, onChange });
+    const owned = picker({ value: () => held, onValueChange });
     owned.setValue("#00ff00");
     expect(owned.getValue()).toBe("#ff0000");
     held = undefined;
@@ -95,11 +95,11 @@ describe("color picker: value", () => {
   });
 
   it("changes nothing while disabled", () => {
-    const onChange = vi.fn();
-    const controller = picker({ disabled: true, onChange });
+    const onValueChange = vi.fn();
+    const controller = picker({ disabled: true, onValueChange });
     controller.setValue("#ffffff");
     controller.pickAt({ x: 100, y: 100 }, area);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(controller.getRootProps().attributes?.["data-disabled"]).toBe("");
   });
 
@@ -134,14 +134,14 @@ describe("color picker: value", () => {
   });
 
   it("reports the color with its alpha, in the output format", () => {
-    const onChange = vi.fn();
-    const controller = picker({ defaultValue: "#ff0000", showAlpha: true, onChange });
+    const onValueChange = vi.fn();
+    const controller = picker({ defaultValue: "#ff0000", showAlpha: true, onValueChange });
     controller.getAlphaProps().listeners?.change?.({ currentTarget: { value: "0.5" } });
     expect(controller.getAlpha()).toBe(0.5);
-    expect(onChange).toHaveBeenCalledWith("#ff0000");
+    expect(onValueChange).toHaveBeenCalledWith("#ff0000");
     controller.setFormat("rgb");
     controller.setAlpha(0.25);
-    expect(onChange).toHaveBeenLastCalledWith("rgba(255, 0, 0, 0.25)");
+    expect(onValueChange).toHaveBeenLastCalledWith("rgba(255, 0, 0, 0.25)");
     expect(controller.getPreviewProps().style).toEqual({
       "background-color": "#ff0000",
       opacity: 0.25,
@@ -151,9 +151,9 @@ describe("color picker: value", () => {
 
 describe("color picker: area, sliders, field and swatches", () => {
   it("picks saturation and brightness where the pointer presses and drags", () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     const measure = vi.fn(() => area);
-    const controller = picker({ defaultValue: "#ff0000", onChange, measure });
+    const controller = picker({ defaultValue: "#ff0000", onValueChange, measure });
     const listeners = controller.getAreaProps().listeners;
     const pointer = (clientX: number, clientY: number, buttons = 1) => ({
       clientX,
@@ -163,18 +163,18 @@ describe("color picker: area, sliders, field and swatches", () => {
     });
     listeners?.mousedown?.(pointer(100, 100));
     expect(measure).toHaveBeenCalledWith("area");
-    expect(onChange).toHaveBeenLastCalledWith(hsvToHex(0, 0.5, 0.5));
+    expect(onValueChange).toHaveBeenLastCalledWith(hsvToHex(0, 0.5, 0.5));
     listeners?.mousemove?.(pointer(200, 0, 0));
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
     listeners?.mousemove?.(pointer(300, -20));
-    expect(onChange).toHaveBeenLastCalledWith("#ff0000");
+    expect(onValueChange).toHaveBeenLastCalledWith("#ff0000");
   });
 
   it("picks nothing for a color that is not hex", () => {
-    const onChange = vi.fn();
-    const controller = picker({ value: () => "oklch(0.5 0.1 20)", onChange });
+    const onValueChange = vi.fn();
+    const controller = picker({ value: () => "oklch(0.5 0.1 20)", onValueChange });
     controller.pickAt({ x: 10, y: 10 }, area);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(controller.getAreaProps().attributes?.["aria-valuetext"]).toBeUndefined();
   });
 
@@ -214,23 +214,23 @@ describe("color picker: area, sliders, field and swatches", () => {
   });
 
   it("sets the hue, keeping saturation and brightness, or full ones for a color with none", () => {
-    const onChange = vi.fn();
-    const controller = picker({ defaultValue: hsvToHex(0, 0.5, 0.5), onChange });
+    const onValueChange = vi.fn();
+    const controller = picker({ defaultValue: hsvToHex(0, 0.5, 0.5), onValueChange });
     controller.getHueProps().listeners?.change?.({ currentTarget: { value: "120" } });
-    expect(onChange).toHaveBeenLastCalledWith(hsvToHex(120, 0.5, 0.5));
+    expect(onValueChange).toHaveBeenLastCalledWith(hsvToHex(120, 0.5, 0.5));
     expect(controller.getHueProps().attributes?.value).toBe(120);
-    const black = picker({ onChange });
+    const black = picker({ onValueChange });
     black.getHueProps().listeners?.change?.({ currentTarget: { value: "240" } });
-    expect(onChange).toHaveBeenLastCalledWith("#0000ff");
+    expect(onValueChange).toHaveBeenLastCalledWith("#0000ff");
   });
 
   it("takes from the text field only what is on its way to a color", () => {
-    const onChange = vi.fn();
-    const change = picker({ onChange }).getInputProps().listeners?.change;
+    const onValueChange = vi.fn();
+    const change = picker({ onValueChange }).getInputProps().listeners?.change;
     change?.({ currentTarget: { value: "#11" } });
     change?.({ currentTarget: { value: "nope" } });
     change?.({ currentTarget: { value: "oklch(0.5 0.1 20)" } });
-    expect(onChange.mock.calls).toEqual([["#11"], ["oklch(0.5 0.1 20)"]]);
+    expect(onValueChange.mock.calls).toEqual([["#11"], ["oklch(0.5 0.1 20)"]]);
   });
 
   it("marks the chosen swatch and format, and chooses on a click", () => {

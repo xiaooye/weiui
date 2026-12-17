@@ -4,7 +4,7 @@ import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@
 
 export function TooltipDemo() {
   return (
-    <Tooltip delay={200}>
+    <Tooltip openDelay={200}>
       <TooltipTrigger>
         <Button variant="ghost">Hover or focus me</Button>
       </TooltipTrigger>

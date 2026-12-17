@@ -21,7 +21,7 @@ export function TimelineAlternateDemo() {
         title="Build failed"
         description="a11y-tests step exited 1"
         time="Yesterday"
-        color="danger"
+        color="destructive"
       />
       <TimelineItem
         title="Opened PR #481"

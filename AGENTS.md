@@ -2,9 +2,9 @@
 
 ## Architecture rules
 
-1. Choose a native WeiUI runtime when behavior/components are needed: `@weiui/react`, `@weiui/vue`, `@weiui/solid`, `@weiui/svelte`, or `@weiui/elements`. CSS-only use remains `@weiui/tokens` + `@weiui/css`.
+1. Choose a native WeiUI runtime when behavior/components are needed: `@weiui/react`, `@weiui/vue`, `@weiui/svelte`, or `@weiui/elements`. CSS-only use remains `@weiui/tokens` + `@weiui/css`.
 2. `@weiui/core` owns portable state, event intent, ARIA derivation, collections, IDs/relationships, anatomy and component metadata. It must never import a UI framework.
-3. Runtime packages render natively and never depend on another runtime package. Vue/Solid/Svelte must not route through React or Custom Elements.
+3. Runtime packages render natively and never depend on another runtime package. Vue/Svelte must not route through React or Custom Elements.
 4. Unstyled React code uses `@weiui/react/headless` (`packages/react/src/headless`): accessible compound components and hooks with no styles. The styled components are built on it; it never imports them.
 5. Heavy React integrations stay on `@weiui/react/editor`, `@weiui/react/data-table`, and `@weiui/react/chart`.
 6. `@weiui/css` is the canonical visual contract. Prefer `.wui-*`, `data-wui-component`, `data-part`, `data-state`, `data-disabled`, `data-selected`, `data-highlighted`, `data-size` and `data-variant` over framework-private styling truth.
@@ -19,7 +19,7 @@
 
 - `npx @weiui/cli list`
 - `npx @weiui/cli init --framework vue`
-- `npx @weiui/cli add Button --framework solid`
+- `npx @weiui/cli add Button --framework svelte`
 - `npx @weiui/cli describe Button`
 - MCP: `@weiui/mcp` exposes component metadata and runtime-aware examples.
 

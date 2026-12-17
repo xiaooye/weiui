@@ -9,8 +9,11 @@ export interface AlertState {
   dismissed: boolean;
 }
 export interface AlertOptions {
-  /** How severe the message is. Give an accessor when the owner can change it. */
-  variant?: Live<AlertVariant>;
+  /**
+   * How severe the message is: its intent, as `color` names it on every component. Shown as the
+   * root's `data-variant`. Give an accessor when the owner can change it.
+   */
+  color?: Live<AlertVariant>;
   /** Called when the reader closes the alert, before it is hidden. */
   onDismiss?: () => void;
 }
@@ -27,7 +30,7 @@ export interface AlertController extends Controller<AlertState> {
 
 export function createAlertController(options: AlertOptions = {}): AlertController {
   const store = createStore<AlertState>({ dismissed: false });
-  const variant = () => live(options.variant ?? "info");
+  const variant = () => live(options.color ?? "info");
   const dismiss = () => {
     if (store.getState().dismissed) return;
     // The owner hears of it first, as it did before the alert went away.

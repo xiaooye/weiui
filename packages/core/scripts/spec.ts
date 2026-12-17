@@ -15,6 +15,7 @@ import * as controllers from "../src/controllers";
 import { componentCatalog, coreComponentOf } from "../src/registry-catalog";
 import { componentFacts } from "../src/spec/facts";
 import { introspect, type PartMethodInfo } from "../src/spec/introspect";
+import { partParents } from "../src/spec/parents";
 import { controllerSamples } from "../src/spec/samples";
 import type { ComponentSpec, SpecMethod, SpecOption } from "../src/spec/types";
 
@@ -171,6 +172,28 @@ for (const spec of specs) {
 }
 const components = [...componentParts.keys()].sort();
 
+/* Where each part sits: written by hand in parents.ts, checked against the parts. */
+for (const [component, parents] of Object.entries(partParents)) {
+  const parts = componentParts.get(component);
+  if (parts === undefined) {
+    problems.push(`parents.ts: ${component} names no component of the specification`);
+    continue;
+  }
+  for (const [child, parent] of Object.entries(parents)) {
+    if (!parts.includes(child)) problems.push(`parents.ts: ${component} has no part ${child}`);
+    if (parent !== null && !parts.includes(parent))
+      problems.push(`parents.ts: ${component}.${child} sits in ${parent}, which is not its part`);
+    if (parent === child) problems.push(`parents.ts: ${component}.${child} sits in itself`);
+  }
+}
+const parentOf = (component: string, part: string): string | null => {
+  const parts = componentParts.get(component) ?? [];
+  const top = parts.includes("root") ? "root" : parts[0];
+  const listed = partParents[component]?.[part];
+  if (listed !== undefined) return listed;
+  return part === top ? null : (top ?? null);
+};
+
 /* Stability, and what the catalog must not say by hand. */
 for (const entry of componentCatalog) {
   const component = coreComponentOf(entry, components);
@@ -187,6 +210,11 @@ for (const entry of componentCatalog) {
 }
 const finished = specs.map((spec) => ({
   ...spec,
+  parts: spec.parts.map(({ name, ...part }) =>
+    spec.component === null || part.unmarked
+      ? { name, ...part }
+      : { name, parent: parentOf(spec.component, name), ...part },
+  ),
   stability:
     spec.component !== null && statusOf.get(spec.component) === "stable"
       ? ("stable" as const)

@@ -51,8 +51,6 @@ export interface FileUploadOptions<Item extends FileInfo = FileInfo> {
   progress?: Live<Readonly<Record<string, number>> | undefined>;
   /** Called with the new file list whenever it changes, whoever holds it. */
   onFilesChange?: (files: Item[]) => void;
-  /** Called with the new file list when an addition or a removal changes it. */
-  onChange?: (files: Item[]) => void;
   /** Called with each file that was turned away. */
   onError?: (rejection: FileRejection<Item>) => void;
   /** Called when the drop zone asks for the file picker: the runtime opens its own. */
@@ -144,7 +142,6 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
   const setFiles = (files: Item[]) => {
     if (options.files?.() === undefined) store.setState({ ...store.getState(), files });
     options.onFilesChange?.(files);
-    options.onChange?.(files);
   };
   const setDragOver = (dragOver: boolean) => {
     if (dragOver !== store.getState().dragOver) store.setState({ ...store.getState(), dragOver });

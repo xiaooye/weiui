@@ -46,7 +46,7 @@ import { Stepper, Step, StepSeparator } from "@weiui/react";
 
 const [active, setActive] = useState(2);
 
-<Stepper activeStep={active} onStepClick={setActive}>
+<Stepper activeStep={active} onActiveStepChange={setActive}>
   <Step label="Plan" description="Pick a plan" />
   <StepSeparator />
   <Step label="Billing" description="Payment details" />
@@ -96,7 +96,7 @@ import { Stepper, Step, Button } from "@weiui/react";
 |------------------|-----------------------------------|-----------------|----------------------------------------------------------|
 | `activeStep`     | `number`                          | —               | Index of the step the user is on                         |
 | `orientation`    | `"horizontal" \| "vertical"`      | `"horizontal"`  | Layout direction                                         |
-| `onStepClick`    | `(index: number) => void`         | —               | Enable step indicators as buttons                        |
+| `onActiveStepChange` | `(index: number) => void`     | —               | Enable step indicators as buttons                        |
 
 ### Step / StepSeparator props
 
@@ -115,7 +115,7 @@ import { Stepper, Step, Button } from "@weiui/react";
 - The active step gets `aria-current="step"` per the WAI-ARIA Authoring Practices pattern.
 - Completed / active / error state is conveyed via `data-completed` / `data-active` / `data-error` so screen readers announce only the label + description, not decorative glyphs.
 - Connectors have `aria-hidden="true"` — they're visual, not content.
-- When `onStepClick` is supplied, indicators become `role="button"` with `tabIndex="0"` and are keyboard-activatable (Enter + Space).
+- When `onActiveStepChange` is supplied, indicators become `role="button"` with `tabIndex="0"` and are keyboard-activatable (Enter + Space).
 - Label the entire surface with `aria-label` (e.g. `"Signup progress"`) for a meaningful screen-reader name.
 
 ---
@@ -155,7 +155,7 @@ import { Timeline, TimelineItem } from "@weiui/react";
 <Timeline mode="alternate">
   <TimelineItem title="Deployed" color="success" time="2h ago" />
   <TimelineItem title="Merged PR" color="info" time="5h ago" />
-  <TimelineItem title="Build failed" color="danger" time="Yesterday" />
+  <TimelineItem title="Build failed" color="destructive" time="Yesterday" />
 </Timeline>
 ```
 
@@ -195,7 +195,7 @@ const [expanded, setExpanded] = useState(false);
 | `title`        | `ReactNode`                                                    | —           | Event heading                            |
 | `description`  | `ReactNode`                                                    | —           | Supporting text                          |
 | `time`         | `ReactNode`                                                    | —           | Timestamp (prefer a `<time>` element)    |
-| `color`        | `"default" \| "primary" \| "success" \| "warning" \| "danger" \| "info"` | `"default"` | Dot color                |
+| `color`        | `"default" \| "primary" \| "success" \| "warning" \| "destructive" \| "info"` | `"default"` | Dot color                |
 | `dot`          | `ReactNode`                                                    | —           | Custom dot (e.g. an icon)                |
 
 ### Timeline accessibility

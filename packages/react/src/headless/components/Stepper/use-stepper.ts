@@ -11,7 +11,7 @@ export interface UseStepperOptions {
   defaultActiveStep?: number;
   orientation?: "horizontal" | "vertical";
   /** Called with the step the user picks. While it is given, the steps can be picked. */
-  onStepClick?: (index: number) => void;
+  onActiveStepChange?: (index: number) => void;
 }
 
 /**
@@ -27,8 +27,8 @@ export function useStepper(options: UseStepperOptions): StepperController {
       defaultActiveStep: options.defaultActiveStep,
       activeStep: () => latest.current.activeStep,
       orientation: () => latest.current.orientation ?? "horizontal",
-      clickable: () => Boolean(latest.current.onStepClick),
-      onStepSelect: (index) => latest.current.onStepClick?.(index),
+      clickable: () => Boolean(latest.current.onActiveStepChange),
+      onActiveStepChange: (index) => latest.current.onActiveStepChange?.(index),
     }),
   );
   return controller;

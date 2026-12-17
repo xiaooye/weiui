@@ -8,14 +8,16 @@ import { useSelectContext } from "./SelectContext";
 export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {
   value: string;
   children: ReactNode;
+  /** An option that cannot be chosen: the arrows pass over it and a click does nothing. */
+  disabled?: boolean;
 }
 
-export function SelectItem({ value, children, ...props }: SelectItemProps) {
+export function SelectItem({ value, children, disabled, ...props }: SelectItemProps) {
   const { controller, options } = useSelectContext();
   useUniqueValue(controller, "Select", "SelectItem", value);
   // The trigger shows a chosen item by its text, when the item is plain text.
   const label = typeof children === "string" ? children : value;
-  const ref = useListboxOption(options, { value, label });
+  const ref = useListboxOption(options, { value, label, disabled });
 
   // An option takes no focus: the list holds it and points at the highlighted option.
   return (

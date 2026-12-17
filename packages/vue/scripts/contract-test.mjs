@@ -19,5 +19,5 @@ for (const name of required)
     throw new Error(`missing Vue export: ${name}`);
 if (!source.includes('from "vue"') || !source.includes('from "@weiui/core"'))
   throw new Error("Vue runtime must use Vue and WeiUI Core directly");
-for (const banned of ["react", "react-dom", "solid-js", 'from "svelte"'])
+for (const banned of ["react", "react-dom", 'from "svelte"'])
   if (source.includes(banned)) throw new Error(`Vue runtime crosses framework boundary: ${banned}`);

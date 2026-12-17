@@ -2,6 +2,7 @@ import {
   type CollectionItem,
   createTransferController,
   type ListboxFilter,
+  type TransferChangeDetails,
   type TransferController,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
@@ -21,10 +22,8 @@ export interface UseTransferOptions<Item extends CollectionItem> {
   targetValues?: readonly string[];
   /** The target values at first, when the transfer holds its own. */
   defaultTargetValues?: readonly string[];
-  /** Called with the target values a move asks for. */
-  onTargetValuesChange?: (values: string[]) => void;
-  /** Called with both lists as a move leaves them. */
-  onChange?: (source: Item[], target: Item[]) => void;
+  /** Called with the target values a move asks for, and both lists as the move leaves them. */
+  onTargetValuesChange?: (values: string[], details: TransferChangeDetails<Item>) => void;
   /** Whether an item is among those a list's search asks for; Core's `labelContains` while absent. */
   filter?: ListboxFilter<Item>;
   sourceTitle?: string;
@@ -47,8 +46,8 @@ export function useTransfer<Item extends CollectionItem>(
       targetItems: () => latest.current.targetItems ?? NONE,
       targetValues: () => latest.current.targetValues,
       defaultTargetValues: options.defaultTargetValues,
-      onTargetValuesChange: (values) => latest.current.onTargetValuesChange?.(values),
-      onChange: (source, target) => latest.current.onChange?.(source, target),
+      onTargetValuesChange: (values, details) =>
+        latest.current.onTargetValuesChange?.(values, details),
       filter: () => latest.current.filter,
       sourceTitle: () => latest.current.sourceTitle ?? "Available",
       targetTitle: () => latest.current.targetTitle ?? "Selected",

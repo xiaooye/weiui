@@ -22,8 +22,8 @@ import { Calendar } from "@weiui/react";
 
 const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
-<Calendar onChange={(date) => console.log(date)} />
-<Calendar value={selectedDate} onChange={setSelectedDate} />
+<Calendar onValueChange={(date) => console.log(date)} />
+<Calendar value={selectedDate} onValueChange={setSelectedDate} />
 <Calendar minDate={new Date(2026, 0, 1)} maxDate={new Date(2026, 11, 31)} />
 ```
 
@@ -55,7 +55,7 @@ The full month grid supports keyboard navigation:
 |------|------|---------|-------------|
 | value | `Date` | — | Selected date |
 | defaultValue | `Date` | — | Initial date |
-| onChange | `(date: Date) => void` | — | Date selection handler |
+| onValueChange | `(date: Date) => void` | — | Date selection handler |
 | minDate | `Date` | — | Earliest selectable date |
 | maxDate | `Date` | — | Latest selectable date |
 | isDateDisabled | `(date: Date) => boolean` | — | Predicate for disabling arbitrary dates (e.g. weekends, blackout days) |
@@ -85,8 +85,8 @@ import { DatePicker } from "@weiui/react";
 
 const [date, setDate] = useState<Date | undefined>(new Date());
 
-<DatePicker placeholder="Pick a date" onChange={(date) => console.log(date)} />
-<DatePicker value={date} onChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
+<DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
 
 {/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
@@ -100,8 +100,8 @@ import { DatePicker } from "@weiui/react";
 
 const [date, setDate] = useState<Date | undefined>(new Date());
 
-<DatePicker placeholder="Pick a date" onChange={(date) => console.log(date)} />
-<DatePicker value={date} onChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
+<DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
+<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
 
 {/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
@@ -112,7 +112,7 @@ const [date, setDate] = useState<Date | undefined>(new Date());
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | value | `Date` | — | Selected date |
-| onChange | `(date: Date) => void` | — | Date selection handler |
+| onValueChange | `(date: Date) => void` | — | Date selection handler |
 | placeholder | `string` | `"Select date..."` | Trigger button text |
 | minDate | `Date` | — | Earliest selectable date |
 | maxDate | `Date` | — | Latest selectable date |

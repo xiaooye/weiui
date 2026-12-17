@@ -310,24 +310,24 @@ describe("WUI105 looks at what the consumer passed", () => {
   it("names the prop the consumer passed on a sidebar, and is quiet when none is", () => {
     render(<Sidebar aria-label="App">{null}</Sidebar>);
     render(
-      <Sidebar defaultOpen={false} aria-label="App">
+      <Sidebar defaultCollapsed={false} aria-label="App">
         {null}
       </Sidebar>,
     );
     expect(warned("WUI105")).toEqual([]);
     render(
-      <Sidebar open aria-label="App">
+      <Sidebar collapsed aria-label="App">
         {null}
       </Sidebar>,
     );
     expect(warned("WUI105")).toHaveLength(1);
-    expect(warned("WUI105")[0]).toContain("`open`");
-    expect(warned("WUI105")[0]).not.toContain("collapsed");
+    expect(warned("WUI105")[0]).toContain("`collapsed`");
+    expect(warned("WUI105")[0]).toContain("`onCollapsedChange`");
   });
 
-  it("takes onChange as the handler where a component names it so", () => {
-    render(<Rating value={2} onChange={() => {}} label="Stars" />);
-    render(<Slider value={2} onChange={() => {}} label="Volume" />);
+  it("takes onValueChange as the handler of a value", () => {
+    render(<Rating value={2} onValueChange={() => {}} label="Stars" />);
+    render(<Slider value={2} onValueChange={() => {}} label="Volume" />);
     expect(warned("WUI105")).toEqual([]);
     render(<Slider value={2} label="Volume" />);
     expect(warned("WUI105")).toHaveLength(1);

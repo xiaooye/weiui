@@ -13,12 +13,12 @@ import { cn } from "../../utils/cn";
 export interface ToggleGroupProps {
   /** Selection mode: one item or many. @default "single" */
   type?: "single" | "multiple";
-  /** Controlled selected value(s). Pair with onChange. */
+  /** Controlled selected value(s). Pair with onValueChange. */
   value?: string | string[];
   /** Initial selected value(s) for uncontrolled mode. */
   defaultValue?: string | string[];
   /** Called when the selection changes. */
-  onChange?: (value: string | string[]) => void;
+  onValueChange?: (value: string | string[]) => void;
   /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
   /** Additional CSS classes merged onto the root element. */
@@ -68,7 +68,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
       type = "single",
       value: controlled,
       defaultValue,
-      onChange,
+      onValueChange,
       disabled,
       className,
       children,
@@ -81,8 +81,8 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
     },
     ref,
   ) => {
-    useOwnerHeldDiagnostics("ToggleGroup", { value: controlled, onChange, disabled }, [
-      ["value", "onChange"],
+    useOwnerHeldDiagnostics("ToggleGroup", { value: controlled, onValueChange, disabled }, [
+      ["value", "onValueChange"],
     ]);
     const controller = useToggleGroup({
       diagnostics: false,
@@ -90,7 +90,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
       defaultValue: asList(defaultValue),
       value: asList(controlled),
       // Single mode reports one value, `""` for none; multiple mode the list.
-      onValueChange: (next) => onChange?.(type === "single" ? (next[0] ?? "") : next),
+      onValueChange: (next) => onValueChange?.(type === "single" ? (next[0] ?? "") : next),
       disabled,
       orientation,
       label,
@@ -131,7 +131,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
 ToggleGroup.displayName = "ToggleGroup";
 
 export interface ToggleGroupItemProps {
-  /** Unique value identifying this item. Reported to the ToggleGroup onChange. */
+  /** Unique value identifying this item. Reported to the ToggleGroup onValueChange. */
   value: string;
   /** Disables this item independently of the group. */
   disabled?: boolean;

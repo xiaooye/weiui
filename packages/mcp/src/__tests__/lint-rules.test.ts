@@ -75,6 +75,7 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       '<Tabs defaultValue="a" />',
       "<Dialog open={open} onOpenChange={setOpen} />",
       "<Tabs {...props} value={tab} />",
+      "<Stepper activeStep={step} />",
     ],
   },
   WUI007: {

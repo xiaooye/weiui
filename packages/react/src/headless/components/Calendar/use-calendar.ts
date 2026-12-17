@@ -19,9 +19,9 @@ export interface UseCalendarOptions {
   /** The chosen day, when the owner holds it. */
   value?: Date;
   /** Called with the day a choice asks for, in single mode. */
-  onChange?: (date: Date) => void;
+  onValueChange?: (date: Date) => void;
   /** The chosen span, when the owner holds it, in range mode. */
-  rangeValue?: CalendarRange;
+  range?: CalendarRange;
   /** Called with a span once both of its ends are chosen. */
   onRangeChange?: (range: [Date, Date]) => void;
   minDate?: Date;
@@ -57,8 +57,8 @@ export function useCalendar(options: UseCalendarOptions): CalendarController {
       mode: () => latest.current.mode ?? "single",
       // A `null` from an owner who meant no value has always left the calendar to itself.
       value: () => latest.current.value ?? undefined,
-      onValueChange: (date) => latest.current.onChange?.(date),
-      range: () => latest.current.rangeValue,
+      onValueChange: (date) => latest.current.onValueChange?.(date),
+      range: () => latest.current.range,
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
       min: () => latest.current.minDate,
       max: () => latest.current.maxDate,

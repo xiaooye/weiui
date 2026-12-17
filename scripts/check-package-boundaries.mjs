@@ -3,16 +3,14 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const runtimes = ["react", "vue", "solid", "svelte", "elements"];
+const runtimes = ["react", "vue", "svelte", "elements"];
 const bannedCore = [
   "react",
   "react-dom",
   "vue",
-  "solid-js",
   "svelte",
   "@weiui/react",
   "@weiui/vue",
-  "@weiui/solid",
   "@weiui/svelte",
   "@weiui/elements",
 ];

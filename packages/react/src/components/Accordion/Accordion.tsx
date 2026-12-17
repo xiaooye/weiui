@@ -11,12 +11,13 @@ import { useUniqueValue } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
-export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
+export interface AccordionProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Expansion mode — only one item at a time or many. @default "single" */
   type?: "single" | "multiple";
   /** Initial expanded item values for uncontrolled mode. @default [] */
-  defaultExpanded?: string[];
-  /** Controlled expanded values. When provided, `defaultExpanded` is ignored. */
+  defaultValue?: string[];
+  /** Controlled expanded values. When provided, `defaultValue` is ignored. */
   value?: string[];
   /** Called with the new expanded-values array whenever an item toggles. */
   onValueChange?: (value: string[]) => void;
@@ -24,14 +25,14 @@ export interface AccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "on
 
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
   (
-    { type = "single", defaultExpanded = [], value, onValueChange, className, children, ...props },
+    { type = "single", defaultValue = [], value, onValueChange, className, children, ...props },
     ref,
   ) => {
     // The panels stay rendered and `inert` while closed: the stylesheet collapses them, animated.
     const controller = useAccordion({
       id: props.id,
       type,
-      defaultValue: defaultExpanded,
+      defaultValue,
       value,
       onValueChange,
       closedContent: "inert",

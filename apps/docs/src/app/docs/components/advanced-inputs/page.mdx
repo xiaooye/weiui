@@ -29,13 +29,13 @@ A range slider with min/max/step support and full keyboard navigation.
 import { Slider } from "@weiui/react";
 
 <Slider defaultValue={40} />
-<Slider min={0} max={200} step={10} defaultValue={100} onChange={(v) => console.log(v)} />
+<Slider min={0} max={200} step={10} defaultValue={100} onValueChange={(v) => console.log(v)} />
 <Slider disabled defaultValue={60} />
 ```
 
 ### Range mode
 
-Pass `mode="range"` with a `[low, high]` tuple and subscribe via `onRangeChange`. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.
+Pass `mode="range"` with a `[low, high]` tuple and subscribe via `onValueChange`, which then gets the pair. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.
 
 <Preview label="Slider range + tooltip">
   <SliderRangeDemo />
@@ -53,7 +53,7 @@ const [priceRange, setPriceRange] = useState<[number, number]>([20, 120]);
   max={200}
   step={5}
   value={priceRange}
-  onRangeChange={setPriceRange}
+  onValueChange={setPriceRange}
   showTooltip
   formatTooltip={(v) => `$${v}`}
 />
@@ -69,8 +69,7 @@ const [priceRange, setPriceRange] = useState<[number, number]>([20, 120]);
 | mode | `"single" \| "range"` | `"single"` | Single thumb or two-thumb range |
 | value | `number \| [number, number]` | — | Controlled value (tuple in range mode) |
 | defaultValue | `number \| [number, number]` | `0` / `[min, max]` | Initial uncontrolled value |
-| onChange | `(value: number) => void` | — | Called on value change (single mode) |
-| onRangeChange | `(value: [number, number]) => void` | — | Called on value change (range mode) |
+| onValueChange | `(value: number) => void` / `(value: [number, number]) => void` | — | Called on value change: a number, or the pair in range mode |
 | showTooltip | `boolean` | `false` | Shows a tooltip over the active thumb while hovered or dragged |
 | formatTooltip | `(value: number) => string` | — | Formats the tooltip text |
 | disabled | `boolean` | `false` | Disables the slider |
@@ -101,8 +100,8 @@ const [rating, setRating] = useState(3);
 const [halfRating, setHalfRating] = useState(2.5);
 
 <Rating defaultValue={3} />
-<Rating value={rating} onChange={setRating} />
-<Rating allowHalf value={halfRating} onChange={setHalfRating} />
+<Rating value={rating} onValueChange={setRating} />
+<Rating allowHalf value={halfRating} onValueChange={setHalfRating} />
 <Rating readOnly defaultValue={4} />
 <Rating disabled defaultValue={2} />
 ```
@@ -114,7 +113,7 @@ const [halfRating, setHalfRating] = useState(2.5);
 | max | `number` | `5` | Number of stars |
 | value | `number` | — | Controlled value |
 | defaultValue | `number` | `0` | Initial uncontrolled value |
-| onChange | `(value: number) => void` | — | Called when a star is clicked |
+| onValueChange | `(value: number) => void` | — | Called when a star is clicked |
 | allowHalf | `boolean` | `false` | Clicking the left half of a star sets value to `N - 0.5`; ArrowRight/ArrowLeft step by `0.5` |
 | disabled | `boolean` | `false` | Disables all interactions |
 | readOnly | `boolean` | `false` | Prevents changes, still focusable |
@@ -145,7 +144,7 @@ Numeric input with increment/decrement buttons and keyboard step control.
 import { InputNumber } from "@weiui/react";
 
 <InputNumber defaultValue={5} />
-<InputNumber min={0} max={100} step={5} defaultValue={50} onChange={(v) => console.log(v)} />
+<InputNumber min={0} max={100} step={5} defaultValue={50} onValueChange={(v) => console.log(v)} />
 <InputNumber disabled defaultValue={10} />
 ```
 
@@ -181,7 +180,7 @@ import { InputNumber } from "@weiui/react";
 | step | `number` | `1` | Step for increment/decrement |
 | value | `number` | — | Controlled value |
 | defaultValue | `number` | `0` | Initial uncontrolled value |
-| onChange | `(value: number) => void` | — | Called on value change |
+| onValueChange | `(value: number) => void` | — | Called on value change |
 | disabled | `boolean` | `false` | Disables the control |
 | formatOptions | `Intl.NumberFormatOptions` | — | Currency / percent / locale number formatting |
 | locale | `string` | `"en-US"` | BCP-47 locale tag passed to `Intl.NumberFormat` |
@@ -215,9 +214,9 @@ import { InputOTP } from "@weiui/react";
 
 const [otp, setOtp] = useState("");
 
-<InputOTP onChange={(value) => console.log(value)} />
-<InputOTP length={4} onChange={(value) => console.log(value)} />
-<InputOTP value={otp} onChange={setOtp} />
+<InputOTP onValueChange={(value) => console.log(value)} />
+<InputOTP length={4} onValueChange={(value) => console.log(value)} />
+<InputOTP value={otp} onValueChange={setOtp} />
 ```
 
 ### Props
@@ -227,7 +226,7 @@ const [otp, setOtp] = useState("");
 | length | `number` | `6` | Number of digit slots |
 | value | `string` | — | Controlled value |
 | defaultValue | `string` | `""` | Initial uncontrolled value |
-| onChange | `(value: string) => void` | — | Called when any slot changes |
+| onValueChange | `(value: string) => void` | — | Called when any slot changes |
 | disabled | `boolean` | `false` | Disables all slots |
 
 ### Accessibility
@@ -259,7 +258,7 @@ const options = [
 ];
 const [value, setValue] = useState("");
 
-<AutoComplete options={options} onChange={setValue} />`}
+<AutoComplete options={options} onValueChange={setValue} />`}
 >
   <AutoCompleteDemo />
 </Preview>
@@ -277,7 +276,7 @@ const [value, setValue] = useState("");
 const [results, setResults] = useState(options);
 const [isFetching, setIsFetching] = useState(false);
 
-<AutoComplete options={options} onChange={setValue} />
+<AutoComplete options={options} onValueChange={setValue} />
 
 {/* Async loading state: swap `results` and `isFetching` as your request resolves */}
 <AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
@@ -289,8 +288,8 @@ const [isFetching, setIsFetching] = useState(false);
 |------|------|---------|-------------|
 | options | `{ value: string; label: string }[]` | — | Suggestion list |
 | value | `string` | — | Controlled selected option value |
-| onChange | `(value: string) => void` | — | Fires when a suggestion is picked |
-| onInputChange | `(input: string) => void` | — | Fires as the user types in the text box |
+| onValueChange | `(value: string) => void` | — | Fires when a suggestion is picked |
+| onInputValueChange | `(input: string) => void` | — | Fires as the user types in the text box |
 | placeholder | `string` | — | Input placeholder |
 | emptyText | `string` | `"No results"` | Message shown when the filter has no matches |
 | loading | `boolean` | `false` | Shows a loading row inside the dropdown |
@@ -321,7 +320,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onChange={setValues} placeholder="Pick teams" />`}
+<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />`}
 >
   <MultiSelectDemo />
 </Preview>
@@ -338,7 +337,7 @@ const options = [
 ];
 const [values, setValues] = useState<string[]>([]);
 
-<MultiSelect options={options} onChange={setValues} placeholder="Pick teams" />
+<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />
 ```
 
 ### Props
@@ -348,7 +347,7 @@ const [values, setValues] = useState<string[]>([]);
 | options | `{ value: string; label: string }[]` | — | Available options |
 | value | `string[]` | — | Controlled selected values |
 | defaultValue | `string[]` | `[]` | Initial uncontrolled values |
-| onChange | `(values: string[]) => void` | — | Called when selection changes |
+| onValueChange | `(values: string[]) => void` | — | Called when selection changes |
 | placeholder | `string` | `"Select..."` | Text shown when nothing is selected |
 | disabled | `boolean` | `false` | Disables the control |
 
@@ -374,9 +373,9 @@ import { FileUpload } from "@weiui/react";
 <FileUpload
   accept="image/*"
   maxSize={5 * 1024 * 1024}
-  onChange={(files) => console.log(files)}
+  onFilesChange={(files) => console.log(files)}
   onError={({ reason, file, message }) => {
-    toast.error(`${file.name}: ${message}`);
+    toast.destructive(`${file.name}: ${message}`);
   }}
 />
 ```
@@ -393,7 +392,7 @@ import { FileUpload } from "@weiui/react";
 | multiple | `boolean` | `false` | Allow multiple files |
 | maxSize | `number` | — | Max bytes per file |
 | maxFiles | `number` | — | Max file count when `multiple` is true |
-| onChange | `(files: File[]) => void` | — | Called when files are added or removed |
+| onFilesChange | `(files: File[]) => void` | — | Called when files are added or removed |
 | onError | `(err: { reason: "type" \| "size" \| "count"; file: File; message: string }) => void` | — | Called when a file is rejected |
 | label | `string` | `"Click or drag files here"` | Dropzone label text |
 | hint | `string` | — | Optional helper text under the label |

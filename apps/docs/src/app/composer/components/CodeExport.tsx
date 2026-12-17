@@ -23,14 +23,12 @@ interface Props {
 const FILE_EXT: Record<CodeMode, string> = {
   jsx: "tsx",
   vue: "vue",
-  solid: "tsx",
   svelte: "svelte",
   elements: "html",
 };
 const LABEL: Record<CodeMode, string> = {
   jsx: "React",
   vue: "Vue",
-  solid: "Solid",
   svelte: "Svelte",
   elements: "HTML / Elements",
 };
@@ -45,7 +43,7 @@ export function CodeExport({ tree, codeMode, onCodeModeChange }: Props) {
       await navigator.clipboard.writeText(code);
       toast.success("Copied to clipboard");
     } catch {
-      toast.error("Copy failed");
+      toast.destructive("Copy failed");
     }
   };
   const download = () => {
@@ -66,7 +64,7 @@ export function CodeExport({ tree, codeMode, onCodeModeChange }: Props) {
           <ToggleGroup
             type="single"
             value={codeMode}
-            onChange={(v) => {
+            onValueChange={(v) => {
               const next = Array.isArray(v) ? v[0] : v;
               if (next) onCodeModeChange(next as CodeMode);
             }}

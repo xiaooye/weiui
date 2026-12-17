@@ -19,12 +19,12 @@ export interface CalendarDayInfo {
 }
 
 export interface CalendarProps {
-  /** Controlled date value in single-mode. Pair with onChange. */
+  /** Controlled date value in single-mode. Pair with onValueChange. */
   value?: Date;
   /** Initial date for uncontrolled single-mode. */
   defaultValue?: Date;
   /** Called when the selected date changes in single-mode. */
-  onChange?: (date: Date) => void;
+  onValueChange?: (date: Date) => void;
   /** Earliest selectable date. Dates before this are disabled. */
   minDate?: Date;
   /** Latest selectable date. Dates after this are disabled. */
@@ -44,7 +44,7 @@ export interface CalendarProps {
   /** "single" selects a date; "range" selects a [start, end] pair. */
   mode?: "single" | "range";
   /** Range-mode value. */
-  rangeValue?: [Date | null, Date | null];
+  range?: [Date | null, Date | null];
   /** Fires when a range selection changes. */
   onRangeChange?: (range: [Date, Date]) => void;
   /** Render dropdowns in the header for fast month/year navigation. */

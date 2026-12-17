@@ -9,14 +9,7 @@ import { reactFixtures } from "./fixtures";
  * reason. Each still runs, as a test expected to fail: once the component is fixed it passes, the
  * run fails, and the line comes out of this list.
  */
-const knownFailures: Record<string, string> = {
-  "Select/disabled-option-is-inert":
-    "SelectItem has no `disabled` prop: Core never learns an option is disabled, so the arrows land on it and a click chooses it",
-  "Select/focus-stays-on-combobox":
-    "SelectContent moves DOM focus to the listbox as it opens; the APG pattern keeps it on the combobox",
-  "Combobox/disabled-option-is-inert":
-    "ComboboxItem has no `disabled` prop: Core never learns an option is disabled, so the arrows land on it and a click chooses it",
-};
+const knownFailures: Record<string, string> = {};
 
 const driver = createReactDriver();
 afterEach(() => driver.cleanup());

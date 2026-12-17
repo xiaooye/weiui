@@ -16,9 +16,9 @@ export interface UseDatePickerOptions {
   /** The chosen date, when the owner holds it. */
   value?: Date;
   /** Called with the date a choice asks for; `null` when it is cleared. */
-  onChange?: (date: Date | null) => void;
+  onValueChange?: (date: Date | null) => void;
   /** The chosen span, when the owner holds it, in range mode. */
-  rangeValue?: CalendarRange;
+  range?: CalendarRange;
   /** Called with a span once both of its ends are chosen. */
   onRangeChange?: (range: [Date, Date]) => void;
   disabled?: boolean;
@@ -50,8 +50,8 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       mode: () => latest.current.mode ?? "single",
       // A `null` from an owner who meant no value has always left the picker to itself.
       value: () => latest.current.value ?? undefined,
-      onValueChange: (next) => latest.current.onChange?.(next),
-      range: () => latest.current.rangeValue,
+      onValueChange: (next) => latest.current.onValueChange?.(next),
+      range: () => latest.current.range,
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,

@@ -7,13 +7,15 @@ import { useComboboxContext } from "./ComboboxContext";
 export interface ComboboxItemProps extends HTMLAttributes<HTMLDivElement> {
   value: string;
   children: ReactNode;
+  /** An option that cannot be chosen: the arrows pass over it and a click does nothing. */
+  disabled?: boolean;
 }
 
-export function ComboboxItem({ value, children, ...props }: ComboboxItemProps) {
+export function ComboboxItem({ value, children, disabled, ...props }: ComboboxItemProps) {
   const { controller, options } = useComboboxContext();
   // Choosing an item writes its text into the input, when the item is plain text.
   const label = typeof children === "string" ? children : value;
-  const ref = useListboxOption(options, { value, label });
+  const ref = useListboxOption(options, { value, label, disabled });
 
   // An option takes no focus: the input keeps it and points at the highlighted option.
   return (

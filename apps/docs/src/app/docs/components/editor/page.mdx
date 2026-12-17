@@ -19,8 +19,8 @@ import { Editor } from "@weiui/react/editor";
 
 const [content, setContent] = useState("");
 
-<Editor placeholder="Start writing..." onChange={(html) => console.log(html)} />
-<Editor value={content} onChange={setContent} />
+<Editor placeholder="Start writing..." onValueChange={(html) => console.log(html)} />
+<Editor value={content} onValueChange={setContent} />
 <Editor disabled />
 ```
 
@@ -59,7 +59,7 @@ Without `onImageUpload` the button falls back to a URL prompt.
 
 ### Markdown export
 
-Pair `onChange` (HTML) with `onChangeMarkdown` (markdown source), or pull either from the forwarded ref.
+Pair `onValueChange` (HTML) with `onMarkdownChange` (markdown source), or pull either from the forwarded ref.
 
 ```tsx
 import { useRef } from "react";
@@ -74,7 +74,7 @@ function logContent() {
 
 <Editor
   ref={ref}
-  onChangeMarkdown={(md) => console.log(md)}
+  onMarkdownChange={(md) => console.log(md)}
 />
 ```
 
@@ -136,8 +136,8 @@ import Table from "@tiptap/extension-table";
 |------|------|---------|-------------|
 | value | `string` | — | Controlled HTML content |
 | defaultValue | `string` | `""` | Initial content |
-| onChange | `(html: string) => void` | — | HTML change handler |
-| onChangeMarkdown | `(md: string) => void` | — | Markdown change handler (fires alongside `onChange`) |
+| onValueChange | `(html: string) => void` | — | HTML change handler |
+| onMarkdownChange | `(md: string) => void` | — | Markdown change handler (fires alongside `onValueChange`) |
 | placeholder | `string` | `"Write something..."` | Placeholder text |
 | disabled | `boolean` | `false` | Disables editing |
 | label | `string` | `"Rich text editor"` | ARIA label |

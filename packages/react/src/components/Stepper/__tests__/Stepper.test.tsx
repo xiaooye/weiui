@@ -97,7 +97,7 @@ describe("Stepper", () => {
       const user = userEvent.setup();
       const onStepClick = vi.fn();
       render(
-        <Stepper activeStep={1} onStepClick={onStepClick}>
+        <Stepper activeStep={1} onActiveStepChange={onStepClick}>
           <Step label="A" />
           <Step label="B" />
           <Step label="C" />
@@ -109,7 +109,7 @@ describe("Stepper", () => {
 
     it("renders clickable steps with role=button", () => {
       render(
-        <Stepper activeStep={0} onStepClick={vi.fn()}>
+        <Stepper activeStep={0} onActiveStepChange={vi.fn()}>
           <Step label="A" />
         </Stepper>,
       );

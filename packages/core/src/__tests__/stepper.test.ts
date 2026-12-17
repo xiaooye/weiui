@@ -57,20 +57,20 @@ describe("stepper: picking a step", () => {
   };
 
   it("is not offered unless the steps are clickable", () => {
-    const onStepSelect = vi.fn();
-    const stepper = controller({ onStepSelect });
+    const onActiveStepChange = vi.fn();
+    const stepper = controller({ onActiveStepChange });
     const props = stepper.getStepProps(0);
     expect(props.attributes?.role).toBeUndefined();
     expect(props.attributes?.tabindex).toBeUndefined();
     expect(props.attributes?.["data-clickable"]).toBeUndefined();
     props.listeners?.click?.({});
     props.listeners?.keydown?.(key("Enter"));
-    expect(onStepSelect).not.toHaveBeenCalled();
+    expect(onActiveStepChange).not.toHaveBeenCalled();
   });
 
   it("makes each step a button, picked by click, Enter or Space", () => {
-    const onStepSelect = vi.fn();
-    const stepper = controller({ clickable: true, activeStep: () => 1, onStepSelect });
+    const onActiveStepChange = vi.fn();
+    const stepper = controller({ clickable: true, activeStep: () => 1, onActiveStepChange });
     expect(stepper.getStepProps(0).attributes).toMatchObject({
       role: "button",
       tabindex: 0,
@@ -81,19 +81,19 @@ describe("stepper: picking a step", () => {
     stepper.getStepProps(2).listeners?.keydown?.(enter);
     expect(enter.preventDefault).toHaveBeenCalled();
     stepper.getStepProps(1).listeners?.keydown?.(key(" "));
-    expect(onStepSelect.mock.calls).toEqual([[0], [2], [1]]);
+    expect(onActiveStepChange.mock.calls).toEqual([[0], [2], [1]]);
   });
 
   it("leaves other keys alone, and keys meant for a control inside the step", () => {
-    const onStepSelect = vi.fn();
-    const stepper = controller({ clickable: true, onStepSelect });
+    const onActiveStepChange = vi.fn();
+    const stepper = controller({ clickable: true, onActiveStepChange });
     const tab = key("Tab");
     const inside = key("Enter", false);
     stepper.getStepProps(1).listeners?.keydown?.(tab);
     stepper.getStepProps(1).listeners?.keydown?.(inside);
     expect(tab.preventDefault).not.toHaveBeenCalled();
     expect(inside.preventDefault).not.toHaveBeenCalled();
-    expect(onStepSelect).not.toHaveBeenCalled();
+    expect(onActiveStepChange).not.toHaveBeenCalled();
   });
 
   it("moves itself by default, and only asks when the owner holds the step", () => {
@@ -103,11 +103,11 @@ describe("stepper: picking a step", () => {
     expect(own.getStepProps(2).attributes).toMatchObject({ "aria-current": "step" });
 
     let held = 0;
-    const onStepSelect = vi.fn();
-    const owned = controller({ clickable: () => true, activeStep: () => held, onStepSelect });
+    const onActiveStepChange = vi.fn();
+    const owned = controller({ clickable: () => true, activeStep: () => held, onActiveStepChange });
     const before = owned.getState();
     owned.getStepProps(2).listeners?.click?.({});
-    expect(onStepSelect).toHaveBeenLastCalledWith(2);
+    expect(onActiveStepChange).toHaveBeenLastCalledWith(2);
     expect(owned.getActiveStep()).toBe(0);
     expect(owned.getState()).toBe(before);
     held = 2;

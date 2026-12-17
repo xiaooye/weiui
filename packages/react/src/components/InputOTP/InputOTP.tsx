@@ -10,12 +10,12 @@ export type InputOTPPattern = "numeric" | "alphanumeric" | RegExp;
 export interface InputOTPProps {
   /** Number of character slots. @default 6 */
   length?: number;
-  /** Controlled value. Pair with onChange. */
+  /** Controlled value. Pair with onValueChange. */
   value?: string;
   /** Initial value for uncontrolled mode. */
   defaultValue?: string;
   /** Called when the value changes. */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Fires when all `length` slots are filled. Receives the complete value. */
   onComplete?: (value: string) => void;
   /** Restrict input to numeric, alphanumeric, or a custom RegExp per character. */
@@ -36,7 +36,7 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
       length = 6,
       value: controlled,
       defaultValue = "",
-      onChange,
+      onValueChange,
       onComplete,
       pattern,
       groups,
@@ -52,7 +52,7 @@ export const InputOTP = forwardRef<HTMLDivElement, InputOTPProps>(
       pattern,
       groups,
       disabled,
-      onChange,
+      onValueChange,
       onComplete,
     });
 

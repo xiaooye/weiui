@@ -35,7 +35,7 @@ export interface UseAutoCompleteOptions {
   /** Whether an item is among those the text asks for; Core's `labelContains` while absent. */
   filter?: ListboxFilter;
   /** Enter, with no item highlighted, takes the text itself as the value. */
-  allowsCustomValue?: boolean;
+  allowCustomValue?: boolean;
   disabled?: boolean;
   /** The list shows its loading status in place of items. */
   loading?: boolean;
@@ -65,7 +65,7 @@ export function useAutoComplete(options: UseAutoCompleteOptions): ComboboxContro
       onInputValueChange: (next) => latest.current.onInputValueChange?.(next),
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
-      allowsCustomValue: () => latest.current.allowsCustomValue ?? false,
+      allowCustomValue: () => latest.current.allowCustomValue ?? false,
       disabled: () => latest.current.disabled ?? false,
       loading: () => latest.current.loading ?? false,
       // The list is rendered only while open.

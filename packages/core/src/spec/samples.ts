@@ -120,9 +120,9 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     },
   }),
   Alert: sample({
-    create: () => createAlertController({ variant: "warning" }),
+    create: () => createAlertController({ color: "warning" }),
     states: { dismissed: (alert) => alert.dismiss() },
-    variants: { destructive: () => createAlertController({ variant: "destructive" }) },
+    variants: { destructive: () => createAlertController({ color: "destructive" }) },
   }),
   Autocomplete: sample({
     create: () => createAutocompleteController({ id: "ac", items: ITEMS, defaultValue: "a" }),

@@ -143,7 +143,6 @@ describe("framework-neutral controllers", () => {
       expect(componentRegistry.find((entry) => entry.name === name)?.frameworks).toEqual({
         react: true,
         vue: true,
-        solid: true,
         svelte: true,
         elements: true,
       });

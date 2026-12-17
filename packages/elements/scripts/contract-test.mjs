@@ -20,7 +20,7 @@ for (const name of required)
     throw new Error(`missing Elements API: ${name}`);
 if (!source.includes('from "@weiui/core"'))
   throw new Error("Elements runtime must consume WeiUI Core");
-for (const banned of ["react", "react-dom", 'from "vue"', "solid-js", 'from "svelte"'])
+for (const banned of ["react", "react-dom", 'from "vue"', 'from "svelte"'])
   if (source.includes(banned))
     throw new Error(`Elements runtime crosses framework boundary: ${banned}`);
 if (source.includes("Date.now") || source.includes("Math.random"))

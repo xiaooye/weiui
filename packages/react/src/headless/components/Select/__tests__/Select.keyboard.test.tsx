@@ -32,7 +32,10 @@ describe("Select: options rendered as children", () => {
     const apple = screen.getByRole("option", { name: "Apple" });
     expect(apple).toHaveAttribute("data-highlighted");
     expect(listbox).toHaveAttribute("aria-activedescendant", apple.id);
-    expect(listbox).toHaveFocus();
+    // Focus stays on the combobox, which points at the option too (the APG pattern).
+    const combobox = screen.getByRole("combobox");
+    expect(combobox).toHaveAttribute("aria-activedescendant", apple.id);
+    expect(combobox).toHaveFocus();
   });
 
   it("walks the options in page order and chooses one with Enter", async () => {

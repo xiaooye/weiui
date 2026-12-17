@@ -19,13 +19,11 @@ describe("file-upload: accept", () => {
 
 describe("file-upload: adding files", () => {
   it("holds what it accepts and reports the new list", () => {
-    const onChange = vi.fn();
     const onFilesChange = vi.fn();
-    const upload = createFileUploadController({ onChange, onFilesChange });
+    const upload = createFileUploadController({ onFilesChange });
     const ok = file("ok.txt");
     upload.addFiles([ok]);
     expect(upload.getFiles()).toEqual([ok]);
-    expect(onChange).toHaveBeenCalledWith([ok]);
     expect(onFilesChange).toHaveBeenCalledWith([ok]);
   });
 
@@ -103,12 +101,12 @@ describe("file-upload: adding files", () => {
   });
 
   it("removes a file by its position, and reports it", () => {
-    const onChange = vi.fn();
-    const upload = createFileUploadController({ multiple: true, onChange });
+    const onFilesChange = vi.fn();
+    const upload = createFileUploadController({ multiple: true, onFilesChange });
     upload.addFiles([file("a"), file("b"), file("c")]);
     upload.removeFile(1);
     expect(upload.getFiles().map((entry) => entry.name)).toEqual(["a", "c"]);
-    expect(onChange).toHaveBeenLastCalledWith(upload.getFiles());
+    expect(onFilesChange).toHaveBeenLastCalledWith(upload.getFiles());
   });
 });
 

@@ -30,7 +30,7 @@ import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@w
 </Accordion>
 
 // Multiple expand
-<Accordion type="multiple" defaultExpanded={["item-1"]}>
+<Accordion type="multiple" defaultValue={["item-1"]}>
   ...
 </Accordion>
 ```
@@ -87,7 +87,7 @@ const [open, setOpen] = useState<string[]>(["faq-1", "faq-2"]);
 | type | `"single" \| "multiple"` | `"single"` | Allow one or many open at once |
 | value | `string[]` | — | Controlled expanded values (single mode holds at most one) |
 | onValueChange | `(value: string[]) => void` | — | Called when expanded changes |
-| defaultExpanded | `string[]` | `[]` | Initially expanded items (uncontrolled) |
+| defaultValue | `string[]` | `[]` | Initially expanded items (uncontrolled) |
 
 ### Accessibility
 

@@ -43,7 +43,7 @@ describe("buildLlmsTxt", () => {
     const block = full.indexOf("### Tabs — specification");
     expect(block).toBeGreaterThan(-1);
     const spec = full.slice(block, full.indexOf("```\n", block + 30));
-    expect(spec).toContain("stable · class B · react vue solid svelte elements");
+    expect(spec).toContain("stable · class B · react vue svelte elements");
     expect(spec).toContain(
       'import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";',
     );

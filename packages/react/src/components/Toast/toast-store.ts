@@ -53,8 +53,10 @@ export function toast(title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "t
 }
 toast.success = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
   addToast({ title, variant: "success", ...opts });
-toast.error = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
-  addToast({ title, variant: "destructive", ...opts });
+toast.destructive = (
+  title: ReactNode,
+  opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>,
+) => addToast({ title, variant: "destructive", ...opts });
 toast.warning = (title: ReactNode, opts?: Partial<Omit<ToastItem, "id" | "title" | "variant">>) =>
   addToast({ title, variant: "warning", ...opts });
 toast.dismiss = (id?: string) => {

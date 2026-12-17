@@ -100,7 +100,7 @@ const [enabled, setEnabled] = useState(false);
 />
 ```
 
-Switch is a native checkbox under the hood with `role="switch"`, so React's usual controlled/uncontrolled rules apply: pass `checked` + `onChange` for controlled, or `defaultChecked` for uncontrolled.
+Switch is a native checkbox under the hood with `role="switch"`, so React's usual controlled/uncontrolled rules apply: pass `checked` + `onChange` (or `onCheckedChange`, which gets the boolean) for controlled, or `defaultChecked` for uncontrolled.
 
 ### Props
 
@@ -287,7 +287,7 @@ import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
 | `type`         | `"single" \| "multiple"`                  | `"single"`  | Cardinality                                  |
 | `value`        | `string \| string[]`                      | —           | Controlled selected value(s)                 |
 | `defaultValue` | `string \| string[]`                      | —           | Initial uncontrolled value(s)                |
-| `onChange`     | `(value: string \| string[]) => void`     | —           | Fires when selection changes                 |
+| `onValueChange` | `(value: string \| string[]) => void`    | —           | Fires when selection changes                 |
 | `disabled`     | `boolean`                                 | `false`     | Disables every item                          |
 | `label`        | `string`                                  | —           | Sets `aria-label` on the group               |
 

@@ -36,11 +36,10 @@ export function coreComponentOf(
   return components.find((component) => component.replace(/-/g, "") === spelled);
 }
 
-const all = { react: true, vue: true, solid: true, svelte: true, elements: true } as const;
+const all = { react: true, vue: true, svelte: true, elements: true } as const;
 const reactOnly = {
   react: true,
   vue: false,
-  solid: false,
   svelte: false,
   elements: false,
 } as const;

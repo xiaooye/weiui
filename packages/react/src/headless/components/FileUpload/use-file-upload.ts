@@ -17,8 +17,8 @@ export interface UseFileUploadOptions {
   files?: File[];
   /** Upload progress per file name, from 0 to 100. */
   progress?: Record<string, number>;
+  /** Called with the new file list whenever it changes, whoever holds it. */
   onFilesChange?: (files: File[]) => void;
-  onChange?: (files: File[]) => void;
   onError?: (rejection: FileRejection<File>) => void;
   /** Opens the page's file picker. */
   openPicker?: () => void;
@@ -42,7 +42,6 @@ export function useFileUpload(options: UseFileUploadOptions): FileUploadControll
       files: () => latest.current.files,
       progress: () => latest.current.progress,
       onFilesChange: (files) => latest.current.onFilesChange?.(files),
-      onChange: (files) => latest.current.onChange?.(files),
       onError: (rejection) => latest.current.onError?.(rejection),
       openPicker: () => latest.current.openPicker?.(),
     }),

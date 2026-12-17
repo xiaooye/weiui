@@ -17,7 +17,7 @@ A notification system driven by an external store, rendered through a single `<T
 
 <Button onClick={() => toast("Default toast")}>Default</Button>
 <Button onClick={() => toast.success("Saved!")}>Success</Button>
-<Button onClick={() => toast.error("Something failed")}>Error</Button>
+<Button onClick={() => toast.destructive("Something failed")}>Error</Button>
 <Button onClick={() => toast.warning("Heads up")}>Warning</Button>
 <Button
   onClick={() =>
@@ -60,7 +60,7 @@ import { toast } from "@weiui/react";
 
 toast("File saved successfully");
 toast.success("Payment received");
-toast.error("Something went wrong", { description: "Please try again later." });
+toast.destructive("Something went wrong", { description: "Please try again later." });
 toast.warning("Session expiring soon");
 const restoreMessage = () => console.log("restored");
 
@@ -121,7 +121,7 @@ Six corners: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-cente
 | `action`        | `{ label: string; onClick: () => void }`                           | —           | Inline action button                                    |
 | `id`            | `string`                                                           | auto        | Pass your own id to reuse / update a toast              |
 
-Variant helpers: `toast.success(...)`, `toast.error(...)`, `toast.warning(...)`. All accept the same options.
+Variant helpers: `toast.success(...)`, `toast.destructive(...)`, `toast.warning(...)`. All accept the same options.
 
 ### `toast.promise(promise, messages)`
 

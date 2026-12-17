@@ -13,25 +13,25 @@ export function AlertDemo() {
         maxWidth: "480px",
       }}
     >
-      <Alert variant="info">
+      <Alert color="info">
         <div>
           <AlertTitle>Info</AlertTitle>
           <AlertDescription>This is an informational message.</AlertDescription>
         </div>
       </Alert>
-      <Alert variant="success">
+      <Alert color="success">
         <div>
           <AlertTitle>Success</AlertTitle>
           <AlertDescription>Your changes have been saved.</AlertDescription>
         </div>
       </Alert>
-      <Alert variant="warning">
+      <Alert color="warning">
         <div>
           <AlertTitle>Warning</AlertTitle>
           <AlertDescription>This action cannot be undone.</AlertDescription>
         </div>
       </Alert>
-      <Alert variant="destructive">
+      <Alert color="destructive">
         <div>
           <AlertTitle>Error</AlertTitle>
           <AlertDescription>Something went wrong. Please try again.</AlertDescription>

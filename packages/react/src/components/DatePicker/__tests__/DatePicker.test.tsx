@@ -20,7 +20,7 @@ describe("DatePicker", () => {
   it("selecting a date closes dropdown and calls onChange", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<DatePicker placeholder="Pick date" label="Date" onChange={onChange} />);
+    render(<DatePicker placeholder="Pick date" label="Date" onValueChange={onChange} />);
     await user.click(screen.getByRole("button", { name: "Date" }));
     // Find a day button inside the dialog and click it
     const dialog = screen.getByRole("dialog");
@@ -115,7 +115,7 @@ describe("DatePicker", () => {
     it("clearable renders clear button and resets value", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<DatePicker clearable value={new Date(2025, 0, 1)} onChange={onChange} />);
+      render(<DatePicker clearable value={new Date(2025, 0, 1)} onValueChange={onChange} />);
       const clear = screen.getByLabelText("Clear date");
       await user.click(clear);
       expect(onChange).toHaveBeenCalledWith(null);
@@ -144,7 +144,7 @@ describe("DatePicker", () => {
       const preset = new Date(2024, 5, 1);
       render(
         <DatePicker
-          onChange={onChange}
+          onValueChange={onChange}
           label="Date"
           presets={[{ label: "Jun 1", value: preset }]}
         />,
@@ -185,7 +185,9 @@ describe("DatePicker", () => {
     it("uncontrolled: selecting a date in the popover updates the trigger text and fires onChange", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<DatePicker defaultValue={new Date(2024, 0, 15)} onChange={onChange} label="Date" />);
+      render(
+        <DatePicker defaultValue={new Date(2024, 0, 15)} onValueChange={onChange} label="Date" />,
+      );
       const trigger = screen.getByRole("button", { name: "Date" });
       expect(trigger).toHaveTextContent("Jan 15, 2024");
       await user.click(trigger);
@@ -210,7 +212,7 @@ describe("DatePicker", () => {
           label="Date"
           minDate={new Date(2025, 0, 10)}
           maxDate={new Date(2025, 0, 20)}
-          onChange={onChange}
+          onValueChange={onChange}
         />,
       );
       const input = screen.getByRole("textbox", { name: "Date" });

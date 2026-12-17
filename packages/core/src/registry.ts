@@ -2,7 +2,7 @@ import { type CatalogEntry, componentCatalog, coreComponentOf } from "./registry
 import { componentParts } from "./spec/parts.generated";
 
 export type PortabilityClass = "A" | "B" | "C" | "D";
-export type WeiFramework = "react" | "vue" | "solid" | "svelte" | "elements";
+export type WeiFramework = "react" | "vue" | "svelte" | "elements";
 export interface ComponentRegistryEntry {
   readonly name: string;
   readonly category: "visual" | "interactive" | "composite" | "integration";

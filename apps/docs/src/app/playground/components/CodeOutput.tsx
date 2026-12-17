@@ -23,7 +23,6 @@ interface Props {
 const LABEL: Record<WeiTarget, string> = {
   react: "React",
   vue: "Vue",
-  solid: "Solid",
   svelte: "Svelte",
   elements: "HTML / Elements",
 };
@@ -50,7 +49,7 @@ export function CodeOutput({ schema, props }: Props) {
       await navigator.clipboard.writeText(code);
       toast.success("Copied to clipboard");
     } catch {
-      toast.error("Copy failed");
+      toast.destructive("Copy failed");
     }
   };
 
@@ -70,7 +69,7 @@ export function CodeOutput({ schema, props }: Props) {
             type="single"
             size="sm"
             value={runtime}
-            onChange={(value) => {
+            onValueChange={(value) => {
               const next = Array.isArray(value) ? value[0] : value;
               if (next && next in LABEL) setRuntime(next as WeiTarget);
             }}

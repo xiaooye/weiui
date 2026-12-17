@@ -19,14 +19,14 @@ const required = [
     "Checkbox",
     "Switch",
   ],
-  frameworks = ["react", "vue", "solid", "svelte", "elements"];
+  frameworks = ["react", "vue", "svelte", "elements"];
 for (const name of required) {
   const entry = componentRegistry.find((item) => item.name === name);
   if (!entry) throw new Error(`registry missing ${name}`);
   for (const framework of frameworks)
     if (!entry.frameworks[framework]) throw new Error(`${name} missing ${framework} support`);
 }
-for (const framework of ["vue", "solid", "svelte", "elements"]) {
+for (const framework of ["vue", "svelte", "elements"]) {
   await access(join(root, `packages/${framework}/dist/index.js`));
   const pkg = JSON.parse(await readFile(join(root, `packages/${framework}/package.json`), "utf8"));
   for (const other of frameworks)

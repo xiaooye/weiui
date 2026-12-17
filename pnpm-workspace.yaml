@@ -1,3 +1,13 @@
 packages:
   - "packages/*"
   - "apps/*"
+
+# Supply-chain safety: only install a package version that has been public for
+# at least 7 days (in minutes), so a hijacked or mistaken release is usually
+# pulled before it reaches us. Applies when pnpm resolves, not to an existing
+# lockfile under --frozen-lockfile.
+minimumReleaseAge: 10080
+# Exclusions (name[@version]) only for packages that must be installable at once.
+# The workspace's own packages are linked via workspace:* and never come from the
+# registry, so none is needed today.
+minimumReleaseAgeExclude: []

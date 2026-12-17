@@ -13,7 +13,7 @@ describe("ColorPicker", () => {
 
   it("typing a hex calls onChange", () => {
     const onChange = vi.fn();
-    render(<ColorPicker defaultValue="#000000" onChange={onChange} />);
+    render(<ColorPicker defaultValue="#000000" onValueChange={onChange} />);
     const input = screen.getByLabelText("Color value (hex or oklch)") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "#112233" } });
     expect(onChange).toHaveBeenCalledWith("#112233");
@@ -23,7 +23,11 @@ describe("ColorPicker", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <ColorPicker defaultValue="#000000" swatches={["#ff0000", "#00ff00"]} onChange={onChange} />,
+      <ColorPicker
+        defaultValue="#000000"
+        swatches={["#ff0000", "#00ff00"]}
+        onValueChange={onChange}
+      />,
     );
     await user.click(screen.getByRole("option", { name: "#ff0000" }));
     expect(onChange).toHaveBeenCalledWith("#ff0000");
@@ -38,7 +42,7 @@ describe("ColorPicker", () => {
 
   it("clicking within the SV area updates the color", () => {
     const onChange = vi.fn();
-    render(<ColorPicker defaultValue="#ff0000" onChange={onChange} />);
+    render(<ColorPicker defaultValue="#ff0000" onValueChange={onChange} />);
     const sv = screen.getByLabelText("Saturation and value") as HTMLElement;
     // Provide a bounding box for jsdom
     vi.spyOn(sv, "getBoundingClientRect").mockReturnValue({
@@ -75,7 +79,7 @@ describe("ColorPicker", () => {
 
     it("alpha slider reports changes", () => {
       const onChange = vi.fn();
-      render(<ColorPicker defaultValue="#ff0000" showAlpha onChange={onChange} />);
+      render(<ColorPicker defaultValue="#ff0000" showAlpha onValueChange={onChange} />);
       const alpha = screen.getByLabelText("Alpha") as HTMLInputElement;
       fireEvent.change(alpha, { target: { value: "0.5" } });
       expect(onChange).toHaveBeenCalled();

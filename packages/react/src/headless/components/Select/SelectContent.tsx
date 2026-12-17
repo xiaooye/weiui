@@ -1,5 +1,5 @@
 "use client";
-import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
+import { type HTMLAttributes, type ReactNode, useRef } from "react";
 import { useCollectOptions } from "../../hooks/use-listbox-items";
 import { useOutsidePress } from "../../hooks/use-outside-press";
 import { useReturnFocus } from "../../hooks/use-return-focus";
@@ -20,10 +20,8 @@ export function SelectContent({ children, ...props }: SelectContentProps) {
   useReturnFocus(isOpen, contentRef, triggerRef);
   useCollectOptions(contentRef, options, "select", controller.syncItems);
 
-  // The list takes focus as it opens, so that its keys reach it.
-  useEffect(() => {
-    if (isOpen && contentRef.current) contentRef.current.focus();
-  }, [isOpen]);
+  // Focus stays on the trigger as the list opens (the APG combobox pattern): the trigger takes the
+  // keys and points at the highlighted option with `aria-activedescendant`.
 
   if (!isOpen) return null;
 

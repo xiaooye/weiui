@@ -6,11 +6,12 @@ import { useTooltip } from "./use-tooltip";
 
 export interface TooltipProps {
   children: ReactNode;
-  delay?: number;
+  /** Milliseconds between hover or focus and the opening. @default 0 */
+  openDelay?: number;
 }
 
-export function Tooltip({ children, delay = 0 }: TooltipProps) {
-  const controller = useTooltip({ delay });
+export function Tooltip({ children, openDelay = 0 }: TooltipProps) {
+  const controller = useTooltip({ openDelay });
   const { refs, floatingStyles } = useFloating({
     open: controller.isOpen(),
     placement: "top",

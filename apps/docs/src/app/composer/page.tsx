@@ -357,7 +357,7 @@ function ComposerShell() {
                       <ToggleGroup
                         type="single"
                         value={im.state.viewport}
-                        onChange={(v) => im.setViewport((v as ViewportPreset) || "full")}
+                        onValueChange={(v) => im.setViewport((v as ViewportPreset) || "full")}
                         label="Viewport width"
                         size="sm"
                       >

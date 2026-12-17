@@ -179,6 +179,7 @@ TooltipOptions	type
 TooltipScheduler	type
 TooltipState	type
 TooltipTriggerOptions	type
+TransferChangeDetails	type
 TransferController	type
 TransferMove	type
 TransferOptions	type

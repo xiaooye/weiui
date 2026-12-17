@@ -7,7 +7,7 @@ export interface UseTooltipOptions {
   /** The tooltip's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** Milliseconds between hover or focus and the opening. @default 0 */
-  delay?: number;
+  openDelay?: number;
   /** Milliseconds between leave or blur and the closing. @default 0 */
   closeDelay?: number;
   /** Tooltips that share a group open without delay just after one of them closed. */
@@ -24,7 +24,7 @@ export function useTooltip(options: UseTooltipOptions = {}): TooltipController {
   const [controller, state] = useCoreController(() =>
     createTooltipController({
       id: options.id ?? generatedId,
-      delay: () => latest.current.delay ?? 0,
+      openDelay: () => latest.current.openDelay ?? 0,
       closeDelay: () => latest.current.closeDelay ?? 0,
       group: options.group,
     }),

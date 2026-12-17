@@ -37,7 +37,7 @@ export function SliderRangeDemo() {
           max={200}
           step={5}
           value={priceRange}
-          onRangeChange={setPriceRange}
+          onValueChange={setPriceRange}
           label="Price range"
           showTooltip
           formatTooltip={(v) => `$${v}`}
@@ -63,7 +63,7 @@ export function SliderRangeDemo() {
           max={24}
           step={1}
           value={timeRange}
-          onRangeChange={setTimeRange}
+          onValueChange={setTimeRange}
           label="Availability"
           showTooltip
           formatTooltip={(v) => `${v}:00`}

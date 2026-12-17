@@ -84,7 +84,7 @@
 
 - [ ] Elements：渐进增强，使用者写真实的 HTML 子元素，元素只接上 core 的行为；light DOM；有行为测试
 - [ ] Vue、Svelte：薄绑定层，有行为测试
-- [ ] Solid：移除
+- [x] Solid：已移除
 - [ ] 跨运行时的语义一致性测试，取代现在只查源码字符串的"契约测试"
 
 ## E. 改名与发布（阶段 2）
@@ -107,7 +107,7 @@
   - [ ] 样式版 Tabs 的部件丢了 `ref`
   - [ ] 嵌套 Dialog 点外面会把两层都关掉
   - [ ] 样式版 Accordion 的标题没有标题元素包裹
-  - [ ] Svelte / Solid 的 Dialog 关闭按钮标签被 core 的默认值盖掉
+  - [ ] Svelte 的 Dialog 关闭按钮标签被 core 的默认值盖掉
   - [ ] Popover 的触发器声明 `aria-haspopup="dialog"`，但内容没有 `role="dialog"`
   - [ ] SpeedDial 用了 `role="menu"`，但每个动作都能 Tab 到，没有 roving tabindex
   - [ ] `TooltipProvider` 的 `skipDelayDuration` 有文档但从未实现

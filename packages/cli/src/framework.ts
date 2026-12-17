@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { WeiFramework } from "@weiui/core/registry";
 export type CliFramework = WeiFramework;
-export const FRAMEWORKS = ["react", "vue", "solid", "svelte", "elements"] as const;
+export const FRAMEWORKS = ["react", "vue", "svelte", "elements"] as const;
 export function parseFramework(value?: string): CliFramework | undefined {
   if (value === undefined) return undefined;
   if ((FRAMEWORKS as readonly string[]).includes(value)) return value as CliFramework;
@@ -17,7 +17,6 @@ export function detectFramework(cwd: string): CliFramework | undefined {
   };
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
   if (deps["@sveltejs/kit"] || deps.svelte) return "svelte";
-  if (deps["@solidjs/start"] || deps["solid-js"]) return "solid";
   if (deps.nuxt || deps.vue) return "vue";
   if (deps.next || deps.react) return "react";
   if (deps.astro) return "elements";

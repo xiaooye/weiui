@@ -21,7 +21,6 @@
     "components",
     "react",
     "vue",
-    "solid",
     "svelte",
     "web-components"
   ],

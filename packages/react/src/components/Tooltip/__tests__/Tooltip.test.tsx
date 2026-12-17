@@ -96,7 +96,7 @@ describe("Tooltip", () => {
 describe("Tooltip P1 additions", () => {
   it("TooltipProvider sets global delay that child tooltips consume", async () => {
     render(
-      <TooltipProvider delayDuration={0}>
+      <TooltipProvider openDelay={0}>
         <Tooltip>
           <TooltipTrigger>
             <button>Trigger</button>
@@ -111,7 +111,7 @@ describe("Tooltip P1 additions", () => {
 
   it("TooltipProvider's skipDelayDuration opens the next tooltip at once after one closed", async () => {
     render(
-      <TooltipProvider delayDuration={200} skipDelayDuration={5000}>
+      <TooltipProvider openDelay={200} skipDelayDuration={5000}>
         <Tooltip>
           <TooltipTrigger>
             <button>One</button>

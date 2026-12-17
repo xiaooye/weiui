@@ -74,7 +74,7 @@ export function ComposerAppBar({
           type="single"
           size="sm"
           value={String(im.state.zoom)}
-          onChange={(v) => {
+          onValueChange={(v) => {
             const next = Array.isArray(v) ? v[0] : v;
             if (next) im.setZoom(Number(next) as ZoomLevel);
           }}
@@ -91,7 +91,7 @@ export function ComposerAppBar({
           type="single"
           size="sm"
           value={im.state.theme}
-          onChange={(v) => {
+          onValueChange={(v) => {
             const val = Array.isArray(v) ? v[0] : v;
             im.setTheme((val as "auto" | "light" | "dark") || "auto");
           }}

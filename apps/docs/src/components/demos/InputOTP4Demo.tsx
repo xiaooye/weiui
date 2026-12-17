@@ -5,5 +5,5 @@ import { useState } from "react";
 
 export function InputOTP4Demo() {
   const [value, setValue] = useState("");
-  return <InputOTP length={4} value={value} onChange={setValue} />;
+  return <InputOTP length={4} value={value} onValueChange={setValue} />;
 }

@@ -1,6 +1,6 @@
 # @weiui/css
 
-Framework-agnostic CSS-only components. Zero browser JavaScript. Works in plain HTML, Rails, Django, Phoenix, Astro, Solid, Svelte, Vue — any environment that can load CSS.
+Framework-agnostic CSS-only components. Zero browser JavaScript. Works in plain HTML, Rails, Django, Phoenix, Astro, Svelte, Vue — any environment that can load CSS.
 
 ## Install
 
@@ -57,7 +57,7 @@ The config tooling is Node/build-time only and uses no browser runtime JavaScrip
 
 Programmatic build tooling is available from `@weiui/css/config`. `@weiui/css/bundle-manifest.json` exposes the generated public fragment catalog; consumers should select public IDs, not internal source paths.
 
-For Solid, Svelte, Vue, or plain HTML the generated file is just CSS:
+For Svelte, Vue, or plain HTML the generated file is just CSS:
 
 ```css
 @import "@weiui/tokens/tokens.css";

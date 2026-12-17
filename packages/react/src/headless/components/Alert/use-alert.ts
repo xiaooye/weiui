@@ -2,7 +2,8 @@ import { type AlertController, type AlertVariant, createAlertController } from "
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseAlertOptions {
-  variant?: AlertVariant;
+  /** The intent: how severe the message is. @default "info" */
+  color?: AlertVariant;
   /** Called when the reader closes the alert. */
   onDismiss?: () => void;
 }
@@ -15,7 +16,7 @@ export function useAlert(options: UseAlertOptions): AlertController {
   const latest = useLatest(options);
   const [controller] = useCoreController(() =>
     createAlertController({
-      variant: () => latest.current.variant ?? "info",
+      color: () => latest.current.color ?? "info",
       onDismiss: () => latest.current.onDismiss?.(),
     }),
   );

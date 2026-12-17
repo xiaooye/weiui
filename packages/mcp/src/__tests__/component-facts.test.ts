@@ -9,7 +9,6 @@ import {
   renderComponent,
   renderSpec,
 } from "../component-facts.js";
-import { PART_PARENTS } from "../part-tree.js";
 
 describe("componentFacts", () => {
   it("gives a specified component's parts, in the specification's order, as a tree", () => {
@@ -39,17 +38,19 @@ describe("componentFacts", () => {
     }
   });
 
-  it("names only real parts in the nesting table", () => {
-    for (const [component, parents] of Object.entries(PART_PARENTS)) {
+  it("nests every part in a part of its own component, as the specification says", () => {
+    for (const spec of componentSpecs) {
+      if (spec.component === null) continue;
       const parts = new Set(
         componentSpecs
-          .filter((s) => s.component === component)
+          .filter((s) => s.component === spec.component)
           .flatMap((s) => s.parts.map((p) => p.name)),
       );
-      expect(parts.size, component).toBeGreaterThan(0);
-      for (const [child, parent] of Object.entries(parents)) {
-        expect(parts.has(child), `${component}.${child}`).toBe(true);
-        if (parent !== null) expect(parts.has(parent), `${component}.${parent}`).toBe(true);
+      for (const part of spec.parts) {
+        if (part.unmarked) continue;
+        expect(part.parent, `${spec.name}.${part.name}`).not.toBeUndefined();
+        if (part.parent !== null && part.parent !== undefined)
+          expect(parts.has(part.parent), `${spec.name}.${part.name}`).toBe(true);
       }
     }
   });

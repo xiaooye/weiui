@@ -13,7 +13,7 @@ describe("Rating", () => {
   it("clicking a star calls onChange with its value", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating onChange={onChange} />);
+    render(<Rating onValueChange={onChange} />);
     await user.click(screen.getByLabelText("3 stars"));
     expect(onChange).toHaveBeenCalledWith(3);
   });
@@ -28,7 +28,7 @@ describe("Rating", () => {
   it("ArrowRight moves to next star", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating defaultValue={3} onChange={onChange} />);
+    render(<Rating defaultValue={3} onValueChange={onChange} />);
     const star3 = screen.getByLabelText("3 stars");
     star3.focus();
     await user.keyboard("{ArrowRight}");
@@ -38,7 +38,7 @@ describe("Rating", () => {
   it("ArrowLeft moves to previous star", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating defaultValue={3} onChange={onChange} />);
+    render(<Rating defaultValue={3} onValueChange={onChange} />);
     const star3 = screen.getByLabelText("3 stars");
     star3.focus();
     await user.keyboard("{ArrowLeft}");
@@ -56,7 +56,7 @@ describe("Rating", () => {
   it("clicks do not change value when readOnly", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating readOnly defaultValue={2} onChange={onChange} />);
+    render(<Rating readOnly defaultValue={2} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("4 stars"));
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -85,7 +85,7 @@ describe("Rating", () => {
   it("allowHalf: clicking the left half of a star sets value to N - 0.5", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating allowHalf onChange={onChange} />);
+    render(<Rating allowHalf onValueChange={onChange} />);
     const star3 = screen.getByLabelText("3 stars");
     // Stub bounding box so hit-testing is deterministic in jsdom.
     vi.spyOn(star3, "getBoundingClientRect").mockReturnValue({
@@ -110,7 +110,7 @@ describe("Rating", () => {
   it("allowHalf: clicking the right half of a star sets value to N", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating allowHalf onChange={onChange} />);
+    render(<Rating allowHalf onValueChange={onChange} />);
     const star3 = screen.getByLabelText("3 stars");
     vi.spyOn(star3, "getBoundingClientRect").mockReturnValue({
       x: 0,
@@ -134,7 +134,7 @@ describe("Rating", () => {
   it("allowHalf: ArrowRight increments by 0.5", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Rating allowHalf defaultValue={3} onChange={onChange} />);
+    render(<Rating allowHalf defaultValue={3} onValueChange={onChange} />);
     screen.getByLabelText("3 stars").focus();
     await user.keyboard("{ArrowRight}");
     expect(onChange).toHaveBeenCalledWith(3.5);
@@ -159,7 +159,7 @@ describe("Rating", () => {
     it("allowClear: clicking the active rating clears it to 0", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<Rating allowClear defaultValue={3} onChange={onChange} />);
+      render(<Rating allowClear defaultValue={3} onValueChange={onChange} />);
       await user.click(screen.getByLabelText("3 stars"));
       expect(onChange).toHaveBeenCalledWith(0);
     });
@@ -167,7 +167,7 @@ describe("Rating", () => {
     it("allowClear: clicking a different star still sets that value", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<Rating allowClear defaultValue={3} onChange={onChange} />);
+      render(<Rating allowClear defaultValue={3} onValueChange={onChange} />);
       await user.click(screen.getByLabelText("4 stars"));
       expect(onChange).toHaveBeenCalledWith(4);
     });

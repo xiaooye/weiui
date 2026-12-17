@@ -34,7 +34,7 @@ export function ColorPicker({ hue, saturation, onHueChange, onSaturationChange }
               max={360}
               step={1}
               value={hue}
-              onChange={(value) => onHueChange(value)}
+              onValueChange={(value) => onHueChange(value)}
               aria-label="Hue"
             />
           </Field>
@@ -46,7 +46,7 @@ export function ColorPicker({ hue, saturation, onHueChange, onSaturationChange }
               max={0.4}
               step={0.005}
               value={saturation}
-              onChange={(value) => onSaturationChange(value)}
+              onValueChange={(value) => onSaturationChange(value)}
               aria-label="Chroma"
             />
           </Field>

@@ -24,7 +24,7 @@ export interface StepperOptions {
   /**
    * The owner's step, for an owner that holds the state itself. While this returns a value, the
    * controller shows exactly that and changes nothing on its own: picking a step only reports it,
-   * through `onStepSelect`. `getState()` stays the controller's own state.
+   * through `onActiveStepChange`. `getState()` stays the controller's own state.
    */
   activeStep?: () => number | undefined;
   /** Give an accessor when the owner can change it. @default "horizontal" */
@@ -32,7 +32,7 @@ export interface StepperOptions {
   /** Whether a step can be picked, by click or by Enter / Space on it. @default false */
   clickable?: boolean | (() => boolean);
   /** Called with the step the user picks; the active one too, when it is picked again. */
-  onStepSelect?: (index: number) => void;
+  onActiveStepChange?: (index: number) => void;
 }
 
 export interface StepperController extends Controller<StepperState> {
@@ -55,7 +55,7 @@ export function createStepperController(options: StepperOptions): StepperControl
   const getActiveStep = () => options.activeStep?.() ?? store.getState().activeStep;
   const selectStep = (index: number) => {
     if (options.activeStep?.() === undefined) store.setState({ activeStep: index });
-    options.onStepSelect?.(index);
+    options.onActiveStepChange?.(index);
   };
   const getStepState = (index: number, error = false): StepperStepState => ({
     active: index === getActiveStep(),

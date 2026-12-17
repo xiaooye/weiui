@@ -24,7 +24,7 @@ const interactive = await Promise.all(
 for (const source of interactive) {
   if (!source.includes('from "@weiui/core"'))
     throw new Error("Svelte interactive runtime must consume WeiUI Core");
-  for (const banned of ["react", "react-dom", 'from "vue"', "solid-js"])
+  for (const banned of ["react", "react-dom", 'from "vue"'])
     if (source.includes(banned))
       throw new Error(`Svelte runtime crosses framework boundary: ${banned}`);
 }

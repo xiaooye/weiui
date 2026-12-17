@@ -62,7 +62,7 @@ export function MenuDemo() {
             style={menuItemStyle}
             shortcut="⌘S"
             disabled
-            onSelect={() => toast.error("This should never fire")}
+            onSelect={() => toast.destructive("This should never fire")}
           >
             Save (disabled)
           </MenuItem>

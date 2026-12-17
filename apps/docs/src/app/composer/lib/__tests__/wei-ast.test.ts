@@ -13,7 +13,7 @@ describe("framework-neutral Composer AST", () => {
       },
     ]);
   });
-  it.each(["react", "vue", "solid", "svelte", "elements"] as const)(
+  it.each(["react", "vue", "svelte", "elements"] as const)(
     "generates %s from the same semantic node",
     (target) => {
       const code = generateWeiRuntimeCode(tree, target);

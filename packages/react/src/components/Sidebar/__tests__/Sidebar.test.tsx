@@ -45,7 +45,7 @@ describe("Sidebar", () => {
 
   it("renders collapsed when defaultOpen is true", () => {
     render(
-      <Sidebar data-testid="sidebar" defaultOpen>
+      <Sidebar data-testid="sidebar" defaultCollapsed>
         <SidebarContent />
       </Sidebar>,
     );
@@ -202,7 +202,7 @@ describe("SidebarTrigger (P1)", () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
     render(
-      <Sidebar onOpenChange={onOpenChange}>
+      <Sidebar onCollapsedChange={onOpenChange}>
         <SidebarHeader>
           <SidebarTrigger />
         </SidebarHeader>
@@ -270,7 +270,7 @@ describe("SidebarSubMenu (P1)", () => {
 describe("SidebarItem — tooltip when collapsed (P1)", () => {
   it("renders title attribute when collapsed", () => {
     render(
-      <Sidebar defaultOpen>
+      <Sidebar defaultCollapsed>
         <SidebarContent>
           <SidebarItem data-testid="item">Dashboard</SidebarItem>
         </SidebarContent>

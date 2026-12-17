@@ -32,7 +32,7 @@ import {
 } from "react";
 import { cn } from "../../utils/cn";
 
-export type DataTableSize = "comfortable" | "dense";
+export type DataTableDensity = "comfortable" | "dense";
 
 /**
  * One column, of whatever value type: the columns `createColumnHelper` makes, each of the type of
@@ -80,8 +80,8 @@ export interface DataTableProps<TData> {
   loading?: boolean;
   /** Label shown next to the spinner in the loading row. */
   loadingText?: string;
-  /** Size variant. `dense` uses reduced vertical padding. Default `comfortable`. */
-  size?: DataTableSize;
+  /** Row density. `dense` uses reduced vertical padding. Default `comfortable`. */
+  density?: DataTableDensity;
   /** Sticky table header on scroll. */
   stickyHeader?: boolean;
   /** Enable column resizing (drag handle on header). */
@@ -133,7 +133,7 @@ function DataTableInner<TData>(
     onRowSelectionChange,
     loading = false,
     loadingText = "Loading...",
-    size = "comfortable",
+    density = "comfortable",
     stickyHeader = false,
     enableColumnResizing = false,
     enableColumnPinning = false,
@@ -357,12 +357,12 @@ function DataTableInner<TData>(
       ref={ref}
       className={cn(
         "wui-data-table",
-        size === "dense" && "wui-data-table--dense",
+        density === "dense" && "wui-data-table--dense",
         stickyHeader && "wui-data-table--sticky",
         className,
       )}
       data-loading={loading ? "" : undefined}
-      data-size={size}
+      data-density={density}
       data-testid={dataTestId}
     >
       {(searchable || enableColumnVisibility) && (

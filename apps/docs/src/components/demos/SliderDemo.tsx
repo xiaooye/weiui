@@ -29,7 +29,7 @@ export function SliderDemo() {
           <span style={{ color: "var(--wui-color-muted-foreground)" }}>Volume</span>
           <strong>{volume}</strong>
         </div>
-        <Slider value={volume} onChange={setVolume} label="Volume" />
+        <Slider value={volume} onValueChange={setVolume} label="Volume" />
       </div>
       <div>
         <div
@@ -43,7 +43,14 @@ export function SliderDemo() {
           <span style={{ color: "var(--wui-color-muted-foreground)" }}>Max price</span>
           <strong>${price}</strong>
         </div>
-        <Slider min={0} max={500} step={10} value={price} onChange={setPrice} label="Max price" />
+        <Slider
+          min={0}
+          max={500}
+          step={10}
+          value={price}
+          onValueChange={setPrice}
+          label="Max price"
+        />
       </div>
       <div>
         <div

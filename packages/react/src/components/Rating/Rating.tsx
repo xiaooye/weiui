@@ -7,14 +7,14 @@ import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
 
 export interface RatingProps {
-  /** Controlled value. Pair with onChange. */
+  /** Controlled value. Pair with onValueChange. */
   value?: number;
   /** Initial value for uncontrolled mode. @default 0 */
   defaultValue?: number;
   /** Maximum rating (number of stars). @default 5 */
   max?: number;
   /** Called when the value changes. */
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
   /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
   /** Renders as read-only and disables user input. */
@@ -43,7 +43,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
       value,
       defaultValue = 0,
       max = 5,
-      onChange,
+      onValueChange,
       disabled,
       readOnly,
       label,
@@ -57,15 +57,15 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     },
     ref,
   ) => {
-    useOwnerHeldDiagnostics("Rating", { value, onChange, disabled, readOnly }, [
-      ["value", "onChange"],
+    useOwnerHeldDiagnostics("Rating", { value, onValueChange, disabled, readOnly }, [
+      ["value", "onValueChange"],
     ]);
     const controller = useRating({
       diagnostics: false,
       value,
       defaultValue,
       max,
-      onValueChange: onChange,
+      onValueChange,
       disabled,
       readOnly,
       label,

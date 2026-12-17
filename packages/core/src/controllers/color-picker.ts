@@ -166,11 +166,11 @@ export interface ColorPickerOptions {
   defaultValue?: string;
   /**
    * The owner's color. While this returns one, the picker shows exactly that and changes nothing
-   * on its own: a change only reports the color it asks for, through `onChange`.
+   * on its own: a change only reports the color it asks for, through `onValueChange`.
    */
   value?: () => string | undefined;
   /** Called with the color a change asks for. */
-  onChange?: (color: string) => void;
+  onValueChange?: (color: string) => void;
   disabled?: Live<boolean>;
   /** The picker's accessible name. @default "Color picker" */
   label?: Live<string | undefined>;
@@ -276,14 +276,14 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
   const setValue = (color: string) => {
     if (disabled()) return;
     if (options.value?.() === undefined) patch({ value: color });
-    options.onChange?.(color);
+    options.onValueChange?.(color);
     announce(`Color changed to ${color}`);
   };
 
   const setAlpha = (alpha: number) => {
     patch({ alpha });
     const value = getValue();
-    if (isHexColor(value)) options.onChange?.(formatColor(value, alpha, getFormat(), true));
+    if (isHexColor(value)) options.onValueChange?.(formatColor(value, alpha, getFormat(), true));
   };
 
   const setFormat = (format: ColorPickerFormat) => {

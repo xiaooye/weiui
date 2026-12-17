@@ -57,7 +57,7 @@ export interface TooltipState extends DisclosureState {}
 export interface TooltipOptions {
   id: string;
   /** Milliseconds between the ask to open (hover, focus) and the opening. @default 0 */
-  delay?: Live<number>;
+  openDelay?: Live<number>;
   /** Milliseconds between the ask to close (leave, blur) and the closing. @default 0 */
   closeDelay?: Live<number>;
   onOpenChange?: (open: boolean) => void;
@@ -75,7 +75,7 @@ export interface TooltipTriggerOptions {
   describedBy?: string;
 }
 export interface TooltipController extends Controller<TooltipState> {
-  /** Asks to open: after `delay`, and calls off a close that was waiting. */
+  /** Asks to open: after `openDelay`, and calls off a close that was waiting. */
   open(): void;
   /** Asks to close: after `closeDelay`, and calls off an opening that was waiting. */
   close(): void;
@@ -133,7 +133,7 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
     }, ms);
     pending = { open, cancel };
   };
-  const open = () => ask(true, options.group?.skipsDelay() ? 0 : live(options.delay ?? 0));
+  const open = () => ask(true, options.group?.skipsDelay() ? 0 : live(options.openDelay ?? 0));
   const close = () => ask(false, live(options.closeDelay ?? 0));
   const dismiss = () => {
     cancelPending();

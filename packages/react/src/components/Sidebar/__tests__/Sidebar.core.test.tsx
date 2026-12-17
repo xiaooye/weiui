@@ -38,7 +38,7 @@ describe("Sidebar on Core: what the runtime wires", () => {
   it("shows the owner's collapsed state, and only asks it to change", async () => {
     const onOpenChange = vi.fn();
     render(
-      <Sidebar data-testid="sb" open onOpenChange={onOpenChange}>
+      <Sidebar data-testid="sb" collapsed onCollapsedChange={onOpenChange}>
         <SidebarTrigger />
       </Sidebar>,
     );
@@ -69,7 +69,7 @@ describe("Sidebar on Core: what the runtime wires", () => {
 
   it("keeps an item's own title, and uses it as the name while collapsed", () => {
     render(
-      <Sidebar defaultOpen>
+      <Sidebar defaultCollapsed>
         <SidebarItem data-testid="item" title="Go home" icon="H">
           Home
         </SidebarItem>
@@ -80,7 +80,7 @@ describe("Sidebar on Core: what the runtime wires", () => {
 
   it("forwards an item's semantics to the element it renders as", () => {
     render(
-      <Sidebar defaultOpen>
+      <Sidebar defaultCollapsed>
         <SidebarItem asChild active>
           <a href="/home">Home</a>
         </SidebarItem>

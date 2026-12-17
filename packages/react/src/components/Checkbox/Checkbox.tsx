@@ -32,6 +32,11 @@ export interface CheckboxProps
   description?: ReactNode;
   /** When truthy, marks the input invalid. A string renders the message wired to `aria-describedby`. */
   error?: boolean | string;
+  /**
+   * Called with the checked state a click asks for. The platform's `onChange` (the input's own
+   * event) is accepted too.
+   */
+  onCheckedChange?: (checked: boolean) => void;
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
@@ -48,6 +53,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       error,
       checked,
       defaultChecked,
+      onCheckedChange,
       disabled,
       "aria-describedby": describedBy,
       ...props
@@ -57,15 +63,18 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const ctx = useFieldContext();
     const hasDescription = description != null;
     const hasErrorString = typeof error === "string" && error.length > 0;
-    useOwnerHeldDiagnostics("Checkbox", { checked, onChange: props.onChange, disabled }, [
-      ["checked", "onChange"],
-    ]);
+    useOwnerHeldDiagnostics(
+      "Checkbox",
+      { checked, onChange: props.onChange, onCheckedChange, disabled },
+      [["checked", ["onChange", "onCheckedChange"]]],
+    );
     const controller = useCheckbox({
       diagnostics: false,
       id: id ?? ctx?.fieldId,
       defaultChecked,
       checked,
       indeterminate,
+      onCheckedChange,
       disabled: disabled ?? ctx?.disabled,
       // An explicit `invalid` first, then the enclosing field's error, then this checkbox's own.
       invalid: Boolean(

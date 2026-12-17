@@ -40,7 +40,6 @@ No duplicate generic behavior should be added to the compatibility package.
 
 ```ts
 import { Button } from "@weiui/vue";
-import { Button as SolidButton } from "@weiui/solid";
 ```
 
 Svelte:
@@ -73,7 +72,6 @@ The root `@weiui/icons` package is now framework-neutral icon data. Renderer com
 import { CheckIconData } from "@weiui/icons";
 import { Check } from "@weiui/icons/react";
 import { Check as VueCheck } from "@weiui/icons/vue";
-import { Check as SolidCheck } from "@weiui/icons/solid";
 import { Check as SvelteCheck } from "@weiui/icons/svelte";
 import { toSvg } from "@weiui/icons/svg";
 ```
@@ -83,11 +81,11 @@ React consumers importing icons from the old root should migrate to `@weiui/icon
 ## CLI
 
 ```bash
-weiui init --framework solid
+weiui init --framework svelte
 weiui add button --framework vue
 ```
 
-Detection covers Next/React, Nuxt/Vue, SolidStart/Solid, SvelteKit/Svelte, Astro and plain HTML. Use the flag when the project is ambiguous.
+Detection covers Next/React, Nuxt/Vue, SvelteKit/Svelte, Astro and plain HTML. Use the flag when the project is ambiguous.
 
 ## What did not change
 

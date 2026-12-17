@@ -2,7 +2,8 @@ import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
 export type TimelineMode = "default" | "alternate" | "left" | "right";
-export type TimelineItemColor = "default" | "primary" | "success" | "warning" | "danger" | "info";
+export type TimelineItemColor =
+  "default" | "primary" | "success" | "warning" | "destructive" | "info";
 
 export interface TimelineProps extends HTMLAttributes<HTMLOListElement> {
   /** Timeline items — typically TimelineItem components. */
@@ -41,7 +42,13 @@ export interface TimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "
 
 export const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(
   ({ title, description, time, color = "default", dot, className, ...props }, ref) => (
-    <li ref={ref} className={cn("wui-timeline-item", className)} data-color={color} {...props}>
+    <li
+      ref={ref}
+      className={cn("wui-timeline-item", className)}
+      // The stylesheet names the destructive dot "danger".
+      data-color={color === "destructive" ? "danger" : color}
+      {...props}
+    >
       <div className="wui-timeline-item__indicator">
         {dot ? (
           <div className="wui-timeline-item__dot wui-timeline-item__dot--custom">{dot}</div>

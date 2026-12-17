@@ -12,7 +12,7 @@ HSV-style color picker with a saturation/value area, hue slider, hex/OKLCH text 
 <ColorPicker
   defaultValue="#2563eb"
   swatches={["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#16a34a", "#0891b2"]}
-  onChange={(color) => console.log(color)}
+  onValueChange={(color) => console.log(color)}
 />`}
 >
   <ColorPickerDemo />
@@ -55,10 +55,10 @@ The text input accepts either:
 - A hex value in progress — e.g. `#`, `#2`, `#2563eb`
 - A full CSS `oklch()` string — e.g. `oklch(70% 0.2 260)`
 
-When the value is a hex, the SV pad and hue slider remain in sync. When the value is an `oklch()` string, the pad is left at neutral since the component's internal HSV model can't round-trip OKLCH — the string is passed through unchanged via `onChange`.
+When the value is a hex, the SV pad and hue slider remain in sync. When the value is an `oklch()` string, the pad is left at neutral since the component's internal HSV model can't round-trip OKLCH — the string is passed through unchanged via `onValueChange`.
 
 ```tsx
-<ColorPicker defaultValue="oklch(70% 0.2 260)" onChange={console.log} />
+<ColorPicker defaultValue="oklch(70% 0.2 260)" onValueChange={console.log} />
 ```
 
 ### Controlled
@@ -69,7 +69,7 @@ import { ColorPicker } from "@weiui/react";
 
 const [color, setColor] = useState("#2563eb");
 
-<ColorPicker value={color} onChange={setColor} />
+<ColorPicker value={color} onValueChange={setColor} />
 ```
 
 ### Props
@@ -78,7 +78,7 @@ const [color, setColor] = useState("#2563eb");
 |------|------|---------|-------------|
 | value | `string` | — | Controlled color (hex or `oklch()`) |
 | defaultValue | `string` | `"#000000"` | Initial color (uncontrolled) |
-| onChange | `(color: string) => void` | — | Called on any change |
+| onValueChange | `(color: string) => void` | — | Called on any change |
 | swatches | `string[]` | `[]` | Preset colors rendered as clickable chips |
 | disabled | `boolean` | `false` | Disables the whole picker |
 | label | `string` | `"Color picker"` | Accessible group label |

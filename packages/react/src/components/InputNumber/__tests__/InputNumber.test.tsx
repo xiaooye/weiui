@@ -19,7 +19,7 @@ describe("InputNumber", () => {
   it("increments value on button click", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={1} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={1} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Increment"));
     expect(onChange).toHaveBeenCalledWith(6);
   });
@@ -27,7 +27,7 @@ describe("InputNumber", () => {
   it("decrements value on button click", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={1} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={1} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Decrement"));
     expect(onChange).toHaveBeenCalledWith(4);
   });
@@ -35,7 +35,7 @@ describe("InputNumber", () => {
   it("increments on ArrowUp key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
     await user.click(screen.getByRole("spinbutton"));
     await user.keyboard("{ArrowUp}");
     expect(onChange).toHaveBeenCalledWith(7);
@@ -44,7 +44,7 @@ describe("InputNumber", () => {
   it("decrements on ArrowDown key", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+    render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
     await user.click(screen.getByRole("spinbutton"));
     await user.keyboard("{ArrowDown}");
     expect(onChange).toHaveBeenCalledWith(3);
@@ -53,7 +53,7 @@ describe("InputNumber", () => {
   it("clamps to max on increment", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={9} max={10} step={5} onChange={onChange} />);
+    render(<InputNumber defaultValue={9} max={10} step={5} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Increment"));
     expect(onChange).toHaveBeenCalledWith(10);
   });
@@ -61,7 +61,7 @@ describe("InputNumber", () => {
   it("clamps to min on decrement", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<InputNumber defaultValue={1} min={0} step={5} onChange={onChange} />);
+    render(<InputNumber defaultValue={1} min={0} step={5} onValueChange={onChange} />);
     await user.click(screen.getByLabelText("Decrement"));
     expect(onChange).toHaveBeenCalledWith(0);
   });
@@ -118,7 +118,7 @@ describe("InputNumber", () => {
     it("increments by step*10 on PageUp", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} step={2} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} step={2} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{PageUp}");
       expect(onChange).toHaveBeenCalledWith(25);
@@ -127,7 +127,7 @@ describe("InputNumber", () => {
     it("decrements by step*10 on PageDown", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={30} step={2} onChange={onChange} />);
+      render(<InputNumber defaultValue={30} step={2} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{PageDown}");
       expect(onChange).toHaveBeenCalledWith(10);
@@ -136,7 +136,7 @@ describe("InputNumber", () => {
     it("jumps to min on Home", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} min={0} max={10} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} min={0} max={10} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{Home}");
       expect(onChange).toHaveBeenCalledWith(0);
@@ -145,7 +145,7 @@ describe("InputNumber", () => {
     it("jumps to max on End", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={5} min={0} max={10} onChange={onChange} />);
+      render(<InputNumber defaultValue={5} min={0} max={10} onValueChange={onChange} />);
       await user.click(screen.getByRole("spinbutton"));
       await user.keyboard("{End}");
       expect(onChange).toHaveBeenCalledWith(10);
@@ -160,7 +160,7 @@ describe("InputNumber", () => {
     it("preserves partial typing (character-by-character) without clobbering", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={0} onChange={onChange} />);
+      render(<InputNumber defaultValue={0} onValueChange={onChange} />);
       const input = screen.getByRole("spinbutton");
       await user.clear(input);
       await user.type(input, "1.5");
@@ -192,7 +192,7 @@ describe("InputNumber", () => {
     it("does not commit when input is only a minus sign", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<InputNumber defaultValue={0} onChange={onChange} />);
+      render(<InputNumber defaultValue={0} onValueChange={onChange} />);
       const input = screen.getByRole("spinbutton");
       await user.clear(input);
       onChange.mockClear();

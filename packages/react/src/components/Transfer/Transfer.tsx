@@ -1,5 +1,5 @@
 "use client";
-import type { TransferMove, TransferSide } from "@weiui/core";
+import type { TransferChangeDetails, TransferMove, TransferSide } from "@weiui/core";
 import { forwardRef } from "react";
 import { useTransfer } from "../../headless/components/Transfer/use-transfer";
 import { domProps } from "../../headless/utils/dom-props";
@@ -18,10 +18,11 @@ export interface TransferProps {
   targetItems?: TransferItem[];
   /** Controlled list of values currently on the target side. */
   targetValues?: string[];
-  /** Called with the updated list of target values (both controlled + uncontrolled). */
-  onTargetValuesChange?: (values: string[]) => void;
-  /** Called with the current source/target item lists after any move. */
-  onChange?: (source: TransferItem[], target: TransferItem[]) => void;
+  /**
+   * Called with the updated list of target values (both controlled + uncontrolled), and the
+   * source/target item lists as the move leaves them.
+   */
+  onTargetValuesChange?: (values: string[], details: TransferChangeDetails<TransferItem>) => void;
   /** Heading for the source pane. */
   sourceTitle?: string;
   /** Heading for the target pane. */
@@ -41,7 +42,6 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
       targetItems: initialTarget = [],
       targetValues,
       onTargetValuesChange,
-      onChange,
       sourceTitle = "Available",
       targetTitle = "Selected",
       searchable = false,
@@ -56,7 +56,6 @@ export const Transfer = forwardRef<HTMLDivElement, TransferProps>(
       targetValues,
       defaultTargetValues: initialTarget.map((i) => i.value),
       onTargetValuesChange,
-      onChange,
       sourceTitle,
       targetTitle,
     });

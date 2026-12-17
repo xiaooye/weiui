@@ -128,7 +128,7 @@ describe("Accordion", () => {
 
   it("defaultExpanded opens items on mount", () => {
     render(
-      <Accordion type="single" defaultExpanded={["item1"]}>
+      <Accordion type="single" defaultValue={["item1"]}>
         <AccordionItem value="item1">
           <AccordionTrigger>Title 1</AccordionTrigger>
           <AccordionContent>Content 1</AccordionContent>

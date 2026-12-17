@@ -19,7 +19,7 @@ Inline messaging that is not time-sensitive — confirm, warn, or explain. Every
 ```tsx
 import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
 
-<Alert variant="info">
+<Alert color="info">
   <AlertTitle>Info</AlertTitle>
   <AlertDescription>We just updated our terms.</AlertDescription>
 </Alert>
@@ -42,7 +42,7 @@ const [shown, setShown] = useState(true);
 <>
   {shown && (
     <Alert
-      variant="info"
+      color="info"
       dismissible
       onDismiss={() => setShown(false)}
       action={<Button size="sm" variant="outline">Undo</Button>}
@@ -61,13 +61,13 @@ import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
 import { Zap } from "@weiui/icons/react";
 
 {/* Remove the default icon */}
-<Alert variant="warning" icon={null}>
+<Alert color="warning" icon={null}>
   <AlertTitle>Heads up</AlertTitle>
   <AlertDescription>No icon in this one.</AlertDescription>
 </Alert>
 
 {/* Swap in your own */}
-<Alert variant="info" icon={<Zap size={18} aria-hidden />}>
+<Alert color="info" icon={<Zap size={18} aria-hidden />}>
   <AlertTitle>New feature</AlertTitle>
   <AlertDescription>Workflows ship today.</AlertDescription>
 </Alert>
@@ -77,7 +77,7 @@ import { Zap } from "@weiui/icons/react";
 
 | Prop          | Type                                                       | Default   | Description                                          |
 |---------------|------------------------------------------------------------|-----------|------------------------------------------------------|
-| `variant`     | `"info" \| "success" \| "warning" \| "destructive"`        | `"info"`  | Tone + default icon                                  |
+| `color`       | `"info" \| "success" \| "warning" \| "destructive"`        | `"info"`  | Intent + default icon                                |
 | `icon`        | `ReactNode \| null`                                        | default   | Replace icon or set `null` to hide                   |
 | `dismissible` | `boolean`                                                  | `false`   | Render a close "×" button                            |
 | `onDismiss`   | `() => void`                                               | —         | Fired when the close button is clicked               |

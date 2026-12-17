@@ -13,43 +13,28 @@ import {
 import { useFloatingMenu } from "../../headless";
 import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
 import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
+import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { Portal } from "../Portal";
 
-type TooltipSide = "top" | "right" | "bottom" | "left";
-type TooltipAlign = "start" | "center" | "end";
-
-type FloatingPlacement =
-  | "top"
-  | "right"
-  | "bottom"
-  | "left"
-  | "top-start"
-  | "top-end"
-  | "right-start"
-  | "right-end"
-  | "bottom-start"
-  | "bottom-end"
-  | "left-start"
-  | "left-end";
-
-function toPlacement(side: TooltipSide, align: TooltipAlign): FloatingPlacement {
-  if (align === "center") return side;
-  return `${side}-${align}` as FloatingPlacement;
-}
+/** The side it opens on; `start` / `end` follow the writing direction. */
+type TooltipSide = FloatingSide;
+type TooltipAlign = FloatingAlign;
+/** The physical side the floating element ended up on. */
+type PhysicalSide = "top" | "right" | "bottom" | "left";
 
 interface TooltipProviderValue {
-  delayDuration: number;
+  openDelay: number;
   skipDelayDuration: number;
   /** What the tooltips under the provider know of one another; none without a provider. */
   group?: TooltipGroup;
 }
 
-// Default `delayDuration: 0` when no provider is used keeps backward
+// Default `openDelay: 0` when no provider is used keeps backward
 // compatibility with the pre-provider Tooltip behaviour (no open delay).
 const TooltipProviderContext = createContext<TooltipProviderValue>({
-  delayDuration: 0,
+  openDelay: 0,
   skipDelayDuration: 300,
 });
 
@@ -57,21 +42,21 @@ export interface TooltipProviderProps {
   /** Subtree that shares the delay configuration. */
   children: ReactNode;
   /** Milliseconds to wait before opening on hover/focus. @default 700 */
-  delayDuration?: number;
+  openDelay?: number;
   /** Window after closing during which another tooltip opens with no delay. @default 300 */
   skipDelayDuration?: number;
 }
 
 export function TooltipProvider({
   children,
-  delayDuration = 700,
+  openDelay = 700,
   skipDelayDuration = 300,
 }: TooltipProviderProps) {
   const latest = useRef(skipDelayDuration);
   latest.current = skipDelayDuration;
   const [group] = useState(() => createTooltipGroup({ skipDelayDuration: () => latest.current }));
   return (
-    <TooltipProviderContext.Provider value={{ delayDuration, skipDelayDuration, group }}>
+    <TooltipProviderContext.Provider value={{ openDelay, skipDelayDuration, group }}>
       {children}
     </TooltipProviderContext.Provider>
   );
@@ -102,7 +87,7 @@ export interface TooltipProps {
   /** TooltipTrigger / TooltipContent / TooltipArrow sub-components. */
   children: ReactNode;
   /** Milliseconds to wait before opening. Overrides the provider value. */
-  delay?: number;
+  openDelay?: number;
   /** Milliseconds to wait before closing after pointer leaves. @default 0 */
   closeDelay?: number;
   /** Preferred side of the trigger to position the tooltip on. @default "top" */
@@ -115,7 +100,7 @@ export interface TooltipProps {
 
 export function Tooltip({
   children,
-  delay,
+  openDelay,
   closeDelay = 0,
   side = "top",
   align = "center",
@@ -123,7 +108,7 @@ export function Tooltip({
 }: TooltipProps) {
   const providerValue = useContext(TooltipProviderContext);
   const controller = useTooltip({
-    delay: delay ?? providerValue.delayDuration,
+    openDelay: openDelay ?? providerValue.openDelay,
     closeDelay,
     group: providerValue.group,
   });
@@ -131,7 +116,8 @@ export function Tooltip({
 
   const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({
     open: controller.isOpen(),
-    placement: toPlacement(side, align),
+    side,
+    align,
     offsetPx: offset,
     collisionPadding: 8,
     arrowRef,
@@ -202,8 +188,8 @@ export interface TooltipArrowProps extends HTMLAttributes<HTMLSpanElement> {
 
 export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
   const { controller, arrowRef, arrowData, placement } = useTooltipContext();
-  const side = placement.split("-")[0] as TooltipSide;
-  const staticSide: TooltipSide = (
+  const side = placement.split("-")[0] as PhysicalSide;
+  const staticSide: PhysicalSide = (
     { top: "bottom", right: "left", bottom: "top", left: "right" } as const
   )[side];
 

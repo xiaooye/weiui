@@ -14,7 +14,7 @@ export function CalendarDemo() {
         gap: "var(--wui-spacing-3)",
       }}
     >
-      <Calendar value={date} onChange={setDate} />
+      <Calendar value={date} onValueChange={setDate} />
       <p
         style={{
           margin: 0,

@@ -12,7 +12,6 @@ import {
   type ReactNode,
   useContext,
 } from "react";
-import type { UseDisclosureProps } from "../../headless";
 import { useSidebar, useSidebarSubmenu } from "../../headless/components/Sidebar/use-sidebar";
 import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { requireRoot } from "../../headless/utils/diagnostics";
@@ -47,21 +46,28 @@ function useSidebarController(): SidebarController {
   return useContext(SidebarContext)?.controller ?? DETACHED_SIDEBAR;
 }
 
-export interface SidebarProps extends HTMLAttributes<HTMLElement>, UseDisclosureProps {
+export interface SidebarProps extends HTMLAttributes<HTMLElement> {
   /** Sidebar content — typically SidebarHeader, SidebarContent, and SidebarFooter. */
   children: ReactNode;
+  /** Collapsed at first, when the sidebar holds its own state. @default false */
+  defaultCollapsed?: boolean;
+  /** Whether it is collapsed (icons only), when the owner holds the state. */
+  collapsed?: boolean;
+  /** Called with the collapsed state a toggle asks for. */
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
-  ({ children, className, defaultOpen, open, onOpenChange, ...props }, ref) => {
-    // Here the disclosure props' "open" has always meant collapsed.
-    useOwnerHeldDiagnostics("Sidebar", { open, onOpenChange }, [["open", "onOpenChange"]]);
+  ({ children, className, defaultCollapsed, collapsed, onCollapsedChange, ...props }, ref) => {
+    useOwnerHeldDiagnostics("Sidebar", { collapsed, onCollapsedChange }, [
+      ["collapsed", "onCollapsedChange"],
+    ]);
     const controller = useSidebar({
       diagnostics: false,
       id: props.id,
-      defaultCollapsed: defaultOpen,
-      collapsed: open,
-      onCollapsedChange: onOpenChange,
+      defaultCollapsed,
+      collapsed,
+      onCollapsedChange,
     });
 
     return (

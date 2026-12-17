@@ -36,7 +36,7 @@ export interface InputOTPOptions {
    * order. An owner that holds the value holds it so, without the empty slots: a slot cleared
    * between two filled ones closes up when the owner gives the value back.
    */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Called with the whole value when an entry fills every slot. */
   onComplete?: (value: string) => void;
 }
@@ -111,7 +111,7 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
         .trimEnd();
       store.setState({ ...store.getState(), value: kept });
     }
-    options.onChange?.(filled);
+    options.onValueChange?.(filled);
     if (filled.length === length() && options.onComplete) options.onComplete(filled);
   };
   const focusSlot = (event: WeiUIEvent, index: number) => slotsOf(event)[index]?.focus();

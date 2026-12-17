@@ -13,9 +13,38 @@ on:
   push:
     branches: [main]
 
+# No token is stored for npm: publishing authenticates with a short-lived OIDC
+# identity (npm trusted publishing), and the registry records provenance.
+permissions:
+  contents: read
+
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
 jobs:
+  verify:
+    name: Verify before release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Everything CI runs
+        run: pnpm verify
+
   preflight:
     name: npm Package Preflight
     if: github.event_name == 'pull_request'
@@ -49,12 +78,14 @@ jobs:
 
   release:
     name: Release
-    if: github.event_name == 'push'
+    # Only from main, and only after the verify job above passed.
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
+      id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v7
 
@@ -67,6 +98,10 @@ jobs:
           node-version: 24
           registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
+
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - name: Use an npm that supports trusted publishing
+        run: npm install --global npm@^11.5.1
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -98,14 +133,6 @@ jobs:
         working-directory: bootstrap/civaria
         run: npm pack --dry-run --json > /dev/null
 
-      - name: Bootstrap civaria package name
-        if: steps.migration.outputs.legacy_namespace == 'true' && steps.migration.outputs.civaria_exists == 'false'
-        working-directory: bootstrap/civaria
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
-
       # Normal Changesets publishing stays disabled while the repository still
       # contains the legacy @weiui/* namespace. The full Civaria rename removes
       # that guard and deletes bootstrap/civaria.
@@ -119,27 +146,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Select npm authentication mode
-        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false'
-        id: npm-auth
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "${NPM_TOKEN:-}" ]; then
-            echo "bootstrap=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "bootstrap=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Bootstrap first npm publication
-        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false' && steps.npm-auth.outputs.bootstrap == 'true'
-        run: pnpm exec changeset publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: true
-
       - name: Publish packages with npm Trusted Publishing
-        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false' && steps.npm-auth.outputs.bootstrap == 'false'
+        if: steps.migration.outputs.legacy_namespace == 'false' && steps.changesets.outputs.hasChangesets == 'false'
         run: pnpm exec changeset publish
         env:
           NPM_CONFIG_PROVENANCE: true

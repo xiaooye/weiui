@@ -1,0 +1,14 @@
+import "@weiui/css";
+import { Button } from "@weiui/react";
+import { useDialog } from '@weiui/react/headless';
+import type { ComponentSpec } from "@weiui/core/spec";
+import { vi } from "vitest";
+import { thing } from "elsewhere";
+
+export { createDialogController } from "@weiui/core";
+export type Spec = ComponentSpec | import("@weiui/core").DialogController;
+
+vi.mock("@weiui/icons", () => ({}));
+const lazy = () => import("@weiui/react/editor");
+
+export const parts = { Button, useDialog, thing, lazy };

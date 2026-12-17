@@ -17,18 +17,18 @@ export interface AutoCompleteOption {
 export interface AutoCompleteProps {
   /** Options shown in the suggestion list. */
   options: AutoCompleteOption[];
-  /** Controlled selected value. Pair with onChange. */
+  /** Controlled selected value. Pair with onValueChange. */
   value?: string;
   /** Initial selected value for uncontrolled mode. */
   defaultValue?: string;
   /** Called when the selected value changes. */
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
   /** Controlled input text. */
   inputValue?: string;
   /** Uncontrolled default input text. */
   defaultInputValue?: string;
   /** Called when the input text changes. */
-  onInputChange?: (input: string) => void;
+  onInputValueChange?: (input: string) => void;
   /** Controlled open state of the suggestion list. */
   open?: boolean;
   /** Fires when the open state should change. */
@@ -42,7 +42,7 @@ export interface AutoCompleteProps {
   /** Shows an inline clear button when the input has content. */
   clearable?: boolean;
   /** Allows the combobox to accept values not in the option list. */
-  allowsCustomValue?: boolean;
+  allowCustomValue?: boolean;
   /** Placeholder text shown when empty. */
   placeholder?: string;
   /** Disables interaction and applies the disabled styling. */
@@ -69,17 +69,17 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
       options,
       value,
       defaultValue,
-      onChange,
+      onValueChange,
       inputValue,
       defaultInputValue,
-      onInputChange,
+      onInputValueChange,
       open,
       onOpenChange,
       filter,
       renderOption,
       emptyState,
       clearable,
-      allowsCustomValue,
+      allowCustomValue,
       placeholder,
       disabled,
       className,
@@ -92,23 +92,27 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     },
     ref,
   ) => {
-    useOwnerHeldDiagnostics("AutoComplete", { value, onChange, open, onOpenChange, disabled }, [
-      ["value", "onChange"],
-      ["open", "onOpenChange"],
-    ]);
+    useOwnerHeldDiagnostics(
+      "AutoComplete",
+      { value, onValueChange, open, onOpenChange, disabled },
+      [
+        ["value", "onValueChange"],
+        ["open", "onOpenChange"],
+      ],
+    );
     const controller = useAutoComplete({
       diagnostics: false,
       options,
       value,
       defaultValue,
-      onValueChange: onChange,
+      onValueChange,
       inputValue,
       defaultInputValue,
-      onInputValueChange: onInputChange,
+      onInputValueChange,
       open,
       onOpenChange,
       filter,
-      allowsCustomValue,
+      allowCustomValue,
       disabled,
       loading,
     });

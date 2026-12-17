@@ -58,7 +58,7 @@ export interface ComboboxOptions extends SelectOptions {
    */
   autoHighlight?: Live<boolean>;
   /** Enter, with no item highlighted, takes the text itself as the value. @default false */
-  allowsCustomValue?: Live<boolean>;
+  allowCustomValue?: Live<boolean>;
   /** Disables the whole control: the input, and every key and press. */
   disabled?: Live<boolean>;
   /**
@@ -254,7 +254,7 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       if (item && !item.disabled) {
         prevent(event);
         select(item.value);
-      } else if (live(options.allowsCustomValue ?? false) && currentInput() !== "") {
+      } else if (live(options.allowCustomValue ?? false) && currentInput() !== "") {
         prevent(event);
         commitInput();
       }

@@ -27,7 +27,7 @@ export function ThemeExport({ theme }: Props) {
           <ToggleGroup
             type="single"
             value={format}
-            onChange={(v) => {
+            onValueChange={(v) => {
               const next = Array.isArray(v) ? v[0] : v;
               if (next) setFormat(next as "css" | "json");
             }}

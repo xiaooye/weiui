@@ -22,6 +22,12 @@ export interface SpecAttribute {
 export interface SpecPart {
   /** Its `data-part`; for props that mark no part of their own, the name of the method. */
   readonly name: string;
+  /**
+   * The part whose element holds it; `null` for a top-level part (`root`, or a sibling of it such
+   * as an overlay). From `src/spec/parents.ts`; absent on an unmarked part, which has no element
+   * of its own.
+   */
+  readonly parent?: string | null;
   /** The controller methods that give its props. */
   readonly methods: readonly string[];
   /** Whether it carries no `data-part`: props a runtime merges onto an element of another part. */

@@ -64,7 +64,7 @@ describe("getComponent tool", () => {
 
   it("takes parts, roles, states and options of a specified component from Core", async () => {
     const text = await getComponent({ loadComponent }, { name: "dialog" });
-    expect(text).toContain("stable · class B · react vue solid svelte elements");
+    expect(text).toContain("stable · class B · react vue svelte elements");
     expect(text).toContain('import { Dialog, DialogContent, DialogTitle } from "@weiui/react";');
     expect(text).toMatch(/- root: data-state=closed\|open\n {2}- trigger: /);
     expect(text).toMatch(/ {2}- content \[dialog\]: aria-modal=true/);

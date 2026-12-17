@@ -21,12 +21,13 @@
     "check:exemptions": "node scripts/check-exemptions.mjs",
     "exemptions:update": "node scripts/check-exemptions.mjs --write",
     "check:api": "node scripts/check-public-api.mjs",
+    "check:consistency": "node scripts/check-api-consistency.mjs",
     "api:update": "node scripts/check-public-api.mjs --write",
     "check:size": "node scripts/check-size.mjs",
     "size:update": "node scripts/check-size.mjs --write",
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:spec && pnpm check:api && pnpm check:size && pnpm typecheck && pnpm test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
+    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:spec && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm typecheck && pnpm test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

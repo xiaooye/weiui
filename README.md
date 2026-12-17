@@ -1,7 +1,7 @@
 <p align="center"><strong>◎ &nbsp;&nbsp; ◐ &nbsp;&nbsp; ✓ &nbsp;&nbsp; ∅</strong></p>
 <h1 align="center">WeiUI</h1>
 <p align="center"><strong>One semantic design system, multiple native runtimes.</strong></p>
-<p align="center">Design tokens · canonical CSS · shared behavior/a11y · React · Vue · Solid · Svelte · Web Components</p>
+<p align="center">Design tokens · canonical CSS · shared behavior/a11y · React · Vue · Svelte · Web Components</p>
 
 <p align="center">
   <a href="https://ui.wei-dev.com/">Website</a> ·
@@ -34,7 +34,7 @@ pnpm add @weiui/tokens @weiui/css
 Choose a native runtime when you want WeiUI behavior and component ergonomics:
 
 ```bash
-pnpm add @weiui/css @weiui/react   # or @weiui/vue, @weiui/solid, @weiui/svelte
+pnpm add @weiui/css @weiui/react   # or @weiui/vue, @weiui/svelte
 ```
 
 ```tsx
@@ -71,16 +71,16 @@ defineButton();
                      │ canonical classes + data anatomy
 @weiui/a11y ──► @weiui/core
                      │
-          ┌──────────┼──────────┬──────────┬──────────┐
-          ▼          ▼          ▼          ▼          ▼
-       React        Vue       Solid      Svelte    Elements
+          ┌──────────┼──────────┬──────────┐
+          ▼          ▼          ▼          ▼
+       React        Vue       Svelte    Elements
 ```
 
 The rules are simple:
 
 - Tokens and Core import no UI framework.
 - Reusable interaction semantics and accessibility state live in Core where technically reasonable.
-- React, Vue, Solid and Svelte use their own native lifecycle/composition models.
+- React, Vue and Svelte use their own native lifecycle/composition models.
 - Runtime packages never depend on another runtime package.
 - Stable `.wui-*`, `data-wui-component`, `data-part`, `data-state`, `data-selected`, `data-highlighted`, `data-disabled`, `data-size` and `data-variant` hooks form the visual/semantic bridge.
 - Heavy ecosystem integrations remain isolated rather than contaminating the shared runtime.
@@ -97,10 +97,9 @@ See [`MULTI-RUNTIME-ARCHITECTURE.md`](MULTI-RUNTIME-ARCHITECTURE.md) for the con
 | `@weiui/core`     | Framework-neutral state, events, ARIA derivation, collections, anatomy and metadata |
 | `@weiui/react`    | Native React renderer; `./headless`, `./editor`, `./data-table`, `./chart` subpaths |
 | `@weiui/vue`      | Native Vue 3 Composition API renderer                                               |
-| `@weiui/solid`    | Native SolidJS renderer                                                             |
 | `@weiui/svelte`   | Native Svelte 5 source runtime                                                      |
 | `@weiui/elements` | Optional light-DOM Custom Elements distribution with explicit registration          |
-| `@weiui/icons`    | Framework-neutral icon data plus React/Vue/Solid/Svelte/SVG adapters                |
+| `@weiui/icons`    | Framework-neutral icon data plus React/Vue/Svelte/SVG adapters                      |
 | `@weiui/cli`      | Runtime detection, scaffolding and token workflows                                  |
 | `@weiui/mcp`      | Framework-neutral component metadata and runtime-aware examples for AI tooling      |
 
@@ -129,9 +128,9 @@ import { BarChart } from "@weiui/react/chart"; // Recharts
 
 ## Tooling
 
-- **Composer** stores semantic WeiUI nodes and can generate React, Vue, Solid, Svelte and HTML/Elements output from the same composition.
+- **Composer** stores semantic WeiUI nodes and can generate React, Vue, Svelte and HTML/Elements output from the same composition.
 - **MCP** returns canonical portability/anatomy/runtime metadata from Core rather than treating React source as the schema.
-- **CLI** detects React/Next, Vue/Nuxt, Solid/SolidStart, Svelte/SvelteKit, Astro/plain HTML, with explicit `--framework` overrides.
+- **CLI** detects React/Next, Vue/Nuxt, Svelte/SvelteKit, Astro/plain HTML, with explicit `--framework` overrides.
 - **Icons** are generated from one neutral source into all supported renderer formats.
 
 ## Verification

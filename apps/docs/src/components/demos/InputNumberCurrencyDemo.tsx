@@ -8,7 +8,7 @@ export function InputNumberCurrencyDemo() {
   return (
     <InputNumber
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       formatOptions={{ style: "currency", currency: "USD" }}
     />
   );

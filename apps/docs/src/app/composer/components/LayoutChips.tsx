@@ -120,7 +120,7 @@ function StackChips({ node, onUpdate }: ChipsProps) {
         type="single"
         size="sm"
         value={direction}
-        onChange={onDirectionChange}
+        onValueChange={onDirectionChange}
         label="Direction"
       >
         <ToggleGroupItem value="row" aria-label="Horizontal">
@@ -139,7 +139,7 @@ function StackChips({ node, onUpdate }: ChipsProps) {
           max={12}
           step={1}
           value={gap}
-          onChange={(next) => onUpdate({ ...node.props, gap: next })}
+          onValueChange={(next) => onUpdate({ ...node.props, gap: next })}
           label="Gap"
           showTooltip
           className="wui-composer__chip-slider-track"
@@ -170,7 +170,7 @@ function GridChips({ node, onUpdate }: ChipsProps) {
           max={12}
           step={1}
           value={safeCols}
-          onChange={(next) => onUpdate({ ...node.props, columns: next })}
+          onValueChange={(next) => onUpdate({ ...node.props, columns: next })}
           label="Columns"
           showTooltip
           className="wui-composer__chip-slider-track"
@@ -188,7 +188,7 @@ function GridChips({ node, onUpdate }: ChipsProps) {
           max={12}
           step={1}
           value={gap}
-          onChange={(next) => onUpdate({ ...node.props, gap: next })}
+          onValueChange={(next) => onUpdate({ ...node.props, gap: next })}
           label="Gap"
           showTooltip
           className="wui-composer__chip-slider-track"

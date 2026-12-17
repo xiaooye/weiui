@@ -21,8 +21,6 @@ export interface FileUploadProps {
   maxFiles?: number;
   /** Disables interaction and applies the disabled styling. */
   disabled?: boolean;
-  /** Called when the accepted file list changes. */
-  onChange?: (files: File[]) => void;
   /** Called when a file is rejected for size, type, or count. */
   onError?: (error: FileUploadError) => void;
   /** Additional CSS classes merged onto the root element. */
@@ -33,7 +31,7 @@ export interface FileUploadProps {
   hint?: string;
   /** Controlled file list. Pair with `onFilesChange`. */
   files?: File[];
-  /** Controlled-mode callback when files change. */
+  /** Called with the new file list whenever it changes, controlled or not. */
   onFilesChange?: (files: File[]) => void;
   /** Upload progress per file keyed by `file.name` (0–100). */
   progress?: Record<string, number>;
@@ -59,7 +57,6 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
       maxSize,
       maxFiles,
       disabled,
-      onChange,
       onError,
       className,
       label = "Click or drag files here",
@@ -82,7 +79,6 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(
       files: controlledFiles,
       progress,
       onFilesChange,
-      onChange,
       onError,
       openPicker: () => inputRef.current?.click(),
     });

@@ -78,8 +78,6 @@ const react = `${imports}\nimport { createElement, forwardRef } from "react";\nc
 await writeFile(join(out, "react.js"), react);
 const vue = `${imports}\nimport { defineComponent, h } from "vue";\nexport function createVueIcon(data){return defineComponent({name:${JSON.stringify("WeiIcon")},inheritAttrs:false,props:{size:{type:[Number,String],default:24}},setup(props,{attrs}){return()=>h("svg",{...attrs,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round",width:attrs.width??props.size,height:attrs.height??props.size},data.nodes.map(node=>h(node.tag,node.attrs)))}})}\n${records.map((record) => `export const ${record.component} = createVueIcon(${record.component}IconData);`).join("\n")}\n`;
 await writeFile(join(out, "vue.js"), vue);
-const solid = `${imports}\nimport h from "solid-js/h";\nexport function createSolidIcon(data){return function WeiIcon(props={}){const {size=24,width,height,...rest}=props;return h("svg",{...rest,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round",width:width??size,height:height??size},data.nodes.map(node=>h(node.tag,node.attrs)))}}\n${records.map((record) => `export const ${record.component} = createSolidIcon(${record.component}IconData);`).join("\n")}\n`;
-await writeFile(join(out, "solid.js"), solid);
 await writeFile(
   join(out, "svelte.js"),
   `${records
@@ -108,10 +106,6 @@ await writeFile(
 await writeFile(
   join(out, "vue.d.ts"),
   `import type { DefineComponent } from "vue"; import type { IconData } from "./index.js"; export type IconComponent=DefineComponent<{size?:number|string}>; export function createVueIcon(data:IconData):IconComponent; ${componentNames}`,
-);
-await writeFile(
-  join(out, "solid.d.ts"),
-  `import type { IconData } from "./index.js"; export type IconComponent=(props:{size?:number|string;width?:number|string;height?:number|string;[key:string]:unknown})=>unknown; export function createSolidIcon(data:IconData):IconComponent; ${componentNames}`,
 );
 await writeFile(
   join(out, "svelte.d.ts"),

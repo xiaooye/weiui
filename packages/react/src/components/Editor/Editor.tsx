@@ -76,14 +76,14 @@ export interface EditorHandle {
 }
 
 export interface EditorProps {
-  /** Controlled HTML content. Pair with `onChange`. */
+  /** Controlled HTML content. Pair with `onValueChange`. */
   value?: string;
   /** Uncontrolled initial HTML content. */
   defaultValue?: string;
   /** Called when the document changes with the serialized HTML. */
-  onChange?: (html: string) => void;
+  onValueChange?: (html: string) => void;
   /** Called when the document changes with the serialized markdown. */
-  onChangeMarkdown?: (markdown: string) => void;
+  onMarkdownChange?: (markdown: string) => void;
   /** Text shown when the editor is empty. */
   placeholder?: string;
   /** Disables editing and dims the editor. */
@@ -162,8 +162,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     {
       value,
       defaultValue,
-      onChange,
-      onChangeMarkdown,
+      onValueChange,
+      onMarkdownChange,
       placeholder = "Write something...",
       disabled,
       className,
@@ -202,9 +202,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       content: value ?? defaultValue ?? "",
       editable: !disabled,
       onUpdate: ({ editor: e }) => {
-        onChange?.(e.getHTML());
-        if (onChangeMarkdown) {
-          onChangeMarkdown(getMarkdownStorage(e)?.getMarkdown() ?? "");
+        onValueChange?.(e.getHTML());
+        if (onMarkdownChange) {
+          onMarkdownChange(getMarkdownStorage(e)?.getMarkdown() ?? "");
         }
       },
     });

@@ -17,7 +17,7 @@ export interface UseColorPickerOptions {
   /** The color at first, when the picker holds it itself. @default "#000000" */
   defaultValue?: string;
   /** Called with the color a change asks for. */
-  onChange?: (color: string) => void;
+  onValueChange?: (color: string) => void;
   disabled?: boolean;
   /** The picker's accessible name. */
   label?: string;
@@ -37,14 +37,14 @@ export interface UseColorPickerOptions {
 export function useColorPicker(options: UseColorPickerOptions): ColorPickerController {
   const generatedId = useId("color-picker");
   const latest = useLatest(options);
-  useOwnerHeldDiagnostics("ColorPicker", options, [["value", "onChange"]]);
+  useOwnerHeldDiagnostics("ColorPicker", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createColorPickerController({
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       defaultAlpha: options.defaultAlpha,
       value: () => latest.current.value,
-      onChange: (color) => latest.current.onChange?.(color),
+      onValueChange: (color) => latest.current.onValueChange?.(color),
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,
       showAlpha: () => latest.current.showAlpha ?? false,

@@ -73,7 +73,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 <ToggleGroup
                   type="single"
                   value={theme}
-                  onChange={(v) => {
+                  onValueChange={(v) => {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setTheme(next as "inherit" | "light" | "dark");
                   }}
@@ -86,7 +86,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 <ToggleGroup
                   type="single"
                   value={dir}
-                  onChange={(v) => {
+                  onValueChange={(v) => {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setDir(next as "ltr" | "rtl");
                   }}
@@ -98,7 +98,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 <ToggleGroup
                   type="single"
                   value={viewport}
-                  onChange={(v) => {
+                  onValueChange={(v) => {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setViewport(next as ViewportPreset);
                   }}

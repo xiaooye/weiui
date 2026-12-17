@@ -33,7 +33,7 @@ function runtimeExample(
       code: `<script lang="ts">\n  import { ${name} } from "@weiui/svelte";\n  import "@weiui/css";\n</script>\n<${name} />`,
     };
   return {
-    label: framework === "solid" ? "Solid" : "React",
+    label: "React",
     code: `import { ${name} } from "@weiui/${framework}";\nimport "@weiui/css";\n\n<${name} />`,
   };
 }

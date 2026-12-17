@@ -451,7 +451,7 @@ import { Transfer } from "@weiui/react";
     { value: "vue", label: "Vue" },
     { value: "angular", label: "Angular" },
   ]}
-  onChange={(source, target) => console.log({ source, target })}
+  onTargetValuesChange={(values, { source, target }) => console.log({ values, source, target })}
 />
 ```
 
@@ -484,8 +484,7 @@ const [selected, setSelected] = useState<string[]>(["react"]);
 | `sourceItems`           | `TransferItem[]`                   | —             | Full set of items available                            |
 | `targetItems`           | `TransferItem[]`                   | `[]`          | Initial items on the target side (uncontrolled only)   |
 | `targetValues`          | `string[]`                         | —             | Controlled target values                               |
-| `onTargetValuesChange`  | `(values: string[]) => void`       | —             | Fires when target changes                              |
-| `onChange`              | `(source, target) => void`         | —             | Full source + target snapshot                          |
+| `onTargetValuesChange`  | `(values, { source, target }) => void` | —         | Fires when target changes, with both lists after it    |
 | `sourceTitle`           | `string`                           | `"Available"` | Heading over source list                               |
 | `targetTitle`           | `string`                           | `"Selected"`  | Heading over target list                               |
 

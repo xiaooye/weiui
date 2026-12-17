@@ -100,10 +100,10 @@ describe("input-otp: the slots", () => {
 describe("input-otp: typing", () => {
   it("takes a character, reports it, and moves on to the next slot", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, onValueChange });
     typeInto(controller, slots, 0, "5");
-    expect(onChange).toHaveBeenCalledWith("5");
+    expect(onValueChange).toHaveBeenCalledWith("5");
     expect(controller.getValue()).toBe("5");
     expect(slots[1]?.focus).toHaveBeenCalled();
   });
@@ -117,18 +117,18 @@ describe("input-otp: typing", () => {
 
   it("turns away a character the pattern does not take", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const numeric = createInputOTPController({ length: 4, onChange });
+    const onValueChange = vi.fn();
+    const numeric = createInputOTPController({ length: 4, onValueChange });
     typeInto(numeric, slots, 0, "a");
-    expect(onChange).not.toHaveBeenCalled();
-    const custom = createInputOTPController({ length: 4, pattern: /^[A-F]$/, onChange });
+    expect(onValueChange).not.toHaveBeenCalled();
+    const custom = createInputOTPController({ length: 4, pattern: /^[A-F]$/, onValueChange });
     typeInto(custom, slots, 0, "z");
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     typeInto(custom, slots, 0, "B");
-    expect(onChange).toHaveBeenCalledWith("B");
-    const letters = createInputOTPController({ length: 4, pattern: "alphanumeric", onChange });
+    expect(onValueChange).toHaveBeenCalledWith("B");
+    const letters = createInputOTPController({ length: 4, pattern: "alphanumeric", onValueChange });
     typeInto(letters, slots, 0, "a");
-    expect(onChange).toHaveBeenLastCalledWith("a");
+    expect(onValueChange).toHaveBeenLastCalledWith("a");
   });
 
   it("completes when the last slot is filled, and not before", () => {
@@ -146,10 +146,10 @@ describe("input-otp: typing", () => {
 
   it("leaves the value to an owner that holds it, and reports what it asks for", () => {
     const { slots } = code(3);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 3, value: () => "9", onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 3, value: () => "9", onValueChange });
     typeInto(controller, slots, 1, "4");
-    expect(onChange).toHaveBeenCalledWith("94");
+    expect(onValueChange).toHaveBeenCalledWith("94");
     expect(controller.getValue()).toBe("9");
     expect(controller.getState().value).toBe("");
   });
@@ -158,23 +158,23 @@ describe("input-otp: typing", () => {
 describe("input-otp: keys", () => {
   it("Backspace clears a filled slot where it is", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, defaultValue: "12", onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "12", onValueChange });
     press(controller, slots, 1, "Backspace");
-    expect(onChange).toHaveBeenLastCalledWith("1");
+    expect(onValueChange).toHaveBeenLastCalledWith("1");
     expect(slots[0]?.focus).not.toHaveBeenCalled();
   });
 
   it("Backspace in an empty slot clears the one before it, and goes back to it", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, defaultValue: "12", onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "12", onValueChange });
     press(controller, slots, 2, "Backspace");
-    expect(onChange).toHaveBeenLastCalledWith("1");
+    expect(onValueChange).toHaveBeenLastCalledWith("1");
     expect(slots[1]?.focus).toHaveBeenCalled();
-    onChange.mockClear();
-    press(createInputOTPController({ length: 4, onChange }), slots, 0, "Backspace");
-    expect(onChange).not.toHaveBeenCalled();
+    onValueChange.mockClear();
+    press(createInputOTPController({ length: 4, onValueChange }), slots, 0, "Backspace");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("the arrows move between slots, and stop at the ends", () => {
@@ -209,14 +209,14 @@ describe("input-otp: paste", () => {
 
   it("distributes the pasted characters, up to the length, and focuses the slot after them", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, onValueChange });
     const event = paste(controller, slots, " 12 3 ");
     expect(event.preventDefault).toHaveBeenCalled();
-    expect(onChange).toHaveBeenCalledWith("123");
+    expect(onValueChange).toHaveBeenCalledWith("123");
     expect(slots[3]?.focus).toHaveBeenCalled();
     paste(controller, slots, "123456");
-    expect(onChange).toHaveBeenLastCalledWith("1234");
+    expect(onValueChange).toHaveBeenLastCalledWith("1234");
     expect(slots[3]?.focus).toHaveBeenCalledTimes(2);
   });
 
@@ -252,10 +252,10 @@ describe("input-otp: focus", () => {
 describe("input-otp: a slot is cleared and filled where it is", () => {
   it("Backspace in a filled slot clears that slot and leaves the others where they are", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, defaultValue: "1234", onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "1234", onValueChange });
     press(controller, slots, 1, "Backspace");
-    expect(onChange).toHaveBeenLastCalledWith("134");
+    expect(onValueChange).toHaveBeenLastCalledWith("134");
     expect(controller.getSlotProps(0).attributes?.value).toBe("1");
     expect(controller.getSlotProps(1).attributes?.value).toBe("");
     expect(controller.getSlotProps(2).attributes?.value).toBe("3");
@@ -276,14 +276,14 @@ describe("input-otp: a slot is cleared and filled where it is", () => {
 
   it("typing into a slot puts the character in that slot, past a slot left empty too", () => {
     const { slots } = code(4);
-    const onChange = vi.fn();
-    const controller = createInputOTPController({ length: 4, defaultValue: "1", onChange });
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "1", onValueChange });
     typeInto(controller, slots, 3, "9");
     expect(controller.getSlotProps(0).attributes?.value).toBe("1");
     expect(controller.getSlotProps(1).attributes?.value).toBe("");
     expect(controller.getSlotProps(2).attributes?.value).toBe("");
     expect(controller.getSlotProps(3).attributes?.value).toBe("9");
-    expect(onChange).toHaveBeenLastCalledWith("19");
+    expect(onValueChange).toHaveBeenLastCalledWith("19");
   });
 
   it("completes only when every slot holds a character", () => {

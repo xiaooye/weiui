@@ -23,7 +23,7 @@ describe("Calendar", () => {
   it("clicking a day calls onChange with a Date", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<Calendar defaultValue={new Date(2025, 0, 1)} onChange={onChange} />);
+    render(<Calendar defaultValue={new Date(2025, 0, 1)} onValueChange={onChange} />);
     // Use aria-label to target a specific day unambiguously
     await user.click(screen.getByLabelText(/Friday, January 10, 2025/));
     expect(onChange).toHaveBeenCalledTimes(1);
@@ -71,7 +71,9 @@ describe("Calendar", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const minDate = new Date(2025, 0, 10);
-    render(<Calendar defaultValue={new Date(2025, 0, 15)} onChange={onChange} minDate={minDate} />);
+    render(
+      <Calendar defaultValue={new Date(2025, 0, 15)} onValueChange={onChange} minDate={minDate} />,
+    );
     // Use aria-label to target January 5 specifically (before minDate)
     const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
     expect(day5).toBeDisabled();
@@ -267,7 +269,7 @@ describe("Calendar", () => {
         <Calendar
           defaultValue={new Date(2025, 0, 1)}
           mode="range"
-          rangeValue={[new Date(2025, 0, 5), new Date(2025, 0, 10)]}
+          range={[new Date(2025, 0, 5), new Date(2025, 0, 10)]}
         />,
       );
       const marked = container.querySelectorAll('[data-in-range=""]');

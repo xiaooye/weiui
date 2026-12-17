@@ -17,7 +17,7 @@ export function ColorPickerDemo() {
     >
       <ColorPicker
         value={color}
-        onChange={setColor}
+        onValueChange={setColor}
         swatches={[
           "#2563eb",
           "#16a34a",

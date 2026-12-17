@@ -202,7 +202,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
     type: "Alert",
     label: "Alert",
     category: "Feedback",
-    defaultProps: { variant: "info" },
+    defaultProps: { color: "info" },
     defaultChildren: "Alert message",
   },
   {

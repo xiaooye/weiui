@@ -10,7 +10,7 @@ export function RatingDemo() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-3)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--wui-spacing-3)" }}>
-        <Rating value={rating} onChange={setRating} label="Rate this component" />
+        <Rating value={rating} onValueChange={setRating} label="Rate this component" />
         <span
           style={{
             fontSize: "var(--wui-font-size-sm)",
@@ -21,7 +21,12 @@ export function RatingDemo() {
         </span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: "var(--wui-spacing-3)" }}>
-        <Rating allowHalf value={halfRating} onChange={setHalfRating} label="Half-star rating" />
+        <Rating
+          allowHalf
+          value={halfRating}
+          onValueChange={setHalfRating}
+          label="Half-star rating"
+        />
         <span
           style={{
             fontSize: "var(--wui-font-size-sm)",

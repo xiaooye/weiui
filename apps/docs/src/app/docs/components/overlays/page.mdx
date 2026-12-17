@@ -93,7 +93,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 </Tooltip>
 
 // Delay open + close for less "hover flicker"
-<Tooltip delay={300} closeDelay={100}>
+<Tooltip openDelay={300} closeDelay={100}>
   <TooltipTrigger>
     <button className="wui-button wui-button--ghost">Hover me</button>
   </TooltipTrigger>
@@ -107,7 +107,7 @@ Tooltips open on both pointer hover and keyboard focus, so users navigating with
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| delay | `number` | `0` | Milliseconds to wait before opening on hover/focus |
+| openDelay | `number` | `0` | Milliseconds to wait before opening on hover/focus |
 | closeDelay | `number` | `0` | Milliseconds to wait before closing on blur/pointer-leave |
 
 ### Accessibility
@@ -168,7 +168,7 @@ Placement (`side`, `align`) and open-state props live on the `<Popover>` root.
 | open | `boolean` | — | Controlled open state |
 | defaultOpen | `boolean` | `false` | Initial uncontrolled state |
 | onOpenChange | `(open: boolean) => void` | — | Open/close callback |
-| side | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | Preferred side, flipped if no room |
+| side | `"top" \| "bottom" \| "start" \| "end" \| "left" \| "right"` | `"bottom"` | Preferred side, flipped if no room; `start`/`end` follow the writing direction |
 | align | `"start" \| "center" \| "end"` | `"start"` | Alignment along the chosen side |
 
 ### Accessibility

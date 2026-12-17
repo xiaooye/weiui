@@ -110,7 +110,7 @@ describe("combobox: keyboard", () => {
 
   it("takes the text itself as the value on Enter, when custom values are allowed", () => {
     const onValueChange = vi.fn();
-    const { controller, press } = combobox({ allowsCustomValue: true, onValueChange });
+    const { controller, press } = combobox({ allowCustomValue: true, onValueChange });
     controller.setInputValue("Chicago");
     expect(press("Enter").preventDefault).toHaveBeenCalled();
     expect(controller.getState()).toMatchObject({ value: "Chicago", open: false });

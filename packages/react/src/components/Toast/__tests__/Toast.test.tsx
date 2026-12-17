@@ -49,8 +49,8 @@ describe("toast-store", () => {
     expect(toasts[toasts.length - 1]!.variant).toBe("success");
   });
 
-  it("toast.error sets variant to destructive", () => {
-    toast.error("Failed");
+  it("toast.destructive sets variant to destructive", () => {
+    toast.destructive("Failed");
     const toasts = getToasts();
     expect(toasts[toasts.length - 1]!.variant).toBe("destructive");
   });

@@ -197,13 +197,13 @@ describe("DataTable — first/last page buttons (P1)", () => {
 describe("DataTable — size variants (P1)", () => {
   it("defaults to comfortable size", () => {
     render(<DataTable data={makeRows(1)} columns={columns} data-testid="dt" />);
-    expect(screen.getByTestId("dt")).toHaveAttribute("data-size", "comfortable");
+    expect(screen.getByTestId("dt")).toHaveAttribute("data-density", "comfortable");
   });
 
   it("applies dense class when size=dense", () => {
-    render(<DataTable data={makeRows(1)} columns={columns} size="dense" data-testid="dt" />);
+    render(<DataTable data={makeRows(1)} columns={columns} density="dense" data-testid="dt" />);
     const el = screen.getByTestId("dt");
-    expect(el).toHaveAttribute("data-size", "dense");
+    expect(el).toHaveAttribute("data-density", "dense");
     expect(el.className).toMatch(/wui-data-table--dense/);
   });
 });

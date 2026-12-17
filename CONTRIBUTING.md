@@ -18,7 +18,6 @@ packages/a11y     accessibility validation utilities
 packages/core     framework-neutral behavior/state/ARIA/anatomy/registry
 packages/react    native React renderer: unstyled layer (src/headless) + styled components + heavy ecosystem subpaths
 packages/vue      native Vue 3 renderer
-packages/solid    native Solid renderer
 packages/svelte   native Svelte 5 renderer
 packages/elements optional native Custom Elements distribution
 packages/icons    neutral icon data + generated runtime adapters
@@ -30,7 +29,7 @@ apps/docs         docs/product/Playground/Composer
 ### Dependency laws
 
 - Core imports no UI framework.
-- React/Vue/Solid/Svelte/Elements are peers; none depends on another runtime.
+- React/Vue/Svelte/Elements are peers; none depends on another runtime.
 - New reusable interactive semantics go to Core first.
 - Rendering/lifecycle stays native to the adapter.
 - Stable WeiUI classes/data anatomy are the cross-runtime styling/testing contract.
@@ -69,7 +68,7 @@ Never import those entrypoints from the root barrel.
 - Docs registry may enrich it with prose/props/examples.
 - MCP consumes Core metadata and emits runtime-aware answers.
 - CLI detects/scaffolds runtimes using the same metadata.
-- Composer canonical representation is semantic WeiUI AST; generated React/Vue/Solid/Svelte/Elements code is derived output.
+- Composer canonical representation is semantic WeiUI AST; generated React/Vue/Svelte/Elements code is derived output.
 
 ## Changesets
 

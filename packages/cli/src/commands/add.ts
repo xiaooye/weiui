@@ -72,7 +72,7 @@ export async function runAdd(componentName: string, opts: AddOptions): Promise<s
 export const addCommand = new Command("add")
   .description("Scaffold a WeiUI component for the detected native runtime")
   .argument("<component>")
-  .option("--framework <framework>", "react | vue | solid | svelte | elements")
+  .option("--framework <framework>", "react | vue | svelte | elements")
   .action(async (componentName: string, options: { framework?: string }) => {
     try {
       const framework = parseFramework(options.framework) ?? detectFramework(process.cwd());

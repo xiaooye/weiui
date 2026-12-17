@@ -12,14 +12,13 @@ WeiUI is a multi-runtime design system. The dependency model is:
 Tokens ─► CSS
 A11y  ─► Core ─► React
               ├─► Vue
-              ├─► Solid
               ├─► Svelte
               └─► Elements
 ```
 
 ### Hard rules
 
-- `@weiui/core` is framework-neutral. No React/ReactDOM/Vue/Solid/Svelte imports.
+- `@weiui/core` is framework-neutral. No React/ReactDOM/Vue/Svelte imports.
 - Official runtime packages are peers and may not depend on one another.
 - Share semantics, state, accessibility and anatomy; keep rendering/lifecycle native.
 - `@weiui/css` is the canonical visual contract. State is expressed with WeiUI-owned data attributes where practical.
@@ -45,7 +44,7 @@ pnpm install --frozen-lockfile
 pnpm verify
 ```
 
-`pnpm verify` is everything CI runs, in CI's order: `lint` (Biome: lint, format, import order — warnings fail), `check:exemptions` (lint and type-check exemptions only go down), `check:boundaries`, `build`, `check:spec` (the component specification `packages/core/src/spec/*.generated.ts` matches what Core's controllers do when called as `src/spec/samples.ts` says; every controller needs a sample), `check:api` (every entry point's exported names match the snapshots in `scripts/baselines/api`), `check:size` (every entry point within its budget in `scripts/baselines/size.txt`), `typecheck` (every TypeScript package and the docs app), `test`, `check:parity`, `check:ssr`, `check:fixtures`, the token contrast validation. `pnpm lint:fix` applies the safe fixes and formats. A meant change to the public API or to a size goes in with `pnpm api:update` / `pnpm size:update`, a change to a controller's parts, options or methods with `pnpm spec:update`, so it shows in the diff.
+`pnpm verify` is everything CI runs, in CI's order: `lint` (Biome: lint, format, import order — warnings fail), `check:exemptions` (lint and type-check exemptions only go down), `check:boundaries`, `build`, `check:spec` (the component specification `packages/core/src/spec/*.generated.ts` matches what Core's controllers do when called as `src/spec/samples.ts` says; every controller needs a sample), `check:api` (every entry point's exported names match the snapshots in `scripts/baselines/api`), `check:consistency` (every public prop and option follows the naming rules), `check:size` (every entry point within its budget in `scripts/baselines/size.txt`), `typecheck` (every TypeScript package and the docs app), `test`, `check:parity`, `check:ssr`, `check:fixtures`, the token contrast validation. `pnpm lint:fix` applies the safe fixes and formats. A meant change to the public API or to a size goes in with `pnpm api:update` / `pnpm size:update`, a change to a controller's parts, options or methods with `pnpm spec:update`, so it shows in the diff.
 
 A `biome-ignore … baseline 2026-12-16` comment marks a finding that was in the code before the linter was: it is a debt, not a precedent. Settle it when you rework that code, and never add a new one with that reason.
 

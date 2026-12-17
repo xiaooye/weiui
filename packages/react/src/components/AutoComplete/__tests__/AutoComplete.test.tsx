@@ -51,7 +51,7 @@ describe("AutoComplete", () => {
   it("Enter selects highlighted option", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
-    render(<AutoComplete options={options} onChange={onChange} />);
+    render(<AutoComplete options={options} onValueChange={onChange} />);
     const input = screen.getByRole("combobox");
     await user.click(input);
     await user.keyboard("{ArrowDown}");
@@ -139,7 +139,7 @@ describe("AutoComplete", () => {
     it("controlled inputValue/onInputChange", async () => {
       const user = userEvent.setup();
       const onInputChange = vi.fn();
-      render(<AutoComplete options={options} inputValue="Re" onInputChange={onInputChange} />);
+      render(<AutoComplete options={options} inputValue="Re" onInputValueChange={onInputChange} />);
       const input = screen.getByRole("combobox");
       expect(input).toHaveValue("Re");
       await user.click(input);
@@ -188,7 +188,7 @@ describe("AutoComplete", () => {
           options={options}
           clearable
           defaultInputValue="React"
-          onInputChange={onInputChange}
+          onInputValueChange={onInputChange}
         />,
       );
       const clear = screen.getByLabelText("Clear");
@@ -206,7 +206,7 @@ describe("AutoComplete", () => {
     it("allowsCustomValue fires onChange with the typed input on Enter", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
-      render(<AutoComplete options={options} allowsCustomValue onChange={onChange} />);
+      render(<AutoComplete options={options} allowCustomValue onValueChange={onChange} />);
       const input = screen.getByRole("combobox");
       await user.type(input, "xxx");
       await user.keyboard("{Enter}");

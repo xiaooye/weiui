@@ -31,6 +31,12 @@ export interface TransferState {
   focused: Readonly<Record<TransferSide, number>>;
 }
 
+/** What a change of the target values leaves in each list. */
+export interface TransferChangeDetails<Item extends CollectionItem = CollectionItem> {
+  readonly source: Item[];
+  readonly target: Item[];
+}
+
 export interface TransferOptions<Item extends CollectionItem = CollectionItem> {
   /** The transfer's ID; its parts' IDs are derived from it. */
   id: string;
@@ -42,10 +48,8 @@ export interface TransferOptions<Item extends CollectionItem = CollectionItem> {
   targetValues?: () => readonly string[] | undefined;
   /** The target values at first, while the transfer holds its own. */
   defaultTargetValues?: readonly string[];
-  /** Called with the target values a move asks for. */
-  onTargetValuesChange?: (values: string[]) => void;
-  /** Called with both lists as a move leaves them. */
-  onChange?: (source: Item[], target: Item[]) => void;
+  /** Called with the target values a move asks for, and both lists as the move leaves them. */
+  onTargetValuesChange?: (values: string[], details: TransferChangeDetails<Item>) => void;
   /**
    * Whether an item is among those a list's search asks for, read each time it is needed.
    * @default labelContains
@@ -189,9 +193,8 @@ export function createTransferController<Item extends CollectionItem>(
   const commit = (next: string[]) => {
     if (options.targetValues?.() === undefined)
       store.setState({ ...store.getState(), targetValues: next });
-    options.onTargetValuesChange?.(next);
     const after = split(pool(), next);
-    options.onChange?.(after.source, after.target);
+    options.onTargetValuesChange?.(next, { source: after.source, target: after.target });
   };
   const canMove = (from: TransferSide, which: TransferMove) =>
     which === "all" ? movable(from).length > 0 : checked(from).length > 0;

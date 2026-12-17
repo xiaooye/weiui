@@ -20,6 +20,7 @@ import {
 } from "../../headless/components/Popover/use-popover";
 import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { checkOverlayName, requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
@@ -27,27 +28,11 @@ import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
 import { Portal } from "../Portal";
 
-type PopoverSide = "top" | "right" | "bottom" | "left";
-type PopoverAlign = "start" | "center" | "end";
-
-type FloatingPlacement =
-  | "top"
-  | "right"
-  | "bottom"
-  | "left"
-  | "top-start"
-  | "top-end"
-  | "right-start"
-  | "right-end"
-  | "bottom-start"
-  | "bottom-end"
-  | "left-start"
-  | "left-end";
-
-function toPlacement(side: PopoverSide, align: PopoverAlign): FloatingPlacement {
-  if (align === "center") return side;
-  return `${side}-${align}` as FloatingPlacement;
-}
+/** The side it opens on; `start` / `end` follow the writing direction. */
+type PopoverSide = FloatingSide;
+type PopoverAlign = FloatingAlign;
+/** The physical side the floating element ended up on. */
+type PhysicalSide = "top" | "right" | "bottom" | "left";
 
 /**
  * A new object on every render of the popover, so that every part under it renders again and
@@ -106,7 +91,8 @@ export function Popover({
 
   const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({
     open: controller.isOpen(),
-    placement: toPlacement(side, align),
+    side,
+    align,
     offsetPx: offset,
     collisionPadding,
     arrowRef,
@@ -243,8 +229,8 @@ export interface PopoverArrowProps extends HTMLAttributes<HTMLSpanElement> {
 
 export function PopoverArrow({ size = 8, style, ...props }: PopoverArrowProps) {
   const { controller, arrowRef, arrowData, placement } = usePopoverContext();
-  const side = placement.split("-")[0] as PopoverSide;
-  const staticSide: PopoverSide = (
+  const side = placement.split("-")[0] as PhysicalSide;
+  const staticSide: PhysicalSide = (
     { top: "bottom", right: "left", bottom: "top", left: "right" } as const
   )[side];
 
