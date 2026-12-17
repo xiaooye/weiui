@@ -1,5 +1,6 @@
 import { createPaginationController, type PaginationController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UsePaginationOptions {
@@ -29,6 +30,7 @@ export interface UsePaginationOptions {
 export function usePagination(options: UsePaginationOptions): PaginationController {
   const generatedId = useId("pagination");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Pagination", options, [["page", "onPageChange"]]);
   const [controller] = useCoreController(() =>
     createPaginationController({
       id: options.id ?? generatedId,

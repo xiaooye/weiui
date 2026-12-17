@@ -30,11 +30,11 @@
   }
   .wui-bottom-nav__item:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-bottom-nav__item[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-bottom-nav__item:focus-visible {
     outline: 3px solid var(--wui-color-ring);

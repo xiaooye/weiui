@@ -1,5 +1,6 @@
 import { createTreeViewController, type TreeViewController, type TreeViewNode } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics, useUniqueValues } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseTreeViewOptions<Node extends TreeViewNode> {
@@ -39,6 +40,12 @@ export function useTreeView<Node extends TreeViewNode>(
 ): TreeViewController<Node> {
   const generatedId = useId("tree-view");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("TreeView", options, [
+    ["expanded", "onExpandedChange"],
+    ["selected", "onSelect"],
+    ["selectedIds", "onSelectedIdsChange"],
+  ]);
+  useUniqueValues("TreeView", "node", options.nodes, nodeIds);
   const [controller] = useCoreController(() =>
     createTreeViewController<Node>({
       id: options.id ?? generatedId,
@@ -58,4 +65,8 @@ export function useTreeView<Node extends TreeViewNode>(
     }),
   );
   return controller;
+}
+
+function nodeIds(nodes: readonly TreeViewNode[]): string[] {
+  return nodes.flatMap((node) => [node.id, ...nodeIds(node.children ?? [])]);
 }

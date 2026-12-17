@@ -21,6 +21,7 @@ export const siteConfig = {
         { href: "/docs/tokens", label: "Design Tokens" },
         { href: "/docs/css", label: "CSS Layer" },
         { href: "/docs/accessibility", label: "Accessibility" },
+        { href: "/docs/diagnostics", label: "Diagnostics" },
       ],
     },
     {

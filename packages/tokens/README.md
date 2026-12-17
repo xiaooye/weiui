@@ -46,7 +46,16 @@ import tokensJson from "@weiui/tokens/tokens.json";
 
 ### Generated themes
 
-`createTheme` (`src/theme.ts`) builds the full light and dark token set from a brand color, with optional neutral tint, radius scale, density and fonts. Each foreground's lightness is solved against its surfaces, so every enforced pair meets its target: 7:1 for body text, 4.5:1 for accent fills and their text, 3:1 for control borders and focus rings. What it had to adjust is reported.
+`createTheme` builds the full light and dark token set from a brand color, with optional neutral tint, radius scale, density and fonts. Each foreground's lightness is solved against its surfaces, so every enforced pair meets its target: 7:1 for body text — the foregrounds and each accent's text step (`color.primary-text`, `-destructive-text`, `-success-text`, `-warning-text`) on every surface and on the accent's 20% tint — 4.5:1 for accent fills and their on-colors, 3:1 for the control boundary (`color.border-control`) and the focus ring. `color.border` is decorative (cards, dividers). What it had to adjust is reported.
+
+The shipped tokens are `createTheme(DEFAULT_THEME_INPUT)`: `src/primitives/` and `src/semantic.json` are the template it starts from (names, order, ramps, semantic mapping), and the build writes its output, so the two cannot drift apart.
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+const theme = createTheme({ brand: "#155dfc", density: "compact" });
+const css = themeToCss(theme); // :root and .dark in @layer wui-theme
+```
 
 ```bash
 pnpm --filter @weiui/tokens theme --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
@@ -62,9 +71,9 @@ weiui tokens build --brand "#155dfc" --out theme.css
 
 ## Scripts
 
-- `pnpm build` — compile tokens to `dist/{tokens.css, tokens.json, index.js, index.d.ts}`
-- `pnpm validate` — fail build if any token pair drops below WCAG AAA (7:1 normal, 4.5:1 large)
+- `pnpm build` — write `createTheme(DEFAULT_THEME_INPUT)` to `dist/{tokens.css, tokens.json, tokens.dtcg*.json, index.js, index.d.ts}` and compile the generator to `dist/theme/`
+- `pnpm validate` — measure every pair the generator enforces, in both schemes, on `dist/tokens.css`, and fail on any below its target (7:1 text, 4.5:1 accent fills, 3:1 control boundaries and focus rings)
 
 ## Status
 
-v0.0.1. Source lives in `src/primitives/` and `src/semantic.json`. Dark mode derived in `src/dark-mode.ts`.
+v0.0.1. The template lives in `src/primitives/` and `src/semantic.json`; the light and dark values that ship are solved by `src/theme.ts`.

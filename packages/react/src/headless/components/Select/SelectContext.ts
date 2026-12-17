@@ -1,6 +1,7 @@
 import type { SelectController } from "@weiui/core";
 import { createContext, type RefObject, useContext } from "react";
 import type { ListboxOptions } from "../../hooks/use-listbox-items";
+import { requireRoot } from "../../utils/diagnostics";
 
 /**
  * A new object on every render of the select, so that every part under it renders again and reads
@@ -25,6 +26,5 @@ export const SelectContext = createContext<SelectContextValue | null>(null);
 
 export function useSelectContext(): SelectContextValue {
   const ctx = useContext(SelectContext);
-  if (!ctx) throw new Error("Select components must be used within <Select>");
-  return ctx;
+  return requireRoot(ctx, "Select");
 }

@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, type ReactNode, useMemo, useRef } from "react";
 import { useAutoComplete } from "../../headless/components/AutoComplete/use-autocomplete";
+import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
@@ -91,7 +92,12 @@ export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
     },
     ref,
   ) => {
+    useOwnerHeldDiagnostics("AutoComplete", { value, onChange, open, onOpenChange, disabled }, [
+      ["value", "onChange"],
+      ["open", "onOpenChange"],
+    ]);
     const controller = useAutoComplete({
+      diagnostics: false,
       options,
       value,
       defaultValue,

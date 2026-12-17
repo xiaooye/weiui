@@ -2,52 +2,21 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  getComponentMetadata,
-  type PortabilityClass,
-  type WeiFramework,
-} from "@weiui/core/registry";
-export interface RegistryPropSchema {
-  name: string;
-  type: string;
-  default?: string;
-  required?: boolean;
-  description: string;
-}
-export interface RegistryExampleSchema {
-  label: string;
-  code: string;
-}
-export interface RegistryRuntimeMetadata {
-  portability: PortabilityClass;
-  parts: readonly string[];
-  frameworks: Readonly<Record<WeiFramework, boolean>>;
-  status: "stable" | "preview" | "ecosystem";
-}
-export interface RegistryComponentSchema {
-  name: string;
-  category: string;
-  description: string;
-  importPath: string;
-  subpathImport: string | null;
-  dependencies: string[];
-  props: RegistryPropSchema[];
-  compound: string[];
-  examples: RegistryExampleSchema[];
-  accessibility: string[];
-  runtime?: RegistryRuntimeMetadata;
-}
-export interface RegistryIndex {
-  components: Array<{
-    name: string;
-    category: string;
-    description: string;
-    url: string;
-    runtime?: RegistryRuntimeMetadata;
-  }>;
-  generatedAt: string;
-  version: string;
-}
+import { getComponentMetadata } from "@weiui/core/registry";
+import type {
+  RegistryComponentSchema,
+  RegistryIndex,
+  RegistryRuntimeMetadata,
+} from "./registry-types.js";
+
+export type {
+  RegistryComponentSchema,
+  RegistryExampleSchema,
+  RegistryIndex,
+  RegistryPropSchema,
+  RegistryRuntimeMetadata,
+} from "./registry-types.js";
+
 const REMOTE_BASE = "https://ui.wei-dev.com/registry";
 function runtime(name: string): RegistryRuntimeMetadata | undefined {
   const m = getComponentMetadata(name);

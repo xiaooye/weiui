@@ -65,8 +65,11 @@ CommandPalette	value
 CommandPaletteProps	type
 Container	value
 ContainerProps	type
+DIAGNOSTIC_CODES	value
 DatePicker	value
 DatePickerProps	type
+DiagnosticCode	type
+DiagnosticsConfig	type
 Dialog	value
 DialogClose	value
 DialogCloseProps	type
@@ -261,6 +264,7 @@ WeiUIProviderProps	type
 addToast	value
 buttonVariants	value
 cn	value
+configureDiagnostics	value
 getToasts	value
 removeToast	value
 subscribe	value

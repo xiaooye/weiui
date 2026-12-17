@@ -64,11 +64,11 @@
   }
   .wui-sidebar__item:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-sidebar__item[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-medium);
   }
   .wui-sidebar__item:focus-visible {

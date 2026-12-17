@@ -20,7 +20,7 @@
   }
   .wui-checkbox__error {
     font-size: var(--wui-font-size-xs);
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     padding-inline-start: calc(20px + var(--wui-spacing-2));
     margin: 0;
   }
@@ -30,7 +30,7 @@
     flex-shrink: 0;
     inline-size: 20px;
     block-size: 20px;
-    border: 1.5px solid var(--wui-color-border);
+    border: 1.5px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-sm);
     background-color: var(--wui-color-background);
     display: inline-grid;

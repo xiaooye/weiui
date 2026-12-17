@@ -11,7 +11,7 @@
     min-block-size: 44px;
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);
@@ -67,7 +67,7 @@
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-2);
     padding-inline-end: calc(var(--wui-spacing-6) + 8px);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);

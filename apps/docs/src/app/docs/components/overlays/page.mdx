@@ -94,8 +94,10 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 
 // Delay open + close for less "hover flicker"
 <Tooltip delay={300} closeDelay={100}>
-  <TooltipTrigger>...</TooltipTrigger>
-  <TooltipContent>...</TooltipContent>
+  <TooltipTrigger>
+    <button className="wui-button wui-button--ghost">Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
 </Tooltip>
 ```
 

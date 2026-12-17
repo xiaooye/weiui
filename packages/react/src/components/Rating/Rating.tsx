@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, type ReactNode } from "react";
 import { useRating } from "../../headless/components/Rating/use-rating";
+import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
@@ -56,7 +57,11 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(
     },
     ref,
   ) => {
+    useOwnerHeldDiagnostics("Rating", { value, onChange, disabled, readOnly }, [
+      ["value", "onChange"],
+    ]);
     const controller = useRating({
+      diagnostics: false,
       value,
       defaultValue,
       max,

@@ -11,7 +11,7 @@
     min-block-size: 44px;
     padding-block: var(--wui-spacing-1);
     padding-inline: var(--wui-spacing-3);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     cursor: pointer;

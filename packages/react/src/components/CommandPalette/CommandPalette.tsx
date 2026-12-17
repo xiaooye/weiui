@@ -4,6 +4,8 @@ import { matchSorter } from "match-sorter";
 import { forwardRef, type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useFocusTrap } from "../../headless";
 import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
+import { useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
+import { warnUnnamedOverlay } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
@@ -113,6 +115,10 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
     const dialogRef = useRef<HTMLDivElement>(null);
     // The forwarded ref reaches the dialog itself.
     const setDialogRef = useMemo(() => mergeRefs<HTMLDivElement>(dialogRef, ref), [ref]);
+    // Without a `label`, Core names the dialog "Command palette", which says nothing of this one.
+    const checkedRef = useDiagnosticRef<HTMLDivElement>(() => {
+      if (label === undefined || label === "") warnUnnamedOverlay("CommandPalette");
+    }, setDialogRef);
     const previousFocusRef = useRef<HTMLElement | null>(null);
 
     // Focus trap keeps Tab inside the dialog
@@ -156,7 +162,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(
       <Portal>
         <div {...domProps(controller.getOverlayProps())} className="wui-command-overlay">
           <div
-            ref={setDialogRef}
+            ref={checkedRef}
             {...domProps(controller.getContentProps())}
             className={cn("wui-command", className)}
           >

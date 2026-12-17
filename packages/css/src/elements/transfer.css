@@ -44,7 +44,7 @@
   }
   .wui-transfer__item[data-selected] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-transfer__actions {
     display: flex;
@@ -67,7 +67,7 @@
   }
   .wui-transfer__move-btn:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-transfer__move-btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -98,7 +98,7 @@
     inline-size: 100%;
     min-block-size: 32px;
     padding-inline: var(--wui-spacing-2);
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);

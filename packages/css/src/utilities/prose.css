@@ -45,7 +45,7 @@
 
   /* Links */
   .wui-prose a {
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

@@ -32,6 +32,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { act, render } from "@testing-library/react";
+import { resetDiagnostics } from "@weiui/core";
 import { createElement } from "react";
 import ts from "typescript";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -319,6 +320,9 @@ async function renderOnce(source: string): Promise<string[]> {
     })) as typeof window.matchMedia;
   }
   const logged: string[] = [];
+  // A diagnostic is reported once per process: forget what an earlier example showed, so each
+  // example is checked on its own.
+  resetDiagnostics();
   const spies = (["error", "warn"] as const).map((level) =>
     vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {
       logged.push(`console.${level}: ${args.map(String).join(" ").split("\n")[0]}`);

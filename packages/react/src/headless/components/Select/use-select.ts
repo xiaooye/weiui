@@ -1,5 +1,6 @@
 import { createSelectController, type SelectController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseSelectOptions {
@@ -20,6 +21,7 @@ export interface UseSelectOptions {
 export function useSelect(options: UseSelectOptions): SelectController {
   const generatedId = useId("select");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Select", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createSelectController({
       id: options.id ?? generatedId,

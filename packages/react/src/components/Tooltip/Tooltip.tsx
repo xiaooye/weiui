@@ -13,6 +13,7 @@ import {
 import { useFloatingMenu } from "../../headless";
 import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
 import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { Portal } from "../Portal";
 
@@ -94,8 +95,7 @@ const TooltipContext = createContext<TooltipContextValue | null>(null);
 
 function useTooltipContext(): TooltipContextValue {
   const ctx = useContext(TooltipContext);
-  if (!ctx) throw new Error("Tooltip components must be used within <Tooltip>");
-  return ctx;
+  return requireRoot(ctx, "Tooltip");
 }
 
 export interface TooltipProps {

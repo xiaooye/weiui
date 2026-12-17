@@ -1,5 +1,6 @@
 import type { MenuController } from "@weiui/core";
 import { createContext, type RefObject, useContext } from "react";
+import { requireRoot } from "../../utils/diagnostics";
 
 /**
  * A new object on every render of the menu, so that every part under it renders again and reads
@@ -15,6 +16,5 @@ export const MenuContext = createContext<MenuContextValue | null>(null);
 
 export function useMenuContext(): MenuContextValue {
   const ctx = useContext(MenuContext);
-  if (!ctx) throw new Error("Menu components must be used within <Menu>");
-  return ctx;
+  return requireRoot(ctx, "Menu");
 }

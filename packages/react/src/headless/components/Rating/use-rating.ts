@@ -1,9 +1,12 @@
 import { createRatingController, type RatingController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { measureElement, readDirection } from "../../utils/page";
 
 export interface UseRatingOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The root's ID. Generated when absent. */
   id?: string;
   /** How many stars. @default 5 */
@@ -31,6 +34,7 @@ export interface UseRatingOptions {
 export function useRating(options: UseRatingOptions): RatingController {
   const generatedId = useId("rating");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Rating", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createRatingController({
       id: options.id ?? generatedId,

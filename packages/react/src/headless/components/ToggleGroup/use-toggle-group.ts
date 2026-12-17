@@ -1,8 +1,11 @@
 import { createToggleGroupController, type ToggleGroupController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseToggleGroupOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The group's ID. Generated when absent. */
   id?: string;
   /** Selection mode: one item or many. @default "single" */
@@ -29,6 +32,7 @@ export interface UseToggleGroupOptions {
 export function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupController {
   const generatedId = useId("toggle-group");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("ToggleGroup", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createToggleGroupController({
       id: options.id ?? generatedId,

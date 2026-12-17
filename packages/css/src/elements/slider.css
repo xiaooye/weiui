@@ -15,7 +15,10 @@
     block-size: 6px;
     border-radius: var(--wui-shape-radius-full);
     background-color: var(--wui-color-muted);
-    box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
+    /* The track's boundary (3:1 on every surface); the fill covers it where the value reaches. */
+    box-shadow:
+      inset 0 0 0 1px var(--wui-color-border-control),
+      inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
   .wui-slider__fill {
     position: absolute;

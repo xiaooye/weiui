@@ -1,5 +1,6 @@
 import type { ToggleGroupController } from "@weiui/core";
 import { createContext, useContext } from "react";
+import { requireRoot } from "../../utils/diagnostics";
 
 /**
  * A new object on every render of the group, so that every item under it renders again and reads
@@ -13,6 +14,5 @@ export const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(
 
 export function useToggleGroupContext(): ToggleGroupContextValue {
   const ctx = useContext(ToggleGroupContext);
-  if (!ctx) throw new Error("ToggleGroupItem must be used within ToggleGroup");
-  return ctx;
+  return requireRoot(ctx, "ToggleGroup");
 }

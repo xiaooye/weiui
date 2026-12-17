@@ -45,7 +45,7 @@
   }
   .wui-tree__node[data-selected] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-tree__toggle {
     display: inline-flex;

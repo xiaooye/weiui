@@ -1,0 +1,262 @@
+import { controlledBy, isModal } from "../a11y";
+import { defineScenarios, expect } from "../scenario";
+
+// WAI-ARIA APG, Dialog (Modal): https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+// WAI-ARIA APG, Tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/
+
+export const dialogScenarios = defineScenarios("Dialog", [
+  {
+    id: "closed-initially",
+    title: "Before it is opened, no dialog is in the accessibility tree",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      t.getByRole("button", { name: "Edit profile" });
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "click-opens-with-focus-inside",
+    title:
+      "A click opens a modal dialog named by its title and described by its description, with focus on its first field",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.click(t.getByRole("button", { name: "Edit profile" }));
+      const dialog = t.getByRole("dialog", { name: "Edit profile" });
+      expect.that(isModal(dialog), "the dialog is modal (aria-modal)");
+      expect.description(dialog, "Change your name, then save.");
+      expect.focusedOn(t, "textbox", "Name", "on opening");
+    },
+  },
+  {
+    id: "enter-and-space-open",
+    title: "Enter or Space on the focused trigger opens the dialog and moves focus into it",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.tab();
+      expect.focusedOn(t, "button", "Edit profile", "after Tab");
+      await t.press("Enter");
+      expect.focusWithin(t, t.getByRole("dialog", { name: "Edit profile" }), "after Enter");
+      await t.press("Escape");
+      await t.press(" ");
+      expect.focusWithin(t, t.getByRole("dialog", { name: "Edit profile" }), "after Space");
+    },
+  },
+  {
+    id: "escape-closes-and-returns-focus",
+    title: "Escape closes the dialog and returns focus to the trigger",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.tab();
+      await t.press("Enter");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      expect.focusedOn(t, "button", "Edit profile", "after Escape");
+    },
+  },
+  {
+    id: "close-button-returns-focus",
+    title: "Its close button closes the dialog and returns focus to the trigger",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.click(t.getByRole("button", { name: "Edit profile" }));
+      await t.click(t.getByRole("button", { name: "Cancel" }));
+      expect.absent(t, "dialog");
+      expect.focusedOn(t, "button", "Edit profile", "after Cancel");
+    },
+  },
+  {
+    id: "tab-stays-inside",
+    title: "Tab and Shift+Tab cycle through the dialog's controls without leaving it",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.click(t.getByRole("button", { name: "Edit profile" }));
+      await t.tab();
+      expect.focusedOn(t, "button", "Cancel", "Tab from Name");
+      await t.tab();
+      expect.focusedOn(t, "textbox", "Name", "Tab from the last control");
+      await t.tab({ shift: true });
+      expect.focusedOn(t, "button", "Cancel", "Shift+Tab from the first control");
+    },
+  },
+]);
+
+export const popoverScenarios = defineScenarios("Popover", [
+  {
+    id: "closed-initially",
+    title: "The trigger reads collapsed, and no popover is in the accessibility tree",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      expect.expanded(t.getByRole("button", { name: "Settings" }), false);
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "click-opens-with-focus-inside",
+    title:
+      "A click opens the popover, a dialog the trigger controls, reads expanded, and moves focus to its first field",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      const trigger = t.getByRole("button", { name: "Settings" });
+      await t.click(trigger);
+      const popover = t.getByRole("dialog", { name: "Display settings" });
+      expect.expanded(trigger, true);
+      expect.that(controlledBy(trigger).includes(popover), "the trigger controls the popover");
+      expect.focusedOn(t, "textbox", "Width", "on opening");
+    },
+  },
+  {
+    id: "enter-opens",
+    title: "Enter on the focused trigger opens the popover and moves focus into it",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      await t.tab();
+      await t.press("Enter");
+      expect.focusWithin(t, t.getByRole("dialog", { name: "Display settings" }), "after Enter");
+    },
+  },
+  {
+    id: "escape-closes-and-returns-focus",
+    title: "Escape closes the popover and returns focus to the trigger",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      await t.tab();
+      await t.press("Enter");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      const trigger = t.getByRole("button", { name: "Settings" });
+      expect.expanded(trigger, false);
+      expect.focused(t, trigger, "after Escape");
+    },
+  },
+  {
+    id: "close-button-returns-focus",
+    title: "Its close button closes the popover and returns focus to the trigger",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      await t.click(t.getByRole("button", { name: "Settings" }));
+      await t.click(t.getByRole("button", { name: "Done" }));
+      expect.absent(t, "dialog");
+      expect.focusedOn(t, "button", "Settings", "after Done");
+    },
+  },
+  {
+    id: "trigger-toggles",
+    title: "A second click on the trigger closes the popover",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      const trigger = t.getByRole("button", { name: "Settings" });
+      await t.click(trigger);
+      await t.click(trigger);
+      expect.absent(t, "dialog");
+      expect.expanded(trigger, false);
+    },
+  },
+  {
+    id: "outside-press-closes-and-keeps-focus",
+    title:
+      "A click outside closes the popover and leaves focus where the click put it, not back on the trigger",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      await t.click(t.getByRole("button", { name: "Settings" }));
+      const elsewhere = t.getByRole("button", { name: "Elsewhere" });
+      await t.click(elsewhere);
+      expect.absent(t, "dialog");
+      expect.focused(t, elsewhere, "after the click outside");
+    },
+  },
+]);
+
+export const tooltipScenarios = defineScenarios("Tooltip", [
+  {
+    id: "hidden-initially",
+    title:
+      "Before any hover or focus, no tooltip is in the accessibility tree and the trigger has no description",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      expect.absent(t, "tooltip");
+      expect.description(t.getByRole("button", { name: "Save" }), "");
+    },
+  },
+  {
+    id: "hover-shows-and-describes",
+    title: "Hovering the trigger shows the tooltip, which describes the trigger and takes no focus",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      const save = t.getByRole("button", { name: "Save" });
+      await t.hover(save);
+      await t.frame();
+      const tooltip = t.getByRole("tooltip", { name: "Save changes" });
+      expect.description(save, "Save changes");
+      const focused = t.focused();
+      expect.that(focused === null || !tooltip.contains(focused), "the tooltip takes no focus");
+    },
+  },
+  {
+    id: "pointer-leave-hides",
+    title: "Moving the pointer off the trigger hides the tooltip",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      await t.hover(t.getByRole("button", { name: "Save" }));
+      await t.frame();
+      await t.unhover();
+      await t.frame();
+      expect.absent(t, "tooltip");
+      expect.description(t.getByRole("button", { name: "Save" }), "");
+    },
+  },
+  {
+    id: "focus-shows",
+    title: "Focusing the trigger with the keyboard shows the tooltip",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      await t.tab();
+      await t.frame();
+      expect.focusedOn(t, "button", "Save", "after Tab");
+      t.getByRole("tooltip", { name: "Save changes" });
+      expect.description(t.getByRole("button", { name: "Save" }), "Save changes");
+    },
+  },
+  {
+    id: "blur-hides",
+    title: "Moving focus away from the trigger hides the tooltip",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      await t.tab();
+      await t.tab();
+      await t.frame();
+      expect.focusedOn(t, "button", "Other", "after the second Tab");
+      expect.absent(t, "tooltip");
+    },
+  },
+  {
+    id: "escape-hides-and-keeps-focus",
+    title: "Escape hides the tooltip and leaves focus on the trigger",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      await t.tab();
+      await t.frame();
+      await t.press("Escape");
+      expect.absent(t, "tooltip");
+      expect.focusedOn(t, "button", "Save", "after Escape");
+    },
+  },
+]);

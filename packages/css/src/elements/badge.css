@@ -18,7 +18,7 @@
   }
   .wui-badge--soft {
     background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-badge--outline {
     background-color: transparent;

@@ -18,8 +18,10 @@ import {
   usePopoverFocus,
   useScrollOutside,
 } from "../../headless/components/Popover/use-popover";
+import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { checkOverlayName, requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
@@ -64,8 +66,7 @@ const PopoverContext = createContext<PopoverContextValue | null>(null);
 
 function usePopoverContext(): PopoverContextValue {
   const ctx = useContext(PopoverContext);
-  if (!ctx) throw new Error("Popover components must be used within <Popover>");
-  return ctx;
+  return requireRoot(ctx, "Popover");
 }
 
 export interface PopoverProps extends UseDisclosureProps {
@@ -142,13 +143,14 @@ export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>
       () => mergeRefs<HTMLButtonElement>(refs.setReference, ref),
       [refs.setReference, ref],
     );
+    const nameRef = useAccessibleNameRef("PopoverTrigger", asChild, setRef);
     const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
     return asChild ? (
-      <Slot ref={setRef} {...dom}>
+      <Slot ref={nameRef} {...dom}>
         {children}
       </Slot>
     ) : (
-      <button ref={setRef} {...dom}>
+      <button ref={nameRef} {...dom}>
         {children}
       </button>
     );
@@ -186,6 +188,10 @@ export function PopoverContent({
     [refs.setFloating],
   );
 
+  const checkedRef = useDiagnosticRef<HTMLDivElement>((element) => {
+    if (element.getAttribute("role") === "dialog") checkOverlayName(element, "Popover");
+  }, setRefs);
+
   useFocusTrap(contentRef, isOpen && controller.isModal());
   // Core decides what a press or a scroll outside does; only the page can tell what is outside.
   useOutsidePress(contentRef, controller, isOpen, onInteractOutside);
@@ -198,7 +204,7 @@ export function PopoverContent({
   return (
     <Portal>
       <div
-        ref={setRefs}
+        ref={checkedRef}
         {...domProps(
           controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
           { ...props, style: { ...floatingStyles, ...style } },
@@ -219,9 +225,10 @@ export interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElemen
 export const PopoverClose = forwardRef<HTMLButtonElement, PopoverCloseProps>(
   ({ children, ...props }, ref) => {
     const { controller } = usePopoverContext();
+    const nameRef = useAccessibleNameRef("PopoverClose", false, ref);
     // Its children name the button: Core's default name would hide a label like "Done".
     return (
-      <button ref={ref} {...domProps(controller.getCloseProps({ label: null }), props)}>
+      <button ref={nameRef} {...domProps(controller.getCloseProps({ label: null }), props)}>
         {children}
       </button>
     );

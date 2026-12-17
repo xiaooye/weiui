@@ -35,17 +35,39 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 
 ## Tools
 
-| Tool                | Description                                                 |
-| ------------------- | ----------------------------------------------------------- |
-| `list_components`   | Enumerate every component, optionally filtered by category. |
-| `get_component`     | Full schema (props, examples, a11y) for one component.      |
-| `search_components` | Ranked search over name, description, category.             |
-| `get_example`       | Return a canonical code sample for a component.             |
-| `check_usage`       | Lint a draft TSX snippet for common WeiUI mistakes.         |
+| Tool                | Description                                                      |
+| ------------------- | ---------------------------------------------------------------- |
+| `list_components`   | Enumerate every component, optionally filtered by category.      |
+| `get_component`     | Compact description: import, parts tree, options, a11y, example. |
+| `search_components` | Ranked search over name, description, category.                  |
+| `get_example`       | Return a canonical code sample for a component.                  |
+| `check_usage`       | Check a draft TSX snippet against the usage rules below.         |
+
+## Usage rules
+
+`check_usage` (and `weiui check-usage <file>`) reports each finding with a stable
+code, its line and the fix. The list is generated from the rules; `pnpm test` fails
+when it is stale (`WEIUI_UPDATE=1 pnpm test` rewrites it).
+
+<!-- wui-rules:start -->
+| Code     | Checks                                                                           |
+| -------- | -------------------------------------------------------------------------------- |
+| `WUI001` | A JSX tag that is no WeiUI component or part, or a slip of one's name            |
+| `WUI002` | A prop the component does not have, with the nearest real name                   |
+| `WUI003` | A part rendered outside the part that must hold it                               |
+| `WUI004` | An icon-only button or trigger with no aria-label, aria-labelledby or text       |
+| `WUI005` | Dialog or Drawer content with no title part and no aria-label or aria-labelledby |
+| `WUI006` | A controlled prop (value, open, checked…) without its on…Change handler          |
+| `WUI007` | A raw color or a physical-direction property in an inline style                  |
+| `WUI008` | Tailwind utility classes in className                                            |
+| `WUI009` | A heavy component imported from the main @weiui/react barrel                     |
+<!-- wui-rules:end -->
 
 ## How it works
 
-Each tool reads JSON emitted by `apps/docs/scripts/build-registry.ts` and
+The parts, roles, state attributes, options, stability and runtimes of a component
+come from `@weiui/core` (its registry and specification). Each tool reads the prose
+and the example from JSON emitted by `apps/docs/scripts/build-registry.ts` and
 served at `https://ui.wei-dev.com/registry/<Name>.json`. The published npm
 package ships a snapshot under `./registry/` so offline use works without
 any network call.

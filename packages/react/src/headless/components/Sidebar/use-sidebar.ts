@@ -5,9 +5,12 @@ import {
   type SidebarSubmenuController,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseSidebarOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The sidebar's ID, which its trigger points at. Generated when absent. */
   id?: string;
   /** Collapsed at first, when the sidebar holds its own state. */
@@ -25,6 +28,7 @@ export interface UseSidebarOptions {
 export function useSidebar(options: UseSidebarOptions): SidebarController {
   const generatedId = useId("sidebar");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Sidebar", options, [["collapsed", "onCollapsedChange"]]);
   const [controller] = useCoreController(() =>
     createSidebarController({
       id: options.id ?? generatedId,
@@ -49,6 +53,7 @@ export interface UseSidebarSubmenuOptions {
 export function useSidebarSubmenu(options: UseSidebarSubmenuOptions): SidebarSubmenuController {
   const id = useId("sidebar-submenu");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Sidebar submenu", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
     createSidebarSubmenuController({
       id,

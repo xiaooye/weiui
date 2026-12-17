@@ -20,10 +20,19 @@ beforeAll(() => {
 });
 
 describe("CLI AI commands", () => {
-  it("describe outputs JSON for a known component", async () => {
+  it("describe outputs the compact description of a known component", async () => {
     const output = await describeCommand("Button");
-    expect(output).toMatch(/"name": "Button"/);
-    expect(output).toMatch(/"props"/);
+    expect(output).toMatch(/^# Button\n/);
+    expect(output).toContain('import { Button } from "@weiui/react";');
+    expect(output).toContain("parts:");
+    expect(output).toContain("options:");
+  });
+
+  it("describe reads parts, roles and states from the specification", async () => {
+    const output = await describeCommand("Select");
+    expect(output).toContain("- trigger [combobox]: aria-expanded=false|true");
+    expect(output).toContain("    - item [option]:");
+    expect(output).toContain("- onValueChange?: (value: string) => void");
   });
 
   it("list outputs all components, newline-separated", async () => {
@@ -53,6 +62,16 @@ describe("check-usage", () => {
     writeFileSync(file, `<Button className="inline-flex items-center h-11">Hi</Button>`);
     const output = await checkUsageCommand(file);
     expect(output).toMatch(/tailwind/i);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("prints the rule code, line and fix for a spec-driven finding", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-cli-"));
+    const file = join(dir, "tabs.tsx");
+    writeFileSync(file, `<Tabs value={tab}>\n  <TabsTrigger value="a">A</TabsTrigger>\n</Tabs>`);
+    const output = await checkUsageCommand(file);
+    expect(output).toMatch(/tabs\.tsx:1 WUI006 — .*onValueChange/);
+    expect(output).toMatch(/tabs\.tsx:2 WUI003 — .*<TabsList>/);
     rmSync(dir, { recursive: true, force: true });
   });
 

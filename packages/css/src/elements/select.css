@@ -12,7 +12,7 @@
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-foreground);
     background-color: var(--wui-color-background);
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     cursor: pointer;
     text-align: start;
@@ -62,7 +62,7 @@
   }
   .wui-select__item[data-selected] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-semibold);
   }
 

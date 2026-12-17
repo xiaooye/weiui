@@ -1,9 +1,12 @@
 import { createSliderController, type SliderController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { measureElement, readDirection } from "../../utils/page";
 
 export interface UseSliderOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The root's ID. Generated when absent. */
   id?: string;
   /** @default 0 */
@@ -34,6 +37,7 @@ export interface UseSliderOptions {
 export function useSlider(options: UseSliderOptions): SliderController {
   const generatedId = useId("slider");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Slider", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createSliderController({
       id: options.id ?? generatedId,

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useCheckbox } from "../../headless/components/Checkbox/use-checkbox";
 import { useChoiceFormReset } from "../../headless/hooks/use-choice-form-reset";
+import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
@@ -56,7 +57,11 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const ctx = useFieldContext();
     const hasDescription = description != null;
     const hasErrorString = typeof error === "string" && error.length > 0;
+    useOwnerHeldDiagnostics("Checkbox", { checked, onChange: props.onChange, disabled }, [
+      ["checked", "onChange"],
+    ]);
     const controller = useCheckbox({
+      diagnostics: false,
       id: id ?? ctx?.fieldId,
       defaultChecked,
       checked,
@@ -72,6 +77,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
 
     const innerRef = useRef<HTMLInputElement | null>(null);
     const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
+    const checkedRef = useControlLabelRef<HTMLInputElement>("Checkbox", setRef);
     useChoiceFormReset(controller, innerRef);
 
     // The mixed state is a property of the input element, not an attribute: it is set on the node,
@@ -94,7 +100,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       >
         <div className="wui-checkbox__row">
           <input
-            ref={setRef}
+            ref={checkedRef}
             {...domProps(
               controller.getInputProps({
                 description: hasDescription,

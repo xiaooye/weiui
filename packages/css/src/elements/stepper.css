@@ -29,7 +29,7 @@
   }
   .wui-step[data-active] .wui-step__indicator {
     border-color: var(--wui-color-primary);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-step[data-completed] .wui-step__indicator {
     background-color: var(--wui-color-primary);

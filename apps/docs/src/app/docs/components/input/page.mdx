@@ -18,8 +18,8 @@ Single-line (`<Input>`) and multi-line (`<Textarea>`) text fields with consisten
 </Preview>
 
 ```tsx
-<Input placeholder="Email" />
-<Input invalid placeholder="Invalid email" />
+<Input aria-label="Email" placeholder="Email" />
+<Input aria-label="Invalid email" invalid placeholder="Invalid email" />
 ```
 
 ## Sizes
@@ -31,9 +31,9 @@ The `size` prop maps to 36 / 44 / 52 px heights. The default (`md`) guarantees W
 </Preview>
 
 ```tsx
-<Input size="sm" placeholder="Small" />
-<Input size="md" placeholder="Medium" />
-<Input size="lg" placeholder="Large" />
+<Input aria-label="Small" size="sm" placeholder="Small" />
+<Input aria-label="Medium" size="md" placeholder="Medium" />
+<Input aria-label="Large" size="lg" placeholder="Large" />
 ```
 
 When an input is in a dense table or side-panel, use `size="sm"`. For primary actions (auth, checkout) prefer `size="lg"` to read as a single CTA-adjacent field.
@@ -47,9 +47,9 @@ Inputs carry four visual states driven by props or native pseudo-classes: normal
 </Preview>
 
 ```tsx
-<Input invalid placeholder="Invalid" />
-<Input readOnly value="Read-only value" />
-<Input disabled placeholder="Disabled" />
+<Input aria-label="Invalid" invalid placeholder="Invalid" />
+<Input aria-label="Input" readOnly value="Read-only value" />
+<Input aria-label="Disabled" disabled placeholder="Disabled" />
 ```
 
 Pair with `<Field>` for auto-wired label + error copy — see [Form primitives](/docs/components/form).
@@ -66,9 +66,9 @@ Pair with `<Field>` for auto-wired label + error copy — see [Form primitives](
 import { Input } from "@weiui/react";
 import { Search } from "@weiui/icons/react";
 
-<Input startAddon="$" endAddon="USD" placeholder="0.00" />
-<Input startAddon="https://" placeholder="example.com" />
-<Input endAddon={<Search size={16} aria-hidden />} placeholder="Search" />
+<Input aria-label="0.00" startAddon="$" endAddon="USD" placeholder="0.00" />
+<Input aria-label="example.com" startAddon="https://" placeholder="example.com" />
+<Input aria-label="Input" endAddon={<Search size={16} aria-hidden />} placeholder="Search" />
 ```
 
 Addons visually attach to the input — they don't float inside it. For content inside the input (icons, tokens), use `prefix` / `suffix`.
@@ -89,10 +89,10 @@ const [name, setName] = useState("");
 const [msg, setMsg] = useState("");
 
 {/* Clearable */}
-<Input clearable value={name} onChange={e => setName(e.target.value)} />
+<Input aria-label="Name" clearable value={name} onChange={e => setName(e.target.value)} />
 
 {/* Character count */}
-<Input maxLength={60} showCount value={msg} onChange={e => setMsg(e.target.value)} />
+<Input aria-label="Message" maxLength={60} showCount value={msg} onChange={e => setMsg(e.target.value)} />
 ```
 
 ## Password and Search variants
@@ -102,7 +102,7 @@ const [msg, setMsg] = useState("");
 ```tsx
 import { Input, SearchInput } from "@weiui/react";
 
-<Input revealable type="password" placeholder="Password" />
+<Input aria-label="Password" revealable type="password" placeholder="Password" />
 ```
 
 `<SearchInput>` is a thin preset that wires the magnifier glyph as the `startAddon` and forces `clearable` so users can wipe the query in one click. Use it instead of constructing the same chrome by hand.
@@ -113,7 +113,7 @@ import { SearchInput } from "@weiui/react";
 
 const [q, setQ] = useState("");
 
-<SearchInput placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
+<SearchInput aria-label="Search components" placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
 ```
 
 Both variants compose with `<Field>` for label / hint / error wiring exactly like the base `Input`.
@@ -131,11 +131,11 @@ A multi-line field with the same `size` variants and state props as `Input`.
 </Preview>
 
 ```tsx
-<Textarea size="sm" placeholder="Small" />
-<Textarea size="md" placeholder="Medium" />
-<Textarea size="lg" placeholder="Large" />
-<Textarea invalid placeholder="Invalid" />
-<Textarea rows={6} placeholder="Multi-line" />
+<Textarea aria-label="Small" size="sm" placeholder="Small" />
+<Textarea aria-label="Medium" size="md" placeholder="Medium" />
+<Textarea aria-label="Large" size="lg" placeholder="Large" />
+<Textarea aria-label="Invalid" invalid placeholder="Invalid" />
+<Textarea aria-label="Multi-line" rows={6} placeholder="Multi-line" />
 ```
 
 ## Auto-wiring with Field

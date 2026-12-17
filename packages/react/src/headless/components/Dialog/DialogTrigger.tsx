@@ -1,5 +1,6 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useAccessibleNameRef } from "../../hooks/use-diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { Slot } from "../../utils/slot";
 import { useDialogContext } from "./DialogContext";
@@ -12,6 +13,15 @@ export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 
 export function DialogTrigger({ children, asChild, ...props }: DialogTriggerProps) {
   const { controller } = useDialogContext();
+  const nameRef = useAccessibleNameRef<HTMLButtonElement>("DialogTrigger", asChild);
   const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
-  return asChild ? <Slot {...dom}>{children}</Slot> : <button {...dom}>{children}</button>;
+  return asChild ? (
+    <Slot ref={nameRef} {...dom}>
+      {children}
+    </Slot>
+  ) : (
+    <button ref={nameRef} {...dom}>
+      {children}
+    </button>
+  );
 }

@@ -1,5 +1,11 @@
 // Utils
 
+export {
+  configureDiagnostics,
+  DIAGNOSTIC_CODES,
+  type DiagnosticCode,
+  type DiagnosticsConfig,
+} from "@weiui/core";
 // A11y
 export { announce } from "./a11y/announce";
 // Components - Accordion

@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { useInputNumber } from "../../headless/components/InputNumber/use-input-number";
+import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
@@ -55,7 +56,9 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
     },
     ref,
   ) => {
+    useOwnerHeldDiagnostics("InputNumber", { value, onChange, disabled }, [["value", "onChange"]]);
     const controller = useInputNumber({
+      diagnostics: false,
       id: props.id,
       min,
       max,
@@ -69,6 +72,7 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
       formatValueText,
     });
 
+    const inputRef = useControlLabelRef<HTMLInputElement>("InputNumber");
     return (
       <div
         ref={ref}
@@ -83,6 +87,7 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
         </button>
         {prefix && <span className="wui-input-number__affix">{prefix}</span>}
         <input
+          ref={inputRef}
           {...domProps(controller.getInputProps())}
           className="wui-input-number__input"
           // React names the event of each keystroke `onChange`; Core keeps what was typed.

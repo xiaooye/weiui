@@ -1,8 +1,10 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useEffect, useMemo, useRef } from "react";
+import { useDiagnosticRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
 import { LayerContext, useLayer } from "../../hooks/use-layer";
 import { useOutsidePress } from "../../hooks/use-outside-press";
+import { checkOverlayName } from "../../utils/diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
@@ -15,6 +17,10 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   const { controller } = useDialogContext();
   const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDivElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+    (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
+    contentRef,
+  );
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen);
@@ -54,7 +60,7 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   if (!isOpen) return null;
 
   return (
-    <div ref={contentRef} {...domProps(controller.getContentProps(), props)}>
+    <div ref={checkedRef} {...domProps(controller.getContentProps(), props)}>
       <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
     </div>
   );

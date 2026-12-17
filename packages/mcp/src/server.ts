@@ -52,7 +52,7 @@ export function createServer(options: CreateServerOptions = {}): Server {
       {
         name: "get_component",
         description:
-          "Return docs schema plus canonical WeiUI portability, anatomy and supported runtimes.",
+          "Describe one component compactly: purpose, import line, parts as a tree with roles and state attributes, options with types and defaults, keyboard and accessibility notes, one example. Facts come from the WeiUI specification.",
         inputSchema: {
           type: "object",
           required: ["name"],
@@ -84,7 +84,8 @@ export function createServer(options: CreateServerOptions = {}): Server {
       },
       {
         name: "check_usage",
-        description: "Lint a TSX snippet for common WeiUI mistakes.",
+        description:
+          "Check a TSX snippet against the WeiUI usage rules. Each finding has a stable code (WUI001...), a line and the fix.",
         inputSchema: {
           type: "object",
           required: ["code"],
@@ -112,7 +113,7 @@ export function createServer(options: CreateServerOptions = {}): Server {
         content: [
           {
             type: "text",
-            text: JSON.stringify(await getComponent({ loadComponent }, input), null, 2),
+            text: await getComponent({ loadComponent }, input),
           },
         ],
       };
@@ -142,7 +143,12 @@ export function createServer(options: CreateServerOptions = {}): Server {
     if (name === "check_usage") {
       const input = checkUsageInputSchema.parse(args ?? {});
       return {
-        content: [{ type: "text", text: JSON.stringify(await checkUsage({}, input), null, 2) }],
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(await checkUsage({ loadIndex, loadComponent }, input), null, 2),
+          },
+        ],
       };
     }
     throw new Error(`Unknown tool: ${name}`);

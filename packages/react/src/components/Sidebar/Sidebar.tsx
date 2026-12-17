@@ -14,6 +14,8 @@ import {
 } from "react";
 import type { UseDisclosureProps } from "../../headless";
 import { useSidebar, useSidebarSubmenu } from "../../headless/components/Sidebar/use-sidebar";
+import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
@@ -32,8 +34,7 @@ const SidebarContext = createContext<SidebarContextValue | null>(null);
 
 function useSidebarContext(): SidebarContextValue {
   const ctx = useContext(SidebarContext);
-  if (!ctx) throw new Error("Sidebar compound components must be used within <Sidebar>");
-  return ctx;
+  return requireRoot(ctx, "Sidebar");
 }
 
 /**
@@ -54,7 +55,9 @@ export interface SidebarProps extends HTMLAttributes<HTMLElement>, UseDisclosure
 export const Sidebar = forwardRef<HTMLElement, SidebarProps>(
   ({ children, className, defaultOpen, open, onOpenChange, ...props }, ref) => {
     // Here the disclosure props' "open" has always meant collapsed.
+    useOwnerHeldDiagnostics("Sidebar", { open, onOpenChange }, [["open", "onOpenChange"]]);
     const controller = useSidebar({
+      diagnostics: false,
       id: props.id,
       defaultCollapsed: defaultOpen,
       collapsed: open,

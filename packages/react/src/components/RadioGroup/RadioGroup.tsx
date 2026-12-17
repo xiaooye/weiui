@@ -13,6 +13,7 @@ import {
   useRadioGroupContext,
 } from "../../headless/components/RadioGroup/RadioGroupContext";
 import { useRadioGroup } from "../../headless/components/RadioGroup/use-radio-group";
+import { useControlLabelRef, useUniqueValue } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
@@ -127,6 +128,8 @@ export const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
     ref,
   ) => {
     const { controller } = useRadioGroupContext();
+    useUniqueValue(controller, "RadioGroup", "RadioGroupItem", value);
+    const checkedRef = useControlLabelRef<HTMLInputElement>("RadioGroupItem", ref);
     const item = { id, disabled, description: description != null, describedBy };
     // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
     // cannot see it inside a spread.
@@ -138,7 +141,7 @@ export const RadioGroupItem = forwardRef<HTMLInputElement, RadioGroupItemProps>(
       <div className={cn("wui-radio", className)}>
         <div className="wui-radio__row">
           <input
-            ref={ref}
+            ref={checkedRef}
             {...domProps(controller.getItemProps(value, item), props)}
             className="wui-radio__input"
           />

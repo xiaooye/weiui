@@ -1,8 +1,11 @@
 import { type ChoiceController, createSwitchController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseSwitchOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The native input's ID, which its label points at. Generated when absent. */
   id?: string;
   /** Whether the switch is on at first, when the switch holds its own state. */
@@ -23,6 +26,7 @@ export interface UseSwitchOptions {
 export function useSwitch(options: UseSwitchOptions): ChoiceController {
   const generatedId = useId("switch");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Switch", options, [["checked", "onCheckedChange"]]);
   const [controller] = useCoreController(() =>
     createSwitchController({
       id: () => latest.current.id ?? generatedId,

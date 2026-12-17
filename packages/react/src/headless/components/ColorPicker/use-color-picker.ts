@@ -5,6 +5,7 @@ import {
 } from "@weiui/core";
 import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { measureElement } from "../../utils/page";
 
@@ -36,6 +37,7 @@ export interface UseColorPickerOptions {
 export function useColorPicker(options: UseColorPickerOptions): ColorPickerController {
   const generatedId = useId("color-picker");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("ColorPicker", options, [["value", "onChange"]]);
   const [controller] = useCoreController(() =>
     createColorPickerController({
       id: options.id ?? generatedId,

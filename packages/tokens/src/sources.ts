@@ -1,4 +1,3 @@
-import { generateDarkTokens } from "./dark-mode";
 import { flatten } from "./flatten";
 import breakpoint from "./primitives/breakpoint.json";
 import color from "./primitives/color.json";
@@ -12,20 +11,19 @@ import { resolveReferences } from "./resolve";
 import semantic from "./semantic.json";
 import type { FlatToken, TokenGroup } from "./types";
 
-/** The token sources in the build's order (scripts/build.ts): primitives, then semantic. */
+/** The token sources in order: primitives, then semantic. */
 const SOURCES = [color, spacing, typography, shape, shadow, motion, zIndex, breakpoint, semantic];
 
-/** The shipped light tokens, merged, flattened and with references resolved — what the build emits. */
+/**
+ * The token template, merged, flattened and with references resolved: every token's name and
+ * order, the ramps, and the semantic mapping `createTheme` starts from. What ships is
+ * `createTheme(DEFAULT_THEME_INPUT)` — the template's semantic colors adjusted where they miss a
+ * contrast target, and its dark scheme.
+ */
 export function sourceTokens(): FlatToken[] {
   const merged: TokenGroup = {};
   for (const source of SOURCES) deepMerge(merged, structuredClone(source) as TokenGroup);
   return resolveReferences(flatten(merged));
-}
-
-/** The shipped dark scheme as a full set: the light tokens with the dark overrides applied. */
-export function sourceDarkTokens(light: FlatToken[] = sourceTokens()): FlatToken[] {
-  const overrides = new Map(generateDarkTokens(light).map((t) => [t.path.join("."), t]));
-  return light.map((t) => overrides.get(t.path.join(".")) ?? t);
 }
 
 function deepMerge(target: TokenGroup, source: TokenGroup): void {

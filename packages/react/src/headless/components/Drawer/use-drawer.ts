@@ -6,6 +6,7 @@ import {
   type SwipeDismissController,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { readDirection } from "../../utils/page";
 
@@ -35,6 +36,7 @@ export function prefersReducedMotion(): boolean {
 export function useDrawer(options: UseDrawerOptions): DrawerController {
   const generatedId = useId("drawer");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Drawer", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
     createDrawerController({
       id: options.id ?? generatedId,

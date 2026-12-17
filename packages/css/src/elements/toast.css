@@ -74,7 +74,7 @@
     background-color: color-mix(in oklch, var(--wui-color-success) 6%, var(--wui-surface-overlay));
   }
   .wui-toast--success .wui-toast__title {
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
   }
   .wui-toast--destructive {
     border-inline-start: 3px solid var(--wui-color-destructive);
@@ -85,14 +85,14 @@
     );
   }
   .wui-toast--destructive .wui-toast__title {
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
   }
   .wui-toast--warning {
     border-inline-start: 3px solid var(--wui-color-warning);
     background-color: color-mix(in oklch, var(--wui-color-warning) 6%, var(--wui-surface-overlay));
   }
   .wui-toast--warning .wui-toast__title {
-    color: var(--wui-color-warning);
+    color: var(--wui-color-warning-text);
   }
 
   .wui-toast__content {
@@ -113,7 +113,7 @@
     padding-inline: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-1);
     background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     border: 1px solid color-mix(in oklch, var(--wui-color-primary) 30%, transparent);
     border-radius: var(--wui-shape-radius-base);
     font-size: var(--wui-font-size-xs);

@@ -1,5 +1,6 @@
 "use client";
 import { Children, cloneElement, forwardRef, isValidElement, type ReactElement } from "react";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { cn } from "../../utils/cn";
 import { type ButtonVariants, buttonVariants } from "../../variants/button";
 import { useButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -41,6 +42,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("Button", asChild, ref);
     const groupCtx = useButtonGroupContext();
     const resolvedSize = size ?? groupCtx?.size ?? "md";
     const spinnerSize = resolvedSize === "lg" ? "md" : "sm";
@@ -65,7 +67,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     return (
       <button
-        ref={ref}
+        ref={nameRef}
         type={type}
         className={classes}
         disabled={disabled || loading}

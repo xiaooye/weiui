@@ -26,13 +26,13 @@
     color: var(--wui-color-muted-foreground);
   }
   .wui-text--primary {
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-text--destructive {
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
   }
   .wui-text--success {
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
   }
 
   /* Weights */

@@ -1,6 +1,7 @@
 "use client";
 import { Fragment, forwardRef, type MouseEvent, useRef } from "react";
 import { useMultiSelect } from "../../headless/components/MultiSelect/use-multi-select";
+import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useFloatingMenu } from "../../headless/use-floating-menu";
 import { domProps } from "../../headless/utils/dom-props";
@@ -95,7 +96,11 @@ export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(
     // Grouped, the options are listed group by group, in the order the groups first appear: the
     // keys walk the list in that order too, so that they follow what is shown.
     const ordered = grouped ? groupInOrder(options) : options;
+    useOwnerHeldDiagnostics("MultiSelect", { value: controlled, onChange, disabled }, [
+      ["value", "onChange"],
+    ]);
     const controller = useMultiSelect({
+      diagnostics: false,
       options: ordered,
       value: controlled,
       defaultValue,

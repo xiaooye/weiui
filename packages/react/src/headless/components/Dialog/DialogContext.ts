@@ -1,5 +1,6 @@
 import type { DialogController } from "@weiui/core";
 import { createContext, useContext } from "react";
+import { requireRoot } from "../../utils/diagnostics";
 
 /**
  * A new object on every render of the dialog, so that every part under it renders again and reads
@@ -13,6 +14,5 @@ export const DialogContext = createContext<DialogContextValue | null>(null);
 
 export function useDialogContext(): DialogContextValue {
   const ctx = useContext(DialogContext);
-  if (!ctx) throw new Error("Dialog compound components must be used within <Dialog>");
-  return ctx;
+  return requireRoot(ctx, "Dialog");
 }

@@ -1,5 +1,11 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import {
+  componentFacts,
+  IMPORT_SUBPATHS,
+  renderSpec,
+} from "../../../packages/mcp/src/component-facts";
+import { buildRegistryRecords } from "./build-registry";
 
 /**
  * Build `llms.txt` (short index) and `llms-full.txt` (inlined docs) per
@@ -20,6 +26,8 @@ interface DocPage {
   /** Docs-relative URL path, e.g. "/docs/components/button". */
   href: string;
   kind: "component" | "foundation" | "guide";
+  /** The components whose docs this page holds, by registry name. */
+  covers: string[];
 }
 
 const DOCS_ROOT = join(process.cwd(), "src", "app", "docs");
@@ -110,6 +118,17 @@ function stripMdxJsx(raw: string): string {
   );
 }
 
+/** The components a docs page is the source of: its own, or each `## Name` section of a grouped page. */
+function coveredComponents(raw: string, segments: string[]): string[] {
+  if (segments[0] !== "components" || segments.length !== 2) return [];
+  const page = (segments[1] ?? "").replace(/-/g, "");
+  return buildRegistryRecords()
+    .map((record) => record.name)
+    .filter(
+      (name) => name.toLowerCase() === page || new RegExp(`^##\\s+${name}\\s*$`, "m").test(raw),
+    );
+}
+
 function readDocs(): DocPage[] {
   const files = walk(DOCS_ROOT);
   const pages: DocPage[] = [];
@@ -126,7 +145,7 @@ function readDocs(): DocPage[] {
     const isComponent = segments[0] === "components" && segments.length === 2;
     const isFoundation = segments.length === 1 && FOUNDATION_SLUGS.has(segments[0] ?? "");
     const kind: DocPage["kind"] = isComponent ? "component" : isFoundation ? "foundation" : "guide";
-    pages.push({ title, description, body, href, kind });
+    pages.push({ title, description, body, href, kind, covers: coveredComponents(raw, segments) });
   }
   return pages.sort((a, b) => a.href.localeCompare(b.href));
 }
@@ -152,11 +171,11 @@ function renderSmall(pages: DocPage[], siteUrl: string): string {
   out.push("");
   out.push('- Default: `import { Button } from "@weiui/react"`');
   out.push("- Heavy components use subpaths:");
-  out.push('  - `import { Editor } from "@weiui/react/editor"`');
-  out.push('  - `import { DataTable } from "@weiui/react/data-table"`');
-  out.push(
-    '  - `import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart"`',
-  );
+  const bySubpath = new Map<string, string[]>();
+  for (const [name, subpath] of Object.entries(IMPORT_SUBPATHS))
+    bySubpath.set(subpath, [...(bySubpath.get(subpath) ?? []), name]);
+  for (const [subpath, names] of bySubpath)
+    out.push(`  - \`import { ${names.join(", ")} } from "${subpath}"\``);
   out.push(
     "- Style with `wui-*` class names or component variants. Never emit Tailwind utilities in consumer code.",
   );
@@ -176,6 +195,28 @@ function renderSmall(pages: DocPage[], siteUrl: string): string {
   }
   out.push("");
   return out.join("\n");
+}
+
+/**
+ * The specification facts of each component the page documents, in one fixed layout, ahead of
+ * the page text: status line, import line, parts tree, options.
+ */
+function specBlocks(page: DocPage): string[] {
+  const records = new Map(buildRegistryRecords().map((record) => [record.name, record]));
+  const out: string[] = [];
+  for (const name of page.covers) {
+    const facts = componentFacts(name, records.get(name));
+    if (!facts) continue;
+    out.push(
+      `### ${name} — specification`,
+      "",
+      "```text",
+      renderSpec(facts, records.get(name)?.compound),
+      "```",
+      "",
+    );
+  }
+  return out;
 }
 
 function renderFull(pages: DocPage[], siteUrl: string): string {
@@ -202,6 +243,7 @@ function renderFull(pages: DocPage[], siteUrl: string): string {
     out.push("");
     out.push(`Source: ${siteUrl}${page.href}`);
     out.push("");
+    out.push(...specBlocks(page));
     // Body already starts with its own `# Title`; strip that to avoid
     // duplicating the heading we just emitted.
     const body = page.body.replace(/^#\s+[^\n]*\n+/, "");

@@ -1,5 +1,6 @@
 import { type AccordionController, createAccordionController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseAccordionOptions {
@@ -24,6 +25,7 @@ export interface UseAccordionOptions {
 export function useAccordion(options: UseAccordionOptions): AccordionController {
   const generatedId = useId("accordion");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Accordion", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createAccordionController({
       id: options.id ?? generatedId,

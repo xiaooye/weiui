@@ -7,6 +7,7 @@ import {
 } from "@weiui/core";
 import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseCommandPaletteOptions<Item extends CommandPaletteItem> {
@@ -39,6 +40,7 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
 ): CommandPaletteController<Item> {
   const generatedId = useId("command-palette");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("CommandPalette", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
     createCommandPaletteController<Item>({
       id: options.id ?? generatedId,

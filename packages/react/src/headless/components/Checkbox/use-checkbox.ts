@@ -1,8 +1,11 @@
 import { type ChoiceController, createCheckboxController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseCheckboxOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The native input's ID, which its label points at. Generated when absent. */
   id?: string;
   /** Whether the box is checked at first, when the checkbox holds its own state. */
@@ -24,6 +27,7 @@ export interface UseCheckboxOptions {
 export function useCheckbox(options: UseCheckboxOptions): ChoiceController {
   const generatedId = useId("checkbox");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Checkbox", options, [["checked", "onCheckedChange"]]);
   const [controller] = useCoreController(() =>
     createCheckboxController({
       id: () => latest.current.id ?? generatedId,

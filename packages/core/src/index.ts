@@ -1,6 +1,7 @@
 export * from "./anatomy";
 export * from "./collection";
 export * from "./controllers";
+export * from "./diagnostics";
 export * from "./dom";
 export * from "./focus";
 export * from "./form";

@@ -78,7 +78,7 @@ When collapsed, labels are visually hidden but remain in the DOM for screen read
 import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
 import { Home, Settings } from "@weiui/icons/react";
 
-<Sidebar open={false} aria-label="App">
+<Sidebar defaultOpen={false} aria-label="App">
   <SidebarContent>
     <SidebarItem icon={<Home />} tooltip="Dashboard" active>Dashboard</SidebarItem>
     <SidebarItem icon={<Settings />} tooltip="Settings">Settings</SidebarItem>
@@ -95,7 +95,7 @@ On narrow viewports, prefer rendering the Sidebar inside a Drawer from the left 
   <DrawerTrigger aria-label="Open menu">
     <Menu />
   </DrawerTrigger>
-  <DrawerContent>
+  <DrawerContent aria-label="Mobile navigation">
     <Sidebar aria-label="Mobile navigation">
       ...
     </Sidebar>
@@ -118,7 +118,7 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
     <DrawerTrigger aria-label="Notifications">
       <MenuIcon />
     </DrawerTrigger>
-    <DrawerContent>
+    <DrawerContent aria-label="Notifications">
       <DrawerHeader>Notifications</DrawerHeader>
       <p>Latest activity</p>
     </DrawerContent>
@@ -179,7 +179,7 @@ import {
 
 <Drawer side="right">
   <DrawerTrigger>Open Drawer</DrawerTrigger>
-  <DrawerContent>
+  <DrawerContent aria-label="Settings">
     <DrawerHeader>Settings</DrawerHeader>
     <p>Your drawer content.</p>
     <DrawerClose>Close</DrawerClose>
@@ -192,12 +192,12 @@ import {
 ```tsx
 import { Drawer, DrawerContent } from "@weiui/react";
 
-<Drawer side="left"><DrawerContent>Left</DrawerContent></Drawer>
-<Drawer side="right"><DrawerContent>Right (default)</DrawerContent></Drawer>
-<Drawer side="top"><DrawerContent>Top</DrawerContent></Drawer>
-<Drawer side="bottom"><DrawerContent>Bottom</DrawerContent></Drawer>
-<Drawer side="start"><DrawerContent>Start (left in LTR, right in RTL)</DrawerContent></Drawer>
-<Drawer side="end"><DrawerContent>End (right in LTR, left in RTL)</DrawerContent></Drawer>
+<Drawer side="left"><DrawerContent aria-label="Left">Left</DrawerContent></Drawer>
+<Drawer side="right"><DrawerContent aria-label="Right">Right (default)</DrawerContent></Drawer>
+<Drawer side="top"><DrawerContent aria-label="Top">Top</DrawerContent></Drawer>
+<Drawer side="bottom"><DrawerContent aria-label="Bottom">Bottom</DrawerContent></Drawer>
+<Drawer side="start"><DrawerContent aria-label="Start">Start (left in LTR, right in RTL)</DrawerContent></Drawer>
+<Drawer side="end"><DrawerContent aria-label="End">End (right in LTR, left in RTL)</DrawerContent></Drawer>
 ```
 
 ### Nested drawers
@@ -209,11 +209,11 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 
 <Drawer side="right">
   <DrawerTrigger>Filters</DrawerTrigger>
-  <DrawerContent>
+  <DrawerContent aria-label="Filters">
     <DrawerHeader>Filters</DrawerHeader>
     <Drawer side="right">
       <DrawerTrigger>Advanced</DrawerTrigger>
-      <DrawerContent>
+      <DrawerContent aria-label="Advanced filters">
         <DrawerHeader>Advanced filters</DrawerHeader>
         <p>Advanced options</p>
       </DrawerContent>
@@ -228,6 +228,7 @@ Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
 
 ```tsx
 <DrawerContent
+  aria-label="Unsaved changes"
   onEscapeKeyDown={(e) => {
     if (dirty) e.preventDefault();
   }}

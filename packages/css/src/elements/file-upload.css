@@ -7,7 +7,7 @@
     gap: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-8);
     padding-inline: var(--wui-spacing-8);
-    border: 2px dashed var(--wui-color-border);
+    border: 2px dashed var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-lg);
     text-align: center;
     cursor: pointer;
@@ -54,7 +54,7 @@
     background: none;
     border: none;
     cursor: pointer;
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     font-size: var(--wui-font-size-sm);
     min-block-size: 44px;
     min-inline-size: 44px;
@@ -87,7 +87,7 @@
       var(--wui-color-background)
     );
     border: 1px solid color-mix(in oklch, var(--wui-color-destructive) 40%, var(--wui-color-border));
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     border-radius: var(--wui-shape-radius-base);
     font-size: var(--wui-font-size-sm);
     text-align: start;

@@ -35,4 +35,36 @@ describe("buildLlmsTxt", () => {
     expect(small).toContain("## Getting started");
     rmSync(dir, { recursive: true, force: true });
   });
+
+  it("puts each component's specification facts ahead of its page text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
+    buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
+    const full = readFileSync(join(dir, "llms-full.txt"), "utf-8");
+    const block = full.indexOf("### Tabs — specification");
+    expect(block).toBeGreaterThan(-1);
+    const spec = full.slice(block, full.indexOf("```\n", block + 30));
+    expect(spec).toContain("stable · class B · react vue solid svelte elements");
+    expect(spec).toContain(
+      'import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";',
+    );
+    expect(spec).toMatch(
+      /parts:\n- root: data-orientation=horizontal\|vertical\n {2}- list \[tablist\]/,
+    );
+    expect(spec).toContain("- loop?: boolean = true");
+    // Ahead of the page text: the docs' own Tabs section comes after.
+    expect(full.indexOf("In-page content switcher", block)).toBeGreaterThan(block);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("keeps llms.txt an index: no specification facts, import rules from the one subpath table", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
+    buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
+    const small = readFileSync(join(dir, "llms.txt"), "utf-8");
+    expect(small).not.toContain("specification");
+    expect(small).toContain('`import { Editor } from "@weiui/react/editor"`');
+    expect(small).toContain(
+      '`import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart"`',
+    );
+    rmSync(dir, { recursive: true, force: true });
+  });
 });

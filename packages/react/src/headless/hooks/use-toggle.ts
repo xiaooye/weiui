@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useControllable } from "./use-controllable";
+import { useOwnerHeldDiagnostics } from "./use-diagnostics";
 
 export interface UseToggleProps {
   /** Initial pressed state for uncontrolled mode. @default false */
@@ -16,6 +17,7 @@ export function useToggle(props: UseToggleProps = {}): {
   getToggleProps: () => { "aria-pressed": boolean; role: "switch" };
 } {
   const { defaultPressed = false, pressed, onPressedChange } = props;
+  useOwnerHeldDiagnostics("useToggle", props, [["pressed", "onPressedChange"]]);
 
   const [isPressed, setIsPressed] = useControllable({
     value: pressed,

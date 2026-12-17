@@ -12,6 +12,7 @@ import {
   useContext,
 } from "react";
 import { useStepper } from "../../headless/components/Stepper/use-stepper";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
@@ -27,8 +28,7 @@ const StepperContext = createContext<StepperContextValue | null>(null);
 
 function useStepperContext(): StepperContextValue {
   const ctx = useContext(StepperContext);
-  if (!ctx) throw new Error("Step components must be used within <Stepper>");
-  return ctx;
+  return requireRoot(ctx, "Stepper");
 }
 
 export interface StepperProps extends HTMLAttributes<HTMLDivElement> {

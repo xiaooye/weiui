@@ -1,5 +1,6 @@
 "use client";
 import type { HTMLAttributes, ReactNode } from "react";
+import { useUniqueValue } from "../../hooks/use-diagnostics";
 import { useListboxOption } from "../../hooks/use-listbox-items";
 import { domProps } from "../../utils/dom-props";
 import { useSelectContext } from "./SelectContext";
@@ -11,6 +12,7 @@ export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {
 
 export function SelectItem({ value, children, ...props }: SelectItemProps) {
   const { controller, options } = useSelectContext();
+  useUniqueValue(controller, "Select", "SelectItem", value);
   // The trigger shows a chosen item by its text, when the item is plain text.
   const label = typeof children === "string" ? children : value;
   const ref = useListboxOption(options, { value, label });

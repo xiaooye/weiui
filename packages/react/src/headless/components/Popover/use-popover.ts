@@ -1,6 +1,7 @@
 import { createPopoverController, type PopoverController } from "@weiui/core";
 import { type RefObject, useEffect, useRef } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { getFirstFocusable } from "../../utils/focus";
 
@@ -26,6 +27,7 @@ export interface UsePopoverOptions {
 export function usePopover(options: UsePopoverOptions = {}): PopoverController {
   const generatedId = useId("popover");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Popover", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
     createPopoverController({
       id: options.id ?? generatedId,

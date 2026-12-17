@@ -1,6 +1,7 @@
 import { createDisclosureController } from "@weiui/core";
 import { useCallback, useEffect } from "react";
 import { useCoreController, useLatest } from "./use-core-controller";
+import { useOwnerHeldDiagnostics } from "./use-diagnostics";
 import { useId } from "./use-id";
 
 export interface UseDisclosureProps {
@@ -23,6 +24,7 @@ export interface UseDisclosureReturn {
 
 export function useDisclosure(props: UseDisclosureProps = {}): UseDisclosureReturn {
   const { defaultOpen = false, open, onOpenChange } = props;
+  useOwnerHeldDiagnostics("useDisclosure", props, [["open", "onOpenChange"]]);
   const baseId = useId("disclosure");
   const callbackRef = useLatest(onOpenChange);
   const [controller, state] = useCoreController(() =>

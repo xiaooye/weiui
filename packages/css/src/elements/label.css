@@ -21,7 +21,7 @@
   }
 
   .wui-label__required {
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     margin-inline-start: var(--wui-spacing-1);
   }
 }

@@ -4,9 +4,12 @@ import {
   type MultiSelectController,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseMultiSelectOptions<Item extends CollectionItem> {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The multi-select's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** The items to choose from. */
@@ -37,6 +40,7 @@ export function useMultiSelect<Item extends CollectionItem>(
 ): MultiSelectController<Item> {
   const generatedId = useId("multi-select");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("MultiSelect", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createMultiSelectController<Item>({
       id: options.id ?? generatedId,

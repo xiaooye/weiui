@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useSwitch } from "../../headless/components/Switch/use-switch";
 import { useChoiceFormReset } from "../../headless/hooks/use-choice-form-reset";
+import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
@@ -46,7 +47,11 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     ref,
   ) => {
     const ctx = useFieldContext();
+    useOwnerHeldDiagnostics("Switch", { checked, onChange: props.onChange, disabled }, [
+      ["checked", "onChange"],
+    ]);
     const controller = useSwitch({
+      diagnostics: false,
       id: id ?? ctx?.fieldId,
       defaultChecked,
       checked,
@@ -56,6 +61,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
     });
     const innerRef = useRef<HTMLInputElement | null>(null);
     const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
+    const checkedRef = useControlLabelRef<HTMLInputElement>("Switch", setRef);
     useChoiceFormReset(controller, innerRef);
     // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
     // cannot see it inside a spread.
@@ -74,7 +80,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
       >
         <span className="wui-switch__control">
           <input
-            ref={setRef}
+            ref={checkedRef}
             {...domProps(
               controller.getInputProps({
                 describedBy: {

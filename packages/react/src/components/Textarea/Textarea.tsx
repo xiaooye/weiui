@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, useEffect, useMemo, useRef } from "react";
 import { useTextarea } from "../../headless/components/Textarea/use-textarea";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
@@ -59,6 +60,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
     const innerRef = useRef<HTMLTextAreaElement | null>(null);
     const setRefs = useMemo(() => mergeRefs<HTMLTextAreaElement>(innerRef, ref), [ref]);
+    const checkedRef = useControlLabelRef<HTMLTextAreaElement>("Textarea", setRefs);
     // A native reset puts the textarea back to its default value: the count follows it. (A value
     // the owner holds stays as the owner has it.)
     useFormReset(innerRef, () => textarea.setValue(innerRef.current?.defaultValue ?? ""));
@@ -87,7 +89,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     const textareaEl = (
       <textarea
         {...domProps(textarea.getTextareaProps(), {
-          ref: setRefs,
+          ref: checkedRef,
           className: cn("wui-input", sizeClass, showCount ? "wui-textarea--with-count" : className),
           value: value as string | undefined,
           defaultValue: defaultValue as string | undefined,

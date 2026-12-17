@@ -1,7 +1,7 @@
 /* packages/css/src/elements/link.css */
 @layer wui-elements {
   .wui-link {
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -16,8 +16,9 @@
     text-decoration: none;
   }
 
+  /* Toward the foreground, not toward transparent: fading the link would take it under 7:1. */
   .wui-link:hover {
-    color: color-mix(in oklch, var(--wui-color-primary) 80%, transparent);
+    color: color-mix(in oklch, var(--wui-color-primary-text) 80%, var(--wui-color-foreground));
   }
 
   .wui-link:focus-visible {

@@ -1,0 +1,29 @@
+/**
+ * The fixtures the scenarios mount, by name, and what each must render. A runtime builds every
+ * one of them the plain, documented way a consumer of that runtime would, and nothing more: the
+ * scenarios find everything by role and accessible name, so the names below are the contract.
+ */
+export const fixtureContracts = {
+  accordion:
+    'A single-expansion accordion, nothing expanded. Three items, each header a button inside a heading: "Shipping" (panel text "Ships in two days."), "Returns" (panel text "Returns are free for 30 days."), "Warranty" (disabled; panel text "Two years of cover."). After the accordion, a button "After".',
+  "accordion-multiple":
+    'As `accordion`, but several items may be expanded at once: "Shipping", "Returns", "Warranty" (disabled), then a button "After".',
+  checkbox:
+    'Three checkboxes, in order: "Accept terms" (unchecked), "Select all" (indeterminate), "Subscribe" (disabled, unchecked). Each named by its visible label.',
+  switch:
+    'Two switches, in order: "Wi-Fi" (off), "Airplane mode" (disabled, off). Each named by its visible label.',
+  dialog:
+    'A button "Edit profile" that opens a modal dialog titled "Edit profile" with the description "Change your name, then save.", a text field "Name", and a button "Cancel" that closes it.',
+  popover:
+    'A button "Settings" that opens a non-modal popover (a dialog) named "Display settings", holding a text field "Width" and a button "Done" that closes it. After the trigger, outside the popover, a button "Elsewhere".',
+  menu: 'A menu button "Actions" whose menu holds, in order: items "Copy", "Cut" (disabled), "Paste", "Delete", "Duplicate", a separator, and a checkbox item "Word wrap" (unchecked, toggled when chosen). After the button, a button "Next", and a status (role "status") reading "Last action: none" until an item is chosen, then "Last action: <item>".',
+  select:
+    'A select-only combobox named "Fruit" (by `aria-label`), reading "Pick a fruit" until a choice, with options "Apple", "Banana", "Blueberry", "Cherry" (disabled), "Durian". After it, a button "Elsewhere".',
+  combobox:
+    'An editable combobox: a text field named "Fruit" (by `aria-label`), empty, whose list offers "Apple", "Banana", "Blueberry", "Cherry" (disabled), "Durian" — only those whose name contains the typed text, ignoring case. After it, a button "Elsewhere".',
+  tabs: 'Horizontal tabs with automatic activation: a tab list named "Account" with tabs "Profile" (selected), "Password", "Billing" (disabled), "Notifications"; each panel holds only the text "<Tab> panel" (e.g. "Profile panel").',
+  tooltip:
+    'A button "Save" with the tooltip "Save changes", shown with no delay, then a button "Other".',
+} as const satisfies Record<string, string>;
+
+export type FixtureName = keyof typeof fixtureContracts;

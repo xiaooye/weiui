@@ -35,7 +35,7 @@
   }
   .wui-pagination__btn:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-pagination__btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -43,7 +43,7 @@
   }
   .wui-pagination__btn[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     border-color: color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
   }
   .wui-pagination__btn[data-disabled] {
@@ -75,7 +75,7 @@
   .wui-pagination__page-size-select {
     min-block-size: 44px;
     padding-inline: var(--wui-spacing-2);
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);
@@ -86,7 +86,7 @@
     min-block-size: 44px;
     inline-size: 60px;
     padding-inline: var(--wui-spacing-2);
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);

@@ -23,16 +23,22 @@
   }
   .wui-app-bar[data-color="primary"] {
     background-color: var(--wui-color-primary);
-    color: var(--wui-color-on-primary);
+    color: var(--wui-color-primary-foreground);
     border-block-end-color: color-mix(in oklch, var(--wui-color-primary) 60%, transparent);
   }
+  /* Links keep the full on-color (a faded one falls under 4.5:1), and the hover/active fill moves
+     the primary away from the on-color's lightness, so the label gains contrast instead of losing it. */
   .wui-app-bar[data-color="primary"] .wui-app-bar__link {
-    color: color-mix(in oklch, var(--wui-color-on-primary) 80%, transparent);
+    color: var(--wui-color-primary-foreground);
   }
   .wui-app-bar[data-color="primary"] .wui-app-bar__link:hover,
   .wui-app-bar[data-color="primary"] .wui-app-bar__link[data-active] {
-    color: var(--wui-color-on-primary);
-    background-color: color-mix(in oklch, var(--wui-color-on-primary) 12%, transparent);
+    color: var(--wui-color-primary-foreground);
+    background-color: color-mix(
+      in oklch,
+      var(--wui-color-primary) 85%,
+      oklch(from var(--wui-color-primary-foreground) calc(1 - l) 0 0)
+    );
   }
   .wui-app-bar[data-color="transparent"] {
     background-color: transparent;
@@ -66,11 +72,11 @@
   }
   .wui-app-bar__link:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-app-bar__link[data-active] {
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-medium);
   }
   .wui-app-bar__link:focus-visible {

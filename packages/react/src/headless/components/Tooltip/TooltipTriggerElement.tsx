@@ -8,6 +8,7 @@ import {
   type Ref,
   useMemo,
 } from "react";
+import { useTooltipTriggerRef } from "../../hooks/use-diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { mergeRefs } from "../../utils/merge-refs";
 
@@ -39,19 +40,20 @@ export function TooltipTriggerElement({
     () => mergeRefs<HTMLElement>(setReference, childRef),
     [setReference, childRef],
   );
+  const checkedRef = useTooltipTriggerRef<HTMLElement>(setRef);
 
   if (child) {
     // The child's own describing IDs are kept: Core adds the tooltip's to them while it shows.
     const { "aria-describedby": describedBy, ...own } = child.props;
     return cloneElement(child, {
       ...domProps(controller.getTriggerProps({ describedBy }), own),
-      ref: setRef,
+      ref: checkedRef,
     });
   }
 
   // The span hears what happens to its content: the pointer entering it, focus within it.
   return (
-    <span ref={setRef} {...domProps(controller.getTriggerProps())}>
+    <span ref={checkedRef} {...domProps(controller.getTriggerProps())}>
       {children}
     </span>
   );

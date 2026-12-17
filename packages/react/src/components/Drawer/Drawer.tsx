@@ -1,4 +1,5 @@
 "use client";
+
 import type { DrawerController } from "@weiui/core";
 import {
   type ButtonHTMLAttributes,
@@ -13,8 +14,10 @@ import {
 } from "react";
 import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
 import { useDrawer, useSwipeDismiss } from "../../headless/components/Drawer/use-drawer";
+import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { checkOverlayName, requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
@@ -33,8 +36,7 @@ const DrawerContext = createContext<DrawerContextValue | null>(null);
 
 function useDrawerContext(): DrawerContextValue {
   const ctx = useContext(DrawerContext);
-  if (!ctx) throw new Error("Drawer compound components must be used within <Drawer>");
-  return ctx;
+  return requireRoot(ctx, "Drawer");
 }
 
 export interface DrawerProps extends UseDisclosureProps {
@@ -57,10 +59,11 @@ export interface DrawerTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 export const DrawerTrigger = forwardRef<HTMLButtonElement, DrawerTriggerProps>(
   ({ children, ...props }, ref) => {
     const { controller } = useDrawerContext();
+    const nameRef = useAccessibleNameRef("DrawerTrigger", false, ref);
 
     return (
       <button
-        ref={ref}
+        ref={nameRef}
         {...domProps(controller.getTriggerProps(), { type: "button" as const, ...props })}
       >
         {children}
@@ -119,6 +122,10 @@ export function DrawerContent({
   const { controller } = useDrawerContext();
   const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDivElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+    (element) => checkOverlayName(element, "Drawer"),
+    contentRef,
+  );
   const previousFocusRef = useRef<HTMLElement | null>(null);
   // Whether the drawer is on the page: from opening until its exit animation has played out.
   const [mounted, setMounted] = useState(isOpen);
@@ -187,7 +194,7 @@ export function DrawerContent({
     <Portal>
       {isOpen && <div {...domProps(controller.getOverlayProps())} className="wui-drawer-overlay" />}
       <div
-        ref={contentRef}
+        ref={checkedRef}
         onAnimationEnd={handleAnimationEnd}
         {...domProps(
           controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
@@ -228,9 +235,10 @@ export interface DrawerCloseProps extends ButtonHTMLAttributes<HTMLButtonElement
 export const DrawerClose = forwardRef<HTMLButtonElement, DrawerCloseProps>(
   ({ children, ...props }, ref) => {
     const { controller } = useDrawerContext();
+    const nameRef = useAccessibleNameRef("DrawerClose", false, ref);
     // Its children name the button: Core's default name would hide a label like "Cancel".
     return (
-      <button ref={ref} {...domProps(controller.getCloseProps({ label: null }), props)}>
+      <button ref={nameRef} {...domProps(controller.getCloseProps({ label: null }), props)}>
         {children}
       </button>
     );

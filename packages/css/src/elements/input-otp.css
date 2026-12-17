@@ -16,7 +16,7 @@
     text-align: center;
     font-size: var(--wui-font-size-xl);
     font-family: var(--wui-font-family-mono);
-    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
+    border: var(--wui-shape-border-width-thin) solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-md);
     background: var(--wui-color-background);
     color: var(--wui-color-foreground);

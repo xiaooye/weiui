@@ -14,9 +14,11 @@ import {
 import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
 import { DialogContext, useDialogContext } from "../../headless/components/Dialog/DialogContext";
 import { useDialog } from "../../headless/components/Dialog/use-dialog";
+import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
 import { LayerContext, useLayer } from "../../headless/hooks/use-layer";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
+import { checkOverlayName } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
@@ -53,14 +55,15 @@ export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
   ({ children, asChild, ...props }, ref) => {
     const { controller } = useDialogContext();
+    const nameRef = useAccessibleNameRef("DialogTrigger", asChild, ref);
     const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
 
     return asChild ? (
-      <Slot ref={ref} {...dom}>
+      <Slot ref={nameRef} {...dom}>
         {children}
       </Slot>
     ) : (
-      <button ref={ref} {...dom}>
+      <button ref={nameRef} {...dom}>
         {children}
       </button>
     );
@@ -119,6 +122,10 @@ export function DialogContent({
   const isOpen = controller.isOpen();
   const modal = controller.isModal();
   const contentRef = useRef<HTMLDivElement>(null);
+  const checkedRef = useDiagnosticRef<HTMLDivElement>(
+    (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
+    contentRef,
+  );
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen && modal);
@@ -166,7 +173,7 @@ export function DialogContent({
     <Portal>
       {modal && <DialogOverlay />}
       <div
-        ref={contentRef}
+        ref={checkedRef}
         {...domProps(
           controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
           {
@@ -214,14 +221,15 @@ export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement
 export const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
   ({ children, asChild, ...props }, ref) => {
     const { controller } = useDialogContext();
+    const nameRef = useAccessibleNameRef("DialogClose", asChild, ref);
     // Its children name the button: Core's default name would hide a label like "Cancel".
     const dom = domProps(controller.getCloseProps({ label: null }), props);
     return asChild ? (
-      <Slot ref={ref} {...dom}>
+      <Slot ref={nameRef} {...dom}>
         {children}
       </Slot>
     ) : (
-      <button ref={ref} {...dom}>
+      <button ref={nameRef} {...dom}>
         {children}
       </button>
     );

@@ -1,5 +1,6 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useAccessibleNameRef } from "../../hooks/use-diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { Slot } from "../../utils/slot";
 import { useDialogContext } from "./DialogContext";
@@ -12,7 +13,16 @@ export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement
 
 export function DialogClose({ children, asChild, ...props }: DialogCloseProps) {
   const { controller } = useDialogContext();
+  const nameRef = useAccessibleNameRef<HTMLButtonElement>("DialogClose", asChild);
   // Its children name the button.
   const dom = domProps(controller.getCloseProps({ label: null }), props);
-  return asChild ? <Slot {...dom}>{children}</Slot> : <button {...dom}>{children}</button>;
+  return asChild ? (
+    <Slot ref={nameRef} {...dom}>
+      {children}
+    </Slot>
+  ) : (
+    <button ref={nameRef} {...dom}>
+      {children}
+    </button>
+  );
 }

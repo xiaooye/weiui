@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { useInput } from "../../headless/components/Input/use-input";
+import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
@@ -59,6 +60,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const field = useFieldController();
     const innerRef = useRef<HTMLInputElement | null>(null);
     const setRefs = useMemo(() => mergeRefs<HTMLInputElement>(innerRef, ref), [ref]);
+    const checkedRef = useControlLabelRef<HTMLInputElement>("Input", setRefs);
 
     const handleClear = useCallback(() => {
       const input = innerRef.current;
@@ -106,7 +108,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputEl = (
       <input
         {...domProps(input.getInputProps(), {
-          ref: setRefs,
+          ref: checkedRef,
           className: cn(
             "wui-input",
             sizeClass,

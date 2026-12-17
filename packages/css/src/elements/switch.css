@@ -16,6 +16,8 @@
     block-size: 20px;
     border-radius: var(--wui-shape-radius-full);
     background-color: var(--wui-color-muted);
+    /* The track's boundary, drawn inside it so the thumb's geometry is unchanged. */
+    box-shadow: inset 0 0 0 1px var(--wui-color-border-control);
     cursor: inherit;
     border: none;
   }
@@ -30,12 +32,11 @@
     background-color: var(--wui-color-background);
     box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
   }
+  /* Hover strengthens the boundary, as on inputs: darkening the fill would take the off label
+     (muted-foreground) under 7:1. */
   .wui-switch__input:hover:not(:disabled) {
-    background-color: color-mix(
-      in oklch,
-      var(--wui-color-muted) 80%,
-      var(--wui-color-foreground) 20%
-    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklch, var(--wui-color-border-control) 60%, var(--wui-color-foreground));
   }
   .wui-switch__input:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -43,6 +44,7 @@
   }
   .wui-switch__input:checked {
     background-color: var(--wui-color-primary);
+    box-shadow: none;
   }
   .wui-switch__input:checked:hover:not(:disabled) {
     background-color: color-mix(
@@ -50,6 +52,7 @@
       var(--wui-color-primary) 90%,
       var(--wui-color-foreground) 10%
     );
+    box-shadow: none;
   }
   .wui-switch__input:checked::before {
     inset-inline-start: 18px;
@@ -168,7 +171,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .wui-switch__input,
     .wui-switch__input::before {
-      transition-property: background-color, inset-inline-start;
+      transition-property: background-color, box-shadow, inset-inline-start;
       transition-duration: var(--wui-motion-duration-fast);
       transition-timing-function: var(--wui-motion-easing-standard);
     }

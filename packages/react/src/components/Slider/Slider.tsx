@@ -1,6 +1,8 @@
 "use client";
 import { forwardRef, type HTMLAttributes } from "react";
 import { useSlider } from "../../headless/components/Slider/use-slider";
+import { useDiagnosticRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
+import { checkControlLabel } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
@@ -79,7 +81,11 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     },
     ref,
   ) => {
+    useOwnerHeldDiagnostics("Slider", { value, onChange, onRangeChange, disabled }, [
+      ["value", ["onChange", "onRangeChange"]],
+    ]);
     const controller = useSlider({
+      diagnostics: false,
       id: props.id,
       min,
       max,
@@ -99,6 +105,11 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     });
     const values = controller.getValues();
 
+    // The thumbs are the controls: each one is looked at once, as the slider is attached.
+    const checkedRef = useDiagnosticRef<HTMLDivElement>((element) => {
+      for (const thumb of Array.from(element.querySelectorAll('[role="slider"]')))
+        checkControlLabel(thumb, "Slider");
+    }, ref);
     const renderThumb = (thumb: number) => {
       const v = values[thumb];
       if (v === undefined) return null;
@@ -115,7 +126,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
 
     return (
       <div
-        ref={ref}
+        ref={checkedRef}
         {...domProps(controller.getRootProps(), props)}
         className={cn(
           "wui-slider",

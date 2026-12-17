@@ -1,0 +1,246 @@
+/*
+ * React's fixtures for the behavior scenarios (`@weiui/scenarios`): for each fixture name, the
+ * markup a consumer writes, the plain documented way, to get what `fixtureContracts` describes.
+ */
+import type { FixtureName } from "@weiui/scenarios";
+import { type ComponentType, useState } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../../components/Accordion";
+import { Checkbox } from "../../components/Checkbox";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "../../components/Dialog";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "../../components/Menu";
+import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../components/Popover";
+import { Switch } from "../../components/Switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/Tabs";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../components/Tooltip";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../headless";
+
+function AccordionFixture({ type }: { type: "single" | "multiple" }) {
+  return (
+    <>
+      <Accordion type={type}>
+        <AccordionItem value="shipping">
+          <AccordionTrigger>Shipping</AccordionTrigger>
+          <AccordionContent>Ships in two days.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="returns">
+          <AccordionTrigger>Returns</AccordionTrigger>
+          <AccordionContent>Returns are free for 30 days.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="warranty" disabled>
+          <AccordionTrigger>Warranty</AccordionTrigger>
+          <AccordionContent>Two years of cover.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+      <button type="button">After</button>
+    </>
+  );
+}
+
+function CheckboxFixture() {
+  // `indeterminate` is the owner's: it holds the mixed state until the user decides.
+  const [mixed, setMixed] = useState(true);
+  return (
+    <>
+      <Checkbox label="Accept terms" />
+      <Checkbox label="Select all" indeterminate={mixed} onChange={() => setMixed(false)} />
+      <Checkbox label="Subscribe" disabled />
+    </>
+  );
+}
+
+function SwitchFixture() {
+  return (
+    <>
+      <Switch label="Wi-Fi" />
+      <Switch label="Airplane mode" disabled />
+    </>
+  );
+}
+
+function DialogFixture() {
+  return (
+    <Dialog>
+      <DialogTrigger>Edit profile</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Edit profile</DialogTitle>
+        <DialogDescription>Change your name, then save.</DialogDescription>
+        <label>
+          Name <input type="text" />
+        </label>
+        <DialogClose>Cancel</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PopoverFixture() {
+  return (
+    <>
+      <Popover>
+        <PopoverTrigger>Settings</PopoverTrigger>
+        <PopoverContent aria-label="Display settings">
+          <label>
+            Width <input type="text" />
+          </label>
+          <PopoverClose>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>
+      <button type="button">Elsewhere</button>
+    </>
+  );
+}
+
+function MenuFixture() {
+  const [last, setLast] = useState("none");
+  const [wrap, setWrap] = useState(false);
+  return (
+    <>
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem onSelect={() => setLast("Copy")}>Copy</MenuItem>
+          <MenuItem disabled onSelect={() => setLast("Cut")}>
+            Cut
+          </MenuItem>
+          <MenuItem onSelect={() => setLast("Paste")}>Paste</MenuItem>
+          <MenuItem onSelect={() => setLast("Delete")}>Delete</MenuItem>
+          <MenuItem onSelect={() => setLast("Duplicate")}>Duplicate</MenuItem>
+          <MenuSeparator />
+          <MenuCheckboxItem checked={wrap} onCheckedChange={setWrap}>
+            Word wrap
+          </MenuCheckboxItem>
+        </MenuContent>
+      </Menu>
+      <button type="button">Next</button>
+      <p role="status">Last action: {last}</p>
+    </>
+  );
+}
+
+const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
+
+function SelectFixture() {
+  return (
+    <>
+      <Select>
+        <SelectTrigger aria-label="Fruit">
+          <SelectValue placeholder="Pick a fruit" />
+        </SelectTrigger>
+        <SelectContent>
+          {FRUIT.map((fruit) => (
+            // SelectItem takes no `disabled`: an ARIA attribute is all a consumer can give it.
+            <SelectItem
+              key={fruit}
+              value={fruit.toLowerCase()}
+              aria-disabled={fruit === "Cherry" || undefined}
+            >
+              {fruit}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <button type="button">Elsewhere</button>
+    </>
+  );
+}
+
+function ComboboxFixture() {
+  const [query, setQuery] = useState("");
+  const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <>
+      <Combobox>
+        <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
+        <ComboboxContent>
+          {shown.map((fruit) => (
+            // ComboboxItem takes no `disabled`: an ARIA attribute is all a consumer can give it.
+            <ComboboxItem
+              key={fruit}
+              value={fruit.toLowerCase()}
+              aria-disabled={fruit === "Cherry" || undefined}
+            >
+              {fruit}
+            </ComboboxItem>
+          ))}
+        </ComboboxContent>
+      </Combobox>
+      <button type="button">Elsewhere</button>
+    </>
+  );
+}
+
+function TabsFixture() {
+  return (
+    <Tabs defaultValue="profile">
+      <TabsList aria-label="Account">
+        <TabsTrigger value="profile">Profile</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+        <TabsTrigger value="billing" disabled>
+          Billing
+        </TabsTrigger>
+        <TabsTrigger value="notifications">Notifications</TabsTrigger>
+      </TabsList>
+      <TabsContent value="profile">Profile panel</TabsContent>
+      <TabsContent value="password">Password panel</TabsContent>
+      <TabsContent value="billing">Billing panel</TabsContent>
+      <TabsContent value="notifications">Notifications panel</TabsContent>
+    </Tabs>
+  );
+}
+
+function TooltipFixture() {
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger>
+          <button type="button">Save</button>
+        </TooltipTrigger>
+        <TooltipContent>Save changes</TooltipContent>
+      </Tooltip>
+      <button type="button">Other</button>
+    </>
+  );
+}
+
+export const reactFixtures: Record<FixtureName, ComponentType> = {
+  accordion: () => <AccordionFixture type="single" />,
+  "accordion-multiple": () => <AccordionFixture type="multiple" />,
+  checkbox: CheckboxFixture,
+  switch: SwitchFixture,
+  dialog: DialogFixture,
+  popover: PopoverFixture,
+  menu: MenuFixture,
+  select: SelectFixture,
+  combobox: ComboboxFixture,
+  tabs: TabsFixture,
+  tooltip: TooltipFixture,
+};

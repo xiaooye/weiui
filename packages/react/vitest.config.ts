@@ -9,6 +9,15 @@ export default defineConfig({
         find: /^@weiui\/core$/,
         replacement: fileURLToPath(new URL("../core/src/index.ts", import.meta.url)),
       },
+      {
+        find: /^@weiui\/core\/spec$/,
+        replacement: fileURLToPath(new URL("../core/src/spec/index.ts", import.meta.url)),
+      },
+      // The behavior scenarios every runtime runs: a private workspace package, read from source.
+      {
+        find: /^@weiui\/scenarios$/,
+        replacement: fileURLToPath(new URL("../scenarios/src/index.ts", import.meta.url)),
+      },
     ],
   },
   test: {

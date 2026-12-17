@@ -1,6 +1,6 @@
 @layer wui-elements {
   .wui-editor {
-    border: 1px solid var(--wui-color-border);
+    border: 1px solid var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-1);
     overflow: hidden;
@@ -30,7 +30,7 @@
   }
   .wui-editor__toolbar-btn:hover:not(:disabled) {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-editor__toolbar-btn[data-active] {
     background-color: var(--wui-color-primary);
@@ -180,27 +180,27 @@
   .wui-editor__content pre .hljs-selector-tag,
   .wui-editor__content pre .hljs-literal,
   .wui-editor__content pre .hljs-type {
-    color: oklch(from var(--wui-color-primary) l c h);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-semibold);
   }
   .wui-editor__content pre .hljs-string,
   .wui-editor__content pre .hljs-doctag {
-    color: oklch(0.55 0.15 145);
+    color: var(--wui-color-success-text);
   }
   .wui-editor__content pre .hljs-number,
   .wui-editor__content pre .hljs-variable,
   .wui-editor__content pre .hljs-template-variable {
-    color: oklch(0.6 0.18 25);
+    color: var(--wui-color-destructive-text);
   }
   .wui-editor__content pre .hljs-title,
   .wui-editor__content pre .hljs-section,
   .wui-editor__content pre .hljs-name {
-    color: oklch(0.55 0.18 265);
+    color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-semibold);
   }
   .wui-editor__content pre .hljs-attr,
   .wui-editor__content pre .hljs-attribute {
-    color: oklch(0.55 0.15 85);
+    color: var(--wui-color-warning-text);
   }
   .wui-editor__content pre .hljs-tag {
     color: var(--wui-color-muted-foreground);

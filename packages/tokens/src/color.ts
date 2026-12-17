@@ -285,8 +285,33 @@ export function gamutMapOklch(color: Oklch): Oklch {
 
 /** WCAG 2 relative luminance of the color after mapping it into sRGB. Alpha is ignored. */
 export function relativeLuminance(color: Pick<Oklch, "l" | "c" | "h">): number {
-  const [r, g, b] = gamutMapToSrgb(color).map(decode) as Rgb;
+  return srgbLuminance(gamutMapToSrgb(color));
+}
+
+/**
+ * `color` at `alpha` painted over the opaque `backdrop`, as browsers composite it: in gamma-encoded
+ * sRGB. This is what `color-mix(in oklch, <color> N%, transparent)` shows on that backdrop.
+ * Returns gamma-encoded sRGB channels in 0–1.
+ */
+export function compositeOver(
+  color: Pick<Oklch, "l" | "c" | "h">,
+  alpha: number,
+  backdrop: Pick<Oklch, "l" | "c" | "h">,
+): Rgb {
+  const top = gamutMapToSrgb(color);
+  const bottom = gamutMapToSrgb(backdrop);
+  return top.map((v, i) => alpha * v + (1 - alpha) * (bottom[i] as number)) as Rgb;
+}
+
+/** WCAG 2 relative luminance of gamma-encoded sRGB channels in 0–1. */
+export function srgbLuminance(rgb: readonly [number, number, number]): number {
+  const [r, g, b] = rgb.map(decode) as Rgb;
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Gamma-encoded sRGB channels in 0–1 as CSS `rgb()`, each channel to 0.001 of a step. */
+export function formatSrgb(rgb: readonly [number, number, number]): string {
+  return `rgb(${rgb.map((v) => trimNumber(clamp01(v) * 255, 3)).join(" ")})`;
 }
 
 /** WCAG 2 contrast ratio, (L1 + 0.05) / (L2 + 0.05), of two opaque colors. */

@@ -13,6 +13,8 @@ import {
 import { useFloatingMenu } from "../../headless";
 import { MenuContext, useMenuContext } from "../../headless/components/Menu/MenuContext";
 import { numberMenuItems, useMenu, useMenuContent } from "../../headless/components/Menu/use-menu";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
@@ -28,8 +30,7 @@ const MenuFloatingContext = createContext<MenuFloatingValue | null>(null);
 
 function useMenuFloating(): MenuFloatingValue {
   const ctx = useContext(MenuFloatingContext);
-  if (!ctx) throw new Error("Menu components must be used within <Menu>");
-  return ctx;
+  return requireRoot(ctx, "Menu");
 }
 
 type MenuSide = "top" | "right" | "bottom" | "left";
@@ -97,13 +98,14 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
     const { controller, triggerRef } = useMenuContext();
     const { refs } = useMenuFloating();
     const setRef = mergeRefs<HTMLButtonElement>(triggerRef, refs.setReference, ref);
+    const nameRef = useAccessibleNameRef("MenuTrigger", asChild, setRef);
     const dom = domProps(controller.getTriggerProps(), props);
     return asChild ? (
-      <Slot ref={setRef} {...dom}>
+      <Slot ref={nameRef} {...dom}>
         {children}
       </Slot>
     ) : (
-      <button ref={setRef} {...dom}>
+      <button ref={nameRef} {...dom}>
         {children}
       </button>
     );

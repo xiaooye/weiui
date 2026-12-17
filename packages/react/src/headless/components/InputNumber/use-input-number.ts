@@ -1,8 +1,11 @@
 import { createInputNumberController, type InputNumberController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseInputNumberOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The root's ID. Generated when absent. */
   id?: string;
   /** @default -Infinity */
@@ -34,6 +37,7 @@ export interface UseInputNumberOptions {
 export function useInputNumber(options: UseInputNumberOptions): InputNumberController {
   const generatedId = useId("input-number");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("InputNumber", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createInputNumberController({
       id: options.id ?? generatedId,

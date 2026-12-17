@@ -47,12 +47,12 @@
   }
   .wui-chip--primary {
     background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     border-color: transparent;
   }
   .wui-chip--success {
     background-color: color-mix(in oklch, var(--wui-color-success) 12%, transparent);
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
     border-color: transparent;
   }
   /* The warning color is too light to be text on its own tint: the chip keeps the foreground. */
@@ -63,7 +63,7 @@
   }
   .wui-chip--destructive {
     background-color: color-mix(in oklch, var(--wui-color-destructive) 12%, transparent);
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     border-color: transparent;
   }
   .wui-chip__icon {
@@ -90,11 +90,11 @@
     border-color: var(--wui-color-border);
   }
   .wui-chip--outlined.wui-chip--primary {
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
     border-color: var(--wui-color-primary);
   }
   .wui-chip--outlined.wui-chip--success {
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
     border-color: var(--wui-color-success);
   }
   .wui-chip--outlined.wui-chip--warning {
@@ -103,7 +103,7 @@
     border-color: var(--wui-color-warning);
   }
   .wui-chip--outlined.wui-chip--destructive {
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
     border-color: var(--wui-color-destructive);
   }
   button.wui-chip {

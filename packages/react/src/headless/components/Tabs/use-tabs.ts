@@ -1,5 +1,6 @@
 import { createTabsController, type TabsController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseTabsOptions {
@@ -20,6 +21,7 @@ export interface UseTabsOptions {
 export function useTabs(options: UseTabsOptions): TabsController {
   const generatedId = useId("tabs");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Tabs", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createTabsController({
       id: options.id ?? generatedId,

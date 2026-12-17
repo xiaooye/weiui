@@ -1,5 +1,6 @@
 import { createRadioGroupController, type RadioGroupController } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseRadioGroupOptions {
@@ -28,6 +29,7 @@ export interface UseRadioGroupOptions {
 export function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController {
   const generatedId = useId("radio-group");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("RadioGroup", options, [["value", "onValueChange"]]);
   const [controller] = useCoreController(() =>
     createRadioGroupController({
       id: () => latest.current.id ?? generatedId,

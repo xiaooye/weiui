@@ -28,7 +28,7 @@
   }
   .wui-calendar__nav:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-calendar__nav:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -64,7 +64,7 @@
   }
   .wui-calendar__day-btn:hover {
     background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-calendar__day-btn:focus-visible {
     outline: 3px solid var(--wui-color-ring);

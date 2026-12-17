@@ -14,7 +14,7 @@ tokens.addCommand(tokensValidateCommand);
 
 program
   .command("describe <component>")
-  .description("Print JSON schema for a WeiUI component")
+  .description("Describe a WeiUI component: import, parts, options, a11y notes, example")
   .action(async (name: string) => {
     const { describeCommand } = await import("./commands/describe.js");
     console.log(await describeCommand(name));
@@ -40,7 +40,7 @@ program
 
 program
   .command("check-usage <file>")
-  .description("Lint a .tsx file for WeiUI-usage mistakes")
+  .description("Check a .tsx file against the WeiUI usage rules (WUI001...)")
   .action(async (file: string) => {
     const { checkUsageCommand } = await import("./commands/check-usage.js");
     console.log(await checkUsageCommand(file));

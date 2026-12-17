@@ -1,5 +1,6 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { useAccessibleNameRef } from "../../hooks/use-diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { Slot } from "../../utils/slot";
 import { useMenuContext } from "./MenuContext";
@@ -12,14 +13,15 @@ export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement
 
 export function MenuTrigger({ children, asChild, ...props }: MenuTriggerProps) {
   const { controller, triggerRef } = useMenuContext();
+  const nameRef = useAccessibleNameRef<HTMLButtonElement>("MenuTrigger", asChild, triggerRef);
   const dom = domProps(controller.getTriggerProps(), props);
 
   return asChild ? (
-    <Slot ref={triggerRef} {...dom}>
+    <Slot ref={nameRef} {...dom}>
       {children}
     </Slot>
   ) : (
-    <button ref={triggerRef} {...dom}>
+    <button ref={nameRef} {...dom}>
       {children}
     </button>
   );

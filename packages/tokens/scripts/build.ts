@@ -1,95 +1,126 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { generateDarkTokens } from "../src/dark-mode";
+// The shipped tokens are the theme generator's output for WeiUI's own brand inputs:
+// `createTheme(DEFAULT_THEME_INPUT)`. Its light values go on `:root`, its dark values that differ on
+// `.dark`. The generator itself is compiled into `dist/theme/` and exported from the package entry.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import ts from "typescript";
 import { toDtcg } from "../src/dtcg";
-import { flatten } from "../src/flatten";
 import { generateCss, generateDarkCss } from "../src/generate-css";
 import { generateDts, generateJs, generateTs } from "../src/generate-ts";
-import { resolveReferences } from "../src/resolve";
-import { sourceDarkTokens } from "../src/sources";
-import type { TokenGroup } from "../src/types";
+import { createTheme, DEFAULT_THEME_INPUT } from "../src/theme";
 
 const ROOT = dirname(import.meta.dirname);
 const SRC = join(ROOT, "src");
 const DIST = join(ROOT, "dist");
 
-const primitiveFiles = [
-  "primitives/color.json",
-  "primitives/spacing.json",
-  "primitives/typography.json",
-  "primitives/shape.json",
-  "primitives/shadow.json",
-  "primitives/motion.json",
-  "primitives/z-index.json",
-  "primitives/breakpoint.json",
-];
-
-const merged: TokenGroup = {};
-for (const file of primitiveFiles) {
-  const content = JSON.parse(readFileSync(join(SRC, file), "utf-8"));
-  deepMerge(merged, content);
-}
-const semantic = JSON.parse(readFileSync(join(SRC, "semantic.json"), "utf-8"));
-deepMerge(merged, semantic);
-
-const flat = flatten(merged);
-const resolved = resolveReferences(flat);
+const theme = createTheme(DEFAULT_THEME_INPUT);
+const light = theme.light;
+const lightValues = new Map(light.map((t) => [t.path.join("."), t.token.$value]));
+const darkOverrides = theme.dark.filter(
+  (t) => lightValues.get(t.path.join(".")) !== t.token.$value,
+);
 
 mkdirSync(DIST, { recursive: true });
-writeFileSync(join(DIST, "tokens.css"), generateCss(resolved));
+writeFileSync(join(DIST, "tokens.css"), `${generateCss(light)}\n${generateDarkCss(darkOverrides)}`);
 
-// Append dark mode
-const darkTokens = generateDarkTokens(resolved);
-const darkCss = generateDarkCss(darkTokens);
-const lightCss = readFileSync(join(DIST, "tokens.css"), "utf-8");
-writeFileSync(join(DIST, "tokens.css"), `${lightCss}\n${darkCss}`);
+// The generator's public surface, re-exported next to the token name constants.
+const THEME_VALUES = `export { ACCENT_TINT, CONTRAST_TARGETS, createTheme, DEFAULT_THEME_INPUT, ThemeInputError, themeToCss } from "./theme/theme.js";\n`;
+const THEME_TYPES = [
+  `export type { ContrastKind, Density, Scheme, Theme, ThemeAdjustment, ThemeFonts, ThemeInput, ThemePair } from "./theme/theme.js";`,
+  `export type { DesignToken, FlatToken } from "./theme/types.js";`,
+  "",
+].join("\n");
 
 // Keep the TypeScript source artifact for tooling while also emitting the
 // JavaScript and declaration files advertised by package.json exports.
-writeFileSync(join(DIST, "index.ts"), generateTs(resolved));
-writeFileSync(join(DIST, "index.js"), generateJs(resolved));
-writeFileSync(join(DIST, "index.d.ts"), generateDts(resolved));
+writeFileSync(join(DIST, "index.ts"), `${generateTs(light)}${THEME_VALUES}${THEME_TYPES}`);
+writeFileSync(join(DIST, "index.js"), `${generateJs(light)}${THEME_VALUES}`);
+writeFileSync(join(DIST, "index.d.ts"), `${generateDts(light)}${THEME_VALUES}${THEME_TYPES}`);
 writeFileSync(
   join(DIST, "tokens.json"),
-  JSON.stringify(
-    Object.fromEntries(resolved.map((t) => [t.path.join("."), t.token.$value])),
-    null,
-    2,
-  ),
+  JSON.stringify(Object.fromEntries(light.map((t) => [t.path.join("."), t.token.$value])), null, 2),
 );
 
 // The same tokens in Design Tokens Community Group format: light, and the full dark set.
 writeFileSync(
   join(DIST, "tokens.dtcg.json"),
-  `${JSON.stringify(toDtcg(resolved, "WeiUI design tokens, light scheme"), null, 2)}\n`,
+  `${JSON.stringify(toDtcg(light, "WeiUI design tokens, light scheme"), null, 2)}\n`,
 );
 writeFileSync(
   join(DIST, "tokens.dtcg.dark.json"),
-  `${JSON.stringify(toDtcg(sourceDarkTokens(resolved), "WeiUI design tokens, dark scheme"), null, 2)}\n`,
+  `${JSON.stringify(toDtcg(theme.dark, "WeiUI design tokens, dark scheme"), null, 2)}\n`,
 );
 
-console.log(`Done — ${resolved.length} tokens generated`);
-console.log(`  dist/tokens.css`);
-console.log(`  dist/index.ts`);
-console.log(`  dist/index.js`);
-console.log(`  dist/index.d.ts`);
-console.log(`  dist/tokens.json`);
-console.log(`  dist/tokens.dtcg.json`);
-console.log(`  dist/tokens.dtcg.dark.json`);
+compileTheme(join(DIST, "theme"));
 
-function deepMerge(target: TokenGroup, source: TokenGroup): void {
-  for (const [key, value] of Object.entries(source)) {
-    if (
-      typeof value === "object" &&
-      value !== null &&
-      !("$value" in value) &&
-      typeof target[key] === "object" &&
-      target[key] !== null &&
-      !("$value" in (target[key] as object))
-    ) {
-      deepMerge(target[key] as TokenGroup, value as TokenGroup);
-    } else {
-      target[key] = value;
-    }
+const failing = theme.pairs.filter((p) => p.ratio < p.target);
+if (failing.length > 0) {
+  throw new Error(`build: ${failing.length} enforced contrast pairs miss their target`);
+}
+
+console.log(`Done — ${light.length} tokens generated by createTheme(DEFAULT_THEME_INPUT)`);
+console.log(`  ${darkOverrides.length} dark values, ${theme.pairs.length} contrast pairs enforced`);
+for (const a of theme.adjustments) {
+  console.log(`  ${a.scheme} ${a.token}: ${a.from} → ${a.to} (${a.reason})`);
+}
+console.log("  dist/{tokens.css, tokens.json, tokens.dtcg.json, tokens.dtcg.dark.json}");
+console.log("  dist/{index.ts, index.js, index.d.ts}, dist/theme/");
+
+/**
+ * Compiles `src/theme.ts` and what it imports to ES modules with declarations in `outDir`: the
+ * JavaScript without comments, the declarations with their documentation. Relative specifiers get
+ * their `.js` extension, and the JSON token sources are inlined as object literals, so the output
+ * runs in Node and in every bundler without import attributes.
+ */
+function compileTheme(outDir: string): void {
+  rmSync(outDir, { recursive: true, force: true });
+  const options: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    strict: true,
+    noUncheckedIndexedAccess: true,
+    isolatedModules: true,
+    esModuleInterop: true,
+    resolveJsonModule: true,
+    skipLibCheck: true,
+    declaration: true,
+    rootDir: SRC,
+    outDir,
+    types: [],
+  };
+  const entry = [join(SRC, "theme.ts")];
+  const typed = ts.createProgram(entry, options);
+  const diagnostics = ts.getPreEmitDiagnostics(typed);
+  if (diagnostics.length > 0) {
+    const host = {
+      getCanonicalFileName: (f: string) => f,
+      getCurrentDirectory: () => ROOT,
+      getNewLine: () => "\n",
+    };
+    throw new Error(ts.formatDiagnostics(diagnostics, host));
   }
+  const write = (file: string, text: string) => {
+    if (file.endsWith(".json")) return; // inlined into the module that imports it
+    const source = join(SRC, relative(outDir, dirname(file)));
+    let out = text.replace(
+      /(from\s+|import\s*\(\s*)(["'])(\.{1,2}\/[^"']+?)\2/g,
+      (match, lead: string, quote: string, specifier: string) =>
+        /\.(m?js|json)$/.test(specifier) ? match : `${lead}${quote}${specifier}.js${quote}`,
+    );
+    if (file.endsWith(".js")) {
+      out = out.replace(
+        /^import (\w+) from "(\.{1,2}\/[^"]+\.json)";$/gm,
+        (_, name: string, specifier: string) =>
+          `const ${name} = ${JSON.stringify(JSON.parse(readFileSync(join(source, specifier), "utf-8")))};`,
+      );
+    }
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, out);
+  };
+  typed.emit(undefined, write, undefined, true);
+  ts.createProgram(entry, { ...options, declaration: false, removeComments: true }).emit(
+    undefined,
+    write,
+  );
 }

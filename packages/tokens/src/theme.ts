@@ -5,13 +5,15 @@
  */
 import {
   ACCEPTED_COLOR_SYNTAX,
-  contrastRatio,
+  compositeOver,
   formatOklch,
+  formatSrgb,
   gamutMapOklch,
   limitChromaToP3,
   type Oklch,
   parseColor,
   relativeLuminance,
+  srgbLuminance,
 } from "./color";
 import { CASCADE_LAYER_ORDER, pathToCssVar } from "./generate-css";
 import { sourceTokens } from "./sources";
@@ -42,10 +44,12 @@ export interface ThemeInput {
 }
 
 /**
- * - `text` — body-size text, WCAG 1.4.6 AAA, 7:1.
- * - `ui-text` — text in and on components' accent fills (buttons, badges, links, field messages),
- *   held to 4.5:1, WeiUI's existing contract for accent pairs.
- * - `non-text` — borders that identify a control and focus indicators, WCAG 1.4.11 / 2.4.13, 3:1.
+ * - `text` — body-size text, WCAG 1.4.6 AAA, 7:1: the foregrounds, and each accent's text step
+ *   (`color.primary-text`, …) on the surfaces and on the accent's own tint.
+ * - `ui-text` — the on-colors on the accent fills (solid buttons, badges), and the fills themselves
+ *   on the surfaces, held to 4.5:1, WeiUI's contract for accent fills.
+ * - `non-text` — borders that identify a control (`color.border-control`) and focus indicators,
+ *   WCAG 1.4.11 / 2.4.13, 3:1. `color.border` is decorative (cards, dividers) and has no target.
  */
 export type ContrastKind = "text" | "ui-text" | "non-text";
 
@@ -58,6 +62,10 @@ export const CONTRAST_TARGETS: Readonly<Record<ContrastKind, number>> = {
 export interface ThemePair {
   scheme: Scheme;
   fg: string;
+  /**
+   * A token, or an accent tint on a surface written `<accent> 20% over <surface>` — what
+   * `color-mix(in oklch, <accent> 20%, transparent)` shows on that surface (see `ACCENT_TINT`).
+   */
   bg: string;
   kind: ContrastKind;
   target: number;
@@ -113,6 +121,10 @@ const FONT_KEYS = ["sans", "mono", "display"] as const;
 /** Solved ratios clear their target by this much, so rounding in any consumer's math cannot tip them under. */
 const MARGIN = 0.01;
 
+/**
+ * The surfaces everything is drawn on. `color.muted` is one too: panels and read-only or disabled
+ * fields are filled with it, so text, control borders and rings sit on it.
+ */
 const SURFACES = [
   "color.background",
   "color.card",
@@ -121,16 +133,58 @@ const SURFACES = [
   "surface.overlay",
   "surface.sunken",
 ];
-/** Surfaces a control border sits on. `color.muted` is a fill inside controls, not a page surface. */
-const BORDER_SURFACES = SURFACES.filter((s) => s !== "color.muted");
 
-/** Accent fills and the text color on each. Each fill is also used as text on the surfaces. */
+/** Accent fills, the on-color for each, and each accent's body-size text step. */
 const FILLS = [
-  ["color.primary", "color.primary-foreground"],
-  ["color.destructive", "color.destructive-foreground"],
-  ["color.success", "color.success-foreground"],
-  ["color.warning", "color.warning-foreground"],
+  ["color.primary", "color.primary-foreground", "color.primary-text"],
+  ["color.destructive", "color.destructive-foreground", "color.destructive-text"],
+  ["color.success", "color.success-foreground", "color.success-text"],
+  ["color.warning", "color.warning-foreground", "color.warning-text"],
 ] as const;
+
+/**
+ * The strongest tint of an accent the stylesheets put under that accent's text: hover, selected
+ * and soft states are `color-mix(in oklch, <accent> N%, transparent)` with N up to 20.
+ */
+export const ACCENT_TINT = 0.2;
+
+const tintOf = (fill: string, surface: string) =>
+  `${fill} ${Math.round(ACCENT_TINT * 100)}% over ${surface}`;
+const TINT = /^(\S+) (\d+(?:\.\d+)?)% over (\S+)$/;
+
+/** Every pair the generator enforces, the same in both schemes. */
+export const ENFORCED_PAIRS: readonly { fg: string; bg: string; kind: ContrastKind }[] = [
+  ...["color.foreground", "color.card-foreground", "color.muted-foreground"].flatMap((fg) =>
+    SURFACES.map((bg) => ({ fg, bg, kind: "text" as const })),
+  ),
+  ...SURFACES.map((bg) => ({ fg: "color.border-control", bg, kind: "non-text" as const })),
+  ...SURFACES.map((bg) => ({ fg: "color.ring", bg, kind: "non-text" as const })),
+  ...FILLS.flatMap(([fill, onFill, text]) => [
+    ...SURFACES.map((bg) => ({ fg: fill, bg, kind: "ui-text" as const })),
+    { fg: onFill, bg: fill, kind: "ui-text" as const },
+    ...SURFACES.flatMap((bg) => [
+      { fg: text, bg, kind: "text" as const },
+      { fg: text, bg: tintOf(fill, bg), kind: "text" as const },
+    ]),
+  ]),
+];
+
+/**
+ * The CSS color a pair's side stands for, given a scheme's token values: the token's value, or
+ * for a tint (`<accent> 20% over <surface>`) the composited color as `rgb()`.
+ */
+export function pairColor(values: ReadonlyMap<string, string | number>, name: string): string {
+  const tint = TINT.exec(name);
+  if (!tint) return String(values.get(name));
+  const [, fill, percent, surface] = tint as unknown as [string, string, string, string];
+  return formatSrgb(
+    compositeOver(
+      parseColor(String(values.get(fill))) as Oklch,
+      Number(percent) / 100,
+      parseColor(String(values.get(surface))) as Oklch,
+    ),
+  );
+}
 
 interface Normalized {
   brand: Oklch;
@@ -356,6 +410,8 @@ function preferredColors(
     ["color.muted", light ? n("100") : n("800")],
     ["color.muted-foreground", light ? n("600") : ramps.neutralAt(0.732, 0.015)],
     ["color.border", light ? n("200") : n("700")],
+    // Solved to 3:1; it starts from the ramp step nearest that, so it changes as little as it can.
+    ["color.border-control", light ? n("400") : n("500")],
     ["surface.raised", light ? n("0") : n("900")],
     ["surface.overlay", light ? n("0") : n("900")],
     ["surface.sunken", light ? n("50") : n("950")],
@@ -397,10 +453,10 @@ function solveLightness(
   preferred: Oklch,
   surfaces: number[],
   target: number,
-  extra: (luminance: number) => boolean = () => true,
+  extra: (candidate: Emitted) => boolean = () => true,
 ): Emitted {
   const passes = (e: Emitted) =>
-    surfaces.every((s) => ratioOf(e.luminance, s) >= target + MARGIN) && extra(e.luminance);
+    surfaces.every((s) => ratioOf(e.luminance, s) >= target + MARGIN) && extra(e);
   for (let step = 0; step <= 1000; step++) {
     for (const l of new Set([preferred.l - step / 1000, preferred.l + step / 1000])) {
       if (l < 0 || l > 1) continue;
@@ -408,7 +464,8 @@ function solveLightness(
       if (passes(candidate)) return candidate;
     }
   }
-  // Unreachable: black or white clears 7:1 against any surface set of one scheme. Fail loudly.
+  // Unreachable: black or white clears 7:1 against any surface set of one scheme, and a fill is
+  // only accepted where they also clear it on the fill's tints. Fail loudly.
   throw new Error(`createTheme: no lightness reaches ${target}:1 for ${formatOklch(preferred)}`);
 }
 
@@ -447,7 +504,7 @@ function solveScheme(
     key: string,
     bgs: string[],
     kind: ContrastKind,
-    extra?: (l: number) => boolean,
+    extra?: (candidate: Emitted) => boolean,
   ) => {
     const target = CONTRAST_TARGETS[kind];
     out.set(key, solveLightness(want(key), lum(bgs), target, extra));
@@ -457,10 +514,14 @@ function solveScheme(
   for (const key of ["color.foreground", "color.card-foreground", "color.muted-foreground"]) {
     solve(key, SURFACES, "text");
   }
-  solve("color.border", BORDER_SURFACES, "non-text");
+  // Decorative (cards, dividers): kept as asked for. Controls draw their boundary with
+  // `color.border-control`, which holds 3:1 on every surface.
+  out.set("color.border", emit(want("color.border")));
+  note("color.border", want("color.border"), "mapped into the sRGB gamut");
+  solve("color.border-control", SURFACES, "non-text");
 
   const uiText = CONTRAST_TARGETS["ui-text"];
-  for (const [fill, onFill] of FILLS) {
+  for (const [fill, onFill, text] of FILLS) {
     // On-colors in order of preference: today's, the scheme's neutral at the other end, then
     // pure white and black.
     const preferredOn = emit(want(onFill));
@@ -474,9 +535,32 @@ function solveScheme(
     ];
     const readable = (fillLum: number) =>
       candidates.find((c) => ratioOf(c.luminance, fillLum) >= uiText + MARGIN);
-    // A fill is also accent text on the surfaces (links, tab labels, field messages): it needs
-    // 4.5:1 there, and some on-color has to read on it.
-    solve(fill, SURFACES, "ui-text", (l) => readable(l) !== undefined);
+    // The fill's tint on each surface, the backgrounds of hover, selected and soft states.
+    const tintsOf = (fillValue: string) =>
+      SURFACES.map((s) =>
+        srgbLuminance(
+          compositeOver(
+            parseColor(fillValue) as Oklch,
+            ACCENT_TINT,
+            parseColor(got(s).value) as Oklch,
+          ),
+        ),
+      );
+    // Whether some text color (white or black, the extremes) holds 7:1 on all of `backgrounds`.
+    const textTarget = CONTRAST_TARGETS.text + MARGIN;
+    const textPossible = (backgrounds: number[]) =>
+      backgrounds.every((b) => ratioOf(1, b) >= textTarget) ||
+      backgrounds.every((b) => ratioOf(0, b) >= textTarget);
+    // A fill holds 4.5:1 on the surfaces (large text, icons, outlines), some on-color has to
+    // read on it, and its text step has to be able to reach 7:1 on its tints.
+    solve(
+      fill,
+      SURFACES,
+      "ui-text",
+      (e) =>
+        readable(e.luminance) !== undefined &&
+        textPossible([...lum(SURFACES), ...tintsOf(e.value)]),
+    );
     const chosen = readable(got(fill).luminance) as Emitted;
     out.set(onFill, chosen);
     const fromOn = want(onFill);
@@ -490,6 +574,16 @@ function solveScheme(
         reason: `${ratio.toFixed(2)}:1 on ${fill} is under ${uiText}:1; on-color switched`,
       });
     }
+    // The accent as body-size text (links, field messages, text buttons): the fill's hue and
+    // chroma at the lightness nearest it that holds 7:1 on every surface and on the accent's tint.
+    out.set(
+      text,
+      solveLightness(
+        parseColor(got(fill).value) as Oklch,
+        [...lum(SURFACES), ...tintsOf(got(fill).value)],
+        CONTRAST_TARGETS.text,
+      ),
+    );
   }
 
   // The focus ring follows the primary color, as today, and must hold 3:1 on every surface.
@@ -509,32 +603,25 @@ function solveScheme(
     });
   }
 
-  const record = (fg: string, bgs: string[], kind: ContrastKind) => {
-    for (const bg of bgs) {
-      pairs.push({
-        scheme,
-        fg,
-        bg,
-        kind,
-        target: CONTRAST_TARGETS[kind],
-        ratio: contrastRatio(
-          parseColor(got(fg).value) as Oklch,
-          parseColor(got(bg).value) as Oklch,
-        ),
-      });
-    }
+  const values = new Map([...out].map(([k, v]) => [k, v.value]));
+  const luminanceOf = (name: string) => {
+    const color = pairColor(values, name);
+    const rgb = /^rgb\((.*)\)$/.exec(color);
+    if (!rgb) return relativeLuminance(parseColor(color) as Oklch);
+    const channels = (rgb[1] as string).split(" ").map((v) => Number(v) / 255);
+    return srgbLuminance(channels as [number, number, number]);
   };
-  for (const key of ["color.foreground", "color.card-foreground", "color.muted-foreground"]) {
-    record(key, SURFACES, "text");
+  for (const { fg, bg, kind } of ENFORCED_PAIRS) {
+    pairs.push({
+      scheme,
+      fg,
+      bg,
+      kind,
+      target: CONTRAST_TARGETS[kind],
+      ratio: ratioOf(luminanceOf(fg), luminanceOf(bg)),
+    });
   }
-  record("color.border", BORDER_SURFACES, "non-text");
-  record("color.ring", SURFACES, "non-text");
-  for (const [fill, onFill] of FILLS) {
-    record(fill, SURFACES, "ui-text");
-    record(onFill, [fill], "ui-text");
-  }
-
-  return new Map([...out].map(([k, v]) => [k, v.value]));
+  return values;
 }
 
 // --- output -------------------------------------------------------------------------------------

@@ -68,6 +68,12 @@ export interface SpecKeyboardScenario {
 export interface ComponentFacts {
   /** The keys the component answers to, part by part. */
   readonly keyboard?: readonly SpecKeyboardScenario[];
+  /**
+   * The behavior scenarios every runtime runs for it, by id (`packages/scenarios`): each one a
+   * user's action and what assistive technology must then find, guaranteed by every runtime that
+   * passes it. A runtime's known failures are listed with its run, not here.
+   */
+  readonly scenarios?: readonly string[];
   /** Whether its parts render on the server as they hydrate, and what to know when they do not. */
   readonly serverRendering?: { readonly safe: boolean; readonly note?: string };
 }

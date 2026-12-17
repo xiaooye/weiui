@@ -37,4 +37,53 @@ describe("buildRegistry", () => {
     expect(editor.subpathImport).toBe("@weiui/react/editor");
     rmSync(dir, { recursive: true, force: true });
   });
+
+  it("covers components the React folder lacks, from Core's registry and the docs page", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    buildRegistry({ outDir: dir });
+    const select = JSON.parse(
+      readFileSync(join(dir, "Select.json"), "utf-8"),
+    ) as RegistryComponentSchema;
+    expect(select.compound).toContain("SelectTrigger");
+    expect(select.examples[0]?.code).toContain("<Select ");
+    expect(select.accessibility.join(" ")).toContain("Keyboard");
+    expect(select.docs).toBe("/docs/components/form#select");
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("takes a grouped page's purpose from the component's own section", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    buildRegistry({ outDir: dir });
+    const dialog = JSON.parse(
+      readFileSync(join(dir, "Dialog.json"), "utf-8"),
+    ) as RegistryComponentSchema;
+    expect(dialog.description).toMatch(/^A modal overlay that traps focus/);
+    const tabs = JSON.parse(
+      readFileSync(join(dir, "Tabs.json"), "utf-8"),
+    ) as RegistryComponentSchema;
+    expect(tabs.accessibility.some((line) => line.includes("Home / End"))).toBe(true);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("holds no fact the specification has: no spec option is repeated in props", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    buildRegistry({ outDir: dir });
+    const dialog = JSON.parse(
+      readFileSync(join(dir, "Dialog.json"), "utf-8"),
+    ) as RegistryComponentSchema;
+    expect(dialog.props.map((p) => p.name)).not.toContain("modal");
+    expect(Object.keys(dialog)).not.toContain("runtime");
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("lists every name a consumer may import in index.json", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    buildRegistry({ outDir: dir });
+    const index = JSON.parse(readFileSync(join(dir, "index.json"), "utf-8")) as {
+      components: Array<{ name: string; exports?: string[] }>;
+    };
+    const stepper = index.components.find((c) => c.name === "Stepper");
+    expect(stepper?.exports).toEqual(expect.arrayContaining(["Stepper", "Step", "StepSeparator"]));
+    rmSync(dir, { recursive: true, force: true });
+  });
 });

@@ -47,19 +47,19 @@
 
   .wui-avatar--primary {
     background-color: color-mix(in oklch, var(--wui-color-primary) 18%, transparent);
-    color: var(--wui-color-primary);
+    color: var(--wui-color-primary-text);
   }
   .wui-avatar--success {
     background-color: color-mix(in oklch, var(--wui-color-success) 18%, transparent);
-    color: var(--wui-color-success);
+    color: var(--wui-color-success-text);
   }
   .wui-avatar--warning {
     background-color: color-mix(in oklch, var(--wui-color-warning) 18%, transparent);
-    color: var(--wui-color-warning);
+    color: var(--wui-color-warning-text);
   }
   .wui-avatar--destructive {
     background-color: color-mix(in oklch, var(--wui-color-destructive) 18%, transparent);
-    color: var(--wui-color-destructive);
+    color: var(--wui-color-destructive-text);
   }
 
   .wui-avatar-group {

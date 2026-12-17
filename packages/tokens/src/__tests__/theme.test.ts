@@ -1,11 +1,13 @@
 import { getContrastRatio } from "@weiui/a11y";
 import { describe, expect, it } from "vitest";
 import { contrastRatio, isInSrgbGamut, type Oklch, parseColor } from "../color";
-import { sourceDarkTokens, sourceTokens } from "../sources";
+import { sourceTokens } from "../sources";
 import {
+  ACCENT_TINT,
   CONTRAST_TARGETS,
   createTheme,
   DEFAULT_THEME_INPUT,
+  pairColor,
   type Theme,
   type ThemeInput,
   ThemeInputError,
@@ -21,19 +23,26 @@ const SURFACES = [
   "surface.overlay",
   "surface.sunken",
 ];
-const BORDER_SURFACES = SURFACES.filter((s) => s !== "color.muted");
 const FILLS = ["primary", "destructive", "success", "warning"];
+const NEW_TOKENS = ["color.border-control", ...FILLS.map((name) => `color.${name}-text`)];
 
 /** Every pair the generator must enforce, written out independently of its implementation. */
 const REQUIRED_PAIRS: { fg: string; bg: string; target: number }[] = [
   ...["color.foreground", "color.card-foreground", "color.muted-foreground"].flatMap((fg) =>
     SURFACES.map((bg) => ({ fg, bg, target: 7 })),
   ),
-  ...BORDER_SURFACES.map((bg) => ({ fg: "color.border", bg, target: 3 })),
+  ...SURFACES.map((bg) => ({ fg: "color.border-control", bg, target: 3 })),
   ...SURFACES.map((bg) => ({ fg: "color.ring", bg, target: 3 })),
   ...FILLS.flatMap((name) => [
     ...SURFACES.map((bg) => ({ fg: `color.${name}`, bg, target: 4.5 })),
     { fg: `color.${name}-foreground`, bg: `color.${name}`, target: 4.5 },
+    // Body-size accent text: AAA on every surface, and on the accent's hover/selected tint there.
+    ...SURFACES.map((bg) => ({ fg: `color.${name}-text`, bg, target: 7 })),
+    ...SURFACES.map((bg) => ({
+      fg: `color.${name}-text`,
+      bg: `color.${name} 20% over ${bg}`,
+      target: 7,
+    })),
   ]),
 ];
 
@@ -44,8 +53,8 @@ function assertEnforced(theme: Theme, label: string): void {
   for (const scheme of ["light", "dark"] as const) {
     const values = valuesOf(theme[scheme]);
     for (const { fg, bg, target } of REQUIRED_PAIRS) {
-      const fgValue = values.get(fg) as string;
-      const bgValue = values.get(bg) as string;
+      const fgValue = pairColor(values, fg);
+      const bgValue = pairColor(values, bg); // a tint: composited over the surface, as rgb()
       const ratio = contrastRatio(parseColor(fgValue) as Oklch, parseColor(bgValue) as Oklch);
       if (ratio < target) {
         throw new Error(`${label} ${scheme}: ${fg} ${fgValue} on ${bg} ${bgValue} = ${ratio}`);
@@ -117,18 +126,72 @@ describe("createTheme — contrast by construction", () => {
 
   it("names the targets it enforces", () => {
     expect(CONTRAST_TARGETS).toEqual({ text: 7, "ui-text": 4.5, "non-text": 3 });
+    expect(ACCENT_TINT).toBe(0.2);
+  });
+
+  it("reports exactly the required pairs, in both schemes", () => {
+    const theme = createTheme({ brand: "#155dfc" });
+    const key = (p: { fg: string; bg: string }) => `${p.fg} on ${p.bg}`;
+    for (const scheme of ["light", "dark"] as const) {
+      expect(
+        theme.pairs
+          .filter((p) => p.scheme === scheme)
+          .map(key)
+          .sort(),
+      ).toEqual(REQUIRED_PAIRS.map(key).sort());
+    }
+  });
+
+  it("composites a tint the way a browser shows color-mix with transparent", () => {
+    const values = new Map([
+      ["color.primary", "oklch(0 0 0)"],
+      ["color.background", "oklch(1 0 0)"],
+    ]);
+    // 20% black over white: each gamma-encoded channel 0.8 × 255.
+    expect(pairColor(values, "color.primary 20% over color.background")).toBe("rgb(204 204 204)");
+    expect(pairColor(values, "color.background")).toBe("oklch(1 0 0)");
+  });
+
+  it("keeps a light brand's dark fill dark enough for its text step on its tint", () => {
+    // A near-white brand: in dark mode its tint would leave no text color at 7:1 without this.
+    for (const brand of ["#ffffff", "#fff8d0", "oklch(0.97 0.05 100)"]) {
+      const theme = createTheme({ brand });
+      assertEnforced(theme, brand);
+    }
   });
 });
 
-describe("createTheme — defaults reproduce today's tokens", () => {
-  const theme = createTheme({ brand: DEFAULT_THEME_INPUT.brand });
-  const shipped = { light: sourceTokens(), dark: sourceDarkTokens() };
+describe("createTheme — the shipped defaults", () => {
+  const theme = createTheme(DEFAULT_THEME_INPUT);
+  const template = sourceTokens();
+  /** The dark scheme as hand-written before `createTheme` became the source of the shipped values. */
+  const DARK_BEFORE: Record<string, string> = {
+    "color.background": "oklch(0.145 0.010 240)",
+    "color.foreground": "oklch(0.985 0.002 240)",
+    "color.card": "oklch(0.208 0.012 240)",
+    "color.card-foreground": "oklch(0.985 0.002 240)",
+    "color.muted": "oklch(0.279 0.015 240)",
+    "color.muted-foreground": "oklch(0.732 0.015 240)",
+    "color.border": "oklch(0.372 0.017 240)",
+    "color.primary": "oklch(0.623 0.214 262)",
+    "color.primary-foreground": "oklch(0.145 0.010 240)",
+    "color.ring": "oklch(0.623 0.214 262)",
+    "surface.raised": "oklch(0.208 0.012 240)",
+    "surface.overlay": "oklch(0.208 0.012 240)",
+    "surface.sunken": "oklch(0.145 0.010 240)",
+  };
+  const before = {
+    light: template,
+    dark: template.map((t) => {
+      const value = DARK_BEFORE[t.path.join(".")];
+      return value === undefined ? t : { ...t, token: { ...t.token, $value: value } };
+    }),
+  };
 
-  /** Where today's value fails a target the generator enforces, or lies outside sRGB. */
+  /** Where the value shipped before fails a target the generator enforces, or lies outside sRGB. */
   const EXPECTED_DIFFERENCES: Record<"light" | "dark", string[]> = {
     light: [
       "color.muted-foreground", // 6.86:1 on muted, under 7:1
-      "color.border", // 1.18:1 on sunken, under 3:1
       "color.destructive", // 4.33:1 on muted, under 4.5:1
       "color.success", // outside sRGB, mapped
       "color.warning", // 2.66:1 on muted, under 4.5:1
@@ -138,7 +201,6 @@ describe("createTheme — defaults reproduce today's tokens", () => {
       "color.primary", // 3.85:1 on muted, under 4.5:1
       "color.ring", // follows primary
       "color.muted-foreground", // 6.17:1 on muted, under 7:1
-      "color.border", // 1.72:1 on card, under 3:1
       "color.destructive", // 3.06:1 on muted
       "color.destructive-foreground",
       "color.success", // 2.91:1 on muted
@@ -146,39 +208,59 @@ describe("createTheme — defaults reproduce today's tokens", () => {
       "color.warning", // outside sRGB, mapped
     ],
   };
+  /** Adjustments reported besides those: the control border, solved from the ramp step it starts at. */
+  const EXPECTED_ADJUSTMENTS = {
+    light: [...EXPECTED_DIFFERENCES.light, "color.border-control"],
+    dark: EXPECTED_DIFFERENCES.dark,
+  };
 
   for (const scheme of ["light", "dark"] as const) {
     it(`keeps every ${scheme} token name and order, and every other value`, () => {
       const generated = theme[scheme];
       expect(generated.map((t) => t.path.join("."))).toEqual(
-        shipped[scheme].map((t) => t.path.join(".")),
+        before[scheme].map((t) => t.path.join(".")),
       );
-      const before = valuesOf(shipped[scheme]);
+      const was = valuesOf(before[scheme]);
       const changed = generated
-        .filter((t) => before.get(t.path.join(".")) !== String(t.token.$value))
-        .map((t) => t.path.join("."));
+        .map((t) => t.path.join("."))
+        .filter((key) => !NEW_TOKENS.includes(key))
+        .filter((key) => was.get(key) !== valuesOf(generated).get(key));
       expect(changed.sort()).toEqual([...EXPECTED_DIFFERENCES[scheme]].sort());
       expect(
         theme.adjustments
           .filter((a) => a.scheme === scheme)
           .map((a) => a.token)
           .sort(),
-      ).toEqual([...EXPECTED_DIFFERENCES[scheme]].sort());
+      ).toEqual([...EXPECTED_ADJUSTMENTS[scheme]].sort());
     });
 
-    it(`changes a ${scheme} value only where today's fails a target or is out of gamut`, () => {
-      const before = valuesOf(shipped[scheme]);
+    it(`changes a ${scheme} value only where the old one fails a target or is out of gamut`, () => {
+      const was = valuesOf(before[scheme]);
       const after = valuesOf(theme[scheme]);
       for (const key of EXPECTED_DIFFERENCES[scheme]) {
-        const old = parseColor(before.get(key) as string) as Oklch;
+        const old = parseColor(was.get(key) as string) as Oklch;
         const pairs = REQUIRED_PAIRS.filter((p) => p.fg === key || p.bg === key);
         const fails = pairs.some(({ fg, bg, target }) => {
-          const fgColor = parseColor((fg === key ? before : after).get(fg) as string) as Oklch;
-          const bgColor = parseColor((bg === key ? before : after).get(bg) as string) as Oklch;
+          const fgColor = parseColor((fg === key ? was : after).get(fg) as string) as Oklch;
+          const bgColor = parseColor((bg === key ? was : after).get(bg) as string) as Oklch;
           return contrastRatio(fgColor, bgColor) < target;
         });
         const follows = key === "color.ring" || key.endsWith("-foreground");
         expect(fails || follows || !isInSrgbGamut(old), `${scheme} ${key}`).toBe(true);
+      }
+    });
+
+    it(`keeps the decorative ${scheme} border, and solves the control border to 3:1`, () => {
+      const was = valuesOf(before[scheme]);
+      const after = valuesOf(theme[scheme]);
+      expect(after.get("color.border")).toBe(was.get("color.border"));
+      const control = parseColor(after.get("color.border-control") as string) as Oklch;
+      const border = parseColor(after.get("color.border") as string) as Oklch;
+      expect(Math.abs(control.h - border.h)).toBeLessThan(1); // the same neutral hue
+      for (const bg of SURFACES) {
+        const ratio = contrastRatio(control, parseColor(after.get(bg) as string) as Oklch);
+        expect(ratio, `${scheme} border-control on ${bg}`).toBeGreaterThanOrEqual(3);
+        expect(ratio, `${scheme} border-control on ${bg}`).toBeLessThan(5); // no darker than needed
       }
     });
   }

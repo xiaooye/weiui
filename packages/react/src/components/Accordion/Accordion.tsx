@@ -7,6 +7,7 @@ import {
   useAccordionItemContext,
 } from "../../headless/components/Accordion/AccordionContext";
 import { useAccordion } from "../../headless/components/Accordion/use-accordion";
+import { useUniqueValue } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { cn } from "../../utils/cn";
 
@@ -63,6 +64,7 @@ export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
 export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
   ({ value, disabled = false, className, children, ...props }, ref) => {
     const { controller } = useAccordionContext();
+    useUniqueValue(controller, "Accordion", "AccordionItem", value);
     return (
       <AccordionItemContext.Provider value={{ value, disabled }}>
         <div

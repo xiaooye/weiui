@@ -16,6 +16,9 @@ ComboboxInputProps	type
 ComboboxItem	value
 ComboboxItemProps	type
 ComboboxProps	type
+DIAGNOSTIC_CODES	value
+DiagnosticCode	type
+DiagnosticsConfig	type
 Dialog	value
 DialogClose	value
 DialogCloseProps	type
@@ -115,6 +118,7 @@ UseTooltipOptions	type
 UseTransferOptions	type
 UseTreeViewOptions	type
 announce	value
+configureDiagnostics	value
 getFirstFocusable	value
 getFocusableElements	value
 useAccordion	value

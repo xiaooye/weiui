@@ -236,6 +236,14 @@ export { type ButtonVariants, buttonVariants } from "./variants/button";
 
 // Editor is exported from "@weiui/react/editor" to keep Tiptap out of the main barrel.
 
+// Diagnostics: what a component says when it is used wrongly. `configureDiagnostics({ silence })`
+// turns off one code, several, or all of them; `DIAGNOSTIC_CODES` lists every code.
+export {
+  configureDiagnostics,
+  DIAGNOSTIC_CODES,
+  type DiagnosticCode,
+  type DiagnosticsConfig,
+} from "@weiui/core";
 // Wave 2 components
 export {
   Accordion,

@@ -5,6 +5,7 @@ import {
   useToggleGroupContext,
 } from "../../headless/components/ToggleGroup/ToggleGroupContext";
 import { useToggleGroup } from "../../headless/components/ToggleGroup/use-toggle-group";
+import { useOwnerHeldDiagnostics, useUniqueValue } from "../../headless/hooks/use-diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { FormValue } from "../../headless/utils/form-value";
 import { cn } from "../../utils/cn";
@@ -80,7 +81,11 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(
     },
     ref,
   ) => {
+    useOwnerHeldDiagnostics("ToggleGroup", { value: controlled, onChange, disabled }, [
+      ["value", "onChange"],
+    ]);
     const controller = useToggleGroup({
+      diagnostics: false,
       type,
       defaultValue: asList(defaultValue),
       value: asList(controlled),
@@ -139,6 +144,7 @@ export interface ToggleGroupItemProps {
 export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>(
   ({ value, disabled, className, children, ...props }, ref) => {
     const { controller } = useToggleGroupContext();
+    useUniqueValue(controller, "ToggleGroup", "ToggleGroupItem", value);
     return (
       <button
         ref={ref}

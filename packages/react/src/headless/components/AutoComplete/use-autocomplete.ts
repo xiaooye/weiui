@@ -6,9 +6,12 @@ import {
   labelContains,
 } from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseAutoCompleteOptions {
+  /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
+  diagnostics?: false;
   /** The autocomplete's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** The items to suggest from. */
@@ -45,6 +48,10 @@ export interface UseAutoCompleteOptions {
 export function useAutoComplete(options: UseAutoCompleteOptions): ComboboxController {
   const generatedId = useId("autocomplete");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("AutoComplete", options, [
+    ["value", "onValueChange"],
+    ["open", "onOpenChange"],
+  ]);
   const [controller] = useCoreController(() =>
     createAutocompleteController({
       id: options.id ?? generatedId,
