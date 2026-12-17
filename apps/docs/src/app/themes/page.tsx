@@ -1,5 +1,4 @@
 "use client";
-import { useMemo, useState } from "react";
 import {
   Badge,
   Card,
@@ -11,11 +10,12 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
+import { useMemo, useState } from "react";
 import { Header } from "../../components/chrome/Header";
-import { generateTheme } from "./lib/theme-generator";
 import { ColorPicker } from "./components/ColorPicker";
-import { ThemePreview } from "./components/ThemePreview";
 import { ThemeExport } from "./components/ThemeExport";
+import { ThemePreview } from "./components/ThemePreview";
+import { generateTheme } from "./lib/theme-generator";
 
 export default function ThemesPage() {
   const [hue, setHue] = useState(263);

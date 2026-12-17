@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { describe, expect, it } from "vitest";
 import { buildLlmsTxt } from "../build-llms-txt";
 
 describe("buildLlmsTxt", () => {

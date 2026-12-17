@@ -1,7 +1,5 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import Link from "next/link";
 import {
   Button,
   Code,
@@ -17,6 +15,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
+import Link from "next/link";
+import { type ReactNode, useState } from "react";
 import { PALETTE_ITEMS } from "../../app/composer/lib/component-tree";
 import { PreviewFrame } from "./PreviewFrame";
 

@@ -1,7 +1,7 @@
 import { PALETTE_ITEMS } from "./component-tree";
+import type { Selection } from "./interaction-manager";
 import { TEMPLATES } from "./templates";
 import type { ComponentNode } from "./tree";
-import type { Selection } from "./interaction-manager";
 
 const RECENTS_KEY = "wui-composer-command-recents";
 const MAX_RECENTS = 5;

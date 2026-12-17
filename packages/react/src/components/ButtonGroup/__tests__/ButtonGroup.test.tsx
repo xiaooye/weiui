@@ -1,8 +1,8 @@
-import { createRef } from "react";
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { ButtonGroup } from "../ButtonGroup";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
 import { Button } from "../../Button/Button";
+import { ButtonGroup } from "../ButtonGroup";
 
 describe("ButtonGroup", () => {
   it("renders children", () => {

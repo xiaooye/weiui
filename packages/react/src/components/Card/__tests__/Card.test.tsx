@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
-import { Card, CardHeader, CardContent, CardFooter } from "../Card";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+import { Card, CardContent, CardFooter, CardHeader } from "../Card";
 
 describe("Card", () => {
   it("renders children", () => {

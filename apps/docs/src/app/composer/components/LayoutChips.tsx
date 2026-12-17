@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useRef } from "react";
 import {
   Popover,
   PopoverContent,
@@ -8,8 +7,9 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@weiui/react";
-import type { ComponentNode } from "../lib/tree";
+import { useEffect, useRef } from "react";
 import { useInteractionManager } from "../lib/interaction-manager";
+import type { ComponentNode } from "../lib/tree";
 
 /** Component types that receive inline layout chips. */
 export const CHIP_CONTAINERS = new Set(["Stack", "Grid", "Container"]);

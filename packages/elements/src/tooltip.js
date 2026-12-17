@@ -1,1 +1,1 @@
-export { WuiTooltipElement, defineTooltip } from "./index.js";
+export { defineTooltip, WuiTooltipElement } from "./index.js";

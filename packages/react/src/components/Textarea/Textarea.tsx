@@ -1,8 +1,8 @@
 "use client";
-import { forwardRef, useCallback, useEffect, useRef, type ChangeEvent } from "react";
 import { useControllable } from "@weiui/headless";
+import { type ChangeEvent, forwardRef, useCallback, useEffect, useRef } from "react";
 import { cn } from "../../utils/cn";
-import { useFieldContext, computeFieldDescribedBy } from "../Field/Field";
+import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   /** Marks the textarea as invalid. Falls back to the parent `<Field>` error state when omitted. */

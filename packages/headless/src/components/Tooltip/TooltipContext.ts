@@ -1,5 +1,5 @@
-import { createContext, useContext } from "react";
 import type { UseFloatingReturn } from "@floating-ui/react";
+import { createContext, useContext } from "react";
 
 export interface TooltipContextValue {
   isOpen: boolean;

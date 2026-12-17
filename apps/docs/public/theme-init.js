@@ -1,4 +1,4 @@
-(function () {
+(() => {
   try {
     var stored = localStorage.getItem("wui-theme");
     var theme = stored || "system";

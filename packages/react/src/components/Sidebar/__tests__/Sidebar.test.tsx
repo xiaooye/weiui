@@ -1,16 +1,16 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   Sidebar,
-  SidebarHeader,
   SidebarContent,
   SidebarFooter,
-  SidebarItem,
-  SidebarTrigger,
   SidebarGroup,
   SidebarGroupLabel,
+  SidebarHeader,
+  SidebarItem,
   SidebarSubMenu,
+  SidebarTrigger,
 } from "../Sidebar";
 
 describe("Sidebar", () => {

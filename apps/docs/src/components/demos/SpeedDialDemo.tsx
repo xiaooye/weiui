@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { SpeedDial } from "@weiui/react";
+import { useState } from "react";
 
 export function SpeedDialDemo() {
   const [lastAction, setLastAction] = useState<string | null>(null);

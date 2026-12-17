@@ -1,16 +1,16 @@
 "use client";
 
-import type { MutableRefObject } from "react";
 import {
-  useFloating,
-  autoUpdate,
-  offset,
-  flip,
-  shift,
   arrow,
+  autoUpdate,
+  flip,
+  offset,
   type Placement,
+  shift,
   type UseFloatingReturn,
+  useFloating,
 } from "@floating-ui/react";
+import type { MutableRefObject } from "react";
 
 export interface UseFloatingMenuOptions {
   open: boolean;

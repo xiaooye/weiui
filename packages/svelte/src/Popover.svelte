@@ -1,6 +1,7 @@
-<script lang="ts">import type { Snippet } from "svelte";
-import { createPopoverController } from "@weiui/core";
+<script lang="ts">import { createPopoverController } from "@weiui/core";
+import type { Snippet } from "svelte";
 import { normalizeSvelteProps } from "./internal.js";
+
 let {
   open = $bindable(false),
   trigger = "Open",

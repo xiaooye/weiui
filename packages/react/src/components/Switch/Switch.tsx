@@ -1,7 +1,7 @@
 "use client";
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, type InputHTMLAttributes, type ReactNode, useId } from "react";
 import { cn } from "../../utils/cn";
-import { useFieldContext, computeFieldDescribedBy } from "../Field/Field";
+import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
 export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
   /** Visible label rendered next to the switch. */

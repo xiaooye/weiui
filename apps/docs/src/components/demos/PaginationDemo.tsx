@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Pagination } from "@weiui/react";
+import { useState } from "react";
 
 export function PaginationDemo() {
   const [page, setPage] = useState(3);

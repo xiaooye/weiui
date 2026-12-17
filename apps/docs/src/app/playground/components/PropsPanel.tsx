@@ -1,20 +1,20 @@
 "use client";
 import { Stack, Text } from "@weiui/react";
-import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
 import {
-  ControlString,
-  ControlNumber,
   ControlBool,
-  ControlEnum,
   ControlColor,
+  ControlEnum,
+  ControlNumber,
   ControlObject,
   ControlReactNode,
+  ControlString,
 } from "../../../components/prop-controls";
 import {
-  inferControl,
-  extractEnumOptions,
   type ControlKind,
+  extractEnumOptions,
+  inferControl,
 } from "../../../components/prop-controls/infer-control";
+import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
 
 export interface PropsPanelProps {
   schema: ComponentSchema;

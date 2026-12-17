@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { flatten } from "../src/flatten";
 import { resolveReferences } from "../src/resolve";
-import { validateTokenContrast } from "../src/validate";
 import type { TokenGroup } from "../src/types";
+import { validateTokenContrast } from "../src/validate";
 
 const ROOT = dirname(import.meta.dirname);
 const SRC = join(ROOT, "src");

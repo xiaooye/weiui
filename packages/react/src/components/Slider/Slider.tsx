@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef, useState, useRef, useCallback, type HTMLAttributes } from "react";
+import { forwardRef, type HTMLAttributes, useCallback, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
 
 type SliderValue = number | [number, number];

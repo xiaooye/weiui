@@ -1,12 +1,12 @@
 export {
   Tooltip,
-  TooltipTrigger,
-  TooltipContent,
   TooltipArrow,
-  TooltipProvider,
-  type TooltipProps,
-  type TooltipTriggerProps,
-  type TooltipContentProps,
   type TooltipArrowProps,
+  TooltipContent,
+  type TooltipContentProps,
+  type TooltipProps,
+  TooltipProvider,
   type TooltipProviderProps,
+  TooltipTrigger,
+  type TooltipTriggerProps,
 } from "./Tooltip";

@@ -1,5 +1,5 @@
-import type { RegistryComponentSchema, RegistryExampleSchema } from "../registry-loader.js";
 import type { WeiFramework } from "@weiui/core/registry";
+import type { RegistryComponentSchema, RegistryExampleSchema } from "../registry-loader.js";
 export interface GetExampleDeps {
   loadComponent: (name: string) => Promise<RegistryComponentSchema>;
 }

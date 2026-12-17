@@ -1,5 +1,5 @@
-import { getExample } from "@weiui/mcp/tools/get-example";
 import { defaultLoadComponent } from "@weiui/mcp/registry-loader";
+import { getExample } from "@weiui/mcp/tools/get-example";
 
 export interface ExamplesCommandOptions {
   variant?: string;

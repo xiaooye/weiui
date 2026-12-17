@@ -1,12 +1,12 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Combobox } from "../Combobox";
-import { ComboboxInput } from "../ComboboxInput";
-import { ComboboxContent } from "../ComboboxContent";
-import { ComboboxItem } from "../ComboboxItem";
-import { ComboboxEmpty } from "../ComboboxEmpty";
 import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { Combobox } from "../Combobox";
+import { ComboboxContent } from "../ComboboxContent";
+import { ComboboxEmpty } from "../ComboboxEmpty";
+import { ComboboxInput } from "../ComboboxInput";
+import { ComboboxItem } from "../ComboboxItem";
 
 function TestCombobox({ onValueChange }: { onValueChange?: (v: string) => void }) {
   const items = ["Apple", "Banana", "Cherry", "Date"];

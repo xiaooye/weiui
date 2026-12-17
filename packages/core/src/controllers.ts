@@ -1,4 +1,4 @@
-import { createCollection, type CollectionItem, type CollectionStore } from "./collection";
+import { type CollectionItem, type CollectionStore, createCollection } from "./collection";
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "./dom";
 import { createHiddenFormControl } from "./form";
 import { createIds } from "./ids";

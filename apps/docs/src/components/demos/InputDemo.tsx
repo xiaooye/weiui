@@ -1,7 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
 import { Input, Label } from "@weiui/react";
+import { useId, useState } from "react";
 
 export function InputDemo() {
   const [value, setValue] = useState("");

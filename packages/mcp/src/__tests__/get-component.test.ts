@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { getComponent } from "../tools/get-component.js";
+import { describe, expect, it } from "vitest";
 import type { RegistryComponentSchema } from "../registry-loader.js";
+import { getComponent } from "../tools/get-component.js";
 
 const buttonRecord: RegistryComponentSchema = {
   name: "Button",

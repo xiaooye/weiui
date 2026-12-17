@@ -1,5 +1,5 @@
 // packages/a11y/src/__tests__/contrast.test.ts
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { getContrastRatio, validateContrastAAA } from "../contrast";
 
 describe("getContrastRatio", () => {

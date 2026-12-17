@@ -1,12 +1,12 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Dialog } from "../Dialog";
-import { DialogTrigger } from "../DialogTrigger";
-import { DialogContent } from "../DialogContent";
-import { DialogTitle } from "../DialogTitle";
-import { DialogDescription } from "../DialogDescription";
 import { DialogClose } from "../DialogClose";
+import { DialogContent } from "../DialogContent";
+import { DialogDescription } from "../DialogDescription";
+import { DialogTitle } from "../DialogTitle";
+import { DialogTrigger } from "../DialogTrigger";
 
 function TestDialog() {
   return (

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("Cmd+K + type + Enter adds a component", async ({ page, browserName }) => {
   await page.goto("/composer");

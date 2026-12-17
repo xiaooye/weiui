@@ -1,8 +1,5 @@
 "use client";
 
-import NextLink from "next/link";
-import { Fragment } from "react";
-import { usePathname } from "next/navigation";
 import {
   Breadcrumb,
   BreadcrumbEllipsis,
@@ -10,6 +7,9 @@ import {
   BreadcrumbSeparator,
   Link,
 } from "@weiui/react";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+import { Fragment } from "react";
 
 const MAX_VISIBLE = 4;
 

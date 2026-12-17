@@ -1,6 +1,6 @@
 "use client";
 
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@weiui/react";
 
 export function AccordionDemo() {
   return (

@@ -1,8 +1,8 @@
-import { Command } from "commander";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { getComponentMetadata } from "@weiui/core/registry";
-import { detectFramework, parseFramework, type CliFramework } from "../framework.js";
+import { Command } from "commander";
+import { type CliFramework, detectFramework, parseFramework } from "../framework.js";
 export interface AddOptions {
   cwd: string;
   projectRoot: string;

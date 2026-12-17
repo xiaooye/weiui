@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import {
   Button,
   Code,
@@ -13,6 +12,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
+import { useEffect, useState } from "react";
 
 interface Props {
   command: string;

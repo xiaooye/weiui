@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("Shift+Click selects two, Delete removes both", async ({ page }) => {
   await page.goto("/composer");

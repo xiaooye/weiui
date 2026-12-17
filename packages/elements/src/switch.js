@@ -1,1 +1,1 @@
-export { WuiSwitchElement, defineSwitch } from "./index.js";
+export { defineSwitch, WuiSwitchElement } from "./index.js";

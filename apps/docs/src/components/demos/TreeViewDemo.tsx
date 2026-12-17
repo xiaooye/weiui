@@ -1,7 +1,7 @@
 "use client";
 
+import { type TreeNode, TreeView } from "@weiui/react";
 import { useState } from "react";
-import { TreeView, type TreeNode } from "@weiui/react";
 
 const NODES: TreeNode[] = [
   {

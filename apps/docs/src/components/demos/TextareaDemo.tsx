@@ -1,7 +1,7 @@
 "use client";
 
+import { Label, Textarea } from "@weiui/react";
 import { useId, useState } from "react";
-import { Textarea, Label } from "@weiui/react";
 
 export function TextareaDemo() {
   const [value, setValue] = useState("");

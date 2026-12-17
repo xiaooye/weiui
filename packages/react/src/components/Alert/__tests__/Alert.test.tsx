@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Alert, AlertTitle, AlertDescription } from "../Alert";
+import { describe, expect, it, vi } from "vitest";
+import { Alert, AlertDescription, AlertTitle } from "../Alert";
 
 describe("Alert", () => {
   it("has role=alert", () => {

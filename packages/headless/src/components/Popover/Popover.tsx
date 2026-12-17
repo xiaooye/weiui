@@ -1,6 +1,6 @@
 "use client";
-import { type ReactNode } from "react";
-import { useFloating, offset, flip, shift, autoUpdate } from "@floating-ui/react";
+import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/react";
+import type { ReactNode } from "react";
 import { useDisclosure } from "../../hooks/use-disclosure";
 import { useId } from "../../hooks/use-id";
 import { PopoverContext } from "./PopoverContext";

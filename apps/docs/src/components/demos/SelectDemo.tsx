@@ -1,7 +1,7 @@
 "use client";
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@weiui/react";
 import { useState } from "react";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@weiui/react";
 
 export function SelectDemo() {
   const [value, setValue] = useState("");

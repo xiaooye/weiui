@@ -1,7 +1,7 @@
 import createMDX from "@next/mdx";
-import remarkGfm from "remark-gfm";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
+import remarkGfm from "remark-gfm";
 
 const withMDX = createMDX({
   options: {

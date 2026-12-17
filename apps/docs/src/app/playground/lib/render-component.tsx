@@ -1,7 +1,7 @@
 "use client";
-import { lazy, Suspense, createElement, type ReactNode } from "react";
 import * as Main from "@weiui/react";
 import { Spinner } from "@weiui/react";
+import { createElement, lazy, type ReactNode, Suspense } from "react";
 
 const heavyLazy: Record<string, ReturnType<typeof lazy>> = {
   Editor: lazy(() => import("@weiui/react/editor").then((m) => ({ default: m.Editor as any }))),

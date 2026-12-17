@@ -1,5 +1,4 @@
 "use client";
-import { Fragment } from "react";
 import {
   Badge,
   Breadcrumb,
@@ -16,7 +15,7 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
-import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
+import { Fragment } from "react";
 import {
   ControlBool,
   ControlColor,
@@ -27,10 +26,11 @@ import {
   ControlString,
 } from "../../../components/prop-controls";
 import {
+  type ControlKind,
   extractEnumOptions,
   inferControl,
-  type ControlKind,
 } from "../../../components/prop-controls/infer-control";
+import type { ComponentSchema, PropSchema } from "../../../lib/component-schema-loader";
 import type { ComponentNode } from "../lib/tree";
 
 export interface PropsEditorProps {

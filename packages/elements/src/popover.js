@@ -1,1 +1,1 @@
-export { WuiPopoverElement, definePopover } from "./index.js";
+export { definePopover, WuiPopoverElement } from "./index.js";

@@ -1,9 +1,9 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PropsEditor } from "../PropsEditor";
-import { makeNode } from "../../lib/tree";
+import { describe, expect, it, vi } from "vitest";
 import type { ComponentSchema } from "../../../../lib/component-schema-loader";
+import { makeNode } from "../../lib/tree";
+import { PropsEditor } from "../PropsEditor";
 
 const buttonSchema: ComponentSchema = {
   name: "Button",

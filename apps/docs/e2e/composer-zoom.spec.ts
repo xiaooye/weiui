@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("selection outline aligns with component at 50% zoom", async ({ page }) => {
   await page.goto("/composer");

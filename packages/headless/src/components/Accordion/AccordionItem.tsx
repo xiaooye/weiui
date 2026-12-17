@@ -1,6 +1,6 @@
-import { type ReactNode } from "react";
-import { useAccordionContext, AccordionItemContext } from "./AccordionContext";
+import type { ReactNode } from "react";
 import { useId } from "../../hooks/use-id";
+import { AccordionItemContext, useAccordionContext } from "./AccordionContext";
 
 export interface AccordionItemProps {
   value: string;

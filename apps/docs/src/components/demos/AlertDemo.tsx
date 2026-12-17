@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, AlertTitle, AlertDescription } from "@weiui/react";
+import { Alert, AlertDescription, AlertTitle } from "@weiui/react";
 
 export function AlertDemo() {
   return (

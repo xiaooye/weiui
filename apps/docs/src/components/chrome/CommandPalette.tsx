@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { type CommandItem, CommandPalette as WeiUICommandPalette } from "@weiui/react";
 import { useRouter } from "next/navigation";
-import { CommandPalette as WeiUICommandPalette, type CommandItem } from "@weiui/react";
+import { useEffect, useMemo, useState } from "react";
 import type { SearchEntry } from "../../lib/search-index";
 
 interface CommandPaletteProps {

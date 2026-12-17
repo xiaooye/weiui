@@ -1,7 +1,7 @@
 "use client";
-import { type ReactNode, type HTMLAttributes, useRef } from "react";
-import { useComboboxContext } from "./ComboboxContext";
+import { type HTMLAttributes, type ReactNode, useRef } from "react";
 import { useOutsideClick } from "../../hooks/use-outside-click";
+import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;

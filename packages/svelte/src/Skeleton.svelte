@@ -1,4 +1,5 @@
 <script lang="ts">import { semanticPart } from "@weiui/core";
+
 let {
   variant,
   size,

@@ -1,9 +1,9 @@
-import loginForm from "./login-form.json";
-import settingsPage from "./settings-page.json";
-import dashboardCard from "./dashboard-card.json";
-import pricingGrid from "./pricing-grid.json";
-import emptyState from "./empty-state.json";
 import type { ComponentNode } from "../tree";
+import dashboardCard from "./dashboard-card.json";
+import emptyState from "./empty-state.json";
+import loginForm from "./login-form.json";
+import pricingGrid from "./pricing-grid.json";
+import settingsPage from "./settings-page.json";
 
 export interface Template {
   id: string;

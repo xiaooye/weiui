@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardHeader, CardContent, CardFooter, Button, toast } from "@weiui/react";
+import { Button, Card, CardContent, CardFooter, CardHeader, toast } from "@weiui/react";
 
 export function CardDemo() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { InputNumber } from "@weiui/react";
+import { useState } from "react";
 
 export function InputNumberDemo() {
   const [value, setValue] = useState(5);

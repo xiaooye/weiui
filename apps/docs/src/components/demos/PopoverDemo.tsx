@@ -4,10 +4,10 @@ import {
   Avatar,
   AvatarFallback,
   Popover,
-  PopoverTrigger,
-  PopoverContent,
-  PopoverClose,
   PopoverArrow,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
 } from "@weiui/react";
 
 export function PopoverDemo() {

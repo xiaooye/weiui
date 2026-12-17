@@ -1,1 +1,1 @@
-export { WuiComboboxElement, defineCombobox } from "./index.js";
+export { defineCombobox, WuiComboboxElement } from "./index.js";

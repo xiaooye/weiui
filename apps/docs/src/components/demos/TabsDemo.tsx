@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
 
 export function TabsDemo() {
   return (

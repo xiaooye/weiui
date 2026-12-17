@@ -2,11 +2,11 @@
 
 import {
   Drawer,
-  DrawerTrigger,
-  DrawerContent,
-  DrawerHeader,
-  DrawerFooter,
   DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTrigger,
 } from "@weiui/react";
 
 export function DrawerDemo() {

@@ -1,6 +1,7 @@
 <script lang="ts">
 import { createAccordionController } from "@weiui/core";
 import { normalizeSvelteProps } from "./internal.js";
+
 type Item = { value: string; label?: string; content?: string; disabled?: boolean };
 let {
   items = [],

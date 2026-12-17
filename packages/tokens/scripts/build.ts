@@ -1,10 +1,10 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { join, dirname } from "node:path";
-import { flatten } from "../src/flatten";
-import { resolveReferences } from "../src/resolve";
-import { generateCss, generateDarkCss } from "../src/generate-css";
-import { generateTs, generateJs, generateDts } from "../src/generate-ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { generateDarkTokens } from "../src/dark-mode";
+import { flatten } from "../src/flatten";
+import { generateCss, generateDarkCss } from "../src/generate-css";
+import { generateDts, generateJs, generateTs } from "../src/generate-ts";
+import { resolveReferences } from "../src/resolve";
 import type { TokenGroup } from "../src/types";
 
 const ROOT = dirname(import.meta.dirname);

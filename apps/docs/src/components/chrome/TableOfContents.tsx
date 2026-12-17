@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Heading, Link, Stack } from "@weiui/react";
+import { useEffect, useState } from "react";
 
 interface TocHeading {
   id: string;

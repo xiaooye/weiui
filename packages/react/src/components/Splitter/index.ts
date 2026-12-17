@@ -1,7 +1,7 @@
 export {
   Splitter,
   SplitterPanel,
-  type SplitterProps,
   type SplitterPanelProps,
+  type SplitterProps,
   type SplitterSizes,
 } from "./Splitter";

@@ -1,7 +1,7 @@
 "use client";
-import { type InputHTMLAttributes } from "react";
-import { useComboboxContext } from "./ComboboxContext";
+import type { InputHTMLAttributes } from "react";
 import { Keys } from "../../utils/keyboard";
+import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value"> {
   placeholder?: string;

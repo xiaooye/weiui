@@ -1,8 +1,8 @@
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
-import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import postcssImport from "postcss-import";
 import postcssNesting from "postcss-nesting";

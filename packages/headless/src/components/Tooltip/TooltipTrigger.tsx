@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, cloneElement, isValidElement } from "react";
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import { useTooltipContext } from "./TooltipContext";
 
 export interface TooltipTriggerProps {

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { Button, Kbd, Text } from "@weiui/react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 
 const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), {
   ssr: false,

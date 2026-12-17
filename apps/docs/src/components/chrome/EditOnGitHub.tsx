@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Button } from "@weiui/react";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "../../lib/site-config";
 
 export function EditOnGitHub() {

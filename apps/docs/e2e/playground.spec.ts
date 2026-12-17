@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Playground", () => {
   test("loads the default Button component", async ({ page }) => {

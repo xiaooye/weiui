@@ -1,6 +1,6 @@
 "use client";
-import { useId } from "react";
 import { Input } from "@weiui/react";
+import { useId } from "react";
 
 export interface ControlStringProps {
   label: string;

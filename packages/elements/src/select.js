@@ -1,1 +1,1 @@
-export { WuiSelectElement, defineSelect } from "./index.js";
+export { defineSelect, WuiSelectElement } from "./index.js";

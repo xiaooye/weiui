@@ -1,6 +1,6 @@
 "use client";
-import { type ReactNode } from "react";
-import { useDisclosure, type UseDisclosureProps } from "../../hooks/use-disclosure";
+import type { ReactNode } from "react";
+import { type UseDisclosureProps, useDisclosure } from "../../hooks/use-disclosure";
 import { useId } from "../../hooks/use-id";
 import { DialogContext } from "./DialogContext";
 

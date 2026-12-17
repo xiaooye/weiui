@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useAccordionContext, useAccordionItemContext } from "./AccordionContext";
 
 export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {

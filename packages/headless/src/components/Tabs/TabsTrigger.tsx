@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useTabsContext } from "./TabsContext";
 
 export interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {

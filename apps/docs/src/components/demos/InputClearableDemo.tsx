@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Input } from "@weiui/react";
 import { Eye, EyeOff } from "@weiui/icons/react";
+import { Input } from "@weiui/react";
+import { useState } from "react";
 
 export function InputClearableDemo() {
   const [name, setName] = useState("Jane Doe");

@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useDialogContext } from "./DialogContext";
 
 export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {

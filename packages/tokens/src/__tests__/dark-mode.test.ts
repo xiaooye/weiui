@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { generateDarkTokens } from "../dark-mode";
 import type { FlatToken } from "../types";
 

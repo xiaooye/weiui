@@ -1,6 +1,6 @@
 "use client";
-import { type ReactNode } from "react";
 import { createAccordionController } from "@weiui/core";
+import type { ReactNode } from "react";
 import { useCoreController } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 import { AccordionContext } from "./AccordionContext";

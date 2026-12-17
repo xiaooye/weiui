@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ComponentSchema } from "../../../../lib/component-schema-loader";
 import { openInCodeSandbox } from "../codesandbox-export";
 import { makeNode } from "../tree";
-import type { ComponentSchema } from "../../../../lib/component-schema-loader";
 
 const schemas: ComponentSchema[] = [
   {

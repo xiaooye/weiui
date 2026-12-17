@@ -1,5 +1,4 @@
 "use client";
-import { useMemo, useState } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -13,16 +12,17 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
+import { useMemo, useState } from "react";
 import {
-  PALETTE_ITEMS,
   PALETTE_CATEGORIES,
+  PALETTE_ITEMS,
   type PaletteCategory,
   type PaletteItem,
 } from "../lib/component-tree";
-import { makeNode, type ComponentNode } from "../lib/tree";
-import { TEMPLATES } from "../lib/templates";
-import { usePointerDrag } from "../lib/pointer-drag";
 import { useInteractionManager } from "../lib/interaction-manager";
+import { usePointerDrag } from "../lib/pointer-drag";
+import { TEMPLATES } from "../lib/templates";
+import { type ComponentNode, makeNode } from "../lib/tree";
 
 interface Props {
   onAdd: (type: string) => void;

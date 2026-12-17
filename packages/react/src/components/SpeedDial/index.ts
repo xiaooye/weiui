@@ -1,7 +1,7 @@
 export {
   SpeedDial,
-  type SpeedDialProps,
   type SpeedDialAction,
   type SpeedDialDirection,
+  type SpeedDialProps,
   type SpeedDialTrigger,
 } from "./SpeedDial";

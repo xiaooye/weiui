@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { createSSRApp, h } from "vue";
 import { renderToString } from "@vue/server-renderer";
+import { createSSRApp, h } from "vue";
 import { Accordion, Button, Dialog, Select } from "../dist/index.js";
 
 const items = [

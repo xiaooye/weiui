@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Tooltip, TooltipTrigger, TooltipContent, TooltipArrow } from "@weiui/react";
+import { Button, Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@weiui/react";
 
 export function TooltipDemo() {
   return (

@@ -1,6 +1,7 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
 import { semanticPart } from "@weiui/core";
+import type { Snippet } from "svelte";
+
 let {
   children,
   variant,

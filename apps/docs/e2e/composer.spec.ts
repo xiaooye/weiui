@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Composer", () => {
   test("click-add Card then Button, export contains both", async ({ page }) => {

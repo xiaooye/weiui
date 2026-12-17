@@ -1,9 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import { WysiwygCanvas } from "../../components/WysiwygCanvas";
-import { makeNode } from "../tree";
 import { InteractionProvider, useInteractionManager } from "../interaction-manager";
 import type { ComponentNode } from "../tree";
+import { makeNode } from "../tree";
 
 type Api = ReturnType<typeof useInteractionManager>;
 

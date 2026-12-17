@@ -1,4 +1,4 @@
-import { lintCode, type LintWarning } from "../lint.js";
+import { type LintWarning, lintCode } from "../lint.js";
 
 // Empty deps — kept as an object for API symmetry with the other tools.
 export type CheckUsageDeps = Record<string, never>;

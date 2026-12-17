@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { describe, expect, it } from "vitest";
 import { CASCADE_LAYER_ORDER, generateCss, pathToCssVar } from "../generate-css";
 import type { FlatToken } from "../types";
 

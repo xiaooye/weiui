@@ -1,6 +1,6 @@
 "use client";
-import NextLink from "next/link";
 import { Badge, Button, Container, Divider, Grid, Heading, Stack, Text } from "@weiui/react";
+import NextLink from "next/link";
 import { siteConfig } from "../../lib/site-config";
 
 const METRICS: Array<{ value: string; label: string }> = [

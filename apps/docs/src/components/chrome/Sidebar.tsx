@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
-  Sidebar as WeiUISidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarItem,
+  Sidebar as WeiUISidebar,
 } from "@weiui/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "../../lib/site-config";
 
 export function Sidebar() {

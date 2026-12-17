@@ -2,9 +2,9 @@
 // This shim exists for one release to keep import-path compatibility.
 export {
   computeDropAction,
-  locateNode,
-  isSelfOrDescendant,
-  isInSubtree,
   type DropContext,
   type Edge,
+  isInSubtree,
+  isSelfOrDescendant,
+  locateNode,
 } from "./compute-drop-indicators";

@@ -1,10 +1,10 @@
-export { Toaster, type ToasterProps, type ToasterPosition } from "./Toaster";
+export { Toaster, type ToasterPosition, type ToasterProps } from "./Toaster";
 export {
-  toast,
   addToast,
-  updateToast,
-  removeToast,
   getToasts,
+  removeToast,
   subscribe,
   type ToastAction,
+  toast,
+  updateToast,
 } from "./toast-store";

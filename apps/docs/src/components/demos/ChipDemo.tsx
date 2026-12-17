@@ -1,7 +1,7 @@
 "use client";
 
+import { Button, Chip } from "@weiui/react";
 import { useState } from "react";
-import { Chip, Button } from "@weiui/react";
 
 const initialChips = ["React", "TypeScript", "CSS", "A11y", "Design"];
 

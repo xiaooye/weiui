@@ -1,18 +1,18 @@
 "use client";
 import {
+  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
   useState,
-  type MouseEvent,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
-import { renderTree } from "../lib/render-preview";
-import { SelectionOutline, useComposerRects, type Rect } from "../lib/selection-overlay";
-import { computeDropAction, locateNode, type Edge } from "../lib/drop-logic";
 import { computeDropIndicator, type DropIndicator } from "../lib/compute-drop-indicators";
+import { computeDropAction, type Edge, locateNode } from "../lib/drop-logic";
 import { DropZones } from "../lib/drop-zones";
-import type { ComponentNode, TreeAction } from "../lib/tree";
 import { useInteractionManager } from "../lib/interaction-manager";
+import { renderTree } from "../lib/render-preview";
+import { type Rect, SelectionOutline, useComposerRects } from "../lib/selection-overlay";
+import type { ComponentNode, TreeAction } from "../lib/tree";
 import { CHIP_CONTAINERS, LayoutChips } from "./LayoutChips";
 import { Rulers } from "./Rulers";
 import { TreeErrorBoundary } from "./TreeErrorBoundary";

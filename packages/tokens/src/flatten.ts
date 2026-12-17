@@ -1,4 +1,4 @@
-import { type TokenGroup, type FlatToken, isDesignToken } from "./types";
+import { type FlatToken, isDesignToken, type TokenGroup } from "./types";
 
 export function flatten(group: TokenGroup, prefix: string[] = []): FlatToken[] {
   const result: FlatToken[] = [];

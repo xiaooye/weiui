@@ -1,5 +1,5 @@
-import { getComponent } from "@weiui/mcp/tools/get-component";
 import { defaultLoadComponent } from "@weiui/mcp/registry-loader";
+import { getComponent } from "@weiui/mcp/tools/get-component";
 
 export async function describeCommand(name: string): Promise<string> {
   const loadComponent = defaultLoadComponent();

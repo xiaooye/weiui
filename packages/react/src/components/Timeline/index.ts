@@ -1,1 +1,1 @@
-export { Timeline, TimelineItem, type TimelineProps, type TimelineItemProps } from "./Timeline";
+export { Timeline, TimelineItem, type TimelineItemProps, type TimelineProps } from "./Timeline";

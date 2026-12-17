@@ -1,1 +1,1 @@
-export { TreeView, type TreeViewProps, type TreeNode } from "./TreeView";
+export { type TreeNode, TreeView, type TreeViewProps } from "./TreeView";

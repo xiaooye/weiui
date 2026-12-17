@@ -1,6 +1,7 @@
-<script lang="ts">import type { Snippet } from "svelte";
-import { createTooltipController } from "@weiui/core";
+<script lang="ts">import { createTooltipController } from "@weiui/core";
+import type { Snippet } from "svelte";
 import { normalizeSvelteProps } from "./internal.js";
+
 let {
   content,
   delay = 0,

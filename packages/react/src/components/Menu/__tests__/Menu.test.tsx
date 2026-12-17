@@ -1,15 +1,15 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import {
   Menu,
-  MenuTrigger,
+  MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuSeparator,
-  MenuCheckboxItem,
-  MenuRadioItem,
   MenuLabel,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
 } from "../Menu";
 
 function TestMenu({ onSelect }: { onSelect?: (value: string) => void } = {}) {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Rating } from "@weiui/react";
+import { useState } from "react";
 
 export function RatingDemo() {
   const [rating, setRating] = useState(3);

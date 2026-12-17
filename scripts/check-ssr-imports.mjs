@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const before = {
   window: globalThis.window,

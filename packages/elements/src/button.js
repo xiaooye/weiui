@@ -1,1 +1,1 @@
-export { WuiButtonElement, defineButton } from "./index.js";
+export { defineButton, WuiButtonElement } from "./index.js";

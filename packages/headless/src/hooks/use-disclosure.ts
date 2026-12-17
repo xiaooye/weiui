@@ -1,7 +1,7 @@
-import { useCallback, useEffect } from "react";
 import { createDisclosureController } from "@weiui/core";
-import { useId } from "./use-id";
+import { useCallback, useEffect } from "react";
 import { useCoreController, useLatest } from "./use-core-controller";
+import { useId } from "./use-id";
 
 export interface UseDisclosureProps {
   /** Initial open state for uncontrolled mode. @default false */

@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {

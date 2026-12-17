@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { encodeState, decodeState } from "../playground-state";
+import { describe, expect, it } from "vitest";
+import { decodeState, encodeState } from "../playground-state";
 
 describe("playground-state", () => {
   it("round-trips a simple state through URL", () => {

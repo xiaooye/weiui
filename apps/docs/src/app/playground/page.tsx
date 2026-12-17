@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import {
   Button,
   Container,
@@ -11,14 +10,15 @@ import {
   ToggleGroupItem,
   toast,
 } from "@weiui/react";
+import { useEffect, useState } from "react";
 import { Header } from "../../components/chrome/Header";
-import { useSyncPlaygroundState, type PlaygroundState } from "./lib/playground-state";
 import { fetchSchema } from "../../lib/component-schema-client";
 import type { ComponentSchema } from "../../lib/component-schema-loader";
-import { PlaygroundPreview } from "./components/PlaygroundPreview";
-import { PropsPanel } from "./components/PropsPanel";
 import { CodeOutput } from "./components/CodeOutput";
 import { ComponentSelector } from "./components/ComponentSelector";
+import { PlaygroundPreview } from "./components/PlaygroundPreview";
+import { PropsPanel } from "./components/PropsPanel";
+import { type PlaygroundState, useSyncPlaygroundState } from "./lib/playground-state";
 
 const VIEWPORT_SIZES: Record<PlaygroundState["viewport"], string> = {
   mobile: "375px",

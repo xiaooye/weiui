@@ -1,5 +1,4 @@
 "use client";
-import { useState } from "react";
 import {
   Button,
   Card,
@@ -9,6 +8,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@weiui/react";
+import { useState } from "react";
 import type { ThemeResult } from "../lib/theme-generator";
 
 interface Props {

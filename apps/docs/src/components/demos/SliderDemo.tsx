@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Slider } from "@weiui/react";
+import { useState } from "react";
 
 export function SliderDemo() {
   const [volume, setVolume] = useState(40);

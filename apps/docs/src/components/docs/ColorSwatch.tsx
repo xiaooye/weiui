@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Card, Code, Stack, Text } from "@weiui/react";
+import { useState } from "react";
 
 interface ColorSwatchProps {
   name: string;

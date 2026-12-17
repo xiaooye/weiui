@@ -1,1 +1,1 @@
-export { WuiMenuElement, defineMenu } from "./index.js";
+export { defineMenu, WuiMenuElement } from "./index.js";

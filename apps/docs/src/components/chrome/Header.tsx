@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import {
   AppBar,
   AppBarActions,
@@ -15,10 +12,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { siteConfig } from "../../lib/site-config";
-import { ThemeToggle } from "./ThemeToggle";
-import { SearchTrigger } from "./SearchTrigger";
 import { MobileNav } from "./MobileNav";
+import { SearchTrigger } from "./SearchTrigger";
+import { ThemeToggle } from "./ThemeToggle";
 
 function useScrolled(threshold: number) {
   const [scrolled, setScrolled] = useState(false);

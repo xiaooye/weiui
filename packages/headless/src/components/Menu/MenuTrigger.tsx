@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useMenuContext } from "./MenuContext";
 
 export interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {

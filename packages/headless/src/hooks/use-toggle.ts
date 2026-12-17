@@ -1,5 +1,5 @@
-import { useControllable } from "./use-controllable";
 import { useCallback } from "react";
+import { useControllable } from "./use-controllable";
 
 export interface UseToggleProps {
   /** Initial pressed state for uncontrolled mode. @default false */

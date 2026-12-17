@@ -1,4 +1,4 @@
-import { forwardRef, Fragment, type HTMLAttributes, type ReactNode } from "react";
+import { Fragment, forwardRef, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {

@@ -1,4 +1,4 @@
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useTabsContext } from "./TabsContext";
 
 export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {

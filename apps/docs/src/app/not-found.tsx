@@ -1,6 +1,6 @@
 "use client";
-import NextLink from "next/link";
 import { Button, Heading, Stack, Text } from "@weiui/react";
+import NextLink from "next/link";
 import { Header } from "../components/chrome/Header";
 import { Footer } from "../components/landing/Footer";
 

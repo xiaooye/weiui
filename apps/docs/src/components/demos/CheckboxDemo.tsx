@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Checkbox } from "@weiui/react";
+import { useState } from "react";
 
 export function CheckboxDemo() {
   const [checked, setChecked] = useState(true);

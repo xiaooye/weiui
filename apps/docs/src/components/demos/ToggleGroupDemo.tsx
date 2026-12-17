@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+import { useState } from "react";
 
 export function ToggleGroupDemo() {
   const [alignment, setAlignment] = useState<string>("left");

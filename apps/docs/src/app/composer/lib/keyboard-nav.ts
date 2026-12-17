@@ -1,5 +1,5 @@
 import type { ComponentNode } from "./tree";
-import { depthFirstIds, findPath, findSiblings, findNode } from "./tree-path";
+import { depthFirstIds, findNode, findPath, findSiblings } from "./tree-path";
 
 export type NavKey = "ArrowUp" | "ArrowDown" | "ArrowLeft" | "ArrowRight" | "Tab" | "Shift+Tab";
 

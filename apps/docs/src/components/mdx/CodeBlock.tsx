@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type HTMLAttributes } from "react";
+import { type HTMLAttributes, useRef, useState } from "react";
 
 export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>) {
   const ref = useRef<HTMLPreElement>(null);

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { computeDragState, DRAG_THRESHOLD } from "../pointer-drag";
 
 describe("pointer-drag state machine", () => {

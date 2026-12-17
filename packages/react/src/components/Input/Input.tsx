@@ -1,8 +1,8 @@
 "use client";
-import { forwardRef, useCallback, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { useControllable } from "@weiui/headless";
+import { type ChangeEvent, forwardRef, type ReactNode, useCallback, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
-import { useFieldContext, computeFieldDescribedBy } from "../Field/Field";
+import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {

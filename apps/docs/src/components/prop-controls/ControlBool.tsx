@@ -1,6 +1,6 @@
 "use client";
-import { useId } from "react";
 import { Switch } from "@weiui/react";
+import { useId } from "react";
 
 export interface ControlBoolProps {
   label: string;

@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
-  SidebarHeader,
-  SidebarItem,
   SidebarGroup,
   SidebarGroupLabel,
+  SidebarHeader,
+  SidebarItem,
   SidebarSubMenu,
 } from "@weiui/react";
+import { useState } from "react";
 
 export function SidebarGroupedDemo() {
   const [active, setActive] = useState("dashboard");

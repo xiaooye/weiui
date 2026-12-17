@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
 import {
   Menu,
-  MenuTrigger,
+  MenuCheckboxItem,
   MenuContent,
   MenuItem,
-  MenuSeparator,
-  MenuCheckboxItem,
-  MenuRadioItem,
   MenuLabel,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
   toast,
 } from "@weiui/react";
+import { type CSSProperties, useState } from "react";
 
 const menuItemStyle: CSSProperties = {
   padding: "var(--wui-spacing-2) var(--wui-spacing-3)",

@@ -1,9 +1,9 @@
 export {
   Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbSeparator,
   BreadcrumbEllipsis,
-  type BreadcrumbProps,
-  type BreadcrumbItemProps,
   type BreadcrumbEllipsisProps,
+  BreadcrumbItem,
+  type BreadcrumbItemProps,
+  type BreadcrumbProps,
+  BreadcrumbSeparator,
 } from "./Breadcrumb";

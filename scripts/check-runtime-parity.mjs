@@ -1,6 +1,7 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const { componentRegistry } = await import(
   pathToFileURL(join(root, "packages/core/dist/registry.js"))

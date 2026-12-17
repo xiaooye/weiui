@@ -1,4 +1,4 @@
-export type { PropSchema, ComponentSchema } from "./component-schema-loader";
+export type { ComponentSchema, PropSchema } from "./component-schema-loader";
 
 import type { ComponentSchema } from "./component-schema-loader";
 

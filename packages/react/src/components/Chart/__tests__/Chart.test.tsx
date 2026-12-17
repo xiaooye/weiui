@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Recharts' `ResponsiveContainer` depends on `ResizeObserver` + element
 // measurement which jsdom does not provide, so the chart body never renders.
@@ -28,7 +28,7 @@ vi.mock("recharts", async (importOriginal) => {
   return { ...actual, ResponsiveContainer };
 });
 
-import { BarChart, LineChart, AreaChart, PieChart, RadarChart } from "../Chart";
+import { AreaChart, BarChart, LineChart, PieChart, RadarChart } from "../Chart";
 
 const data = [
   { name: "Jan", sales: 120, profit: 30 },

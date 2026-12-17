@@ -1,9 +1,9 @@
 "use client";
 import { Children, cloneElement, forwardRef, isValidElement, type ReactElement } from "react";
 import { cn } from "../../utils/cn";
-import { buttonVariants, type ButtonVariants } from "../../variants/button";
-import { Spinner } from "../Spinner/Spinner";
+import { type ButtonVariants, buttonVariants } from "../../variants/button";
 import { useButtonGroupContext } from "../ButtonGroup/ButtonGroup";
+import { Spinner } from "../Spinner/Spinner";
 
 export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   ButtonVariants & {

@@ -1,7 +1,7 @@
 "use client";
 
+import { Button, ButtonGroup } from "@weiui/react";
 import { useState } from "react";
-import { ButtonGroup, Button } from "@weiui/react";
 
 export function ButtonGroupDemo() {
   const [pressed, setPressed] = useState("middle");

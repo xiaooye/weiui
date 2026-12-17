@@ -1,6 +1,4 @@
 "use client";
-import { Suspense, useEffect, useReducer, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import {
   CommandPalette,
   Container,
@@ -11,41 +9,43 @@ import {
   TabsList,
   TabsTrigger,
   Text,
+  Toaster,
   ToggleGroup,
   ToggleGroupItem,
-  Toaster,
   toast,
 } from "@weiui/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useReducer, useState } from "react";
 import { Header } from "../../components/chrome/Header";
+import { fetchAllSchemas, fetchSchema } from "../../lib/component-schema-client";
+import type { ComponentSchema } from "../../lib/component-schema-loader";
+import { CodeExport, type CodeMode } from "./components/CodeExport";
+import { ComponentPalette } from "./components/ComponentPalette";
+import { ComposerAppBar } from "./components/ComposerAppBar";
+import { ContextMenu } from "./components/ContextMenu";
+import { DragGhost } from "./components/DragGhost";
+import { OutlineTree } from "./components/OutlineTree";
+import { PropsEditor } from "./components/PropsEditor";
+import { ResizableShell } from "./components/ResizableShell";
+import { ShortcutHelp } from "./components/ShortcutHelp";
+import { WysiwygCanvas } from "./components/WysiwygCanvas";
+import { deserialiseNodes, remapIds, serialiseNodes } from "./lib/clipboard";
+import { buildCommands, noteCommandUsed } from "./lib/commands";
 import { PALETTE_ITEMS } from "./lib/component-tree";
-import {
-  INITIAL_TREE,
-  makeNode,
-  treeReducer,
-  type ComponentNode,
-  type TreeAction,
-} from "./lib/tree";
 import {
   InteractionProvider,
   useInteractionManager,
   type ViewportPreset,
 } from "./lib/interaction-manager";
-import { findNode, findAncestors, findPath } from "./lib/tree-path";
 import { useComposerShortcuts } from "./lib/keyboard-shortcuts";
-import { buildCommands, noteCommandUsed } from "./lib/commands";
-import { remapIds, serialiseNodes, deserialiseNodes } from "./lib/clipboard";
-import { OutlineTree } from "./components/OutlineTree";
-import { ComponentPalette } from "./components/ComponentPalette";
-import { PropsEditor } from "./components/PropsEditor";
-import { CodeExport, type CodeMode } from "./components/CodeExport";
-import { WysiwygCanvas } from "./components/WysiwygCanvas";
-import { DragGhost } from "./components/DragGhost";
-import { ContextMenu } from "./components/ContextMenu";
-import { ResizableShell } from "./components/ResizableShell";
-import { ComposerAppBar } from "./components/ComposerAppBar";
-import { ShortcutHelp } from "./components/ShortcutHelp";
-import { fetchAllSchemas, fetchSchema } from "../../lib/component-schema-client";
-import type { ComponentSchema } from "../../lib/component-schema-loader";
+import {
+  type ComponentNode,
+  INITIAL_TREE,
+  makeNode,
+  type TreeAction,
+  treeReducer,
+} from "./lib/tree";
+import { findAncestors, findNode, findPath } from "./lib/tree-path";
 
 export default function ComposerPage() {
   return (

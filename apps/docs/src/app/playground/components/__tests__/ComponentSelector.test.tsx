@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ComponentSelector } from "../ComponentSelector";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ComponentSchema } from "../../../../lib/component-schema-loader";
+import { ComponentSelector } from "../ComponentSelector";
 
 const mockSchemas: ComponentSchema[] = [
   {

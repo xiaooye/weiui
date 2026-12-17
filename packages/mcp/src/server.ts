@@ -2,12 +2,13 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { defaultLoadIndex, defaultLoadComponent } from "./registry-loader.js";
-import { listComponents } from "./tools/list-components.js";
-import { getComponent } from "./tools/get-component.js";
-import { searchComponents } from "./tools/search-components.js";
-import { getExample } from "./tools/get-example.js";
+import { defaultLoadComponent, defaultLoadIndex } from "./registry-loader.js";
 import { checkUsage } from "./tools/check-usage.js";
+import { getComponent } from "./tools/get-component.js";
+import { getExample } from "./tools/get-example.js";
+import { listComponents } from "./tools/list-components.js";
+import { searchComponents } from "./tools/search-components.js";
+
 const framework = z.enum(["react", "vue", "solid", "svelte", "elements"]);
 const listComponentsInputSchema = z.object({
   category: z.string().optional(),

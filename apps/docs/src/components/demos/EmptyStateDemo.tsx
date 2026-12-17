@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Button, EmptyState } from "@weiui/react";
+import { useState } from "react";
 
 export function EmptyStateDemo() {
   const [cleared, setCleared] = useState(false);

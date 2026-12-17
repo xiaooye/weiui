@@ -1,5 +1,6 @@
 <script lang="ts">import { createCheckboxController } from "@weiui/core";
 import { normalizeSvelteProps } from "./internal.js";
+
 let {
   checked = $bindable(false),
   defaultChecked = false,

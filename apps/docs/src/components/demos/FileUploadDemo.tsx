@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { FileUpload } from "@weiui/react";
+import { useState } from "react";
 
 export function FileUploadDemo() {
   const [files, setFiles] = useState<File[]>([]);

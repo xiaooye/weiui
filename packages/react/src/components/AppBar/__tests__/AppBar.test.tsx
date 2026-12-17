@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { AppBar, AppBarBrand, AppBarNav, AppBarLink, AppBarActions } from "../AppBar";
+import { describe, expect, it } from "vitest";
+import { AppBar, AppBarActions, AppBarBrand, AppBarLink, AppBarNav } from "../AppBar";
 
 describe("AppBar", () => {
   it("renders children inside a header element", () => {

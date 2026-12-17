@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart";
+import { AreaChart, DonutChart, PieChart, RadarChart } from "@weiui/react/chart";
 
 const AREA_DATA = [
   { name: "Q1", users: 1200 },

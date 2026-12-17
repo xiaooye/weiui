@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { Breadcrumb, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbEllipsis } from "../Breadcrumb";
+import { describe, expect, it } from "vitest";
+import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbSeparator } from "../Breadcrumb";
 
 describe("Breadcrumb", () => {
   it("renders nav with aria-label='Breadcrumb'", () => {

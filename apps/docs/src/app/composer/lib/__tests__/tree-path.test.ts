@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { findNode, findAncestors, findPath, findSiblings } from "../tree-path";
+import { describe, expect, it } from "vitest";
 import { makeNode } from "../tree";
+import { findAncestors, findNode, findPath, findSiblings } from "../tree-path";
 
 const root = makeNode("Card");
 const child1 = makeNode("Heading", {}, "Hi");

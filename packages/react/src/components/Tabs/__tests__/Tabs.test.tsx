@@ -1,6 +1,6 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../Tabs";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../Tabs";
 
 describe("Tabs (React re-export)", () => {
   it("renders tab triggers and content", () => {

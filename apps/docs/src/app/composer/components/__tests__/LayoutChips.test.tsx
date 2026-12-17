@@ -1,10 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
-import { useState, type ReactElement } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { LayoutChips } from "../LayoutChips";
-import { makeNode, type ComponentNode } from "../../lib/tree";
+import { type ReactElement, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { InteractionProvider } from "../../lib/interaction-manager";
+import { type ComponentNode, makeNode } from "../../lib/tree";
+import { LayoutChips } from "../LayoutChips";
 
 /** Renders `ui` inside the InteractionProvider LayoutChips now depends on. */
 function renderWithInteraction(ui: ReactElement) {

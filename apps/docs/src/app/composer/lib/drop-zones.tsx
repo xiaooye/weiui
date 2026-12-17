@@ -1,7 +1,7 @@
 "use client";
-import type { DragEvent, CSSProperties } from "react";
-import type { Rect } from "./selection-overlay";
+import type { CSSProperties, DragEvent } from "react";
 import type { Edge } from "./drop-logic";
+import type { Rect } from "./selection-overlay";
 
 export interface DropZonesProps {
   rect: Rect;

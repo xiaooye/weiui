@@ -1,7 +1,7 @@
-import { beforeEach, describe, it, expect, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCommands, noteCommandUsed } from "../commands";
-import { makeNode } from "../tree";
 import { PALETTE_ITEMS } from "../component-tree";
+import { makeNode } from "../tree";
 
 // Node 25's built-in stub localStorage lacks methods — install a real in-memory shim
 function installLocalStorage() {

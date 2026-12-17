@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { serialiseNodes, deserialiseNodes, remapIds } from "../clipboard";
+import { describe, expect, it } from "vitest";
+import { deserialiseNodes, remapIds, serialiseNodes } from "../clipboard";
 import { makeNode } from "../tree";
 
 describe("clipboard", () => {

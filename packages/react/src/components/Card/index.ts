@@ -1,1 +1,1 @@
-export { Card, CardHeader, CardContent, CardFooter, type CardProps } from "./Card";
+export { Card, CardContent, CardFooter, CardHeader, type CardProps } from "./Card";

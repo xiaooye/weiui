@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeAll } from "vitest";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describeCommand } from "../commands/describe";
-import { listCommand } from "../commands/list";
-import { examplesCommand } from "../commands/examples";
+import { beforeAll, describe, expect, it } from "vitest";
 import { checkUsageCommand } from "../commands/check-usage";
+import { describeCommand } from "../commands/describe";
+import { examplesCommand } from "../commands/examples";
+import { listCommand } from "../commands/list";
 
 beforeAll(() => {
   process.env.WEIUI_MCP_REGISTRY_DIR = join(

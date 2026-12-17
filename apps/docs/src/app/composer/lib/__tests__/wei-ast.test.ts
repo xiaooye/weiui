@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateWeiRuntimeCode, toWeiAst } from "../wei-ast";
+
 const tree = [{ id: "1", type: "Button", props: { variant: "solid" }, children: [], text: "Save" }];
 describe("framework-neutral Composer AST", () => {
   it("does not encode JSX in the canonical tree", () => {

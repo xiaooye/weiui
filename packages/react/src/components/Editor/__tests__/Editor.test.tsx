@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import { createRef } from "react";
-import { render, screen, act } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Editor, type EditorHandle } from "../Editor";
 
 // Ensure a window.prompt stub exists for link insertion tests in jsdom.

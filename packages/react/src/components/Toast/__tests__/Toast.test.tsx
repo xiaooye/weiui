@@ -1,9 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { addToast, removeToast, getToasts, subscribe } from "../toast-store";
-import { toast } from "../toast-store";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "../Toaster";
+import { addToast, getToasts, removeToast, subscribe, toast } from "../toast-store";
 
 // Reset store state between tests
 function clearToasts() {

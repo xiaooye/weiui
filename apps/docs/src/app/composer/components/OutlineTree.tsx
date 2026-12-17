@@ -1,6 +1,6 @@
 "use client";
+import { type TreeNode, TreeView } from "@weiui/react";
 import { useEffect, useRef } from "react";
-import { TreeView, type TreeNode } from "@weiui/react";
 import { useInteractionManager } from "../lib/interaction-manager";
 import type { ComponentNode } from "../lib/tree";
 

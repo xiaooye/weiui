@@ -1,7 +1,7 @@
 import { useEffect } from "react";
-import type { TreeAction, ComponentNode } from "./tree";
 import { useInteractionManager } from "./interaction-manager";
-import { nextSelection, keyToNavKey } from "./keyboard-nav";
+import { keyToNavKey, nextSelection } from "./keyboard-nav";
+import type { ComponentNode, TreeAction } from "./tree";
 import { findNode, findPath } from "./tree-path";
 
 export interface UseComposerShortcutsArgs {

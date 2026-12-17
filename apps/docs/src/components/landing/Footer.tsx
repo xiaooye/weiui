@@ -1,6 +1,6 @@
 "use client";
-import NextLink from "next/link";
 import { Container, Divider, Heading, Link, Stack, Text } from "@weiui/react";
+import NextLink from "next/link";
 import { siteConfig } from "../../lib/site-config";
 
 interface FooterLink {

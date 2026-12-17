@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useComboboxContext } from "./ComboboxContext";
 
 export interface ComboboxItemProps extends HTMLAttributes<HTMLDivElement> {

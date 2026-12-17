@@ -1,5 +1,5 @@
-import type { RegistryIndex } from "../registry-loader.js";
 import type { WeiFramework } from "@weiui/core/registry";
+import type { RegistryIndex } from "../registry-loader.js";
 export interface ListComponentsDeps {
   loadIndex: () => Promise<RegistryIndex>;
 }

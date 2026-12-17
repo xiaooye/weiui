@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { usePopoverContext } from "./PopoverContext";
 
 export interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {

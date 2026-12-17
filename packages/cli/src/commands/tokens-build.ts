@@ -1,5 +1,5 @@
-import { Command } from "commander";
 import { execFileSync } from "node:child_process";
+import { Command } from "commander";
 
 export const tokensBuildCommand = new Command("build")
   .description("Compile tokens to CSS/JSON/TS")

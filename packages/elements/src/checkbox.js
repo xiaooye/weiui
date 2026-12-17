@@ -1,1 +1,1 @@
-export { WuiCheckboxElement, defineCheckbox } from "./index.js";
+export { defineCheckbox, WuiCheckboxElement } from "./index.js";

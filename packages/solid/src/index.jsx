@@ -1,5 +1,3 @@
-import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
-import { Dynamic, Portal, Show } from "solid-js/web";
 import {
   createAccordionController,
   createCheckboxController,
@@ -12,9 +10,11 @@ import {
   createTabsController,
   createTooltipController,
   focusFirst,
-  trapTabKey,
   semanticPart,
+  trapTabKey,
 } from "@weiui/core";
+import { createEffect, createSignal, createUniqueId, onCleanup } from "solid-js";
+import { Dynamic, Portal, Show } from "solid-js/web";
 
 const eventNames = {
   click: "onClick",

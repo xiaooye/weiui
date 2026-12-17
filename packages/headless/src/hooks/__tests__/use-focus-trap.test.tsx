@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useRef } from "react";
+import { describe, expect, it } from "vitest";
 import { useFocusTrap } from "../use-focus-trap";
 
 function TrapFixture({ active }: { active: boolean }) {

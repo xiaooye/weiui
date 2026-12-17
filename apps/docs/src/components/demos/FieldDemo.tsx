@@ -1,7 +1,7 @@
 "use client";
 
+import { Field, FieldDescription, FieldLabel, Input } from "@weiui/react";
 import { useState } from "react";
-import { Field, FieldLabel, FieldDescription, Input } from "@weiui/react";
 
 export function FieldDemo() {
   const [email, setEmail] = useState("not-an-email");

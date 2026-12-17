@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ProgressBar } from "@weiui/react";
+import { useEffect, useState } from "react";
 
 export function ProgressBarDemo() {
   const [value, setValue] = useState(0);

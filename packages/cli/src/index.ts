@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { program } from "commander";
-import { initCommand } from "./commands/init";
 import { addCommand } from "./commands/add";
+import { initCommand } from "./commands/init";
 import { tokensBuildCommand } from "./commands/tokens-build";
 import { tokensValidateCommand } from "./commands/tokens-validate";
 

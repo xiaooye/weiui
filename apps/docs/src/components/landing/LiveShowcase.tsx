@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Avatar,
   AvatarFallback,
@@ -14,8 +13,8 @@ import {
   Container,
   Field,
   Heading,
-  Label,
   Input,
+  Label,
   Stack,
   Tabs,
   TabsContent,
@@ -23,6 +22,7 @@ import {
   TabsTrigger,
   Text,
 } from "@weiui/react";
+import { useState } from "react";
 
 const DEMOS = [
   { id: "buttons", label: "Buttons" },

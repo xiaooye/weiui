@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { searchComponents } from "../tools/search-components.js";
+import { describe, expect, it } from "vitest";
 import type { RegistryIndex } from "../registry-loader.js";
+import { searchComponents } from "../tools/search-components.js";
 
 const mockIndex: RegistryIndex = {
   components: [

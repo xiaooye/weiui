@@ -1,8 +1,8 @@
 "use client";
-import { type ReactNode, type HTMLAttributes, useRef, useEffect } from "react";
-import { useSelectContext } from "./SelectContext";
+import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { useOutsideClick } from "../../hooks/use-outside-click";
 import { Keys } from "../../utils/keyboard";
+import { useSelectContext } from "./SelectContext";
 
 export interface SelectContentProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;

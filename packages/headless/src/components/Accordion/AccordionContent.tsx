@@ -1,4 +1,4 @@
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useAccordionItemContext } from "./AccordionContext";
 
 export interface AccordionContentProps extends HTMLAttributes<HTMLDivElement> {

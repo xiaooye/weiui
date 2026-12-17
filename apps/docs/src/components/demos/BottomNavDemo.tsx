@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { BottomNav, BottomNavItem } from "@weiui/react";
+import { useState } from "react";
 
 const ITEMS = [
   { id: "home", label: "Home", icon: "\u{1F3E0}" },

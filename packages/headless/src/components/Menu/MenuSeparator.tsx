@@ -1,5 +1,5 @@
 "use client";
-import { type HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
 export interface MenuSeparatorProps extends HTMLAttributes<HTMLDivElement> {}
 

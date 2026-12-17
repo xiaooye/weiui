@@ -1,6 +1,6 @@
 "use client";
-import { type ReactNode, type HTMLAttributes, useEffect } from "react";
 import { createTabsController } from "@weiui/core";
+import { type HTMLAttributes, type ReactNode, useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 import { TabsContext } from "./TabsContext";

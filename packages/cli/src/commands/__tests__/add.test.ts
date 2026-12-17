@@ -1,8 +1,8 @@
-import { describe, it, expect, afterEach } from "vitest";
-import { runAdd } from "../add";
-import { mkdtempSync, rmSync, existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { runAdd } from "../add";
 
 const workspaceRoot = join(__dirname, "..", "..", "..", "..", "..");
 

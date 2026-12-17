@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {

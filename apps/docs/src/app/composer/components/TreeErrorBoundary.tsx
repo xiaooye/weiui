@@ -1,6 +1,6 @@
 "use client";
+import { Button, EmptyState } from "@weiui/react";
 import { Component, type ReactNode } from "react";
-import { EmptyState, Button } from "@weiui/react";
 
 interface State {
   error: Error | null;

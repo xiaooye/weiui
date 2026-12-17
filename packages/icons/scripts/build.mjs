@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -87,7 +87,7 @@ await writeFile(
     )
     .join("\n") + "\n",
 );
-const svg = `const escape=value=>String(value).replace(/[&<>\"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\\"":"&quot;"}[char]));export function toSvg(data,{size=24,width=size,height=size,...attrs}={}){const extra=Object.entries(attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("");const body=data.nodes.map(node=>\`<${"${"}node.tag}${"${"}Object.entries(node.attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("")}/>\`).join("");return \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${"${"}escape(data.viewBox)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="${"${"}escape(width)}" height="${"${"}escape(height)}"${"${"}extra}>${"${"}body}</svg>\`;}\n`;
+const svg = `const escape=value=>String(value).replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[char]));export function toSvg(data,{size=24,width=size,height=size,...attrs}={}){const extra=Object.entries(attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("");const body=data.nodes.map(node=>\`<${"${"}node.tag}${"${"}Object.entries(node.attrs).map(([key,value])=>\` ${"${"}key}="${"${"}escape(value)}"\`).join("")}/>\`).join("");return \`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${"${"}escape(data.viewBox)}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="${"${"}escape(width)}" height="${"${"}escape(height)}"${"${"}extra}>${"${"}body}</svg>\`;}\n`;
 await writeFile(join(out, "svg.js"), svg);
 const dataNames = records
   .map((record) => `export const ${record.component}IconData: IconData;`)

@@ -1,7 +1,7 @@
 "use client";
-import { type ReactNode, type HTMLAttributes, useRef, useEffect } from "react";
-import { useMenuContext } from "./MenuContext";
+import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { Keys } from "../../utils/keyboard";
+import { useMenuContext } from "./MenuContext";
 
 export interface MenuItemProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;

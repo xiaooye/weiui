@@ -1,11 +1,11 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Select } from "../Select";
-import { SelectTrigger } from "../SelectTrigger";
-import { SelectValue } from "../SelectValue";
 import { SelectContent } from "../SelectContent";
 import { SelectItem } from "../SelectItem";
+import { SelectTrigger } from "../SelectTrigger";
+import { SelectValue } from "../SelectValue";
 
 function TestSelect({ onValueChange }: { onValueChange?: (v: string) => void }) {
   return (

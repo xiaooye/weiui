@@ -1,1 +1,1 @@
-export { Alert, AlertTitle, AlertDescription, type AlertProps } from "./Alert";
+export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./Alert";

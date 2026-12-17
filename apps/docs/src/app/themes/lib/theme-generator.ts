@@ -51,8 +51,8 @@ function checkContrast(
   const bgL = parseOklchLightness(bg);
 
   // Approximate relative luminance from OKLCH lightness
-  const fgLum = Math.pow(fgL, 3);
-  const bgLum = Math.pow(bgL, 3);
+  const fgLum = fgL ** 3;
+  const bgLum = bgL ** 3;
 
   const lighter = Math.max(fgLum, bgLum);
   const darker = Math.min(fgLum, bgLum);

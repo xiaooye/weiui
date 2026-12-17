@@ -1,6 +1,6 @@
+import type { ComponentSchema } from "../../../lib/component-schema-loader";
 import { generateCode, makeSchemaResolver } from "./generate-code";
 import type { ComponentNode } from "./tree";
-import type { ComponentSchema } from "../../../lib/component-schema-loader";
 
 /**
  * POST the generated composition to the CodeSandbox define-API and return the

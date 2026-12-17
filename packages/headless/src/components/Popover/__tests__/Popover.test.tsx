@@ -1,10 +1,10 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
 import { Popover } from "../Popover";
-import { PopoverTrigger } from "../PopoverTrigger";
-import { PopoverContent } from "../PopoverContent";
 import { PopoverClose } from "../PopoverClose";
+import { PopoverContent } from "../PopoverContent";
+import { PopoverTrigger } from "../PopoverTrigger";
 
 function TestPopover() {
   return (

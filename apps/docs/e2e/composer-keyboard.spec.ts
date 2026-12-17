@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("arrows navigate siblings + Delete removes", async ({ page }) => {
   await page.goto("/composer");

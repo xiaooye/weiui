@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef, useState, useRef, useEffect, type MouseEvent } from "react";
+import { forwardRef, type MouseEvent, useEffect, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "oklch";

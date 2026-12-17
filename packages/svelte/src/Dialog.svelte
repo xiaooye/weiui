@@ -1,7 +1,8 @@
 <script lang="ts">
-import type { Snippet } from "svelte";
 import { createDialogController, focusFirst, trapTabKey } from "@weiui/core";
+import type { Snippet } from "svelte";
 import { normalizeSvelteProps } from "./internal.js";
+
 let {
   open = $bindable(false),
   trigger = "Open",

@@ -1,4 +1,4 @@
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useDialogContext } from "./DialogContext";
 
 export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {

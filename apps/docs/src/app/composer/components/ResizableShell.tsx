@@ -1,6 +1,6 @@
 "use client";
-import { Splitter, SplitterPanel, Drawer, DrawerContent, Button } from "@weiui/react";
-import { useEffect, useState, type ReactNode } from "react";
+import { Button, Drawer, DrawerContent, Splitter, SplitterPanel } from "@weiui/react";
+import { type ReactNode, useEffect, useState } from "react";
 
 export interface ResizableShellProps {
   palette: ReactNode;

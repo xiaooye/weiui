@@ -1,5 +1,5 @@
-import { useRef, useSyncExternalStore } from "react";
 import type { Controller } from "@weiui/core";
+import { useRef, useSyncExternalStore } from "react";
 
 type ControllerState<CoreController extends Controller<any>> = ReturnType<
   CoreController["getState"]

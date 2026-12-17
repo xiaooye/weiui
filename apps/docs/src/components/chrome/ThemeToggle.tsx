@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
-import { type Theme, THEME_STORAGE_KEY, resolveTheme } from "../../lib/theme";
+import { useEffect, useState } from "react";
+import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>("system");

@@ -1,8 +1,8 @@
-import { describe, it, expect, vi } from "vitest";
+import type { ColumnDef } from "@tanstack/react-table";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { DataTable } from "../DataTable";
-import type { ColumnDef } from "@tanstack/react-table";
 
 interface Row {
   id: number;

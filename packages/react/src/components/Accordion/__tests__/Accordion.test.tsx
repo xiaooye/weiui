@@ -1,7 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../Accordion";
+import { describe, expect, it, vi } from "vitest";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../Accordion";
 
 describe("Accordion", () => {
   it("renders triggers", () => {

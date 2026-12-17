@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { findContrastPairs, validateTokenContrast } from "../validate";
+import { describe, expect, it } from "vitest";
 import type { FlatToken } from "../types";
+import { findContrastPairs, validateTokenContrast } from "../validate";
 
 describe("findContrastPairs", () => {
   it("pairs foreground tokens with their background", () => {

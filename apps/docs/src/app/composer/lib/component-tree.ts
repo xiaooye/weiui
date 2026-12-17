@@ -466,7 +466,7 @@ export function createNode(type: string): LegacyComponentNode {
 
 // Re-export the new tree primitives so consumers migrating incrementally can import from one place.
 export type { ComponentNode } from "./tree";
-export { makeNode, treeReducer, INITIAL_TREE } from "./tree";
+export { INITIAL_TREE, makeNode, treeReducer } from "./tree";
 
 export const PALETTE_CATEGORIES: PaletteCategory[] = [
   "Actions",

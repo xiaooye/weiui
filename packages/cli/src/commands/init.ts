@@ -1,7 +1,7 @@
-import { Command } from "commander";
-import { writeFileSync, existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { detectFramework, packageFor, parseFramework, type CliFramework } from "../framework.js";
+import { Command } from "commander";
+import { type CliFramework, detectFramework, packageFor, parseFramework } from "../framework.js";
 export function runInit(
   cwd: string,
   framework?: CliFramework,

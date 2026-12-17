@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { getComponentMetadata } from "@weiui/core/registry";
 import {
   Button,
   Card,
@@ -11,9 +11,9 @@ import {
   ToggleGroupItem,
   toast,
 } from "@weiui/react";
-import { getComponentMetadata } from "@weiui/core/registry";
-import { generateWeiRuntimeCode, type WeiTarget } from "../../composer/lib/wei-ast";
+import { useMemo, useState } from "react";
 import type { ComponentSchema } from "../../../lib/component-schema-loader";
+import { generateWeiRuntimeCode, type WeiTarget } from "../../composer/lib/wei-ast";
 
 interface Props {
   schema: ComponentSchema;

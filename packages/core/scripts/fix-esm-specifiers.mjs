@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "..", "dist");
@@ -17,7 +17,7 @@ const modules = [
   "store",
 ];
 const replacements = modules.flatMap((name) => [
-  [`./${name}\"`, `./${name}.js\"`],
+  [`./${name}"`, `./${name}.js"`],
   [`./${name}'`, `./${name}.js'`],
 ]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarGroup, AvatarImage, AvatarFallback } from "@weiui/react";
+import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "@weiui/react";
 
 export function AvatarGroupDemo() {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { toast, Button } from "@weiui/react";
+import { Button, toast } from "@weiui/react";
 
 export function ToastDemo() {
   return (

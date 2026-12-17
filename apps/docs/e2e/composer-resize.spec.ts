@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("Splitter handle drag changes palette width", async ({ page }) => {
   await page.goto("/composer");

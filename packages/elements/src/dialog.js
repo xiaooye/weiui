@@ -1,1 +1,1 @@
-export { WuiDialogElement, defineDialog } from "./index.js";
+export { defineDialog, WuiDialogElement } from "./index.js";

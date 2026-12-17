@@ -1,5 +1,5 @@
-import { Project } from "ts-morph";
 import { join } from "node:path";
+import { Project } from "ts-morph";
 
 const project = new Project({
   tsConfigFilePath: join(process.cwd(), "tsconfig.base.json"),

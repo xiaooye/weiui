@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { INITIAL_TREE, makeNode, treeReducer, type ComponentNode, type TreeState } from "../tree";
+import { describe, expect, it } from "vitest";
+import { type ComponentNode, INITIAL_TREE, makeNode, type TreeState, treeReducer } from "../tree";
 
 function insert(state: TreeState, parentId: string | null, index: number, node: ComponentNode) {
   return treeReducer(state, { type: "INSERT", parentId, index, node });

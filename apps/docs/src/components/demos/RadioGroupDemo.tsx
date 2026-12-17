@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { RadioGroup, RadioGroupItem } from "@weiui/react";
+import { useState } from "react";
 
 export function RadioGroupDemo() {
   const [value, setValue] = useState("apple");

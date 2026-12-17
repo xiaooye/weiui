@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -13,7 +12,8 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
-import { fetchAllSchemas, type ComponentSchema } from "../../../lib/component-schema-client";
+import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type ComponentSchema, fetchAllSchemas } from "../../../lib/component-schema-client";
 
 interface Props {
   selected: string;

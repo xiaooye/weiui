@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarItem } from "@weiui/react";
+import { useState } from "react";
 
 const items = [
   { id: "dashboard", label: "Dashboard" },

@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { WeiUIProvider, useWeiUI } from "../WeiUIProvider";
+import { describe, expect, it } from "vitest";
+import { useWeiUI, WeiUIProvider } from "../WeiUIProvider";
 
 function LocaleConsumer() {
   const { locale } = useWeiUI();

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Splitter, type SplitterSizes } from "@weiui/react";
+import { useState } from "react";
 
 const panelStyle: React.CSSProperties = {
   display: "flex",

@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, type HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useTooltipContext } from "./TooltipContext";
 
 export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {

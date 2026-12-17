@@ -1,5 +1,6 @@
 <script lang="ts">import { createComboboxController } from "@weiui/core";
 import { normalizeSvelteProps } from "./internal.js";
+
 type Item = { value: string; label?: string; disabled?: boolean };
 let {
   items = [],

@@ -1,19 +1,19 @@
 "use client";
+import { useFocusTrap } from "@weiui/headless";
+import { matchSorter } from "match-sorter";
 import {
   forwardRef,
-  useState,
-  useRef,
+  type ReactNode,
+  useCallback,
   useEffect,
   useId,
-  useCallback,
   useMemo,
-  type ReactNode,
+  useRef,
+  useState,
 } from "react";
-import { matchSorter } from "match-sorter";
-import { useFocusTrap } from "@weiui/headless";
+import { cn } from "../../utils/cn";
 import { Portal } from "../Portal";
 import { Spinner } from "../Spinner";
-import { cn } from "../../utils/cn";
 
 export interface CommandItem {
   id: string;

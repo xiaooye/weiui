@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef, useState, type ReactNode } from "react";
+import { forwardRef, type ReactNode, useState } from "react";
 import { cn } from "../../utils/cn";
 
 export type PaginationSize = "sm" | "md" | "lg";

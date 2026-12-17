@@ -1,9 +1,9 @@
 "use client";
 
+import { Card, Grid, Stack, Text } from "@weiui/react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { Card, Grid, Stack, Text } from "@weiui/react";
-import { siteConfig, type SidebarItem } from "../../lib/site-config";
+import { type SidebarItem, siteConfig } from "../../lib/site-config";
 
 export function DocsPager() {
   const pathname = usePathname();

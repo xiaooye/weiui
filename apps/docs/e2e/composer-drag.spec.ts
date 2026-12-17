@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("pointer-drag palette Button to empty stage", async ({ page }) => {
   await page.goto("/composer");

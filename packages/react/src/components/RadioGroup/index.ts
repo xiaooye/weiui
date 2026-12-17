@@ -1,6 +1,6 @@
 export {
   RadioGroup,
   RadioGroupItem,
-  type RadioGroupProps,
   type RadioGroupItemProps,
+  type RadioGroupProps,
 } from "./RadioGroup";

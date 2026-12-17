@@ -1,7 +1,7 @@
 "use client";
-import { type ReactNode } from "react";
-import { useFloating, offset, flip, shift, autoUpdate } from "@floating-ui/react";
+import { autoUpdate, flip, offset, shift, useFloating } from "@floating-ui/react";
 import { createTooltipController } from "@weiui/core";
+import type { ReactNode } from "react";
 import { useCoreController } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 import { TooltipContext } from "./TooltipContext";

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 const required = [
   "Button",

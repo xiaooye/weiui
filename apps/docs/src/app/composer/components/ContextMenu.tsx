@@ -1,8 +1,8 @@
 "use client";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@weiui/react";
 import { useEffect } from "react";
-import { useInteractionManager } from "../lib/interaction-manager";
 import { useVirtualAnchor } from "../../../lib/virtual-anchor";
+import { useInteractionManager } from "../lib/interaction-manager";
 
 export type WrapKind = "Stack-row" | "Stack-column" | "Card";
 

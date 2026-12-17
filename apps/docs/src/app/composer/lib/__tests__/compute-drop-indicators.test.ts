@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { computeDropIndicator, BETWEEN_GAP_PX } from "../compute-drop-indicators";
+import { describe, expect, it } from "vitest";
+import { BETWEEN_GAP_PX, computeDropIndicator } from "../compute-drop-indicators";
 import { makeNode } from "../tree";
 
 const rect = (t: number, l: number, w: number, h: number) => ({

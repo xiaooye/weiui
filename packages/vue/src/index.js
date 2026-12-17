@@ -1,4 +1,3 @@
-import { Teleport, defineComponent, h, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import {
   createAccordionController,
   createCheckboxController,
@@ -11,9 +10,10 @@ import {
   createTabsController,
   createTooltipController,
   focusFirst,
-  trapTabKey,
   semanticPart,
+  trapTabKey,
 } from "@weiui/core";
+import { defineComponent, h, nextTick, onBeforeUnmount, ref, Teleport, watch } from "vue";
 
 const eventNames = {
   click: "onClick",

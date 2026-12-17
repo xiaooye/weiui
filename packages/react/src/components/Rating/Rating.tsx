@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef, useState, useRef, type ReactNode } from "react";
+import { forwardRef, type ReactNode, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
 
 export interface RatingProps {

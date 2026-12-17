@@ -1,14 +1,14 @@
 "use client";
 import {
-  ToggleGroup,
-  ToggleGroupItem,
-  Switch,
   Button,
   Kbd,
+  Switch,
+  ToggleGroup,
+  ToggleGroupItem,
   Tooltip,
   TooltipContent,
-  TooltipTrigger,
   TooltipProvider,
+  TooltipTrigger,
 } from "@weiui/react";
 import { useInteractionManager, type ZoomLevel } from "../lib/interaction-manager";
 

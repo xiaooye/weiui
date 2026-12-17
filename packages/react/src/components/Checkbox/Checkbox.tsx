@@ -1,16 +1,16 @@
 "use client";
 import {
   forwardRef,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
   useCallback,
   useEffect,
   useId,
   useRef,
-  type InputHTMLAttributes,
-  type ReactNode,
-  type Ref,
 } from "react";
 import { cn } from "../../utils/cn";
-import { useFieldContext, computeFieldDescribedBy } from "../Field/Field";
+import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
 export interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {

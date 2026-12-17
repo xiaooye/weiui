@@ -1,5 +1,5 @@
 "use client";
-import { Portal, Chip } from "@weiui/react";
+import { Chip, Portal } from "@weiui/react";
 import { useInteractionManager } from "../lib/interaction-manager";
 import type { ComponentNode } from "../lib/tree";
 

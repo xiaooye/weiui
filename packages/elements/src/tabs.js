@@ -1,1 +1,1 @@
-export { WuiTabsElement, defineTabs } from "./index.js";
+export { defineTabs, WuiTabsElement } from "./index.js";

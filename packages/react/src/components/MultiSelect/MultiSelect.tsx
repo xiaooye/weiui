@@ -1,7 +1,7 @@
 "use client";
-import { Fragment, forwardRef, useState, useRef, useId } from "react";
+import { useFloatingMenu, useOutsideClick } from "@weiui/headless";
+import { Fragment, forwardRef, useId, useRef, useState } from "react";
 import { cn } from "../../utils/cn";
-import { useOutsideClick, useFloatingMenu } from "@weiui/headless";
 import { Spinner } from "../Spinner/Spinner";
 
 export interface MultiSelectOption {

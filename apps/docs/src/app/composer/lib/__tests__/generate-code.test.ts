@@ -1,6 +1,6 @@
-import { describe, it, expect } from "vitest";
-import { generateCode, makeSchemaResolver, type ImportResolver } from "../generate-code";
-import { makeNode, type ComponentNode } from "../tree";
+import { describe, expect, it } from "vitest";
+import { generateCode, type ImportResolver, makeSchemaResolver } from "../generate-code";
+import { type ComponentNode, makeNode } from "../tree";
 
 const mainBarrel: ImportResolver = {
   resolveImport: () => "@weiui/react",

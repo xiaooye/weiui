@@ -1,6 +1,4 @@
 "use client";
-import Link from "next/link";
-import { useState } from "react";
 import {
   Button,
   Drawer,
@@ -12,8 +10,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@weiui/react";
-import { Sidebar } from "./Sidebar";
+import Link from "next/link";
+import { useState } from "react";
 import { siteConfig } from "../../lib/site-config";
+import { Sidebar } from "./Sidebar";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);

@@ -1,4 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
+
 const files = await readdir(new URL("../dist/data", import.meta.url));
 if (files.length < 1) throw new Error("icon data was not generated");
 const root = await readFile(new URL("../dist/index.js", import.meta.url), "utf8");

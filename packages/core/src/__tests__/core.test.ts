@@ -12,6 +12,7 @@ import {
   focusFirst,
   nextFocusIndex,
 } from "../index";
+
 const click = { key: undefined };
 describe("framework-neutral controllers", () => {
   it("enforces single accordion semantics and shared anatomy", () => {

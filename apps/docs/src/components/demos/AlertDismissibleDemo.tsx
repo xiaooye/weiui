@@ -1,7 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle, Button } from "@weiui/react";
 import { useState } from "react";
-import { Alert, AlertTitle, AlertDescription, Button } from "@weiui/react";
 
 export function AlertDismissibleDemo() {
   const [shown, setShown] = useState(true);
