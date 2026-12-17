@@ -86,23 +86,39 @@ export function composeHandlers(own: Handler | undefined, core: WeiEventHandler)
   };
 }
 
+/** Core writes a style's properties as CSS does (`inset-inline-start`); React wants them camel-cased. */
+function reactStyle(style: NonNullable<WeiDOMProps["style"]>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(style))
+    out[
+      name.startsWith("--") ? name : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())
+    ] = value;
+  return out;
+}
+
 /**
  * The props of one element: what Core derived for the part, and what the consumer passed for it.
  *
- * Core's attributes win: they are the part's semantics, and the parts refer to one another by
- * them. Handlers for the same event are composed. A style Core computed wins key by key. Everything
- * else of the consumer's passes through untouched.
+ * The consumer's props go on top of Core's, as in a plain spread (the convention Radix made
+ * familiar): what Core derives is the default, and a consumer who passes `role`, an `aria-*`
+ * attribute or `tabIndex` means it. A prop left `undefined` does not remove what Core derived.
+ * Handlers for the same event are composed. In a style, the keys Core computed win.
+ *
+ * A part whose attribute Core composes from the consumer's own input — a list of describing IDs,
+ * say — takes that prop out of `own` and hands it to the controller instead.
  */
 export function domProps<Own extends object = object>(dom: WeiDOMProps, own?: Own): Own {
-  const props: Record<string, unknown> = { ...own };
+  const props: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(dom.attributes ?? {}))
     props[ATTRIBUTE_PROPS[name] ?? name] = value ?? undefined;
+  for (const [name, value] of Object.entries(own ?? {}))
+    if (value !== undefined || !(name in props)) props[name] = value;
   for (const [name, handler] of Object.entries(dom.listeners ?? {})) {
     const prop = EVENT_PROPS[name];
     // A listener this table does not know would be a behavior silently lost.
     if (prop === undefined) throw new Error(`No React prop is known for Core's "${name}" listener`);
     props[prop] = composeHandlers(props[prop] as Handler | undefined, handler);
   }
-  if (dom.style) props.style = { ...(props.style as object | undefined), ...dom.style };
+  if (dom.style) props.style = { ...(props.style as object | undefined), ...reactStyle(dom.style) };
   return props as Own;
 }

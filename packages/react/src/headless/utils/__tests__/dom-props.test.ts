@@ -26,17 +26,26 @@ describe("domProps", () => {
     });
   });
 
-  it("lets Core's attributes win and passes the rest of the consumer's props through", () => {
+  it("puts the consumer's props on top of Core's, as a plain spread would", () => {
     const props = domProps(
-      { attributes: { id: "accordion-trigger-a", "aria-expanded": true } },
-      { id: "mine", "aria-expanded": false, title: "kept", className: "kept too" },
+      { attributes: { id: "dialog-content", role: "dialog", "aria-modal": true } },
+      { role: "alertdialog", title: "kept", className: "kept too" },
     );
     expect(props).toEqual({
-      id: "accordion-trigger-a",
-      "aria-expanded": true,
+      id: "dialog-content",
+      role: "alertdialog",
+      "aria-modal": true,
       title: "kept",
       className: "kept too",
     });
+  });
+
+  it("does not let an undefined prop remove what Core derived", () => {
+    const props = domProps(
+      { attributes: { id: "accordion-trigger-a" } },
+      { id: undefined, title: undefined },
+    );
+    expect(props).toEqual({ id: "accordion-trigger-a", title: undefined });
   });
 
   it("gives one event to the consumer's handler, then to Core's", () => {
@@ -82,5 +91,12 @@ describe("domProps", () => {
       { style: { top: 0, color: "red" } as Record<string, string | number> },
     );
     expect(props.style).toEqual({ top: 4, left: 8, color: "red" });
+  });
+
+  it("turns the CSS spelling of a style property into React's, custom properties aside", () => {
+    const props = domProps<{ style?: object }>({
+      style: { "inset-inline-start": "25%", "--wui-thumb": 3, insetBlockEnd: 0 },
+    });
+    expect(props.style).toEqual({ insetInlineStart: "25%", "--wui-thumb": 3, insetBlockEnd: 0 });
   });
 });
