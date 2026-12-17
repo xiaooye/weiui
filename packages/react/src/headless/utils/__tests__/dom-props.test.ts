@@ -39,13 +39,32 @@ describe("domProps", () => {
     });
   });
 
-  it("gives one event to both the consumer's handler and Core's", () => {
-    const own = vi.fn();
-    const core = vi.fn();
-    const props = domProps({ listeners: { click: core } }, { onClick: own });
+  it("gives one event to the consumer's handler, then to Core's", () => {
+    const order: string[] = [];
+    const props = domProps(
+      { listeners: { click: () => order.push("core") } },
+      { onClick: (_event: SyntheticEvent) => order.push("own") },
+    );
     props.onClick(event);
-    expect(own).toHaveBeenCalledWith(event);
-    expect(core).toHaveBeenCalledWith(event);
+    expect(order).toEqual(["own", "core"]);
+  });
+
+  it("lets the consumer veto Core's handling by preventing the default", () => {
+    const core = vi.fn();
+    const props = domProps(
+      { listeners: { click: core } },
+      { onClick: (prevented: SyntheticEvent) => prevented.preventDefault() },
+    );
+    let defaultPrevented = false;
+    props.onClick({
+      get defaultPrevented() {
+        return defaultPrevented;
+      },
+      preventDefault: () => {
+        defaultPrevented = true;
+      },
+    } as SyntheticEvent);
+    expect(core).not.toHaveBeenCalled();
   });
 
   it("leaves a handler Core has nothing to say about as it is", () => {

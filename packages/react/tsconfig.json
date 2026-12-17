@@ -1,5 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "outDir": "dist", "rootDir": "src" },
+  "compilerOptions": {
+    "paths": { "@weiui/core": ["../core/src/index.ts"] }
+  },
   "include": ["src/**/*"]
 }

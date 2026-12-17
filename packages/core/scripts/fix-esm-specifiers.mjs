@@ -1,36 +1,29 @@
-import { readFile, writeFile } from "node:fs/promises";
+// tsc leaves relative specifiers as they are written; Node's ESM loader wants the file's extension.
+import { existsSync } from "node:fs";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, "..", "dist");
-const modules = [
-  "anatomy",
-  "collection",
-  "controllers",
-  "dom",
-  "focus",
-  "form",
-  "ids",
-  "positioning",
-  "registry",
-  "store",
-];
-const replacements = modules.flatMap((name) => [
-  [`./${name}"`, `./${name}.js"`],
-  [`./${name}'`, `./${name}.js'`],
-]);
+const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
+const SPECIFIER = /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])(\.{1,2}\/[^"']+)\2/g;
 
-for (const file of [
-  "index.js",
-  "controllers.js",
-  "form.js",
-  "index.d.ts",
-  "controllers.d.ts",
-  "form.d.ts",
-]) {
-  const path = join(dist, file);
-  let source = await readFile(path, "utf8");
-  for (const [from, to] of replacements) source = source.split(from).join(to);
-  await writeFile(path, source, "utf8");
+async function files(dir) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await files(path)));
+    else if (/\.(js|d\.ts)$/.test(entry.name)) found.push(path);
+  }
+  return found;
+}
+
+for (const file of await files(dist)) {
+  const source = await readFile(file, "utf8");
+  const fixed = source.replace(SPECIFIER, (whole, lead, quote, specifier) => {
+    if (/\.(js|json)$/.test(specifier)) return whole;
+    const target = join(dirname(file), specifier);
+    const suffix = existsSync(`${target}.js`) ? ".js" : "/index.js";
+    return `${lead}${quote}${specifier}${suffix}${quote}`;
+  });
+  if (fixed !== source) await writeFile(file, fixed, "utf8");
 }
