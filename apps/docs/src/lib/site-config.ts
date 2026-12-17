@@ -1,5 +1,7 @@
 export const siteConfig = {
   name: "WeiUI",
+  /** The site's own address, without a trailing slash: the one place the app takes it from. */
+  url: "https://ui.wei-dev.com",
   description: "An accessibility-first, layered design system with WCAG AAA enforcement",
   githubUrl: "https://github.com/xiaooye/weiui",
   version: "0.0.1",

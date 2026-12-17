@@ -23,7 +23,7 @@ const withMDX = createMDX({
 });
 
 const nextConfig = {
-  pageExtensions: ["tsx", "mdx"],
+  pageExtensions: ["tsx", "ts", "mdx"],
   experimental: {
     optimizePackageImports: ["@weiui/react", "@weiui/headless"],
   },
