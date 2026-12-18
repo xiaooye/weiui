@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/form.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2dccf758eb2bd0a5
+// @generated dd88a1ffe7a658a2
 import {
   type FormFirstCheck,
   type FormOutput,
@@ -40,7 +40,7 @@ const family: Family = {
           w(x, node, x.c.getFormProps?.(), ["wui-form"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           el(
             x,
             pl,

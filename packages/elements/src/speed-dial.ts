@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 62df91538cee39a0
+// @generated 7c42e7f8e799d525
 import {
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
@@ -109,7 +109,7 @@ const family: Family = {
             w(x, node, x.c.getMenuProps?.(), ["wui-speed-dial__menu"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -153,7 +153,7 @@ const family: Family = {
                 });
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
           },

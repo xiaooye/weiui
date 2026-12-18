@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fdc6541a14e6abe3
+// @generated fe2b18cb0d2f2235
 import {
   AI_STRINGS,
   type CaretMeasure,
@@ -41,7 +41,7 @@ const family: Family = {
   root: {
     n: "PromptTrigger",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: { id: [2], triggers: [88], onSelect: [16], loop: [1, true], measureCaret: [16] },
     b: [[effects, [{ f: (x: X) => x.p("triggers"), run: (x: X) => x.c.syncResults?.() }]]],

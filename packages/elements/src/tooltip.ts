@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fd612d490982472e
+// @generated 7c7cc765cc51e6c2
 import { createTooltipController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
@@ -23,7 +23,7 @@ const family: Family = {
   root: {
     n: "Tooltip",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: {
       id: [2],
@@ -53,7 +53,7 @@ const family: Family = {
             w(x, node, x.c.getTriggerProps?.({ describedBy: attr(x, "aria-describedby") }), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -72,7 +72,7 @@ const family: Family = {
             w(x, node, x.c.getContentProps?.(), ["wui-tooltip__content"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

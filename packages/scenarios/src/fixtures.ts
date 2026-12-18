@@ -23,6 +23,8 @@ export const fixtureContracts = {
     'Three checkboxes, in order: "Accept terms" (unchecked), "Select all" (indeterminate), "Subscribe" (disabled, unchecked). Each named by its visible label.',
   switch:
     'Two switches, in order: "Wi-Fi" (off), "Airplane mode" (disabled, off). Each named by its visible label.',
+  "switch-track-labels":
+    'One switch "Dark mode" (off), named by its visible label, whose track shows the word "on" while it is on and "off" while it is off: its on and off labels, each the content of its slot, which say nothing to assistive technology.',
   dialog:
     'A button "Edit profile" that opens a modal dialog titled "Edit profile" with the description "Change your name, then save.", a text field "Name", and a button "Cancel" that closes it.',
   popover:

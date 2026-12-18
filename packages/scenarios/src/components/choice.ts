@@ -135,4 +135,17 @@ export const switchScenarios = defineScenarios("Switch", [
       expect.checked(airplane, false);
     },
   },
+  {
+    id: "track-labels-are-not-its-name",
+    title: "Words drawn on a switch's track add nothing to its name, and a click still toggles it",
+    fixture: "switch-track-labels",
+    async run(t) {
+      await t.mount("switch-track-labels");
+      const dark = t.getByRole("switch", { name: "Dark mode" });
+      expect.text("on", false);
+      expect.text("off", false);
+      await t.click(dark);
+      expect.checked(t.getByRole("switch", { name: "Dark mode" }), true);
+    },
+  },
 ]);

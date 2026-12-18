@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2b7d5dcbaa1825d3
+// @generated 82b8429438665ded
 import { AI_STRINGS, createMessageListController } from "@weiui/core/ai";
 import { announce, announcer } from "../runtime/ai.js";
 import { effects } from "../runtime/effects.js";
@@ -91,7 +91,7 @@ const family: Family = {
                       text(x, pl, "5", x.c.getHistoryStatusText?.());
                     },
                   );
-                  slot(x, pl, "default");
+                  slot(x, pl, "default", undefined, 1);
                 },
               );
             },

@@ -429,6 +429,9 @@ const written = {
   ]),
   checkbox: fixture(example("Checkbox")),
   switch: fixture(example("Switch")),
+  "switch-track-labels": fixture(
+    family("Switch", { label: "Dark mode", $slots: { onLabel: "on", offLabel: "off" } }),
+  ),
   dialog: fixture(example("Dialog")),
   popover: fixture([example("Popover"), button("Elsewhere")]),
   menu: fixture(
@@ -534,6 +537,15 @@ const written = {
       ),
     ),
   ]),
+  "field-control": fixture(
+    family(
+      "Field",
+      { error: "Required" },
+      part("label", {}, "Email"),
+      part("control", {}, tag("input", { type: "text" })),
+      part("description", {}, "Your work address."),
+    ),
+  ),
   "field-entry": fixture([
     family(
       "Field",
@@ -739,6 +751,13 @@ const written = {
   ),
   /* Fields: number, code and file fields, and a form that validates them. */
   "input-number": fixture(harness(example("InputNumber")), formHarness),
+  "input-number-affixes": fixture(
+    family("InputNumber", {
+      "aria-label": "Price",
+      locale: "en",
+      $slots: { prefix: "$", suffix: "USD" },
+    }),
+  ),
   "input-number-disabled": fixture(
     family("InputNumber", { "aria-label": "Guests", disabled: true, min: 1, max: 10, value: 3 }),
   ),
@@ -1254,6 +1273,7 @@ const written = {
     example("Label"),
     family("Link", { href: "#docs" }, "Docs ", example("VisuallyHidden")),
   ]),
+  "kbd-shortcut": fixture(family("Kbd", { shortcut: "mod+s" }, "Save")),
   status: fixture([
     example("Spinner"),
     family("Spinner", { label: "Saving" }),

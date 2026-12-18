@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 30db61407c7e2aee
+// @generated 0dd73cb55606c573
 import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
 import { ctx } from "./runtime/context.js";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./runtime/element.js";
 import { discover } from "./runtime/parts.js";
 import { registeredAt, registryAround } from "./runtime/registry.js";
-import { el, hide, lit, slot, use } from "./runtime/render.js";
+import { el, hide, lit, slot, unslot, use } from "./runtime/render.js";
 
 /** The events `<wui-breadcrumb>` and its parts dispatch. */
 export interface WuiBreadcrumbEventMap extends HTMLElementEventMap {}
@@ -81,7 +81,7 @@ const family: Family = {
               w(x, node, undefined, ["wui-breadcrumb__list"]);
             },
             (pl: Place) => {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             },
           );
         },
@@ -124,6 +124,7 @@ const family: Family = {
           );
         } else {
           hide(x, [["li", undefined, 1]]);
+          unslot(x, ["default"]);
         }
         if (
           trailEllipsisAfter(
@@ -181,6 +182,7 @@ const family: Family = {
           );
         } else {
           hide(x, [["span", undefined, 1]]);
+          unslot(x, ["default"]);
         }
         if (
           trailEllipsisAfter(

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 198dd61158e844ad
+// @generated 2f3e03c6782c0514
 import type { AccordionType } from "@weiui/core";
 import { createAccordionController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -32,7 +32,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-accordion"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -52,7 +52,7 @@ const family: Family = {
             w(x, node, x.c.getItemProps?.(x.p("value"), x.p("disabled")), ["wui-accordion__item"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -88,7 +88,7 @@ const family: Family = {
                 );
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
                 el(
                   x,
                   pl,
@@ -137,7 +137,7 @@ const family: Family = {
                 w(x, node, undefined, ["wui-accordion__content-inner"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
           },

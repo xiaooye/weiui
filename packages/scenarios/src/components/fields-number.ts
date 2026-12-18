@@ -185,7 +185,40 @@ export const inputNumberScenarios = defineScenarios("InputNumber", [
       expect.equal(valueNow(guests), "3", "aria-valuenow after a click on Increment");
     },
   },
+  {
+    id: "affixes-beside-the-value",
+    title:
+      "A prefix and a suffix stand on either side of the typed value, between the step buttons, and the spin button still steps",
+    fixture: "input-number-affixes",
+    async run(t) {
+      await t.mount("input-number-affixes");
+      const price = t.getByRole("spinbutton", { name: "Price" });
+      const decrement = t.getByRole("button", { name: "Decrement" });
+      const increment = t.getByRole("button", { name: "Increment" });
+      const order = [decrement, textNode(price, "$"), price, textNode(price, "USD"), increment];
+      expect.that(
+        order.every((node, at) => at === 0 || follows(order[at - 1] as Node, node)),
+        "in page order: Decrement, the prefix, the input, the suffix, Increment",
+      );
+      await t.click(increment);
+      expect.equal(valueNow(t.getByRole("spinbutton", { name: "Price" })), "1", "after Increment");
+    },
+  },
 ]);
+
+/** Whether `node` comes after `before` in the page. */
+const follows = (before: Node, node: Node) =>
+  (before.compareDocumentPosition(node) & before.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+/** The text node reading `text` in the component around `control` (the nearest group of buttons). */
+function textNode(control: Element, text: string): Node {
+  let box: Element | null = control.parentElement;
+  while (box && box.querySelectorAll("button").length < 2) box = box.parentElement;
+  const walker = control.ownerDocument.createTreeWalker(box ?? control, 4 /* text */);
+  for (let at = walker.nextNode(); at; at = walker.nextNode())
+    if ((at.nodeValue ?? "").trim() === text) return at;
+  throw new Error(`no text "${text}" around the spin button`);
+}
 
 const DIGITS = ["Digit 1", "Digit 2", "Digit 3", "Digit 4", "Digit 5", "Digit 6"];
 const digit = (t: Driver, position: number) =>

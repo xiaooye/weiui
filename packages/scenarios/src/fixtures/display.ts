@@ -10,6 +10,8 @@ export const displayFixtureContracts = {
     'In order: a paragraph (a plain `p`) reading "Run " then inline code "npm install" then " first."; then the code component as a block (its `inline` off) holding two lines of text, "pnpm add @weiui/core" and "pnpm build", separated by one line break and nothing else. After it, a button "After".',
   typography:
     'In order: a heading (level 1) "Release notes"; a text component (a paragraph, small and muted) reading "Version 2.0 is out."; a badge "New"; inline code "npm install"; a key (the keyboard component) "Esc"; a label component "Email", required (its required mark hidden from assistive technology), for the text input after it; and a link (a plain `a`, `href="#docs"`) holding the text "Docs" and, in a visually-hidden component, "(opens the documentation)".',
+  "kbd-shortcut":
+    'A key (the keyboard component) given the shortcut `mod+s` and, as its content, the text "Save": the shortcut is what it shows.',
   status:
     'In order: a spinner with its default name ("Loading"); a spinner labelled "Saving"; a progress bar labelled "Upload" at 40 of 100; an indeterminate progress bar labelled "Sync"; a skeleton of three text lines; a skeleton that is not visible (`visible` off) around the text "Loaded"; an empty state titled "No results" with the description "Try another search." and, as its action, a button "Clear filters".',
   timeline:

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 217a7f061664262e
+// @generated 4be2d47d9c41e980
 import {
   announceFormValue,
   fieldValidityProps,
@@ -68,7 +68,7 @@ const family: Family = {
           );
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (x.p("name") !== undefined) {
             const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
               for (const v of list(of)) {
@@ -165,7 +165,7 @@ const family: Family = {
             ]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

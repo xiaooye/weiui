@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 47beeba4b9110534
+// @generated 616f1f78c1ee2182
 import {
   comboboxStrings,
   fieldValidityProps,
@@ -46,7 +46,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-combobox"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (x.p("name") !== undefined) {
             hidden(x, x.c.getHiddenInputProps?.(x.p("name"), x.p("required"), x.p("disabled")));
           } else {
@@ -116,7 +116,7 @@ const family: Family = {
             );
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -141,7 +141,7 @@ const family: Family = {
             w(x, node, x.c.getItemProps?.(x.c.indexOf?.(x.p("value"))), ["wui-combobox__item"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -162,7 +162,7 @@ const family: Family = {
             w(x, node, x.c.getEmptyProps?.(), ["wui-combobox__empty"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

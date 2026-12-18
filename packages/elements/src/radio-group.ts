@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d0b2db88b0cff2f5
+// @generated cb0d8ab23ee53dd2
 import {
   announceFormValue,
   fieldValidityProps,
@@ -65,7 +65,7 @@ const family: Family = {
           formReset(x, node, "1", () => x.c.syncValue?.(x.p("defaultValue") ?? ""));
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           el(x, pl, "3", { m: ["input", "hiddenInput"], r: "formAnchor" }, (node: Element) => {
             w(x, node, undefined, [], {
               a: {

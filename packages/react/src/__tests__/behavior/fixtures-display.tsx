@@ -165,6 +165,7 @@ export const displayFixtures: Record<DisplayFixtureName, ComponentType> = {
   layout: LayoutFixture,
   "code-forms": CodeFormsFixture,
   typography: TypographyFixture,
+  "kbd-shortcut": () => <Kbd shortcut="mod+s">Save</Kbd>,
   status: StatusFixture,
   timeline: TimelineFixture,
   "search-input": SearchInputFixture,

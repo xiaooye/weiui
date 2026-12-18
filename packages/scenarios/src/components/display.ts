@@ -223,6 +223,25 @@ const kbdScenarios = defineScenarios("Kbd", [
       expect.equal(holderOf("Esc").localName, "kbd", "the element the key is in");
     },
   },
+  {
+    id: "shortcut-replaces-content",
+    title: "A key given a shortcut shows the shortcut, read key by key, instead of its content",
+    fixture: "kbd-shortcut",
+    async run(t) {
+      await t.mount("kbd-shortcut");
+      const keys = Array.from(document.querySelectorAll("kbd")).filter((each) =>
+        each.classList.contains("wui-kbd"),
+      );
+      expect.equal(keys.length, 1, "keys on the page");
+      const shown = (keys[0]?.textContent ?? "").replace(/\s+/g, " ").trim();
+      expect.that(/S/.test(shown), `the key shows the shortcut; it reads "${shown}"`);
+      expect.that(
+        !shown.includes("Save"),
+        `the key shows no content beside it; it reads "${shown}"`,
+      );
+      expect.text("Save", false);
+    },
+  },
 ]);
 
 const labelScenarios = defineScenarios("Label", [

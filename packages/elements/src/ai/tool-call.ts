@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d37a8b2d98e06946
+// @generated 6beed235a570073e
 import { AI_STRINGS, createToolCallController, type ToolCallStatus } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import { checks } from "../runtime/checks.js";
@@ -306,7 +306,7 @@ const family: Family = {
             w(x, node, x.c.getApprovalProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

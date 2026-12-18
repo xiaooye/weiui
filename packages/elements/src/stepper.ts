@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 060688febf840891
+// @generated a62abc8050b2316d
 import type { StepperOrientation } from "@weiui/core";
 import { createStepperController } from "@weiui/core/controllers";
 import { number } from "./runtime/collect.js";
@@ -17,7 +17,7 @@ import { math } from "./runtime/expr.js";
 import { hear, ls } from "./runtime/listens.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
-import { el, lit, slot, slotted, text } from "./runtime/render.js";
+import { el, lit, slot, slotted, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-step>` and its parts dispatch. */
 export interface WuiStepEventMap extends HTMLElementEventMap {
@@ -43,7 +43,7 @@ const family: Family = {
           ]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -80,6 +80,7 @@ const family: Family = {
                   slot(x, pl, "errorIcon", (pl: Place) => {
                     lit(x, pl, "7", "!");
                   });
+                  unslot(x, ["completedIcon", "icon"]);
                 } else {
                   if (
                     (x.c.getStepState?.(x.p("index") ?? x.n.i, x.p("error")) as unknown as Dyn)
@@ -88,11 +89,14 @@ const family: Family = {
                     slot(x, pl, "completedIcon", (pl: Place) => {
                       lit(x, pl, "10", "✓");
                     });
+                    unslot(x, ["icon"]);
                   } else {
                     slot(x, pl, "icon", (pl: Place) => {
                       text(x, pl, "12", math("+", x.p("index") ?? x.n.i, 1));
                     });
+                    unslot(x, ["completedIcon"]);
                   }
+                  unslot(x, ["errorIcon"]);
                 }
               },
             );
@@ -136,7 +140,7 @@ const family: Family = {
                 }
               },
             );
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

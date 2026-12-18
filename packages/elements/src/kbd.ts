@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/kbd.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 91e4df080f538bd3
+// @generated ffbc71625e15e202
 import { formatFor, formatShortcut, kbdStrings, semanticPart } from "@weiui/core";
 import {
   type Dyn,
@@ -11,7 +11,7 @@ import {
   type X,
 } from "./runtime/element.js";
 import { locale, platform } from "./runtime/provided.js";
-import { el, slot, text } from "./runtime/render.js";
+import { el, slot, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-kbd>` and its parts dispatch. */
 export interface WuiKbdEventMap extends HTMLElementEventMap {}
@@ -80,8 +80,9 @@ const family: Family = {
                 );
               },
             );
+            unslot(x, ["default"]);
           } else {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           }
         },
       );

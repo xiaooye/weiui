@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/label.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f2e4ff2435703bb3
+// @generated c648f96e7b46593f
 import { semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, lit, slot } from "./runtime/render.js";
@@ -36,7 +36,7 @@ const family: Family = {
           );
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (x.p("required")) {
             el(
               x,

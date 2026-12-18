@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2e19aa75e1dc5baf
+// @generated 1de1c7ec5f3b2b2a
 import { chipStrings, removeKeepingFocus, semanticPart } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import {
@@ -104,7 +104,7 @@ const family: Family = {
                     w(x, node, undefined, ["wui-chip__label"]);
                   },
                   (pl: Place) => {
-                    slot(x, pl, "default");
+                    slot(x, pl, "default", undefined, 1);
                   },
                 );
               },
@@ -204,7 +204,7 @@ const family: Family = {
                 w(x, node, undefined, ["wui-chip__label"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
             if (ls(x, "remove") && !x.p("disabled")) {

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated af65d20c86fa5065
+// @generated e556b379ae4c0d3a
 import { sidebarStrings } from "@weiui/core";
 import { createSidebarController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -39,7 +39,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-sidebar"], { d: { role: "complementary" } });
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -59,7 +59,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-sidebar__header"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -77,7 +77,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-sidebar__content"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -95,7 +95,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-sidebar__footer"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -182,7 +182,7 @@ const family: Family = {
                 w(x, node, undefined, ["wui-sidebar__label"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
           },
@@ -208,7 +208,7 @@ const family: Family = {
             w(x, node, x.c.getGroupProps?.(), ["wui-sidebar__group"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -226,7 +226,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-sidebar__group-label"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f375103e7136b588
+// @generated 84f265e0675d3d39
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { ctx } from "./runtime/context.js";
 import {
@@ -14,7 +14,7 @@ import {
 import { math } from "./runtime/expr.js";
 import { discover } from "./runtime/parts.js";
 import { registeredAt } from "./runtime/registry.js";
-import { el, slot, text } from "./runtime/render.js";
+import { el, slot, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-avatar>` and its parts dispatch. */
 export interface WuiAvatarEventMap extends HTMLElementEventMap {}
@@ -69,6 +69,7 @@ const family: Family = {
                 on: { error: () => x.so("failed", true) },
               });
             });
+            unslot(x, ["default"]);
           } else {
             slot(x, pl, "default", (pl: Place) => {
               if (x.p("name") !== undefined) {
@@ -123,7 +124,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-avatar__fallback"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

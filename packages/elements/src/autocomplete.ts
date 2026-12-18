@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 98cf6b4cd56b1cd4
+// @generated f354047567b74480
 import {
   announceFormValue,
   type CollectionItem,
@@ -342,7 +342,7 @@ const family: Family = {
             });
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

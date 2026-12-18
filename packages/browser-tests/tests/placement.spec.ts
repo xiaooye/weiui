@@ -5,6 +5,9 @@
  * describes). And it says which side it is on (`data-side`), with its arrow on the edge that faces
  * the trigger, also when the browser flipped it. Chromium places it with CSS anchor positioning, Firefox and WebKit by measuring
  * (`packages/core/src/layer.ts`); every runtime's tooltip is tried on each.
+ *
+ * And where a switch's track labels are drawn: the word for its state on its track, set as the
+ * stylesheet sets it (upper case), the other one not shown — whichever runtime wrote the markup.
  */
 import { expect, type Page, test } from "@playwright/test";
 
@@ -102,3 +105,54 @@ for (const runtime of RUNTIMES) {
     await save.click({ timeout: 10_000 });
   });
 }
+
+/** The switch of `switch-track-labels`, its track's box, and how each of its track labels is drawn. */
+async function trackLabels(page: Page) {
+  return page.evaluate(() => {
+    const input = document.querySelector('[role="switch"]') as Element;
+    const track = input.getBoundingClientRect();
+    const label = (text: string) => {
+      const holder = Array.from(input.closest(".wui-switch")?.querySelectorAll("*") ?? []).find(
+        (each) => each.children.length === 0 && each.textContent?.trim() === text,
+      ) as Element;
+      const style = getComputedStyle(holder);
+      const box = holder.getBoundingClientRect();
+      return {
+        transform: style.textTransform,
+        shown: Number(style.opacity) > 0,
+        onTrack:
+          box.left >= track.left - 1 &&
+          box.right <= track.right + 1 &&
+          box.top >= track.top - 1 &&
+          box.bottom <= track.bottom + 1,
+      };
+    };
+    return { on: label("on"), off: label("off") };
+  });
+}
+
+for (const runtime of RUNTIMES)
+  test(`${runtime} switch: its track labels are drawn on its track, in upper case, one at a time`, async ({
+    page,
+  }) => {
+    await page.goto(`/${runtime}.html?fixture=switch-track-labels`);
+    const dark = page.getByRole("switch", { name: "Dark mode" });
+    await dark.waitFor();
+    const off = await trackLabels(page);
+    expect(off.off, "the off label while off").toEqual({
+      transform: "uppercase",
+      shown: true,
+      onTrack: true,
+    });
+    expect(off.on.transform, "the on label's case").toBe("uppercase");
+    expect(off.on.shown, "the on label shown while off").toBe(false);
+    await dark.click();
+    await expect(dark).toBeChecked();
+    const on = await trackLabels(page);
+    expect(on.on, "the on label while on").toEqual({
+      transform: "uppercase",
+      shown: true,
+      onTrack: true,
+    });
+    expect(on.off.shown, "the off label shown while on").toBe(false);
+  });

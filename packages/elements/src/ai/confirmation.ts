@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f7fc579f718b96a0
+// @generated d7d4f23cf68d6236
 import { focusPart } from "@weiui/core";
 import { AI_STRINGS, type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
@@ -193,7 +193,7 @@ const family: Family = {
             w(x, node, x.c.getDetailsProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -304,7 +304,7 @@ const family: Family = {
             w(x, node, x.c.getEditorProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

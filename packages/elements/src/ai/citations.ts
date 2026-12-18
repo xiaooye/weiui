@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 999c26aa0ff193eb
+// @generated 1e555cf453ea30fb
 import { AI_STRINGS, createCitationsController, type SourcePart } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import {
@@ -28,7 +28,7 @@ const family: Family = {
   root: {
     n: "Citations",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: { id: [2], sources: [88], numbers: [16], linkTarget: [2, "_blank"], allowedProtocols: [8] },
     b: [

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated bd32e0469d514999
+// @generated 594478f21c2150a1
 import { AI_STRINGS, createReasoningController } from "@weiui/core/ai";
 import { active } from "../runtime/active.js";
 import { announcer } from "../runtime/ai.js";
@@ -39,7 +39,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), []);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -102,7 +102,7 @@ const family: Family = {
             w(x, node, x.c.getContentProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
             if (
               !((x.c.getRedactedProps?.() as unknown as Dyn)?.attributes as unknown as Dyn)?.hidden
             ) {

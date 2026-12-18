@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 1bab08e73349e106
+// @generated e1bccd81b9b92a9a
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -15,7 +15,7 @@ import {
   type X,
 } from "./runtime/element.js";
 import { refuse } from "./runtime/hooks.js";
-import { el, slot, slotted, text, use } from "./runtime/render.js";
+import { el, slot, slotted, text, unslot, use } from "./runtime/render.js";
 
 /** The events `<wui-button>` and its parts dispatch. */
 export interface WuiButtonEventMap extends HTMLElementEventMap {}
@@ -193,6 +193,7 @@ const family: Family = {
               },
             );
           } else {
+            unslot(x, ["startIcon"]);
           }
           el(
             x,

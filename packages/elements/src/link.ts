@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/link.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9494fb575f7c92e2
+// @generated c2d15bda87ad2d66
 import { isExternalHref, semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, lit, slot } from "./runtime/render.js";
@@ -35,7 +35,7 @@ const family: Family = {
           });
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (
             (x.p("external") ?? isExternalHref(x.p("href") as never)) &&
             x.p("showExternalIcon")

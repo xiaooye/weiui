@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3be4d408ce6e280d
+// @generated 6d8249b0dbff54a5
 import { bottomNavStrings, semanticPart } from "@weiui/core";
 import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
@@ -15,7 +15,7 @@ import {
 import { method } from "./runtime/expr.js";
 import { binding, lv } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
-import { el, slot, slotted, text } from "./runtime/render.js";
+import { el, slot, slotted, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-bottom-nav>` and its parts dispatch. */
 export interface WuiBottomNavEventMap extends HTMLElementEventMap {
@@ -50,7 +50,7 @@ const family: Family = {
           );
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -140,6 +140,7 @@ const family: Family = {
                 },
               );
             } else {
+              unslot(x, ["badge"]);
             }
             el(
               x,

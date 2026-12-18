@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9a78f664b1f2a4e8
+// @generated 4536c3255a32ba49
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -36,7 +36,7 @@ const family: Family = {
   root: {
     n: "Dialog",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: { modal: [1, true], id: [2], defaultOpen: [1, false, undefined, "open"] },
     sl: { default: [] },
@@ -54,7 +54,7 @@ const family: Family = {
             w(x, node, x.c.getTriggerProps?.(), ["wui-dialog__trigger"], { d: { type: "button" } });
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -89,7 +89,7 @@ const family: Family = {
             );
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -138,7 +138,7 @@ const family: Family = {
             w(x, node, x.c.getTitleProps?.(), ["wui-dialog__title"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -156,7 +156,7 @@ const family: Family = {
             w(x, node, x.c.getDescriptionProps?.(), ["wui-dialog__description"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

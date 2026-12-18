@@ -940,7 +940,7 @@ walks.
 - FieldLabel: `data-part="label"` on a `<label>`.
 - FieldDescription: `data-part="description"` on a `<p>`.
 - FieldControl: `data-part="control"` on a `<div>`.
-- Written by the element as needed: `<p data-part="error" class="wui-field__error">`, `<p data-part="success" class="wui-field__success">`, `<p data-part="validating" class="wui-field__validating">`, `<span data-part="required" class="wui-label__required">`, `<[object Object] data-part="control">`.
+- Written by the element as needed: `<p data-part="error" class="wui-field__error">`, `<p data-part="success" class="wui-field__success">`, `<p data-part="validating" class="wui-field__validating">`, `<span data-part="required" class="wui-label__required">`.
 - Attributes: `error`, `success`, `validating`, `required`, `disabled`, `name`.
 
 ```html
@@ -1539,7 +1539,7 @@ walks.
 `import { defineTooltip } from "@weiui/elements/tooltip";` Class `WuiTooltipElement`.
 
 - Tooltip renders no element of its own: the element holds its parts.
-- TooltipTrigger: `data-part="trigger"` on a `<[object Object]>`.
+- TooltipTrigger: `data-part="trigger"` on the consumer's own element.
 - TooltipContent: `data-part="content"` on a `<span>`; to `data-to`, inline `data-inline`.
 - TooltipArrow: `data-part="arrow"` on a `<span>`; size `data-size`.
 - Attributes: `open-delay`, `close-delay`, `side`, `align`, `offset`, `open`.

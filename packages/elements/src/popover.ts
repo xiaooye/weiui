@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 39693b903e477954
+// @generated fbc924739f01cb7e
 import { popoverStrings } from "@weiui/core";
 import { createPopoverController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -46,7 +46,7 @@ const family: Family = {
   root: {
     n: "Popover",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: {
       modal: [1, false],
@@ -75,7 +75,7 @@ const family: Family = {
             });
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -96,7 +96,7 @@ const family: Family = {
             ]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
