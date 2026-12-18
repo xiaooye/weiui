@@ -5,6 +5,8 @@
  * (`uses`, looked up in the host's component map) and how a node's props, state, children and
  * slots reach them. Plain mapping, no behavior: the components do the rest. Every adapter puts
  * `attrs` (the node's identity, for focus restoration and form errors) on its outermost element.
+ * These are the default catalog's; an opt-in group's adapters live in a module of their own
+ * (`overlays.tsx`), which only `@weiui/genui/react/extended` brings into a bundle.
  */
 
 import { LINK_REL } from "@weiui/core/ai";
@@ -12,7 +14,6 @@ import type { ComponentType, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
 import type { GenEvent, GenNode, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
-import { type NativePart, planPart } from "../render-plan";
 
 /**
  * A component of any props. `never` takes every component (a component's props are checked
@@ -28,7 +29,7 @@ export type ComponentMap = Record<string, AnyComponent>;
 
 /** What an adapter passes: any props. */
 type Open = ComponentType<Record<string, unknown>>;
-const open = (component: AnyComponent | undefined) => component as Open;
+export const open = (component: AnyComponent | undefined) => component as Open;
 
 export interface NodeState {
   readonly value: JsonValue | undefined;
@@ -57,6 +58,19 @@ export interface AdapterProps {
   readonly items: (part: string) => readonly CollectedItem[];
   /** What an item's child nodes render (a Splitter panel's content). */
   readonly contentOf: (item: CollectedItem) => ReactNode;
+  /** Fires an event of a collected item's own node (a menu item's `press`). */
+  readonly fireItem: (item: CollectedItem, event: GenEvent) => void;
+  /**
+   * The one child node of a part whose children are one node (an overlay's trigger), as the
+   * element its component's `asChild` merges props onto: they reach the child node's own element.
+   */
+  readonly onlyChild: ReactNode;
+  /**
+   * The props such a part merges onto this node's element (the trigger's state, handlers and
+   * ref), when this node is its one child: the adapter spreads them on its outermost element,
+   * under its own props, and runs its own handler first.
+   */
+  readonly handed: Readonly<Record<string, unknown>> | undefined;
 }
 
 export interface Adapter {
@@ -69,7 +83,7 @@ export interface Adapter {
   readonly render: ComponentType<AdapterProps>;
 }
 
-const omit = (props: Readonly<Record<string, JsonValue>>, ...names: string[]) => {
+export const omit = (props: Readonly<Record<string, JsonValue>>, ...names: string[]) => {
   const out: Record<string, JsonValue> = {};
   for (const [key, value] of Object.entries(props)) if (!names.includes(key)) out[key] = value;
   return out;
@@ -81,7 +95,13 @@ const list = (value: JsonValue | undefined): string[] =>
 const text = (value: JsonValue | undefined): string => (typeof value === "string" ? value : "");
 
 /** A part the component takes as data: its owner renders it. */
-const collected: Adapter = { uses: [], render: () => null };
+export const collected: Adapter = { uses: [], render: () => null };
+
+/** The identity of a collected item's node, for the element its owner draws for it. */
+export const itemAttrs = (item: CollectedItem) => ({
+  "data-genui-node": item.id,
+  "data-genui-instance": item.key,
+});
 
 /** A list's items as `{ value, label }` options, with what else each holds. */
 const optionsOf = (items: readonly CollectedItem[]) =>
@@ -95,7 +115,7 @@ const optionsOf = (items: readonly CollectedItem[]) =>
  * The node's attributes on an element of its own, for a component that takes none: what focus
  * restoration and forms find it by. The element has no box (`display: contents`) and no role.
  */
-function Contents({
+export function Contents({
   attrs,
   children,
 }: {
@@ -157,7 +177,7 @@ const treeOf = (items: readonly CollectedItem[]): TreeNodeData[] =>
   }));
 
 /** `<Name {...props}>{children}</Name>`. */
-function plain(name: string, takesChildren = true): Adapter {
+export function plain(name: string, takesChildren = true): Adapter {
   return {
     uses: [name],
     render: ({ C, props, attrs, children }) => {
@@ -173,40 +193,14 @@ function plain(name: string, takesChildren = true): Adapter {
   };
 }
 
-function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
+export function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
   const { label, ...rest } = props;
   return typeof label === "string" ? { ...rest, "aria-label": label } : rest;
 }
 
-function native(name: NativePart): Adapter {
-  return {
-    uses: [name],
-    render: ({ C, props, attrs, children, fire, state }) => {
-      const plan = planPart(name, props, state?.value);
-      const Part = open(C[plan.component]);
-      if (plan.checked !== undefined) {
-        return (
-          <Part
-            {...plan.props}
-            {...attrs}
-            checked={plan.checked}
-            onCheckedChange={(value: boolean) => state?.set(value)}
-          />
-        );
-      }
-      const events = plan.press ? { onClick: () => fire("press") } : {};
-      return (
-        <Part {...plan.props} {...attrs} {...events}>
-          {children}
-        </Part>
-      );
-    },
-  };
-}
-
 /** Adapters by catalog name: `Card`, `Card.header`. */
 export const adapters: Readonly<Record<string, Adapter>> = {
-  Stack: native("Stack"),
+  Stack: plain("Stack"),
   Grid: plain("Grid"),
   Container: plain("Container"),
   Card: plain("Card"),
@@ -214,8 +208,8 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   "Card.content": plain("CardContent"),
   "Card.footer": plain("CardFooter"),
   Divider: plain("Divider", false),
-  Heading: native("Heading"),
-  Text: native("Text"),
+  Heading: plain("Heading"),
+  Text: plain("Text"),
   Code: plain("Code"),
   Kbd: plain("Kbd"),
   Badge: plain("Badge"),
@@ -255,7 +249,27 @@ export const adapters: Readonly<Record<string, Adapter>> = {
       return <EmptyState {...props} {...attrs} action={slots.action} />;
     },
   },
-  Button: native("Button"),
+  Button: {
+    uses: ["Button"],
+    render: ({ C, props, attrs, children, fire, handed }) => {
+      const Button = open(C.Button);
+      const { onClick, ...given } = handed ?? {};
+      return (
+        <Button
+          {...given}
+          {...props}
+          type={props.type ?? "button"}
+          {...attrs}
+          onClick={(event: unknown) => {
+            fire("press");
+            if (typeof onClick === "function") onClick(event);
+          }}
+        >
+          {children}
+        </Button>
+      );
+    },
+  },
   Field: plain("Field"),
   "Field.label": plain("FieldLabel"),
   "Field.description": plain("FieldDescription"),
@@ -301,7 +315,20 @@ export const adapters: Readonly<Record<string, Adapter>> = {
       );
     },
   },
-  Switch: native("Switch"),
+  Switch: {
+    uses: ["Switch"],
+    render: ({ C, props, attrs, state }) => {
+      const Switch = open(C.Switch);
+      return (
+        <Switch
+          {...omit(props, "checked")}
+          {...attrs}
+          checked={state?.value === true}
+          onCheckedChange={(checked: boolean) => state?.set(checked)}
+        />
+      );
+    },
+  },
   RadioGroup: {
     uses: ["RadioGroup"],
     render: ({ C, props, attrs, state, children }) => {
@@ -624,7 +651,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
         <Stepper {...props} {...attrs}>
           {items("step").flatMap((step, index) => [
             ...(index === 0 ? [] : [<Separator key={`${step.key}-separator`} index={index - 1} />]),
-            <Step key={step.key} {...step.props} index={index} />,
+            <Step key={step.key} {...step.props} {...itemAttrs(step)} index={index} />,
           ])}
         </Stepper>
       );

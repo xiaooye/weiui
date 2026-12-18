@@ -31,12 +31,20 @@ export interface PropDecisions {
   readonly omit?: Readonly<Record<string, string>>;
   /** A prop a document knows by another name (a tree node's `id` is its item's `value`). */
   readonly rename?: Readonly<Record<string, string>>;
+  /**
+   * Takes its accessible name as a required `label` (its `aria-label`): an overlay's content that
+   * has no title part to name it, as a control without a visible label of its own does.
+   */
+  readonly named?: true;
 }
 
 export interface PartProfile extends PropDecisions {
   readonly description: string;
   readonly children: ChildrenRule;
   readonly accepts?: readonly string[];
+  /** The parts it must hold directly, by catalog name: what names it (`Dialog.title`). */
+  readonly requires?: readonly string[];
+  readonly events?: readonly GenEvent[];
 }
 
 export interface ComponentProfile extends PropDecisions {
@@ -54,6 +62,13 @@ export interface ComponentProfile extends PropDecisions {
   readonly parts?: Readonly<Record<string, PartProfile>>;
   readonly slots?: Readonly<Record<string, readonly string[]>>;
   readonly events?: readonly GenEvent[];
+  /**
+   * Opt-in, with the risk a host takes on by naming it: a document may use it only where the host
+   * asked for it (`createCatalog({ components })`), never by default.
+   */
+  readonly optIn?: string;
+  /** Only the React renderer draws it. */
+  readonly reactOnly?: true;
 }
 
 const oneOf = (...values: string[]): PropType => ({ type: "string", enum: values });
@@ -74,6 +89,27 @@ const itemsAreParts = "its items are its item children";
 const noIcons = "a mark the component draws: a document carries no icons";
 /** A list's item: read from the item type of the list prop (`AutoComplete:options`). */
 const listItem = { react: "AutoComplete:options", children: "none" } as const;
+
+/** The risk of every overlay, and why none is offered by default. */
+const overlayRisk =
+  "an overlay leaves the generated region: it could cover the host's interface and pass for it";
+/** Where an overlay's content renders: the host's page, not the document's. */
+const hostPlacement = "where the content renders is the host's page, not the document's";
+const placement = { to: hostPlacement, inline: hostPlacement };
+/** The part that opens an overlay: it holds the one Button that does, which takes its state. */
+const trigger = (description: string, ownDisabled = true): PartProfile => ({
+  description,
+  ...(ownDisabled ? { omit: { disabled: "the Button it holds is disabled or not" } } : {}),
+  children: "node",
+  accepts: ["Button"],
+});
+const arrow: PartProfile = {
+  description: "Points at the trigger.",
+  narrow: { size: int(4, 16) },
+  children: "none",
+};
+/** Where an anchored overlay sits beside its trigger. */
+const anchored = { offset: int(0, 32) };
 
 export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Stack: {
@@ -496,11 +532,103 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       panel: { description: "One panel.", children: "nodes", accepts: flow },
     },
   },
+
+  // Opt-in: a host gets these only by naming them.
+  Dialog: {
+    kind: "action",
+    description: "A window over the page that its trigger opens: a title, content, a close button.",
+    optIn: overlayRisk,
+    state: "open",
+    children: "nodes",
+    parts: {
+      trigger: trigger("Holds the one Button that opens the dialog."),
+      content: {
+        description: "The window: its Dialog.title, then anything.",
+        omit: placement,
+        children: "nodes",
+        accepts: flow,
+        requires: ["Dialog.title"],
+      },
+      title: { description: "Names the dialog.", children: "text" },
+      description: { description: "Says what the dialog is for.", children: "text" },
+      close: { description: "Closes the dialog: its text, or a close icon.", children: "text" },
+    },
+  },
+  Drawer: {
+    kind: "action",
+    description: "A panel that slides in from an edge of the page when its trigger is pressed.",
+    optIn: overlayRisk,
+    state: "open",
+    children: "nodes",
+    parts: {
+      trigger: trigger("Holds the one Button that opens the drawer."),
+      content: {
+        description: "The panel; `label` names it.",
+        named: true,
+        omit: placement,
+        children: "nodes",
+        accepts: flow,
+      },
+      close: { description: "Closes the drawer: its text, or a close icon.", children: "text" },
+    },
+  },
+  Popover: {
+    kind: "action",
+    description:
+      "Content beside its trigger that opens when it is pressed: details, a few controls.",
+    optIn: overlayRisk,
+    state: "open",
+    narrow: { ...anchored, collisionPadding: int(0, 32) },
+    children: "nodes",
+    parts: {
+      trigger: trigger("Holds the one Button that opens the popover."),
+      content: {
+        description: "What opens; `label` names it.",
+        named: true,
+        children: "nodes",
+        accepts: flow,
+      },
+      close: { description: "Closes the popover: its text, or a close icon.", children: "text" },
+      arrow,
+    },
+  },
+  Tooltip: {
+    kind: "action",
+    description: "A short hint shown while its trigger is hovered or focused.",
+    optIn: overlayRisk,
+    state: "open",
+    narrow: { ...anchored, openDelay: int(0, 2000), closeDelay: int(0, 2000) },
+    children: "nodes",
+    parts: {
+      trigger: trigger("Holds the one Button the hint is about.", false),
+      content: { description: "The hint: a few words.", omit: placement, children: "text" },
+    },
+  },
+  Menu: {
+    kind: "action",
+    description: "Actions in a list that its trigger opens: each item runs one.",
+    optIn: overlayRisk,
+    state: "open",
+    narrow: anchored,
+    children: "nodes",
+    parts: {
+      trigger: trigger("Holds the one Button that opens the menu."),
+      content: { description: "The list of items.", omit: placement, children: "nodes" },
+      item: {
+        description: "One action: give it an `on.press` action, as a Button.",
+        children: "text",
+        events: ["press"],
+      },
+      separator: { description: "A rule between groups of items.", children: "none" },
+      label: { description: "A heading over the items after it.", children: "text" },
+    },
+  },
 };
 
 /**
- * Stable components the registry lists that no document may use, each with its reason. The drift
- * test fails on a stable component that is in neither list: a new component is a decision.
+ * Stable components the registry lists that the catalog does not map yet, each with its reason
+ * (which becomes its `optIn` risk once it is mapped). The drift test fails on a stable component
+ * that is in neither list: a new component is a decision.
  */
 export const notExposed: Readonly<Record<string, string>> = {
   Portal: "renders outside the generated region",
@@ -510,18 +638,10 @@ export const notExposed: Readonly<Record<string, string>> = {
   SearchInput: "Input with type search: one way to say it",
   Spacer: "Stack and Grid gap: one way to say it",
   AspectRatio: "a frame for media (video, maps, embeds), which a document never carries",
-  Dialog:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Drawer:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Popover:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Tooltip:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Menu: "an overlay leaves the generated region: it could cover the host's interface and pass for it",
   Toast: "notifications belong to the host",
   Toaster: "notifications belong to the host",
-  TooltipProvider: "configures tooltips, which no document may use",
+  TooltipProvider:
+    "groups tooltips' delays across the page, the host's to set: a Tooltip works without it",
   AvatarGroup: "Avatars in a row Stack: one way to say it",
   CommandPalette: "the host's navigation",
   FileUpload: "files never come from a document",

@@ -120,7 +120,6 @@ export {
   resolveRef,
   type Scope,
 } from "./refs";
-export { planPart } from "./render-plan";
 export { documentSchema, patchSchema, type SchemaOptions } from "./schema";
 export {
   applyOp,

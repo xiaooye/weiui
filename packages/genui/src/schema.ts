@@ -194,6 +194,16 @@ function nodeSchema(
   if (entry.children === "text") properties.children = text;
   else if (entry.children === "nodes") properties.children = ids;
   else if (entry.children === "text-or-nodes") properties.children = { anyOf: [text, ids] };
+  else if (entry.children === "node") {
+    properties.children = {
+      type: "array",
+      items: { $ref: "#/$defs/id" },
+      minItems: 1,
+      maxItems: 1,
+    };
+  }
+  // No children of its own, but slots: what fills a slot is listed among its children.
+  else if (Object.keys(entry.slots).length > 0) properties.children = ids;
   const events = entry.events.filter((event) => GEN_EVENTS.includes(event));
   if (events.length > 0 && catalog.actions.size > 0) {
     properties.on = {

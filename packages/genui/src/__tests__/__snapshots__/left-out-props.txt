@@ -337,3 +337,106 @@ Splitter.panel.children: a node's children are its `children`
 Splitter.panels: a function or accessor in the specification
 Splitter.measure: a function or accessor in the specification
 Splitter.direction: a function or accessor in the specification
+Dialog.id: ids in the page belong to the host
+Dialog.open: its state: bind `open` to data
+Dialog.defaultOpen: its state: bind `open` to data
+Dialog.onOpenChange: a function
+Dialog.children: a node's children are its `children`
+Dialog.trigger.children: a node's children are its `children`
+Dialog.trigger.asChild: clones a child element, and a document has none
+Dialog.trigger.disabled: the Button it holds is disabled or not
+Dialog.content.onInteractOutside: a function
+Dialog.content.onEscapeKeyDown: a function
+Dialog.content.to: where the content renders is the host's page, not the document's
+Dialog.content.inline: where the content renders is the host's page, not the document's
+Dialog.content.children: a node's children are its `children`
+Dialog.content.asChild: clones a child element, and a document has none
+Dialog.title.children: a node's children are its `children`
+Dialog.title.asChild: clones a child element, and a document has none
+Dialog.description.children: a node's children are its `children`
+Dialog.description.asChild: clones a child element, and a document has none
+Dialog.close.children: a node's children are its `children`
+Dialog.close.asChild: clones a child element, and a document has none
+Dialog.component: not a prop of Dialog
+Dialog.outsideInteraction: not a prop of Dialog
+Dialog.closedContent: not a prop of Dialog
+Dialog.ignoreHandledEscape: not a prop of Dialog
+Dialog.locale: the document's locale applies
+Dialog.strings: no JSON form in the specification
+Drawer.id: ids in the page belong to the host
+Drawer.open: its state: bind `open` to data
+Drawer.defaultOpen: its state: bind `open` to data
+Drawer.onOpenChange: a function
+Drawer.children: a node's children are its `children`
+Drawer.trigger.children: a node's children are its `children`
+Drawer.trigger.asChild: clones a child element, and a document has none
+Drawer.trigger.disabled: the Button it holds is disabled or not
+Drawer.content.onInteractOutside: a function
+Drawer.content.onEscapeKeyDown: a function
+Drawer.content.to: where the content renders is the host's page, not the document's
+Drawer.content.inline: where the content renders is the host's page, not the document's
+Drawer.content.children: a node's children are its `children`
+Drawer.content.asChild: clones a child element, and a document has none
+Drawer.close.children: a node's children are its `children`
+Drawer.close.asChild: clones a child element, and a document has none
+Drawer.swipeable: a function or accessor in the specification
+Drawer.direction: not a prop of Drawer
+Drawer.closedContent: not a prop of Drawer
+Drawer.locale: the document's locale applies
+Drawer.strings: no JSON form in the specification
+Drawer.ignoreHandledEscape: not a prop of Drawer
+Drawer.outsideInteraction: not a prop of Drawer
+Popover.id: ids in the page belong to the host
+Popover.open: its state: bind `open` to data
+Popover.defaultOpen: its state: bind `open` to data
+Popover.onOpenChange: a function
+Popover.children: a node's children are its `children`
+Popover.trigger.children: a node's children are its `children`
+Popover.trigger.asChild: clones a child element, and a document has none
+Popover.trigger.disabled: the Button it holds is disabled or not
+Popover.content.onInteractOutside: a function
+Popover.content.onEscapeKeyDown: a function
+Popover.content.onOpenAutoFocus: a function
+Popover.content.onCloseAutoFocus: a function
+Popover.content.children: a node's children are its `children`
+Popover.content.asChild: clones a child element, and a document has none
+Popover.close.children: a node's children are its `children`
+Popover.close.asChild: clones a child element, and a document has none
+Popover.arrow.children: a node's children are its `children`
+Popover.closedContent: not a prop of Popover
+Popover.ignoreHandledEscape: not a prop of Popover
+Popover.locale: the document's locale applies
+Popover.strings: no JSON form in the specification
+Tooltip.id: ids in the page belong to the host
+Tooltip.open: its state: bind `open` to data
+Tooltip.defaultOpen: its state: bind `open` to data
+Tooltip.onOpenChange: a function
+Tooltip.children: a node's children are its `children`
+Tooltip.trigger.children: a node's children are its `children`
+Tooltip.content.to: where the content renders is the host's page, not the document's
+Tooltip.content.inline: where the content renders is the host's page, not the document's
+Tooltip.content.children: a node's children are its `children`
+Tooltip.content.asChild: clones a child element, and a document has none
+Tooltip.group: no JSON form in the specification
+Tooltip.scheduler: a function or accessor in the specification
+Menu.id: ids in the page belong to the host
+Menu.open: its state: bind `open` to data
+Menu.defaultOpen: its state: bind `open` to data
+Menu.onOpenChange: a function
+Menu.children: a node's children are its `children`
+Menu.trigger.children: a node's children are its `children`
+Menu.trigger.asChild: clones a child element, and a document has none
+Menu.trigger.disabled: the Button it holds is disabled or not
+Menu.content.to: where the content renders is the host's page, not the document's
+Menu.content.inline: where the content renders is the host's page, not the document's
+Menu.content.children: a node's children are its `children`
+Menu.content.asChild: clones a child element, and a document has none
+Menu.item.onSelect: a function
+Menu.item.children: a node's children are its `children`
+Menu.separator.children: a node's children are its `children`
+Menu.label.children: a node's children are its `children`
+Menu.label.asChild: clones a child element, and a document has none
+Menu.loop: not a prop of Menu
+Menu.highlightOnOpen: not a prop of Menu
+Menu.triggerAction: not a prop of Menu
+Menu.closedContent: not a prop of Menu

@@ -24,9 +24,17 @@
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
     },
+    "./extended": {
+      "types": "./dist/extended.d.ts",
+      "import": "./dist/extended.js"
+    },
     "./react/standard": {
       "types": "./dist/react/standard.d.ts",
       "import": "./dist/react/standard.js"
+    },
+    "./react/extended": {
+      "types": "./dist/react/extended.d.ts",
+      "import": "./dist/react/extended.js"
     }
   },
   "files": [

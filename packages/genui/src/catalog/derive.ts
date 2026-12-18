@@ -281,6 +281,8 @@ export const DOM_ATTRIBUTES: Readonly<Record<string, (context: AttributeContext)
 
 /** A control without a visible label of its own takes its accessible name as `label`. */
 const ACCESSIBLE_NAME = "Accessible name, when no Field.label names it.";
+/** A part a profile marks `named`: its `label` is what assistive technology announces it by. */
+const OWN_NAME = "Its accessible name: what a screen reader announces it by.";
 
 /** Props whose strings are URLs, by name, and the check each passes. */
 const FORMATS: Readonly<Record<string, "url" | "image">> = { href: "url", src: "image" };
@@ -368,7 +370,7 @@ export function deriveProps(input: EntryInput): {
       }
       if (prop.inherited) {
         if (prop.name === "aria-label") {
-          if (kind !== "control" || ownLabel) continue;
+          if ((kind !== "control" && decisions.named !== true) || ownLabel) continue;
           as = "label";
         } else if (
           DOM_ATTRIBUTES[prop.name]?.(context) !== true &&
@@ -444,14 +446,17 @@ export function deriveProps(input: EntryInput): {
       ) {
         throw new Error(`${name}.${as}: a URL prop with no format (give it one in FORMATS)`);
       }
+      const ownName = as === "label" && prop.name === "aria-label" && decisions.named === true;
       const description =
         as === "label" && prop.name === "aria-label"
-          ? ACCESSIBLE_NAME
+          ? ownName
+            ? OWN_NAME
+            : ACCESSIBLE_NAME
           : (specified?.description ?? firstSentence(prop.description));
       props[as] = {
         type,
         ...(description === undefined ? {} : { description }),
-        ...(!prop.optional && !prop.inherited ? { required: true as const } : {}),
+        ...((!prop.optional && !prop.inherited) || ownName ? { required: true as const } : {}),
         source: specified === undefined ? "runtime" : "spec",
       };
     }
@@ -464,6 +469,9 @@ export function deriveProps(input: EntryInput): {
   }
   for (const prop of Object.keys(decisions.rename ?? {})) {
     if (!renamed.has(prop)) throw new Error(`${name}.${prop}: renamed, but not a prop`);
+  }
+  if (decisions.named === true && props.label === undefined) {
+    throw new Error(`${name}: named, but ${exports.join("/")} takes no aria-label`);
   }
   return { props, considered: seen };
 }
@@ -567,7 +575,8 @@ export function deriveCatalog({
         accepts: [...(partProfile.accepts ?? [])],
         parent: exposedParent(name, part, spec, exposed),
         slots: {},
-        events: [],
+        events: [...(partProfile.events ?? [])],
+        ...(partProfile.requires === undefined ? {} : { requires: [...partProfile.requires] }),
       });
     }
     // The specification's options no prop or part took: each with the reason.
@@ -604,14 +613,28 @@ export function deriveCatalog({
       accepts: [...(profile.accepts ?? [])],
       slots: profile.slots ?? {},
       events: profile.events ?? [],
+      ...(profile.optIn === undefined ? {} : { optIn: { risk: profile.optIn } }),
+      ...(profile.reactOnly === true ? { reactOnly: true as const } : {}),
     };
     const all = [root, ...partEntries];
     for (const part of partEntries) {
       const parent = all.find((candidate) => candidate.name === part.parent);
-      if (parent === undefined || parent.children === "none" || parent.children === "text") {
-        throw new Error(`${part.name}: its parent ${part.parent} takes no child nodes`);
+      if (
+        parent === undefined ||
+        parent.children === "none" ||
+        parent.children === "text" ||
+        parent.children === "node"
+      ) {
+        throw new Error(`${part.name}: its parent ${part.parent} takes no child parts`);
       }
       (parent.accepts as string[]).unshift(part.name);
+    }
+    for (const part of partEntries) {
+      for (const required of part.requires ?? []) {
+        if (!partEntries.some((child) => child.name === required && child.parent === part.name)) {
+          throw new Error(`${part.name}: requires ${required}, which is not a part it holds`);
+        }
+      }
     }
     components.push(...all);
   }

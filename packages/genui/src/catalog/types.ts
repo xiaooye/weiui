@@ -43,7 +43,8 @@ export interface PropDef {
 /** What a component's place in a layout is, for the `accepts` rules (`@flow`, `@inline`…). */
 export type ComponentKind = "layout" | "content" | "inline" | "control" | "action" | "part";
 
-export type ChildrenRule = "none" | "text" | "nodes" | "text-or-nodes";
+/** `node`: exactly one child node (an overlay's trigger, which holds the Button that opens it). */
+export type ChildrenRule = "none" | "text" | "nodes" | "text-or-nodes" | "node";
 
 /** One component or part, as the generated catalog data holds it. */
 export interface CatalogComponentData {
@@ -66,6 +67,15 @@ export interface CatalogComponentData {
   /** Named slots → what may fill each. */
   readonly slots: Readonly<Record<string, readonly string[]>>;
   readonly events: readonly GenEvent[];
+  /** For a part: the parts it must hold directly (a dialog's content, the title that names it). */
+  readonly requires?: readonly string[];
+  /**
+   * Present on a component a host gets only by naming it (`createCatalog({ components })`), never
+   * by default; `risk` is what the host takes on by doing so. Its parts follow it.
+   */
+  readonly optIn?: { readonly risk: string };
+  /** Only the React renderer (`@weiui/genui/react`) draws it. */
+  readonly reactOnly?: true;
 }
 
 export interface CatalogData {

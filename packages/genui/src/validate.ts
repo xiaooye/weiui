@@ -1033,7 +1033,12 @@ function checkChildren(
 ): readonly string[] | string {
   const rule = entry.children;
   const wantsText = rule === "text" || rule === "text-or-nodes";
-  const wantsNodes = rule === "nodes" || rule === "text-or-nodes";
+  // A component with slots lists what fills them among its children, whatever else it takes.
+  const wantsNodes =
+    rule === "nodes" ||
+    rule === "text-or-nodes" ||
+    rule === "node" ||
+    (rule === "none" && Object.keys(entry.slots).length > 0);
   if (raw === undefined) return wantsNodes && !wantsText ? [] : rule === "none" ? [] : "";
   if (typeof raw === "string") {
     if (!wantsText) {
@@ -1318,8 +1323,23 @@ function refusal(
       `${parent.component} cannot hold ${child.component}.`,
       entry.accepts.size > 0
         ? `${parent.component} holds: ${list(entry.accepts)}.`
-        : `${parent.component} holds no child nodes.`,
+        : Object.keys(entry.slots).length > 0
+          ? `${parent.component} holds nodes only in its slots: give "${child.id}" "slot": ${Object.keys(
+              entry.slots,
+            )
+              .map((name) => `"${name}"`)
+              .join(" or ")}.`
+          : `${parent.component} holds no child nodes.`,
       parent.id,
+    );
+  }
+  if (entry.children === "node" && child.each !== undefined) {
+    return genError(
+      "invalid-repeat",
+      `nodes.${child.id}.each`,
+      `"${child.id}" is the one child of ${parent.component}: it cannot repeat.`,
+      "Leave each out.",
+      child.id,
     );
   }
   return undefined;
@@ -1475,7 +1495,17 @@ export function buildTree(
         if (partial && !nodes.has(childId)) kept.push(childId);
         continue;
       }
-      const refused = refusal(node, entry, child, catalog);
+      const refused =
+        refusal(node, entry, child, catalog) ??
+        (entry.children === "node" && child.slot === undefined && kept.length > 0
+          ? genError(
+              "invalid-children",
+              `nodes.${node.id}.children`,
+              `${node.component} holds exactly one child node.`,
+              `Keep "${kept[0]}" and remove "${childId}".`,
+              node.id,
+            )
+          : undefined);
       if (refused !== undefined) {
         // A child still being written may yet say which slot it fills: it holds its place.
         if (partial && child.streaming) kept.push(childId);
@@ -1517,6 +1547,30 @@ export function buildTree(
         }
       }
       visits.push({ node: child, reach: inner, dropEmpty: childDropsEmpty });
+    }
+    if (!partial && entry.children === "node" && kept.length === 0) {
+      errors.push(
+        genError(
+          "invalid-children",
+          `nodes.${node.id}.children`,
+          `${node.component} holds exactly one child node; it has none.`,
+          `List the id of one ${list(entry.accepts)}.`,
+          node.id,
+        ),
+      );
+    }
+    for (const required of partial ? [] : (entry.requires ?? [])) {
+      if (!kept.some((id) => nodes.get(id)?.component === required)) {
+        errors.push(
+          genError(
+            "invalid-children",
+            `nodes.${node.id}.children`,
+            `${node.component} needs a ${required}: it is what names it.`,
+            `Add a ${required} node and list its id first.`,
+            node.id,
+          ),
+        );
+      }
     }
     out.set(node.id, adjust(node, kept, slots, drop));
     for (const next of visits) visit(next.node, depth + 1, next.reach, next.dropEmpty);

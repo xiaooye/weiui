@@ -19,6 +19,7 @@ import { AiProvider, Confirmation, useAnnouncer } from "@weiui/react/ai";
 import {
   Component,
   createContext,
+  forwardRef,
   memo,
   type ReactNode,
   Suspense,
@@ -102,6 +103,11 @@ export interface GenUIProps {
   readonly catalog: Catalog;
   /** The components to render with, by `@weiui/react` export name (`standardComponents`). */
   readonly components: ReactComponents;
+  /**
+   * Adapters for the opt-in components the catalog allows, by catalog name (`extendedAdapters`
+   * from `@weiui/genui/react/extended`). They add to the built-in ones, never replace one.
+   */
+  readonly adapters?: Readonly<Record<string, Adapter>>;
   /** A whole document: validated here in tolerant mode. */
   readonly document?: GenDocumentInput | GenTree;
   /** A stream (`createDocumentStream`, `createPatchStream`): rendered as it grows. */
@@ -206,6 +212,7 @@ function createMarks(): FormMarks {
 interface RenderContext {
   readonly catalog: Catalog;
   readonly components: ReactComponents;
+  readonly adapters: Readonly<Record<string, Adapter>>;
   readonly source: GenSource;
   readonly data: DataStore;
   readonly local: LocalStore;
@@ -226,6 +233,26 @@ interface RenderContext {
 const Context = createContext<RenderContext | null>(null);
 /** The item a node inside a repeat shows. */
 const ScopeContext = createContext<Scope | undefined>(undefined);
+/** The props an `asChild` part merges onto its one child, for the node with this id. */
+const HandedContext = createContext<
+  { readonly id: string; readonly props: Readonly<Record<string, unknown>> } | undefined
+>(undefined);
+
+/**
+ * A part's one child node (`children: "node"`), as the element its component's `asChild` merges
+ * props onto: it hands them, the ref with them, to that node, whose adapter puts them on its own
+ * element. An overlay's trigger so gives its Button the state, handlers and anchor it needs.
+ */
+const Handed = forwardRef<unknown, { readonly node: string }>(function Handed(
+  { node, ...props },
+  ref,
+) {
+  return (
+    <HandedContext.Provider value={{ id: node, props: { ...props, ref } }}>
+      <NodeView id={node} />
+    </HandedContext.Provider>
+  );
+});
 
 function useRender(): RenderContext {
   const context = useContext(Context);
@@ -543,7 +570,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   const entry = catalog.components.get(node.component);
   const resolved = useResolved(node, entry, scope);
   const key = instanceKey(node.id, scope);
-  const collected = useCollected(key, entry?.component, adapters[node.component]?.collects);
+  const adapter: Adapter | undefined = context.adapters[node.component];
+  const collected = useCollected(key, entry?.component, adapter?.collects);
+  const handed = useContext(HandedContext);
   const marked = useSyncExternalStore(
     marks.subscribe,
     () => marks.get().has(key),
@@ -560,7 +589,6 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       />
     );
   }
-  const adapter: Adapter | undefined = adapters[node.component];
   if (entry === undefined || adapter === undefined) {
     return <Note id={node.id} text={strings.unavailable} kind="unavailable" />;
   }
@@ -572,14 +600,24 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     C[name] = found;
   }
 
-  const fire = (event: GenEvent, values?: JsonObject) => {
-    const result = dispatcher.dispatch(node, event, store.get(), {
-      ...(scope === undefined ? {} : { scope }),
+  const dispatch = (
+    target: GenNode,
+    where: Scope | undefined,
+    event: GenEvent,
+    values?: JsonObject,
+  ) => {
+    const result = dispatcher.dispatch(target, event, store.get(), {
+      ...(where === undefined ? {} : { scope: where }),
       locale: context.locale(),
       ...(context.timeZone === undefined ? {} : { timeZone: context.timeZone }),
       ...(values === undefined ? {} : { values }),
     });
     if (result.status === "rejected") reject(result.errors);
+  };
+  const fire = (event: GenEvent, values?: JsonObject) => dispatch(node, scope, event, values);
+  const fireItem = (item: CollectedItem, event: GenEvent) => {
+    const found = findInstance(context.plan.get().root, item.key);
+    if (found !== undefined) dispatch(found.node, item.scope, event);
   };
   const stateProp = entry.state;
   const props: Record<string, JsonValue> = { ...resolved.props };
@@ -639,6 +677,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       ))}
     </ScopeContext.Provider>
   );
+  const only = entry.children === "node" ? node.children[0] : undefined;
   const Render = adapter.render;
   const rendered = (
     <Render
@@ -654,6 +693,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       labelOf={labelOf}
       items={items}
       contentOf={contentOf}
+      fireItem={fireItem}
+      onlyChild={only === undefined ? undefined : <Handed node={only} />}
+      handed={handed?.id === node.id ? handed.props : undefined}
     >
       {children}
     </Render>
@@ -800,6 +842,12 @@ export function GenUI(props: GenUIProps) {
 
 function Renderer(props: GenUIProps) {
   const { catalog, components, document, stream, label, className } = props;
+  const extra = props.adapters;
+  // The host's adapters add to the built-in ones: a built-in one is never replaced.
+  const allAdapters = useMemo(
+    () => (extra === undefined ? adapters : { ...extra, ...adapters }),
+    [extra],
+  );
   const politeness = props.politeness ?? "polite";
   const latest = useRef(props);
   latest.current = props;
@@ -898,6 +946,7 @@ function Renderer(props: GenUIProps) {
     return {
       catalog,
       components,
+      adapters: allAdapters,
       source,
       data,
       local,
@@ -915,6 +964,7 @@ function Renderer(props: GenUIProps) {
   }, [
     catalog,
     components,
+    allAdapters,
     source,
     data,
     local,

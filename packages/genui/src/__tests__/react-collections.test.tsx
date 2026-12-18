@@ -4,6 +4,7 @@ import { componentRegistry } from "@weiui/core/registry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_COMPONENTS } from "../catalog/catalog";
 import { notExposed } from "../catalog/profiles";
+import { OPT_IN_COMPONENTS } from "../extended";
 import type { GenDocumentInput, GenNodeInput, JsonObject } from "../format";
 import { GenUI } from "../react";
 import { adapters } from "../react/adapters";
@@ -45,11 +46,13 @@ const lastData = (onDataChange: ReturnType<typeof vi.fn>) =>
   onDataChange.mock.calls.at(-1)?.[0] as JsonObject;
 
 describe("the catalog", () => {
-  it("maps every stable component but the design boundaries, each drawn by the standard map", () => {
+  it("maps every stable component not left out, the default ones drawn by the standard map", () => {
     const stable = componentRegistry.filter((entry) => entry.status === "stable");
     for (const entry of stable) {
       expect(
-        DEFAULT_COMPONENTS.includes(entry.name) || notExposed[entry.name] !== undefined,
+        DEFAULT_COMPONENTS.includes(entry.name) ||
+          Object.hasOwn(OPT_IN_COMPONENTS, entry.name) ||
+          notExposed[entry.name] !== undefined,
         entry.name,
       ).toBe(true);
     }
@@ -341,6 +344,21 @@ describe("GenUI value pickers", () => {
     // The steps before the active one are done; a separator sits between each two.
     expect(container.querySelectorAll('[data-part="step"][data-completed]').length).toBe(2);
     expect(container.querySelectorAll('[data-part="separator"]').length).toBe(2);
+  });
+
+  it("marks each of a Stepper's steps with its node, as every node is", () => {
+    const { container } = view({
+      document: page(
+        [
+          { id: "steps", component: "Stepper", children: ["cart", "pay"] },
+          { id: "cart", component: "Stepper.step", props: { label: "Cart" } },
+          { id: "pay", component: "Stepper.step", props: { label: "Pay" } },
+        ],
+        {},
+      ),
+    });
+    const steps = [...container.querySelectorAll('[data-part="step"]')];
+    expect(steps.map((step) => step.getAttribute("data-genui-node"))).toEqual(["cart", "pay"]);
   });
 });
 

@@ -55,6 +55,8 @@ function childrenText(entry: CatalogComponent, flow: ReadonlySet<string>): strin
       return "no children";
     case "text":
       return "children: text";
+    case "node":
+      return `children: the id of one ${[...entry.accepts].join("|")}`;
     default: {
       const own = [...entry.accepts].filter((name) => !flow.has(name));
       const all = [...flow].every((name) => entry.accepts.has(name));
@@ -107,6 +109,8 @@ export function describeCatalog(catalog: Catalog): string {
             .join(", ")}`
         : "",
       entry.events.length > 0 ? `events ${entry.events.join(", ")}` : "",
+      // An opt-in component's risk, once: what the host allowed it despite.
+      entry.optIn === undefined ? "" : `Opt-in, mind the risk: ${entry.optIn.risk}`,
     ].filter((part) => part !== "");
     lines.push(`- ${parts.join(". ")}.`);
   }
