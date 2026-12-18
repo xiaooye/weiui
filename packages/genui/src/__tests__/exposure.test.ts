@@ -79,7 +79,7 @@ describe("the default catalog", () => {
 
 describe("opt-in components", () => {
   it("lists each overlay with the risk a host takes on, and the catalog keeps it", () => {
-    expect(Object.keys(OPT_IN_COMPONENTS)).toEqual(OVERLAYS);
+    expect(Object.keys(OPT_IN_COMPONENTS)).toEqual(expect.arrayContaining(OVERLAYS));
     expect(OPT_IN_COMPONENTS.Dialog).toMatch(/could cover the host's interface/);
     expect(overlays.components.get("Menu")?.optIn?.risk).toBe(OPT_IN_COMPONENTS.Menu);
     expect(overlays.components.get("Menu.item")?.optIn).toBeUndefined();

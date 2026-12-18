@@ -11,6 +11,19 @@
  */
 
 import {
+  AppBar,
+  AppBarActions,
+  AppBarBrand,
+  AppBarLink,
+  AppBarNav,
+  AspectRatio,
+  AvatarGroup,
+  BottomNav,
+  BottomNavItem,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbSeparator,
+  CommandPalette,
   Dialog,
   DialogClose,
   DialogContent,
@@ -21,6 +34,9 @@ import {
   DrawerClose,
   DrawerContent,
   DrawerTrigger,
+  FileUpload,
+  InputOTP,
+  Label,
   Menu,
   MenuContent,
   MenuItem,
@@ -32,15 +48,56 @@ import {
   PopoverClose,
   PopoverContent,
   PopoverTrigger,
+  Portal,
+  SearchInput,
+  Sidebar,
+  SidebarGroup,
+  SidebarItem,
+  SidebarSubMenu,
+  SidebarTrigger,
+  Spacer,
+  SpeedDial,
+  SpeedDialAction,
+  Toast,
+  Toaster,
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
+  VisuallyHidden,
 } from "@weiui/react";
 import type { Adapter, ReactComponents } from "./adapters";
+import { hostAdapters } from "./host";
+import { layoutAdapters } from "./layout";
+import { navigationAdapters } from "./navigation";
 import { overlayAdapters } from "./overlays";
 
 /** Every `@weiui/react` component the opt-in components render with, by export name. */
 export const extendedComponents: ReactComponents = {
+  CommandPalette,
+  FileUpload,
+  InputOTP,
+  Toast,
+  Toaster,
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbSeparator,
+  AppBar,
+  AppBarActions,
+  AppBarBrand,
+  AppBarLink,
+  AppBarNav,
+  BottomNav,
+  BottomNavItem,
+  Sidebar,
+  SidebarGroup,
+  SidebarItem,
+  SidebarSubMenu,
+  SidebarTrigger,
+  SpeedDial,
+  SpeedDialAction,
+  AspectRatio,
+  AvatarGroup,
   Dialog,
   DialogClose,
   DialogContent,
@@ -51,6 +108,7 @@ export const extendedComponents: ReactComponents = {
   DrawerClose,
   DrawerContent,
   DrawerTrigger,
+  Label,
   Menu,
   MenuContent,
   MenuItem,
@@ -62,10 +120,20 @@ export const extendedComponents: ReactComponents = {
   PopoverClose,
   PopoverContent,
   PopoverTrigger,
+  Portal,
+  SearchInput,
+  Spacer,
   Tooltip,
   TooltipContent,
+  TooltipProvider,
   TooltipTrigger,
+  VisuallyHidden,
 };
 
 /** The opt-in components' adapters, by catalog name: `<GenUI adapters>`. */
-export const extendedAdapters: Readonly<Record<string, Adapter>> = { ...overlayAdapters };
+export const extendedAdapters: Readonly<Record<string, Adapter>> = {
+  ...hostAdapters,
+  ...layoutAdapters,
+  ...navigationAdapters,
+  ...overlayAdapters,
+};

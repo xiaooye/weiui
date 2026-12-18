@@ -44,6 +44,11 @@ export interface PartProfile extends PropDecisions {
   readonly accepts?: readonly string[];
   /** The parts it must hold directly, by catalog name: what names it (`Dialog.title`). */
   readonly requires?: readonly string[];
+  /**
+   * The exposed part it must sit directly in, where the specification does not say (a component
+   * with no controller, or whose items sit in a group the specification leaves at the root).
+   */
+  readonly parent?: string;
   readonly events?: readonly GenEvent[];
 }
 
@@ -89,6 +94,14 @@ const itemsAreParts = "its items are its item children";
 const noIcons = "a mark the component draws: a document carries no icons";
 /** A list's item: read from the item type of the list prop (`AutoComplete:options`). */
 const listItem = { react: "AutoComplete:options", children: "none" } as const;
+
+const inputPurpose =
+  "autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them";
+/** Where content renders outside the document's own place: the host's page. */
+const hostPlace = "where the content renders is the host's page, not the document's";
+
+/** A toast stacks and expands inside its Toaster, which places it. */
+const stackPlace = "the Toaster that stacks toasts places each one: a lone toast has no stack";
 
 /** The risk of every overlay, and why none is offered by default. */
 const overlayRisk =
@@ -245,10 +258,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     kind: "control",
     description: "One line of text.",
     narrow: { type: oneOf("text", "email", "password", "search", "tel", "url", "number") },
-    omit: {
-      purpose:
-        "autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them",
-    },
+    omit: { purpose: inputPurpose },
     state: "value",
     children: "none",
     events: ["change"],
@@ -623,6 +633,271 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       label: { description: "A heading over the items after it.", children: "text" },
     },
   },
+
+  Spacer: {
+    kind: "layout",
+    description: "Takes up the free space in a row or column.",
+    optIn: "Stack and Grid gap already space things: a second way to say it, with an empty element",
+    children: "none",
+  },
+  AspectRatio: {
+    kind: "layout",
+    description: "Holds its one child to a ratio of width to height.",
+    optIn:
+      "a frame for media (video, maps, embeds), which a document never carries: it only holds one child to a ratio",
+    narrow: { ratio: { type: "number", minimum: 0.25, maximum: 4 } },
+    children: "node",
+    accepts: flow,
+  },
+  AvatarGroup: {
+    kind: "layout",
+    description: "Avatars in a row, with a count of those past `max`.",
+    optIn: "Avatars in a row Stack: a second way to say it, with a count of its own",
+    narrow: { max: int(1, 20) },
+    children: "nodes",
+    accepts: ["Avatar"],
+  },
+  VisuallyHidden: {
+    kind: "inline",
+    description: "Text that only assistive technology reads: it is not shown.",
+    optIn:
+      "text only assistive technology reads: a document could tell a screen reader other than it shows",
+    children: "text",
+  },
+  Label: {
+    kind: "content",
+    description:
+      "A label for the control it holds: put the control inside it. On its own it names nothing; a Field's label names its control.",
+    optIn:
+      "Field.label already names a control; a lone label points at no control a document can name",
+    children: "text-or-nodes",
+    accepts: ["@inline", "@control"],
+  },
+  SearchInput: {
+    kind: "control",
+    description: "One line of text for searching, with a magnifier and a clear button.",
+    optIn: "an Input of type search: a second way to say it",
+    omit: { purpose: inputPurpose },
+    state: "value",
+    children: "none",
+    events: ["change"],
+  },
+  TooltipProvider: {
+    kind: "layout",
+    description: "Tooltips inside it share how soon they open.",
+    optIn:
+      "sets how soon every tooltip inside it opens, which the host may want to set itself: a Tooltip works without it",
+    narrow: { openDelay: int(0, 2000), skipDelayDuration: int(0, 2000) },
+    children: "nodes",
+    accepts: flow,
+  },
+  Portal: {
+    kind: "layout",
+    description: "Draws its content outside this region, at the end of the page.",
+    optIn: "renders outside the generated region: what it holds can cover the host's interface",
+    omit: { container: hostPlace, disabled: hostPlace },
+    children: "nodes",
+    accepts: flow,
+  },
+
+  // Group B: navigation and page chrome, which a host's own page usually has.
+  Breadcrumb: {
+    kind: "content",
+    description: "The trail of pages that led here: items, with a separator between them.",
+    optIn: "a trail of links that could pass for the host's own navigation",
+    narrow: { maxItems: int(1, 20) },
+    children: "nodes",
+    parts: {
+      item: {
+        description: "One page: a Link to it, or for the current page its name.",
+        children: "text-or-nodes",
+        accepts: ["@inline"],
+      },
+      separator: { description: "Drawn between two items.", children: "none" },
+    },
+  },
+  AppBar: {
+    kind: "layout",
+    description: "A bar across the top: its brand, navigation and actions.",
+    optIn: "a bar across the top that could pass for the host's own navigation",
+    narrow: { position: oneOf("static", "sticky") },
+    omit: { color: "the bar takes the page's surface colour" },
+    children: "nodes",
+    parts: {
+      brand: {
+        description: "Its brand: a name.",
+        children: "text-or-nodes",
+        accepts: ["@inline", "Heading"],
+      },
+      nav: {
+        description: "Its navigation: AppBar.link buttons; `label` names it.",
+        named: true,
+        children: "nodes",
+      },
+      link: {
+        description: "A page of the navigation: give it an `on.press` action.",
+        parent: "nav",
+        children: "text",
+        events: ["press"],
+      },
+      actions: {
+        description: "Its actions.",
+        children: "nodes",
+        accepts: ["Button", "ButtonGroup"],
+      },
+    },
+  },
+  BottomNav: {
+    kind: "layout",
+    description:
+      "Page buttons along the bottom edge of the screen; `defaultValue` is the current one.",
+    optIn:
+      "a bar fixed to the bottom of the screen that could pass for the host's own navigation and cover its content",
+    omit: { value: "the bar holds the current page itself: `defaultValue` sets the first" },
+    children: "nodes",
+    parts: {
+      item: {
+        description:
+          "One page: its `value` is what makes it current; give it an `on.press` action.",
+        omit: {
+          icon: noIcons,
+          badge: "drawn only beside an icon, which a document does not carry",
+          active: "the bar's current page says which one it is",
+        },
+        children: "none",
+        events: ["press"],
+      },
+    },
+  },
+  Sidebar: {
+    kind: "layout",
+    description: "A panel at the side of the page that collapses: groups of items.",
+    optIn: "a side panel that could pass for the host's own navigation",
+    named: true,
+    state: "collapsed",
+    children: "nodes",
+    parts: {
+      trigger: { description: "The button that collapses or expands it.", children: "none" },
+      group: {
+        description: "A group of items.",
+        children: "nodes",
+        accepts: ["SidebarSubMenu"],
+      },
+      item: {
+        description: "One page: give it an `on.press` action.",
+        parent: "group",
+        omit: { icon: noIcons },
+        children: "text",
+        events: ["press"],
+      },
+    },
+  },
+  SidebarSubMenu: {
+    kind: "layout",
+    description: "Items that open and close under a label, inside a Sidebar.group.",
+    optIn: "a side panel that could pass for the host's own navigation",
+    state: "open",
+    omit: { icon: noIcons },
+    children: "nodes",
+    parts: {
+      item: {
+        description: "One page: give it an `on.press` action.",
+        react: "SidebarItem",
+        omit: { icon: noIcons },
+        children: "text",
+        events: ["press"],
+      },
+    },
+  },
+  // Group C: the awkward ones.
+  CommandPalette: {
+    kind: "action",
+    description:
+      "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
+    optIn:
+      "a window over the page that could pass for the host's own command palette: it leaves the generated region and covers the host's interface",
+    state: "open",
+    omit: {
+      items: itemsAreParts,
+      to: hostPlace,
+      inline: hostPlace,
+      loading: "commands load through the host, which a document has none of",
+      loadingLabel: "commands load through the host, which a document has none of",
+      emptyState: "emptyText says it",
+    },
+    children: "nodes",
+    parts: {
+      item: {
+        description: "One command: `label` shows; give it an `on.press` action.",
+        react: "CommandPalette:items",
+        omit: { icon: noIcons },
+        children: "none",
+        events: ["press"],
+      },
+    },
+  },
+  Toast: {
+    kind: "content",
+    description:
+      "A brief message, with a button when `actionLabel` is set (give it an `on.press` action). Its close button removes it, and it goes by itself after `duration` milliseconds when that is above 0.",
+    optIn:
+      "a message that announces itself to assistive technology, assertively when destructive or a warning, and could pass for the host's own notification",
+    narrow: { duration: int(0, 60000) },
+    omit: {
+      index: stackPlace,
+      total: stackPlace,
+      expanded: stackPlace,
+    },
+    children: "none",
+    events: ["press"],
+  },
+  Toaster: {
+    kind: "content",
+    description:
+      "The corner of the screen where the page's toast notifications appear. The toasts are raised by the host's actions, not by the document.",
+    optIn:
+      "a second viewport for the host's own notifications: it shows every toast the page raises, fixed to a corner of the screen",
+    children: "none",
+  },
+  FileUpload: {
+    kind: "control",
+    description:
+      "A place to choose or drop files. A document cannot read them: `change` only says that the person chose some.",
+    optIn:
+      "files never come from a document: it asks the person for files from their device, which only the host's own handler should receive",
+    omit: {
+      files: "files are not JSON: the person's device holds them",
+      progress: "upload progress is the host's to report",
+    },
+    children: "none",
+    events: ["change"],
+  },
+  InputOTP: {
+    kind: "control",
+    description: "A one-time code, one box for each character.",
+    optIn: "one-time codes are credentials",
+    narrow: { length: int(1, 12), groups: { type: "array", items: int(1, 12), maxItems: 6 } },
+    state: "value",
+    children: "none",
+    events: ["change"],
+  },
+  SpeedDial: {
+    kind: "action",
+    description: "A button that opens a few actions: each runs one.",
+    optIn:
+      "a button fixed to a corner of the screen, with actions that open over the page: it leaves the generated region and could cover the host's interface",
+    state: "open",
+    narrow: { closeDelay: int(0, 2000) },
+    omit: { icon: noIcons },
+    children: "nodes",
+    parts: {
+      action: {
+        description: "One action: `label` names it; give it an `on.press` action.",
+        children: "text",
+        events: ["press"],
+      },
+    },
+  },
 };
 
 /**
@@ -630,27 +905,4 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
  * (which becomes its `optIn` risk once it is mapped). The drift test fails on a stable component
  * that is in neither list: a new component is a decision.
  */
-export const notExposed: Readonly<Record<string, string>> = {
-  Portal: "renders outside the generated region",
-  VisuallyHidden:
-    "text only assistive technology reads: a document could tell a screen reader other than it shows",
-  Label: "Field.label names a control: one way to say it",
-  SearchInput: "Input with type search: one way to say it",
-  Spacer: "Stack and Grid gap: one way to say it",
-  AspectRatio: "a frame for media (video, maps, embeds), which a document never carries",
-  Toast: "notifications belong to the host",
-  Toaster: "notifications belong to the host",
-  TooltipProvider:
-    "groups tooltips' delays across the page, the host's to set: a Tooltip works without it",
-  AvatarGroup: "Avatars in a row Stack: one way to say it",
-  CommandPalette: "the host's navigation",
-  FileUpload: "files never come from a document",
-  InputOTP: "one-time codes are credentials",
-  Sidebar: "page chrome belongs to the host",
-  SidebarSubMenu: "page chrome belongs to the host",
-  AppBar: "page chrome belongs to the host",
-  BottomNav: "page chrome belongs to the host",
-  Breadcrumb: "page chrome belongs to the host",
-  SpeedDial:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-};
+export const notExposed: Readonly<Record<string, string>> = {};

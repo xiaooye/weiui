@@ -135,6 +135,13 @@ export function parseSpecType(text: string, aliases: AliasTable, depth = 0): Par
   return null;
 }
 
+/** The JSON type an accessor option returns: `() => boolean | undefined` is a boolean. */
+export function accessorType(text: string, aliases: AliasTable): PropType | undefined {
+  const returned = /^\(\)\s*=>\s*([\s\S]+)$/.exec(text.trim())?.[1];
+  const parsed = returned === undefined ? null : parseSpecType(returned, aliases);
+  return typeof parsed === "object" && parsed !== null ? parsed : undefined;
+}
+
 function mergeUnion(values: readonly PropType[]): PropType | null {
   if (values.length === 1) return values[0] ?? null;
   const kinds = new Set(values.map((value) => value.type));
@@ -204,7 +211,9 @@ function specOf(
 ): ComponentSpec | undefined {
   if (entry.component === undefined) return undefined;
   const candidates = specs.filter((spec) => spec.component === entry.component);
-  return candidates.find((spec) => spec.name === entry.name) ?? candidates[0];
+  return (
+    candidates.find((spec) => spec.name.toLowerCase() === entry.name.toLowerCase()) ?? candidates[0]
+  );
 }
 
 /** The nearest exposed ancestor of `part`, by the specification's part parents. */
@@ -512,11 +521,18 @@ export function deriveCatalog({
       const state = profile.state;
       const defaultName = `default${state[0]?.toUpperCase()}${state.slice(1)}`;
       const options = spec?.options ?? [];
-      if (!options.some((o) => o.name === state) || !options.some((o) => o.name === defaultName)) {
-        throw new Error(`${name}: the specification holds no ${state} / ${defaultName} state`);
+      const stateOption = options.find((o) => o.name === state);
+      // A state with no default (`open` alone) is the owner's: its type is what the accessor returns.
+      const defaulted = options.some((o) => o.name === defaultName);
+      if (stateOption === undefined) {
+        throw new Error(`${name}: the specification holds no ${state} state`);
       }
-      stateType = specType(spec, defaultName, aliases)?.type;
-      if (stateType === undefined) throw new Error(`${name}.${defaultName}: no JSON form`);
+      stateType = defaulted
+        ? specType(spec, defaultName, aliases)?.type
+        : accessorType(stateOption.type, aliases);
+      if (stateType === undefined) {
+        throw new Error(`${name}.${defaulted ? defaultName : state}: no JSON form`);
+      }
       if (profile.range !== undefined) {
         if (stateType.type !== "string" || stateType.format !== "date") {
           throw new Error(`${name}: a range state needs a date state`);
@@ -573,7 +589,10 @@ export function deriveCatalog({
         }).props,
         children: partProfile.children,
         accepts: [...(partProfile.accepts ?? [])],
-        parent: exposedParent(name, part, spec, exposed),
+        parent:
+          partProfile.parent === undefined
+            ? exposedParent(name, part, spec, exposed)
+            : `${name}.${partProfile.parent}`,
         slots: {},
         events: [...(partProfile.events ?? [])],
         ...(partProfile.requires === undefined ? {} : { requires: [...partProfile.requires] }),

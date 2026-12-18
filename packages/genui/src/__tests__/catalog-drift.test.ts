@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { catalogData } from "../catalog/catalog.generated";
 import { extendedCatalogData } from "../catalog/catalog-extended.generated";
 import {
+  accessorType,
   aliasesFromDeclarations,
   deriveCatalog,
   deriveProps,
@@ -110,7 +111,10 @@ describe("catalog derivation", () => {
       const candidates = componentSpecs.filter(
         (candidate) => candidate.component === entry?.component,
       );
-      const spec = candidates.find((candidate) => candidate.name === entry?.name) ?? candidates[0];
+      const spec =
+        candidates.find(
+          (candidate) => candidate.name.toLowerCase() === entry?.name.toLowerCase(),
+        ) ?? candidates[0];
       for (const [name, prop] of Object.entries(component.props)) {
         if (prop.source === "runtime") {
           const declared = [...react.values()].some((props) =>
@@ -121,9 +125,15 @@ describe("catalog derivation", () => {
         }
         const optionName =
           name === component.state ? `default${name[0]?.toUpperCase()}${name.slice(1)}` : name;
-        const option = spec?.options.find((candidate) => candidate.name === optionName);
+        // A state with no default (`open` alone) is typed by what its accessor returns.
+        const option =
+          spec?.options.find((candidate) => candidate.name === optionName) ??
+          spec?.options.find((candidate) => candidate.name === name);
         expect(option, `${component.name}.${name}`).toBeDefined();
-        const parsed = parseSpecType(option?.type ?? "", aliases);
+        const parsed =
+          option?.name === name && name === component.state
+            ? accessorType(option.type, aliases)
+            : parseSpecType(option?.type ?? "", aliases);
         expect(typeof parsed === "object" && parsed !== null, `${component.name}.${name}`).toBe(
           true,
         );

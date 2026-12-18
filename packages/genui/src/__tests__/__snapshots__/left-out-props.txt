@@ -440,3 +440,135 @@ Menu.loop: not a prop of Menu
 Menu.highlightOnOpen: not a prop of Menu
 Menu.triggerAction: not a prop of Menu
 Menu.closedContent: not a prop of Menu
+Spacer.children: a node's children are its `children`
+AspectRatio.children: a node's children are its `children`
+AspectRatio.asChild: clones a child element, and a document has none
+AvatarGroup.children: a node's children are its `children`
+VisuallyHidden.children: a node's children are its `children`
+VisuallyHidden.asChild: clones a child element, and a document has none
+Label.children: a node's children are its `children`
+SearchInput.defaultValue: its state: bind `value` to data
+SearchInput.id: ids in the page belong to the host
+SearchInput.children: a node's children are its `children`
+SearchInput.value: its state: bind `value` to data
+SearchInput.onValueChange: a function
+SearchInput.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
+SearchInput.type: not a prop of SearchInput
+SearchInput.describedBy: not a prop of SearchInput
+SearchInput.field: no JSON form in the specification
+SearchInput.onClear: a function or accessor in the specification
+SearchInput.locale: the document's locale applies
+SearchInput.strings: no JSON form in the specification
+TooltipProvider.children: a node's children are its `children`
+Portal.children: a node's children are its `children`
+Portal.container: where the content renders is the host's page, not the document's
+Portal.disabled: where the content renders is the host's page, not the document's
+Breadcrumb.children: a node's children are its `children`
+Breadcrumb.item.children: a node's children are its `children`
+Breadcrumb.separator.children: a node's children are its `children`
+AppBar.color: the bar takes the page's surface colour
+AppBar.children: a node's children are its `children`
+AppBar.asChild: clones a child element, and a document has none
+AppBar.brand.children: a node's children are its `children`
+AppBar.brand.asChild: clones a child element, and a document has none
+AppBar.nav.children: a node's children are its `children`
+AppBar.nav.asChild: clones a child element, and a document has none
+AppBar.link.children: a node's children are its `children`
+AppBar.link.asChild: clones a child element, and a document has none
+AppBar.actions.children: a node's children are its `children`
+AppBar.actions.asChild: clones a child element, and a document has none
+BottomNav.value: the bar holds the current page itself: `defaultValue` sets the first
+BottomNav.onValueChange: a function
+BottomNav.children: a node's children are its `children`
+BottomNav.asChild: clones a child element, and a document has none
+BottomNav.item.active: the bar's current page says which one it is
+BottomNav.item.icon: a mark the component draws: a document carries no icons
+BottomNav.item.badge: drawn only beside an icon, which a document does not carry
+BottomNav.item.children: a node's children are its `children`
+Sidebar.collapsed: its state: bind `collapsed` to data
+Sidebar.defaultCollapsed: its state: bind `collapsed` to data
+Sidebar.onCollapsedChange: a function
+Sidebar.children: a node's children are its `children`
+Sidebar.asChild: clones a child element, and a document has none
+Sidebar.id: ids in the page belong to the host
+Sidebar.trigger.children: a node's children are its `children`
+Sidebar.group.children: a node's children are its `children`
+Sidebar.group.asChild: clones a child element, and a document has none
+Sidebar.item.icon: a mark the component draws: a document carries no icons
+Sidebar.item.children: a node's children are its `children`
+Sidebar.item.asChild: clones a child element, and a document has none
+SidebarSubMenu.open: its state: bind `open` to data
+SidebarSubMenu.defaultOpen: its state: bind `open` to data
+SidebarSubMenu.onOpenChange: a function
+SidebarSubMenu.icon: a mark the component draws: a document carries no icons
+SidebarSubMenu.children: a node's children are its `children`
+SidebarSubMenu.id: ids in the page belong to the host
+SidebarSubMenu.item.icon: a mark the component draws: a document carries no icons
+SidebarSubMenu.item.children: a node's children are its `children`
+SidebarSubMenu.item.asChild: clones a child element, and a document has none
+SidebarSubMenu.closedContent: not a prop of SidebarSubMenu
+CommandPalette.items: its items are its item children
+CommandPalette.open: its state: bind `open` to data
+CommandPalette.onSelect: a function
+CommandPalette.filter: a function
+CommandPalette.recent: no JSON form (CommandPaletteRecent | undefined)
+CommandPalette.loading: commands load through the host, which a document has none of
+CommandPalette.loadingLabel: commands load through the host, which a document has none of
+CommandPalette.to: where the content renders is the host's page, not the document's
+CommandPalette.inline: where the content renders is the host's page, not the document's
+CommandPalette.onOpenChange: a function
+CommandPalette.emptyState: emptyText says it
+CommandPalette.children: a node's children are its `children`
+CommandPalette.id: ids in the page belong to the host
+CommandPalette.item.id: ids in the page belong to the host
+CommandPalette.item.icon: a mark the component draws: a document carries no icons
+CommandPalette.item.onSelect: a function
+CommandPalette.platform: no JSON form in the specification
+CommandPalette.locale: the document's locale applies
+CommandPalette.strings: no JSON form in the specification
+Toast.index: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.total: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.expanded: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.onDismiss: a function
+Toast.onAction: a function
+Toast.children: a node's children are its `children`
+Toast.scheduler: a function or accessor in the specification
+Toast.now: a function or accessor in the specification
+Toast.reducedMotion: a function or accessor in the specification
+Toast.urgent: not a prop of Toast
+Toast.locale: the document's locale applies
+Toast.strings: no JSON form in the specification
+Toaster.children: a node's children are its `children`
+Toaster.queue: no JSON form in the specification
+Toaster.locale: the document's locale applies
+Toaster.strings: no JSON form in the specification
+FileUpload.files: files are not JSON: the person's device holds them
+FileUpload.progress: upload progress is the host's to report
+FileUpload.onError: a function
+FileUpload.onFilesAdd: a function
+FileUpload.form: names a form element of the host page
+FileUpload.onFilesChange: a function
+FileUpload.children: a node's children are its `children`
+FileUpload.openPicker: a function or accessor in the specification
+FileUpload.locale: the document's locale applies
+FileUpload.strings: no JSON form in the specification
+InputOTP.value: its state: bind `value` to data
+InputOTP.defaultValue: its state: bind `value` to data
+InputOTP.pattern: no JSON form (OtpPattern | undefined)
+InputOTP.onComplete: a function
+InputOTP.form: names a form element of the host page
+InputOTP.onValueChange: a function
+InputOTP.children: a node's children are its `children`
+InputOTP.id: ids in the page belong to the host
+InputOTP.locale: the document's locale applies
+InputOTP.strings: no JSON form in the specification
+SpeedDial.open: its state: bind `open` to data
+SpeedDial.defaultOpen: its state: bind `open` to data
+SpeedDial.onOpenChange: a function
+SpeedDial.icon: a mark the component draws: a document carries no icons
+SpeedDial.children: a node's children are its `children`
+SpeedDial.id: ids in the page belong to the host
+SpeedDial.action.children: a node's children are its `children`
+SpeedDial.scheduler: a function or accessor in the specification
+SpeedDial.locale: the document's locale applies
+SpeedDial.strings: no JSON form in the specification

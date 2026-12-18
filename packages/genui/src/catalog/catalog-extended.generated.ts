@@ -605,5 +605,1125 @@ export const extendedCatalogData: CatalogData = {
       slots: {},
       events: [],
     },
+    {
+      name: "Spacer",
+      component: "Spacer",
+      status: "stable",
+      kind: "layout",
+      description: "Takes up the free space in a row or column.",
+      props: {},
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "Stack and Grid gap already space things: a second way to say it, with an empty element",
+      },
+    },
+    {
+      name: "AspectRatio",
+      component: "AspectRatio",
+      status: "stable",
+      kind: "layout",
+      description: "Holds its one child to a ratio of width to height.",
+      props: {
+        ratio: {
+          type: {
+            type: "number",
+            minimum: 0.25,
+            maximum: 4,
+          },
+          description: "The ratio, width over height.",
+          source: "runtime",
+        },
+      },
+      children: "node",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a frame for media (video, maps, embeds), which a document never carries: it only holds one child to a ratio",
+      },
+    },
+    {
+      name: "AvatarGroup",
+      component: "AvatarGroup",
+      status: "stable",
+      kind: "layout",
+      description: "Avatars in a row, with a count of those past `max`.",
+      props: {
+        max: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 20,
+          },
+          description: "At most how many it shows.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Avatar"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "Avatars in a row Stack: a second way to say it, with a count of its own",
+      },
+    },
+    {
+      name: "VisuallyHidden",
+      component: "VisuallyHidden",
+      status: "stable",
+      kind: "inline",
+      description: "Text that only assistive technology reads: it is not shown.",
+      props: {},
+      children: "text",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "text only assistive technology reads: a document could tell a screen reader other than it shows",
+      },
+    },
+    {
+      name: "Label",
+      component: "Label",
+      status: "stable",
+      kind: "content",
+      description:
+        "A label for the control it holds: put the control inside it. On its own it names nothing; a Field's label names its control.",
+      props: {
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Shows a required mark ("*") after the text.',
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "lg", "md"],
+          },
+          description: "Its size.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Dims it, for a disabled control.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline", "@control"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "Field.label already names a control; a lone label points at no control a document can name",
+      },
+    },
+    {
+      name: "SearchInput",
+      component: "SearchInput",
+      status: "stable",
+      kind: "control",
+      description: "One line of text for searching, with a magnifier and a clear button.",
+      props: {
+        clearable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a clear button while the input has content.",
+          source: "spec",
+        },
+        prefix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `prefix` slot.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Accessible name, when no Field.label names it.",
+          source: "runtime",
+        },
+        size: {
+          type: {
+            type: "string",
+            enum: ["sm", "lg", "md"],
+          },
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's say on whether the input is disabled; without one, the field's.",
+          source: "spec",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "spec",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        readOnly: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        endAddon: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `endAddon` slot.",
+          source: "runtime",
+        },
+        invalid: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "The owner's verdict on whether the input is invalid; without one, the field's.",
+          source: "spec",
+        },
+        revealable: {
+          type: {
+            type: "boolean",
+          },
+          description: "A password input may show its text.",
+          source: "spec",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Shows a character count.",
+          source: "spec",
+        },
+        suffix: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `suffix` slot.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "an Input of type search: a second way to say it",
+      },
+    },
+    {
+      name: "TooltipProvider",
+      component: "TooltipProvider",
+      status: "stable",
+      kind: "layout",
+      description: "Tooltips inside it share how soon they open.",
+      props: {
+        openDelay: {
+          type: {
+            type: "integer",
+            minimum: 0,
+            maximum: 2000,
+          },
+          description:
+            "Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own.",
+          source: "runtime",
+        },
+        skipDelayDuration: {
+          type: {
+            type: "integer",
+            minimum: 0,
+            maximum: 2000,
+          },
+          description:
+            "Milliseconds after the last tooltip closed in which the next opens at once.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "sets how soon every tooltip inside it opens, which the host may want to set itself: a Tooltip works without it",
+      },
+    },
+    {
+      name: "Portal",
+      component: "Portal",
+      status: "stable",
+      kind: "layout",
+      description: "Draws its content outside this region, at the end of the page.",
+      props: {},
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "renders outside the generated region: what it holds can cover the host's interface",
+      },
+    },
+    {
+      name: "Breadcrumb",
+      component: "Breadcrumb",
+      status: "stable",
+      kind: "content",
+      description: "The trail of pages that led here: items, with a separator between them.",
+      props: {
+        maxItems: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 20,
+          },
+          description: "At most how many items it shows; the rest are put in one item.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Breadcrumb.separator", "Breadcrumb.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a trail of links that could pass for the host's own navigation",
+      },
+    },
+    {
+      name: "Breadcrumb.item",
+      component: "Breadcrumb",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: a Link to it, or for the current page its name.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the current page.",
+          source: "runtime",
+        },
+      },
+      children: "text-or-nodes",
+      accepts: ["@inline"],
+      parent: "Breadcrumb",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Breadcrumb.separator",
+      component: "Breadcrumb",
+      part: "separator",
+      status: "stable",
+      kind: "part",
+      description: "Drawn between two items.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Breadcrumb",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar",
+      component: "AppBar",
+      status: "stable",
+      kind: "layout",
+      description: "A bar across the top: its brand, navigation and actions.",
+      props: {
+        position: {
+          type: {
+            type: "string",
+            enum: ["static", "sticky"],
+          },
+          description: "How it stays on the page as it scrolls.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppBar.actions", "AppBar.nav", "AppBar.brand"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a bar across the top that could pass for the host's own navigation",
+      },
+    },
+    {
+      name: "AppBar.brand",
+      component: "AppBar",
+      part: "brand",
+      status: "stable",
+      kind: "part",
+      description: "Its brand: a name.",
+      props: {},
+      children: "text-or-nodes",
+      accepts: ["@inline", "Heading"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar.nav",
+      component: "AppBar",
+      part: "nav",
+      status: "stable",
+      kind: "part",
+      description: "Its navigation: AppBar.link buttons; `label` names it.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its accessible name: what a screen reader announces it by.",
+          required: true,
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["AppBar.link"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "AppBar.link",
+      component: "AppBar",
+      part: "link",
+      status: "stable",
+      kind: "part",
+      description: "A page of the navigation: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it is the current page.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "AppBar.nav",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "AppBar.actions",
+      component: "AppBar",
+      part: "actions",
+      status: "stable",
+      kind: "part",
+      description: "Its actions.",
+      props: {},
+      children: "nodes",
+      accepts: ["Button", "ButtonGroup"],
+      parent: "AppBar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "BottomNav",
+      component: "BottomNav",
+      status: "stable",
+      kind: "layout",
+      description:
+        "Page buttons along the bottom edge of the screen; `defaultValue` is the current one.",
+      props: {
+        showLabels: {
+          type: {
+            type: "string",
+            enum: ["always", "active", "never"],
+          },
+          description: "When the items show their labels.",
+          source: "runtime",
+        },
+        defaultValue: {
+          type: {
+            type: "string",
+          },
+          description: "The value at first, while it holds its own state.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["BottomNav.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a bar fixed to the bottom of the screen that could pass for the host's own navigation and cover its content",
+      },
+    },
+    {
+      name: "BottomNav.item",
+      component: "BottomNav",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: its `value` is what makes it current; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its name.",
+          required: true,
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Which page it is.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "BottomNav",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Sidebar",
+      component: "Sidebar",
+      status: "stable",
+      kind: "layout",
+      description: "A panel at the side of the page that collapses: groups of items.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its accessible name: what a screen reader announces it by.",
+          required: true,
+          source: "runtime",
+        },
+        collapsed: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "collapsed",
+      children: "nodes",
+      accepts: ["Sidebar.group", "Sidebar.trigger"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a side panel that could pass for the host's own navigation",
+      },
+    },
+    {
+      name: "Sidebar.trigger",
+      component: "Sidebar",
+      part: "trigger",
+      status: "stable",
+      kind: "part",
+      description: "The button that collapses or expands it.",
+      props: {
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.group",
+      component: "Sidebar",
+      part: "group",
+      status: "stable",
+      kind: "part",
+      description: "A group of items.",
+      props: {},
+      children: "nodes",
+      accepts: ["Sidebar.item", "SidebarSubMenu"],
+      parent: "Sidebar",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Sidebar.item",
+      component: "Sidebar",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "The current page's item: `aria-current`.",
+          source: "runtime",
+        },
+        tooltip: {
+          type: {
+            type: "string",
+          },
+          description: "Its name while the sidebar is collapsed.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "Sidebar.group",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "SidebarSubMenu",
+      component: "SidebarSubMenu",
+      status: "stable",
+      kind: "layout",
+      description: "Items that open and close under a label, inside a Sidebar.group.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Its button's label; the `label` slot can stand in.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["SidebarSubMenu.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a side panel that could pass for the host's own navigation",
+      },
+    },
+    {
+      name: "SidebarSubMenu.item",
+      component: "SidebarSubMenu",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One page: give it an `on.press` action.",
+      props: {
+        active: {
+          type: {
+            type: "boolean",
+          },
+          description: "The current page's item: `aria-current`.",
+          source: "runtime",
+        },
+        tooltip: {
+          type: {
+            type: "string",
+          },
+          description: "Its name while the sidebar is collapsed.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "SidebarSubMenu",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "CommandPalette",
+      component: "CommandPalette",
+      status: "stable",
+      kind: "action",
+      description:
+        "A window with a search box over a list of commands that each run an action. It opens when `open` is true: the host binds `open` to data (its shortcut is the host's).",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The dialog's accessible name.",
+          source: "spec",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the empty search field reads.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "What the list reads when no command matches.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["CommandPalette.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a window over the page that could pass for the host's own command palette: it leaves the generated region and covers the host's interface",
+      },
+    },
+    {
+      name: "CommandPalette.item",
+      component: "CommandPalette",
+      part: "item",
+      status: "stable",
+      kind: "part",
+      description: "One command: `label` shows; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The dialog's accessible name.",
+          required: true,
+          source: "spec",
+        },
+        group: {
+          type: {
+            type: "string",
+          },
+          description: "The heading the command is listed under while nothing is searched for.",
+          source: "runtime",
+        },
+        shortcut: {
+          type: {
+            type: "string",
+          },
+          description:
+            'A key combination that runs it while the palette is open, as `parseShortcut` reads it: `"mod+s"` (⌘ on Apple platforms, Ctrl elsewhere), `"ctrl+shift+p"`, `"cmd+s"`.',
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "CommandPalette",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Toast",
+      component: "Toast",
+      status: "stable",
+      kind: "content",
+      description:
+        "A brief message, with a button when `actionLabel` is set (give it an `on.press` action). Its close button removes it, and it goes by itself after `duration` milliseconds when that is above 0.",
+      props: {
+        duration: {
+          type: {
+            type: "integer",
+            minimum: 0,
+            maximum: 60000,
+          },
+          description:
+            "How long it stays once shown, in milliseconds; 0 or less stays until dismissed.",
+          source: "spec",
+        },
+        variant: {
+          type: {
+            type: "string",
+            enum: ["destructive", "success", "warning", "default", "loading"],
+          },
+          description: "How it looks; a destructive or a warning toast is urgent, an alert.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its title; the `title` slot can stand in for it.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Its description; the `description` slot can stand in for it.",
+          source: "runtime",
+        },
+        actionLabel: {
+          type: {
+            type: "string",
+          },
+          description: "The label of its action button, shown while given: `action` runs it.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["press"],
+      optIn: {
+        risk: "a message that announces itself to assistive technology, assertively when destructive or a warning, and could pass for the host's own notification",
+      },
+    },
+    {
+      name: "Toaster",
+      component: "Toaster",
+      status: "stable",
+      kind: "content",
+      description:
+        "The corner of the screen where the page's toast notifications appear. The toasts are raised by the host's actions, not by the document.",
+      props: {
+        position: {
+          type: {
+            type: "string",
+            enum: [
+              "top-left",
+              "top-center",
+              "top-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right",
+            ],
+          },
+          source: "spec",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a second viewport for the host's own notifications: it shows every toast the page raises, fixed to a corner of the screen",
+      },
+    },
+    {
+      name: "FileUpload",
+      component: "FileUpload",
+      status: "stable",
+      kind: "control",
+      description:
+        "A place to choose or drop files. A document cannot read them: `change` only says that the person chose some.",
+      props: {
+        accept: {
+          type: {
+            type: "string",
+          },
+          description:
+            "Comma-separated MIME types (`image/*`, `image/png`) or extensions (`.pdf`).",
+          source: "spec",
+        },
+        multiple: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Several files may be selected; otherwise a new file replaces the one held, and the others given with it are turned away (`count`).",
+          source: "spec",
+        },
+        maxSize: {
+          type: {
+            type: "number",
+          },
+          description: "The largest a file may be, in bytes.",
+          source: "spec",
+        },
+        maxFiles: {
+          type: {
+            type: "number",
+          },
+          description: "The most files that may be held.",
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The drop zone's accessible name.",
+          source: "spec",
+        },
+        thumbnails: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held.",
+          source: "spec",
+        },
+        hint: {
+          type: {
+            type: "string",
+          },
+          description: "Helper text shown under the drop zone's label.",
+          source: "runtime",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The name the files are submitted under with a form, by the native input.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no file is held.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "files never come from a document: it asks the person for files from their device, which only the host's own handler should receive",
+      },
+    },
+    {
+      name: "InputOTP",
+      component: "InputOTP",
+      status: "stable",
+      kind: "control",
+      description: "A one-time code, one box for each character.",
+      props: {
+        length: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 12,
+          },
+          description: "How many slots there are.",
+          source: "spec",
+        },
+        groups: {
+          type: {
+            type: "array",
+            items: {
+              type: "integer",
+              minimum: 1,
+              maximum: 12,
+            },
+            maxItems: 6,
+          },
+          description: "Sizes of the visual groups the slots fall into, as `[3, 3]`.",
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The name the value is submitted under with a form: a hidden input carries it.",
+          source: "runtime",
+        },
+        required: {
+          type: {
+            type: "boolean",
+          },
+          description: "The form is invalid while no value is chosen.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Accessible name, when no Field.label names it.",
+          source: "spec",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "one-time codes are credentials",
+      },
+    },
+    {
+      name: "SpeedDial",
+      component: "SpeedDial",
+      status: "stable",
+      kind: "action",
+      description: "A button that opens a few actions: each runs one.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The accessible name of the dial and of its menu of actions.",
+          source: "spec",
+        },
+        direction: {
+          type: {
+            type: "string",
+            enum: ["up", "down", "left", "right"],
+          },
+          source: "spec",
+        },
+        trigger: {
+          type: {
+            type: "string",
+            enum: ["click", "hover"],
+          },
+          source: "spec",
+        },
+        closeDelay: {
+          type: {
+            type: "integer",
+            minimum: 0,
+            maximum: 2000,
+          },
+          description:
+            "Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a grace period for a pointer that strays and comes back.",
+          source: "spec",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "nodes",
+      accepts: ["SpeedDial.action"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a button fixed to a corner of the screen, with actions that open over the page: it leaves the generated region and could cover the host's interface",
+      },
+    },
+    {
+      name: "SpeedDial.action",
+      component: "SpeedDial",
+      part: "action",
+      status: "stable",
+      kind: "part",
+      description: "One action: `label` names it; give it an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The accessible name of the dial and of its menu of actions.",
+          required: true,
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "text",
+      accepts: [],
+      parent: "SpeedDial",
+      slots: {},
+      events: ["press"],
+    },
   ],
 };
