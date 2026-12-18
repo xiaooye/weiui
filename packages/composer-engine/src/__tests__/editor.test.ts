@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { type Component, catalog, components, holdsText, isContainer } from "../catalog.js";
-import { checkDocument, createDocument, type DesignNode, type Document } from "../document.js";
+import {
+  checkDocument,
+  createDocument,
+  type DesignNode,
+  type Document,
+  makeNode,
+} from "../document.js";
 import {
   type Command,
   canPlace,
@@ -493,8 +499,17 @@ describe("starter", () => {
       state = edit(state, command);
     }
     expect(checkDocument(state.doc).issues).toEqual([]);
+    // Each command adds one node, a graft also what that node must hold; one of each part.
+    const added = commands.flatMap((command) =>
+      command.type === "insert"
+        ? [command.id]
+        : command.type === "graft"
+          ? command.nodes.map((node) => node.id)
+          : [],
+    );
+    expect(state.doc.nodes.filter((node) => added.includes(node.id))).toHaveLength(added.length);
     const parts = state.doc.nodes.filter((node) => catalog[node.component].owner === owner);
-    expect(parts).toHaveLength(commands.length);
+    expect(new Set(parts.map((node) => node.component)).size).toBe(parts.length);
   });
 
   it("gives a Tabs trigger and its panel the same value", () => {
@@ -585,5 +600,72 @@ describe("canPlace", () => {
     expect(canPlace(doc, at("save", 0), undefined, "Divider")).toBe(false);
     expect(canPlace(doc, at("root", 0), "save")).toBe(true);
     expect(canPlace(doc, at("root", 3), "save")).toBe(false);
+  });
+});
+
+describe("a part that holds one node, and a part that is required", () => {
+  /** A Dialog from its starter: ids by component. */
+  function dialog() {
+    let state = start();
+    for (const command of starter(state.doc, "Dialog", at("root", 0))) state = edit(state, command);
+    const id = (component: Component) =>
+      state.doc.nodes.find((node) => node.component === component)?.id as string;
+    return { state, id };
+  }
+
+  it("starts an overlay with its trigger's Button and its content's title, each once", () => {
+    const commands = starter(start().doc, "Dialog", at("root", 0));
+    expect(commands[0]).toMatchObject({ type: "insert", component: "Dialog" });
+    const grafts = commands.filter((command) => command.type === "graft");
+    expect(grafts.map((graft) => graft.nodes.map((node) => node.component))).toEqual([
+      ["Dialog.trigger", "Button"],
+      ["Dialog.content", "Dialog.title"],
+    ]);
+    const { state } = dialog();
+    const titles = state.doc.nodes.filter((node) => node.component === "Dialog.title");
+    expect(titles).toHaveLength(1);
+    expect(parentOf(state.doc, titles[0]?.id as string)?.component).toBe("Dialog.content");
+    expect(checkDocument(state.doc).issues).toEqual([]);
+  });
+
+  it("refuses a second node in a part that holds one, saying what it holds and accepts", () => {
+    const { state, id } = dialog();
+    const issue = refuse(state.doc, insert("Button", at(id("Dialog.trigger"), 1)));
+    expect(issue).toMatchObject({ path: "at.parent", nodeId: id("Dialog.trigger") });
+    expect(issue?.message).toContain("holds exactly one node");
+    expect(issue?.allowed).toEqual(["Button"]);
+    const moved = run(state, insert("Button", at("root", 0), "other"));
+    expect(canPlace(moved.doc, at(id("Dialog.trigger"), 0), "other")).toBe(false);
+    // Its own node may move within it.
+    expect(
+      refuse(state.doc, { type: "move", id: id("Button"), at: at(id("Dialog.trigger"), 0) }),
+    ).toBeUndefined();
+  });
+
+  it("refuses to take away the one node a part holds, or a part its parent requires", () => {
+    const { state, id } = dialog();
+    const button = refuse(state.doc, { type: "remove", id: id("Button") });
+    expect(button?.message).toContain("holds exactly one node");
+    const title = refuse(state.doc, { type: "remove", id: id("Dialog.title") });
+    expect(title?.message).toContain("needs a Dialog.title");
+    const away = { type: "move", id: id("Dialog.title"), at: at("root", 0) } as const;
+    expect(refuse(state.doc, away)).toBeDefined();
+    // The part itself goes, with what it holds.
+    const gone = run(state, { type: "remove", id: id("Dialog.trigger") });
+    expect(
+      gone.doc.nodes.some((node) => node.component === "Button" && node.id === id("Button")),
+    ).toBe(false);
+    expect(checkDocument(gone.doc).issues).toEqual([]);
+  });
+
+  it("allows a second title once there are two", () => {
+    const { state, id } = dialog();
+    const two = run(state, insert("Dialog.title", at(id("Dialog.content"), 1), "second"));
+    expect(refuse(two.doc, { type: "remove", id: id("Dialog.title") })).toBeUndefined();
+  });
+
+  it("gives a content named by its label a label of its own", () => {
+    expect(makeNode("c", "Drawer.content", "en").props?.label).toBe("content");
+    expect(makeNode("c", "Dialog.trigger", "en").children).toEqual([]);
   });
 });

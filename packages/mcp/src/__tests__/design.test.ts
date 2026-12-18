@@ -96,6 +96,53 @@ describe("design tools with files", () => {
     expect(answer.notInCatalog).toBeUndefined();
   });
 
+  it("describe_design says an opt-in component's risk, a one-node part and a required part", async () => {
+    const { answer } = await call(client, "describe_design", {
+      components: ["Dialog", "Dialog.trigger", "Dialog.content"],
+    });
+    const parts = answer.components as Record<
+      string,
+      { optIn?: string; children?: string; requires?: string[] }
+    >;
+    expect(parts.Dialog?.optIn).toMatch(/overlay/);
+    expect(parts["Dialog.trigger"]?.optIn).toBeUndefined();
+    expect(parts["Dialog.trigger"]?.children).toBe("node");
+    expect(parts["Dialog.content"]?.requires).toEqual(["Dialog.title"]);
+  });
+
+  it("edit_design refuses a second node in a part that holds one", async () => {
+    const { path, revision } = seed();
+    const dialog = {
+      type: "insert",
+      component: "Dialog",
+      at: { parent: "root", index: 0 },
+      id: "d",
+    };
+    const trigger = {
+      type: "graft",
+      at: { parent: "d", index: 0 },
+      root: "t",
+      nodes: [
+        { id: "t", component: "Dialog.trigger", children: ["b"] },
+        { id: "b", component: "Button", children: "Open" },
+      ],
+    };
+    const first = await call(client, "edit_design", {
+      file: path,
+      base: revision,
+      commands: [dialog, trigger],
+    });
+    expect(first.answer.ok).toBe(true);
+    const second = await call(client, "edit_design", {
+      file: path,
+      base: first.answer.revision,
+      commands: [{ ...insert("Button", 1, "c"), at: { parent: "t", index: 1 } }],
+    });
+    expect(second.answer.ok).toBe(false);
+    expect(second.answer.issues?.[0]?.message).toContain("holds exactly one node");
+    expect(second.answer.issues?.[0]?.allowed).toEqual(["Button"]);
+  });
+
   it("describe_design refuses a name that is not in the catalog", async () => {
     const { answer, error } = await call(client, "describe_design", { components: ["Nope"] });
     expect(error).toBe(true);

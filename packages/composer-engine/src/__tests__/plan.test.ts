@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Component, Value } from "../catalog.js";
 import { createDocument, type Document, readDocument } from "../document.js";
+import { edit, openEditor, starter } from "../editor.js";
 import { type PlanChild, type PlanNode, renderPlan } from "../plan.js";
 
 interface Spec {
@@ -293,5 +294,71 @@ describe("renderPlan", () => {
       stack({ c: "Calendar", props: { value: "2026-03-04" } }, { c: "Combobox", kids: [] }),
     );
     expect(JSON.parse(JSON.stringify(root))).toEqual(root);
+  });
+});
+
+describe("renderPlan of the opt-in components", () => {
+  /** The plan of a component as the palette adds it. */
+  function started(name: Component, props?: Record<string, Value>): PlanNode {
+    let state = openEditor(createDocument("en", "blank"));
+    for (const command of starter(state.doc, name, { parent: "root", index: 0 }))
+      state = edit(state, command);
+    for (const [key, value] of Object.entries(props ?? {}))
+      state = edit(state, { type: "prop", id: "n1", key, value });
+    return nodeAt(renderPlan(state.doc), 0);
+  }
+
+  it("gives a trigger its one Button and says how the Button takes the trigger's element", () => {
+    const dialog = started("Dialog");
+    const trigger = nodeAt(dialog, 0);
+    expect(trigger).toMatchObject({ part: "trigger", export: "DialogTrigger", merge: "asChild" });
+    expect(trigger.children).toHaveLength(1);
+    expect(nodeAt(trigger, 0)).toMatchObject({ family: "Button", export: "Button" });
+    expect(nodeAt(started("Tooltip"), 0)).toMatchObject({
+      export: "TooltipTrigger",
+      merge: "child",
+    });
+  });
+
+  it("gives an overlay's content its title first", () => {
+    const content = nodeAt(started("Dialog"), 1);
+    expect(content.export).toBe("DialogContent");
+    expect(parts(content)).toEqual(["title", "description", "close"]);
+  });
+
+  it("starts an overlay open through its family's own initial state, and only there", () => {
+    expect(started("Dialog", { open: true }).props).toEqual({ defaultOpen: true });
+    expect(started("Menu", { open: true }).props).toMatchObject({ defaultOpen: true });
+    // A command palette has no uncontrolled default: its `open` is where it starts.
+    expect(started("CommandPalette", { open: true }).props).toMatchObject({ open: true });
+  });
+
+  it("writes a menu's items in its content, as MenuContent numbers them", () => {
+    const content = nodeAt(started("Menu"), 1);
+    expect(content.export).toBe("MenuContent");
+    expect(content.children.map((child) => (child as PlanNode).export)).toEqual([
+      "MenuItem",
+      "MenuSeparator",
+      "MenuLabel",
+    ]);
+  });
+
+  it("places a part in the part it sits in: an app bar's link in its navigation", () => {
+    const bar = started("AppBar");
+    const nav = bar.children.find((child) => typeof child === "object" && child.part === "nav");
+    expect((nav as PlanNode).children.map((child) => (child as PlanNode).export)).toEqual([
+      "AppBarLink",
+    ]);
+  });
+
+  it("renders a submenu's items as the sidebar's own items", () => {
+    const item = nodeAt(started("SidebarSubMenu"), 0);
+    expect(item).toMatchObject({ family: "Sidebar", part: "item", export: "SidebarItem" });
+  });
+
+  it("gives a command palette's items as data", () => {
+    const palette = started("CommandPalette");
+    expect(palette.children).toEqual([]);
+    expect(palette.props.items).toEqual([expect.objectContaining({ label: expect.any(String) })]);
   });
 });

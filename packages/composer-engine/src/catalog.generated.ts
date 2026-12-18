@@ -595,57 +595,414 @@ export const render = {
       collapsedSize: 0,
     },
   },
+  Dialog: {
+    family: "Dialog",
+    export: "Dialog",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  "Dialog.trigger": {
+    family: "Dialog",
+    marker: "trigger",
+    export: "DialogTrigger",
+    merge: "asChild",
+  },
+  "Dialog.content": {
+    family: "Dialog",
+    marker: "content",
+    export: "DialogContent",
+    defaults: {
+      size: "md",
+    },
+  },
+  "Dialog.title": {
+    family: "Dialog",
+    marker: "title",
+    export: "DialogTitle",
+  },
+  "Dialog.description": {
+    family: "Dialog",
+    marker: "description",
+    export: "DialogDescription",
+  },
+  "Dialog.close": {
+    family: "Dialog",
+    marker: "close",
+    export: "DialogClose",
+  },
+  Drawer: {
+    family: "Drawer",
+    export: "Drawer",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  "Drawer.trigger": {
+    family: "Drawer",
+    marker: "trigger",
+    export: "DrawerTrigger",
+    merge: "asChild",
+  },
+  "Drawer.content": {
+    family: "Drawer",
+    marker: "content",
+    export: "DrawerContent",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+    },
+  },
+  "Drawer.close": {
+    family: "Drawer",
+    marker: "close",
+    export: "DrawerClose",
+  },
+  Popover: {
+    family: "Popover",
+    export: "Popover",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+    defaults: {
+      side: "bottom",
+      align: "start",
+      offset: 8,
+      collisionPadding: 8,
+    },
+  },
+  "Popover.trigger": {
+    family: "Popover",
+    marker: "trigger",
+    export: "PopoverTrigger",
+    merge: "asChild",
+  },
+  "Popover.content": {
+    family: "Popover",
+    marker: "content",
+    export: "PopoverContent",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+    },
+  },
+  "Popover.close": {
+    family: "Popover",
+    marker: "close",
+    export: "PopoverClose",
+  },
+  "Popover.arrow": {
+    family: "Popover",
+    marker: "arrow",
+    export: "PopoverArrow",
+    defaults: {
+      size: 8,
+    },
+  },
+  Tooltip: {
+    family: "Tooltip",
+    export: "Tooltip",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+    defaults: {
+      side: "top",
+      align: "center",
+      offset: 8,
+    },
+  },
+  "Tooltip.trigger": {
+    family: "Tooltip",
+    marker: "trigger",
+    export: "TooltipTrigger",
+    merge: "child",
+  },
+  "Tooltip.content": {
+    family: "Tooltip",
+    marker: "content",
+    export: "TooltipContent",
+  },
+  Menu: {
+    family: "Menu",
+    export: "Menu",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+    defaults: {
+      side: "bottom",
+      align: "start",
+      offset: 4,
+    },
+  },
+  "Menu.trigger": {
+    family: "Menu",
+    marker: "trigger",
+    export: "MenuTrigger",
+    merge: "asChild",
+  },
+  "Menu.content": {
+    family: "Menu",
+    marker: "content",
+    export: "MenuContent",
+  },
+  "Menu.item": {
+    family: "Menu",
+    marker: "item",
+    export: "MenuItem",
+  },
+  "Menu.separator": {
+    family: "Menu",
+    marker: "separator",
+    export: "MenuSeparator",
+  },
+  "Menu.label": {
+    family: "Menu",
+    marker: "label",
+    export: "MenuLabel",
+  },
+  Spacer: {
+    family: "Spacer",
+    export: "Spacer",
+  },
+  AspectRatio: {
+    family: "AspectRatio",
+    export: "AspectRatio",
+    defaults: {
+      ratio: 1.7777777777777777,
+    },
+  },
+  AvatarGroup: {
+    family: "AvatarGroup",
+    export: "AvatarGroup",
+    defaults: {
+      max: 3,
+    },
+  },
+  VisuallyHidden: {
+    family: "VisuallyHidden",
+    export: "VisuallyHidden",
+  },
+  Label: {
+    family: "Label",
+    export: "Label",
+    defaults: {
+      size: "md",
+    },
+  },
+  SearchInput: {
+    family: "SearchInput",
+    export: "SearchInput",
+    to: {
+      prefix: {
+        slot: "prefix",
+      },
+      label: {
+        as: "aria-label",
+      },
+      endAddon: {
+        slot: "endAddon",
+      },
+      suffix: {
+        slot: "suffix",
+      },
+      value: {
+        as: "defaultValue",
+      },
+    },
+  },
+  TooltipProvider: {
+    family: "TooltipProvider",
+    export: "TooltipProvider",
+  },
+  Portal: {
+    family: "Portal",
+    export: "Portal",
+  },
+  Breadcrumb: {
+    family: "Breadcrumb",
+    export: "Breadcrumb",
+  },
+  "Breadcrumb.item": {
+    family: "Breadcrumb",
+    marker: "item",
+    export: "BreadcrumbItem",
+  },
+  "Breadcrumb.separator": {
+    family: "Breadcrumb",
+    marker: "separator",
+    export: "BreadcrumbSeparator",
+  },
+  AppBar: {
+    family: "AppBar",
+    export: "AppBar",
+    defaults: {
+      position: "sticky",
+    },
+  },
+  "AppBar.brand": {
+    family: "AppBar",
+    marker: "brand",
+    export: "AppBarBrand",
+  },
+  "AppBar.nav": {
+    family: "AppBar",
+    marker: "nav",
+    export: "AppBarNav",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+    },
+  },
+  "AppBar.link": {
+    family: "AppBar",
+    marker: "link",
+    export: "AppBarLink",
+  },
+  "AppBar.actions": {
+    family: "AppBar",
+    marker: "actions",
+    export: "AppBarActions",
+  },
+  BottomNav: {
+    family: "BottomNav",
+    export: "BottomNav",
+    defaults: {
+      showLabels: "always",
+    },
+  },
+  "BottomNav.item": {
+    family: "BottomNav",
+    marker: "item",
+    export: "BottomNavItem",
+  },
+  Sidebar: {
+    family: "Sidebar",
+    export: "Sidebar",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+      collapsed: {
+        as: "defaultCollapsed",
+      },
+    },
+  },
+  "Sidebar.trigger": {
+    family: "Sidebar",
+    marker: "trigger",
+    export: "SidebarTrigger",
+  },
+  "Sidebar.group": {
+    family: "Sidebar",
+    marker: "group",
+    export: "SidebarGroup",
+  },
+  "Sidebar.item": {
+    family: "Sidebar",
+    marker: "item",
+    export: "SidebarItem",
+  },
+  SidebarSubMenu: {
+    family: "SidebarSubMenu",
+    export: "SidebarSubMenu",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  "SidebarSubMenu.item": {
+    family: "Sidebar",
+    marker: "item",
+    export: "SidebarItem",
+  },
+  CommandPalette: {
+    family: "CommandPalette",
+    export: "CommandPalette",
+  },
+  "CommandPalette.item": {
+    family: "CommandPalette",
+    export: "CommandPalette",
+    list: {
+      prop: "items",
+    },
+  },
+  Toast: {
+    family: "Toast",
+    export: "Toast",
+    defaults: {
+      variant: "default",
+    },
+  },
+  Toaster: {
+    family: "Toaster",
+    export: "Toaster",
+  },
+  FileUpload: {
+    family: "FileUpload",
+    export: "FileUpload",
+  },
+  InputOTP: {
+    family: "InputOTP",
+    export: "InputOTP",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+      value: {
+        as: "defaultValue",
+      },
+    },
+  },
+  SpeedDial: {
+    family: "SpeedDial",
+    export: "SpeedDial",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  "SpeedDial.action": {
+    family: "SpeedDial",
+    marker: "action",
+    export: "SpeedDialAction",
+  },
 } as const;
 export const excluded = {
-  AppBar: "page chrome belongs to the host",
-  AspectRatio: "a frame for media (video, maps, embeds), which a document never carries",
-  AvatarGroup: "Avatars in a row Stack: one way to say it",
-  BottomNav: "page chrome belongs to the host",
-  Breadcrumb: "page chrome belongs to the host",
-  Chart: "GenUI's catalog does not map it",
-  Citations: "GenUI's catalog does not map it",
-  CodeBlock: "GenUI's catalog does not map it",
-  CommandPalette: "the host's navigation",
-  Confirmation: "GenUI's catalog does not map it",
-  DataTable: "GenUI's catalog does not map it",
-  Dialog:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Drawer:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Editor: "GenUI's catalog does not map it",
-  FileUpload: "files never come from a document",
-  Form: "GenUI's catalog does not map it",
-  InputOTP: "one-time codes are credentials",
-  Label: "Field.label names a control: one way to say it",
-  Menu: "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Message: "GenUI's catalog does not map it",
-  MessageFeedback: "GenUI's catalog does not map it",
-  MessageList: "GenUI's catalog does not map it",
-  Popover:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  Portal: "renders outside the generated region",
-  PromptAttachments: "GenUI's catalog does not map it",
-  PromptInput: "GenUI's catalog does not map it",
-  PromptSuggestions: "GenUI's catalog does not map it",
-  PromptTrigger: "GenUI's catalog does not map it",
-  Reasoning: "GenUI's catalog does not map it",
-  ResponseError: "GenUI's catalog does not map it",
-  SearchInput: "Input with type search: one way to say it",
-  Sidebar: "page chrome belongs to the host",
-  SidebarSubMenu: "page chrome belongs to the host",
-  SourceCard: "GenUI's catalog does not map it",
-  Spacer: "Stack and Grid gap: one way to say it",
-  SpeedDial:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  StreamingText: "GenUI's catalog does not map it",
-  TaskList: "GenUI's catalog does not map it",
-  Toast: "notifications belong to the host",
-  Toaster: "notifications belong to the host",
-  ToolCall: "GenUI's catalog does not map it",
-  Tooltip:
-    "an overlay leaves the generated region: it could cover the host's interface and pass for it",
-  TooltipProvider: "configures tooltips, which no document may use",
-  VisuallyHidden:
-    "text only assistive technology reads: a document could tell a screen reader other than it shows",
-  WorkingStatus: "GenUI's catalog does not map it",
+  Chart: "registry status ecosystem: not in vue, svelte, elements",
+  Citations: "registry status preview: GenUI maps stable components only",
+  CodeBlock: "registry status preview: GenUI maps stable components only",
+  Confirmation: "registry status preview: GenUI maps stable components only",
+  DataTable: "registry status ecosystem: not in vue, svelte, elements",
+  Editor: "registry status ecosystem: not in vue, svelte, elements",
+  Form: "registry status preview: GenUI maps stable components only",
+  Message: "registry status preview: GenUI maps stable components only",
+  MessageFeedback: "registry status preview: GenUI maps stable components only",
+  MessageList: "registry status preview: GenUI maps stable components only",
+  PromptAttachments: "registry status preview: GenUI maps stable components only",
+  PromptInput: "registry status preview: GenUI maps stable components only",
+  PromptSuggestions: "registry status preview: GenUI maps stable components only",
+  PromptTrigger: "registry status preview: GenUI maps stable components only",
+  Reasoning: "registry status preview: GenUI maps stable components only",
+  ResponseError: "registry status preview: GenUI maps stable components only",
+  SourceCard: "registry status preview: GenUI maps stable components only",
+  StreamingText: "registry status preview: GenUI maps stable components only",
+  TaskList: "registry status preview: GenUI maps stable components only",
+  ToolCall: "registry status preview: GenUI maps stable components only",
+  UsageMeter: "GenUI maps it as preview: a design holds stable components",
+  WorkingStatus: "registry status preview: GenUI maps stable components only",
 } as const;

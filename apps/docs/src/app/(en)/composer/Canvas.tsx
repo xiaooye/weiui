@@ -10,6 +10,7 @@ import {
 } from "@weiui/composer-engine";
 import type { GenDocumentInput } from "@weiui/genui";
 import { GenUI } from "@weiui/genui/react";
+import { extendedAdapters, extendedComponents } from "@weiui/genui/react/extended";
 import { standardComponents } from "@weiui/genui/react/standard";
 import { Button, Textarea } from "@weiui/react";
 import {
@@ -564,7 +565,8 @@ export function Canvas({
                 <GenUI
                   key={key}
                   catalog={rules}
-                  components={standardComponents}
+                  components={{ ...standardComponents, ...extendedComponents }}
+                  adapters={extendedAdapters}
                   // A design document is GenUI's own format; only its arrays are typed read-only.
                   document={shown as GenDocumentInput}
                   politeness="off"

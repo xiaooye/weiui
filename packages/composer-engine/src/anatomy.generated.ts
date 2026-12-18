@@ -127,6 +127,50 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  AppBar: {
+    name: "AppBar",
+    tag: "wui-app-bar",
+    file: "app-bar",
+    attributes: {
+      position: "position",
+      color: "color",
+    },
+    properties: [],
+    parts: {
+      brand: {
+        name: "AppBarBrand",
+        tag: "div",
+        props: {},
+      },
+      nav: {
+        name: "AppBarNav",
+        tag: "nav",
+        props: {},
+      },
+      link: {
+        name: "AppBarLink",
+        tag: "button",
+        props: {
+          active: "data-active",
+        },
+      },
+      actions: {
+        name: "AppBarActions",
+        tag: "div",
+        props: {},
+      },
+    },
+  },
+  AspectRatio: {
+    name: "AspectRatio",
+    tag: "wui-aspect-ratio",
+    file: "aspect-ratio",
+    attributes: {
+      ratio: "ratio",
+    },
+    properties: [],
+    parts: {},
+  },
   AutoComplete: {
     name: "AutoComplete",
     tag: "wui-auto-complete",
@@ -200,6 +244,21 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  AvatarGroup: {
+    name: "AvatarGroup",
+    tag: "wui-avatar-group",
+    file: "avatar-group",
+    attributes: {
+      max: "max",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {},
+  },
   Badge: {
     name: "Badge",
     tag: "wui-badge",
@@ -211,6 +270,98 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     },
     properties: [],
     parts: {},
+  },
+  BottomNav: {
+    name: "BottomNav",
+    tag: "wui-bottom-nav",
+    file: "bottom-nav",
+    attributes: {
+      showLabels: "show-labels",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      item: {
+        name: "BottomNavItem",
+        tag: "button",
+        props: {
+          label: "data-label",
+          value: "data-value",
+          active: "data-active",
+        },
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "icon",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+          {
+            slot: "badge",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+        ],
+      },
+    },
+  },
+  Breadcrumb: {
+    name: "Breadcrumb",
+    tag: "wui-breadcrumb",
+    file: "breadcrumb",
+    attributes: {
+      maxItems: "max-items",
+    },
+    properties: [],
+    inner: [
+      {
+        tag: "ol",
+        children: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    ],
+    parts: {
+      item: {
+        name: "BreadcrumbItem",
+        tag: "li",
+        props: {
+          active: "data-active",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      separator: {
+        name: "BreadcrumbSeparator",
+        tag: "span",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      ellipsis: {
+        name: "BreadcrumbEllipsis",
+        tag: "li",
+        props: {},
+      },
+    },
   },
   Button: {
     name: "Button",
@@ -452,6 +603,32 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: ["onFormatChange"],
     parts: {},
   },
+  CommandPalette: {
+    name: "CommandPalette",
+    tag: "wui-command-palette",
+    file: "command-palette",
+    attributes: {
+      loading: "loading",
+      label: "label",
+      placeholder: "placeholder",
+      emptyText: "empty-text",
+      loadingLabel: "loading-label",
+      to: "to",
+      inline: "inline",
+      open: "open",
+    },
+    properties: ["items", "onSelect", "filter", "recent"],
+    own: {
+      tag: "dialog",
+      forward: true,
+      children: [
+        {
+          slot: "emptyState",
+        },
+      ],
+    },
+    parts: {},
+  },
   Container: {
     name: "Container",
     tag: "wui-container",
@@ -497,6 +674,96 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Dialog: {
+    name: "Dialog",
+    tag: "wui-dialog",
+    file: "dialog",
+    attributes: {
+      modal: "modal",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "DialogTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "DialogContent",
+        tag: "dialog",
+        props: {
+          size: "data-size",
+          to: "data-to",
+          inline: "data-inline",
+        },
+        defaults: {
+          size: "md",
+          to: "body",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      overlay: {
+        name: "DialogOverlay",
+        tag: "div",
+        props: {},
+      },
+      title: {
+        name: "DialogTitle",
+        tag: "h2",
+        parent: "content",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      description: {
+        name: "DialogDescription",
+        tag: "p",
+        parent: "content",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      close: {
+        name: "DialogClose",
+        tag: "button",
+        parent: "content",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
   Divider: {
     name: "Divider",
     tag: "wui-divider",
@@ -506,6 +773,87 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     },
     properties: [],
     parts: {},
+  },
+  Drawer: {
+    name: "Drawer",
+    tag: "wui-drawer",
+    file: "drawer",
+    attributes: {
+      side: "side",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "DrawerTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "DrawerContent",
+        tag: "dialog",
+        props: {
+          to: "data-to",
+          inline: "data-inline",
+        },
+        defaults: {
+          to: "body",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      header: {
+        name: "DrawerHeader",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      footer: {
+        name: "DrawerFooter",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      close: {
+        name: "DrawerClose",
+        tag: "button",
+        parent: "content",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
   },
   EmptyState: {
     name: "EmptyState",
@@ -576,6 +924,27 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         props: {},
       },
     },
+  },
+  FileUpload: {
+    name: "FileUpload",
+    tag: "wui-file-upload",
+    file: "file-upload",
+    attributes: {
+      accept: "accept",
+      multiple: "multiple",
+      maxSize: "max-size",
+      maxFiles: "max-files",
+      disabled: "disabled",
+      label: "label",
+      thumbnails: "thumbnails",
+      hint: "hint",
+      name: "name",
+      form: "form",
+      required: "required",
+      files: "files",
+    },
+    properties: ["progress", "onError", "onFilesAdd"],
+    parts: {},
   },
   Grid: {
     name: "Grid",
@@ -676,6 +1045,24 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     ],
     parts: {},
   },
+  InputOTP: {
+    name: "InputOTP",
+    tag: "wui-input-otp",
+    file: "input-otp",
+    attributes: {
+      length: "length",
+      pattern: "pattern",
+      groups: "groups",
+      disabled: "disabled",
+      name: "name",
+      required: "required",
+      form: "form",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: ["onComplete"],
+    parts: {},
+  },
   Kbd: {
     name: "Kbd",
     tag: "wui-kbd",
@@ -686,6 +1073,27 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     own: {
       tag: "kbd",
+      forward: true,
+      children: [
+        {
+          slot: "default",
+        },
+      ],
+    },
+    parts: {},
+  },
+  Label: {
+    name: "Label",
+    tag: "wui-label",
+    file: "label",
+    attributes: {
+      required: "required",
+      size: "size",
+      disabled: "disabled",
+    },
+    properties: [],
+    own: {
+      tag: "label",
       forward: true,
       children: [
         {
@@ -716,6 +1124,128 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       ],
     },
     parts: {},
+  },
+  Menu: {
+    name: "Menu",
+    tag: "wui-menu",
+    file: "menu",
+    attributes: {
+      side: "side",
+      align: "align",
+      offset: "offset",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "MenuTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "MenuContent",
+        tag: "div",
+        props: {
+          to: "data-to",
+          inline: "data-inline",
+        },
+        defaults: {
+          to: "body",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      item: {
+        name: "MenuItem",
+        tag: "div",
+        parent: "content",
+        props: {
+          disabled: "data-disabled",
+          shortcut: "data-shortcut",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      "checkbox-item": {
+        name: "MenuCheckboxItem",
+        tag: "div",
+        parent: "content",
+        props: {
+          disabled: "data-disabled",
+          shortcut: "data-shortcut",
+          defaultChecked: "data-checked",
+          checked: "data-checked",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      "radio-item": {
+        name: "MenuRadioItem",
+        tag: "div",
+        parent: "content",
+        props: {
+          disabled: "data-disabled",
+          shortcut: "data-shortcut",
+          value: "data-value",
+          checked: "data-checked",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      group: {
+        name: "MenuGroup",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      label: {
+        name: "MenuLabel",
+        tag: "div",
+        parent: "content",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      separator: {
+        name: "MenuSeparator",
+        tag: "div",
+        parent: "content",
+        props: {},
+      },
+    },
   },
   MultiSelect: {
     name: "MultiSelect",
@@ -765,6 +1295,88 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       defaultPageSize: "page-size",
     },
     properties: [],
+    parts: {},
+  },
+  Popover: {
+    name: "Popover",
+    tag: "wui-popover",
+    file: "popover",
+    attributes: {
+      modal: "modal",
+      stickyOnScroll: "sticky-on-scroll",
+      side: "side",
+      align: "align",
+      offset: "offset",
+      collisionPadding: "collision-padding",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "PopoverTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "PopoverContent",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      close: {
+        name: "PopoverClose",
+        tag: "button",
+        parent: "content",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      arrow: {
+        name: "PopoverArrow",
+        tag: "span",
+        parent: "content",
+        props: {
+          size: "data-size",
+        },
+        defaults: {
+          size: 8,
+        },
+      },
+    },
+  },
+  Portal: {
+    name: "Portal",
+    tag: "wui-portal",
+    file: "portal",
+    attributes: {
+      to: "to",
+      disabled: "disabled",
+    },
+    properties: ["container"],
     parts: {},
   },
   ProgressBar: {
@@ -863,6 +1475,45 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     parts: {},
   },
+  SearchInput: {
+    name: "SearchInput",
+    tag: "wui-search-input",
+    file: "search-input",
+    attributes: {
+      type: "type",
+      purpose: "purpose",
+      maxLength: "max-length",
+      clearable: "clearable",
+      showCount: "show-count",
+      revealable: "revealable",
+      invalid: "invalid",
+      disabled: "disabled",
+      readOnly: "read-only",
+      size: "size",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "startAddon",
+      },
+      {
+        slot: "prefix",
+      },
+      {
+        tag: "input",
+        forward: true,
+      },
+      {
+        slot: "suffix",
+      },
+      {
+        slot: "endAddon",
+      },
+    ],
+    parts: {},
+  },
   Select: {
     name: "Select",
     tag: "wui-select",
@@ -930,6 +1581,149 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Sidebar: {
+    name: "Sidebar",
+    tag: "wui-sidebar",
+    file: "sidebar",
+    attributes: {
+      collapsed: "collapsed",
+      defaultCollapsed: "collapsed",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      header: {
+        name: "SidebarHeader",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "SidebarContent",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      footer: {
+        name: "SidebarFooter",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      trigger: {
+        name: "SidebarTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      item: {
+        name: "SidebarItem",
+        tag: "button",
+        props: {
+          active: "data-active",
+          tooltip: "data-tooltip",
+        },
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "icon",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+          {
+            slot: "default",
+          },
+        ],
+      },
+      group: {
+        name: "SidebarGroup",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      "group-label": {
+        name: "SidebarGroupLabel",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
+  SidebarSubMenu: {
+    name: "SidebarSubMenu",
+    tag: "wui-sidebar-sub-menu",
+    file: "sidebar-submenu",
+    attributes: {
+      label: "label",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        tag: "button",
+        part: "submenuTrigger",
+        attrs: {
+          type: "button",
+        },
+        children: [
+          {
+            slot: "icon",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+          {
+            slot: "label",
+          },
+        ],
+      },
+      {
+        tag: "div",
+        part: "submenuContent",
+        children: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    ],
+    parts: {},
+  },
   Skeleton: {
     name: "Skeleton",
     tag: "wui-skeleton",
@@ -984,6 +1778,71 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         tag: "div",
         props: {
           value: "data-value",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
+  Spacer: {
+    name: "Spacer",
+    tag: "wui-spacer",
+    file: "spacer",
+    attributes: {},
+    properties: [],
+    parts: {},
+  },
+  SpeedDial: {
+    name: "SpeedDial",
+    tag: "wui-speed-dial",
+    file: "speed-dial",
+    attributes: {
+      label: "label",
+      direction: "direction",
+      trigger: "trigger",
+      closeDelay: "close-delay",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        tag: "button",
+        part: "trigger",
+        attrs: {
+          type: "button",
+        },
+        children: [
+          {
+            slot: "icon",
+          },
+        ],
+      },
+    ],
+    parts: {
+      menu: {
+        name: "SpeedDialMenu",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      action: {
+        name: "SpeedDialAction",
+        tag: "button",
+        holder: "span",
+        parent: "menu",
+        props: {
+          label: "data-label",
+        },
+        attrs: {
+          type: "button",
         },
         inner: [
           {
@@ -1311,6 +2170,59 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Toast: {
+    name: "Toast",
+    tag: "wui-toast",
+    file: "toast",
+    attributes: {
+      duration: "duration",
+      variant: "variant",
+      title: "toast-title",
+      description: "description",
+      actionLabel: "action-label",
+      index: "index",
+      total: "total",
+      expanded: "expanded",
+    },
+    properties: [],
+    inner: [
+      {
+        tag: "div",
+        part: "content",
+        children: [
+          {
+            tag: "div",
+            part: "title",
+            children: [
+              {
+                slot: "title",
+              },
+            ],
+          },
+          {
+            tag: "div",
+            part: "description",
+            children: [
+              {
+                slot: "description",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    parts: {},
+  },
+  Toaster: {
+    name: "Toaster",
+    tag: "wui-toaster",
+    file: "toaster",
+    attributes: {
+      position: "position",
+    },
+    properties: [],
+    parts: {},
+  },
   ToggleGroup: {
     name: "ToggleGroup",
     tag: "wui-toggle-group",
@@ -1352,6 +2264,81 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Tooltip: {
+    name: "Tooltip",
+    tag: "wui-tooltip",
+    file: "tooltip",
+    attributes: {
+      openDelay: "open-delay",
+      closeDelay: "close-delay",
+      side: "side",
+      align: "align",
+      offset: "offset",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "TooltipTrigger",
+        tag: "",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      content: {
+        name: "TooltipContent",
+        tag: "span",
+        props: {
+          to: "data-to",
+          inline: "data-inline",
+        },
+        defaults: {
+          to: "body",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      arrow: {
+        name: "TooltipArrow",
+        tag: "span",
+        parent: "content",
+        props: {
+          size: "data-size",
+        },
+        defaults: {
+          size: 8,
+        },
+      },
+    },
+  },
+  TooltipProvider: {
+    name: "TooltipProvider",
+    tag: "wui-tooltip-provider",
+    file: "tooltip-provider",
+    attributes: {
+      openDelay: "open-delay",
+      skipDelayDuration: "skip-delay-duration",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {},
+  },
   Transfer: {
     name: "Transfer",
     tag: "wui-transfer",
@@ -1385,6 +2372,14 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       defaultSelectedIds: "selected-ids",
     },
     properties: ["nodes", "loadChildren"],
+    parts: {},
+  },
+  VisuallyHidden: {
+    name: "VisuallyHidden",
+    tag: "wui-visually-hidden",
+    file: "visually-hidden",
+    attributes: {},
+    properties: [],
     parts: {},
   },
 };

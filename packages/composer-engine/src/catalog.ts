@@ -1,4 +1,5 @@
 import { type ComponentKind, createCatalog, type PropType } from "@weiui/genui";
+import { extendedCatalog } from "@weiui/genui/extended";
 import { excluded, render } from "./catalog.generated.js";
 
 export type Component = keyof typeof render;
@@ -26,7 +27,8 @@ export interface Entry {
   readonly part?: string;
   readonly kind: ComponentKind;
   readonly description: string;
-  readonly children: "none" | "text" | "nodes" | "text-or-nodes";
+  /** `node`: exactly one child node (an overlay's trigger holds the one Button that opens it). */
+  readonly children: "none" | "text" | "nodes" | "text-or-nodes" | "node";
   readonly accepts: readonly Component[];
   /** For a part: what it sits directly in. */
   readonly parent?: Component;
@@ -42,6 +44,18 @@ export interface Entry {
   readonly to: Readonly<Record<string, Target>>;
   /** An item of a list its owner takes as data: the owner's prop, and keys named otherwise there. */
   readonly list?: { readonly prop: string; readonly rename?: Readonly<Record<string, string>> };
+  /**
+   * For a part that holds one node of its own element's kind: how that child takes the part's
+   * element. `asChild`: the part offers it (React's and Vue's `asChild`, Svelte's `child`
+   * snippet); `child`: the part has no element but its child.
+   */
+  readonly merge?: "asChild" | "child";
+  /** For a part: the parts it must hold directly (a dialog's content, the title that names it). */
+  readonly requires?: readonly Component[];
+  /** For an opt-in component and its parts: what a host takes on by allowing it. */
+  readonly optIn?: string;
+  /** Only GenUI's React renderer draws it. */
+  readonly reactOnly?: true;
 }
 
 interface Rendering {
@@ -51,6 +65,7 @@ interface Rendering {
   readonly to?: Readonly<Record<string, Target>>;
   readonly list?: Entry["list"];
   readonly defaults?: Readonly<Record<string, Scalar>>;
+  readonly merge?: Entry["merge"];
 }
 const rendering: Readonly<Record<string, Rendering>> = render;
 
@@ -63,12 +78,25 @@ function designType(type: PropType, state: boolean): PropType {
   return state && type.type === "dateOrRange" ? { type: "string", format: "date" } : type;
 }
 
-/** GenUI's default catalog: what a design document is validated against. */
-export const rules = createCatalog();
 export const components = Object.keys(render) as Component[];
+/**
+ * GenUI's catalog with every component it maps, opt-in ones included: what a design document is
+ * validated against. A design tool offers all of them; each opt-in one says its risk (`optIn`).
+ */
+export const rules = createCatalog({
+  extend: extendedCatalog,
+  components: components.filter((name) => !name.includes(".")),
+});
 export const isComponent = (name: string): name is Component => Object.hasOwn(render, name);
 /** Registry components a design cannot hold, each with the reason. */
 export const notInCatalog: Readonly<Record<string, string>> = excluded;
+
+/** The risk of each opt-in component, which its parts share. */
+const risks = new Map(
+  [...rules.components.values()].flatMap((entry) =>
+    entry.optIn ? [[entry.component, entry.optIn.risk] as const] : [],
+  ),
+);
 
 export const catalog = Object.fromEntries(
   components.map((name) => {
@@ -103,6 +131,10 @@ export const catalog = Object.fromEntries(
       export: made.export,
       to: made.to ?? {},
       ...(made.list ? { list: made.list } : {}),
+      ...(made.merge ? { merge: made.merge } : {}),
+      ...(entry.requires?.length ? { requires: entry.requires.filter(isComponent) } : {}),
+      ...(risks.get(entry.component) ? { optIn: risks.get(entry.component) } : {}),
+      ...(entry.reactOnly ? { reactOnly: true } : {}),
     };
     return [name, value];
   }),
@@ -111,7 +143,7 @@ export const catalog = Object.fromEntries(
 /** Whether the component can hold child nodes (a Text does, unless it holds text). */
 export const isContainer = (component: Component) => {
   const { children } = catalog[component];
-  return children === "nodes" || children === "text-or-nodes";
+  return children === "nodes" || children === "text-or-nodes" || children === "node";
 };
 /** Whether it can hold text. */
 export const holdsText = (component: Component) => {

@@ -8,6 +8,7 @@ import {
   exportJson,
   importJson,
   makeNode,
+  makeNodes,
   readDocument,
   revisionOf,
 } from "../document.js";
@@ -275,12 +276,14 @@ describe("makeNode", () => {
     expect(takes("Stack", first), `Stack takes ${first}`).toBe(true);
     const nodes: DesignNode[] = [{ id: "root", component: "Stack", children: ["c0"] }];
     for (const [index, component] of chain.entries()) {
-      const node = makeNode(`c${index}`, component, "en");
+      // With what it must hold: a trigger's Button, a dialog content's title.
+      const [node, ...held] = makeNodes(`c${index}`, component, "en") as [DesignNode];
       const before = (index === 0 ? "Stack" : chain[index - 1]) as Component;
       const slot = slotFor(before, component);
       if (slot !== undefined) node.slot = slot;
-      if (index < chain.length - 1) node.children = [`c${index + 1}`];
-      nodes.push(node);
+      const own = Array.isArray(node.children) ? node.children : [];
+      if (index < chain.length - 1) node.children = [...own, `c${index + 1}`];
+      nodes.push(node, ...held);
     }
     const { issues } = checkDocument({ ...blank(), nodes });
     expect(issues).toEqual([]);

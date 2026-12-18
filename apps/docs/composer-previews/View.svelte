@@ -22,10 +22,34 @@ function snippetOf(list) {
   }));
 }
 
+/**
+ * A part whose one child takes its element (an overlay's trigger and its Button): its `child`
+ * snippet mounts that child with the props the part hands it, kept current through a getter.
+ */
+function childOf(node) {
+  return createRawSnippet((args) => ({
+    render: () => '<span style="display: contents"></span>',
+    setup(element) {
+      const mounted = mount(View, {
+        target: element,
+        props: {
+          node,
+          get extra() {
+            return args().props;
+          },
+        },
+      });
+      return () => unmount(mounted);
+    },
+  }));
+}
+
 function propsOf(node) {
   const props = {};
   for (const [name, value] of Object.entries(node.props)) props[name] = native(value);
   for (const [name, list] of Object.entries(node.slots ?? {})) props[name] = snippetOf(list);
+  const [only] = node.children;
+  if (node.merge && typeof only === "object") props.child = childOf(only);
   return props;
 }
 </script>
@@ -34,14 +58,14 @@ function propsOf(node) {
 import { parts } from "../src/generated/composer/svelte";
 import View from "./View.svelte";
 
-let { node } = $props();
+let { node, extra = {} } = $props();
 const Component = $derived(typeof node === "string" ? undefined : parts[node.export]);
-const props = $derived(typeof node === "string" ? {} : propsOf(node));
+const props = $derived(typeof node === "string" ? {} : { ...extra, ...propsOf(node) });
 </script>
 
 {#if typeof node === "string"}
   {node}
-{:else if node.children.length}
+{:else if node.children.length && !node.merge}
   <Component {...props}>
     {#each node.children as child, index (index)}
       <View node={child} />

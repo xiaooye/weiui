@@ -69,21 +69,38 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
   const text = (value: string) =>
     target === "vue" ? `{{ ${literal(value)} }}` : `{${literal(value)}}`;
   const inline = (list: readonly PlanChild[]) => list.every((child) => typeof child === "string");
-  const child = (each: PlanChild, indent: string, flat: boolean): string =>
-    typeof each === "string" ? `${flat ? "" : indent}${text(each)}` : element(each, indent, flat);
+  const child = (each: PlanChild, indent: string, flat: boolean, spread = ""): string =>
+    typeof each === "string"
+      ? `${flat ? "" : indent}${text(each)}`
+      : element(each, indent, flat, spread);
   const block = (list: readonly PlanChild[], indent: string, flat: boolean) =>
     flat || inline(list)
       ? list.map((each) => child(each, indent, true)).join("")
       : `\n${list.map((each) => child(each, `${indent}  `, false)).join("\n")}\n${indent}`;
 
-  function element(node: PlanNode, indent: string, flat: boolean): string {
+  /** `spread`: what a Svelte part's `child` snippet hands its one child, spread on it. */
+  function element(node: PlanNode, indent: string, flat: boolean, spread = ""): string {
     const name = node.export;
     if (!TAG.test(name)) throw new Error(`Invalid component: ${name}`);
     used.add(name);
-    let attrs = Object.entries(node.props)
+    let attrs = `${spread}${Object.entries(node.props)
       .map(([key, value]) => attribute(target, key, value))
-      .join("");
+      .join("")}`;
     const inner: string[] = [];
+    // The one child takes the part's element: React and Vue by `asChild` where the part offers
+    // it (a part with no element of its own always passes it on), Svelte by a `child` snippet.
+    const only = node.children[0];
+    if (node.merge && typeof only === "object" && node.children.length === 1) {
+      if (target !== "svelte") {
+        if (node.merge === "asChild") attrs += " asChild";
+      } else {
+        const body = child(only, `${indent}    `, flat, " {...props}");
+        const [open, close] = ["{#snippet child({ props })}", "{/snippet}"];
+        return flat
+          ? `<${name}${attrs}>${open}${body}${close}</${name}>`
+          : `${indent}<${name}${attrs}>\n${indent}  ${open}\n${body}\n${indent}  ${close}\n${indent}</${name}>`;
+      }
+    }
     for (const [slot, list] of Object.entries(node.slots ?? {})) {
       const named = slotName(slot);
       if (target === "react") {

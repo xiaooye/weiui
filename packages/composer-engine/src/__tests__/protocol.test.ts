@@ -358,6 +358,16 @@ describe("describe", () => {
     expect(result.components.Switch?.fields.some((field) => field.key === "label")).toBe(true);
   });
 
+  it("gives an opt-in component's risk once, on the component, and a part's rule and requirements", () => {
+    const result = describeCatalog(["Dialog", "Dialog.trigger", "Dialog.content", "Alert"]);
+    if (!result.ok) throw new Error("Refused");
+    expect(result.components.Dialog?.optIn).toMatch(/overlay/);
+    expect(result.components["Dialog.trigger"]).not.toHaveProperty("optIn");
+    expect(result.components["Dialog.trigger"]?.children).toBe("node");
+    expect(result.components["Dialog.content"]?.requires).toEqual(["Dialog.title"]);
+    expect(result.components.Alert).not.toHaveProperty("optIn");
+  });
+
   it("refuses a name that is not in the catalog, listing the catalog", () => {
     const result = describeCatalog(["Alert", "Nope"]);
     expect(result.ok).toBe(false);

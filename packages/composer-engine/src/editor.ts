@@ -16,6 +16,7 @@ import {
   type Issue,
   type Language,
   makeNode,
+  makeNodes,
   readDocument,
 } from "./document.js";
 
@@ -130,6 +131,16 @@ function placement(
       parent.id,
       takenBy(parent.component),
     );
+  // A part that holds exactly one node (an overlay's trigger and its Button) takes no second.
+  const held = childrenOf(parent).filter((child) => child !== id);
+  if (catalog[parent.component].children === "node" && held.length)
+    return problem(
+      "at.parent",
+      `${parent.component} "${parent.id}" holds exactly one node, and has "${held[0]}".`,
+      "Change the node it holds, or place this one elsewhere.",
+      parent.id,
+      takenBy(parent.component),
+    );
   if (!id) return;
   if (id === doc.root || !parentOf(doc, id))
     return problem("id", `"${id}" does not move.`, "Move a node that has a parent.", id);
@@ -147,6 +158,37 @@ function placement(
 }
 export const canPlace = (doc: Document, at: Destination, id?: string, adding?: Component) =>
   placement(doc, at, id, adding) === undefined;
+
+/**
+ * Why a node may not leave its parent: the one node a `node` part holds, or a part its parent
+ * requires (a dialog content's title). GenUI's validator refuses the result either way; this
+ * says so before, with what to do instead.
+ */
+function needed(doc: Document, node: DesignNode): Issue | undefined {
+  const parent = parentOf(doc, node.id);
+  if (!parent) return;
+  const entry = catalog[parent.component];
+  if (entry.children === "node")
+    return problem(
+      "id",
+      `${parent.component} "${parent.id}" holds exactly one node: "${node.id}".`,
+      `Change "${node.id}" instead, or remove "${parent.id}" with it.`,
+      node.id,
+    );
+  const kept = childrenOf(parent).filter(
+    (child) =>
+      child !== node.id &&
+      doc.nodes.some((each) => each.id === child && each.component === node.component),
+  );
+  if (entry.requires?.includes(node.component) && !kept.length)
+    return problem(
+      "id",
+      `${parent.component} "${parent.id}" needs a ${node.component}: it is what names it.`,
+      `Edit "${node.id}" instead, or remove "${parent.id}" with it.`,
+      node.id,
+    );
+  return;
+}
 
 /** Why a subtree given to `graft` is not one: every node once, all under `root`. */
 function malformed(nodes: readonly DesignNode[], root: string): Issue | undefined {
@@ -234,10 +276,13 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
     return problem("id", `"${command.id}" is not a node.`, "Read the document for its ids.");
   if (command.type === "move") {
     const at = placement(doc, command.at, node.id);
-    return at === "same" ? undefined : at;
+    if (at === "same") return;
+    if (at) return at;
+    return command.at.parent === parentOf(doc, node.id)?.id ? undefined : needed(doc, node);
   }
   if (command.type === "remove" && node.id === doc.root)
     return problem("id", "The root is not removed.", "Remove its children instead.", node.id);
+  if (command.type === "remove") return needed(doc, node);
   if (command.type === "text") {
     if (!holdsText(node.component))
       return problem(
@@ -286,7 +331,9 @@ export function subtree(doc: Document, id: string): DesignNode[] {
 /**
  * What adding a component from the palette sends: its insert and, for a component with parts,
  * one of each part at its place (under the owner, or under the part it sits in), in catalog
- * order. Parts that need a `value` share one, so a tab's trigger names its content.
+ * order. Parts that need a `value` share one, so a tab's trigger names its content. A node that
+ * is valid only with what it holds (the one node of a `node` part, a part another requires) comes
+ * with it, in one `graft`: an overlay's trigger with its Button, a dialog's content with its title.
  */
 export function starter(
   doc: Document,
@@ -305,32 +352,56 @@ export function starter(
     }
   };
   const language = locale ? { locale } : {};
+  const written = locale ?? (doc.locale === "zh" ? "zh" : "en");
+  const incomplete = (name: Component) =>
+    catalog[name].children === "node" || (catalog[name].requires?.length ?? 0) > 0;
+  /** A node and, depth first, what it must hold to be valid. */
+  type Props = Readonly<Record<string, Value>>;
   const id = fresh();
-  const commands: Command[] = [{ type: "insert", component, at, id, ...language }];
+  const commands: Command[] = [];
+  const placed = new Map<string, { id: string; count: number }>();
+  const add = (name: Component, nodeId: string, where: Destination, values?: Props) => {
+    if (!incomplete(name)) {
+      commands.push({
+        type: "insert",
+        component: name,
+        at: where,
+        id: nodeId,
+        ...(values ? { props: values } : {}),
+        ...language,
+      });
+      placed.set(name, { id: nodeId, count: 0 });
+      return;
+    }
+    const nodes = makeNodes(nodeId, name, written, fresh);
+    if (values)
+      nodes[0] = { ...(nodes[0] as DesignNode), props: { ...nodes[0]?.props, ...values } };
+    commands.push({ type: "graft", at: where, root: nodeId, nodes });
+    // The parts it came with are placed: none is added twice.
+    for (const node of nodes)
+      if (catalog[node.component].owner === component)
+        placed.set(node.component, { id: node.id, count: childrenOf(node).length });
+  };
+  add(component, id, at);
   if (catalog[component].part) return commands;
-  const placed = new Map<string, { id: string; count: number }>([[component, { id, count: 0 }]]);
   let shared: string | undefined;
   for (const name of components) {
     const entry = catalog[name];
-    if (name === component || entry.owner !== component || !entry.part) continue;
+    if (placed.has(name) || entry.owner !== component || !entry.part) continue;
     const parent = placed.get(entry.parent ?? component);
     if (!parent) continue;
     const partId = fresh();
     const valued = entry.fields.some((field) => field.key === "value" && field.required);
     if (valued) shared ??= partId;
-    commands.push({
-      type: "insert",
-      component: name,
-      at: { parent: parent.id, index: parent.count++ },
-      id: partId,
-      ...(valued && shared ? { props: { value: shared } } : {}),
-      ...language,
-    });
-    placed.set(name, { id: partId, count: 0 });
+    add(
+      name,
+      partId,
+      { parent: parent.id, index: parent.count++ },
+      valued && shared ? { value: shared } : undefined,
+    );
   }
   return commands;
 }
-
 export type LayerStep = "previous" | "next" | "parent" | "child";
 
 /** Navigation and reparenting use the same pre-detach slots as a pointer drop. */

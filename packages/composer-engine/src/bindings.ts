@@ -13,6 +13,7 @@ import {
   type Props,
   part,
   printMarkup,
+  tag,
 } from "./markup.generated.js";
 import type { Json, PlanChild, PlanNode } from "./plan.js";
 
@@ -107,6 +108,21 @@ const complex = (value: unknown) =>
 export function markupOf(plan: PlanNode): Printed {
   const convert = (child: PlanChild): Child => {
     if (typeof child === "string") return child;
+    // Elements has no `asChild`: an element of one family is never another's part (a button
+    // marked `data-part` is no wui-button's own). The part is written as itself, holding what its
+    // one child holds; a part that has no element of its own (a tooltip's trigger) is given that
+    // child's own element, as a plain tag.
+    const only = child.children[0];
+    if (child.merge && child.part !== undefined && typeof only === "object") {
+      const held = only.children.map(convert);
+      const own = anatomies[only.family]?.own;
+      const props = Object.fromEntries(
+        Object.entries(child.props).map(([key, value]) => [key, nativeOf(value)]),
+      ) as Props;
+      return child.merge === "child" && own
+        ? part(child.part, props, tag(own.tag, { ...own.attrs }, ...held))
+        : part(child.part, props, ...held);
+    }
     const props: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(child.props)) props[key] = nativeOf(value);
     const slots = child.slots
@@ -114,10 +130,30 @@ export function markupOf(plan: PlanNode): Printed {
           Object.entries(child.slots).map(([slot, list]) => [slot, list.map(convert)]),
         )
       : undefined;
-    const children = child.children.map(convert);
+    const anatomy = anatomies[child.family];
+    // A part that sits in a part the design has no node for (a speed dial's actions in its menu,
+    // which the family draws itself in the other runtimes) is written inside it, as Elements' markup
+    // asks: consecutive ones share one.
+    const children: Child[] = [];
+    let run: { parent: string; list: Child[] } | undefined;
+    for (const each of child.children) {
+      const parent =
+        child.part === undefined && typeof each === "object" && each.family === child.family
+          ? anatomy?.parts[each.part ?? ""]?.parent
+          : undefined;
+      if (parent === undefined) {
+        run = undefined;
+        children.push(convert(each));
+        continue;
+      }
+      if (run?.parent !== parent) {
+        run = { parent, list: [] };
+        children.push(part(parent, {}, run.list));
+      }
+      run.list.push(convert(each));
+    }
     const given = { ...props, ...(slots ? { $slots: slots } : {}) } as Props;
     if (child.part !== undefined) return part(child.part, given, ...children);
-    const anatomy = anatomies[child.family];
     // Complex values are set as properties, on the element of the design node's id.
     const set = Object.entries(props).some(
       ([key, value]) => anatomy?.properties.includes(key) || complex(value),

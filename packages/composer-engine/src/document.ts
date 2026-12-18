@@ -37,6 +37,8 @@ const NAMES: Readonly<Record<string, string>> = {
   description: "说明",
   trigger: "标题",
   item: "选项",
+  title: "标题",
+  content: "内容",
 };
 /** What a required field starts as, so a new node is a valid one. */
 function initial(field: Field, id: string, name: string): Value {
@@ -51,13 +53,16 @@ function initial(field: Field, id: string, name: string): Value {
   return field.key === "value" || type.format === "image" ? id : name;
 }
 
-/** A new node with what it needs to be valid: its required fields, and placeholder text. */
+/**
+ * A new node with its required fields and placeholder text. One that must hold a node (`node`
+ * children, `requires`) is valid once it does: `starter` gives it what it holds.
+ */
 export function makeNode(id: string, component: Component, locale: Language): DesignNode {
   const node: DesignNode = { id, component };
   const { fields, children, part } = catalog[component];
   const plain = part ?? component;
   const name = locale === "zh" ? (NAMES[plain] ?? plain) : plain;
-  if (children === "nodes") node.children = [];
+  if (children === "nodes" || children === "node") node.children = [];
   if (children === "text" || children === "text-or-nodes") node.children = name;
   const props: Record<string, Value> = {};
   for (const field of fields) {
@@ -66,6 +71,35 @@ export function makeNode(id: string, component: Component, locale: Language): De
   }
   if (Object.keys(props).length) node.props = props;
   return node;
+}
+
+/** What a node that must hold one node is given: the first leaf it accepts (a trigger's Button). */
+function filler(component: Component): Component | undefined {
+  return catalog[component].accepts.find((name) => {
+    const { part, children } = catalog[name];
+    return !part && (children === "text" || children === "none");
+  });
+}
+
+/**
+ * A new node and, depth first, what it must hold to be valid: the one node a `node` rule asks for
+ * (the first leaf it accepts: a trigger's Button) and the parts it requires (a dialog content's
+ * title). `fresh` names the nodes it adds; `${id}-1`, `${id}-2`… when left out.
+ */
+export function makeNodes(
+  id: string,
+  component: Component,
+  locale: Language,
+  fresh?: () => string,
+): DesignNode[] {
+  let serial = 0;
+  const next = fresh ?? (() => `${id}-${++serial}`);
+  const node = makeNode(id, component, locale);
+  const entry = catalog[component];
+  const held = entry.children === "node" ? [filler(component)] : [...(entry.requires ?? [])];
+  const below = held.flatMap((child) => (child ? [makeNodes(next(), child, locale, next)] : []));
+  if (below.length) node.children = below.map((list) => (list[0] as DesignNode).id);
+  return [node, ...below.flat()];
 }
 
 export function createDocument(

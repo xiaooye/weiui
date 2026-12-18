@@ -401,9 +401,10 @@ export function inspect(doc: Document, id: string = doc.root, depth = Infinity):
 }
 
 /**
- * What may be written: each component's fields, what it holds, which children it accepts, the
- * part it sits in, its slots and the field a person changes. Asked for everything, also the
- * registry components a design cannot hold, each with the reason.
+ * What may be written: each component's fields, what it holds (`node`: exactly one child), which
+ * children it accepts, the part it sits in, the parts it requires, its slots, the field a person
+ * changes and, for an opt-in component, the risk a host takes on by allowing it (`optIn`). Asked
+ * for everything, also the registry components a design cannot hold, each with the reason.
  */
 export function describe(names?: readonly string[]) {
   const unknown = names?.find((name) => !isComponent(name));
@@ -422,6 +423,7 @@ export function describe(names?: readonly string[]) {
       (names ?? components).filter(isComponent).map((name) => {
         const { description, kind, fields, children, accepts, parent, slots, state } =
           catalog[name];
+        const { requires, optIn, reactOnly } = catalog[name];
         return [
           name,
           {
@@ -433,6 +435,10 @@ export function describe(names?: readonly string[]) {
             ...(parent ? { parent } : {}),
             ...(Object.keys(slots).length ? { slots } : {}),
             ...(state ? { state } : {}),
+            ...(requires ? { requires } : {}),
+            // A part shares its owner's risk: said once, on the owner.
+            ...(optIn && !catalog[name].part ? { optIn } : {}),
+            ...(reactOnly ? { reactOnly } : {}),
           },
         ];
       }),

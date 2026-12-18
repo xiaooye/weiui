@@ -13,6 +13,8 @@ function view(node, key) {
   const props = { key };
   for (const [name, value] of Object.entries(node.props)) props[name] = native(value);
   for (const [name, list] of Object.entries(node.slots ?? {})) props[name] = slot(list);
+  // A part whose one child takes its element (an overlay's trigger and its Button).
+  if (node.merge === "asChild") props.asChild = true;
   return createElement(parts[node.export], props, ...node.children.map(view));
 }
 

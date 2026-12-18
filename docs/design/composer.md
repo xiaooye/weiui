@@ -106,7 +106,8 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 | 1b   | 引擎单测、MCP 设计工具测试                                                                  | 1 个 Sonnet | 已验收并提交               |
 | 2a   | GenUI：可选开机制与浮层打样（Opus），数据拆出根入口（Sonnet）                               | 2 个        | 已验收并提交（基线待构建） |
 | 2b   | GenUI：其余 19 个组件（Sonnet）                                                             | 1 个        | 已验收并提交（基线待构建） |
-| 2c   | 引擎选开全部、四端预览与导出；Chart / DataTable / Editor                                    |             | 未开始                     |
+| 2c   | 引擎选开全部已映射组件，四端预览与导出（Opus）                                              | 1 个        | 已验收并提交               |
+| 2d   | 画布上的浮层与固定定位组件；preview 状态的组件与 Chart / DataTable / Editor 的映射          |             | 未开始                     |
 | 3    | 文档与资产、演练场入口、端到端测试                                                          | Opus        | 未开始                     |
 | 4    | 诊断接入、与运行中工作台的交接                                                              | Opus        | 未开始                     |
 
@@ -168,3 +169,19 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 - 中文摘要的来源：`src/content/zh/docs/components/page.mdx` 的组件索引，每个组件一行。新增静态路由 `composer/summaries.json` 在构建时读它。索引里没有的组件仍显示英文说明。
 - 2b 主代理复核（只从源码）：GenUI 243 项测试、类型检查、Biome；`catalog.generated.ts` 相对上一提交无差异；`notExposed` 为空。推导逻辑改了三处：按名字找规范时不分大小写（`SidebarSubMenu` 的控制器叫 `SidebarSubmenu`）、没有默认值的状态按访问器的返回类型定型（CommandPalette 的 `open`）、部件档案可以写明它装在哪个部件里。
 - 2b 里文档说不了的：Toaster 只是一块区域，里面的通知来自页面的命令式调用；FileUpload 没有可绑定的值，事件里也不带文件名；Portal 的位置固定在页尾；InputOTP 的 `pattern` 是正则，没有 JSON 形式；BottomNav 没有控制器规范，当前页不是声明的状态；Sidebar 的头、尾、分组标题不是注册表里的部件。
+
+### 波次 2c 的验收（2026-12-18）
+
+- 子代理：1 个 Opus（118 次工具调用，上下文 26.3 万，23 分钟），没有派生。
+- 引擎的目录名 67 → 123，元素族 44 → 68，JSX 导出 65 → 119。`plan.ts` 的手写结构形状仍是六个，没有新增。
+- 触发器怎么合并到按钮是推导出来的：部件的子节点规则是“恰好一个”，且它收的组件自己的标签与部件的标签相同。React 和 Vue 写 `asChild`，Svelte 写 `{#snippet child({ props })}`，Elements 没有等价物，写成部件自己的 `<button data-part="trigger">`，里面是按钮的文字——所以 Elements 里触发器没有 Button 的外观。
+- 生成器现在一次报出所有归不了位的属性。碰到两处，都靠扩展推导解决：Portal 有解剖表没有蓝图（导出表改从解剖表建）；CommandPalette 的 `open` 没有非受控初值（状态值写在它本来的名字上）。
+- 编辑：被要求的部件（对话框内容里的标题）和“恰好一个”的那个子节点不能单独删掉或移走，`refuse` 给出原因；这类节点的起手式用一条 `graft` 放进去。
+- `notInCatalog` 剩 22 项，理由来自数据：Chart、DataTable、Editor（注册表状态 ecosystem，只有 React）；18 个 AI 组件和 Form、CodeBlock 等（注册表状态 preview，GenUI 只映射 stable）；UsageMeter（GenUI 把它映射为 preview）。这些还没进 Composer。
+- 主代理复核：引擎构建与 576 项测试、MCP 185 项、三处类型检查、Biome；三个浏览器里 23 个新组件 × 四个运行时，关闭和打开各一轮，全部渲染，结果三个浏览器一致。
+- 运行时自身的问题（不在 Composer，已转主会话）：
+  - Vue、Svelte：Menu 和 Tooltip 带 `defaultOpen` 时不画内容；Vue 的 Menu 同时用 `asChild` 和 `defaultOpen` 时抛 `ResizeObserver.observe` 的 TypeError。
+  - Elements：触发器不能是一个 `wui-button`；Dialog、Drawer、Popover 关着时内容仍在 DOM 里（文字可被读到）。
+- 待查、可能在我们自己的打印器里：Elements 的 CommandPalette 设 `open` 后什么都不画（打印器把 `open` 当原生属性放到了内层 `<dialog>` 上）；Breadcrumb 的分隔符部件打印出来是空的。
+- GenUI 的一处：SidebarSubMenu 是根组件，放在 Sidebar 之外也通过校验，渲染时它的子项抛错。要有“只能在某组件里”的规则。
+- 预览包（minified）：React 429603 → 525621，Vue 279574 → 372969，Svelte 326519 → 432271，Elements 270051 → 366924 字节。`describe_design` 不带名字的回答约 57 KB → 86 KB。

@@ -272,7 +272,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "What a design may hold",
       description:
-        "The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes and which children it accepts, and the commands edit_design takes. Call it before writing commands; pass `components` to get only the ones you need.",
+        "The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), and the commands edit_design takes. Call it before writing commands; pass `components` to get only the ones you need.",
       inputSchema: {
         components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
       },

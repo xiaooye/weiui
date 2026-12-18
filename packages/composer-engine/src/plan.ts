@@ -29,6 +29,11 @@ export interface PlanNode {
   readonly props: Readonly<Record<string, Json>>;
   readonly slots?: Readonly<Record<string, readonly PlanChild[]>>;
   readonly children: readonly PlanChild[];
+  /**
+   * A part whose one child takes its element (an overlay's trigger and its Button): `asChild`
+   * where the part offers it, `child` where the part has no element but that child.
+   */
+  readonly merge?: "asChild" | "child";
 }
 export type PlanChild = PlanNode | string;
 
@@ -40,6 +45,7 @@ interface Draft {
   props: Record<string, Json>;
   slots?: Record<string, PlanChild[]>;
   children: PlanChild[];
+  merge?: "asChild" | "child";
 }
 /** Props a node gives a part it writes around its children, by the part's `data-part`. */
 type Around = Readonly<Record<string, Readonly<Record<string, Json>>>>;
@@ -207,6 +213,7 @@ export function renderPlan(document: Document): PlanNode {
       props,
       ...(Object.keys(slots).length ? { slots } : {}),
       children,
+      ...(entry.merge ? { merge: entry.merge } : {}),
     };
     shapes[node.component]?.(plan, around);
     return plan;

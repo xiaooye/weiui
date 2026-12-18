@@ -4,9 +4,10 @@ import {
   createDocument,
   type DesignNode,
   type Document,
-  makeNode,
+  makeNodes,
   readDocument,
 } from "../document.js";
+import { edit, openEditor, starter } from "../editor.js";
 import { exportCode } from "../export.js";
 import { type PlanNode, type Runtime, renderPlan } from "../plan.js";
 
@@ -338,15 +339,26 @@ describe("exportCode", () => {
     for (const [index, name] of components.entries()) {
       const chain: Component[] = [];
       for (let at: Component | undefined = name; at; at = catalog[at].parent) chain.unshift(at);
+      // A part another family renders (a sidebar's item in its submenu) sits inside that family:
+      // the chain goes in the part of it that accepts the chain's top.
+      const top = chain[0] as Component;
+      const host = components.find(
+        (part) =>
+          catalog[part].part &&
+          catalog[part].accepts.includes(top) &&
+          chain.some((each) => catalog[each].family === catalog[part].family),
+      );
+      for (let at = host; at; at = catalog[at].parent) chain.unshift(at);
       let before: Component = "Stack";
       for (const [depth, component] of chain.entries()) {
         const id = `n${index}x${depth}`;
-        const node = makeNode(id, component, "en");
+        const [node, ...held] = makeNodes(id, component, "en") as [DesignNode];
         const slot = slotFor(before, component);
         if (slot !== undefined) node.slot = slot;
-        if (depth < chain.length - 1) node.children = [`n${index}x${depth + 1}`];
+        const own = Array.isArray(node.children) ? node.children : [];
+        if (depth < chain.length - 1) node.children = [...own, `n${index}x${depth + 1}`];
         if (depth === 0) rootChildren.push(id);
-        nodes.push(node);
+        nodes.push(node, ...held);
         before = component;
       }
     }
@@ -382,5 +394,95 @@ describe("exportCode", () => {
     expect(code(stack({ c: "Divider" }), "svelte")).toMatch(
       /^<script lang="ts">[\s\S]*<\/script>\n\n<Stack>/,
     );
+  });
+});
+
+describe("exportCode of the opt-in components", () => {
+  /** Parts another family renders (a submenu's items are the sidebar's) need that family around. */
+  const foreign = (name: Component) =>
+    components.some(
+      (part) => catalog[part].owner === name && catalog[part].family !== catalog[name].family,
+    );
+  const roots = components.filter(
+    (name) => catalog[name].optIn && !catalog[name].part && !foreign(name),
+  );
+  /** A component as the palette adds it, under the root. */
+  function started(name: Component): Document {
+    let state = openEditor(createDocument("en", "blank"));
+    for (const command of starter(state.doc, name, { parent: "root", index: 0 }))
+      state = edit(state, command);
+    return state.doc;
+  }
+  const exported = (name: Component, target: Runtime) =>
+    exportCode(renderPlan(started(name)), target);
+
+  it.each(roots)("%s exports to all four targets", (name) => {
+    for (const target of TARGETS) expect(exported(name, target).length).toBeGreaterThan(0);
+  });
+
+  it("merges a trigger's Button into it as each runtime expects", () => {
+    expect(exported("Dialog", "react")).toMatch(/<DialogTrigger asChild>\s*<Button>/);
+    expect(exported("Dialog", "vue")).toMatch(/<DialogTrigger asChild>\s*<Button>/);
+    expect(exported("Dialog", "svelte")).toMatch(
+      /<DialogTrigger>\s*\{#snippet child\(\{ props \}\)\}\s*<Button \{\.\.\.props\}>/,
+    );
+    const elements = exported("Dialog", "elements");
+    // Elements has no asChild: the trigger is its own button, holding the Button's text.
+    expect(elements).toMatch(/<button data-part="trigger" type="button">Button<\/button>/);
+    expect(elements).not.toContain("<wui-button");
+    expect(exported("Tooltip", "elements")).toMatch(/<button type="button" data-part="trigger"/);
+    // A trigger with no element of its own passes its props on without asking.
+    expect(exported("Tooltip", "react")).toMatch(/<TooltipTrigger>\s*<Button>/);
+    expect(exported("Tooltip", "svelte")).toContain("{#snippet child({ props })}");
+  });
+
+  it("writes a speed dial's actions in the menu Elements' markup asks for", () => {
+    expect(exported("SpeedDial", "elements")).toMatch(
+      /<div data-part="menu">\s*(<span>\s*)?<button[^>]*data-part="action"/,
+    );
+    expect(exported("SpeedDial", "react")).not.toContain("SpeedDialMenu");
+  });
+
+  it("cannot write a submenu outside a sidebar, which GenUI's catalog allows", () => {
+    // GenUI accepts a SidebarSubMenu wherever a block goes, but its items are a Sidebar's: each
+    // runtime needs the Sidebar around them (React's SidebarItem throws without one).
+    expect(components.filter(foreign)).toEqual(["SidebarSubMenu"]);
+    expect(() => exported("SidebarSubMenu", "elements")).toThrow(/has no part "item"/);
+  });
+
+  it("keeps hostile strings in every text and free string of them inert", () => {
+    const dollarBrace = ["$", "{x}"].join("");
+    const hostile = `</script><img src=x onerror=1> {{x}} "q" 'a' \`b\` ${dollarBrace}`;
+    for (const name of roots) {
+      const doc = started(name);
+      const nodes = doc.nodes.map((node) => {
+        const entry = catalog[node.component];
+        const props = { ...node.props };
+        for (const field of entry.fields) {
+          const { type } = field;
+          if (
+            type.type === "string" &&
+            !type.enum &&
+            !type.format &&
+            !type.pattern &&
+            field.key !== "value"
+          )
+            props[field.key] = hostile;
+        }
+        return {
+          ...node,
+          ...(Object.keys(props).length ? { props } : {}),
+          ...(typeof node.children === "string" ? { children: hostile } : {}),
+        };
+      });
+      const plan = renderPlan(readDocument({ ...doc, nodes }));
+      for (const target of TARGETS) {
+        const source = exportCode(plan, target);
+        if (target === "elements") expect(source, name).not.toMatch(/<img|<\/script><img/);
+        else
+          for (const marker of ["<img", "onerror", "{{x}}", dollarBrace])
+            expect(outsideLiterals(source), `${name} ${target}`).not.toContain(marker);
+      }
+    }
   });
 });

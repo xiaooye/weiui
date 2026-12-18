@@ -1,5 +1,8 @@
+import { componentRegistry } from "@weiui/core/registry";
+import { DEFAULT_COMPONENTS } from "@weiui/genui";
+import { OPT_IN_COMPONENTS } from "@weiui/genui/extended";
 import { describe, expect, it } from "vitest";
-import { anatomies, jsxExports, slotNames } from "../bindings.js";
+import { anatomies, elementFamilies, jsxExports, slotNames } from "../bindings.js";
 import {
   catalog,
   components,
@@ -7,6 +10,7 @@ import {
   isComponent,
   isContainer,
   notInCatalog,
+  rules,
   slotFor,
   takes,
 } from "../catalog.js";
@@ -172,5 +176,52 @@ describe("what a component holds", () => {
     expect(checkDocument(range).issues.map((issue) => issue.code)).toContain("invalid-prop");
     const one = withValue("2026-01-01");
     expect(checkDocument(one).issues).toEqual([]);
+  });
+});
+
+describe("the opt-in components", () => {
+  const optIn = Object.keys(OPT_IN_COMPONENTS);
+  const roots = components.filter((name) => !catalog[name].part);
+
+  it("holds every component GenUI maps, the opt-in ones too, and every part of each", () => {
+    expect(optIn.length).toBeGreaterThan(0);
+    expect(new Set(roots)).toEqual(new Set([...DEFAULT_COMPONENTS, ...optIn]));
+    expect(new Set(components)).toEqual(new Set(rules.components.keys()));
+  });
+
+  it("renders them with families and exports derived from the data", () => {
+    const families = new Set(components.map((name) => catalog[name].family));
+    expect(new Set(elementFamilies.map((family) => family.name))).toEqual(families);
+    for (const name of components) expect(jsxExports).toContain(catalog[name].export);
+  });
+
+  it("leaves out only what the registry has and GenUI does not map, with the registry's reason", () => {
+    const owners = new Set(components.map((name) => catalog[name].owner));
+    const missing = componentRegistry.map((item) => item.name).filter((name) => !owners.has(name));
+    expect(Object.keys(notInCatalog).sort()).toEqual(missing.sort());
+    for (const reason of Object.values(notInCatalog))
+      expect(reason).toMatch(/^(registry status|GenUI maps it as) /);
+  });
+
+  it("gives each opt-in component and its parts the risk GenUI states, and no other one any", () => {
+    for (const name of components) {
+      const risk = OPT_IN_COMPONENTS[catalog[name].owner];
+      expect(catalog[name].optIn, name).toBe(risk);
+    }
+  });
+
+  it("knows a part that holds exactly one node, and how its child takes the part's element", () => {
+    const single = components.filter((name) => catalog[name].children === "node");
+    expect(single.length).toBeGreaterThan(0);
+    for (const name of single) expect(isContainer(name), name).toBe(true);
+    expect(catalog["Dialog.trigger"].merge).toBe("asChild");
+    expect(catalog["Tooltip.trigger"].merge).toBe("child");
+    // A node rule alone merges nothing: an aspect ratio's box holds its child.
+    expect(catalog.AspectRatio.merge).toBeUndefined();
+  });
+
+  it("knows the parts a part requires", () => {
+    expect(catalog["Dialog.content"].requires).toEqual(["Dialog.title"]);
+    expect(catalog["Drawer.content"].requires).toBeUndefined();
   });
 });
