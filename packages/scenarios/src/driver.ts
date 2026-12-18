@@ -105,6 +105,14 @@ export interface DomDriverOptions {
 }
 
 /** What a scenario can do and see. Everything is found by role and name; nothing by markup. */
+/** A point of an element's box, as fractions of it (`Driver.clickAt`). */
+export interface BoxPoint {
+  /** 0 at the inline-start edge, 1 at the inline-end edge. */
+  readonly inline: number;
+  /** 0 at the top, 1 at the bottom. */
+  readonly block: number;
+}
+
 export interface Driver {
   readonly runtime: string;
   /** Mounts a fixture by name; any earlier one is unmounted first. */
@@ -117,6 +125,26 @@ export interface Driver {
   type(text: string): Promise<void>;
   /** A primary-button press and release on `target`. */
   click(target: Element): Promise<void>;
+  /**
+   * A primary-button press and release at a point of `target`'s box, given as fractions of it:
+   * `inline` from its inline-start edge (the right one, right to left) to its inline-end edge,
+   * `block` from its top to its bottom. For what takes a value from where it is pressed (a
+   * slider's track, a color area): WCAG 2.5.7's single press in place of a drag. A test DOM lays
+   * nothing out, so every point of it is its corner: a scenario checks the outcome only where
+   * `inlinePosition` has an answer.
+   */
+  clickAt(target: Element, point: BoxPoint): Promise<void>;
+  /**
+   * Presses the primary button on `target` and holds it: the down half of a click. The pointer
+   * can then move (`hover`, `unhover`) before `pointerUp` releases it: WCAG 2.5.2 asks that a
+   * press that is moved off its target before it is released does nothing.
+   */
+  pointerDown(target: Element): Promise<void>;
+  /**
+   * Releases the held button where the pointer now is. A click follows as a browser sends it: to
+   * the nearest element holding both where the button went down and where it came up.
+   */
+  pointerUp(): Promise<void>;
   /**
    * The element a pointer press on `target` leaves focus on, or `null` for the page itself: the
    * nearest focusable element it lands in — but in Safari no button, checkbox, radio, range or
@@ -486,14 +514,31 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
    * focus it moves, once its listeners and what they set off have run; then the release and the
    * click. A disabled control hears the pointer but neither the mouse nor the click.
    */
-  const pressPointer = async (target: Element) => {
-    const init: EventInit = {
-      button: 0,
-      buttons: 1,
-      detail: 1,
-      pointerType: "mouse",
-      isPrimary: true,
+  /** Where the button went down and is still held (`pointerDown`), and the point it is at. */
+  let held: { readonly target: Element; readonly at: MouseEventInit } | undefined;
+
+  /** The page coordinates of a point of `target`'s box; a test DOM's boxes are all at 0, 0. */
+  const pagePoint = (target: Element, point: BoxPoint): MouseEventInit => {
+    const box = target.getBoundingClientRect();
+    const rtl = view.getComputedStyle(target).direction === "rtl";
+    return {
+      clientX: box.left + box.width * (rtl ? 1 - point.inline : point.inline),
+      clientY: box.top + box.height * point.block,
     };
+  };
+
+  const downInit = (at: MouseEventInit): EventInit => ({
+    button: 0,
+    buttons: 1,
+    detail: 1,
+    pointerType: "mouse",
+    isPrimary: true,
+    ...at,
+  });
+
+  /** The down half of a press on `target`: the events, then the focus a press leaves. */
+  const pointerDownOn = async (target: Element, at: MouseEventInit) => {
+    const init = downInit(at);
     const inert = disabled(target);
     let proceed = false;
     await step(() => {
@@ -508,12 +553,27 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
         const focusable = pressFocus(target);
         if (focusable !== document.activeElement) focusOn(focusable);
       });
+  };
+
+  /**
+   * The up half, on `target` (where the pointer is now): the click goes to the nearest element
+   * that holds both it and `from`, where the button went down.
+   */
+  const pointerUpOn = async (target: Element, from: Element, at: MouseEventInit) => {
+    const init = { ...downInit(at), buttons: 0 };
     await step(() => {
-      fire(target, "pointerup", pointer, { ...init, buttons: 0 });
-      if (inert) return;
-      fire(target, "mouseup", view.MouseEvent, { ...init, buttons: 0 });
-      fire(target, "click", view.MouseEvent, { ...init, buttons: 0 });
+      fire(target, "pointerup", pointer, init);
+      if (disabled(target)) return;
+      fire(target, "mouseup", view.MouseEvent, init);
+      let clicked: Element | null = from;
+      while (clicked !== null && !clicked.contains(target)) clicked = clicked.parentElement;
+      if (clicked !== null && !disabled(from)) fire(clicked, "click", view.MouseEvent, init);
     });
+  };
+
+  const pressPointer = async (target: Element, at: MouseEventInit = {}) => {
+    await pointerDownOn(target, at);
+    await pointerUpOn(target, target, at);
   };
 
   const leaveNow = (to: Element) => {
@@ -789,6 +849,23 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
       assertAlive(target);
       await pressPointer(target);
     },
+    async clickAt(target, point) {
+      assertAlive(target);
+      await pressPointer(target, pagePoint(target, point));
+    },
+    async pointerDown(target) {
+      assertAlive(target);
+      const at = pagePoint(target, { inline: 0.5, block: 0.5 });
+      await pointerDownOn(target, at);
+      held = { target, at };
+    },
+    async pointerUp() {
+      if (held === undefined)
+        throw new Error("pointerUp() with no button held: call pointerDown first");
+      const { target, at } = held;
+      held = undefined;
+      await pointerUpOn(hovered ?? document.body, target, at);
+    },
     pressFocus,
     async hover(target) {
       assertAlive(target);
@@ -1011,6 +1088,7 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
       const done = unmount;
       unmount = undefined;
       hovered = undefined;
+      held = undefined;
       if (done) await adapter.settle(done);
       container?.remove();
       container = undefined;

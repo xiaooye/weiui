@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 21c57542091598e0
+// @generated 39693b903e477954
 import { popoverStrings } from "@weiui/core";
 import { createPopoverController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
+import { checks } from "./runtime/checks.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { closeIcon } from "./runtime/glyphs.js";
@@ -78,6 +79,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "PopoverTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -105,12 +107,15 @@ const family: Family = {
           {
             a: 1,
             sf: (x: X) => x.s.p(x.s.r, "side"),
+            af: (x: X) => x.s.p(x.s.r, "align"),
+            ff: (x: X) => x.s.p(x.s.r, "offset"),
             f: { ai: "open-auto-focus", ab: "close-auto-focus" },
           },
         ],
         [focus, { t: (x: X) => x.c.isModal?.() }],
         [outsidePress, { i: () => [], k: "interact-outside" }],
         [scrollOutside, { c: "scrollOutside" }],
+        [checks, { c: { overlay: ["Popover"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["div", "content", 1]] },
@@ -138,6 +143,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "PopoverClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
     arrow: {

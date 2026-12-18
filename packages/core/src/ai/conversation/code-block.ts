@@ -97,7 +97,7 @@ export interface CodeBlockController extends Controller<CodeBlockState> {
   getLanguage(): string | undefined;
   /** The code's lines, highlighted when the highlighter has run. */
   getLines(): readonly CodeLine[];
-  /** What Copy shows now: "Copy code", "Copied", "Couldn't copy". */
+  /** What Copy shows now, and is named: "Copy code", "Copied", "Couldn't copy". */
   getCopyLabel(): string;
   /** Cancels the pending return of Copy's label. */
   dispose(): void;
@@ -224,6 +224,16 @@ export function createCodeBlockController(options: CodeBlockOptions): CodeBlockC
   };
 
   const overflowRegion = () => store.getState().overflowing && !wrap();
+  const copyLabel = () => {
+    const copied = store.getState().copied;
+    return text(
+      copied === "copied"
+        ? "codeBlock.copied"
+        : copied === "failed"
+          ? "codeBlock.copyFailed"
+          : "codeBlock.copy",
+    );
+  };
 
   return {
     ...baseController(store),
@@ -233,16 +243,7 @@ export function createCodeBlockController(options: CodeBlockOptions): CodeBlockC
       updateStore(store, { overflowing: scrollWidth > clientWidth + 1 }),
     getLanguage: language,
     getLines,
-    getCopyLabel: () => {
-      const copied = store.getState().copied;
-      return text(
-        copied === "copied"
-          ? "codeBlock.copied"
-          : copied === "failed"
-            ? "codeBlock.copyFailed"
-            : "codeBlock.copy",
-      );
-    },
+    getCopyLabel: copyLabel,
     dispose() {
       cancelReset?.();
       cancelReset = undefined;
@@ -262,7 +263,8 @@ export function createCodeBlockController(options: CodeBlockOptions): CodeBlockC
       attributes: {
         ...semanticPart("code-block", "copy", { state: store.getState().copied }),
         type: "button",
-        "aria-label": text("codeBlock.copy"),
+        // The name follows what the button shows (WCAG 2.5.3); own content inside it keeps a name.
+        "aria-label": copyLabel(),
       },
       listeners: {
         click: () => {

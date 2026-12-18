@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ebf8535dafbf2607
+// @generated 26b396535738ecad
 import {
   announceFormValue,
   createToggleGroupController,
@@ -23,6 +23,7 @@ import {
 } from "vue";
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { createItemIndex } from "../binding/slots";
@@ -83,6 +84,7 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
     const form = FormContext.optional();
     let toggleGroupItemFields: ToggleGroupItemFields[] = [];
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("ToggleGroup", props, ["modelValue"]);
     const binding = bindController(() =>
       createToggleGroupController({
         id: props.id ?? generatedId,
@@ -198,6 +200,7 @@ export const ToggleGroupItem = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = ToggleGroupContext.use("ToggleGroupItem");
+    uniqueValue(root, "ToggleGroup", "ToggleGroupItem", () => props.value);
     return () => {
       const controller = root.read();
       return ((ownProps) =>
@@ -205,6 +208,7 @@ export const ToggleGroupItem = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
+        ...diagnosed({ name: "ToggleGroupItem" }, props.asChild),
         class: ["wui-toggle-group__item", attrs.class],
       });
     };

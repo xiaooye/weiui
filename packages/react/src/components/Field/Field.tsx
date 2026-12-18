@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/field.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b7428d739ee195bc
+// @generated 2e73c2e7e887b3af
 "use client";
 import {
   type FieldController,
@@ -82,6 +82,7 @@ export const Field = /* @__PURE__ */ Object.assign(
     useFormValidationState(form);
     const fieldStrings = useGroupStrings("field", fieldDefaults);
     const hasFieldDescription = holds(children, FieldDescription);
+    const hasFieldLabel = holds(children, FieldLabel);
     const controller = useField({
       id: rest.id,
       error,
@@ -90,6 +91,7 @@ export const Field = /* @__PURE__ */ Object.assign(
       required,
       disabled,
       hasDescription: hasFieldDescription,
+      labelled: hasFieldLabel,
       form,
       name,
       validate,

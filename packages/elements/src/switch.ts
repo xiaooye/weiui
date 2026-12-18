@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8b69c02d071684ef
+// @generated 125a64099487d080
 import { resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { dom, formReset } from "./runtime/hooks.js";
@@ -143,6 +144,7 @@ const family: Family = {
     },
     fw: ["input", "control"],
     rf: [["input", ["input", "control"]]],
+    b: [[checks, { c: { label: "Switch" }, f: 1 }]],
     sl: {
       onLabel: [["div", "root", 1]],
       offLabel: [["div", "root", 1]],

@@ -1,15 +1,14 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ef7c0f47d264bd16 -->
+<!-- @generated defad0dce97473ed -->
 <script lang="ts">
 import {
   announceFormValue,
   createDatePickerController,
-  datePickerStrings as datePickerDefaults,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
 } from "@weiui/core";
-import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
+import { useConfig } from "../../binding/config.svelte.ts";
 import {
   bindController,
   ownerModel,
@@ -33,12 +32,12 @@ let {
   onRangeChange,
   disabled = false,
   label,
+  placeholder,
   clearable = false,
   min,
   max,
   isDateDisabled,
   variant = "trigger",
-  placeholder,
   presets,
   firstDayOfWeek = 0,
   monthChoice = false,
@@ -78,6 +77,7 @@ const binding = bindController(() =>
     onRangeChange: onRangeChange,
     disabled: () => disabled,
     label: () => label,
+    placeholder: () => placeholder,
     clearable: () => clearable,
     min: () => min,
     max: () => max,
@@ -159,7 +159,7 @@ useSync(
     {#if variant === "input"}
       <div bind:this={inputWrapperElement} class="wui-date-picker__input-wrapper">
         <input
-          {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), withListener({ placeholder: placeholder ?? stringsOf(env, "datePicker", datePickerDefaults).placeholder }, "oninput", (event: Event) => {
+          {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), withListener({ placeholder: binding.controller.getPlaceholder() }, "oninput", (event: Event) => {
           if (event.defaultPrevented) return;
           binding.controller.input((event.currentTarget as HTMLInputElement).value);
           }))}
@@ -184,7 +184,7 @@ useSync(
             {binding.controller.getText()}
           {:else}
             <span class="wui-date-picker__placeholder">
-              {placeholder ?? stringsOf(env, "datePicker", datePickerDefaults).placeholder}
+              {binding.controller.getPlaceholder()}
             </span>
           {/if}
         </button>{#if binding.controller.canClear()}

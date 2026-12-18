@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ef661d17001b3d40
+// @generated 47909dc1eb51e7a1
 import {
   type AccordionController,
   type AccordionType,
@@ -8,6 +8,7 @@ import {
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
@@ -46,6 +47,7 @@ export const Accordion = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: (scope: { value: readonly string[] }) => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const generatedId = useId();
+    ownerHeld("Accordion", props, ["modelValue"]);
     const binding = bindController(() =>
       createAccordionController({
         id: props.id ?? generatedId,
@@ -99,6 +101,7 @@ export const AccordionItem = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = AccordionContext.use("AccordionItem");
+    uniqueValue(root, "Accordion", "AccordionItem", () => props.value);
     AccordionItemContext.provide(props);
     useSync(
       () => [props.value, props.open] as const,
@@ -145,6 +148,7 @@ export const AccordionTrigger = /* @__PURE__ */ defineComponent({
               ),
               attrs,
             ),
+            ...diagnosed({ name: "AccordionTrigger" }),
             class: ["wui-accordion__trigger", attrs.class],
           },
           [

@@ -121,7 +121,7 @@ describe("Vue idioms", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(() =>
       createApp(WeiUI.SelectItem, { value: "a" }).mount(document.createElement("div")),
-    ).toThrow("<SelectItem> must be rendered inside <Select>");
+    ).toThrow(/WUI101.*within <Select>, but SelectItem was rendered outside it/);
     warn.mockRestore();
   });
 });

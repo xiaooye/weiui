@@ -291,6 +291,7 @@ export function createTransferController<Item extends CollectionItem>(
         role: "group",
         "aria-label": text.strings().label,
       },
+      defaultName: true,
     }),
     getPanelProps: (side) => ({
       attributes: { ...semanticPart(component, side), id: ids.part(side) },

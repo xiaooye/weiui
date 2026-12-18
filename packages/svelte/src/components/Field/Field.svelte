@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/field.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ef800167eba5d717 -->
+<!-- @generated 1772633bf9cabc80 -->
 <script lang="ts">
 import {
   createFieldController,
@@ -32,6 +32,7 @@ const env = useConfig();
 const generatedId = $props.id();
 const formContext = FormContext.optional();
 const hasFieldDescription = new Presence();
+const hasFieldLabel = new Presence();
 const binding = bindController(() =>
   createFieldController({
     id: () => id ?? generatedId,
@@ -41,6 +42,7 @@ const binding = bindController(() =>
     required: () => required,
     disabled: () => disabled,
     hasDescription: () => hasFieldDescription.current,
+    labelled: () => hasFieldLabel.current,
     form: () => formContext?.controller,
     name: () => name,
     validate: () => validate,
@@ -48,7 +50,7 @@ const binding = bindController(() =>
     locale: () => env().locale,
   }),
 );
-FieldContext.set(share(binding, { hasFieldDescription }));
+FieldContext.set(share(binding, { hasFieldDescription, hasFieldLabel }));
 useSync(
   () => name,
   () => binding.controller.connect(),

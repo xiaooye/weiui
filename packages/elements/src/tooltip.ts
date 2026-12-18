@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 8662c1003e2d45e6
+// @generated fd612d490982472e
 import { createTooltipController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
@@ -27,7 +28,7 @@ const family: Family = {
     p: {
       id: [2],
       openDelay: [4],
-      closeDelay: [4, 0],
+      closeDelay: [4, 150],
       defaultOpen: [1, false, undefined, "open"],
       side: [2, "top"],
       align: [2, "center"],
@@ -56,6 +57,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { trigger: true } }]],
       sl: { default: [["*", "trigger", 1]] },
     },
     content: {
@@ -76,7 +78,18 @@ const family: Family = {
       },
       p: { to: [2, "body"], inline: [1, false] },
       rf: [["content", 0]],
-      b: [[layer, { a: 1, sf: (x: X) => x.s.p(x.s.r, "side") }]],
+      b: [
+        [
+          layer,
+          {
+            a: 1,
+            sf: (x: X) => x.s.p(x.s.r, "side"),
+            af: (x: X) => x.s.p(x.s.r, "align"),
+            ff: (x: X) => x.s.p(x.s.r, "offset"),
+          },
+        ],
+        [checks, { c: { overlay: ["Tooltip"] } }],
+      ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["span", "content", 1]] },
     },
@@ -121,7 +134,10 @@ export class WuiTooltipElement extends WuiElement<WuiTooltipEventMap> {
    */
   declare openDelay: number | undefined;
 
-  /** Milliseconds between the ask to close (leave, blur) and the closing. */
+  /**
+   * Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has
+   * to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).
+   */
   declare closeDelay: number;
 
   /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */

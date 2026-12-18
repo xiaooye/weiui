@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d0660cb104ab398e
+// @generated 1bab08e73349e106
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
+import { checks } from "./runtime/checks.js";
 import { effects } from "./runtime/effects.js";
 import {
   type Dyn,
@@ -251,6 +252,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { name: "Button" } }],
     ],
     sl: {
       startIcon: [["button", undefined, 1]],

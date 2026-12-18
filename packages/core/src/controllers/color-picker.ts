@@ -504,6 +504,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         role: "group",
         "aria-label": live(options.label) || text.strings().label,
       },
+      defaultName: !live(options.label),
     }),
     getPreviewProps: () => ({
       attributes: { ...semanticPart("color-picker", "preview"), "aria-hidden": "true" },

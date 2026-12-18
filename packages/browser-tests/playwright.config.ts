@@ -15,6 +15,8 @@ const audit = /audit\.spec\.ts$/;
 const both = [scenarios, audit];
 /** The AI components' own real-browser specs (ai-*.spec.ts). */
 const aiSpecs = /ai-[a-z-]+\.spec\.ts$/;
+/** Where anchored overlays are placed, measured (placement.spec.ts): each engine places its own way. */
+const placement = /placement\.spec\.ts$/;
 /** The audits' own proof: each reports a piece of markup broken on purpose (audits-proof.spec.ts). */
 const proof = /audits-proof\.spec\.ts$/;
 
@@ -64,7 +66,7 @@ export default defineConfig<WuiOptions>({
     // shortcut on a fixture's first state. "char-keys" and "focus" are last: they move focus.
     chromiumProject(
       "chromium",
-      [...both, aiSpecs, proof],
+      [...both, aiSpecs, proof, placement],
       ["axe", "reflow", "text-spacing", "non-text", "char-keys", "focus"],
     ),
     chromiumProject("chromium-dark", audit, ["axe", "non-text", "focus"], {
@@ -100,10 +102,14 @@ export default defineConfig<WuiOptions>({
     // Other engines: skipped, with the reason, where they are not installed.
     {
       name: "firefox",
-      testMatch: both,
+      testMatch: [...both, placement],
       use: { ...devices["Desktop Firefox"], wuiAudits: ["axe"] },
     },
-    { name: "webkit", testMatch: both, use: { ...devices["Desktop Safari"], wuiAudits: ["axe"] } },
+    {
+      name: "webkit",
+      testMatch: [...both, placement],
+      use: { ...devices["Desktop Safari"], wuiAudits: ["axe"] },
+    },
     // `pnpm shots`: screenshots of one runtime, never compared (no baselines yet).
     ...(process.env.WUI_SHOTS === "1"
       ? [{ name: "shots", testMatch: /shots\.spec\.ts$/, use: { ...desktop } }]

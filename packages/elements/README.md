@@ -847,7 +847,7 @@ walks.
 - The element is DatePicker's root (`div` in other runtimes).
 - DatePickerContent: `data-part="content"` on a `<div>`.
 - Written by the element as needed: `<input data-part="input" class="wui-date-picker__input">`, `<button data-part="clear" class="wui-date-picker__clear">`, `<div class="wui-date-picker__trigger-row">`, `<span class="wui-date-picker__placeholder">`, `<input data-part="hiddenInput">`, `<div data-part="presets" class="wui-date-picker__presets">`.
-- Attributes: `mode`, `disabled`, `label`, `clearable`, `min`, `max`, `variant`, `placeholder`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
+- Attributes: `mode`, `disabled`, `label`, `placeholder`, `clearable`, `min`, `max`, `variant`, `first-day-of-week`, `month-choice`, `name`, `form`, `locale`, `value`.
 - Events: `value-change`.
 
 ```html

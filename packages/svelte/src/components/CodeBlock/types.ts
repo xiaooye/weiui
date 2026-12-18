@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated f8d8ea09036133f2
+// @generated 47def4c03aba7e30
 import type { HighlightToken } from "@weiui/core/ai";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -74,7 +74,7 @@ export interface CodeBlockLanguageProps extends Omit<SvelteHTMLElements["span"],
   children?: Snippet;
 }
 
-/** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
+/** Named by what it shows: "Copy code", and "Copied" for a moment after copying. */
 export interface CodeBlockCopyProps extends Omit<SvelteHTMLElements["button"], "children"> {
   /** The content. */
   children?: Snippet;

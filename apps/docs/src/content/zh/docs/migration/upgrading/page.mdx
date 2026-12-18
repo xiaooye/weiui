@@ -151,6 +151,14 @@ Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检�
 | `InputOTP`、`ButtonGroup`、`ToggleGroup`、`RadioGroup`、`Breadcrumb`、水平的 `Stepper`、`Sidebar`、`Toaster`（CSS） | 比窄容器或窄视口更宽：页面在 320px 时会横向滚动 | 它们能放得下：OTP 的格子变窄（至少 24px），分组和面包屑换行，侧边栏和 toaster 绝不超过所在的宽度 |
 | `Transfer`（CSS） | 任何宽度下两个列表都并排 | 在窄于 28rem 的容器里，两个列表上下堆叠，移动按钮排成一行。根元素是一个尺寸容器：放在由内容决定大小的父元素里时，请给它一个宽度。长列表在每个浏览器里都能滚动（以前在 Chromium 之外会被截断） |
 | 强制颜色（CSS） | 在 Windows 高对比度主题下，有些控件没有自己的边界或焦点指示：分组里的输入框、`InputNumber`、可按的 `Chip`、`FileUpload` 的拖放区、可点击的步骤、`ColorPicker` 的滑块 | 每一个在那里都有轮廓或边框；`ColorPicker` 保留它真实的颜色 |
+| `Tooltip`、`Citations` | 指针一离开触发器就关闭（`closeDelay` 为 0），内容无法悬停；贴着视口边缘时会盖住触发器 | `closeDelay` 默认 150 毫秒，指针可以移到内容上，悬停期间内容保持显示（WCAG 1.4.13）；`closeDelay={0}` 恢复原来的时机。贴边时改在另一侧打开。同一个 `TooltipProvider` 下一次只显示一个提示 |
+| `DatePicker` | 未选日期时，按钮只以标签命名（“Start date”） | 名称是标签加上它显示的文字（“Start date, Select date…”），与已选日期时一致：按精确名称查找空按钮的测试要换成新名称。Core：`placeholder` 成为 `createDatePickerController` 的选项（`getPlaceholder()`） |
+| `CodeBlock` | 复制按钮显示“Copied”时，可访问名称仍是“Copy code” | 名称跟随按钮显示的文字 |
+| `Field` | `FieldLabel` 只给原生控件命名；字段里的 `Select`、`DatePicker`、`Slider` 需要自己的 `aria-label` | 字段的标签给其中每个控件命名（`aria-labelledby`）；只为此而加的 `aria-label` 可以去掉；与标签重复的应当去掉：自己有名称的组或部件先以标签、再以自己的名称命名。滑块的默认名称“Value”让位于标签 |
+| `Splitter` | 点击分隔条没有反应 | 点击分隔条的任一侧，它就向那一侧移动一步，单个指针不拖动也能调整大小（WCAG 2.5.7）；双击仍然是折叠 |
+| `DataTable`（React） | 可排序的列只能点击表头单元格来排序；每页行数的下拉框用固定 ID `wui-data-table-page-size` | 表头里有一个按钮（`.wui-data-table__sort`），键盘也能排序；点击单元格任意位置仍然有效。下拉框的 ID 改为生成；分页条在窄页面上换行 |
+| `Editor`、图表（React） | 可编辑区没有可访问名称；带 `showBrush` 的图表是一张包含可聚焦手柄的图片 | 可编辑区是以 `label` 命名的 `textbox`（没有时为“Rich text editor”），工具栏的字形对辅助技术隐藏。带刷选的图表是 `role="group"`，不再是 `img` |
+| 诊断（Vue、Svelte、Elements） | 只有 React 在开发环境里告警 | 四个运行时都会报 `WUI102`、`WUI103`、`WUI104`、`WUI107`、`WUI108`（Vue 还有 `WUI105`、`WUI106`）。在 Vue 和 Svelte 里，根组件之外的部件抛出 `[WeiUI WUI101] …`，不再是 `<Part> must be rendered inside <Root>` |
 
 ### 修法不那么明显的例子
 

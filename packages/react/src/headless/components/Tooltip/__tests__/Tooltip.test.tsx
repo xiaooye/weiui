@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { Tooltip } from "../Tooltip";
@@ -34,7 +34,8 @@ describe("Tooltip", () => {
     const user = userEvent.setup();
     await user.hover(screen.getByText("Hover me"));
     await user.unhover(screen.getByText("Hover me"));
-    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    // After the close delay: the time the pointer has to reach the tooltip.
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeInTheDocument());
   });
 
   it("has role=tooltip on content", async () => {

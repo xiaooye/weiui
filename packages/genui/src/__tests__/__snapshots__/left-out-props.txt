@@ -46,6 +46,7 @@ Field.label.children: a node's children are its `children`
 Field.description.children: a node's children are its `children`
 Field.description.asChild: clones a child element, and a document has none
 Field.hasDescription: not a prop of Field
+Field.labelled: not a prop of Field
 Field.announceError: not a prop of Field
 Field.form: names a form element of the host page
 Field.strings: no JSON form in the specification

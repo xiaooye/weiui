@@ -35,6 +35,7 @@ export const activityFacts: Readonly<Record<string, ComponentFacts>> = {
       "marker-is-link-named-source-n",
       "focus-shows-preview-as-description",
       "escape-hides-preview-and-keeps-focus",
+      "pointer-can-move-onto-preview",
       "enter-moves-focus-to-source",
       "sources-list-named",
       "missing-source-is-text",

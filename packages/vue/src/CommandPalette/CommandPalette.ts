@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 109d20bd6d0036e7
+// @generated e1a3f0225ab210cd
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -30,6 +30,7 @@ import {
 } from "vue";
 import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { trapFocus, useDocumentKeys, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -90,6 +91,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const element = ref<HTMLElement | null>(null);
     const status = ref<HTMLElement | null>(null);
+    ownerHeld("CommandPalette", props, ["open"]);
     const binding = bindController(() =>
       createCommandPaletteController({
         id: props.id ?? generatedId,
@@ -166,6 +168,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                   }),
                 ),
                 ref: element,
+                ...diagnosed({ overlay: ["CommandPalette"] }),
                 class: ["wui-command", attrs.class],
               },
               [

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1cce79a8621a3799
+// @generated adf3103bf97806e0
 import {
   createSpeedDialController,
   type SpeedDialController,
@@ -21,6 +21,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { createItemIndex } from "../binding/slots";
@@ -69,6 +70,7 @@ export const SpeedDial = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const root = ref<HTMLElement | null>(null);
     const trigger = ref<HTMLElement | null>(null);
+    ownerHeld("SpeedDial", props, ["open"]);
     const binding = bindController(
       () =>
         createSpeedDialController({
@@ -158,6 +160,7 @@ export const SpeedDialMenu = /* @__PURE__ */ defineComponent({
         {
           ...partProps(controller.getMenuProps(), attrs),
           ref: menu,
+          ...diagnosed({ overlay: ["SpeedDial"] }),
           class: ["wui-speed-dial__menu", attrs.class],
         },
       );
@@ -189,6 +192,7 @@ export const SpeedDialAction = /* @__PURE__ */ defineComponent({
               title: props.label,
               ...attrs,
             }),
+            ...diagnosed({ name: "SpeedDialAction" }),
             class: ["wui-speed-dial__action", attrs.class],
           },
           slots.default?.(),

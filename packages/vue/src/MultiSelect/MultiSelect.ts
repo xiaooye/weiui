@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 181f5f964e2d8e15
+// @generated d7bcfe13b558857f
 import {
   announceFormValue,
   createMultiSelectController,
@@ -14,6 +14,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, type Ref, ref, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useOutsidePress, useOverlayLayer, useSync } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -90,6 +91,7 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
     const container = ref<HTMLElement | null>(null);
     const trigger = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("MultiSelect", props, ["modelValue"]);
     const binding = bindController(() =>
       createMultiSelectController({
         id: props.id ?? generatedId,
@@ -255,7 +257,12 @@ export const MultiSelectList = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "div",
-        { ...attrs, ref: dropdown, class: ["wui-multi-select__dropdown", attrs.class] },
+        {
+          ...attrs,
+          ref: dropdown,
+          ...diagnosed({ overlay: ["MultiSelect"] }),
+          class: ["wui-multi-select__dropdown", attrs.class],
+        },
         [
           h("input", {
             ...partProps(

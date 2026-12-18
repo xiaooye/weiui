@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ad559d53d8288e7c
+// @generated de4edff5c031160d
 import {
   announceFormValue,
   createInputNumberController,
@@ -10,6 +10,7 @@ import {
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useSync } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -63,6 +64,7 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
     const form = FormContext.optional();
     const input = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("InputNumber", props, ["modelValue"]);
     const binding = bindController(() =>
       createInputNumberController({
         id: props.id ?? generatedId,

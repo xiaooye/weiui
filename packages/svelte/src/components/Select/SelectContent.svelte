@@ -1,8 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 44a6f2af90c7287c -->
+<!-- @generated 19fc6359c755c6dc -->
 <script lang="ts">
 import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import { SelectContext } from "./context.ts";
 import { type SelectContentProps } from "./types.ts";
@@ -35,6 +36,7 @@ useOverlayLayer(
     {...(root.controller.isOpen() ? partProps(root.controller.getContentProps(labelOf(root.triggerElement)), withListener(rest, "onmousedown", (event: Event) => event.preventDefault())) : { hidden: true })}
     bind:this={contentElement}
     class={root.controller.isOpen() ? ["wui-select__content", className] : undefined}
+    {@attach diagnosed({"overlay":["Select"]})}
   >
     {@render children?.()}
   </div>

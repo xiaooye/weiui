@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c363daaddeac6dc1
+// @generated 7040088db4936c07
 import {
   createDrawerController,
   type DrawerController,
@@ -23,6 +23,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
 import { addStyle, partProps, withListener } from "../binding/part-props";
@@ -54,6 +55,7 @@ export const Drawer = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("Drawer", props, ["open"]);
     const binding = bindController(() =>
       createDrawerController({
         side: () => props.side,
@@ -98,6 +100,7 @@ export const DrawerTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        ...diagnosed({ name: "DrawerTrigger" }, props.asChild),
         class: [attrs.class],
       });
     };
@@ -190,6 +193,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
                       }),
                     ),
                     ref: content,
+                    ...diagnosed({ overlay: ["Drawer"] }),
                     class: [
                       "wui-drawer",
                       controller.getSide() === "left" && "wui-drawer--left",
@@ -282,6 +286,7 @@ export const DrawerClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
+        ...diagnosed({ name: "DrawerClose" }, props.asChild),
         class: [attrs.class],
       });
     };

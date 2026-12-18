@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e303b5543ad8bd88 -->
+<!-- @generated b60ffde5450b3632 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { clearInput, useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
@@ -104,6 +105,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         (clearable || showCount || binding.controller.hasRevealToggle() || startAddon !== undefined || prefix !== undefined || suffix !== undefined || endAddon !== undefined) && "wui-input--with-addons",
         variants.size[size],
       ]}
+      {@attach diagnosed({"label":"Input"})}
     />{#if showCount}
       <span {...partProps(binding.controller.getCountProps())} class="wui-input-group__count">
         {binding.controller.getCountText()}
@@ -151,5 +153,6 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
       variants.size[size],
       className,
     ]}
+    {@attach diagnosed({"label":"Input"})}
   />
 {/if}

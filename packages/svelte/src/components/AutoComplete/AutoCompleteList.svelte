@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated dd29a8c4992fa90e -->
+<!-- @generated e2d2c7d0fb5ba85a -->
 <!--
 @component
 The open list, which the autocomplete renders itself and fills: the listbox of the options the text leaves, and beside it the loading status or what it says when none is left.
@@ -7,6 +7,7 @@ The open list, which the autocomplete renders itself and fills: the listbox of t
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { attachment, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import { AutoCompleteContext } from "./context.ts";
 import { type AutoCompleteListProps } from "./types.ts";
@@ -39,6 +40,7 @@ useOverlayLayer(
     {...withListener(rest, "onmousedown", (event: Event) => event.preventDefault())}
     bind:this={elementElement}
     class={["wui-autocomplete__list", className]}
+    {@attach diagnosed({"overlay":["AutoComplete"]})}
   >
     {@render children?.()}
   </div>

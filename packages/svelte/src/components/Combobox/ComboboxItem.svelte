@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8ea1eb0727e6a192 -->
+<!-- @generated 62406f05fdf57b9a -->
 <script lang="ts">
 import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { ComboboxContext, ComboboxItems } from "./context.ts";
 import { type ComboboxItemProps } from "./types.ts";
 
@@ -14,6 +15,7 @@ let {
   ...rest
 }: ComboboxItemProps = $props();
 const root = ComboboxContext.get("ComboboxItem");
+uniqueValue(root, "Combobox", "ComboboxItem", () => value);
 const item = ComboboxItems.get("ComboboxItem").register(() => ({ value, disabled }));
 </script>
 

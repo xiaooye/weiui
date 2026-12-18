@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 66c83d3b1529cb30
+// @generated 69492e1b06f10519
 import { comboboxStrings, type ListboxFilter, labelOf } from "@weiui/core";
 import { createComboboxController } from "@weiui/core/controllers";
+import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
 import { define, type Family, type Place, type State, w, type X } from "./runtime/element.js";
 import { empty, math } from "./runtime/expr.js";
@@ -78,6 +79,7 @@ const family: Family = {
         });
       },
       rf: [["input", 0]],
+      b: [[checks, { c: { label: "ComboboxInput" } }]],
     },
     content: {
       n: "ComboboxContent",
@@ -105,6 +107,7 @@ const family: Family = {
       b: [
         [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
         [outsidePress, { i: (x: X) => [x.ref("input")] }],
+        [checks, { c: { overlay: ["Combobox"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["div", "content", 1]] },
@@ -126,6 +129,7 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
+      b: [[unique, ["Combobox", "ComboboxItem"]]],
       when: (x: X) => math(">=", x.c.indexOf?.(x.p("value")), 0),
       sl: { default: [["div", "item", 1]] },
     },

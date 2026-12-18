@@ -2947,6 +2947,13 @@ export const catalogData: CatalogData = {
           description: "Names the trigger, or the field.",
           source: "spec",
         },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "What the trigger, or the field, reads with no date.",
+          source: "spec",
+        },
         clearable: {
           type: {
             type: "boolean",
@@ -2977,13 +2984,6 @@ export const catalogData: CatalogData = {
             enum: ["input", "trigger"],
           },
           description: "`trigger`: a button reading the date.",
-          source: "runtime",
-        },
-        placeholder: {
-          type: {
-            type: "string",
-          },
-          description: "What the button or the field reads with no date.",
           source: "runtime",
         },
         firstDayOfWeek: {

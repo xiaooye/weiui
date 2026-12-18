@@ -20,10 +20,14 @@ export interface QueryRecord {
 export type HostCall =
   /** A real key press: a Playwright key (`"Shift+Tab"`, `"Space"`, `"a"`). */
   | { readonly kind: "key"; readonly key: string }
-  /** A real pointer at a point of the viewport: a click (a tap on a touch project) or a move. */
+  /**
+   * A real pointer at a point of the viewport: a click (a tap on a touch project), a move, or the
+   * two halves of a press: the button (a finger, on a touch project) down there, and up where the
+   * pointer then is.
+   */
   | {
       readonly kind: "pointer";
-      readonly action: "click" | "move";
+      readonly action: "click" | "move" | "down" | "up";
       readonly x: number;
       readonly y: number;
     }

@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1f1eeef72297b533
+// @generated 837061df1fc7f18a
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -46,6 +47,7 @@ export const Switch = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);
+    ownerHeld("Switch", props, ["checked"]);
     const binding = bindController(() =>
       createChoiceController({
         id: () => props.id ?? generatedId,
@@ -102,6 +104,7 @@ export const Switch = /* @__PURE__ */ defineComponent({
                 without(attrs, ["class", "style", "aria-describedby"]),
               ),
               ref: input,
+              ...diagnosed({ label: "Switch" }),
               class: "wui-switch__input",
             }),
             slots.onLabel !== undefined

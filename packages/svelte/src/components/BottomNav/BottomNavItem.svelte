@@ -1,11 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bf92de8598600611 -->
+<!-- @generated 34a593b6b6ae6e5e -->
 <!--
 @component
 A page: a button named by its label, its icon and badge drawn only.
 -->
 <script lang="ts">
 import { withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { BottomNavContext } from "./context.ts";
 import { type BottomNavItemProps } from "./types.ts";
 
@@ -22,6 +23,7 @@ const bottomNavContext = BottomNavContext.optional();
   data-active={(active ?? ((value !== undefined) && (bottomNavContext?.value === value))) ? "" : undefined}
   aria-current={(active ?? ((value !== undefined) && (bottomNavContext?.value === value))) ? "page" : undefined}
   class={["wui-bottom-nav__item", className]}
+  {@attach diagnosed({"name":"BottomNavItem"})}
 >
   {#if icon !== undefined}
     <span class="wui-bottom-nav__icon-wrapper">

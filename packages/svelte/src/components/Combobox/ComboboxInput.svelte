@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f140357a136fb054 -->
+<!-- @generated 40f55bac2b543cb6 -->
 <script lang="ts">
 import { partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { ComboboxContext } from "./context.ts";
 import { type ComboboxInputProps } from "./types.ts";
 
@@ -16,4 +17,5 @@ const root = ComboboxContext.get("ComboboxInput");
   }))}
   bind:this={root.inputElement}
   class={["wui-combobox__input", className]}
+  {@attach diagnosed({"label":"ComboboxInput"})}
 />

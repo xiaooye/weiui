@@ -201,6 +201,24 @@ const citationsScenarios = defineScenarios("Citations", [
     },
   },
   {
+    id: "pointer-can-move-onto-preview",
+    title: "The pointer can move from a marker onto its preview, which stays while it is hovered",
+    fixture: "ai-citations",
+    async run(t) {
+      await t.mount("ai-citations");
+      await t.hover(t.getByRole("link", { name: "Source 1" }));
+      await t.frame();
+      await t.hover(t.getByRole("tooltip"));
+      await t.advance(1500);
+      await t.frame();
+      t.getByRole("tooltip");
+      await t.unhover();
+      await t.advance(150);
+      await t.frame();
+      expect.absent(t, "tooltip");
+    },
+  },
+  {
     id: "enter-moves-focus-to-source",
     title: "Enter on a marker moves focus to its source in the list",
     fixture: "ai-citations",

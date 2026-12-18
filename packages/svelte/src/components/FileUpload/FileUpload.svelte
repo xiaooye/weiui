@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b40eaeafb4663d92 -->
+<!-- @generated db1bf4747468491c -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -117,7 +117,7 @@ useSync(
     bind:this={formAnchorElement}
     class={[required && "wui-sr-only"]}
   /><div
-    {...partProps(fieldValidityProps(binding.controller.getDropzoneProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), { id: partId })}
+    {...partProps(fieldValidityProps(binding.controller.getDropzoneProps(partId), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)))}
     class="wui-file-upload__dropzone"
   >
     <span class="wui-file-upload__text">

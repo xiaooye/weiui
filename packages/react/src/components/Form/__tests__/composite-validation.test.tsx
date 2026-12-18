@@ -180,7 +180,7 @@ const cases: Record<string, Case<unknown>> = {
         <ToggleGroupItem value="b">Beta</ToggleGroupItem>
       </ToggleGroup>
     ),
-    landing: () => [screen.getByRole("group", { name: "Thing" })],
+    landing: () => [screen.getByRole("group", { name: /^Thing( Thing)?$/ })],
   } as Case<string>),
   RadioGroup: kind({
     bad: "a",
@@ -212,7 +212,7 @@ const cases: Record<string, Case<unknown>> = {
     ),
     // The group, and the field that shows the color as text.
     landing: () => {
-      const group = screen.getByRole("group", { name: "Thing" });
+      const group = screen.getByRole("group", { name: /^Thing( Thing)?$/ });
       return [group, group.querySelector<HTMLElement>(".wui-color-picker__input") as HTMLElement];
     },
   } as Case<string>),

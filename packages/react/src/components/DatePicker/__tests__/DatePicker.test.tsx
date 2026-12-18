@@ -124,7 +124,7 @@ describe("DatePicker", () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
       render(<DatePicker mode="range" onRangeChange={onRangeChange} label="Range" />);
-      await user.click(screen.getByRole("button", { name: "Range" }));
+      await user.click(screen.getByRole("button", { name: /^Range, / }));
       const dialog = screen.getByRole("dialog");
       const start = within(dialog).getByText("10", { selector: ".wui-calendar__day-btn" });
       await user.click(start);

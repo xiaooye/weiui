@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5f86163cf2bf5134
+// @generated cf24bf485ef84ea6
 "use client";
 import type { CodeBlockController, HighlightToken } from "@weiui/core/ai";
 import {
@@ -197,12 +197,12 @@ export const CodeBlockLanguage = /* @__PURE__ */ Object.assign(
   { displayName: "CodeBlockLanguage" },
 );
 
-/** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
+/** Named by what it shows: "Copy code", and "Copied" for a moment after copying. */
 export interface CodeBlockCopyProps extends Omit<ComponentPropsWithoutRef<"button">, "children"> {
   children?: ReactNode;
 }
 
-/** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
+/** Named by what it shows: "Copy code", and "Copied" for a moment after copying. */
 export const CodeBlockCopy = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLButtonElement, CodeBlockCopyProps>(function CodeBlockCopy(
     { children, className, ...rest },

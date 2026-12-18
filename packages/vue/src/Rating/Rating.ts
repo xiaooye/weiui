@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/rating.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b2ece6e14909ef13
+// @generated 244ed2feebf3b659
 import {
   announceFormValue,
   createRatingController,
@@ -13,6 +13,7 @@ import {
 import { defineComponent, Fragment, h, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -84,6 +85,7 @@ export const Rating = /* @__PURE__ */ defineComponent({
     const field = FieldContext.optional();
     const form = FormContext.optional();
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("Rating", props, ["modelValue"]);
     const binding = bindController(() =>
       createRatingController({
         id: props.id ?? generatedId,

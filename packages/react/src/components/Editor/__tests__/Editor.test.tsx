@@ -24,6 +24,20 @@ describe("Editor", () => {
     expect(toolbars.length).toBeGreaterThanOrEqual(1);
   });
 
+  it("names the editable area itself, the textbox a person types in, and renames it with the label", () => {
+    const { rerender } = render(<Editor defaultValue="<p>hello</p>" label="Notes" />);
+    const area = screen.getByRole("textbox", { name: "Notes" });
+    expect(area).toHaveAttribute("contenteditable", "true");
+    expect(area).toHaveAttribute("aria-multiline", "true");
+    rerender(<Editor defaultValue="<p>hello</p>" label="Summary" />);
+    expect(screen.getByRole("textbox", { name: "Summary" })).toBe(area);
+  });
+
+  it("names the editable area 'Rich text editor' when no label is given", () => {
+    render(<Editor defaultValue="<p>hello</p>" />);
+    expect(screen.getByRole("textbox", { name: "Rich text editor" })).toBeInTheDocument();
+  });
+
   // Wave 5d P0: Link insertion button present in toolbar
   it("renders a Link toolbar button", () => {
     render(<Editor defaultValue="<p>hello</p>" />);

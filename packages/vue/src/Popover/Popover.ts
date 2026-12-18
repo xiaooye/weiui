@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 372e45d26d8ddf90
+// @generated 5579cd5ab2d4ef08
 import { createPopoverController, type PopoverController, showOverlay } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import {
   askOnEscape,
@@ -65,6 +66,7 @@ export const Popover = /* @__PURE__ */ defineComponent({
   setup(props, { emit, slots }) {
     const env = useConfig();
     const generatedId = useId();
+    ownerHeld("Popover", props, ["open"]);
     const binding = bindController(() =>
       createPopoverController({
         modal: () => props.modal,
@@ -112,6 +114,7 @@ export const PopoverTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        ...diagnosed({ name: "PopoverTrigger" }, props.asChild),
         class: ["wui-popover__trigger", attrs.class],
       });
     };
@@ -186,6 +189,7 @@ export const PopoverContent = /* @__PURE__ */ defineComponent({
           }),
         ),
         ref: content,
+        ...diagnosed({ overlay: ["Popover"] }),
         class: ["wui-popover__content", attrs.class],
       });
     };
@@ -215,6 +219,7 @@ export const PopoverClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
+        ...diagnosed({ name: "PopoverClose" }, props.asChild),
         class: ["wui-popover__close", attrs.class],
       });
     };

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 172ce12807ff3222
+// @generated e6f85f5484314bb1
 import { focusClosestOnRemoval } from "@weiui/core";
 import { createResponseErrorController, type ResponseErrorController } from "@weiui/core/ai";
 import {
@@ -14,6 +14,7 @@ import {
 } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -58,6 +59,7 @@ export const ResponseError = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("ResponseError", props, ["open"]);
     const binding = bindController(() =>
       createResponseErrorController({
         id: props.id ?? generatedId,
@@ -125,7 +127,12 @@ export const ResponseErrorRetry = /* @__PURE__ */ defineComponent({
       if (!controller.canRetry()) return null;
       return h(
         "button",
-        { ...partProps(controller.getRetryProps(), attrs), ref: retry, class: [attrs.class] },
+        {
+          ...partProps(controller.getRetryProps(), attrs),
+          ref: retry,
+          ...diagnosed({ name: "ResponseErrorRetry" }),
+          class: [attrs.class],
+        },
         controller.getRetryLabel(),
       );
     };

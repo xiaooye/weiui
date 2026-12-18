@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a026c61695e2df74
+// @generated 9b162999eec6eac2
 import {
   AI_STRINGS,
   createPromptInputController,
@@ -7,6 +7,7 @@ import {
   supportsFieldSizing,
 } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { ctx } from "../runtime/context.js";
 import {
   type Dyn,
@@ -103,6 +104,7 @@ const family: Family = {
             },
           },
         ],
+        [checks, { c: { label: "PromptInputTextarea" } }],
       ],
     },
     hint: {
@@ -171,6 +173,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "PromptInputSubmit" } }]],
       sl: { default: [["button", "submit", 1]] },
     },
   },

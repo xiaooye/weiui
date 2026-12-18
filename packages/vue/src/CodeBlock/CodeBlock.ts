@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d25a8534e4b960cf
+// @generated fcdde1afa79e15b6
 import {
   AI_STRINGS,
   type CodeBlockController,
@@ -19,6 +19,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useMeasure } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -70,6 +71,7 @@ export const CodeBlock = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("CodeBlock", props, ["wrap"]);
     const binding = bindController(
       () =>
         createCodeBlockController({
@@ -155,7 +157,7 @@ export const CodeBlockLanguage = /* @__PURE__ */ defineComponent({
   },
 });
 
-/** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
+/** Named by what it shows: "Copy code", and "Copied" for a moment after copying. */
 export const CodeBlockCopy = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockCopy",
   inheritAttrs: false,
@@ -166,7 +168,11 @@ export const CodeBlockCopy = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getCopyProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getCopyProps(), attrs),
+          ...diagnosed({ name: "CodeBlockCopy" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? controller.getCopyLabel(),
       );
     };
@@ -185,7 +191,11 @@ export const CodeBlockWrap = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getWrapProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getWrapProps(), attrs),
+          ...diagnosed({ name: "CodeBlockWrap" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? stringsOf(env, "ai", AI_STRINGS)?.["codeBlock.wrap"],
       );
     };

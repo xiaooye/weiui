@@ -374,6 +374,7 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
       return {
         attributes: {
           ...semanticPart("slider", "thumb", { orientation: orientation(), disabled: off }),
+          id: ids.part(`thumb-${index}`),
           role: "slider",
           tabindex: off ? -1 : 0,
           "aria-valuenow": value,
@@ -385,6 +386,8 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
           "aria-disabled": off || undefined,
           "data-thumb": index,
         },
+        // With no label given, "Slider" is nobody's choice: a field's label takes its place.
+        defaultName: !live(options.label),
         listeners: {
           keydown: (event) => {
             const current = getValues()[index];

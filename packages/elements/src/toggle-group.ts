@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated d8a01b469525f2a1
+// @generated 217a7f061664262e
 import {
   announceFormValue,
   fieldValidityProps,
@@ -10,6 +10,7 @@ import {
   type ToggleGroupValue,
 } from "@weiui/core";
 import { createToggleGroupController } from "@weiui/core/controllers";
+import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
@@ -169,6 +170,10 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
+      b: [
+        [checks, { c: { name: "ToggleGroupItem" } }],
+        [unique, ["ToggleGroup", "ToggleGroupItem"]],
+      ],
       sl: { default: [["button", "item", 1]] },
     },
   },

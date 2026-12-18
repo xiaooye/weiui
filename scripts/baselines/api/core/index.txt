@@ -174,6 +174,7 @@ PaginationOptions	type
 PaginationState	type
 PaginationStrings	type
 ParsedShortcut	type
+PartChecks	type
 PartElement	type
 Placement	type
 PluralCategory	type
@@ -336,6 +337,10 @@ bottomNavStrings	value
 breadcrumbStrings	value
 calendarStrings	value
 chartStrings	value
+checkAccessibleName	value
+checkControlLabel	value
+checkOverlayName	value
+checkTooltipTrigger	value
 chipStrings	value
 collapseTrail	value
 collectItems	value
@@ -406,6 +411,7 @@ cssLength	value
 dataTableStrings	value
 datePickerStrings	value
 describeDiagnostic	value
+diagnosePart	value
 diagnosticDocsPath	value
 diagnosticEnabled	value
 dialogStrings	value
@@ -438,6 +444,8 @@ formatFor	value
 formatShortcut	value
 getComponentMetadata	value
 gridColumns	value
+hasAccessibleName	value
+hasControlLabel	value
 hexToHsv	value
 hexToRgb	value
 hsvToHex	value
@@ -452,6 +460,7 @@ isColorInput	value
 isExternalHref	value
 isFormValuePresent	value
 isHexColor	value
+isKeyboardFocusable	value
 isOklchColor	value
 isPartElement	value
 isProduction	value
@@ -483,6 +492,7 @@ numberInputMode	value
 openLayer	value
 openOverlays	value
 openUnanchoredLayer	value
+outsideRootMessage	value
 overlayContainer	value
 overlayContaining	value
 ownParts	value
@@ -501,6 +511,7 @@ purposeOfType	value
 ratingStrings	value
 readDirection	value
 readFormValues	value
+registerUniqueValue	value
 removeKeepingFocus	value
 resetChoiceInput	value
 resetDiagnostics	value
@@ -534,7 +545,10 @@ transferStrings	value
 trapFocus	value
 trapTabKey	value
 treeViewStrings	value
+warnDuplicate	value
+warnDuplicates	value
 warnOnce	value
+warnUnnamedOverlay	value
 watchChoiceReset	value
 watchFormReset	value
 watchOutsidePress	value

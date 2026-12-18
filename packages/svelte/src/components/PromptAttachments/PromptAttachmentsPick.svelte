@@ -1,11 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated eb1b1af4baab05da -->
+<!-- @generated 3cb063b177e845d4 -->
 <!--
 @component
 The "Attach files" button, and the file picker's hidden input beside it.
 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { PromptAttachmentsContext } from "./context.ts";
 import { type PromptAttachmentsPickProps } from "./types.ts";
@@ -19,6 +20,7 @@ let pickElement: HTMLElement | null = $state(null);
   {...partProps(root.controller.getPickProps(), { ...rest, style })}
   bind:this={pickElement}
   class={[className]}
+  {@attach diagnosed({"name":"PromptAttachmentsPick"})}
 >
   {#if children}
     {@render children()}

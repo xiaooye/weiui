@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated eaa79ed8f2786fd0
+// @generated acd87567d0b6ed5c
 import type { CollectionItem } from "@weiui/core";
 import {
   createPromptSuggestionsController,
@@ -17,6 +17,7 @@ import {
 } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { partProps, useListens } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { PromptInputContext } from "../PromptInput/PromptInput";
@@ -92,7 +93,11 @@ export const PromptSuggestion = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getItemProps(props.index), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getItemProps(props.index), attrs),
+          ...diagnosed({ name: "PromptSuggestion" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? controller.getItem(props.index)?.label,
       );
     };

@@ -30,7 +30,6 @@ import {
   rootProp,
   slot,
   state,
-  string,
   targetValue,
   text,
   use,
@@ -46,7 +45,7 @@ const clearButton: Node = when(call("canClear"), [
 /** The presets offered, none while there are none. */
 const presets = fallback(rootProp("presets"), list());
 
-const placeholder = fallback(prop("placeholder"), string("datePicker", "placeholder"));
+const placeholder = call("getPlaceholder");
 
 /** The date as its form carries it (`YYYY-MM-DD`, or a span's two), as text. */
 const hiddenValue = core(
@@ -64,6 +63,7 @@ export const datePicker = blueprint({
     onRangeChange: asProp(),
     disabled: asProp(),
     label: asProp(),
+    placeholder: asProp(),
     clearable: asProp(),
     min: asProp(),
     max: asProp(),
@@ -82,11 +82,6 @@ export const datePicker = blueprint({
           default: "trigger",
           description:
             "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
-        },
-        placeholder: {
-          type: "string",
-          description:
-            "What the button or the field reads with no date. Default: the strings table's.",
         },
         presets: {
           type: { core: "readonly DatePickerPreset[]" },

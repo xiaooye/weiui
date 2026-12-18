@@ -2,7 +2,7 @@ import { DIAGNOSTIC_CODES } from "@weiui/core";
 
 # Diagnostics
 
-When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone. `WUI101` to `WUI108` are raised by the React runtime only: Vue, Svelte and Elements do not raise them yet.
+When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone. Every runtime raises `WUI102`, `WUI103`, `WUI104`, `WUI107` and `WUI108`, from the same checks in Core. `WUI101` is thrown by React, Vue and Svelte (an element's part outside its element is plain HTML that nothing upgrades, so Elements has nothing to throw). `WUI105` and `WUI106` are raised by React and Vue, the two runtimes where the owner of a value must also listen for its change (in Vue, `v-model` does both); a Svelte component and an element keep working with a value that is only given. The examples below are written in React. Elements read `process.env.NODE_ENV`, which a bundler replaces: on a page that loads them with no bundler, their diagnostics are silent.
 
 <table>
   <thead>

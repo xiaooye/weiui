@@ -27,12 +27,14 @@ import {
   type Expr,
   exprType,
   isRef,
+  isUniqueValuePart,
   type ModelPlan,
   type PartPlan,
   type PlanElement,
   type PlanExpr,
   type PlanNode,
   type PropPlan,
+  partChecks,
   planBlueprints,
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
@@ -1763,17 +1765,8 @@ return ${body};
 
     // Diagnostics: React's own, from the shape of the plan.
     const diagnostics: string[] = [];
-    const valueProp = part.props.find((each) => each.name === "value" && each.required);
-    if (
-      valueProp !== undefined &&
-      !part.root &&
-      part.uses.controller &&
-      // One choice of the group: an item, a trigger that chooses by its value (a tab), or a part
-      // that gives its value to its own parts.
-      (part.specPart === "item" ||
-        part.specPart === "trigger" ||
-        part.provides.some((each) => each.name === "value"))
-    ) {
+    // One choice of the group, told apart by its value: Core's rule, as in every runtime.
+    if (isUniqueValuePart(part)) {
       this.from("../../headless/hooks/use-diagnostics", "useUniqueValue");
       diagnostics.push(
         `useUniqueValue(controller, ${JSON.stringify(plan.name)}, ${JSON.stringify(part.name)}, value);`,
@@ -1792,16 +1785,18 @@ return ${body};
       refExpr = "setRef";
     }
     // An overlay's content that is a dialog is named (WUI102): by its title part, or its own label.
-    if (part.layer !== undefined && forwardElement === ownElement && ownElement !== undefined) {
+    // Which checks the element gets is Core's rule (`partChecks`), the same in every runtime.
+    const checks = partChecks(plan, part)?.checks;
+    if (checks?.overlay !== undefined) {
       this.from("../../headless/hooks/use-diagnostics", "useOverlayNameRef");
-      const title = plan.parts.find((each) => each.name === `${plan.name}Title`)?.name;
+      const title = checks.overlay[1];
       setup.push(
         `const nameRef = useOverlayNameRef<${refType}>(${JSON.stringify(plan.name)}, ${title === undefined ? "undefined" : JSON.stringify(title)}, ${refExpr});`,
       );
       refExpr = "nameRef";
     }
     // A form control is labelled (WUI104): a field's label, its own, or a label around it.
-    if (this.forwardsInput(part)) {
+    if (checks?.label !== undefined) {
       this.from("../../headless/hooks/use-diagnostics", "useControlLabelRef");
       setup.push(
         `const labelRef = useControlLabelRef<${refType}>(${JSON.stringify(part.name)}, ${refExpr});`,
@@ -1809,16 +1804,12 @@ return ${body};
       refExpr = "labelRef";
     }
     // A trigger that is the consumer's own child is reached by the keyboard (WUI108).
-    if (
-      forwardElement?.tag !== undefined &&
-      typeof forwardElement.tag !== "string" &&
-      forwardElement.part === "trigger"
-    ) {
+    if (checks?.trigger) {
       this.from("../../headless/hooks/use-diagnostics", "useTooltipTriggerRef");
       setup.push(`const triggerRef = useTooltipTriggerRef<${refType}>(${refExpr});`);
       refExpr = "triggerRef";
     }
-    if (forwardTag === "button" && ownElement === forwardElement) {
+    if (checks?.name !== undefined) {
       this.from("../../headless/hooks/use-diagnostics", "useAccessibleNameRef");
       setup.push(
         `const nameRef = useAccessibleNameRef<${refType}>(${JSON.stringify(part.name)}, ${asChild ? "asChild" : "false"}, ${refExpr});`,

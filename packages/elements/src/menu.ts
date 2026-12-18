@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ae888bf6c868f7fe
+// @generated fb315d3e0c516643
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
+import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
 import {
   type Dyn,
@@ -75,6 +76,7 @@ const family: Family = {
         );
       },
       rf: [["trigger", 0]],
+      b: [[checks, { c: { name: "MenuTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -101,6 +103,8 @@ const family: Family = {
           {
             an: (x: X) => x.ref("trigger"),
             sf: (x: X) => x.s.p(x.s.r, "side"),
+            af: (x: X) => x.s.p(x.s.r, "align"),
+            ff: (x: X) => x.s.p(x.s.r, "offset"),
             f: { e: false, b: (x: X) => x.ref("trigger"), w: 1 },
           },
         ],
@@ -112,6 +116,7 @@ const family: Family = {
           },
         ],
         [outsidePress, { i: () => [] }],
+        [checks, { c: { overlay: ["Menu"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["div", "content", 1]] },
@@ -476,6 +481,7 @@ const family: Family = {
         );
       },
       p: { disabled: [1, false], shortcut: [2], value: [2], checked: [1, false] },
+      b: [[unique, ["Menu", "MenuRadioItem"]]],
       sl: { default: [["div", "item", 1]] },
       pe: [["span", "itemIndicator"]],
     },

@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/sidebar-submenu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0fdc6fc822b3d608
+// @generated 97defeafbbf8ca84
 import { createSidebarSubmenuController, type SidebarSubmenuController } from "@weiui/core";
 import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -33,6 +34,7 @@ export const SidebarSubMenu = /* @__PURE__ */ defineComponent({
   }>,
   setup(props, { attrs, emit, slots }) {
     const generatedId = useId();
+    ownerHeld("SidebarSubMenu", props, ["open"]);
     const binding = bindController(() =>
       createSidebarSubmenuController({
         id: props.id ?? generatedId,

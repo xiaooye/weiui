@@ -9,6 +9,7 @@
  */
 import {
   a11y,
+  type BoxPoint,
   createDomDriver,
   type Driver,
   type KeyOptions,
@@ -287,7 +288,7 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
    * hits whatever is on top: if that is neither `target`, nor inside it, nor one of its labels, the
    * press would not reach it, and the scenario fails saying what is in the way.
    */
-  const pointAt = (target: Element) => {
+  const pointAt = (target: Element, at: BoxPoint = { inline: 0.5, block: 0.5 }) => {
     if (!target.isConnected)
       throw new ScenarioError(`${a11y.describe(target)} is no longer in the page`);
     target.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -296,12 +297,16 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
       throw new ScenarioError(
         `${a11y.describe(target)} has no box on the page (${box.width}×${box.height}): a pointer cannot reach it`,
       );
-    const point = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    const rtl = getComputedStyle(target).direction === "rtl";
+    const point = {
+      x: box.left + box.width * (rtl ? 1 - at.inline : at.inline),
+      y: box.top + box.height * at.block,
+    };
     const hit = document.elementFromPoint(point.x, point.y);
     const labels = Array.from((target as HTMLInputElement).labels ?? []);
     if (hit !== null && !target.contains(hit) && !labels.some((label) => label.contains(hit)))
       throw new ScenarioError(
-        `a pointer at the middle of ${a11y.describe(target)} lands on ${describeHit(hit)}: it covers the target`,
+        `a pointer at ${at.inline === 0.5 && at.block === 0.5 ? "the middle" : `${at.inline * 100}% by ${at.block * 100}%`} of ${a11y.describe(target)} lands on ${describeHit(hit)}: it covers the target`,
       );
     return point;
   };
@@ -336,6 +341,15 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
     },
     async click(target) {
       await act(() => host({ kind: "pointer", action: "click", ...pointAt(target) }));
+    },
+    async clickAt(target, at) {
+      await act(() => host({ kind: "pointer", action: "click", ...pointAt(target, at) }));
+    },
+    async pointerDown(target) {
+      await act(() => host({ kind: "pointer", action: "down", ...pointAt(target) }));
+    },
+    async pointerUp() {
+      await act(() => host({ kind: "pointer", action: "up", x: 0, y: 0 }));
     },
     async hover(target) {
       await act(() => host({ kind: "pointer", action: "move", ...pointAt(target) }));

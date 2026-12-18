@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 19a2e7492fb6df3a
+// @generated cac531c5f73b7fc0
 import {
   announceFormValue,
   type CalendarMode,
@@ -8,7 +8,6 @@ import {
   createDatePickerController,
   type DatePickerController,
   type DatePickerPreset,
-  datePickerStrings,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
@@ -25,8 +24,9 @@ import {
   useId,
   type VNode,
 } from "vue";
-import { stringsOf, useConfig } from "../binding/config";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import {
   useFocusApply,
   useFormReset,
@@ -80,6 +80,8 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     disabled: Boolean,
     /** Names the trigger, or the field. */
     label: String,
+    /** What the trigger, or the field, reads with no date. */
+    placeholder: String,
     /** Offers a button that clears the date. */
     clearable: { type: Boolean, default: false },
     /**
@@ -95,8 +97,6 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
      * the calendar as it takes focus.
      */
     variant: { type: String as PropType<"trigger" | "input">, default: "trigger" },
-    /** What the button or the field reads with no date. Default: the strings table's. */
-    placeholder: String,
     /** Dates (or spans) offered above the calendar, each a button that sets it. */
     presets: { type: Array as PropType<readonly DatePickerPreset[]> },
     /** The weekday the calendar's rows start on. Default: Sunday. */
@@ -122,6 +122,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
     const trigger = ref<HTMLElement | null>(null);
     const element = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("DatePicker", props, ["modelValue"]);
     const binding = bindController(() =>
       createDatePickerController({
         id: props.id ?? generatedId,
@@ -133,6 +134,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
         onRangeChange: props.onRangeChange,
         disabled: () => props.disabled,
         label: () => props.label,
+        placeholder: () => props.placeholder,
         clearable: () => props.clearable,
         min: () => props.min,
         max: () => props.max,
@@ -189,11 +191,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
                       formFieldInvalid(form?.read(), props.name),
                     ),
                     withListener(
-                      {
-                        placeholder:
-                          props.placeholder ??
-                          stringsOf(env, "datePicker", datePickerStrings).placeholder,
-                      },
+                      { placeholder: controller.getPlaceholder() },
                       "onInput",
                       (event: Event) => {
                         if (event.defaultPrevented) return;
@@ -231,8 +229,7 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
                       : h(
                           "span",
                           { class: "wui-date-picker__placeholder" },
-                          props.placeholder ??
-                            stringsOf(env, "datePicker", datePickerStrings).placeholder,
+                          controller.getPlaceholder(),
                         ),
                   ],
                 ),
@@ -302,6 +299,7 @@ export const DatePickerContent = /* @__PURE__ */ defineComponent({
         {
           ...partProps(controller.getContentProps(), attrs),
           ref: content,
+          ...diagnosed({ overlay: ["DatePicker"] }),
           class: ["wui-date-picker__dropdown", attrs.class],
         },
         [

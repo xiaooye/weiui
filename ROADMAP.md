@@ -19,7 +19,7 @@
 - [x] 规格是单一事实来源：由 core 的控制器生成，注册表、文档表格、MCP、CLI、`llms.txt`、JSON Schema 都从它出（有漂移检查）。
 - [x] 其他运行时：Vue、Svelte、Elements 各有 20 个组件，在 core 上重做，跑同一套行为场景；跨运行时一致性由场景和规格保证，不再是源码字符串的契约测试。Solid 已移除。
 - [x] 行为场景（`packages/scenarios`）：按角色和名称查询，四个运行时各跑一遍。
-- [x] 真浏览器矩阵（`packages/browser-tests`）：Chromium 下的明 / 暗、从右到左、强制颜色、减少动效、更高对比度、触控、重排；Firefox 和 WebKit 在装了引擎的地方运行；axe（WCAG 2.2 A/AA/AAA）、目标尺寸、已知问题登记。CI 有单独的任务。
+- [x] 真浏览器矩阵（`packages/browser-tests`）：Chromium 下的明 / 暗、从右到左、强制颜色、减少动效、更高对比度、触控、重排；Firefox 和 WebKit 在装了引擎的地方运行；axe（WCAG 2.2 A / AA 的规则，外加按 id 打开的四条；AAA 的对比度规则关闭，保证级别是 AA）、目标尺寸、已知问题登记。CI 有单独的任务。
 - [x] 改名与包形态：一个包多个子路径；`@weiui/*` 改为内部构建单元；接口命名统一，改名附 codemod（`weiui migrate`）。
 - [x] 原生优先：`<dialog>`、Popover API、CSS 锚点定位，带特性检测和回退；8 个 React 浮层组件使用（Dialog、Drawer、Menu、Popover、Tooltip、CommandPalette、Select、Combobox）。
 - [x] 动效三档（完整 / 减少 / 关闭）、强制颜色、更高对比度、减少透明度、安全区、动态视口单位、44px 目标尺寸（紧凑密度可选）。
@@ -65,10 +65,11 @@
 - [x] **浏览器审计的三个项目的 116 条发现已清零**（2026-12-18）：重排 66、强制颜色 48、从右到左 2，修在 CSS；其间查出并修掉 Svelte / Elements 的 Slider 不定位（Core 的 style 键写成了驼峰），加了两道防线（Core 的 style 键名测试、`Slider/thumb-is-placed-at-its-value` 场景）。主会话独立跑：十个项目 14661 条全过；`pnpm verify` 通过。`known/` 里只有 WebKit 的 5 条引擎行为 × 4 个运行时。
 - [x] **单个组件的引入体积**（2026-12-18）：组件只带自己那组默认文案，Provider 只存覆盖项；“读配置”与 Provider 组件分开；不定位的浮层（Dialog、Drawer、CommandPalette）不带定位代码；React 诊断在生产构建下摇掉。打包器原样字节：vue Button 25.0→6.0 kB，react Button 15.2→5.8，react Dialog 加部件 21.0（原仅根 37.6），svelte Button 21.1→7.2，elements defineButton 18.2（下限是约 12 kB 的共享运行时，已记录的取舍）。`check:treeshake` 21 个样本（原来 Svelte 没有），`--json`，预算只降不升，守护“Button 的包不含别组文案”。主会话独立跑：`verify` 通过，浏览器十个项目 14661 条全过。
 - [x] **运行时支持补齐**（2026-12-18）：注册表 91 个组件，react 91 / vue 88 / svelte 88 / elements 88（原 86 / 82 / 82 / 59）；只有 React 有的是 Chart、DataTable、Editor，名单在 `check:parity` 里只许缩短。Elements 的 13 个纯视觉组件走 `defineVisual`（defineCard 2.7 kB），9 个要生成节点的走家族编译器，由生成器按蓝图形状判定；Portal 在 Vue / Svelte / Elements 都有。文档站总览页的说明由注册表生成。
-- [~] **无障碍是 WeiUI 自己的能力：组件层面保证 WCAG 2.2 AA**（`docs/design/wcag.md` 是逐条对照与工作单）：28 条保证里自动检查完整 20、部分 6、没有 2（2026-12-18 新增焦点指示、焦点遮挡、文本间距、渲染后的非文本对比、裸字符键、无尽动画、闪烁率等审计，各有负例）。还差：`known/findings.json` 里 2 个 Core 缺陷（CodeBlock 复制键、DatePicker 触发键的名称）× 4 运行时 × 7 项目共 56 条要修掉清空；Tooltip 不可悬停与贴顶不翻转、Field 不给 Select 命名、Editor 可编辑区无名称、Chart brush 嵌套可聚焦；Editor / Chart 的测试页；2.5.2、2.5.7、1.3.2 的检查；四条诊断只有 React 会报；声明页由对照表生成。
+- [x] **无障碍是 WeiUI 自己的能力：组件层面保证 WCAG 2.2 AA，第一批**（2026-12-18，`docs/design/wcag.md` 是逐条对照与工作单）：28 条保证里自动检查完整 22、部分 5、没有 1。这一批修在 Core 并重新生成：CodeBlock 复制键与 DatePicker 触发键的名称（`known/findings.json` 已清空）；Tooltip 内容可悬停、贴边翻转；Field 的标签给复合控件（Select、DatePicker、Slider 等）命名；Editor 可编辑区有名称、Chart brush 不再嵌套可聚焦；Editor / Chart / DataTable 有浏览器测试页；WUI102 / 103 / 104 / 107 / 108 诊断进 Core，四个运行时都报；场景驱动能按坐标按下（`clickAt` / `pointerDown` / `pointerUp`），Splitter 有单指步进，2.5.7 有检查；`<wui-code>` 块级。主会话独立跑：`verify` 通过；浏览器十个项目 15912 条，15902 过、10 条按设计跳过、0 败。
+- [ ] **无障碍保证的剩余缺口**（`wcag.md` 第 5 节，16 条）：检查 6 条——G-06 粘性条遮挡焦点（2.4.11）、G-11 按下移开不触发只测了 Button（2.5.2）、G-12 无尽动画的暂停或定为必要（2.2.2）、G-13 状态不只靠颜色与选中标记 3:1（1.4.1、1.4.11）、G-14 阅读顺序（1.3.2）、G-19 紧凑密度没有项目覆盖（2.5.8）；诊断 10 条 D-01 … D-10（`check_usage` 只读 JSX 等）；声明页改为由对照表生成；条目名称与级别对照 W3C 正式清单核对。另有三处收尾：Tooltip 被浏览器翻转后 `data-side` 与箭头不跟随、InputOTP 的组名不取 Field 标签、Combobox 的蓝图没接 Field 的校验状态。
 - [x] **文档站中英双语与自身无障碍**（2026-12-18）：英文保持原地址，中文在 `/zh`，`/en/*` 308 回无前缀；只有 `/` 按 cookie / Accept-Language 协商；`/locale` 路由由服务端记住语言。52/52 页已译（`i18n:status --strict`，译文的代码块 / 组件 / 锚点与英文页一致由脚本检查），词典 257 键两份强制一致，术语表 `apps/docs/src/i18n/GLOSSARY.md`。英文原文里 31 处与代码不符的事实已改正；无障碍声明改为属实（保证 2.2 AA，AAA 只列四条）；逐组件清单由场景数据生成。axe：53 页 × 中英 × 明暗 212 次，208 次零违规，其余 8 次是 Editor 与 Chart 两处组件层问题（记在 `docs/design/wcag.md`，归 I-4）。未验证：Cloudflare 上的重定向与 `Vary`（部署后看）；API 表格与场景标题的中文说明（规范里还没有中文）。
 - [ ] 205 个选项缺说明文字（文档现用回退描述；名单在 docs 的 `fallbackNames`）。
-- [ ] 用 Firefox 和 WebKit 实跑浏览器测试。
+- [x] 用 Firefox 和 WebKit 实跑浏览器测试：两个引擎各是全量十个项目之一，每次闸门都跑（2026-12-18 最近一次全过）。
 - [ ] 依赖升到"最新且发布满 14 天"（含 pnpm）；加入 `svelte-check`。
 - [ ] 视觉回归的基线截图比对（`shots` 现在只生成不比较）。
 - [ ] 渲染性能基准。

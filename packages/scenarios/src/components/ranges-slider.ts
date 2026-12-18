@@ -125,6 +125,30 @@ export const sliderScenarios = defineScenarios("Slider", [
     },
   },
   {
+    id: "press-on-track-sets-value",
+    title:
+      "A single press on the track sets the value to where it was pressed: no drag is needed (WCAG 2.5.7)",
+    fixture: "slider",
+    async run(t) {
+      await t.mount("slider");
+      const volume = thumb(t, "Volume");
+      const track = volume.parentElement;
+      if (track === null) throw new Error("The Volume thumb has no track around it");
+      // Where the page is laid out (a browser): a test DOM has no point of the track to press.
+      if (t.inlinePosition(volume, track) === undefined) return;
+      const pressed = async (fraction: number) => {
+        await t.clickAt(track, { inline: fraction, block: 0.5 });
+        const now = Number(aria(thumb(t, "Volume"), "valuenow"));
+        expect.that(
+          Math.abs(now - fraction * 100) <= 2,
+          `after a press ${fraction * 100}% along the track, Volume is ${now}, not about ${fraction * 100}`,
+        );
+      };
+      await pressed(0.75);
+      await pressed(0.2);
+    },
+  },
+  {
     id: "value-stays-within-bounds",
     title: "No key takes the value past the minimum or the maximum",
     fixture: "slider",
@@ -293,6 +317,25 @@ export const splitterScenarios = defineScenarios("Splitter", [
         controlledBy(handle).some((pane) => (pane.textContent ?? "").includes("Navigation pane")),
         "the separator controls the pane holding Navigation pane (aria-controls)",
       );
+    },
+  },
+  {
+    id: "press-beside-the-separator-steps",
+    title:
+      "A single press on the separator's end side grows the first pane a step, one on its start side shrinks it: one pointer resizes without dragging (WCAG 2.5.7)",
+    fixture: "splitter",
+    async run(t) {
+      await t.mount("splitter");
+      const handle = separator(t);
+      // Where the page is laid out (a browser): a test DOM's separator has no sides to press.
+      if (t.inlinePosition(handle, handle.parentElement ?? handle) === undefined) return;
+      valueIs(handle, 30, "at first");
+      await t.clickAt(handle, { inline: 0.9, block: 0.5 });
+      valueIs(separator(t), 35, "after a press on its end side");
+      await t.clickAt(separator(t), { inline: 0.9, block: 0.5 });
+      valueIs(separator(t), 40, "after a second press there");
+      await t.clickAt(separator(t), { inline: 0.1, block: 0.5 });
+      valueIs(separator(t), 35, "after a press on its start side");
     },
   },
   {

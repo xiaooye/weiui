@@ -33,6 +33,14 @@ export const displayFixtures: Partial<Record<FixtureName, Component>> = {
     </Container>
     <button type="button">After</button>
   `),
+  "code-forms": fixture(
+    `
+    <p>Run <Code>npm install</Code> first.</p>
+    <Code :inline="false">{{ lines }}</Code>
+    <button type="button">After</button>
+  `,
+    () => ({ lines: "pnpm add @weiui/core\npnpm build" }),
+  ),
   typography: fixture(`
     <Heading :level="1">Release notes</Heading>
     <Text size="sm" color="muted">Version 2.0 is out.</Text>

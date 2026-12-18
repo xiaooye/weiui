@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 872adf10f5e74b78
+// @generated 1cc33ab9bc03489a
 import {
   createTooltipController,
   layerSupport,
@@ -19,6 +19,7 @@ import {
 } from "vue";
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDocumentKeys, useOverlayLayer } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -43,8 +44,11 @@ export const Tooltip = /* @__PURE__ */ defineComponent({
      * the group's (`group.openDelay()`), else none.
      */
     openDelay: Number,
-    /** Milliseconds between the ask to close (leave, blur) and the closing. */
-    closeDelay: { type: Number, default: 0 },
+    /**
+     * Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has
+     * to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).
+     */
+    closeDelay: { type: Number, default: 150 },
     /**
      * The owner's open, while it holds one: shown as given, and changes are only reported.
      * `v-model:open`.
@@ -67,6 +71,7 @@ export const Tooltip = /* @__PURE__ */ defineComponent({
   setup(props, { emit, slots }) {
     const generatedId = useId();
     const tooltipProvider = TooltipProviderContext.optional();
+    ownerHeld("Tooltip", props, ["open"]);
     const binding = bindController(
       () =>
         createTooltipController({
@@ -116,6 +121,7 @@ export const TooltipTrigger = /* @__PURE__ */ defineComponent({
           }),
           without(attrs, ["aria-describedby"]),
         ),
+        ...diagnosed({ trigger: true }),
         class: [attrs.class],
       });
     };
@@ -170,6 +176,7 @@ export const TooltipContent = /* @__PURE__ */ defineComponent({
                 : h("span", ownProps, slots.default?.()))({
               ...partProps(controller.getContentProps(), attrs),
               ref: content,
+              ...diagnosed({ overlay: ["Tooltip"] }),
               class: ["wui-tooltip__content", attrs.class],
             }),
           ]

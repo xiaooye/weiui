@@ -462,7 +462,7 @@ describe("WUI108: a tooltip trigger that cannot be focused", () => {
         <TooltipContent>Tip</TooltipContent>
       </Tooltip>,
     );
-    expectFix("WUI108", "Tooltip", "tabIndex={0}");
+    expectFix("WUI108", "Tooltip", "tabindex of 0");
     warn.mockClear();
     resetDiagnostics();
     render(

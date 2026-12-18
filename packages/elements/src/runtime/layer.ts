@@ -21,7 +21,9 @@ export interface Layer {
   readonly si?: OverlayOptions["side"];
   readonly sf?: Read;
   readonly al?: OverlayOptions["align"];
+  readonly af?: Read;
   readonly of?: number;
+  readonly ff?: Read;
   readonly mw?: 1;
   readonly mo?: Read;
   readonly ls?: Read;
@@ -106,8 +108,8 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
           anchored: spec.a === 1,
           ...(anchor instanceof Element ? { anchor } : {}),
           side: (spec.sf?.(x) as OverlayOptions["side"]) ?? spec.si,
-          align: spec.al,
-          offset: spec.of,
+          align: (spec.af?.(x) as OverlayOptions["align"]) ?? spec.al,
+          offset: (spec.ff?.(x) as number | undefined) ?? spec.of,
           matchWidth: spec.mw === 1,
           modal,
           lockScroll: Boolean(spec.ls?.(x)),

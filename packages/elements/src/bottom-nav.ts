@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 1787569dd9bbd4be
+// @generated 3be4d408ce6e280d
 import { bottomNavStrings, semanticPart } from "@weiui/core";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import {
   type Dyn,
@@ -166,6 +167,7 @@ const family: Family = {
         );
       },
       p: { label: [2], value: [2], active: [1] },
+      b: [[checks, { c: { name: "BottomNavItem" } }]],
       sl: { icon: [["button", undefined, 1]], badge: [["button", undefined, 1]] },
     },
   },

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated dc1cf15c7096c7a4
+// @generated 11bfe35c666ea60c
 import type { CalendarMode, CalendarRange, CalendarWeekday, DatePickerPreset } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -16,12 +16,12 @@ export interface DatePickerProps
     | "onRangeChange"
     | "disabled"
     | "label"
+    | "placeholder"
     | "clearable"
     | "min"
     | "max"
     | "isDateDisabled"
     | "variant"
-    | "placeholder"
     | "presets"
     | "firstDayOfWeek"
     | "monthChoice"
@@ -48,6 +48,8 @@ export interface DatePickerProps
   disabled?: boolean;
   /** Names the trigger, or the field. */
   label?: string;
+  /** What the trigger, or the field, reads with no date. */
+  placeholder?: string;
   /** Offers a button that clears the date. */
   clearable?: boolean;
   /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
@@ -61,8 +63,6 @@ export interface DatePickerProps
    * calendar as it takes focus.
    */
   variant?: "trigger" | "input";
-  /** What the button or the field reads with no date. Default: the strings table's. */
-  placeholder?: string;
   /** Dates (or spans) offered above the calendar, each a button that sets it. */
   presets?: readonly DatePickerPreset[];
   /** The weekday the calendar's rows start on. Default: Sunday. */

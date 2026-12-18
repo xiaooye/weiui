@@ -101,7 +101,8 @@ export const fileUpload = blueprint({
         el("div", {
           part: "dropzone",
           class: ["wui-file-upload__dropzone"],
-          attrs: { id: partId },
+          // Its ID, which its form's anchor points at, and a field's label names it by.
+          args: [partId],
           // The drop zone is where the files' validity shows.
           validity: formValidity(prop("name")),
           children: [

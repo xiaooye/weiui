@@ -21,13 +21,16 @@ import {
   type Expr,
   exprType,
   isRef,
+  isUniqueValuePart,
   type ModelPlan,
+  ownerHeldModels,
   type PartPlan,
   type PlanElement,
   type PlanExpr,
   type PlanNode,
   type PropPlan,
   type ProvidedName,
+  partChecks,
   planBlueprints,
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
@@ -742,6 +745,14 @@ class ComponentPrinter {
       if (own) fields.push(own.startsWith("{ ") ? own.slice(2, -2) : `...${own}`);
     }
     if (node.ref !== undefined) fields.push(`ref: ${this.refVar(node.ref, part)}`);
+    // Development checks of the mounted element (WUI102, 103, 104, 108): Core's, by the plan.
+    const diagnostics = partChecks(this.plan, part);
+    if (diagnostics?.elements.includes(node)) {
+      this.binding("diagnostics", "diagnosed");
+      fields.push(
+        `...diagnosed(${JSON.stringify(diagnostics.checks)}${diagnostics.unlessAsChild ? ", props.asChild" : ""})`,
+      );
+    }
     const classes = this.classList(node, part, scope);
     if (classes !== undefined) fields.push(`class: ${classes}`);
     let props = fields.length === 0 ? "null" : `{ ${fields.join(", ")} }`;
@@ -958,6 +969,13 @@ class ComponentPrinter {
       part.uses.sharedRefs.length > 0
     )
       setup.push(`const root = ${this.rootContext}.use(${JSON.stringify(part.name)});`);
+    // One choice of its group, told apart by its value (WUI107).
+    if (isUniqueValuePart(part)) {
+      this.binding("diagnostics", "uniqueValue");
+      setup.push(
+        `uniqueValue(root, ${JSON.stringify(this.plan.name)}, ${JSON.stringify(part.name)}, () => props.value);`,
+      );
+    }
     for (const [provider, names] of Object.entries(part.uses.items)) {
       // Read only where a part around it may give it (`item(name, { optional })`): null outside.
       const optional = names.every((name) =>
@@ -1009,6 +1027,14 @@ class ComponentPrinter {
     for (const found of part.uses.has) {
       this.vue("shallowRef");
       setup.push(`const has${found} = shallowRef(false);`);
+    }
+    // A model the owner holds needs the owner's listener, and stays held (WUI105, WUI106).
+    const held = ownerHeldModels(part);
+    if (held.length > 0) {
+      this.binding("diagnostics", "ownerHeld");
+      setup.push(
+        `ownerHeld(${JSON.stringify(part.name)}, props, ${JSON.stringify(held.map(modelProp))});`,
+      );
     }
     for (const model of part.models.filter((each) => each.local)) {
       this.vue("ref");

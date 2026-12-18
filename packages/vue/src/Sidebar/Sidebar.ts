@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c74d23f6c106984d
+// @generated 88932ab24e9e87e7
 import {
   createSidebarController,
   type SidebarController,
@@ -19,6 +19,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -48,6 +49,7 @@ export const Sidebar = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const generatedId = useId();
+    ownerHeld("Sidebar", props, ["collapsed"]);
     const binding = bindController(() =>
       createSidebarController({
         id: props.id ?? generatedId,
@@ -159,6 +161,7 @@ export const SidebarTrigger = /* @__PURE__ */ defineComponent({
             "aria-label": stringsOf(env, "sidebar", sidebarStrings)?.toggle,
             ...attrs,
           }),
+          ...diagnosed({ name: "SidebarTrigger" }),
           class: ["wui-sidebar__trigger", attrs.class],
         },
         slots.default?.() ??
@@ -216,6 +219,7 @@ export const SidebarItem = /* @__PURE__ */ defineComponent({
           }),
           { type: "button", ...attrs },
         ),
+        ...diagnosed({ name: "SidebarItem" }, props.asChild),
         class: ["wui-sidebar__item", attrs.class],
       });
     };

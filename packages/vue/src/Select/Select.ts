@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e05bee09ea44a7a1
+// @generated e8fceca1e120ba48
 import {
   announceFormValue,
   createSelectController,
@@ -14,6 +14,7 @@ import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } 
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useFormReset, useOutsidePress, useOverlayLayer, useSync } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
@@ -66,6 +67,7 @@ export const Select = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const trigger = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("Select", props, ["modelValue", "open"]);
     const binding = bindController(() =>
       createSelectController({
         id: props.id ?? generatedId,
@@ -165,6 +167,7 @@ export const SelectTrigger = /* @__PURE__ */ defineComponent({
           { disabled: root.disabled(), ...attrs },
         ),
         ref: root.trigger,
+        ...diagnosed({ name: "SelectTrigger" }, props.asChild),
         class: ["wui-select__trigger", attrs.class],
       });
     };
@@ -238,6 +241,7 @@ export const SelectContent = /* @__PURE__ */ defineComponent({
           withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
         ),
         ref: content,
+        ...diagnosed({ overlay: ["Select"] }),
         class: ["wui-select__content", attrs.class],
       });
     };
@@ -261,6 +265,7 @@ export const SelectItem = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = SelectContext.use("SelectItem");
+    uniqueValue(root, "Select", "SelectItem", () => props.value);
     return () => {
       const controller = root.read();
       return ((ownProps) =>

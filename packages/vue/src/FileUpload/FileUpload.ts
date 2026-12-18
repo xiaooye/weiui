@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d1dc11c7bfc2972c
+// @generated 240c15f8394160c6
 import {
   announceFormValue,
   createFileUploadController,
@@ -151,11 +151,10 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
             {
               ...partProps(
                 fieldValidityProps(
-                  controller.getDropzoneProps(),
+                  controller.getDropzoneProps(partId),
                   field?.read(),
                   formFieldInvalid(form?.read(), props.name),
                 ),
-                { id: partId },
               ),
               class: "wui-file-upload__dropzone",
             },

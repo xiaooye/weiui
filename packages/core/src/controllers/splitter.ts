@@ -110,6 +110,8 @@ export interface SplitterController extends Controller<SplitterState> {
 
 /** How far an arrow key moves a separator, in percent. */
 const KEY_STEP = 5;
+/** Pixels a held pointer may move on a separator and still be a click, not a drag. */
+const DRAG_SLOP = 3;
 
 /** Each panel's `defaultSize` where it has one; the others share what is left evenly. */
 function initialSizes(
@@ -158,6 +160,10 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
   });
   /** Where a drag started: what a pointer move is measured from. Nothing renders from it. */
   let drag: { boundary: number; start: number; sizes: readonly number[] } | null = null;
+  /** Whether the pointer moved while held on a separator: its release is then no click. */
+  let dragged = false;
+  /** The sizes before the last step a click made: what a double click's second click restores. */
+  let beforeStep: readonly number[] | undefined;
   /** A collapsed panel's size before it collapsed, so that it can be restored. */
   const beforeCollapse = new Map<number, number>();
 
@@ -217,18 +223,49 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
     direction?: SplitterDirection,
   ) => {
     drag = { boundary, start: along(point, root, direction), sizes: getSizes() };
+    dragged = false;
   };
 
   const dragTo = (point: SplitterPoint, root: SplitterRect, direction?: SplitterDirection) => {
     if (drag === null) return;
     const length = orientation() === "vertical" ? root.height : root.width;
     if (length <= 0) return;
-    const delta = ((along(point, root, direction) - drag.start) / length) * 100;
+    const moved = along(point, root, direction) - drag.start;
+    // Past a hand's tremor, the press is a drag: its release is no click on the separator.
+    if (Math.abs(moved) > DRAG_SLOP) dragged = true;
+    const delta = (moved / length) * 100;
     commit(moveBoundary(drag.sizes, options.panels(), drag.boundary, delta));
   };
 
   const endDrag = () => {
     drag = null;
+  };
+
+  /**
+   * A click on a separator, with no drag: one step towards the side of it that was pressed, so
+   * that one pointer resizes without dragging (WCAG 2.5.7). The second click of a double click
+   * takes the first one's step back: a double click collapses, and does not also resize.
+   */
+  const stepByClick = (boundary: number, event: WeiUIEvent) => {
+    const handle = event.currentTarget;
+    const point = pointOf(event);
+    const rect = isPartElement(handle) ? options.measure?.(handle) : undefined;
+    if (dragged || point === undefined || rect === undefined) return;
+    const panels = options.panels();
+    const collapses = panels[boundary]?.collapsible || panels[boundary + 1]?.collapsible;
+    if (collapses && (event as WeiUIEvent & { detail?: number }).detail === 2) {
+      if (beforeStep !== undefined) commit(beforeStep);
+      beforeStep = undefined;
+      return;
+    }
+    const vertical = orientation() === "vertical";
+    const centre = vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
+    const mirrored = !vertical && options.direction?.(handle) === "rtl";
+    const offset = vertical ? point.y - centre : mirrored ? centre - point.x : point.x - centre;
+    // The very middle (and a page with no layout, where every point is the corner) is no side.
+    if (offset === 0) return;
+    beforeStep = getSizes();
+    resize(boundary, offset > 0 ? KEY_STEP : -KEY_STEP);
   };
 
   /** The splitter's box and the direction it runs, read for a pointer event on a separator. */
@@ -336,6 +373,7 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
             prevent(event);
             resize(boundary, delta);
           },
+          click: (event) => stepByClick(boundary, event),
           dblclick: () => toggleCollapse(boundary),
         },
       };

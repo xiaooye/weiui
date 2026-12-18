@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated dd309207c4204e60 -->
+<!-- @generated 0e459bff1a3d7d1f -->
 <script lang="ts">
 import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { SelectContext, SelectItems } from "./context.ts";
 import { type SelectItemProps } from "./types.ts";
 
@@ -14,6 +15,7 @@ let {
   ...rest
 }: SelectItemProps = $props();
 const root = SelectContext.get("SelectItem");
+uniqueValue(root, "Select", "SelectItem", () => value);
 const item = SelectItems.get("SelectItem").register(() => ({ value, disabled }));
 </script>
 

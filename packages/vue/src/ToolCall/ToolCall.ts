@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7245f3ec395a088e
+// @generated 77154e1618555e76
 import {
   type ToolCallStatus as CoreToolCallStatus,
   createToolCallController,
@@ -9,6 +9,7 @@ import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } 
 import { asChild } from "../binding/as-child";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -53,6 +54,7 @@ export const ToolCall = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("ToolCall", props, ["open"]);
     const binding = bindController(() =>
       createToolCallController({
         id: props.id ?? generatedId,
@@ -109,7 +111,11 @@ export const ToolCallTrigger = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getTriggerProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getTriggerProps(), attrs),
+          ...diagnosed({ name: "ToolCallTrigger" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? [
           h("span", { ...partProps(controller.getNameProps()) }, controller.getName()),
           !(controller.getSummary() === "")

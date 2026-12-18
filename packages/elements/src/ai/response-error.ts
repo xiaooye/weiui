@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ad140fe39e4471b5
+// @generated 5687d008e139bf8f
 import { focusClosestOnRemoval } from "@weiui/core";
 import { AI_STRINGS, createResponseErrorController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "../runtime/element.js";
 import { hear, ls } from "../runtime/listens.js";
@@ -128,6 +129,7 @@ const family: Family = {
             },
           ],
         ],
+        [checks, { c: { name: "ResponseErrorRetry" } }],
       ],
       when: (x: X) => x.c.canRetry?.(),
     },

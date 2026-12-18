@@ -1835,3 +1835,116 @@ export function classTemplate(name: string): {
 }
 
 export type { TypeInfo, ValueKind } from "./types-text";
+
+/* ── Diagnostics ─────────────────────────────────────────────────────────────────────────────── */
+
+function planElements(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanElement[] {
+  for (const node of nodes) {
+    if (typeof node === "string") continue;
+    if (node.$ === "el") {
+      out.push(node);
+      planElements(node.children ?? [], out);
+    } else if (node.$ === "when") {
+      planElements(node.show, out);
+      planElements(node.otherwise ?? [], out);
+    } else if (node.$ === "each") planElements(node.children, out);
+  }
+  return out;
+}
+
+/** What a part's mounted element is checked for in development, read off its plan. */
+export interface PartDiagnostics {
+  /** The element the checks read: the one the consumer's attributes go to. */
+  readonly element: PlanElement;
+  /** Every plan element that is it: one per branch, where the part renders it in several. */
+  readonly elements: readonly PlanElement[];
+  /** The checks (`diagnostics-checks.ts`, `PartChecks`), each present only where it applies. */
+  readonly checks: {
+    readonly name?: string;
+    readonly overlay?: readonly [component: string, titlePart?: string];
+    readonly label?: string;
+    readonly trigger?: boolean;
+  };
+  /**
+   * The name check (WUI103) is skipped while the part's `asChild` is on: the element is then the
+   * consumer's own, which checks itself if it is a WeiUI part.
+   */
+  readonly unlessAsChild: boolean;
+}
+
+/**
+ * The development checks of a part's element, the same for every runtime: a dialog's content is
+ * named (WUI102), a form control is labelled (WUI104), a trigger that is the consumer's own child
+ * is reached by the keyboard (WUI108), a button has something to read (WUI103). `undefined` for
+ * a part with none.
+ */
+export function partChecks(plan: ComponentPlan, part: PartPlan): PartDiagnostics | undefined {
+  const elements = planElements(part.render);
+  const own = elements.find((each) => each.own);
+  const element = elements.find((each) => each.forward) ?? own;
+  if (element === undefined) return undefined;
+  const written = typeof element.tag === "string" ? element.tag : undefined;
+  // `{as}`: the tag is the prop's default.
+  const chosenBy = part.props.find((each) => `{${each.name}}` === written);
+  const tag = written?.includes("{")
+    ? typeof chosenBy?.default === "string"
+      ? chosenBy.default
+      : undefined
+    : written;
+  const checks: {
+    -readonly [Key in keyof PartDiagnostics["checks"]]: PartDiagnostics["checks"][Key];
+  } = {};
+  if (part.layer !== undefined && element === own) {
+    const title = plan.parts.find((each) => each.name === `${plan.name}Title`)?.name;
+    checks.overlay = title === undefined ? [plan.name] : [plan.name, title];
+  }
+  if (tag === "input" || tag === "select" || tag === "textarea") checks.label = part.name;
+  if (written === undefined && element.part === "trigger") checks.trigger = true;
+  if (tag === "button" && element === own) checks.name = part.name;
+  if (Object.keys(checks).length === 0) return undefined;
+  const same = elements.filter((each) =>
+    element.forward ? each.forward : each.own && !elements.some((other) => other.forward),
+  );
+  return {
+    element,
+    elements: same,
+    checks,
+    unlessAsChild: checks.name !== undefined && part.asChild === true,
+  };
+}
+
+/**
+ * Whether a part is one choice of its group, told apart by its required `value` (WUI107): an item,
+ * a trigger that chooses by its value (a tab), or a part that gives its value to its own parts.
+ */
+export function isUniqueValuePart(part: PartPlan): boolean {
+  return (
+    part.props.some((each) => each.name === "value" && each.required) &&
+    !part.root &&
+    part.uses.controller &&
+    (part.specPart === "item" ||
+      part.specPart === "trigger" ||
+      part.provides.some((each) => each.name === "value"))
+  );
+}
+
+/** The models whose owner must listen for their change (WUI105, WUI106), by name. */
+const OWNER_HELD = new Set([
+  "value",
+  "open",
+  "checked",
+  "pressed",
+  "page",
+  "collapsed",
+  "wrap",
+  "attachments",
+]);
+
+/**
+ * The models of a part that are checked as owner-held state (WUI105, WUI106): the ones a person
+ * changes by using the component. A model that only shows where things are (a stepper's active
+ * step) is often given and never changed, and is not checked.
+ */
+export function ownerHeldModels(part: PartPlan): readonly string[] {
+  return part.models.map((each) => each.name).filter((name) => OWNER_HELD.has(name));
+}

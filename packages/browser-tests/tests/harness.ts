@@ -10,6 +10,10 @@ import type { FixturePage, HostCall, QueryRecord } from "../src/page/api";
 
 export { engineMissing } from "./engines";
 
+/** Chromium's double-tap window and reach, with room to spare. */
+const DOUBLE_TAP_MS = 450;
+const DOUBLE_TAP_PX = 60;
+
 export const RUNTIMES = ["react", "vue", "svelte", "elements"] as const;
 export type Runtime = (typeof RUNTIMES)[number];
 
@@ -528,15 +532,53 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
       }
     };
 
+    /** The touch project's held finger (`pointer` "down"), and the session that sends it. */
+    let finger: { x: number; y: number } | undefined;
+    let touch: CDPSession | undefined;
+    /** The touch project's last tap: where, and when by the wall clock. */
+    let tapped: { x: number; y: number; at: number } | undefined;
     const handle = async (call: HostCall): Promise<unknown> => {
       switch (call.kind) {
         case "key":
           await page.keyboard.press(call.key);
           return null;
         case "pointer":
-          if (call.action === "move") await page.mouse.move(call.x, call.y);
-          else if (wuiTouch) await page.touchscreen.tap(call.x, call.y);
-          else await page.mouse.click(call.x, call.y);
+          if (
+            wuiTouch &&
+            (call.action === "down" || call.action === "up" || finger !== undefined)
+          ) {
+            // A finger held on the screen: Playwright's touchscreen only taps, so the touch is
+            // sent through the browser's protocol (the touch project is Chromium).
+            touch ??= await page.context().newCDPSession(page);
+            const at = call.action === "up" ? [] : [{ x: call.x, y: call.y }];
+            const type =
+              call.action === "down"
+                ? "touchStart"
+                : call.action === "up"
+                  ? "touchEnd"
+                  : "touchMove";
+            if (call.action === "click") throw new Error("a tap while a finger is held down");
+            await touch.send("Input.dispatchTouchEvent", { type, touchPoints: at });
+            finger = call.action === "up" ? undefined : { x: call.x, y: call.y };
+          } else if (call.action === "move") await page.mouse.move(call.x, call.y);
+          else if (call.action === "down") {
+            await page.mouse.move(call.x, call.y);
+            await page.mouse.down();
+          } else if (call.action === "up") await page.mouse.up();
+          else if (wuiTouch) {
+            // Each tap is a press of its own, as each mouse click is (Playwright sends a click
+            // count of one): a second tap on the same spot waits out the browser's double-tap
+            // window, in real time, rather than becoming the second half of a double tap.
+            const since = Date.now() - (tapped?.at ?? 0);
+            if (
+              tapped !== undefined &&
+              since < DOUBLE_TAP_MS &&
+              Math.hypot(call.x - tapped.x, call.y - tapped.y) < DOUBLE_TAP_PX
+            )
+              await new Promise((done) => setTimeout(done, DOUBLE_TAP_MS - since));
+            await page.touchscreen.tap(call.x, call.y);
+            tapped = { x: call.x, y: call.y, at: Date.now() };
+          } else await page.mouse.click(call.x, call.y);
           return null;
         case "advance":
           await page.clock.runFor(call.ms);

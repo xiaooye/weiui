@@ -178,7 +178,7 @@ describe("openLayer", () => {
     const name = trigger.styles.get("anchor-name");
     expect(name).toMatch(/^--wui-anchor-\d+$/);
     expect(content.styles.get("position-anchor")).toBe(name);
-    expect(content.styles.get("position-area")).toBe("block-start center");
+    expect(content.styles.get("position-area")).toBe("block-start span-all");
     expect(content.styles.get("margin-block-end")).toBe("6px");
     expect(content.styles.get("position-try-fallbacks")).toBe(
       "flip-block, flip-inline, flip-block flip-inline",
@@ -417,7 +417,7 @@ describe("positionArea", () => {
   it("maps a side and an alignment, logical or not", () => {
     expect(positionArea("bottom", "start")).toBe("block-end span-inline-end");
     expect(positionArea("top", "end")).toBe("block-start span-inline-start");
-    expect(positionArea("start", "center")).toBe("inline-start center");
+    expect(positionArea("start", "center")).toBe("inline-start span-all");
     expect(positionArea("end", "start")).toBe("inline-end span-block-end");
     expect(positionArea("left", "end")).toBe("left span-top");
   });

@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4c34aecc699f4aac
+// @generated af65d20c86fa5065
 import { sidebarStrings } from "@weiui/core";
 import { createSidebarController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { effects } from "./runtime/effects.js";
 import {
   type Dyn,
@@ -133,6 +134,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "SidebarTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     item: {
@@ -188,7 +190,10 @@ const family: Family = {
       },
       p: { active: [1, false], tooltip: [2] },
       rf: [["label", ["span"]]],
-      b: [[effects, [{ a: 1, run: (x: X) => x.so("label", otext(x.ref("label") as never)) }]]],
+      b: [
+        [effects, [{ a: 1, run: (x: X) => x.so("label", otext(x.ref("label") as never)) }]],
+        [checks, { c: { name: "SidebarItem" } }],
+      ],
       sl: { icon: [["button", "item", 1]], default: [["button", "item", 1]] },
     },
     group: {

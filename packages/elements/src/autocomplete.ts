@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9d674238fdc8f092
+// @generated 98cf6b4cd56b1cd4
 import {
   announceFormValue,
   type CollectionItem,
@@ -12,6 +12,7 @@ import {
 } from "@weiui/core";
 import { createAutocompleteController } from "@weiui/core/controllers";
 import { focusAfterRender } from "./runtime/actions.js";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import { type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
@@ -349,6 +350,7 @@ const family: Family = {
       b: [
         [layer, { an: (x: X) => x.ref("input"), of: 4, mw: 1 }],
         [outsidePress, { i: (x: X) => [x.ref("wrapper")] }],
+        [checks, { c: { overlay: ["AutoComplete"] } }],
       ],
       sl: { default: [["div", undefined, 1]] },
     },

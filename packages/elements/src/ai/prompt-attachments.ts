@@ -1,11 +1,12 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ad611a220659de50
+// @generated c6ba8a9242958d5b
 import {
   AI_STRINGS,
   createPromptAttachmentsController,
   type PromptAttachment,
 } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import {
   type Dyn,
@@ -108,6 +109,7 @@ const family: Family = {
       },
       fr: 1,
       rf: [["pick", 0]],
+      b: [[checks, { c: { name: "PromptAttachmentsPick" } }]],
       sl: { default: [["button", "pick", 1]] },
       pe: [["input", "input"]],
     },
@@ -254,6 +256,7 @@ const family: Family = {
         );
       },
       w: "PromptAttachment",
+      b: [[checks, { c: { name: "PromptAttachmentRetry" } }]],
       sl: { default: [["button", "itemRetry", 1]] },
     },
     itemRemove: {
@@ -278,6 +281,7 @@ const family: Family = {
         );
       },
       w: "PromptAttachment",
+      b: [[checks, { c: { name: "PromptAttachmentRemove" } }]],
       sl: { default: [["button", "itemRemove", 1]] },
     },
     dropOverlay: {

@@ -9,7 +9,7 @@ export interface UseTooltipOptions {
   id?: string;
   /** Milliseconds between hover or focus and the opening. Absent: the group's, else 0. */
   openDelay?: number;
-  /** Milliseconds between leave or blur and the closing. @default 0 */
+  /** Milliseconds between leave or blur and the closing; the tooltip stays while hovered. @default 150 */
   closeDelay?: number;
   /** Tooltips that share a group open without delay just after one of them closed. */
   group?: TooltipGroup;
@@ -36,7 +36,7 @@ export function useTooltip(options: UseTooltipOptions = {}): TooltipController {
       defaultOpen: options.defaultOpen,
       onOpenChange: (open) => latest.current.onOpenChange?.(open),
       openDelay: () => latest.current.openDelay,
-      closeDelay: () => latest.current.closeDelay ?? 0,
+      closeDelay: () => latest.current.closeDelay ?? 150,
       group: options.group,
     }),
   );

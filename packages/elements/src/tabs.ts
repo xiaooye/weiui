@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c8ef3a6702c84d2b
+// @generated 4652e0b9a9635fe8
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import { createTabsController } from "@weiui/core/controllers";
+import { checks, unique } from "./runtime/checks.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
@@ -77,6 +78,10 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
+      b: [
+        [checks, { c: { name: "TabsTrigger" } }],
+        [unique, ["Tabs", "TabsTrigger"]],
+      ],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {

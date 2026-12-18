@@ -139,7 +139,7 @@ export function SignupFormDemo() {
         <Field required error={errors.role}>
           <FieldLabel>Role</FieldLabel>
           <Select value={values.role} onValueChange={(v) => setField("role", v)}>
-            <SelectTrigger aria-label="Role">
+            <SelectTrigger>
               <SelectValue placeholder="Pick one…" />
             </SelectTrigger>
             <SelectContent>

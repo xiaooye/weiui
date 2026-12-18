@@ -258,6 +258,8 @@ export function createCitationsController(options: CitationsOptions): CitationsC
             state: preview(sourceId).isOpen() ? "open" : "closed",
           }),
         },
+        // The tooltip's: the preview stays while the pointer is on it (WCAG 1.4.13).
+        listeners: content.listeners,
       };
     },
     getPreviewTitleProps: () => ({ attributes: semanticPart(COMPONENT, "previewTitle") }),

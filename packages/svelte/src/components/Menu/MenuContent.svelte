@@ -1,9 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4864c9fbc3ad93be -->
+<!-- @generated 85e27170421d91cb -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
   portal,
   tabFrom,
@@ -70,6 +71,7 @@ contentElement = null;
     bind:this={contentElement}
     class={root.controller.isOpen() ? ["wui-menu__content", className] : undefined}
     {@attach portal(root.controller.isOpen() ? target : undefined)}
+    {@attach diagnosed({"overlay":["Menu"]})}
   >
     {@render children?.()}
   </div>

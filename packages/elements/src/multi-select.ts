@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2ad67276a1fc339c
+// @generated ffd3aff35896f8a3
 import {
   announceFormValue,
   fieldValidityProps,
@@ -11,6 +11,7 @@ import {
   spinnerStrings,
 } from "@weiui/core";
 import { createMultiSelectController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
 import {
@@ -507,6 +508,7 @@ const family: Family = {
             },
           ],
         ],
+        [checks, { c: { overlay: ["MultiSelect"] } }],
       ],
     },
   },

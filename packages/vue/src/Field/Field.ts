@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/field.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 97084176b1dc2b7b
+// @generated da8e3832f9b2ebd1
 import {
   createFieldController,
   type FieldController,
@@ -58,6 +58,7 @@ export const Field = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const form = FormContext.optional();
     const hasFieldDescription = shallowRef(false);
+    const hasFieldLabel = shallowRef(false);
     const binding = bindController(() =>
       createFieldController({
         id: () => props.id ?? generatedId,
@@ -67,6 +68,7 @@ export const Field = /* @__PURE__ */ defineComponent({
         required: () => props.required,
         disabled: () => props.disabled,
         hasDescription: () => hasFieldDescription.value,
+        labelled: () => hasFieldLabel.value,
         form: () => form?.read(),
         name: () => props.name,
         validate: () => props.validate,
@@ -83,6 +85,7 @@ export const Field = /* @__PURE__ */ defineComponent({
       const controller = binding.read();
       const children = slots.default?.();
       hasFieldDescription.value = holds(children, FieldDescription);
+      hasFieldLabel.value = holds(children, FieldLabel);
       return h(
         "div",
         { ...partProps(controller.getRootProps(), attrs), class: ["wui-field", attrs.class] },

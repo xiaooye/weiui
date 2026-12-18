@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a133f64fd8dea6d1 -->
+<!-- @generated fd3d83e9c83f0e75 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { AccordionContext, AccordionItemContext } from "./context.ts";
 import { type AccordionTriggerProps } from "./types.ts";
@@ -21,6 +22,7 @@ const accordionItem = AccordionItemContext.get("AccordionTrigger");
   <button
     {...partProps(root.controller.getTriggerProps(accordionItem.value, disabled ?? accordionItem.disabled), rest)}
     class={["wui-accordion__trigger", className]}
+    {@attach diagnosed({"name":"AccordionTrigger"})}
   >
     {@render children?.()}<span aria-hidden="true" class="wui-accordion__icon">
       <Glyph name="chevron-down" />

@@ -194,6 +194,13 @@ function buildTable(
   };
 }
 
+/**
+ * The role of the plot's `svg`. A plot is one image, and what is inside an image is not offered to
+ * assistive technology; a brush's two handles are sliders a keyboard reaches, so a plot with a
+ * brush is a named group instead, in which they are found and operated.
+ */
+const plotRole = (showBrush: boolean | undefined) => (showBrush ? "group" : "img");
+
 /** Coerce `stacked` prop to a concrete stackId string, or undefined when disabled. */
 function resolveStackId(stacked: boolean | string | undefined): string | undefined {
   if (!stacked) return undefined;
@@ -267,7 +274,7 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
         <ReBarChart
           data={data}
-          role="img"
+          role={plotRole(showBrush)}
           aria-label={typeof rest.title === "string" ? rest.title : "Bar chart"}
         >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
@@ -331,7 +338,7 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
         <ReLineChart
           data={data}
-          role="img"
+          role={plotRole(showBrush)}
           aria-label={typeof rest.title === "string" ? rest.title : "Line chart"}
         >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
@@ -398,7 +405,7 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
         <ReAreaChart
           data={data}
-          role="img"
+          role={plotRole(showBrush)}
           aria-label={typeof rest.title === "string" ? rest.title : "Area chart"}
         >
           <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />

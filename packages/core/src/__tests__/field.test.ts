@@ -15,6 +15,7 @@ describe("field: IDs and relationships", () => {
       control: "f-input",
       description: "f-desc",
       error: "f-error",
+      label: "f-label",
       success: "f-success",
     });
     expect(field.getLabelProps().attributes?.for).toBe("f-input");

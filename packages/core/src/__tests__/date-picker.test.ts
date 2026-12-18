@@ -142,7 +142,7 @@ describe("date picker: the popup", () => {
       type: "button",
       "aria-haspopup": "dialog",
       "aria-expanded": false,
-      "aria-label": "Due",
+      "aria-label": "Due, Select date…",
       "data-wui-component": "date-picker",
       "data-part": "trigger",
     });
@@ -471,9 +471,13 @@ describe("date picker: forms", () => {
   });
 
   it("names the button by its label and the date it shows", () => {
+    // With no date it shows its placeholder, which its name holds too (WCAG 2.5.3).
     expect(picker({ label: "Due date" }).getTriggerProps().attributes?.["aria-label"]).toBe(
-      "Due date",
+      "Due date, Select date…",
     );
+    const asked = picker({ label: "Due date", placeholder: "Pick a day" });
+    expect(asked.getPlaceholder()).toBe("Pick a day");
+    expect(asked.getTriggerProps().attributes?.["aria-label"]).toBe("Due date, Pick a day");
     const dated = picker({ label: "Due date", defaultValue: day(2025, 2, 14) });
     expect(dated.getTriggerProps().attributes?.["aria-label"]).toBe("Due date, Mar 14, 2025");
     expect(picker().getTriggerProps().attributes?.["aria-label"]).toBeUndefined();

@@ -5633,6 +5633,14 @@
               "fieldName": "label"
             },
             {
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the trigger, or the field, reads with no date.",
+              "fieldName": "placeholder"
+            },
+            {
               "name": "clearable",
               "type": {
                 "text": "boolean"
@@ -5665,14 +5673,6 @@
               "description": "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
               "default": "\"trigger\"",
               "fieldName": "variant"
-            },
-            {
-              "name": "placeholder",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "What the button or the field reads with no date. Default: the strings table's.",
-              "fieldName": "placeholder"
             },
             {
               "name": "first-day-of-week",
@@ -5770,6 +5770,15 @@
             },
             {
               "kind": "field",
+              "name": "placeholder",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What the trigger, or the field, reads with no date.",
+              "attribute": "placeholder"
+            },
+            {
+              "kind": "field",
               "name": "clearable",
               "type": {
                 "text": "boolean"
@@ -5813,15 +5822,6 @@
               "description": "`trigger`: a button reading the date. `input`: a field the date is typed into, popping up the calendar as it takes focus.",
               "default": "\"trigger\"",
               "attribute": "variant"
-            },
-            {
-              "kind": "field",
-              "name": "placeholder",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "What the button or the field reads with no date. Default: the strings table's.",
-              "attribute": "placeholder"
             },
             {
               "kind": "field",
@@ -11871,8 +11871,8 @@
               "type": {
                 "text": "number"
               },
-              "description": "Milliseconds between the ask to close (leave, blur) and the closing.",
-              "default": "0",
+              "description": "Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).",
+              "default": "150",
               "fieldName": "closeDelay"
             },
             {
@@ -11927,8 +11927,8 @@
               "type": {
                 "text": "number"
               },
-              "description": "Milliseconds between the ask to close (leave, blur) and the closing.",
-              "default": "0",
+              "description": "Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).",
+              "default": "150",
               "attribute": "close-delay"
             },
             {

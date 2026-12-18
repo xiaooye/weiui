@@ -5,6 +5,7 @@
 import type { Controller, WeiDOMProps } from "@weiui/core";
 import { getContext, setContext, untrack } from "svelte";
 import { type Attachment, createAttachmentKey } from "svelte/attachments";
+import { outsideRoot } from "./diagnostics.svelte";
 
 type Handler = (event: Event) => void;
 
@@ -199,7 +200,7 @@ export function share<C, Extra extends object>(
 
 /**
  * A context between a compound component's root and its parts. Reading it outside the root
- * fails with the names of both, rather than with an `undefined` somewhere further on.
+ * fails with the names of both (WUI101), rather than with an `undefined` somewhere further on.
  */
 export function defineContext<Value>(root: string) {
   const key = Symbol(root);
@@ -207,7 +208,7 @@ export function defineContext<Value>(root: string) {
     set: (value: Value) => setContext(key, value),
     get(part: string): Value {
       const value = getContext<Value | undefined>(key);
-      if (value === undefined) throw new Error(`<${part}> must be inside <${root}>`);
+      if (value === undefined) outsideRoot(root, part);
       return value;
     },
     /** What the nearest root shares, or `undefined` outside one: for a part that works alone too. */

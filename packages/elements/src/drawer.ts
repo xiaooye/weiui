@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4e1d62510b6f6d3a
+// @generated 2cb666892ee074e2
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
+import { checks } from "./runtime/checks.js";
 import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
@@ -58,6 +59,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "DrawerTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -116,6 +118,7 @@ const family: Family = {
         [focus, { t: (x: X) => x.c.isModal?.() }],
         [outsidePress, { i: () => [], k: "interact-outside" }],
         [effects, [{ r: (x: X) => x.c.isOpen?.(), run: (x: X) => x.so("opened", true) }]],
+        [checks, { c: { overlay: ["Drawer"] } }],
       ],
       when: (x: X) =>
         x.c.isOpen?.() || (x.n.v.has("opened") ? x.n.v.get("opened") : x.c.isOpen?.()),
@@ -183,6 +186,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "DrawerClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
   },

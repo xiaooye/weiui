@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e0df22f9e648901a
+// @generated ead9d3284709934e
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
+import { diagnosed } from "../binding/diagnostics";
 import { refuse } from "../binding/part-props";
 import { onRise, whileOn } from "../binding/when";
 import { Spinner } from "../Spinner/Spinner";
@@ -102,6 +103,7 @@ export const Button = /* @__PURE__ */ defineComponent({
             "aria-busy": props.loading ? "true" : undefined,
             "aria-disabled": props.disabled || props.loading ? "true" : undefined,
             "data-loading": props.loading ? "" : undefined,
+            ...diagnosed({ name: "Button" }, props.asChild),
             class: [
               "wui-button",
               sizeUsed === "sm" && "wui-button--sm",

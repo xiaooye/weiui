@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cf743e081ef4cdb0 -->
+<!-- @generated e162f72ad98e43a8 -->
 <!--
 @component
 The drawer itself: name it with `aria-label` or `aria-labelledby`.
@@ -7,6 +7,7 @@ The drawer itself: name it with `aria-label` or `aria-labelledby`.
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { addStyle, attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
   askOnEscape,
   onRise,
@@ -96,6 +97,7 @@ contentElement = null;
     ]}
     style:transition={(root.state.dragOffset === 0) ? undefined : "none"}
     {@attach portal(target)}
+    {@attach diagnosed({"overlay":["Drawer"]})}
   >
     {@render children?.()}
   </dialog>
