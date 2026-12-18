@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Tooltip, TooltipContent, TooltipTrigger } from "../../../index.ts";
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../../../index.ts";
 </script>
 
 <Tooltip>
@@ -8,6 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../../../index.ts";
       <button type="button" {...props}>Save</button>
     {/snippet}
   </TooltipTrigger>
-  <TooltipContent>Save changes</TooltipContent>
+  <TooltipContent>Save changes<TooltipArrow /></TooltipContent>
 </Tooltip>
 <button type="button">Other</button>

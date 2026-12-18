@@ -30,7 +30,7 @@ import {
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../components/Popover";
 import { Switch } from "../../components/Switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/Tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../../components/Tooltip";
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../../components/Tooltip";
 import {
   Combobox,
   ComboboxContent,
@@ -224,7 +224,10 @@ function TooltipFixture() {
         <TooltipTrigger>
           <button type="button">Save</button>
         </TooltipTrigger>
-        <TooltipContent>Save changes</TooltipContent>
+        <TooltipContent>
+          Save changes
+          <TooltipArrow />
+        </TooltipContent>
       </Tooltip>
       <button type="button">Other</button>
     </>

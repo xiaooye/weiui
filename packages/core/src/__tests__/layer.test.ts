@@ -304,6 +304,39 @@ describe("openLayer: an arrow", () => {
     expect(arrow.styles.get("bottom")).toBe("-4px");
     expect(arrow.styles.get("left")).toBe("calc(anchor(center) - 4px)");
   });
+
+  it("follows a flip the browser makes: the side it says and the arrow's edge", () => {
+    const view = viewWith({ popover: true, anchor: true });
+    const box = (top: number, height: number) => ({ left: 0, top, width: 100, height }) as DOMRect;
+    const trigger = Object.assign(fakeElement("button", view), {
+      getBoundingClientRect: () => box(0, 30),
+    });
+    const arrow = fakeElement("span", view);
+    // Asked for above a trigger at the top edge, the browser put it below.
+    let at = box(38, 40);
+    const content = Object.assign(fakeElement("div", view), {
+      querySelector: () => arrow,
+      getBoundingClientRect: () => at,
+    });
+    const layer = openLayer(content as unknown as HTMLElement, {
+      anchor: trigger as unknown as Element,
+      side: "top",
+    });
+    expect(content.getAttribute("data-side")).toBe("bottom");
+    expect(arrow.styles.get("top")).toBe("-4px");
+    expect(arrow.styles.has("bottom")).toBe(false);
+    // The page scrolled, there is room above again, and the browser moved it back.
+    at = box(-48, 40);
+    layer.update();
+    expect(content.getAttribute("data-side")).toBe("top");
+    expect(arrow.styles.get("bottom")).toBe("-4px");
+    expect(arrow.styles.has("top")).toBe(false);
+    // Closed, it is not looked at again.
+    layer.close();
+    at = box(38, 40);
+    layer.update();
+    expect(content.getAttribute("data-side")).toBe("top");
+  });
 });
 
 describe("openLayer: stacking overlays shown inner first", () => {

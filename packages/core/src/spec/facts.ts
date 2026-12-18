@@ -269,6 +269,8 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "label-names-control",
       "label-names-select-trigger",
       "label-names-composite-controls",
+      "label-names-otp-group",
+      "error-marks-combobox-invalid",
       "description-describes-control",
       "required-control-says-so",
       "error-marks-invalid-and-describes",

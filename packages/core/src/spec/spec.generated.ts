@@ -3669,6 +3669,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "label-names-control",
         "label-names-select-trigger",
         "label-names-composite-controls",
+        "label-names-otp-group",
+        "error-marks-combobox-invalid",
         "description-describes-control",
         "required-control-says-so",
         "error-marks-invalid-and-describes",
@@ -4574,8 +4576,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
-        default: "the strings table's `inputOTP.label`",
+        default:
+          "its field's label, where it sits in a field that renders one; else the strings table's `inputOTP.label`",
         description: "Names the group of slots.",
+      },
+      {
+        name: "field",
+        type: "Live<FieldController | null | undefined>",
+        optional: true,
+        description:
+          "The field the code sits in: its label names the group, unless the owner gives a `label`.",
       },
       {
         name: "locale",

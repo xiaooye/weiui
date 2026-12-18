@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cd1507fede843eb2
+// @generated 684285eb052ab334
 import {
   announceFormValue,
   createInputOTPController,
@@ -69,6 +69,7 @@ export const InputOTP = /* @__PURE__ */ defineComponent({
         disabled: () => props.disabled,
         onComplete: props.onComplete,
         label: () => attrs["aria-label"] as string | undefined,
+        field: () => field?.read(),
         locale: () => env().locale,
         strings: () => env().strings?.inputOTP,
       }),

@@ -13,6 +13,7 @@
 import { readKeyboardInset, watchKeyboardInset } from "./environment";
 import {
   type FloatingAlign,
+  type FloatingPlacement,
   type FloatingSide,
   physicalSide,
   placeFloating,
@@ -133,7 +134,10 @@ export interface Layer {
   readonly path: "native" | "fallback";
   /** How it is placed: by the browser against the anchor, by measuring, or by the stylesheet. */
   readonly placement: "anchor" | "measured" | "none";
-  /** Measures again, for a measured placement: the content changed size, say. */
+  /**
+   * Looks again: a measured placement places the content anew (it changed size, say); an anchored
+   * one reads which side the browser has it on.
+   */
   update(): void;
   /** Takes it out of the top layer and stops measuring. Safe to call more than once. */
   close(): void;
@@ -423,34 +427,78 @@ const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanup
         placeArrow(arrow, where.side, `${Math.max(0, Math.min(along, Math.max(room, 0)))}px`);
       }
     };
-    const listen = { capture: true, passive: true } as const;
-    view.addEventListener("resize", update);
-    document.addEventListener("scroll", update, listen);
-    cleanups.push(() => {
-      view.removeEventListener("resize", update);
-      document.removeEventListener("scroll", update, listen);
-    });
-    if (typeof view.ResizeObserver === "function") {
-      const observer = new view.ResizeObserver(() => update());
-      observer.observe(anchor);
-      observer.observe(content);
-      cleanups.push(() => observer.disconnect());
-    }
+    watch(view, anchor, content, update, cleanups);
     update();
   }
   if (placement !== "none") content.setAttribute("data-wui-position", placement);
   else content.removeAttribute("data-wui-position");
-  if (placement === "anchor") {
-    const physical = physicalSide(side, readRtl(anchor));
-    content.setAttribute("data-side", physical);
-    // Anchored by the browser, an arrow points at the anchor's middle on the side asked for (a
-    // flip the browser makes is not followed).
+  if (placement === "anchor" && anchor !== null) {
+    const asked = physicalSide(side, readRtl(anchor));
     const arrow = arrowOf(content);
-    if (arrow !== null) placeArrow(arrow, physical);
+    let shown: FloatingPlacement["side"] | undefined;
+    // The browser flips the content to the other side where the one asked for has no room
+    // (`position-try-fallbacks`), and back as the page scrolls: `data-side` and the arrow say
+    // where it is, read from where the browser put it.
+    const follow = () => {
+      if (isClosed()) return;
+      const now = sideShown(anchor, content, asked);
+      if (now === shown) return;
+      shown = now;
+      content.setAttribute("data-side", now);
+      // An arrow points at the anchor's middle, from the edge that faces it.
+      if (arrow !== null) placeArrow(arrow, now);
+    };
+    follow();
+    if (view !== null) watch(view, anchor, content, follow, cleanups);
+    update = follow;
   }
 
   return { placement, update };
 };
+
+/**
+ * Runs `look` whenever where `content` sits against `anchor` may have changed: the window was
+ * resized, something scrolled, either of them changed size. What undoes it goes on `cleanups`.
+ */
+function watch(
+  view: Window & typeof globalThis,
+  anchor: Element,
+  content: HTMLElement,
+  look: () => void,
+  cleanups: (() => void)[],
+): void {
+  const document = content.ownerDocument;
+  const listen = { capture: true, passive: true } as const;
+  view.addEventListener("resize", look);
+  document.addEventListener("scroll", look, listen);
+  cleanups.push(() => {
+    view.removeEventListener("resize", look);
+    document.removeEventListener("scroll", look, listen);
+  });
+  if (typeof view.ResizeObserver === "function") {
+    const observer = new view.ResizeObserver(() => look());
+    observer.observe(anchor);
+    observer.observe(content);
+    cleanups.push(() => observer.disconnect());
+  }
+}
+
+/**
+ * The side of `anchor` that `content` is on now, as the browser placed it: `asked`, or the one
+ * opposite when the browser flipped it there. Where nothing is laid out (no boxes), `asked`.
+ */
+function sideShown(
+  anchor: Element,
+  content: HTMLElement,
+  asked: FloatingPlacement["side"],
+): FloatingPlacement["side"] {
+  const against = anchor.getBoundingClientRect?.();
+  const box = content.getBoundingClientRect?.();
+  if (against === undefined || box === undefined || box.width + box.height === 0) return asked;
+  if (asked === "top" || asked === "bottom")
+    return box.top + box.height / 2 < against.top + against.height / 2 ? "top" : "bottom";
+  return box.left + box.width / 2 < against.left + against.width / 2 ? "left" : "right";
+}
 
 /** The arrow of an overlay: its `arrow` part, inside the content (`data-part="arrow"`). */
 function arrowOf(content: HTMLElement): HTMLElement | null {

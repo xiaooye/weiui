@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 464383b26bbc1566
+// @generated d025d5d21ef4bdde
 "use client";
 import {
   announceFormValue,
@@ -116,6 +116,7 @@ export const InputOTP = /* @__PURE__ */ Object.assign(
       disabled,
       onComplete,
       label: attrAriaLabel,
+      field,
     });
     useFormReset(formAnchorRef, () => controller.reset());
     const effect0 =

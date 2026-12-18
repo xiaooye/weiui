@@ -1,9 +1,16 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 69492e1b06f10519
-import { comboboxStrings, type ListboxFilter, labelOf } from "@weiui/core";
+// @generated 47beeba4b9110534
+import {
+  comboboxStrings,
+  fieldValidityProps,
+  formFieldInvalid,
+  type ListboxFilter,
+  labelOf,
+} from "@weiui/core";
 import { createComboboxController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
+import { ctx } from "./runtime/context.js";
 import { define, type Family, type Place, type State, w, type X } from "./runtime/element.js";
 import { empty, math } from "./runtime/expr.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
@@ -69,13 +76,23 @@ const family: Family = {
       n: "ComboboxInput",
       r: (x: X, pl: Place) => {
         el(x, pl, "5", { m: ["input", "input", 1] }, (node: Element) => {
-          w(x, node, x.c.getInputProps?.(), ["wui-combobox__input"], {
-            d: { type: "text" },
-            on: {
-              input: (v: Event) =>
-                x.c.setInputValue?.((v?.target as HTMLInputElement | null | undefined)?.value),
+          w(
+            x,
+            node,
+            fieldValidityProps(
+              (x.c.getInputProps?.() ?? {}) as never,
+              ctx(x, "wui-field") as never,
+              formFieldInvalid(ctx(x, "wui-form") as never, x.s.p(x.s.r, "name") as never) as never,
+            ),
+            ["wui-combobox__input"],
+            {
+              d: { type: "text" },
+              on: {
+                input: (v: Event) =>
+                  x.c.setInputValue?.((v?.target as HTMLInputElement | null | undefined)?.value),
+              },
             },
-          });
+          );
         });
       },
       rf: [["input", 0]],

@@ -1,4 +1,9 @@
-import { createInputOTPController, type InputOTPController, type OtpPattern } from "@weiui/core";
+import {
+  createInputOTPController,
+  type FieldController,
+  type InputOTPController,
+  type OtpPattern,
+} from "@weiui/core";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
@@ -15,8 +20,13 @@ export interface UseInputOTPOptions {
   disabled?: boolean;
   onValueChange?: (value: string) => void;
   onComplete?: (value: string) => void;
-  /** Names the group of slots. @default the strings table's `inputOTP.label` */
+  /**
+   * Names the group of slots. @default its field's label, where it sits in a field that renders
+   * one; else the strings table's `inputOTP.label`
+   */
   label?: string;
+  /** The field the code sits in: its label names the group, unless a `label` is given. */
+  field?: FieldController | null;
 }
 
 /**
@@ -42,6 +52,7 @@ export function useInputOTP(options: UseInputOTPOptions): InputOTPController {
       onValueChange: (value) => latest.current.onValueChange?.(value),
       onComplete: (value) => latest.current.onComplete?.(value),
       label: () => latest.current.label,
+      field: () => latest.current.field,
     }),
   );
   return controller;

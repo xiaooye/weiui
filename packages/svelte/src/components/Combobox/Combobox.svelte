@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 65e37e5d2e22b894 -->
+<!-- @generated bcc06d6b01b2d3b9 -->
 <script lang="ts">
 import { createComboboxController } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -88,6 +88,9 @@ ComboboxContext.set(
     },
     set inputElement(element: HTMLElement | null) {
       inputElement = element;
+    },
+    get name() {
+      return name;
     },
   }),
 );
