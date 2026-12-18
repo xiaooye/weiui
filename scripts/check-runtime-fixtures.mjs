@@ -42,6 +42,35 @@ const typed = [
   await placeFixture(full, join(fixtures, "svelte", "usage.ts"), "svelte.ts", publicText),
   await placeFixture(full, join(fixtures, "elements", "usage.ts"), "elements.ts", publicText),
 ];
+// Composer already emits public specifiers. Never rewrite its output (including user text).
+const { createDocument, renderPlan, exportCode } = await import(
+  pathToFileURL(join(root, "packages", "composer-engine", "dist", "index.js")).href
+);
+const plan = renderPlan(createDocument("en"));
+for (const [target, extension] of Object.entries({
+  react: "tsx",
+  vue: "vue",
+  svelte: "svelte",
+  elements: "html",
+})) {
+  const source = exportCode(plan, target);
+  const entry = join(full.dir, `composer-${target}.${extension}`);
+  writeFileSync(entry, source);
+  // TypeScript can check TSX directly and the script blocks, but not template bindings.
+  let script = entry;
+  if (target !== "react") {
+    const block = source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/);
+    if (!block) throw new Error(`Missing script in ${entry}`);
+    script = join(full.dir, `composer-${target}.ts`);
+    writeFileSync(script, block[1]);
+  }
+  typed.push(script);
+  await bundle(full, target === "elements" ? script : entry, {
+    server: false,
+    outfile: join(full.dir, "out", `composer-${target}.js`),
+  });
+}
+report.push("Composer: bundled React TSX, Vue SFC, Svelte component and Elements module");
 writeFileSync(join(full.dir, "env.d.ts"), 'declare module "*.svelte";\ndeclare module "*.css";\n');
 for (const [mode, options] of [
   ["bundler", { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler }],

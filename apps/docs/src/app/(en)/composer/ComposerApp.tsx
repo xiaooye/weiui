@@ -1,406 +1,417 @@
 "use client";
-import {
-  CommandPalette,
-  Container,
-  Stack,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Toaster,
-  ToggleGroup,
-  ToggleGroupItem,
-  toast,
-} from "@weiui/react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useReducer, useRef, useState } from "react";
-import { Header } from "../../../components/chrome/Header";
-import { fetchAllSchemas, fetchSchema } from "../../../lib/component-schema-client";
-import type { ComponentSchema } from "../../../lib/component-schema-loader";
-import { ComposerIntro } from "./ComposerIntro";
-import { CodeExport, type CodeMode } from "./components/CodeExport";
-import { ComponentPalette } from "./components/ComponentPalette";
-import { ComposerAppBar } from "./components/ComposerAppBar";
-import { ContextMenu } from "./components/ContextMenu";
-import { DragGhost } from "./components/DragGhost";
-import { OutlineTree } from "./components/OutlineTree";
-import { PropsEditor } from "./components/PropsEditor";
-import { ResizableShell } from "./components/ResizableShell";
-import { ShortcutHelp } from "./components/ShortcutHelp";
-import { WysiwygCanvas } from "./components/WysiwygCanvas";
-import { deserialiseNodes, remapIds, serialiseNodes } from "./lib/clipboard";
-import { buildCommands, noteCommandUsed } from "./lib/commands";
-import { PALETTE_ITEMS } from "./lib/component-tree";
-import {
-  InteractionProvider,
-  useInteractionManager,
-  type ViewportPreset,
-} from "./lib/interaction-manager";
-import { useComposerShortcuts } from "./lib/keyboard-shortcuts";
-import {
-  type ComponentNode,
-  INITIAL_TREE,
-  makeNode,
-  type TreeAction,
-  treeReducer,
-} from "./lib/tree";
-import { findAncestors, findNode, findPath } from "./lib/tree-path";
 
-/**
- * The Composer itself. It reads the address's query, which only the browser has, so the server
- * cannot render it: `fallback` is what the server sends in its place.
- */
-export function ComposerApp({ fallback }: { fallback: ReactNode }) {
+import {
+  type Command,
+  type Component,
+  childrenOf,
+  components,
+  createDocument,
+  type Destination,
+  edit,
+  exportCode,
+  exportJson,
+  importJson,
+  isComponent,
+  isContainer,
+  type Language,
+  type LayerStep,
+  openEditor,
+  parentOf,
+  type RenderNode,
+  type Runtime,
+  renderPlan,
+  stepLayer,
+} from "@weiui/composer-engine";
+import { Button, CommandPalette, Container, Kbd, Textarea } from "@weiui/react";
+import { useSearchParams } from "next/navigation";
+import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Header } from "../../../components/chrome/Header";
+import { format, messagesOf } from "../../../i18n";
+import { LOCALE_INFO } from "../../../i18n/config";
+import { Canvas } from "./Canvas";
+import { ComposerIntro } from "./ComposerIntro";
+import { Inspector } from "./Inspector";
+import { RuntimePreview } from "./RuntimePreview";
+
+const targets = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" };
+const extensions = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
+type Mode = "design" | "preview" | "code" | "json";
+const steps: Readonly<Record<string, LayerStep>> = {
+  arrowup: "previous",
+  arrowdown: "next",
+  arrowleft: "parent",
+  arrowright: "child",
+};
+
+export function ComposerApp({
+  fallback,
+  initialLocale,
+}: {
+  fallback: ReactNode;
+  initialLocale: Language;
+}) {
   return (
-    <InteractionProvider>
-      <Suspense fallback={fallback}>
-        <ComposerShell />
-      </Suspense>
-    </InteractionProvider>
+    <Suspense fallback={fallback}>
+      <Workspace initialLocale={initialLocale} />
+    </Suspense>
   );
 }
 
-function ComposerShell() {
-  const [state, dispatch] = useReducer(treeReducer, INITIAL_TREE);
-  const im = useInteractionManager();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const selectedId = im.state.selection.primary;
-  const [codeMode, setCodeMode] = useState<CodeMode>("jsx");
-  const [view, setView] = useState<"design" | "outline">("design");
-  const [selectedSchema, setSelectedSchema] = useState<ComponentSchema | null>(null);
-  const [schemas, setSchemas] = useState<ComponentSchema[]>([]);
-
-  const selectedNode = findNode(state.tree, selectedId ?? "");
-
+function Workspace({ initialLocale }: { initialLocale: Language }) {
+  const search = useSearchParams();
+  const [locale, setLocale] = useState<Language>(
+    search?.get("lang") === "zh" ? "zh" : initialLocale,
+  );
+  const zh = locale === "zh";
+  const t = messagesOf(locale).composer;
+  const modes = t.modes;
+  const [state, setState] = useState(() => {
+    const add = search?.get("add");
+    const blank = openEditor(createDocument(locale, "blank"));
+    return add && isComponent(add)
+      ? edit(blank, {
+          type: "insert",
+          component: add,
+          locale,
+          at: { parent: blank.doc.root, index: 0 },
+        })
+      : blank;
+  });
+  const [mode, setMode] = useState<Mode>("design");
+  const [runtime, setRuntime] = useState<Runtime>("react");
+  const [draft, setDraft] = useState("");
+  const [message, notify] = useState("");
+  const [commands, setCommands] = useState(false);
+  const layerList = useRef<HTMLUListElement>(null);
+  const returnToLayer = useRef<typeof state | null>(null);
   useEffect(() => {
-    let cancelled = false;
-    fetchAllSchemas()
-      .then((list) => {
-        if (!cancelled) setSchemas(list);
-      })
-      .catch(() => {
-        if (!cancelled) setSchemas([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const selectedType = selectedNode?.type;
-  useEffect(() => {
-    if (selectedType === undefined) {
-      setSelectedSchema(null);
-      return;
-    }
-    let cancelled = false;
-    fetchSchema(selectedType)
-      .then((s) => {
-        if (!cancelled) setSelectedSchema(s);
-      })
-      .catch(() => {
-        if (!cancelled) setSelectedSchema(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedType]);
-
-  const canUndo = state.past.length > 0;
-  const canRedo = state.future.length > 0;
-  const onUndo = () => dispatch({ type: "UNDO" });
-  const onRedo = () => dispatch({ type: "REDO" });
-
-  const addNode = (type: string) => {
-    const item = PALETTE_ITEMS.find((i) => i.type === type);
-    const node = makeNode(
-      type,
-      { ...(item?.defaultProps ?? {}) },
-      item?.defaultChildren ?? undefined,
-    );
-    dispatch({
-      type: "INSERT",
-      parentId: null,
-      index: state.tree.length,
-      node,
+    if (mode !== "design" || commands || returnToLayer.current !== state) return;
+    // The modal restores its opener on close. Focus the new layer after that restoration.
+    const frame = requestAnimationFrame(() => {
+      returnToLayer.current = null;
+      layerList.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();
     });
-    im.select(node.id, "replace");
-  };
-
-  const applyDropActions = (actions: TreeAction[]) => {
-    for (const action of actions) {
-      dispatch(action);
-    }
-    const first = actions[0];
-    if (first?.type === "INSERT") {
-      im.select(first.node.id, "replace");
-    } else if (first?.type === "WRAP_WITH") {
-      im.select(first.siblingNode.id, "replace");
-    }
-  };
-
-  const updateNodeProps = (id: string, props: Record<string, unknown>) => {
-    dispatch({ type: "UPDATE_PROPS", nodeId: id, props });
-  };
-
-  const updateNodeText = (id: string, text: string) => {
-    dispatch({ type: "UPDATE_TEXT", nodeId: id, text });
-  };
-
-  const loadTemplate = (tree: ComponentNode[]) => {
-    dispatch({ type: "LOAD", tree });
-    im.clearSelection();
-  };
-
-  const deleteSelected = () => {
-    for (const id of im.state.selection.all) {
-      dispatch({ type: "DELETE", nodeId: id });
-    }
-    im.clearSelection();
-  };
-
-  const duplicateSelected = () => {
-    for (const id of im.state.selection.all) {
-      dispatch({ type: "DUPLICATE", nodeId: id });
-    }
-  };
-
-  const wrap = (kind: "Stack-row" | "Stack-column" | "Card") => {
-    const primary = im.state.selection.primary;
-    if (!primary) return;
-    const path = findPath(state.tree, primary);
-    const node = findNode(state.tree, primary);
-    if (!path || !node) return;
-    const wrapperType = kind === "Card" ? "Card" : "Stack";
-    const wrapperProps =
-      kind === "Stack-row"
-        ? { direction: "row", gap: 3 }
-        : kind === "Stack-column"
-          ? { direction: "column", gap: 3 }
-          : {};
-    dispatch({
-      type: "WRAP_SINGLE",
-      nodeId: primary,
-      wrapperType,
-      wrapperProps,
-    });
-  };
-
-  const selectParent = () => {
-    const primary = im.state.selection.primary;
-    if (!primary) return;
-    const path = findPath(state.tree, primary);
-    if (path?.parentId) im.select(path.parentId, "replace");
-  };
-
-  const copy = async () => {
-    const nodes = [...im.state.selection.all]
-      .map((id) => findNode(state.tree, id))
-      .filter((n): n is ComponentNode => n != null);
-    if (!nodes.length) return;
-    im.setClipboard(nodes);
+    return () => cancelAnimationFrame(frame);
+  }, [state, commands, mode]);
+  function switchLanguage() {
+    // Navigating between the two root layouts would remount the editor and discard undo history.
+    const next = zh ? "en" : "zh";
+    const url = new URL(window.location.href);
+    url.pathname = zh ? "/composer" : "/zh/composer";
+    url.searchParams.delete("lang");
+    window.history.replaceState(null, "", url);
+    document.documentElement.lang = LOCALE_INFO[next].lang;
+    document.title = `${messagesOf(next).composer.title} — WeiUI`;
+    setLocale(next);
+    notify("");
+  }
+  const { doc, selected } = state;
+  const plan = useMemo(() => renderPlan(doc), [doc]);
+  const code = useMemo(
+    () => (mode === "code" ? exportCode(plan, runtime) : ""),
+    [mode, plan, runtime],
+  );
+  const node = doc.nodes.find((item) => item.id === selected);
+  function run(command: Command, focusLayer = false) {
     try {
-      await navigator.clipboard.writeText(serialiseNodes(nodes));
-    } catch {
-      /* clipboard blocked; in-memory is enough */
+      const next = edit(state, command);
+      if (next === state) return;
+      returnToLayer.current = focusLayer || command.type === "remove" ? next : null;
+      setState(next);
+      const current = next.doc.nodes.find((item) => item.id === next.selected);
+      const parent = parentOf(next.doc, next.selected);
+      const siblings = parent && childrenOf(parent);
+      const position =
+        parent && siblings
+          ? format(t.location, {
+              parent: `${parent.component} ${parent.id}`,
+              position: String(siblings.indexOf(next.selected) + 1),
+              count: String(siblings.length),
+            })
+          : "";
+      notify(
+        command.type === "text" || command.type === "prop"
+          ? ""
+          : [
+              command.type === "select" ? t.selected : t.updated,
+              `${current?.component} ${next.selected}`,
+              position,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+      );
+    } catch (error) {
+      notify(`${t.notApplied}: ${String(error)}`);
     }
-    toast.success(`Copied ${nodes.length} node${nodes.length === 1 ? "" : "s"}`);
-  };
-
-  const paste = async () => {
-    let payload: ComponentNode[] = im.state.clipboard;
-    if (!payload.length) {
-      try {
-        const json = await navigator.clipboard.readText();
-        payload = deserialiseNodes(json);
-      } catch {
-        /* ignore */
-      }
-    }
-    if (!payload.length) return;
-    const fresh = remapIds(payload);
-    const primary = im.state.selection.primary;
-    if (primary) {
-      const path = findPath(state.tree, primary);
-      if (path) {
-        let idx = path.index + 1;
-        for (const n of fresh) {
-          dispatch({
-            type: "INSERT",
-            parentId: path.parentId,
-            index: idx++,
-            node: n,
-          });
-        }
-      }
-    } else {
-      for (const n of fresh) {
-        dispatch({
-          type: "INSERT",
-          parentId: null,
-          index: state.tree.length,
-          node: n,
-        });
-      }
-    }
-    toast.success(`Pasted ${fresh.length} node${fresh.length === 1 ? "" : "s"}`);
-  };
-
-  useComposerShortcuts({
-    tree: state.tree,
-    dispatch,
-    onCopy: () => {
-      void copy();
-    },
-    onPaste: () => {
-      void paste();
-    },
-  });
-
-  const commands = buildCommands({
-    tree: state.tree,
-    selection: im.state.selection,
-    previewMode: im.state.previewMode,
-    dispatch: {
-      insertAtRoot: addNode,
-      deleteSelected,
-      duplicate: duplicateSelected,
-      wrap,
-      loadTemplate,
-      selectParent,
-      setPreview: im.setPreviewMode,
-      copy,
-      paste,
-    },
-  });
-
+  }
+  function insert(component: Component, at?: Destination, focusLayer = false) {
+    const parent = node && isContainer(node.component) ? node : parentOf(doc, selected);
+    if (parent)
+      run(
+        {
+          type: "insert",
+          component,
+          locale,
+          at: at ?? { parent: parent.id, index: childrenOf(parent).length },
+        },
+        focusLayer,
+      );
+  }
+  function changeMode(next: Mode) {
+    if (next === mode) return;
+    if (next === "json") setDraft(exportJson(doc));
+    if (next === "design") returnToLayer.current = state;
+    setMode(next);
+    notify("");
+  }
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    function keys(e: KeyboardEvent) {
+      if (
+        e.defaultPrevented ||
+        e.isComposing ||
+        commands ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.closest(
+              'input:not([type="checkbox"]),textarea,select,dialog,[role="combobox"],[role="listbox"],[role="menu"]',
+            )))
+      )
+        return;
+      const mod = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (key === "escape") {
+        changeMode("design");
+        return;
+      }
+      if (mode !== "design") return;
+      if (mod && key === "k") {
         e.preventDefault();
-        im.openCommandPalette();
+        setCommands(true);
+        return;
       }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [im]);
-
-  // `?add=Type` puts a component on the canvas once and leaves the address clean. The latest
-  // `addNode` is read from a ref, so the effect runs when the address changes and not on every edit.
-  const addNodeRef = useRef(addNode);
-  useEffect(() => {
-    addNodeRef.current = addNode;
+      if (e.target instanceof HTMLInputElement) return;
+      const inLayers = e.target instanceof Node && layerList.current?.contains(e.target);
+      if (mod && (key === "z" || key === "y")) {
+        e.preventDefault();
+        run({ type: key === "y" || e.shiftKey ? "redo" : "undo" }, inLayers);
+        return;
+      }
+      if (key === "delete" || key === "backspace") {
+        e.preventDefault();
+        run({ type: "remove", id: selected });
+        return;
+      }
+      const step = steps[key];
+      if (!step || mod || e.shiftKey) return;
+      if (!inLayers && !(e.altKey && (step === "previous" || step === "next"))) return;
+      e.preventDefault();
+      const action = stepLayer(state, step, e.altKey);
+      if (action) run(action, true);
+      else if (e.altKey) notify(step === "child" ? t.noContainer : t.noMove);
+    }
+    document.addEventListener("keydown", keys);
+    return () => document.removeEventListener("keydown", keys);
   });
-  useEffect(() => {
-    const add = searchParams?.get("add");
-    if (!add) return;
-    if (!PALETTE_ITEMS.some((p) => p.type === add)) return;
-    const addNow = addNodeRef.current;
-    addNow(add);
-    router.replace("/composer");
-  }, [searchParams, router]);
-
+  function layers(item: RenderNode, depth = 0): ReactNode {
+    return (
+      <li key={item.id}>
+        <Button
+          variant="ghost"
+          style={{ paddingInlineStart: `${0.5 + depth * 0.75}rem` }}
+          aria-pressed={item.id === selected}
+          tabIndex={item.id === selected ? 0 : -1}
+          aria-describedby="wc-keys"
+          onClick={() => run({ type: "select", id: item.id })}
+        >
+          {item.component} · {item.text || item.props.label || item.id}
+        </Button>
+        {item.children.length > 0 && (
+          <ul>{item.children.map((child) => layers(child, depth + 1))}</ul>
+        )}
+      </li>
+    );
+  }
+  const output = mode === "json" ? draft : code;
+  const download = () => {
+    const url = URL.createObjectURL(
+      new Blob([output], { type: mode === "json" ? "application/json" : "text/plain" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Composition.${mode === "json" ? "json" : extensions[runtime]}`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   return (
     <>
-      <Header />
-      <Toaster />
-      <DragGhost />
-      <CommandPalette
-        id="composer-commands"
-        items={commands.map((c) => ({
-          id: c.id,
-          label: c.label,
-          group: c.group,
-          shortcut: c.shortcut,
-          onSelect: () => {
-            noteCommandUsed(c.id);
-            c.run();
-          },
-        }))}
-        open={im.state.commandPaletteOpen}
-        onOpenChange={(o) => (o ? im.openCommandPalette() : im.closeCommandPalette())}
-        placeholder="Type a command or search for a component"
-      />
-      <ContextMenu
-        onCopy={copy}
-        onPaste={paste}
-        onDelete={deleteSelected}
-        onDuplicate={duplicateSelected}
-        onSelectParent={selectParent}
-        onWrap={wrap}
-      />
-      <ShortcutHelp
-        open={im.state.shortcutHelpOpen}
-        onOpenChange={(o) => (o ? im.openShortcutHelp() : im.closeShortcutHelp())}
-      />
-      <main id="main-content" tabIndex={-1}>
-        <Container maxWidth="80rem" className="wui-tool-shell">
-          <Stack direction="column" gap={6}>
-            <ComposerIntro />
-            <ResizableShell
-              palette={<ComponentPalette onAdd={addNode} onLoadTemplate={loadTemplate} />}
-              canvas={
-                <Stack direction="column" gap={4}>
-                  <ComposerAppBar
-                    canUndo={canUndo}
-                    canRedo={canRedo}
-                    onUndo={onUndo}
-                    onRedo={onRedo}
-                    onOpenPalette={im.openCommandPalette}
-                  />
-                  <Tabs value={view} onValueChange={(v) => setView(v as "design" | "outline")}>
-                    <Stack direction="row" gap={3} className="wui-composer__viewport-bar">
-                      <TabsList aria-label="Canvas view">
-                        <TabsTrigger value="design">Design</TabsTrigger>
-                        <TabsTrigger value="outline">Outline</TabsTrigger>
-                      </TabsList>
-                      {view === "design" ? (
-                        <ToggleGroup
-                          type="single"
-                          value={im.state.viewport}
-                          onValueChange={(v) => im.setViewport((v as ViewportPreset) || "full")}
-                          label="Viewport width"
-                          size="sm"
-                        >
-                          <ToggleGroupItem value="375">375</ToggleGroupItem>
-                          <ToggleGroupItem value="768">768</ToggleGroupItem>
-                          <ToggleGroupItem value="1024">1024</ToggleGroupItem>
-                          <ToggleGroupItem value="1280">1280</ToggleGroupItem>
-                          <ToggleGroupItem value="full">Full</ToggleGroupItem>
-                        </ToggleGroup>
-                      ) : null}
-                    </Stack>
-                    <TabsContent value="design">
-                      <WysiwygCanvas
-                        tree={state.tree}
-                        onDropActions={applyDropActions}
-                        onUpdateProps={updateNodeProps}
-                      />
-                    </TabsContent>
-                    <TabsContent value="outline">
-                      <OutlineTree tree={state.tree} />
-                    </TabsContent>
-                  </Tabs>
-                  <CodeExport
-                    tree={state.tree}
-                    schemas={schemas}
-                    codeMode={codeMode}
-                    onCodeModeChange={setCodeMode}
-                  />
-                </Stack>
-              }
-              props={
-                <PropsEditor
-                  schema={selectedSchema}
-                  node={selectedNode}
-                  ancestors={findAncestors(state.tree, selectedId ?? "")}
-                  onSelect={(id) => (id ? im.select(id, "replace") : im.clearSelection())}
-                  onUpdateProps={(p) => selectedNode && updateNodeProps(selectedNode.id, p)}
-                  onUpdateText={(text) => selectedNode && updateNodeText(selectedNode.id, text)}
-                />
-              }
+      <Header onLocaleChange={switchLanguage} searchShortcut={mode !== "design"} />
+      <main lang={locale} id="main-content" tabIndex={-1} className="wc-editor">
+        <Container maxWidth="88rem" className="wui-tool-shell">
+          <div className="wc-row wc-top">
+            {zh ? <ComposerIntro zh /> : <ComposerIntro />}
+            <Button variant="ghost" lang={zh ? "en" : "zh"} onClick={switchLanguage}>
+              {t.switchLanguage}
+            </Button>
+          </div>
+          {mode === "design" && (
+            <CommandPalette
+              id="composer-commands"
+              open={commands}
+              onOpenChange={setCommands}
+              label={t.commands}
+              placeholder={t.search}
+              emptyText={t.empty}
+              items={components.map((component) => ({
+                id: component,
+                label: format(t.add, { component }),
+                onSelect: () => insert(component, undefined, true),
+              }))}
             />
-          </Stack>
+          )}
+          <div className="wc-row wc-bar">
+            <div className="wc-row">
+              {(Object.keys(modes) as Mode[]).map((key) => (
+                <Button
+                  key={key}
+                  variant={key === mode ? "solid" : "ghost"}
+                  aria-pressed={key === mode}
+                  onClick={() => changeMode(key)}
+                >
+                  {modes[key]}
+                </Button>
+              ))}
+            </div>
+            {mode === "design" && (
+              <div className="wc-row">
+                <Button variant="ghost" onClick={() => setCommands(true)}>
+                  {t.commands} <Kbd shortcut="mod+k" />
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={!state.past.length}
+                  onClick={() => run({ type: "undo" })}
+                >
+                  {t.undo}
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={!state.future.length}
+                  onClick={() => run({ type: "redo" })}
+                >
+                  {t.redo}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => run({ type: "load", doc: createDocument(locale) })}
+                >
+                  {t.sample}
+                </Button>
+              </div>
+            )}
+            {(mode === "preview" || mode === "code") && (
+              <div className="wc-row">
+                {(Object.keys(targets) as Runtime[]).map((key) => (
+                  <Button
+                    key={key}
+                    variant={key === runtime ? "soft" : "ghost"}
+                    aria-pressed={key === runtime}
+                    onClick={() => setRuntime(key)}
+                  >
+                    {targets[key]}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+          {mode === "design" && node && (
+            <Canvas
+              run={run}
+              plan={plan}
+              doc={doc}
+              selected={selected}
+              zh={zh}
+              onSelect={(id) => run({ type: "select", id })}
+              onInsert={insert}
+              onMove={(id, at) => run({ type: "move", id, at })}
+              layers={
+                <>
+                  <h2>{t.layers}</h2>
+                  <ul ref={layerList} className="wc-layers">
+                    {layers(plan)}
+                  </ul>
+                </>
+              }
+              inspector={<Inspector key={node.id} doc={doc} node={node} zh={zh} run={run} />}
+            />
+          )}
+          {mode === "preview" && (
+            <RuntimePreview
+              lang={locale}
+              plan={plan}
+              runtime={runtime}
+              title={`${targets[runtime]} · ${modes.preview}`}
+            />
+          )}
+          {mode === "code" && (
+            <pre className="wc-code">
+              <code>{code}</code>
+            </pre>
+          )}
+          {mode === "json" && (
+            <label className="wc-json" htmlFor="wc-json">
+              {t.jsonHint}
+              <Textarea
+                id="wc-json"
+                spellCheck={false}
+                rows={18}
+                value={draft}
+                onValueChange={setDraft}
+              />
+            </label>
+          )}
+          {(mode === "json" || mode === "code") && (
+            <div className="wc-row">
+              {mode === "json" && (
+                <Button
+                  onClick={() => {
+                    try {
+                      const imported = importJson(draft);
+                      run({ type: "load", doc: imported }, true);
+                      setMode("design");
+                    } catch (error) {
+                      notify(`${t.importFailed}: ${String(error)}`);
+                    }
+                  }}
+                >
+                  {t.apply}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(output);
+                    notify(t.copied);
+                  } catch {
+                    notify(t.copyFailed);
+                  }
+                }}
+              >
+                {t.copy}
+              </Button>
+              <Button variant="outline" onClick={download}>
+                {t.download}
+              </Button>
+            </div>
+          )}
+          <p className="wc-status" role="status">
+            {message}
+          </p>
+          {mode === "design" && (
+            <p id="wc-keys" className="wc-hint">
+              {t.designHint} {t.editHint}
+            </p>
+          )}
         </Container>
       </main>
     </>

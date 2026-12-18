@@ -1,419 +1,285 @@
 @layer wui-docs {
-  /* Composer WYSIWYG canvas — frame around the stage. Checkerboard artboard
-     bg reads immediately as "design surface". */
-  .wui-composer__canvas {
-    position: relative;
-    inline-size: 100%;
-    min-block-size: 20rem;
+  .wc-editor {
+    --wc-line: 1px solid var(--wui-color-border);
+    --wc-radius: var(--wui-shape-radius-md);
+    color: var(--wui-color-foreground);
+  }
+  .wc-editor .wc-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2);
+  }
+  .wc-editor .wc-top,
+  .wc-editor .wc-bar {
+    justify-content: space-between;
+  }
+  .wc-editor .wc-top {
+    margin-block-end: var(--wui-spacing-4);
+  }
+  .wc-editor .wc-bar {
+    padding-block: var(--wui-spacing-3);
+    border-block: var(--wc-line);
+  }
+  .wc-editor button:not(.wc-board *),
+  .wc-editor input:not([type="checkbox"]) {
+    min-block-size: 44px;
+  }
+  .wc-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) minmax(14rem, 1.2fr);
+    min-block-size: 30rem;
+    border-block-end: var(--wc-line);
+  }
+  .wc-editor .wc-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-3);
     padding: var(--wui-spacing-4);
-    background-color: var(--wui-color-background);
-    background-image:
-      linear-gradient(45deg, var(--wui-color-muted) 25%, transparent 25%),
-      linear-gradient(-45deg, var(--wui-color-muted) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, var(--wui-color-muted) 75%),
-      linear-gradient(-45deg, transparent 75%, var(--wui-color-muted) 75%);
-    background-size: 16px 16px;
-    background-position:
-      0 0,
-      0 8px,
-      8px -8px,
-      -8px 0;
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-lg);
+    min-inline-size: 0;
+    max-block-size: 70vh;
     overflow: auto;
   }
-
-  /* Stage — the sized drawing surface. `position: relative` is set inline so
-     absolutely-positioned overlay rects anchor against it. */
-  .wui-composer__stage {
+  .wc-panel h2 {
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 600;
+  }
+  .wc-panel h2:not(:first-child) {
+    border-block-start: var(--wc-line);
+    padding-block-start: var(--wui-spacing-4);
+  }
+  .wc-panel label:not(.wui-switch__label),
+  .wc-json {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    font-size: 0.9rem;
+  }
+  .wc-editor textarea {
+    font: inherit;
+    padding: var(--wui-spacing-2);
+    color: inherit;
+    background: var(--wui-color-background);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
     inline-size: 100%;
-    margin-inline: auto;
-    min-block-size: 16rem;
-    padding: var(--wui-spacing-4);
-    background-color: var(--wui-color-background);
-    color: var(--wui-color-foreground);
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-md);
-    box-shadow: var(--wui-shadow-sm);
     box-sizing: border-box;
+    resize: vertical;
   }
-
-  /* Overlay sits on top of the stage; hit-testing disabled so clicks fall
-     through to real components. */
-  .wui-composer__overlay {
-    /* positioning set inline; kept here only to document intent */
+  .wc-palette {
+    display: grid;
+    gap: var(--wui-spacing-1);
   }
-
-  /* Selection outline — drawn as a real outline so it doesn't expand the box. */
-  .wui-composer__selection-outline {
+  .wc-layers,
+  .wc-layers ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .wc-palette button,
+  .wc-layers button {
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: start;
+    color: inherit;
+    font: inherit;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    background: none;
+    border-radius: var(--wc-radius);
+    padding-inline: var(--wui-spacing-2);
+    cursor: pointer;
+  }
+  .wc-palette button {
+    border: var(--wc-line);
+    touch-action: none;
+    cursor: grab;
+  }
+  .wc-palette button [aria-hidden] {
+    margin-inline-end: var(--wui-spacing-2);
+    color: var(--wui-color-primary);
+  }
+  .wc-palette button:hover,
+  .wc-layers button:hover,
+  .wc-layers button[aria-pressed="true"] {
+    background: var(--wui-color-muted);
+  }
+  .wc-layers .wui-button-label {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wc-layers button[aria-pressed="true"] {
+    border-color: var(--wui-color-primary);
+  }
+  .wc-board {
+    min-inline-size: 0;
+    padding: clamp(1rem, 3vw, 3rem);
+    border-inline: var(--wc-line);
+    overflow: auto;
+    background-color: var(--wui-color-muted);
+    background-image: radial-gradient(var(--wui-color-border) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .wc-editor .wui-composer__stage {
+    margin-inline: auto;
+    max-inline-size: 38rem;
+    min-inline-size: 0;
+    padding: var(--wui-spacing-4);
+    background: var(--wui-color-background);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-sm);
+  }
+  .wc-editor [data-node] {
+    position: relative;
+    min-inline-size: 0;
+    min-block-size: 1.5rem;
+    overflow-wrap: anywhere;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    border-radius: var(--wc-radius);
+  }
+  .wc-editor [data-stack] {
+    outline: 1px dashed var(--wui-color-border);
+  }
+  .wc-editor [data-stack]:has(> .wc-design-content > .wui-stack > .wc-empty) {
+    min-inline-size: 4rem;
+    min-block-size: 4rem;
+  }
+  .wc-editor [data-node]:has(> textarea) {
+    user-select: text;
+    touch-action: auto;
+    cursor: text;
+  }
+  .wc-editor .wui-composer__stage > [data-stack] {
+    min-block-size: 21rem;
+  }
+  .wc-editor [data-node]:hover:not(:has([data-node]:hover)) {
+    outline: 1px dashed var(--wui-color-primary);
+  }
+  .wc-editor [data-node][data-selected],
+  .wc-editor [data-node][data-receive] {
     outline: 2px solid var(--wui-color-primary);
     outline-offset: 2px;
-    border-radius: var(--wui-shape-radius-sm);
   }
-
-  /* Hover outline — thinner ring shown when the mouse is over a node that
-     isn't the current selection. */
-  .wui-composer__hover-outline {
-    outline: 1px solid color-mix(in oklch, var(--wui-color-primary) 50%, transparent);
-    outline-offset: 2px;
-    border-radius: var(--wui-shape-radius-sm);
+  /* The drag handle must stretch its content just like a direct Stack child. */
+  .wc-editor .wc-design-content[inert] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    pointer-events: none;
   }
-
-  /* Inline layout chips — floating toolbar anchored near the selected node.
-     Positioning supplied inline; this rule handles the visual chrome. */
-  .wui-composer__chips {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-2);
-    padding-block: var(--wui-spacing-1);
-    padding-inline: var(--wui-spacing-2);
-    background-image: linear-gradient(
-      to bottom,
-      var(--wui-color-popover, var(--wui-color-background)),
-      color-mix(
-        in oklch,
-        var(--wui-color-popover, var(--wui-color-background)) 92%,
-        var(--wui-color-muted)
-      )
-    );
-    color: var(--wui-color-foreground);
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-md);
-    box-shadow:
-      0 1px 2px color-mix(in oklch, var(--wui-color-foreground) 8%, transparent),
-      0 4px 12px color-mix(in oklch, var(--wui-color-foreground) 12%, transparent);
-    z-index: 10;
-  }
-
-  .wui-composer__chip-input {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-1);
-    font-size: var(--wui-font-size-xs);
-    color: var(--wui-color-muted-foreground);
-  }
-
-  .wui-composer__chip-input input,
-  .wui-composer__chip-input select,
-  .wui-composer__chip-select {
-    inline-size: 4rem;
-    block-size: 1.75rem;
-    padding-block: 0;
-    padding-inline: var(--wui-spacing-2);
-    font-size: var(--wui-font-size-xs);
-    color: var(--wui-color-foreground);
-    background-color: var(--wui-color-background);
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-sm);
-  }
-  .wui-composer__chip-select:focus-visible {
-    outline: 2px solid var(--wui-color-ring);
-    outline-offset: 1px;
-  }
-
-  /* Inline slider chip — polished horizontal slider with label + value chip. */
-  .wui-composer__chip-slider {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-2);
-    font-size: var(--wui-font-size-xs);
-    color: var(--wui-color-muted-foreground);
-  }
-  .wui-composer__chip-slider-label {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: var(--wui-font-weight-semibold);
-  }
-  .wui-composer__chip-slider-value {
-    min-inline-size: 1.25rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--wui-font-weight-semibold);
-    color: var(--wui-color-foreground);
-  }
-  .wui-composer__chip-slider-track {
-    inline-size: 6rem;
-  }
-
-  /* View toggle row above the canvas */
-  .wui-composer__viewport-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--wui-spacing-3);
-  }
-
-  /* Empty canvas hero — a real drop-target affordance, not just a hint line. */
-  .wui-composer__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--wui-spacing-4);
-    min-block-size: 20rem;
-    padding-block: var(--wui-spacing-10);
-    padding-inline: var(--wui-spacing-8);
-    color: var(--wui-color-muted-foreground);
-    border: 2px dashed var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-lg);
-    text-align: center;
-    background-image: radial-gradient(
-      circle at 50% 40%,
-      color-mix(in oklch, var(--wui-color-primary) 6%, transparent),
-      transparent 60%
-    );
-  }
-  .wui-composer__empty-icon {
-    color: var(--wui-color-primary);
-    opacity: 0.6;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .wui-composer__empty-icon {
-      animation: wui-composer-empty-pulse 2.4s ease-in-out infinite;
-    }
-    @keyframes wui-composer-empty-pulse {
-      0%,
-      100% {
-        opacity: 0.45;
-        transform: scale(1);
-      }
-      50% {
-        opacity: 0.75;
-        transform: scale(1.04);
-      }
-    }
-  }
-  .wui-composer__empty-title {
-    font-family: var(--wui-font-family-display);
-    font-size: var(--wui-font-size-xl);
-    font-weight: var(--wui-font-weight-semibold);
-    color: var(--wui-color-foreground);
-    letter-spacing: -0.015em;
-  }
-  .wui-composer__empty-sub {
-    font-size: var(--wui-font-size-sm);
-    max-inline-size: 24rem;
-  }
-  .wui-composer__empty-steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wui-spacing-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    text-align: start;
-    margin-block-start: var(--wui-spacing-2);
-  }
-  .wui-composer__empty-step {
-    display: flex;
-    align-items: center;
-    gap: var(--wui-spacing-3);
-    font-size: var(--wui-font-size-sm);
-    color: var(--wui-color-muted-foreground);
-  }
-  .wui-composer__empty-step-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    border-radius: 50%;
-    background-color: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
-    color: var(--wui-color-primary);
-    font-size: var(--wui-font-size-xs);
-    font-weight: var(--wui-font-weight-semibold);
-    font-variant-numeric: tabular-nums;
-  }
-  .wui-composer__empty-step-text {
-    color: var(--wui-color-foreground);
-  }
-
-  /* Props panel — section hierarchy inside the dense controls panel. */
-  .wui-composer__props-heading {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-2);
-  }
-  /* Ancestor crumb: button inside <Breadcrumb> that jumps selection to that
-     ancestor — gives users an escape hatch out of a deeply-nested leaf to
-     reach the containing Stack / Card / Grid. */
-  .wui-composer__crumb-link {
-    font: inherit;
-    color: var(--wui-color-muted-foreground);
-    background: transparent;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    border-radius: var(--wui-shape-radius-sm);
-  }
-  .wui-composer__crumb-link:hover {
-    color: var(--wui-color-foreground);
-    text-decoration: underline;
-  }
-  .wui-composer__crumb-link:focus-visible {
-    outline: 2px solid var(--wui-color-ring);
-    outline-offset: 2px;
-  }
-  .wui-composer__props-section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wui-spacing-2);
-  }
-  .wui-composer__props-section-title {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding-block-end: var(--wui-spacing-1);
-    border-block-end: 1px solid var(--wui-color-border);
-  }
-
-  /* Between-siblings drop indicator — a 2px primary line at the sibling
-     boundary the pointer is nearest to during a drag. Mutually exclusive
-     with the edge drop zones (indicator state picks one or the other). */
-  .wui-composer__between-drop {
-    z-index: 2;
-    background: var(--wui-color-primary);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
-    border-radius: 2px;
-  }
-
-  /* Drag ghost — follows the pointer via fixed positioning (see DragGhost). */
-  .wui-composer__drag-ghost {
-    transform: translateZ(0);
-  }
-
-  .wui-composer__mobile-shell {
-    display: flex;
-    flex-direction: column;
-    gap: var(--wui-spacing-3);
-    inline-size: 100%;
-  }
-  .wui-composer__mobile-toolbar {
-    display: flex;
-    gap: var(--wui-spacing-2);
-  }
-
-  .wui-composer__appbar {
-    display: flex;
-    align-items: center;
-    gap: var(--wui-spacing-2);
-    flex-wrap: wrap;
-    padding-block: var(--wui-spacing-2);
-    padding-inline: var(--wui-spacing-3);
-    border: 1px solid var(--wui-color-border);
-    border-radius: var(--wui-shape-radius-md);
-    background-color: var(--wui-color-card, var(--wui-color-background));
-  }
-  .wui-composer__appbar-sep {
-    inline-size: 1px;
-    block-size: 1.5rem;
-    background-color: var(--wui-color-border);
-  }
-  .wui-composer__appbar-spacer {
-    flex: 1;
-  }
-  .wui-composer__appbar-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--wui-spacing-1);
-    font-size: var(--wui-font-size-xs);
-  }
-
-  .wui-composer__ruler {
+  /* Overlay the candidate edge without moving the boxes used for pointer hit testing. */
+  .wc-board [data-insertion]::after {
+    content: "";
     position: absolute;
+    pointer-events: none;
     z-index: 1;
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-primary);
+  }
+  .wc-board [data-insertion^="block"]::after {
+    inset-inline: 0;
+    block-size: 3px;
+  }
+  .wc-board [data-insertion^="inline"]::after {
+    inset-block: 0;
+    inline-size: 3px;
+  }
+  .wc-board [data-insertion="block-start"]::after {
+    inset-block-start: -2px;
+  }
+  .wc-board [data-insertion="block-end"]::after {
+    inset-block-end: -2px;
+  }
+  .wc-board [data-insertion="inline-start"]::after {
+    inset-inline-start: -2px;
+  }
+  .wc-board [data-insertion="inline-end"]::after {
+    inset-inline-end: -2px;
+  }
+  .wc-position {
+    position: absolute;
+    inset-block-start: -1rem;
+    inset-inline-start: 0;
+    background: var(--wui-color-background);
+    color: var(--wui-color-primary);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+    padding-inline: 0.5rem;
     pointer-events: none;
+    z-index: 1;
   }
-  .wui-composer__ruler--top {
-    top: -20px;
-    left: 0;
+  .wc-empty {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    min-block-size: 3rem;
+    font-size: 0.9rem;
+    color: var(--wui-color-muted-foreground);
   }
-  .wui-composer__ruler--left {
-    left: -20px;
-    top: 0;
+  .wc-editor .wui-composer__stage > [data-stack] > .wc-design-content > .wui-stack > .wc-empty {
+    min-block-size: 18rem;
   }
-
-  .wui-composer__stage[data-preview] {
-    background-image: none;
+  .wc-preview {
+    display: block;
+    inline-size: min(100%, 38rem);
+    block-size: 65vh;
+    min-block-size: 20rem;
+    margin-inline: auto;
+    border: 0;
   }
-
-  /* Preview-mode overlay fade — chrome (selection/hover outlines, chips,
-     drop zones) softens out when the stage flips to preview, giving a less
-     jarring transition than an instant hide. Uses :has() to key off the
-     sibling stage's data-preview flag. Modern browsers only (Chrome 105+,
-     Safari 15.4+, Firefox 121+) — acceptable for the composer tool.
-     Reduced-motion users get an instant swap via UA default. */
-  .wui-composer__overlay {
-    transition: opacity 200ms ease;
+  .wc-code,
+  .wc-json {
+    margin-block: var(--wui-spacing-4);
   }
-  .wui-composer__stage-wrap:has(.wui-composer__stage[data-preview]) .wui-composer__overlay {
-    opacity: 0;
+  .wc-code,
+  .wc-editor .wc-json textarea {
+    font: 0.9rem / 1.6 monospace;
+    padding: var(--wui-spacing-4);
+    max-block-size: 60vh;
+    overflow: auto;
+    background: var(--wui-color-muted);
+    border-radius: var(--wc-radius);
   }
-
-  /* Stage-local theme override — lets the composer preview in a specific
-     theme independent of the docs-site theme. Values copied verbatim from
-     @weiui/tokens (primitives/color.json + dark-mode.ts) so the stage swaps
-     real primitives, not just color-scheme. */
-  .wui-composer__stage[data-theme="light"] {
-    color-scheme: light;
-    --wui-color-background: oklch(1 0 0);
-    --wui-color-foreground: oklch(0.145 0.01 240);
-    --wui-color-muted: oklch(0.967 0.003 240);
-    --wui-color-muted-foreground: oklch(0.446 0.018 240);
-    --wui-color-border: oklch(0.928 0.006 240);
-    --wui-color-card: oklch(1 0 0);
-    --wui-color-card-foreground: oklch(0.145 0.01 240);
-    --wui-color-primary: oklch(0.546 0.245 263);
-    --wui-color-primary-foreground: oklch(1 0 0);
-    --wui-color-ring: oklch(0.546 0.245 263);
+  .wc-hint {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
+    margin-block: var(--wui-spacing-1);
   }
-  .wui-composer__stage[data-theme="dark"] {
-    color-scheme: dark;
-    --wui-color-background: oklch(0.145 0.01 240);
-    --wui-color-foreground: oklch(0.985 0.002 240);
-    --wui-color-muted: oklch(0.279 0.015 240);
-    --wui-color-muted-foreground: oklch(0.732 0.015 240);
-    --wui-color-border: oklch(0.372 0.017 240);
-    --wui-color-card: oklch(0.208 0.012 240);
-    --wui-color-card-foreground: oklch(0.985 0.002 240);
-    --wui-color-primary: oklch(0.623 0.214 262);
-    --wui-color-primary-foreground: oklch(0.145 0.01 240);
-    --wui-color-ring: oklch(0.623 0.214 262);
+  .wc-status {
+    margin-block: var(--wui-spacing-2) 0;
+    font-size: 0.9rem;
+    min-block-size: 1.5em;
+    overflow-wrap: anywhere;
   }
-}
-
-@layer wui-utilities {
-  /* Edge-aware drop zones overlaid on a hovered component during drag.
-     Positioning is supplied inline (computed from the node's rect). */
-  .wui-composer__drop {
-    pointer-events: none;
-    transition:
-      background-color 120ms ease,
-      outline-color 120ms ease;
-  }
-  .wui-composer__canvas[data-dragging] .wui-composer__drop {
-    pointer-events: auto;
-    background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);
-    outline: 1px dashed color-mix(in oklch, var(--wui-color-primary) 40%, transparent);
-    outline-offset: -2px;
-  }
-  .wui-composer__canvas[data-dragging] .wui-composer__drop--active {
-    background-color: color-mix(in oklch, var(--wui-color-primary) 35%, transparent);
-    outline: 3px solid var(--wui-color-primary);
-    outline-offset: -3px;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .wui-composer__canvas[data-dragging] .wui-composer__drop--active {
-      animation: wui-composer-drop-pulse 800ms ease-in-out infinite;
+  @media (max-width: 60rem) {
+    .wc-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-    @keyframes wui-composer-drop-pulse {
-      0%,
-      100% {
-        outline-offset: -3px;
-      }
-      50% {
-        outline-offset: 0;
-      }
+    .wc-board {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .wc-editor .wc-panel {
+      max-block-size: none;
+    }
+  }
+  @media (max-width: 36rem) {
+    .wc-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .wc-palette {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wc-editor .wui-composer__stage > [data-stack],
+    .wc-editor .wui-composer__stage > [data-stack] > .wc-design-content > .wui-stack > .wc-empty {
+      min-block-size: 9rem;
     }
   }
 }

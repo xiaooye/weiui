@@ -14,7 +14,7 @@ import {
 } from "@weiui/react";
 import { useMemo, useState } from "react";
 import type { ComponentSchema } from "../../../../lib/component-schema-loader";
-import { generateWeiRuntimeCode, type WeiTarget } from "../../composer/lib/wei-ast";
+import { generateWeiRuntimeCode, type WeiTarget } from "../lib/wei-ast";
 
 interface Props {
   schema: ComponentSchema;

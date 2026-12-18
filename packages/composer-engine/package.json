@@ -1,0 +1,26 @@
+{
+  "name": "@weiui/composer-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js"
+    }
+  },
+  "scripts": {
+    "build": "tsx scripts/catalog.ts && tsc",
+    "catalog:update": "tsx scripts/catalog.ts --write",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@weiui/core": "workspace:*",
+    "@weiui/genui": "workspace:*"
+  }
+}

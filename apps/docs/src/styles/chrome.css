@@ -96,13 +96,26 @@
       display: inline-flex;
     }
     .wui-docs-search-trigger {
-      min-inline-size: 0;
+      min-inline-size: 44px;
+      justify-content: center;
+      padding-inline: var(--wui-spacing-2);
     }
     .wui-docs-search-trigger .wui-button-label {
       display: none;
     }
     .wui-docs-search-trigger .wui-button-icon:last-child {
       display: none;
+    }
+  }
+  @media (max-width: 23rem) {
+    .wui-docs-app-bar__brand .wui-badge {
+      display: none;
+    }
+    .wui-docs-app-bar {
+      padding-inline: var(--wui-spacing-2);
+    }
+    .wui-docs-app-bar .wui-app-bar__actions {
+      gap: var(--wui-spacing-1);
     }
   }
 }

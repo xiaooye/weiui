@@ -12,6 +12,7 @@ import type { ComponentType, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
 import type { GenEvent, GenNode, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
+import { type NativePart, planPart } from "../render-plan";
 
 /**
  * A component of any props. `never` takes every component (a component's props are checked
@@ -177,9 +178,35 @@ function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
   return typeof label === "string" ? { ...rest, "aria-label": label } : rest;
 }
 
+function native(name: NativePart): Adapter {
+  return {
+    uses: [name],
+    render: ({ C, props, attrs, children, fire, state }) => {
+      const plan = planPart(name, props, state?.value);
+      const Part = open(C[plan.component]);
+      if (plan.checked !== undefined) {
+        return (
+          <Part
+            {...plan.props}
+            {...attrs}
+            checked={plan.checked}
+            onCheckedChange={(value: boolean) => state?.set(value)}
+          />
+        );
+      }
+      const events = plan.press ? { onClick: () => fire("press") } : {};
+      return (
+        <Part {...plan.props} {...attrs} {...events}>
+          {children}
+        </Part>
+      );
+    },
+  };
+}
+
 /** Adapters by catalog name: `Card`, `Card.header`. */
 export const adapters: Readonly<Record<string, Adapter>> = {
-  Stack: plain("Stack"),
+  Stack: native("Stack"),
   Grid: plain("Grid"),
   Container: plain("Container"),
   Card: plain("Card"),
@@ -187,8 +214,8 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   "Card.content": plain("CardContent"),
   "Card.footer": plain("CardFooter"),
   Divider: plain("Divider", false),
-  Heading: plain("Heading"),
-  Text: plain("Text"),
+  Heading: native("Heading"),
+  Text: native("Text"),
   Code: plain("Code"),
   Kbd: plain("Kbd"),
   Badge: plain("Badge"),
@@ -228,17 +255,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
       return <EmptyState {...props} {...attrs} action={slots.action} />;
     },
   },
-  Button: {
-    uses: ["Button"],
-    render: ({ C, props, attrs, children, fire }) => {
-      const Button = open(C.Button);
-      return (
-        <Button {...props} {...attrs} type={props.type ?? "button"} onClick={() => fire("press")}>
-          {children}
-        </Button>
-      );
-    },
-  },
+  Button: native("Button"),
   Field: plain("Field"),
   "Field.label": plain("FieldLabel"),
   "Field.description": plain("FieldDescription"),
@@ -284,20 +301,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
       );
     },
   },
-  Switch: {
-    uses: ["Switch"],
-    render: ({ C, props, attrs, state }) => {
-      const Switch = open(C.Switch);
-      return (
-        <Switch
-          {...omit(props, "checked")}
-          {...attrs}
-          checked={state?.value === true}
-          onCheckedChange={(checked: boolean) => state?.set(checked)}
-        />
-      );
-    },
-  },
+  Switch: native("Switch"),
   RadioGroup: {
     uses: ["RadioGroup"],
     render: ({ C, props, attrs, state, children }) => {

@@ -16,7 +16,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
-import { isLocalizedRoute, LOCALE_INFO, stripLocale } from "../../i18n/config";
+import { isLocalizedRoute, LOCALE_INFO, type Locale, stripLocale } from "../../i18n/config";
 import { siteConfig } from "../../lib/site-config";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
@@ -34,7 +34,13 @@ function useScrolled(threshold: number) {
   return scrolled;
 }
 
-export function Header() {
+export function Header({
+  onLocaleChange,
+  searchShortcut = true,
+}: {
+  onLocaleChange?: (locale: Locale) => void;
+  searchShortcut?: boolean;
+} = {}) {
   const pathname = stripLocale(usePathname() ?? "/");
   const scrolled = useScrolled(24);
   const messages = useMessages();
@@ -76,9 +82,9 @@ export function Header() {
         })}
       </AppBarNav>
       <AppBarActions>
-        <SearchTrigger />
+        <SearchTrigger shortcut={searchShortcut} />
         <Divider orientation="vertical" className="wui-docs-app-bar__divider" />
-        <LanguageSwitcher />
+        <LanguageSwitcher onLocaleChange={onLocaleChange} />
         <ThemeToggle />
         <Tooltip side="bottom">
           <TooltipTrigger>
