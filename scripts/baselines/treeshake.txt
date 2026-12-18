@@ -22,3 +22,6 @@ svelte: Select + parts	29000
 elements/button: defineButton	18800
 elements/dialog: defineDialog	31000
 elements/select: defineSelect	43300
+elements/card: defineCard	2800
+elements/heading: defineHeading	2600
+elements/spinner: defineSpinner	13300

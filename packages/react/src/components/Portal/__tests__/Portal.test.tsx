@@ -56,4 +56,16 @@ describe("Portal", () => {
     );
     expect(screen.getByTestId("null-fallback").parentElement).toBe(document.body);
   });
+
+  it("renders in place while disabled, and in the target once it no longer is", () => {
+    const view = (disabled: boolean) => (
+      <Portal disabled={disabled}>
+        <div data-testid="in-place">x</div>
+      </Portal>
+    );
+    const { container, rerender } = render(view(true));
+    expect(screen.getByTestId("in-place").parentElement).toBe(container);
+    rerender(view(false));
+    expect(screen.getByTestId("in-place").parentElement).toBe(document.body);
+  });
 });

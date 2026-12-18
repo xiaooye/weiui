@@ -35,6 +35,7 @@ import {
 import { componentSpecs } from "../../core/src/spec/spec.generated";
 import { examples } from "./examples";
 import { type Anatomy, type InnerNode, type PartAnatomy, pageOf, printMarkup } from "./markup";
+import { buildVisual, type Visual, VisualGap } from "./visual";
 
 const elements = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(elements, "..", "..");
@@ -200,6 +201,217 @@ export function isElement(plan: ComponentPlan): boolean {
     if (refKinds(part.render).some((kind) => ACTING.has(kind))) return true;
   }
   return false;
+}
+
+/** Whether a node is a `use` that makes its part another part with props given (`preset`). */
+const isPreset = (node: PlanNode) =>
+  typeof node === "object" && node.$ === "use" && (node as { preset?: boolean }).preset === true;
+
+/**
+ * A preset (`SearchInput`) as a plan of its own: the plan of the part it is, under the preset's
+ * name, with the props the preset gives as that part's defaults (a value given as it is, or one
+ * the preset's own prop falls back to) and each slot it gives as that slot's own content, there
+ * while the consumer writes none. It is then a family as any other, on its own tag.
+ */
+function presetPlan(preset: ComponentPlan, all: readonly ComponentPlan[]): ComponentPlan {
+  const use = preset.parts.flatMap((part) => part.render).find(isPreset) as {
+    part: string;
+    props?: Record<string, unknown>;
+    slots?: Record<string, readonly PlanNode[]>;
+  };
+  const target = all.find((plan) => plan.parts.some((part) => part.root && part.name === use.part));
+  if (target === undefined) throw new Error(`${preset.name}: no component's root is ${use.part}`);
+  const given = new Map<string, string | number | boolean>();
+  for (const [name, value] of Object.entries(use.props ?? {})) {
+    const literal = isRef(value) && value.$ === "fallback" ? (value.of as unknown[]).at(-1) : value;
+    if (typeof literal === "object" || literal === undefined)
+      throw new Error(`${preset.name}: Elements presets "${name}" with a value written as it is`);
+    given.set(name, literal as string | number | boolean);
+  }
+  const slots = use.slots ?? {};
+  const fill = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(fill);
+    if (typeof value !== "object" || value === null) return value;
+    const node = value as { $?: string; name?: string };
+    if (node.$ === "slotted" && node.name !== undefined && node.name in slots) return true;
+    const copy = Object.fromEntries(
+      Object.entries(value).map(([key, each]) => [key, fill(each)]),
+    ) as Record<string, unknown>;
+    // What a slot now always filled decides is decided here, not in the element.
+    if (node.$ === "or" && (copy.of as unknown[]).includes(true)) return true;
+    if (node.$ === "ifElse" && copy.test === true) return copy.yes;
+    return node.$ === "slot" && node.name !== undefined && node.name in slots
+      ? { ...copy, fallback: slots[node.name] }
+      : copy;
+  };
+  /** The nodes of a `when` whose test is settled stand in its place. */
+  const settle = (nodes: readonly PlanNode[]): PlanNode[] =>
+    nodes.flatMap((each): PlanNode[] => {
+      if (typeof each !== "object") return [each];
+      const node = each as unknown as Record<string, unknown>;
+      if (node.$ === "when" && node.test === true) return settle(node.show as PlanNode[]);
+      const copy = { ...node };
+      for (const key of ["children", "show", "otherwise", "fallback"])
+        if (Array.isArray(copy[key])) copy[key] = settle(copy[key] as PlanNode[]);
+      return [copy as unknown as PlanNode];
+    });
+  const described = new Map(
+    preset.parts.flatMap((part) => part.props).map((prop) => [prop.name, prop.description]),
+  );
+  return {
+    ...target,
+    name: preset.name,
+    parts: target.parts.map((part) => ({
+      ...part,
+      ...(part.root && preset.parts[0]?.description !== undefined
+        ? { description: preset.parts[0].description }
+        : {}),
+      props: part.root
+        ? part.props.map((prop) =>
+            given.has(prop.name)
+              ? {
+                  ...prop,
+                  default: given.get(prop.name),
+                  description: described.get(prop.name) ?? prop.description,
+                }
+              : prop,
+          )
+        : part.props,
+      render: settle(fill(part.render) as readonly PlanNode[]),
+    })),
+  } as ComponentPlan;
+}
+
+/**
+ * A plan whose root repeats its own element (a skeleton's lines, one per `count`) as Elements
+ * compiles it: the element cannot be each of them, so it holds them, and makes them.
+ */
+function ownOnce(plan: ComponentPlan): ComponentPlan {
+  const walk = (value: unknown, repeated: boolean): unknown => {
+    if (Array.isArray(value)) return value.map((each) => walk(each, repeated));
+    if (typeof value !== "object" || value === null) return value;
+    const node = value as { $?: string; own?: boolean };
+    const inside = repeated || node.$ === "each";
+    const copy = Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => !((key === "own" || key === "forward") && node.$ === "el" && inside))
+        .map(([key, each]) => [key, walk(each, inside)]),
+    );
+    return copy;
+  };
+  return {
+    ...plan,
+    parts: plan.parts.map((part) =>
+      part.root ? { ...part, render: walk(part.render, false) as readonly PlanNode[] } : part,
+    ),
+  };
+}
+
+/**
+ * The elements written by hand: each a runtime primitive on the escape-hatch list
+ * (`packages/core/src/blueprint/escape-hatch.ts`), in a file of its own under `src`. The generator
+ * writes none of it; it lists each among the package's elements (the index, `defineAll()`, the
+ * subpaths, the manifest, the README).
+ */
+interface OwnElement {
+  readonly name: string;
+  readonly file: string;
+  readonly tag: string;
+  readonly className: string;
+  readonly summary: string;
+  readonly attributes: readonly {
+    readonly name: string;
+    readonly ts: string;
+    readonly description: string;
+    readonly default?: string;
+  }[];
+  /** Properties with no attribute. */
+  readonly properties: readonly {
+    readonly name: string;
+    readonly ts: string;
+    readonly description: string;
+  }[];
+  readonly notes: readonly string[];
+}
+
+const OWN_ELEMENTS: readonly OwnElement[] = [
+  {
+    name: "Portal",
+    file: "portal",
+    tag: "wui-portal",
+    className: "WuiPortalElement",
+    summary:
+      "`<wui-portal>`: Portal. Its content is rendered at the end of its target, or where it is written while `disabled`.",
+    attributes: [
+      {
+        name: "to",
+        ts: "string",
+        description: "A CSS selector of the target.",
+        default: '"body"',
+      },
+      {
+        name: "disabled",
+        ts: "boolean",
+        description: "Renders the content where it is written, not in the target.",
+      },
+    ],
+    properties: [
+      { name: "container", ts: "Element | null", description: "The target element, over `to`." },
+    ],
+    notes: [
+      "While it is in the page, the element moves the nodes written in it to the end of its target, and those written in it later; `disabled`, or out of the page, it takes back the ones still there. It makes no node of its own.",
+      "Before it is defined, and with no JavaScript, its content is where it is written.",
+    ],
+  },
+];
+
+function ownModule(each: OwnElement): Json {
+  const path = `dist/${each.file}.js`;
+  return {
+    kind: "javascript-module",
+    path,
+    declarations: [
+      {
+        kind: "class",
+        name: each.className,
+        description: each.summary,
+        tagName: each.tag,
+        customElement: true,
+        superclass: { name: "HTMLElement", package: "global:" },
+        attributes: each.attributes.map((attribute) => ({
+          name: attribute.name,
+          type: { text: attribute.ts },
+          description: attribute.description,
+          ...(attribute.default === undefined ? {} : { default: attribute.default }),
+          fieldName: attribute.name,
+        })),
+        members: [
+          ...each.attributes.map((attribute) => ({
+            kind: "field",
+            name: attribute.name,
+            type: { text: attribute.ts },
+            description: attribute.description,
+            attribute: attribute.name,
+          })),
+          ...each.properties.map((property) => ({
+            kind: "field",
+            name: property.name,
+            type: { text: property.ts },
+            description: property.description,
+          })),
+        ],
+        events: [],
+      },
+    ],
+    exports: [
+      { kind: "js", name: each.className, declaration: { name: each.className, module: path } },
+      {
+        kind: "custom-element-definition",
+        name: each.tag,
+        declaration: { name: each.className, module: path },
+      },
+    ],
+  };
 }
 
 function refKinds(value: unknown, out: string[] = []): string[] {
@@ -1830,67 +2042,120 @@ function printFamily(family: Family): string {
 
 /* ── The manifest and the README's reference ─────────────────────────────────────────────────── */
 
-function manifest(families: readonly Family[]): Json {
+/** A visual element's module in the manifest: its class, its attributes and the properties of them. */
+function visualModule(each: Visual): Json {
+  const path = `dist/${each.file}.js`;
+  const typed = (prop: Visual["props"][number]) => ({
+    type: { text: prop.ts },
+    ...(prop.description === undefined ? {} : { description: prop.description }),
+    ...(prop.default === undefined ? {} : { default: JSON.stringify(prop.default) }),
+  });
+  return {
+    kind: "javascript-module",
+    path,
+    declarations: [
+      {
+        kind: "class",
+        name: each.className,
+        description: visualSummary(each),
+        tagName: each.tag,
+        customElement: true,
+        superclass: { name: "HTMLElement", package: "global:" },
+        attributes: each.props.map((prop) => ({
+          name: prop.attribute,
+          ...typed(prop),
+          fieldName: prop.name,
+        })),
+        members: each.props.map((prop) => ({
+          kind: "field",
+          name: prop.name,
+          ...typed(prop),
+          attribute: prop.attribute,
+        })),
+        events: [],
+      },
+    ],
+    exports: [
+      { kind: "js", name: each.className, declaration: { name: each.className, module: path } },
+      {
+        kind: "custom-element-definition",
+        name: each.tag,
+        declaration: { name: each.className, module: path },
+      },
+    ],
+  };
+}
+
+function visualSummary(each: Visual): string {
+  const parts = Object.entries(each.markers).map(
+    ([name, marker]) => `\`data-part="${marker}"\` (${name})`,
+  );
+  return `${each.plan.name}: classes and attributes only, written on the HTML a consumer writes.${parts.length > 0 ? ` Parts: ${parts.join(", ")}.` : ""}`;
+}
+
+function manifest(families: readonly Family[], visuals: readonly Visual[]): Json {
+  const modules = new Map<string, Json>();
+  for (const each of visuals) modules.set(each.file, visualModule(each));
+  for (const family of families) modules.set(family.file, familyModule(family));
+  for (const each of OWN_ELEMENTS) modules.set(each.file, ownModule(each));
   return {
     schemaVersion: "1.0.0",
-    modules: families.map((family) => {
-      const { plan } = family;
-      const path = `dist/${family.file}.js`;
-      return {
-        kind: "javascript-module",
-        path,
-        declarations: [
-          {
-            kind: "class",
-            name: classOf(plan),
-            description: summaryOf(family),
-            tagName: tagOf(plan),
-            customElement: true,
-            superclass: { name: "HTMLElement", package: "global:" },
-            attributes: family.properties
-              .filter((property) => property.attribute !== undefined)
-              .map((property) => ({
-                name: property.attribute as string,
-                type: { text: property.ts },
-                ...(property.description === undefined
-                  ? {}
-                  : { description: property.description }),
-                ...(property.default === undefined
-                  ? {}
-                  : { default: JSON.stringify(property.default) }),
-                fieldName: property.name,
-              })),
-            members: members(family).map((property) => ({
-              kind: "field",
-              name: property.name,
-              type: { text: property.ts },
-              ...(property.description === undefined ? {} : { description: property.description }),
-              ...(property.default === undefined
-                ? {}
-                : { default: JSON.stringify(property.default) }),
-              ...(property.attribute === undefined ? {} : { attribute: property.attribute }),
-            })),
-            events: family.events.map((event) => ({
-              name: event.name,
-              type: { text: `CustomEvent<${event.ts}>` },
-              description: event.description,
-            })),
-          },
-        ],
-        exports: [
-          {
-            kind: "js",
-            name: classOf(plan),
-            declaration: { name: classOf(plan), module: path },
-          },
-          {
-            kind: "custom-element-definition",
-            name: tagOf(plan),
-            declaration: { name: classOf(plan), module: path },
-          },
-        ],
-      };
-    }),
+    modules: [...modules].sort(([a], [b]) => a.localeCompare(b)).map(([, module]) => module),
+  };
+}
+
+function familyModule(family: Family): Json {
+  const { plan } = family;
+  const path = `dist/${family.file}.js`;
+  return {
+    kind: "javascript-module",
+    path,
+    declarations: [
+      {
+        kind: "class",
+        name: classOf(plan),
+        description: summaryOf(family),
+        tagName: tagOf(plan),
+        customElement: true,
+        superclass: { name: "HTMLElement", package: "global:" },
+        attributes: family.properties
+          .filter((property) => property.attribute !== undefined)
+          .map((property) => ({
+            name: property.attribute as string,
+            type: { text: property.ts },
+            ...(property.description === undefined ? {} : { description: property.description }),
+            ...(property.default === undefined
+              ? {}
+              : { default: JSON.stringify(property.default) }),
+            fieldName: property.name,
+          })),
+        members: members(family).map((property) => ({
+          kind: "field",
+          name: property.name,
+          type: { text: property.ts },
+          ...(property.description === undefined ? {} : { description: property.description }),
+          ...(property.default === undefined ? {} : { default: JSON.stringify(property.default) }),
+          ...(property.attribute === undefined ? {} : { attribute: property.attribute }),
+        })),
+        events: family.events.map((event) => ({
+          name: event.name,
+          type: { text: `CustomEvent<${event.ts}>` },
+          description: event.description,
+        })),
+      },
+    ],
+    exports: [
+      {
+        kind: "js",
+        name: classOf(plan),
+        declaration: { name: classOf(plan), module: path },
+      },
+      {
+        kind: "custom-element-definition",
+        name: tagOf(plan),
+        declaration: { name: classOf(plan), module: path },
+      },
+    ],
   };
 }
 
@@ -1933,6 +2198,7 @@ function generatedIn(nodes: readonly PlanNode[], out: string[] = []): string[] {
 
 function readme(
   families: readonly Family[],
+  visuals: readonly Visual[],
   visual: readonly ComponentPlan[],
   anatomies: Readonly<Record<string, Anatomy>>,
 ): string {
@@ -1983,6 +2249,63 @@ function readme(
     if (example !== undefined)
       out.push("", "```html", pageOf(printMarkup(anatomies, example)), "```");
     out.push("");
+  }
+  if (visuals.length > 0) {
+    out.push("### Visual elements");
+    out.push("");
+    out.push(
+      "These components have no behavior: each element writes its component's classes and attributes on itself and on its parts, from its attributes, and makes no node. They share none of the interactive elements' runtime. The classes written by hand on your own elements (`<div class=\"wui-card\">`) style the same.",
+    );
+    out.push("");
+    for (const each of visuals) {
+      out.push(`#### \`<${each.tag}>\` — ${each.plan.name}`);
+      out.push("");
+      out.push(
+        `\`import { define${each.plan.name} } from "@weiui/elements/${each.file}";\` Class \`${each.className}\`.`,
+      );
+      out.push("");
+      out.push(
+        each.root === undefined
+          ? `- The element is ${each.plan.name}'s root.`
+          : `- The element holds ${each.plan.name}'s own ${Object.keys(each.root.byTag)
+              .map((tag) => `\`<${tag}>\``)
+              .join(", ")}, which the consumer writes inside it.`,
+      );
+      for (const [marker, part] of Object.entries(each.parts))
+        out.push(
+          `- ${part.name}: \`data-part="${marker}"\` on a \`<${part.tag}>\`${part.props.length > 0 ? `; ${part.props.map((prop) => `${prop.name} \`${prop.attribute}\``).join(", ")}` : ""}.`,
+        );
+      if (each.props.length > 0)
+        out.push(`- Attributes: ${each.props.map((prop) => `\`${prop.attribute}\``).join(", ")}.`);
+      const example = examples[each.plan.name];
+      if (example !== undefined)
+        out.push("", "```html", pageOf(printMarkup(anatomies, example)), "```");
+      out.push("");
+    }
+  }
+  if (OWN_ELEMENTS.length > 0) {
+    out.push("### Runtime primitives");
+    out.push("");
+    for (const each of OWN_ELEMENTS) {
+      out.push(`#### \`<${each.tag}>\` — ${each.name}`);
+      out.push("");
+      out.push(
+        `\`import { define${each.name} } from "@weiui/elements/${each.file}";\` Class \`${each.className}\`.`,
+      );
+      out.push("");
+      for (const note of each.notes) out.push(`- ${note}`);
+      out.push(
+        `- Attributes: ${each.attributes.map((attribute) => `\`${attribute.name}\``).join(", ")}.`,
+      );
+      if (each.properties.length > 0)
+        out.push(
+          `- Properties: ${each.properties.map((property) => `\`${property.name}\` (${property.description.replace(/\.$/, "")})`).join(", ")}.`,
+        );
+      const example = examples[each.name];
+      if (example !== undefined)
+        out.push("", "```html", pageOf(printMarkup(anatomies, example)), "```");
+      out.push("");
+    }
   }
   if (visual.length > 0) {
     out.push("### Written as HTML: no element");
@@ -2071,9 +2394,20 @@ function anatomyOf(family: Family): Anatomy {
         const both = new Set(show.filter((a) => otherwise.some((b) => key(a) === key(b))).map(key));
         // A control the plan forwards to on one branch only (a chip's button, while the page
         // listens for its click) is the example's to ask for.
+        // The root's own element where a prop on by default decides it (inline code's `<code>`):
+        // written as the prop's default has it; the other branch's, when the example asks.
+        const test = node.test as { $?: string; name?: string } | undefined;
+        const byDefault =
+          root &&
+          test?.$ === "prop" &&
+          plan.parts.find((part) => part.root)?.props.find((prop) => prop.name === test.name)
+            ?.default === true;
         for (const each of [...show, ...otherwise.filter((b) => !both.has(key(b)))])
           out.push(
-            "slot" in each || both.has(key(each)) || !each.forward
+            "slot" in each ||
+              both.has(key(each)) ||
+              !each.forward ||
+              (byDefault && show.includes(each))
               ? each
               : { ...each, optional: true },
           );
@@ -2338,12 +2672,67 @@ function generate(): Map<string, string> {
   ALL = all;
   ELEMENTS = elementNames;
   FILES = fileOf;
+  // A component with no behavior is an element too. Where its plan is, for each part, one element
+  // with classes, attributes and style, a visual element (`scripts/visual.ts`): it shares nothing
+  // with the families' runtime. Where it says more (nodes of its own, text, named slots, a root
+  // only a real `<a>` or `<label>` can be), a family as any other; so is a preset of another
+  // family's part (`SearchInput`), from that family's plan (`presetPlan`).
+  const visuals: Visual[] = [];
+  const rendered = new Map<string, ComponentPlan>();
+  const visual: ComponentPlan[] = [];
+  for (const plan of all) {
+    if (elementNames.has(plan.name)) continue;
+    if (plan.parts.some((part) => part.render.some((node) => isPreset(node)))) {
+      rendered.set(plan.name, presetPlan(plan, all));
+      continue;
+    }
+    try {
+      visuals.push(buildVisual(plan, fileOf.get(plan.name) as string, markersOf(plan), doc));
+    } catch (error) {
+      if (!(error instanceof VisualGap)) throw error;
+      rendered.set(plan.name, ownOnce(plan));
+    }
+  }
+  visuals.sort((a, b) => a.file.localeCompare(b.file));
   const families = all
-    .filter((plan) => elementNames.has(plan.name))
-    .map((plan) => buildFamily(plan, fileOf.get(plan.name) as string, byPlan, elementNames))
+    .filter((plan) => elementNames.has(plan.name) || rendered.has(plan.name))
+    .map((plan) =>
+      buildFamily(
+        rendered.get(plan.name) ?? plan,
+        fileOf.get(plan.name) as string,
+        byPlan,
+        elementNames,
+      ),
+    )
     .sort((a, b) => a.file.localeCompare(b.file));
-  const visual = all.filter((plan) => !elementNames.has(plan.name));
   const files = new Map<string, string>();
+
+  for (const each of visuals) {
+    const path = join(src, `${each.file}.ts`);
+    files.set(
+      path,
+      withHeader(
+        `packages/core/src/blueprint/components/${each.file}.ts`,
+        format(path, each.source),
+      ),
+    );
+  }
+  /** Every element a page registers: the families and the visual elements, by file. */
+  const members = [
+    ...families.map((family) => ({
+      name: family.plan.name,
+      file: family.file,
+      tag: tagOf(family.plan),
+      ai: family.plan.entry === "ai",
+    })),
+    ...visuals.map((each) => ({
+      name: each.plan.name,
+      file: each.file,
+      tag: each.tag,
+      ai: each.plan.entry === "ai",
+    })),
+    ...OWN_ELEMENTS.map((each) => ({ name: each.name, file: each.file, tag: each.tag, ai: false })),
+  ].sort((a, b) => a.file.localeCompare(b.file));
 
   for (const family of families) {
     const path = join(src, `${family.file}.ts`);
@@ -2358,9 +2747,10 @@ function generate(): Map<string, string> {
 
   // The entries: the main one, and `ai` for the AI families (`@weiui/elements/ai`).
   for (const ai of [false, true]) {
-    const members = families.filter((family) => (family.plan.entry === "ai") === ai);
+    const entry = members.filter((member) => member.ai === ai);
     const index = join(src, ai ? "ai" : "", "index.ts");
-    const from = (family: Family) => `./${ai ? family.file.slice("ai/".length) : family.file}.js`;
+    const from = (member: { file: string }) =>
+      `./${ai ? member.file.slice("ai/".length) : member.file}.js`;
     const all = ai ? "defineAllAi" : "defineAll";
     const tags = ai ? "aiElementTags" : "elementTags";
     const body = [
@@ -2372,16 +2762,16 @@ function generate(): Map<string, string> {
         ? " * the `define…()` of each element a page uses, or `defineAllAi()`."
         : " * `define…()` of each element a page uses, or `defineAll()`.",
       " */",
-      ...members.map((family) => `import { define${family.plan.name} } from "${from(family)}";`),
+      ...entry.map((member) => `import { define${member.name} } from "${from(member)}";`),
       "",
-      ...members.map((family) => `export * from "${from(family)}";`),
+      ...entry.map((member) => `export * from "${from(member)}";`),
       "",
       `/** Every element's tag, by the component it is, in the order \`${all}()\` registers them. */`,
-      `export const ${tags} = ${JSON.stringify(Object.fromEntries(members.map((family) => [family.plan.name, tagOf(family.plan)])))} as const;`,
+      `export const ${tags} = ${JSON.stringify(Object.fromEntries(entry.map((member) => [member.name, member.tag])))} as const;`,
       "",
       "/** Registers every element; safe to call more than once, and beside the single `define…()`s. */",
       `export function ${all}(): void {`,
-      ...members.map((family) => `  define${family.plan.name}();`),
+      ...entry.map((member) => `  define${member.name}();`),
       "}",
       "",
     ].join("\n");
@@ -2409,10 +2799,46 @@ function generate(): Map<string, string> {
     );
   }
 
+  // A visual element's: the same upgrade in place, and what it writes for each of its attributes.
+  for (const each of visuals) {
+    const path = join(tests, `${each.file}.test.ts`);
+    const up = relative(dirname(path), join(src, "__tests__")).replace(/\\/g, "/");
+    files.set(
+      path,
+      withHeader(
+        `packages/core/src/blueprint/components/${each.file}.ts`,
+        format(
+          path,
+          [
+            `import { define${each.plan.name} } from "${relative(dirname(path), join(src, each.file)).replace(/\\/g, "/")}";`,
+            `import { familyTests } from "${up}/run";`,
+            `import { visualTests } from "${up}/visual";`,
+            "",
+            `familyTests(${q(each.plan.name)});`,
+            `visualTests(${q(each.plan.name)}, define${each.plan.name}, ${q({ props: Object.fromEntries(each.props.map((prop) => [prop.name, [prop.attribute, prop.default ?? null]])), ...(each.root === undefined ? {} : { root: each.root }), cases: each.cases, parts: Object.fromEntries(Object.entries(each.parts).map(([marker, part]) => [marker, { tag: part.tag, cases: part.cases }])) })});`,
+            "",
+          ].join("\n"),
+        ),
+      ),
+    );
+  }
+
   // The anatomies: what a consumer writes of each family, for the markup helper.
   const anatomies = Object.fromEntries([
     ...families.map((family) => [family.plan.name, anatomyOf(family)]),
+    ...visuals.map((each) => [each.plan.name, each.anatomy]),
     ...visual.map((plan) => [plan.name, visualAnatomyOf(plan, fileOf.get(plan.name) as string)]),
+    ...OWN_ELEMENTS.map((each) => [
+      each.name,
+      {
+        name: each.name,
+        tag: each.tag,
+        file: each.file,
+        attributes: Object.fromEntries(each.attributes.map(({ name }) => [name, name])),
+        properties: each.properties.map(({ name }) => name),
+        parts: {},
+      } satisfies Anatomy,
+    ]),
   ]);
   const anatomyPath = join(elements, "scripts", "anatomy.generated.ts");
   files.set(
@@ -2433,7 +2859,10 @@ function generate(): Map<string, string> {
   );
 
   const manifestPath = join(elements, "custom-elements.json");
-  files.set(manifestPath, format(manifestPath, `${JSON.stringify(manifest(families), null, 2)}\n`));
+  files.set(
+    manifestPath,
+    format(manifestPath, `${JSON.stringify(manifest(families, visuals), null, 2)}\n`),
+  );
 
   // The README: its reference section is the tables'.
   const readmePath = join(elements, "README.md");
@@ -2444,7 +2873,7 @@ function generate(): Map<string, string> {
     throw new Error(`README.md needs the markers ${README_START} … ${README_END}`);
   files.set(
     readmePath,
-    `${current.slice(0, start + README_START.length)}\n\n${readme(families, visual, anatomies).replace(/\n{3,}/g, "\n\n")}\n\n${current.slice(end)}`,
+    `${current.slice(0, start + README_START.length)}\n\n${readme(families, visuals, visual, anatomies).replace(/\n{3,}/g, "\n\n")}\n\n${current.slice(end)}`,
   );
 
   // The package's subpaths: one per family.
@@ -2455,10 +2884,10 @@ function generate(): Map<string, string> {
   const exports: Record<string, unknown> = {
     ".": { types: "./dist/index.d.ts", import: "./dist/index.js" },
   };
-  for (const family of families)
-    exports[`./${family.file}`] = {
-      types: `./dist/${family.file}.d.ts`,
-      import: `./dist/${family.file}.js`,
+  for (const member of members)
+    exports[`./${member.file}`] = {
+      types: `./dist/${member.file}.d.ts`,
+      import: `./dist/${member.file}.js`,
     };
   exports["./ai"] = { types: "./dist/ai/index.d.ts", import: "./dist/ai/index.js" };
   exports["./custom-elements.json"] = "./dist/custom-elements.json";

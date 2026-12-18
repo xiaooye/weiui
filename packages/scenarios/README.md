@@ -33,7 +33,9 @@ read from source (`src/index.ts`): no build.
   `fields` (Field, Input, Textarea, InputNumber, InputOTP, FileUpload, FormValidation), `ranges`
   (Slider, Rating, RadioGroup, ToggleGroup, Splitter, Pagination), `navigation` (Alert, Drawer,
   Sidebar, SpeedDial, Stepper, Toast, TreeView), `actions` (AppBar, BottomNav, Breadcrumb, Button,
-  ButtonGroup, Chip, Link — no Core controller, so the specification does not record them).
+  ButtonGroup, Chip, Link — no Core controller, so the specification does not record them),
+  `display` (the components with no behavior: Card, the layout and text components, Spinner,
+  ProgressBar, Skeleton, EmptyState, Timeline, SearchInput — what each is to a reader — and Portal).
 - `src/harness.ts` — `FORM_HARNESS`, the form a form control's fixture sits in (a submit and a
   reset button, a status "Form data" reading what was submitted), and `submitted(t)` /
   `resetForm(t)`.

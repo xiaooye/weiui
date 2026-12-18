@@ -146,6 +146,9 @@
     background: transparent;
     min-block-size: 0;
     outline: none;
+    /* The field is as tall as its group, borders included: the whole height takes a press. */
+    align-self: stretch;
+    margin-block: calc(-1 * var(--wui-shape-border-width-thin));
   }
   .wui-input-group .wui-input:focus-within {
     outline: none;

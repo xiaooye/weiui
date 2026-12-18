@@ -56,6 +56,9 @@ export const eyeIcon = (document: Document): Node =>
     "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z",
     "M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   );
+/** `icon("search")`. */
+export const searchIcon = (document: Document): Node =>
+  outline(document, "M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z", "M21 21l-4.35-4.35");
 /** `icon("eye-off")`. */
 export const eyeOffIcon = (document: Document): Node =>
   outline(

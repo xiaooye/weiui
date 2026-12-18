@@ -1,0 +1,2 @@
+WuiDividerElement	value
+defineDivider	value

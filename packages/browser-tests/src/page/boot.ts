@@ -13,8 +13,10 @@ import "@weiui/css/ai.css";
 import "./page.css";
 import { a11y, type RuntimeAdapter, scenarioCases } from "@weiui/scenarios";
 import type { FixturePage, RunResult } from "./api";
-import { boundaryless, focusWithoutIndicator, reflow, smallTargets } from "./audits";
+import { boundaryless, reflow, smallTargets, snapshot, textSpacing } from "./audits";
+import { lowContrast } from "./contrast";
 import { createBrowserDriver } from "./driver";
+import { sweepFocus, takeFocusNotes, watchFocus } from "./focus";
 
 const failure = (error: unknown) =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
@@ -75,6 +77,8 @@ export function boot(adapter: RuntimeAdapter, fixtures: readonly string[]): void
         if (!result.ok) failed[each.key] = result.error;
       }
       await driver.cleanup();
+      // What the page noted between audits (the focus checks run after every action).
+      await window.__wuiHost?.({ kind: "collect" });
       return failed;
     },
     async show(fixture) {
@@ -84,7 +88,12 @@ export function boot(adapter: RuntimeAdapter, fixtures: readonly string[]): void
     smallTargets,
     reflow,
     boundaryless,
-    focusWithoutIndicator,
+    sweepFocus,
+    watchFocus,
+    takeFocusNotes,
+    textSpacing,
+    snapshot,
+    lowContrast,
     takeMotion: () => driver.takeMotion(),
   };
   window.__wui = page;

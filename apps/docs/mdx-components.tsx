@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import { ApiReference } from "./src/components/docs/ApiReference";
 import {
+  ReactOnlyList,
   RuntimeCoverage,
   RuntimeList,
   RuntimeMatrix,
@@ -15,6 +16,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components,
     ApiReference,
+    ReactOnlyList,
     Runtimes,
     RuntimeCoverage,
     RuntimeList,

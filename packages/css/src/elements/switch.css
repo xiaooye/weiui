@@ -30,7 +30,10 @@
     block-size: 16px;
     border-radius: var(--wui-shape-radius-full);
     background-color: var(--wui-color-background);
-    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
+    /* Off, the thumb is 1.1:1 on the track: the line around it shows it (WCAG 1.4.11). */
+    box-shadow:
+      0 0 0 1px var(--wui-color-border-control),
+      0 1px 2px oklch(0 0 0 / 0.2);
   }
   /* Hover strengthens the boundary, as on inputs: darkening the fill would take the off label
      (muted-foreground) under 7:1. */
@@ -60,6 +63,7 @@
   }
   .wui-switch__input:checked::before {
     inset-inline-start: 18px;
+    box-shadow: 0 1px 2px oklch(0 0 0 / 0.2);
   }
   .wui-switch__input:disabled {
     cursor: not-allowed;

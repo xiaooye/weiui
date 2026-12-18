@@ -6,7 +6,7 @@
 import { behaviorScenarios } from "@weiui/scenarios";
 import { describe, expect, it } from "vitest";
 import { elementsFixtures } from "./fixtures";
-import { elementOf, PART_OF, TAGS } from "./run";
+import { elementOf, OWN, PART_OF, TAGS } from "./run";
 
 declare global {
   interface ImportMeta {
@@ -26,6 +26,7 @@ const files = {
     eager: true,
   }),
   html: import.meta.glob("./html/*.test.ts", { query: "?raw", import: "default", eager: true }),
+  own: import.meta.glob("./*.test.ts", { query: "?raw", import: "default", eager: true }),
 };
 
 /** What each test file of `files[dir]` runs, by the call it makes: `familyTests("Accordion")`. */
@@ -45,7 +46,12 @@ describe("behavior scenarios: wiring", () => {
   });
 
   it("every element has its file, and every component written as HTML its own", () => {
-    expect(runIn("families", "familyTests").sort()).toEqual(Object.keys(TAGS).sort());
+    expect(runIn("families", "familyTests").sort()).toEqual(
+      Object.keys(TAGS)
+        .filter((name) => !OWN.includes(name))
+        .sort(),
+    );
+    expect(runIn("own", "ownTests").sort()).toEqual([...OWN].sort());
     expect(runIn("html", "htmlTests").sort()).toEqual(
       named.filter((name) => elementOf(name) === null).sort(),
     );

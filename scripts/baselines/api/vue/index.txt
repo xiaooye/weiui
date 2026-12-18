@@ -91,6 +91,8 @@ PopoverArrow	value
 PopoverClose	value
 PopoverContent	value
 PopoverTrigger	value
+Portal	value
+PortalProps	type
 ProgressBar	value
 RadioGroup	value
 RadioGroupItem	value

@@ -84,6 +84,8 @@ function inputRole(input: HTMLInputElement): string | undefined {
       return "spinbutton";
     case "hidden":
       return undefined;
+    case "search":
+      return input.hasAttribute("list") ? "combobox" : "searchbox";
     default:
       return input.hasAttribute("list") ? "combobox" : "textbox";
   }

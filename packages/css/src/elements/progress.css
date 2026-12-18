@@ -40,30 +40,20 @@
     }
   }
 
+  /* Essential progress: a third of the bar sweeps along the track at full motion; at reduced the
+     whole bar pulses without moving (a11y/motion.css). The bar itself fills the track and is cut
+     to the part that shows, so that nothing of it lies outside the track's box. */
   .wui-progress--indeterminate .wui-progress__bar {
-    inline-size: 30%;
-  }
-  /* Essential progress: the bar sweeps at full motion; at reduced it fills the track and pulses
-     without moving (a11y/motion.css). */
-  .wui-progress--indeterminate .wui-progress__bar {
+    inline-size: 100%;
     animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) infinite;
     --wui-motion-reduced-animation: wui-motion-pulse;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .wui-progress--indeterminate .wui-progress__bar {
-      inline-size: 100%;
-    }
-  }
-  [data-wui-motion="reduced"] .wui-progress--indeterminate .wui-progress__bar,
-  .wui-progress--indeterminate[data-wui-motion="reduced"] .wui-progress__bar {
-    inline-size: 100%;
-  }
   @keyframes wui-progress-indeterminate {
     0% {
-      transform: translateX(-100%);
+      clip-path: inset(0 100% 0 -30% round var(--wui-shape-radius-full));
     }
     100% {
-      transform: translateX(400%);
+      clip-path: inset(0 -30% 0 100% round var(--wui-shape-radius-full));
     }
   }
 

@@ -1,7 +1,7 @@
 /*
- * The checks that read the page's real layout and styles: target sizes, reflow, forced-colors
- * boundaries and focus indicators. They run in the page; Playwright calls them on every new state
- * a fixture reaches.
+ * The checks that read the page's real layout and styles: target sizes, reflow, text spacing and
+ * forced-colors boundaries. They run in the page; Playwright calls them on every new state a
+ * fixture reaches. Focus indicators are in `focus.ts`, non-text contrast in `contrast.ts`.
  */
 import { a11y } from "@weiui/scenarios";
 import type { ReflowReport, SmallTarget } from "./api";
@@ -269,6 +269,100 @@ export function reflow(): ReflowReport {
   return { overflow, outside: outside.map(label), clipped: [...new Set(clipped)] };
 }
 
+/**
+ * The text spacing WCAG 1.4.12 names, as a user's style sheet sets it: line height 1.5 times the
+ * font size, 2 times after paragraphs, letters 0.12 and words 0.16 times apart.
+ */
+const TEXT_SPACING = `
+* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+p { margin-block-end: 2em !important; }
+`;
+
+/**
+ * Elements whose own text does not fit them, by label, with how many of each: cut off (the
+ * element, or the nearest ancestor that clips, hides part of it) or sticking out (the element has
+ * a set size, does not clip, and its text runs past its box, over whatever is beside it). What
+ * scrolls on its own, and what is hidden to the eye on purpose, is left out, as in `reflow`.
+ */
+function unfitText(): Map<string, number> {
+  const found = new Map<string, number>();
+  const add = (kind: string, element: Element) => {
+    const key = `${kind}:${label(element)}`;
+    found.set(key, (found.get(key) ?? 0) + 1);
+  };
+  for (const element of Array.from(document.body.querySelectorAll("*"))) {
+    if (element.localName === "style" || element.localName === "script") continue;
+    if (!visible(element) || visuallyHidden(element) || insideScroller(element)) continue;
+    const ownText = Array.from(element.childNodes).some(
+      (node) => node.nodeType === Node.TEXT_NODE && (node.nodeValue ?? "").trim() !== "",
+    );
+    if (!ownText) continue;
+    const style = getComputedStyle(element);
+    if (scrolls(style.overflowX) || scrolls(style.overflowY)) continue;
+    const wide = element.scrollWidth > element.clientWidth + 1;
+    const tall = element.scrollHeight > element.clientHeight + 1;
+    if ((clips(style.overflowX) && wide) || (clips(style.overflowY) && tall)) {
+      add("clipped", element);
+      continue;
+    }
+    // An inline box has no size of its own to stick out of.
+    if (style.display !== "inline" && element.clientWidth > 0 && (wide || tall)) {
+      add("spills", element);
+      continue;
+    }
+    const box = element.getBoundingClientRect();
+    for (let parent = element.parentElement; parent !== null; parent = parent.parentElement) {
+      const parentStyle = getComputedStyle(parent);
+      const clipsX = clips(parentStyle.overflowX);
+      const clipsY = clips(parentStyle.overflowY);
+      if (!clipsX && !clipsY) continue;
+      const frame = parent.getBoundingClientRect();
+      if (
+        (clipsX && (box.right > frame.right + 1 || box.left < frame.left - 1)) ||
+        (clipsY && (box.bottom > frame.bottom + 1 || box.top < frame.top - 1))
+      )
+        add("clipped", element);
+      break;
+    }
+  }
+  return found;
+}
+
+/**
+ * WCAG 1.4.12: what the criterion's text spacing breaks. The page is measured as it is, then with
+ * the spacing applied by a style sheet put in and taken out again within this one call (nothing is
+ * painted and no observer runs in between, so the scenario going on does not see it); what does not
+ * fit only with the spacing is returned, as `clipped:<who>` or `spills:<who>`. What already did
+ * not fit is the reflow audit's to report.
+ */
+export function textSpacing(): string[] {
+  const before = unfitText();
+  const sheet = document.createElement("style");
+  sheet.textContent = TEXT_SPACING;
+  document.head.append(sheet);
+  let after: Map<string, number>;
+  try {
+    after = unfitText();
+  } finally {
+    sheet.remove();
+    // The layout is the page's own again before anything else reads it.
+    void document.body.offsetHeight;
+  }
+  return [...after].filter(([key, count]) => count > (before.get(key) ?? 0)).map(([key]) => key);
+}
+
+/**
+ * The page as it is now, in a few characters: its markup and where focus is. Two calls give the
+ * same answer when nothing changed in between.
+ */
+export function snapshot(): string {
+  const text = `${a11y.describe(document.activeElement)}\n${document.body.innerHTML}`;
+  let hash = 5381;
+  for (let index = 0; index < text.length; index += 1)
+    hash = (Math.imul(hash, 33) ^ text.charCodeAt(index)) >>> 0;
+  return `${text.length}:${hash}`;
+}
+
 const drawnByTheBrowser = (element: Element) =>
   ["input", "select", "textarea", "button"].includes(element.localName) &&
   getComputedStyle(element).appearance !== "none";
@@ -290,38 +384,5 @@ export function boundaryless(): string[] {
     // A visually hidden native control is drawn by a sibling: look at its label's parts instead.
     if (!bordered && !outlined && !visuallyHidden(element)) found.push(a11y.describe(element));
   }
-  return found;
-}
-
-const outlined = (element: Element) => {
-  const style = getComputedStyle(element);
-  return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
-};
-
-/**
- * Focusable elements that show no outline (the one indicator forced colors keep: box shadows are
- * dropped) when focused after a key press. Moves focus; the caller remounts afterwards.
- *
- * The outline is the focused element's own, or that of one of its direct children that is shown
- * (visible, with a box) at that moment. WCAG 2.4.7 asks that focus be visible, not that the
- * indicator be drawn on the focused element itself: a tree item takes focus on its `li` and its row
- * draws the outline, so that an expanded parent's indicator does not go around its whole branch.
- * Only a direct child counts, not any descendant, and only an outline: a box shadow or a
- * background is wiped out when colors are forced.
- */
-export function focusWithoutIndicator(): string[] {
-  const found: string[] = [];
-  for (const element of a11y.tabbables(document.body)) {
-    if (element.closest("[data-wui-component]") === null) continue;
-    // A visually hidden native control shows its focus on what draws it: not measured here.
-    if (!visible(element) || visuallyHidden(element)) continue;
-    element.focus();
-    if (document.activeElement !== element) continue;
-    const shown =
-      outlined(element) ||
-      Array.from(element.children).some((child) => visible(child) && outlined(child));
-    if (!shown) found.push(a11y.describe(element));
-  }
-  (document.activeElement as HTMLElement | null)?.blur?.();
   return found;
 }

@@ -38,6 +38,14 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   "bottom-nav": [() => import("./fixtures/actions/BottomNav.svelte")],
   "app-bar": [() => import("./fixtures/actions/AppBar.svelte")],
   chip: [() => import("./fixtures/actions/Chip.svelte")],
+  // Display.
+  card: [() => import("./fixtures/display/Card.svelte")],
+  layout: [() => import("./fixtures/display/Layout.svelte")],
+  typography: [() => import("./fixtures/display/Typography.svelte")],
+  status: [() => import("./fixtures/display/Status.svelte")],
+  timeline: [() => import("./fixtures/display/Timeline.svelte")],
+  "search-input": [() => import("./fixtures/display/SearchInput.svelte")],
+  portal: [() => import("./fixtures/display/Portal.svelte")],
   // Navigation.
   alert: [() => import("./fixtures/navigation/Alert.svelte")],
   drawer: [() => import("./fixtures/navigation/Drawer.svelte")],

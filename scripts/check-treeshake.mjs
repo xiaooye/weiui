@@ -57,6 +57,10 @@ export const ENTRIES = {
   "elements/button: defineButton": ["elements/button", "defineButton"],
   "elements/dialog: defineDialog": ["elements/dialog", "defineDialog"],
   "elements/select: defineSelect": ["elements/select", "defineSelect"],
+  // A visual element: none of the interactive elements' runtime (`runtime/visual.ts` alone).
+  "elements/card: defineCard": ["elements/card", "defineCard"],
+  "elements/heading: defineHeading": ["elements/heading", "defineHeading"],
+  "elements/spinner: defineSpinner": ["elements/spinner", "defineSpinner"],
 };
 
 /**

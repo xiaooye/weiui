@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -154,6 +154,101 @@ try {
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
+
+/*
+ * Accessibility rules held on the sources themselves (docs/design/wcag.md).
+ *
+ * WCAG 2.3.1: nothing flashes more than three times in a second. Every `animation` shorthand is
+ * read with its keyframes: a cycle with n stops changes direction at most ceil((n - 1) / 2) times,
+ * and that many per cycle time must stay at or under three a second (see `flashing`). The
+ * longhands `animation-iteration-count` and `animation-duration` are not read: a repeat must be
+ * written in the shorthand, which the second assertion below holds.
+ *
+ * WCAG 1.3.4: no style depends on the device's orientation.
+ */
+const stylesheets = [];
+const collect = async (folder) => {
+  for (const entry of await readdir(folder, { withFileTypes: true })) {
+    const file = path.join(folder, entry.name);
+    if (entry.isDirectory()) await collect(file);
+    else if (entry.name.endsWith(".css")) stylesheets.push([file, await readFile(file, "utf8")]);
+  }
+};
+await collect(SRC);
+
+/** The number of stops each `@keyframes` in `css` has, by name. */
+const keyframeStops = (css) => {
+  const stops = new Map();
+  for (const match of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
+    const selectors = [...match[2].matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((block) =>
+      block[1].split(",").map((selector) => selector.trim()),
+    );
+    stops.set(match[1], new Set(selectors).size);
+  }
+  return stops;
+};
+
+/**
+ * Each `animation` in `css` that could flash more than three times in a second. One that runs
+ * once with at most seven stops changes direction three times at most, whatever its duration; any
+ * other needs its duration written as a time, to be read here.
+ */
+const flashing = (css, stops) => {
+  const found = [];
+  for (const match of css.matchAll(/animation\s*:\s*([^;}]+)[;}]/g)) {
+    const value = match[1];
+    const count = /\binfinite\b/.test(value)
+      ? Number.POSITIVE_INFINITY
+      : Number(/(?:^|\s)(\d+(?:\.\d+)?)(?=\s|$)/.exec(value)?.[1] ?? 1);
+    const name = value.split(/\s+/).find((word) => stops.has(word));
+    const flashes = Math.ceil(((name === undefined ? 2 : stops.get(name)) - 1) / 2);
+    if (count <= 1 && flashes <= 3) continue;
+    const time = /(?:^|\s)(\d*\.?\d+)(ms|s)\b/.exec(value);
+    if (time === null) {
+      found.push(`${value.trim()}: this animation needs its duration written as a time`);
+      continue;
+    }
+    const seconds = Number(time[1]) / (time[2] === "ms" ? 1000 : 1);
+    if (flashes / seconds > 3)
+      found.push(`${value.trim()}: ${flashes} change(s) every ${seconds}s is over three a second`);
+  }
+  return found;
+};
+
+const everyStop = keyframeStops(stylesheets.map(([, css]) => css).join("\n"));
+assert.ok(everyStop.size > 0, "expected to read WeiUI's keyframes");
+for (const [file, css] of stylesheets) {
+  assert.deepEqual(
+    flashing(css, everyStop),
+    [],
+    `${path.relative(ROOT, file)}: WCAG 2.3.1, nothing flashes more than three times a second`,
+  );
+  assert.ok(
+    !/animation-iteration-count\s*:/.test(css),
+    `${path.relative(ROOT, file)}: write a repeating animation with the shorthand, so that its rate is checked`,
+  );
+  assert.ok(
+    !/@media[^{]*\borientation\b/.test(css),
+    `${path.relative(ROOT, file)}: WCAG 1.3.4, no style may depend on the device's orientation`,
+  );
+}
+// The checks find what they look for: a caret blinking eight times a second, a locked layout.
+const strobe = "@keyframes strobe { 0% { opacity: 1 } 50% { opacity: 0 } 100% { opacity: 1 } }";
+assert.equal(
+  flashing(".x { animation: strobe 0.125s linear infinite; }", keyframeStops(strobe)).length,
+  1,
+);
+assert.equal(
+  flashing(".x { animation: strobe var(--fast) infinite; }", keyframeStops(strobe)).length,
+  1,
+);
+assert.equal(
+  flashing(".x { animation: strobe 1s linear infinite; }", keyframeStops(strobe)).length,
+  0,
+);
+assert.ok(
+  /@media[^{]*\borientation\b/.test("@media (orientation: portrait) { .x { rotate: 90deg } }"),
+);
 
 console.log(
   JSON.stringify({

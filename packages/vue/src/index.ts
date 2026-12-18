@@ -19,6 +19,7 @@ export { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbSeparator } f
 export { Button } from "./Button";
 export { ButtonGroup } from "./ButtonGroup";
 export { partProps } from "./binding/part-props";
+export { Portal, type PortalProps } from "./binding/portal";
 export { useWeiUI, type WeiUIConfig, WeiUIProvider } from "./binding/provider";
 export { type CoreBinding, useCoreController } from "./binding/use-core-controller";
 export { Calendar } from "./Calendar";

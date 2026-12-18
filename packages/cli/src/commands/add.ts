@@ -97,9 +97,6 @@ export function runAdd(componentName: string, opts: AddOptions = {}): string {
   const metadata = getComponentMetadata(name);
   if (!metadata) throw new Error(publicText(unknownComponentMessage(name)));
   const framework = opts.framework ?? "react";
-  // A purely visual component has no custom element: without a framework it is its CSS class.
-  if (framework === "elements" && !metadata.frameworks.elements && metadata.category === "visual")
-    return `<!-- ${name} is a CSS class, not a custom element: no script to register. -->\n${CSS_IMPORT}\n\n<div class="wui-${kebab(name)}"></div>\n`;
   if (!metadata.frameworks[framework]) {
     const elsewhere = Object.entries(metadata.frameworks)
       .filter(([, available]) => available)

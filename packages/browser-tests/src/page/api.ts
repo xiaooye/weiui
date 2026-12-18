@@ -32,7 +32,17 @@ export type HostCall =
   /** Asks the browser's accessibility tree the queries made since the last call. */
   | { readonly kind: "check"; readonly queries: readonly QueryRecord[] }
   /** The page reached a state not seen before: audit it (axe, target sizes, reflow…). */
-  | { readonly kind: "audit"; readonly label: string; readonly initial: boolean };
+  | { readonly kind: "audit"; readonly label: string; readonly initial: boolean }
+  /** A fixture's visit is over: take what the page noted on the way (the focus checks). */
+  | { readonly kind: "collect" };
+
+/** Something an audit that runs in the page found: a key stable from run to run, and what was measured. */
+export interface PageFinding {
+  readonly key: string;
+  readonly detail: string;
+  /** The state it was first seen in, where the page knows it. */
+  readonly state?: string;
+}
 
 /** An interactive element too small for a finger, measured from layout. */
 export interface SmallTarget {
@@ -76,8 +86,21 @@ export interface FixturePage {
   reflow(): ReflowReport;
   /** Interactive controls with no border or outline of their own in forced colors. */
   boundaryless(): string[];
-  /** Focusable elements that show no outline when focused from the keyboard. */
-  focusWithoutIndicator(): string[];
+  /**
+   * Focuses every WeiUI element Tab reaches and notes those that show no focus indicator
+   * (`sweepFocus` in `focus.ts`). Moves focus.
+   */
+  sweepFocus(state: string): void;
+  /** Looks at the element focus is on now (what the driver does after every action). */
+  watchFocus(state: string): void;
+  /** What the focus checks noted since the last call: no indicator, or covered while focused. */
+  takeFocusNotes(): PageFinding[];
+  /** A short fingerprint of the page's markup and of where focus is. */
+  snapshot(): string;
+  /** What WCAG's text spacing cuts off or pushes out of its box (`clipped:<who>`, `spills:<who>`). */
+  textSpacing(): string[];
+  /** Control boundaries and state marks under 3:1 as rendered. */
+  lowContrast(): PageFinding[];
   /** Movement (transform, position, size) animated since the last call. */
   takeMotion(): string[];
 }

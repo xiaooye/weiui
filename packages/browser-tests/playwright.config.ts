@@ -15,6 +15,8 @@ const audit = /audit\.spec\.ts$/;
 const both = [scenarios, audit];
 /** The AI components' own real-browser specs (ai-*.spec.ts). */
 const aiSpecs = /ai-[a-z-]+\.spec\.ts$/;
+/** The audits' own proof: each reports a piece of markup broken on purpose (audits-proof.spec.ts). */
+const proof = /audits-proof\.spec\.ts$/;
 
 /** Playwright's own Chromium build, or another one this machine has (see tests/engines.ts). */
 const chromiumBuild = otherChromium();
@@ -57,19 +59,31 @@ export default defineConfig<WuiOptions>({
     actionTimeout: 10_000,
   },
   projects: [
-    // Light, left to right: every scenario; axe with AAA contrast and the layout on every state.
-    chromiumProject("chromium", [...both, aiSpecs], ["axe", "reflow"]),
-    chromiumProject("chromium-dark", audit, ["axe"], { wuiTheme: "dark", colorScheme: "dark" }),
-    chromiumProject("chromium-rtl", audit, ["axe", "reflow"], { wuiDir: "rtl" }),
+    // Light, left to right: every scenario; axe (contrast at AA), the layout, WCAG's text spacing,
+    // rendered non-text contrast and the focus indicator on every state; no single-character
+    // shortcut on a fixture's first state. "char-keys" and "focus" are last: they move focus.
+    chromiumProject(
+      "chromium",
+      [...both, aiSpecs, proof],
+      ["axe", "reflow", "text-spacing", "non-text", "char-keys", "focus"],
+    ),
+    chromiumProject("chromium-dark", audit, ["axe", "non-text", "focus"], {
+      wuiTheme: "dark",
+      colorScheme: "dark",
+    }),
+    chromiumProject("chromium-rtl", audit, ["axe", "reflow", "focus"], { wuiDir: "rtl" }),
     // These media features go through `contextOptions`: as top-level `use` options this
     // Playwright does not apply them (the self-test in tests/harness.ts says so if it happens).
-    chromiumProject("chromium-forced-colors", audit, ["axe-no-contrast", "forced-colors"], {
-      contextOptions: { forcedColors: "active" },
-    }),
+    chromiumProject(
+      "chromium-forced-colors",
+      [audit, proof],
+      ["axe-no-contrast", "forced-colors", "focus"],
+      { contextOptions: { forcedColors: "active" } },
+    ),
     chromiumProject("chromium-reduced-motion", both, ["motion"], {
       contextOptions: { reducedMotion: "reduce" },
     }),
-    chromiumProject("chromium-contrast-more", audit, ["axe"], {
+    chromiumProject("chromium-contrast-more", audit, ["axe", "non-text", "focus"], {
       contextOptions: { contrast: "more" },
     }),
     // A touch phone: a coarse pointer, taps for clicks, every target measured against 44×44.
@@ -79,7 +93,7 @@ export default defineConfig<WuiOptions>({
       use: { ...devices["Pixel 7"], ...chromiumLaunch, wuiTouch: true, wuiAudits: ["target-size"] },
     },
     // WCAG reflow: 320 CSS pixels wide, the browser's text size doubled.
-    chromiumProject("chromium-reflow", audit, ["reflow"], {
+    chromiumProject("chromium-reflow", audit, ["reflow", "focus"], {
       viewport: { width: 320, height: 640 },
       wuiTextScale: 2,
     }),

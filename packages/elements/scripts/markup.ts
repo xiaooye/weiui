@@ -68,6 +68,11 @@ export interface Anatomy {
   readonly properties: readonly string[];
   /** The root's own element where the element cannot stand in for it (a `<button>`, a `<form>`). */
   readonly own?: Inner;
+  /**
+   * Where the own element's tag is a prop's value (`h{level}`, a heading's): each such prop's
+   * default. The example's value picks the tag, and the tag says it: no attribute is written.
+   */
+  readonly tagged?: Readonly<Record<string, string | number>>;
   readonly inner?: readonly InnerNode[];
   readonly parts: Readonly<Record<string, PartAnatomy>>;
   /** A component written as HTML, with no element: its top part (its parts are the others). */
@@ -158,6 +163,7 @@ const NATIVE: Readonly<Record<string, readonly string[]>> = {
   select: ["disabled", "form", "multiple", "name", "required"],
   button: ["disabled", "form", "name", "type", "value"],
   dialog: ["open"],
+  a: ["download", "href", "hreflang", "rel", "target"],
 };
 const VOID = new Set(["input", "img", "br", "hr"]);
 
@@ -255,8 +261,20 @@ class Printer {
       else rest[name] = value;
     }
     const within: Within = { anatomy, part: undefined, outer: around };
+    let own = anatomy.own;
+    if (own !== undefined && anatomy.tagged !== undefined) {
+      const tagged = anatomy.tagged;
+      own = {
+        ...own,
+        tag: own.tag.replace(/\{(\w+)\}/g, (_, prop: string) => {
+          const value = rest[prop] ?? tagged[prop];
+          delete rest[prop];
+          return String(value);
+        }),
+      };
+    }
     const body = this.#body(
-      anatomy.own ? [anatomy.own] : (anatomy.inner ?? [{ slot: "default" }]),
+      own ? [own] : (anatomy.inner ?? [{ slot: "default" }]),
       rest,
       anatomy.attributes,
       host,

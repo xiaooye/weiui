@@ -3,6 +3,7 @@ import { aiActivityFixtureContracts } from "./fixtures/ai-activity";
 import { aiConversationFixtureContracts } from "./fixtures/ai-conversation";
 import { aiPromptFixtureContracts } from "./fixtures/ai-prompt";
 import { collectionsFixtureContracts } from "./fixtures/collections";
+import { displayFixtureContracts } from "./fixtures/display";
 import { fieldsFixtureContracts } from "./fixtures/fields";
 import { navigationFixtureContracts } from "./fixtures/navigation";
 import { pickersFixtureContracts } from "./fixtures/pickers";
@@ -40,6 +41,7 @@ export const fixtureContracts = {
   ...rangesFixtureContracts,
   ...navigationFixtureContracts,
   ...actionsFixtureContracts,
+  ...displayFixtureContracts,
   ...aiConversationFixtureContracts,
   ...aiPromptFixtureContracts,
   ...aiActivityFixtureContracts,

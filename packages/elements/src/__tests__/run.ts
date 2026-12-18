@@ -37,9 +37,6 @@ export const AS: Readonly<Record<string, string | null>> = {
   Autocomplete: "AutoComplete",
   FormValidation: "Form",
   Stepper: "Step",
-  AppBar: null,
-  ButtonGroup: null,
-  Link: null,
 };
 
 /** Elements no scenario names, each covered by the scenarios of the component it is part of. */
@@ -336,6 +333,18 @@ export function familyTests(element: string): void {
   if (tag === undefined) throw new Error(`${element} is no element Elements ships`);
   for (const component of componentsOf(element)) scenarios(component);
   upgrade(tag);
+}
+
+/**
+ * The elements written by hand (the generator's `OWN_ELEMENTS`), each with a test file of its own
+ * beside this one: a portal moves the consumer's nodes, which no generated element does.
+ */
+export const OWN: readonly string[] = ["Portal"];
+
+/** What a hand-written element's own test file runs of the shared tests: its scenarios. */
+export function ownTests(element: string): void {
+  if (!OWN.includes(element)) throw new Error(`${element} is no element written by hand`);
+  for (const component of componentsOf(element)) scenarios(component);
 }
 
 /** What one component written as HTML runs: its scenarios, on the HTML. */

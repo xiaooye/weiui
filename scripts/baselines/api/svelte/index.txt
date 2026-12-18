@@ -185,6 +185,7 @@ PopoverContentProps	type
 PopoverProps	type
 PopoverTrigger	value
 PopoverTriggerProps	type
+Portal	value
 ProgressBar	value
 ProgressBarProps	type
 Provided	type

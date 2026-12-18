@@ -27,7 +27,7 @@ describe("componentFacts", () => {
     expect(facts).toMatchObject({
       status: "stable",
       portability: "A",
-      runtimes: ["react", "vue", "svelte"],
+      runtimes: ["react", "vue", "svelte", "elements"],
     });
     expect(componentFacts("Editor")?.status).toBe("ecosystem");
     expect(componentFacts("nope")).toBeUndefined();

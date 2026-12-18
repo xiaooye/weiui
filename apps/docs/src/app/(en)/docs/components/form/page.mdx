@@ -236,6 +236,31 @@ The child input can be any component that reads the `FieldContext` — `Input`, 
 
 ---
 
+## Form
+
+A `form` that checks its fields before it submits: the platform's constraints (`required`, `type`, `pattern`) and, when given, a schema for the whole form. Each `Field` shows the error of the control of its `name`; `FormErrorSummary` lists the errors after a failed submit, each a link to its control. `onValidSubmit` receives the values once every check passes.
+
+```tsx
+import { Field, FieldLabel, Form, FormErrorSummary, Input } from "@weiui/react";
+
+<Form aria-label="Sign up" onValidSubmit={(values) => console.log(values)}>
+  <FormErrorSummary />
+  <Field name="name">
+    <FieldLabel>Name</FieldLabel>
+    <Input name="name" required />
+  </Field>
+  <Field name="email">
+    <FieldLabel>Email</FieldLabel>
+    <Input name="email" type="email" required />
+  </Field>
+  <button type="submit">Sign up</button>
+</Form>
+```
+
+<ApiReference component="Form" />
+
+---
+
 ## ToggleGroup
 
 <Runtimes name="ToggleGroup" />

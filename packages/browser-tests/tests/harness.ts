@@ -26,8 +26,24 @@ export type AuditKind =
    * text follows the browser's.
    */
   | "reflow"
-  /** Controls keep a boundary, and focus an outline, when the system forces its colors. */
+  /** Controls keep a boundary when the system forces its colors. */
   | "forced-colors"
+  /**
+   * WCAG 2.4.7 and 2.4.11: the focused element shows an indicator that reaches 3:1 (with forced
+   * colors: an outline) and is not entirely covered by something fixed, sticky or in the top layer.
+   * Looked at after every action of a scenario for the element focus is on, and once per fixture
+   * for every element Tab reaches (`src/page/focus.ts`).
+   */
+  | "focus"
+  /** WCAG 1.4.12: with the criterion's text spacing applied, no text is cut off or leaves its box. */
+  | "text-spacing"
+  /**
+   * WCAG 2.1.4: with focus on the page body, no unmodified printable key changes anything (no
+   * page-wide single-character shortcut). Once per fixture, on its first state.
+   */
+  | "char-keys"
+  /** WCAG 1.4.11: rendered control boundaries and state marks reach 3:1 (`src/page/contrast.ts`). */
+  | "non-text"
   /** Nothing moves (transform, position, size) when reduced motion is asked for. */
   | "motion"
   /** No check: a screenshot of the page (`Wui.shots`). */
@@ -59,7 +75,15 @@ export interface Wui {
 }
 
 type PageMethod =
-  "smallTargets" | "reflow" | "boundaryless" | "focusWithoutIndicator" | "takeMotion";
+  | "smallTargets"
+  | "reflow"
+  | "boundaryless"
+  | "sweepFocus"
+  | "takeFocusNotes"
+  | "textSpacing"
+  | "lowContrast"
+  | "snapshot"
+  | "takeMotion";
 
 /** Chromium's names for the roles whose computed name is not the ARIA one. */
 const CHROMIUM_ROLE: Record<string, string> = { img: "image" };
@@ -168,6 +192,20 @@ async function checkWithLocators(page: Page, queries: readonly QueryRecord[]) {
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag2aaa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /**
+ * Rules axe leaves out of those tags (it marks them `experimental` or `best-practice`) that check
+ * something WeiUI guarantees: switched on one by one, not by tag. `label-content-name-mismatch`:
+ * a control's accessible name contains its visible text (WCAG 2.5.3). `aria-dialog-name`,
+ * `aria-treeitem-name`: a dialog and a tree item have a name (4.1.2). `css-orientation-lock`: no
+ * style sheet locks the page to one orientation (1.3.4).
+ */
+const AXE_EXTRA_RULES = [
+  "label-content-name-mismatch",
+  "aria-dialog-name",
+  "aria-treeitem-name",
+  "css-orientation-lock",
+];
+
+/**
  * axe-core, the engine `@axe-core/playwright` wraps. It is put in the page once, when the page
  * opens, and run there directly for each state: the wrapper injects it again on every run, which
  * costs twenty times the audit itself.
@@ -209,6 +247,8 @@ interface AxeViolation {
   id: string;
   help: string;
   nodes: {
+    /** For a name that leaves out the visible text: both, as the page reads them. */
+    said?: string;
     target: string[];
     any: { data?: unknown }[];
     all: { data?: unknown }[];
@@ -246,8 +286,34 @@ async function axe(page: Page, contrast: boolean) {
           )
         );
       };
+      // axe's label-in-name rule (WCAG 2.5.3) asks that the accessible name contain all of the
+      // element's text. The criterion asks it of the label: the words a person reads as the
+      // control's name and would say to a speech-input tool. An option, a card or a drop zone
+      // that is named by its title and goes on with secondary text (a description, a shortcut, a
+      // kind, a hint) meets it: the name is the text the control starts with. So a node is left
+      // out when its text starts with its whole accessible name, compared without case and extra
+      // whitespace; a name that is not the start of the text (other words, or a name that stays
+      // while the text changes) is reported, with both.
+      const squashed = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+      for (const violation of results.violations) {
+        if (violation.id !== "label-content-name-mismatch") continue;
+        violation.nodes = violation.nodes.filter((node) => {
+          const element =
+            node.target.length === 1 && typeof node.target[0] === "string"
+              ? document.querySelector<HTMLElement>(node.target[0])
+              : null;
+          if (element === null) return true;
+          const described = window.__wui?.describe(element) ?? "";
+          const name = squashed(/"([\s\S]*)"$/.exec(described)?.[1] ?? "");
+          const text = squashed(element.textContent ?? "");
+          node.said = ` (${described}; its text "${(element.textContent ?? "").replace(/\s+/g, " ").trim()}")`;
+          return !(name !== "" && text.startsWith(name));
+        });
+      }
       return results.violations.filter(
-        (violation) => !(violation.id === "target-size" && thumbsOfOneRange(violation)),
+        (violation) =>
+          violation.nodes.length > 0 &&
+          !(violation.id === "target-size" && thumbsOfOneRange(violation)),
       );
     },
     {
@@ -258,6 +324,7 @@ async function axe(page: Page, contrast: boolean) {
         // holds it there; text on a filled control (a solid button, a selected day) is designed to
         // AA, so the AAA contrast rule is not a gate here.
         "color-contrast-enhanced": { enabled: false },
+        ...Object.fromEntries(AXE_EXTRA_RULES.map((id) => [id, { enabled: true }])),
       },
       resultTypes: ["violations"],
     },
@@ -271,7 +338,7 @@ async function axe(page: Page, contrast: boolean) {
         data?.contrastRatio === undefined
           ? ""
           : ` ${data.contrastRatio}:1 < ${data.expectedContrastRatio}`;
-      return `${node.target.join(" ")}${ratio}`;
+      return `${node.target.join(" ")}${ratio}${node.said ?? ""}`;
     });
     return {
       key: `axe:${violation.id}`,
@@ -279,6 +346,12 @@ async function axe(page: Page, contrast: boolean) {
     };
   });
 }
+
+/**
+ * The keys a single-character shortcut could be on: letters, digits and the punctuation of a US
+ * keyboard, without Space (which scrolls the page).
+ */
+const PRINTABLE_KEYS = [..."abcdefghijklmnopqrstuvwxyz0123456789/?.,;'[]-=\\`"];
 
 /** What a project asks the browser to emulate, as Playwright's `use` and ours say it. */
 interface EmulatedUse {
@@ -364,6 +437,12 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
         { method, args: args as unknown[] },
       ) as Promise<Awaited<ReturnType<FixturePage[K]>>>;
 
+    /** What the page's focus checks noted since the last call, each with the state it was seen in. */
+    const takeFocus = async () => {
+      for (const { key, detail, state } of await inPage("takeFocusNotes"))
+        found(key, detail, state ?? "");
+    };
+
     const audit = async (state: string, initial: boolean) => {
       for (const kind of wuiAudits) {
         if (kind === "axe" || kind === "axe-no-contrast")
@@ -405,12 +484,41 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
         if (kind === "forced-colors") {
           for (const who of await inPage("boundaryless"))
             found(`forced-colors:no-boundary:${who}`, "neither border nor outline", state);
-          if (initial) {
-            // A key press first, so that the focus moves below show as keyboard focus would.
-            await page.keyboard.press("Shift");
-            for (const who of await inPage("focusWithoutIndicator"))
-              found(`forced-colors:no-focus-outline:${who}`, "no outline when focused", state);
+        }
+        if (kind === "text-spacing")
+          for (const what of await inPage("textSpacing"))
+            found(
+              `text-spacing:${what}`,
+              "does not fit with WCAG 1.4.12's text spacing (line height 1.5, letters 0.12em, words 0.16em)",
+              state,
+            );
+        if (kind === "char-keys" && initial) {
+          // Focus on the page body: a key a focused component takes is not a page-wide shortcut.
+          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+          let before = await inPage("snapshot");
+          for (const key of PRINTABLE_KEYS) {
+            await page.keyboard.press(key);
+            const after = await inPage("snapshot");
+            if (after !== before)
+              found(
+                `char-keys:${key}`,
+                `the page changed when "${key}" was pressed with no modifier and focus on the page body`,
+                state,
+              );
+            before = after;
           }
+        }
+        if (kind === "non-text")
+          for (const { key, detail } of await inPage("lowContrast")) found(key, detail, state);
+        if (kind === "focus") {
+          if (initial) {
+            // A key press first, so that the focus moves below show as keyboard focus would. Last
+            // of the initial state's audits (see playwright.config.ts): it moves focus, and the
+            // fixture is mounted again for the first scenario.
+            await page.keyboard.press("Shift");
+            await inPage("sweepFocus", state);
+          }
+          await takeFocus();
         }
         if (kind === "screenshot")
           shots.push({ label: state, png: await page.screenshot({ fullPage: true }) });
@@ -450,6 +558,9 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
           } catch (error) {
             found("audit-error", String(error), call.label);
           }
+          return null;
+        case "collect":
+          if (wuiAudits.includes("focus")) await takeFocus();
           return null;
       }
     };

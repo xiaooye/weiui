@@ -69,17 +69,22 @@ any project did not pass, 0 with "无需运行" when nothing is affected. A CSS 
 
 ## What runs where
 
-| Project                   | Emulates                                                | Runs                                                                                                   |
-| ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `chromium`                | desktop, light, left to right                           | every scenario; axe (WCAG 2.2 A/AA + AAA, AAA contrast); nothing outside the viewport, no text cut off |
-| `chromium-dark`           | the tokens' `.dark` theme, `prefers-color-scheme: dark` | axe                                                                                                    |
-| `chromium-rtl`            | `dir="rtl"`                                             | axe; nothing outside the viewport, no text cut off                                                     |
-| `chromium-forced-colors`  | `forced-colors: active`                                 | axe without contrast; control boundaries; focus outlines                                               |
-| `chromium-reduced-motion` | `prefers-reduced-motion: reduce`                        | every scenario; nothing moves                                                                          |
-| `chromium-contrast-more`  | `prefers-contrast: more`                                | axe                                                                                                    |
-| `chromium-touch`          | Pixel 7: touch, coarse pointer                          | every scenario with taps; every target ≥ 44×44 px                                                      |
-| `chromium-reflow`         | 320 px wide, the root's font size at 200%               | no horizontal scrolling, no text cut off, text follows the root's size                                 |
-| `firefox`, `webkit`       | desktop                                                 | every scenario; axe                                                                                    |
+| Project                   | Emulates                                                | Runs                                                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chromium`                | desktop, light, left to right                           | every scenario; axe (contrast at AA); nothing outside the viewport, no text cut off; text spacing; non-text contrast; focus; no single-character shortcut; the audits' own proof |
+| `chromium-dark`           | the tokens' `.dark` theme, `prefers-color-scheme: dark` | axe; non-text contrast; focus                                                                                                                                                    |
+| `chromium-rtl`            | `dir="rtl"`                                             | axe; nothing outside the viewport, no text cut off; focus                                                                                                                        |
+| `chromium-forced-colors`  | `forced-colors: active`                                 | axe without contrast; control boundaries; focus (an outline)                                                                                                                     |
+| `chromium-reduced-motion` | `prefers-reduced-motion: reduce`                        | every scenario; nothing moves, what never ends included                                                                                                                          |
+| `chromium-contrast-more`  | `prefers-contrast: more`                                | axe; non-text contrast; focus                                                                                                                                                    |
+| `chromium-touch`          | Pixel 7: touch, coarse pointer                          | every scenario with taps; every target ≥ 44×44 px                                                                                                                                |
+| `chromium-reflow`         | 320 px wide, the root's font size at 200%               | no horizontal scrolling, no text cut off, text follows the root's size; focus                                                                                                    |
+| `firefox`, `webkit`       | desktop                                                 | every scenario; axe                                                                                                                                                              |
+
+axe runs the rules tagged WCAG 2.0–2.2 A and AA (and the two AAA rules that are not about
+contrast), plus four it leaves out of those tags, switched on by id (`AXE_EXTRA_RULES` in
+`tests/harness.ts`): `label-content-name-mismatch`, `aria-dialog-name`, `aria-treeitem-name`,
+`css-orientation-lock`. The AAA contrast rule is off: the guarantee is AA.
 
 Every project checks itself first: on every page it opens, each media feature it emulates must
 match in the page (`matchMedia`: dark scheme, forced colors, reduced motion, more contrast, a
@@ -124,7 +129,30 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   a sentence is exempt, as WCAG 2.5.5 exempts it); reflow
   (page wider than the viewport, elements outside it, text cut off by a non-scrolling ancestor;
   what is inside a container that scrolls on its own, a long code block, is not counted);
-  forced-colors boundaries and focus outlines; motion seen while reduced motion is asked for.
+  forced-colors boundaries; motion seen while reduced motion is asked for, what never ends
+  (a spinner) included. And, each in the page visits that already happen:
+  - **focus** (`src/page/focus.ts`; WCAG 2.4.7, 2.4.11). After every action of a scenario, the
+    element keyboard focus is on (`:focus-visible`) is looked at, and once per fixture every
+    element Tab reaches is focused in turn. It must show a focus mark that reaches 3:1 against the
+    colors beside it: an outline, a border, a box-shadow ring or a background **that a `:focus…`
+    rule matching now declares**, on the element, a direct child, an element beside it or one of
+    three ancestors inside its component (the rules are read from the style sheets, so nothing is
+    blurred to compare). With forced colors only an outline counts. The item
+    `aria-activedescendant` points at must have an outline or ring at 3:1, or a fill at 3:1
+    against an item beside it. And the focused element must not be entirely covered by something
+    fixed, sticky or in the top layer (nine points probed with `elementFromPoint`).
+  - **text-spacing** (`textSpacing` in `audits.ts`; 1.4.12). The criterion's spacing is applied by
+    a style sheet put in and taken out within one synchronous call; text that is cut off or leaves
+    its box only with the spacing is reported.
+  - **non-text** (`src/page/contrast.ts`; 1.4.11). Colors are read as painted (a one-pixel canvas,
+    so `oklch()` and `color-mix()` are the browser's own). A field text is typed into needs a
+    border, ring or fill at 3:1 on itself or its frame; every layer a checkbox, radio, switch or
+    slider is drawn with needs 3:1 against what is directly behind it. Disabled controls and
+    gradients are not measured.
+  - **char-keys** (2.1.4). On a fixture's first state, with focus on the page body, each
+    unmodified printable key is pressed: nothing may change.
+- **The audits' own proof** (`tests/audits-proof.spec.ts`): every audit above is given markup
+  broken on purpose and must report it, with a sound piece beside it that it must not.
 
 ## Reading failures
 
@@ -141,7 +169,9 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   out. Never bend a scenario or a fixture to make it pass here, and never fix it in this package.
 - **An audit fails**: it lists what is `new` (a regression, or something to record) and what is
   `gone` (fixed: it comes off the list). The list is `known/findings.json`, by project → runtime →
-  fixture → key, each with what was measured and the states it was seen in. After a deliberate
+  fixture → key, each with what was measured and the states it was seen in — or
+  `{ "detail", "reason", "owner" }` for one that waits on a fix outside the style sheets
+  (`"owner": "core"`); recording again keeps the reason and the owner. After a deliberate
   change, record it again: `WUI_RECORD=1 pnpm --filter @weiui/browser-tests test:browser
   --project=<project>` rewrites the entries of what ran, and the diff shows what changed.
 - `WUI_DEBUG=1` prints every accessibility-tree check as it happens.
@@ -150,7 +180,7 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   without them takes. Run the overlay scenarios both ways; the findings are recorded on the
   native path only.
 - Audits only measure WeiUI's own controls (inside a `[data-wui-component]`) for target size,
-  forced-colors boundaries and focus outlines: a fixture's plain "After" or "Elsewhere" button is
+  forced-colors boundaries, non-text contrast and focus: a fixture's plain "After" or "Elsewhere" button is
   the page's, not WeiUI's. axe and reflow look at the whole page. The page (`src/page/page.css`)
   leaves room below a component for its open overlay before the fixture's next plain control,
   and keeps the fixture's plain fields within the page width.

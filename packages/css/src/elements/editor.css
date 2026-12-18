@@ -75,6 +75,10 @@
   .wui-editor__content:focus-visible {
     outline: none;
   }
+  .wui-editor__content:focus-within {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+  }
   .wui-editor__content .ProseMirror {
     outline: none;
     min-block-size: 200px;
@@ -219,8 +223,8 @@
   }
 
   @media (forced-colors: active) {
-    /* An active toolbar button is a fill: the selection colors. The content's own focus is drawn
-       by its frame elsewhere; here it gets an outline. */
+    /* An active toolbar button is a fill: the selection colors. The content's focus ring takes
+       the system's color. */
     .wui-editor__toolbar-btn[data-active] {
       forced-color-adjust: none;
       background-color: Highlight;

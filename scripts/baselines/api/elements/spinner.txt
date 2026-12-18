@@ -1,0 +1,3 @@
+WuiSpinnerElement	value
+WuiSpinnerEventMap	type
+defineSpinner	value

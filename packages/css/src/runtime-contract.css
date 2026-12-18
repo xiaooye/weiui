@@ -40,6 +40,18 @@
     outline-offset: 2px;
   }
 
+  /* The item `aria-activedescendant` points at shows the keyboard's place as focus does: a tint
+     alone is under 3:1 (WCAG 2.4.7, 1.4.11). */
+  [data-wui-component]:is([data-highlighted], [data-focused]) {
+    outline: 2px solid var(--wui-color-ring);
+    outline-offset: -2px;
+  }
+  @media (forced-colors: active) {
+    [data-wui-component]:is([data-highlighted], [data-focused]) {
+      outline-color: Highlight;
+    }
+  }
+
   /* The target-size floor for every WeiUI part that is itself a control, styled or headless
      (triggers, close buttons, tabs, options, menu items, combobox inputs). No specificity: a
      component's own sizing wins where it sets one. Text in a taller option or item stays

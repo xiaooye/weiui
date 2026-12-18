@@ -16,12 +16,33 @@ import { svelteCases } from "./scenarios.ts";
  */
 const withoutController = [
   "AppBar",
+  "AspectRatio",
+  "Badge",
   "BottomNav",
   "Breadcrumb",
   "Button",
   "ButtonGroup",
+  "Card",
   "Chip",
+  "Code",
+  "Container",
+  "Divider",
+  "EmptyState",
+  "Grid",
+  "Heading",
+  "Kbd",
+  "Label",
   "Link",
+  "Portal",
+  "ProgressBar",
+  "SearchInput",
+  "Skeleton",
+  "Spacer",
+  "Spinner",
+  "Stack",
+  "Text",
+  "Timeline",
+  "VisuallyHidden",
 ];
 
 describe("behavior scenarios: wiring", () => {

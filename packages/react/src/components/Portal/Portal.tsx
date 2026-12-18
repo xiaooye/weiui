@@ -8,9 +8,12 @@ export interface PortalProps {
   children: ReactNode;
   /** Portal target element. @default document.body */
   container?: Element | null;
+  /** Renders the content where it is written, not in the target. @default false */
+  disabled?: boolean;
 }
 
-export function Portal({ children, container }: PortalProps) {
+export function Portal({ children, container, disabled = false }: PortalProps) {
+  if (disabled) return <>{children}</>;
   const target = container ?? (typeof document !== "undefined" ? document.body : null);
   if (!target) return null;
   return createPortal(children, target);

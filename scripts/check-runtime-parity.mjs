@@ -6,8 +6,9 @@
 // For every component in Core's registry: React, Vue and Svelte have it when one of the package's
 // entry points exports a value of that name; Elements has it when one exports `define<Name>`. The
 // result is `registry-frameworks.generated.ts`, which the registry (and so the CLI, the MCP server
-// and the docs) reads. The check fails when that file is not what the built packages say, when the
-// components every runtime must have are not in all four, and when a runtime depends on another.
+// and the docs) reads. The check fails when that file is not what the built packages say, when a
+// component is not in all four runtimes (but the React-only integrations listed below), and when
+// a runtime depends on another.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -18,20 +19,13 @@ const write = process.argv.includes("--write");
 const frameworks = ["react", "vue", "svelte", "elements"];
 const generated = join(root, "packages/core/src/registry-frameworks.generated.ts");
 
-/** The components the multi-runtime promise names: all four runtimes, always. */
-const required = [
-  "Button",
-  "Accordion",
-  "Dialog",
-  "Menu",
-  "Popover",
-  "Select",
-  "Tabs",
-  "Tooltip",
-  "Combobox",
-  "Checkbox",
-  "Switch",
-];
+/**
+ * The components only React has, by design: each an integration of a React ecosystem library on a
+ * subpath of its own (`status: "ecosystem"` in the registry). Every other component of the
+ * registry is in all four runtimes. This list may only shrink: a name comes out when the other
+ * runtimes get the component, and none goes in.
+ */
+const reactOnly = ["Chart", "DataTable", "Editor"];
 
 function typesOf(entry) {
   if (typeof entry === "string") return entry.endsWith(".d.ts") ? entry : undefined;
@@ -122,12 +116,22 @@ if (write) {
     );
 }
 
-for (const name of required)
-  for (const framework of frameworks)
-    if (!has(framework, name)) problems.push(`${name} is missing from ${framework}`);
-for (const { name } of componentRegistry)
-  if (!frameworks.some((framework) => has(framework, name)))
-    problems.push(`${name} is in the registry and in no runtime`);
+for (const { name, status } of componentRegistry) {
+  const missing = frameworks.filter((framework) => !has(framework, name));
+  if (!reactOnly.includes(name)) {
+    for (const framework of missing) problems.push(`${name} is missing from ${framework}`);
+    if (status === "ecosystem")
+      problems.push(`${name} is an ecosystem integration in the registry, and not React-only here`);
+  } else if (missing.length === 0)
+    problems.push(`${name} is in every runtime: take it out of the React-only list`);
+  else if (missing.includes("react") || status !== "ecosystem")
+    problems.push(
+      `${name} is React-only: React must have it, and the registry must say \`status: "ecosystem"\``,
+    );
+}
+for (const name of reactOnly)
+  if (!componentRegistry.some((entry) => entry.name === name))
+    problems.push(`${name} is React-only here and not in the registry: take it out of the list`);
 
 for (const framework of ["vue", "svelte", "elements"]) {
   const manifest = JSON.parse(
@@ -144,5 +148,5 @@ if (problems.length > 0) {
 }
 const count = (framework) => componentRegistry.filter(({ name }) => has(framework, name)).length;
 console.log(
-  `WeiUI runtime parity: OK (${componentRegistry.length} components; ${frameworks.map((framework) => `${framework} ${count(framework)}`).join(", ")})`,
+  `WeiUI runtime parity: OK (${componentRegistry.length} components; ${frameworks.map((framework) => `${framework} ${count(framework)}`).join(", ")}; React only: ${reactOnly.join(", ")})`,
 );

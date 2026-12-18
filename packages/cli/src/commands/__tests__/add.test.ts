@@ -24,7 +24,8 @@ describe("weiui add", () => {
       `import { Button } from "${packageName}/vue";`,
     );
     expect(runAdd("Button", { framework: "elements" })).toContain("defineButton();");
-    expect(runAdd("Badge", { framework: "elements" })).toContain('class="wui-badge"');
+    // A component with no behavior is an element too.
+    expect(runAdd("Badge", { framework: "elements" })).toContain("defineBadge();");
   });
 
   it("names the nearest component for an unknown one, and refuses one a runtime lacks", () => {

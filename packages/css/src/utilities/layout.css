@@ -1,4 +1,13 @@
 @layer wui-utilities {
+  /* Custom elements are inline of themselves: these are their component's block root. */
+  wui-card,
+  wui-container,
+  wui-divider,
+  wui-aspect-ratio,
+  wui-progress-bar {
+    display: block;
+  }
+
   .wui-container {
     inline-size: 100%;
     max-inline-size: var(--wui-breakpoint-xl);

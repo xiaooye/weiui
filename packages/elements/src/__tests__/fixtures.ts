@@ -1170,6 +1170,54 @@ const written = {
   "tooltip-provider": fixture(example("TooltipProvider")),
   // A toast a page writes itself, where a toaster would make it.
   "toast-written": fixture(example("Toast")),
+  /* Display: the components with no behavior of their own. */
+  card: fixture([example("Card"), button("After")]),
+  layout: fixture([
+    family(
+      "Container",
+      { maxWidth: "40rem" },
+      family(
+        "Stack",
+        { direction: "column", gap: 4 },
+        example("Heading"),
+        example("Divider"),
+        example("Grid"),
+        example("AspectRatio"),
+      ),
+      example("Stack"),
+    ),
+    button("After"),
+  ]),
+  typography: fixture([
+    family("Heading", { level: 1 }, "Release notes"),
+    example("Text"),
+    example("Badge"),
+    example("Code"),
+    example("Kbd"),
+    example("Label"),
+    family("Link", { href: "#docs" }, "Docs ", example("VisuallyHidden")),
+  ]),
+  status: fixture([
+    example("Spinner"),
+    family("Spinner", { label: "Saving" }),
+    example("ProgressBar"),
+    family("ProgressBar", { indeterminate: true, label: "Sync" }),
+    example("Skeleton"),
+    family("Skeleton", { visible: "false" }, "Loaded"),
+    example("EmptyState"),
+  ]),
+  timeline: fixture(example("Timeline")),
+  "search-input": fixture([example("SearchInput"), button("After")]),
+  portal: fixture([
+    tag(
+      "section",
+      { "aria-label": "Origin" },
+      example("Portal"),
+      family("Portal", { to: "#portal-target" }, tag("p", {}, "In target")),
+      family("Portal", { disabled: true }, tag("p", {}, "In place")),
+    ),
+    tag("section", { "aria-label": "Target", id: "portal-target" }),
+  ]),
   /* Actions: buttons, links and the navigation built of them. */
   "button-group": fixture([example("ButtonGroup"), button("After")]),
   link: fixture(

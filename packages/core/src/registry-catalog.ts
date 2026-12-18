@@ -70,6 +70,7 @@ export const componentCatalog: readonly CatalogEntry[] = [
   entry("Textarea", "visual", "A"),
   entry("Spacer", "visual", "A"),
   entry("Avatar", "visual", "A", { parts: ["root", "image", "fallback", "group"] }),
+  entry("AvatarGroup", "visual", "A"),
   entry("Code", "visual", "A"),
   entry("Kbd", "visual", "A"),
   entry("Alert", "visual", "A"),
@@ -85,6 +86,11 @@ export const componentCatalog: readonly CatalogEntry[] = [
   entry("Select", "interactive", "B"),
   entry("Tabs", "interactive", "B"),
   entry("Tooltip", "interactive", "B"),
+  entry("TooltipProvider", "interactive", "B", {
+    notes: "Gives the tooltips inside it one open delay; renders no element",
+  }),
+  // Its contract may still change, as the specification has said since it was written.
+  entry("Form", "interactive", "B", { status: "preview" }),
   entry("Combobox", "interactive", "B"),
   entry("Checkbox", "interactive", "B"),
   entry("Switch", "interactive", "B"),
@@ -102,6 +108,7 @@ export const componentCatalog: readonly CatalogEntry[] = [
   entry("Calendar", "composite", "C"),
   entry("DatePicker", "composite", "C"),
   entry("Sidebar", "composite", "C"),
+  entry("SidebarSubMenu", "composite", "C", { component: "sidebar" }),
   entry("Stepper", "composite", "C"),
   entry("Timeline", "composite", "C", { parts: ["root", "item"] }),
   entry("TreeView", "composite", "C"),
@@ -119,6 +126,7 @@ export const componentCatalog: readonly CatalogEntry[] = [
     parts: ["root", "item", "separator", "ellipsis"],
   }),
   entry("Toast", "composite", "C"),
+  entry("Toaster", "composite", "C", { component: "toast" }),
   entry("Link", "visual", "A"),
   entry("Editor", "integration", "D", {
     status: "ecosystem",

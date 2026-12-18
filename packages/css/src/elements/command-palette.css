@@ -53,7 +53,7 @@
     display: flex;
     align-items: center;
     padding-inline: var(--wui-spacing-4);
-    border-block-end: 1px solid var(--wui-color-border);
+    border-block-end: 1px solid var(--wui-color-border-control);
   }
   .wui-command__icon {
     color: var(--wui-color-muted-foreground);
@@ -68,6 +68,12 @@
     font-size: var(--wui-font-size-base);
     color: var(--wui-color-foreground);
     outline: none;
+  }
+  /* No frame of its own: the ring is drawn inside. */
+  .wui-command__input:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: -3px;
+    border-radius: var(--wui-shape-radius-sm);
   }
   .wui-command__input::placeholder {
     color: var(--wui-color-muted-foreground);

@@ -236,6 +236,31 @@ import {
 
 ---
 
+## Form
+
+在提交前检查各个字段的 `form`：平台自身的约束（`required`、`type`、`pattern`），以及（如果给了）整个表单的 schema。每个 `Field` 显示与其 `name` 对应的控件的错误；`FormErrorSummary` 在提交失败后列出所有错误，每条都是指向对应控件的链接。全部检查通过后，`onValidSubmit` 收到表单的值。
+
+```tsx
+import { Field, FieldLabel, Form, FormErrorSummary, Input } from "@weiui/react";
+
+<Form aria-label="Sign up" onValidSubmit={(values) => console.log(values)}>
+  <FormErrorSummary />
+  <Field name="name">
+    <FieldLabel>Name</FieldLabel>
+    <Input name="name" required />
+  </Field>
+  <Field name="email">
+    <FieldLabel>Email</FieldLabel>
+    <Input name="email" type="email" required />
+  </Field>
+  <button type="submit">Sign up</button>
+</Form>
+```
+
+<ApiReference component="Form" />
+
+---
+
 ## ToggleGroup
 
 <Runtimes name="ToggleGroup" />

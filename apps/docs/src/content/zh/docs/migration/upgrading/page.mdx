@@ -115,7 +115,8 @@ Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检�
 | `DatePicker` | `minDate`, `maxDate`, `showYearMonthDropdowns`；弹出层被传送到 body | `min`, `max`, `monthChoice`；弹出层留在它写的位置（没有顶层时靠测量来定位），所以在对话框里它会留在对话框的焦点陷阱内。`form` 是一个属性 |
 | `DatePicker` | 表单值是 ISO 日期时间 | 表单值是 `YYYY-MM-DD` |
 | `Dialog` | `DialogOverlay` 可以单独渲染 | 它必须在 `Dialog` 里面，和每个对话框部件一样（否则报 WUI101） |
-| Elements | `<wui-badge>`, `<wui-card>`, `<wui-divider>`, `<wui-skeleton>`, `<wui-spinner>`, `<wui-container>`, `<wui-stack>`, `<wui-grid>`, `<wui-aspect-ratio>` | 带 WeiUI 类的普通 HTML（列在 Elements 的 README 里）：只有存在行为的地方才有元素 |
+| Elements | `<wui-badge>`、`<wui-card>`、`<wui-divider>`、`<wui-skeleton>`、`<wui-spinner>`、`<wui-container>`、`<wui-stack>`、`<wui-grid>`、`<wui-aspect-ratio>` 曾被移除，只能写带 WeiUI 类的普通 HTML | 它们又是元素了，其余没有行为的组件也是（`<wui-heading>`、`<wui-text>`、`<wui-label>`、`<wui-link>`、`<wui-code>`、`<wui-kbd>`、`<wui-progress-bar>`、`<wui-empty-state>`、`<wui-timeline>`、`<wui-app-bar>`、`<wui-button-group>`、`<wui-spacer>`、`<wui-visually-hidden>`、`<wui-search-input>`）：每个元素根据自己的属性，把组件的类和属性写到自己和使用者的节点上（见 Elements 的 README）。手写 WeiUI 类的普通 HTML 样式不变，仍然可用 |
+| `Portal` | 只有 React 有 | Vue（`Portal`）、Svelte（`Portal`）和 Elements（`<wui-portal>`，`to` 属性或 `container` 属性指定目标）也有；四个运行时都新增 `disabled`：内容留在原处渲染 |
 | Elements：`<wui-accordion>` | 条目是 `<wui-accordion-item value="…" open disabled>` | 条目是 `<wui-accordion>` 里的普通元素：`<div data-part="item" data-value="…">`，带 `data-open` 和 `data-disabled`。触发器和面板保留 `data-part="trigger"` 和 `data-part="content"`。`<wui-accordion-item>` 不再注册 |
 | `FileUpload` | 拖放区的 id 是 `file-upload-…` | 普通的 `useId()` 值。必填时的表单锚点由 `wui-sr-only` 隐藏，而不是内联样式。新增 `onFilesAdd(accepted, { rejections })` |
 | `FileUpload` | 根元素带 button 角色 | 带这个角色的是拖放区部件（`getDropzoneProps`）；根元素是普通容器 |

@@ -18,6 +18,7 @@ import {
   ScenarioError,
 } from "@weiui/scenarios";
 import type { HostCall, QueryRecord } from "./api";
+import { watchFocus } from "./focus";
 
 const host = (call: HostCall) => {
   const send = window.__wuiHost;
@@ -249,6 +250,9 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
     await action();
     await settle();
     step += 1;
+    // Where focus is now, and how it shows: looked at after every action, new state or not (a
+    // Tab from one button to the next changes no markup).
+    if (driver.auditing) watchFocus(`${label} after step ${step}`);
     await audit(false);
   };
 
@@ -397,6 +401,15 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
     },
     finish: () => flush(),
     takeMotion() {
+      // What never ends (a spinner, an indeterminate bar) is not waited for, so it is looked at
+      // here, as it runs: with reduced motion asked for it may pulse, not turn or slide.
+      for (const animation of document.getAnimations()) {
+        if (animation.playState !== "running") continue;
+        if (Number.isFinite(Number(animation.effect?.getComputedTiming().endTime ?? Infinity)))
+          continue;
+        const moved = movementOf(animation);
+        if (moved !== undefined) motion.add(`${moved} without end`);
+      }
       const moved = [...motion];
       motion.clear();
       return moved;

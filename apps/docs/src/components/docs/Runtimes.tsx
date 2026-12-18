@@ -132,3 +132,18 @@ export function RuntimeList({
     .map((entry) => entry.name);
   return <>{joinList(messagesOf(locale), names)}</>;
 }
+
+/**
+ * The names of the components only React has, from the registry: the integrations of React
+ * libraries, which stay React-only. A page that names them stays true if one ever comes out.
+ */
+export function ReactOnlyList({ locale = renderLocale().content }: Localized) {
+  const names = componentRegistry
+    .filter(
+      (entry) =>
+        entry.frameworks.react &&
+        !(entry.frameworks.vue && entry.frameworks.svelte && entry.frameworks.elements),
+    )
+    .map((entry) => entry.name);
+  return <>{joinList(messagesOf(locale), names)}</>;
+}

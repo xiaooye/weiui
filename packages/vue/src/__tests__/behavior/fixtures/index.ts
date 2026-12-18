@@ -10,6 +10,7 @@ import { aiActivityFixtures } from "./ai-activity";
 import { aiConversationFixtures } from "./ai-conversation";
 import { aiPromptFixtures } from "./ai-prompt";
 import { collectionsFixtures } from "./collections";
+import { displayFixtures } from "./display";
 import { fieldsFixtures } from "./fields";
 import { navigationFixtures } from "./navigation";
 import { pickersFixtures } from "./pickers";
@@ -19,6 +20,7 @@ import { rangesFixtures } from "./ranges";
 export const vueFixtures: Partial<Record<FixtureName, Component>> = {
   ...pilotFixtures,
   ...actionsFixtures,
+  ...displayFixtures,
   ...navigationFixtures,
   ...aiActivityFixtures,
   ...aiConversationFixtures,

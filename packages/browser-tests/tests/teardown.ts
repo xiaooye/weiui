@@ -6,7 +6,9 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-type Known = Record<string, Record<string, Record<string, Record<string, string>>>>;
+/** What was measured, or that with why it is listed and who fixes it (see tests/audit.spec.ts). */
+type Listed = string | { detail: string; reason: string; owner: string };
+type Known = Record<string, Record<string, Record<string, Record<string, Listed>>>>;
 
 export default function teardown(): void {
   if (process.env.WUI_RECORD !== "1") return;
@@ -24,8 +26,15 @@ export default function teardown(): void {
     const found = JSON.parse(readFileSync(join(folder, name), "utf8")) as Record<string, string>;
     known[project] ??= {};
     known[project][runtime] ??= {};
-    if (Object.keys(found).length === 0) delete known[project][runtime][fixture];
-    else known[project][runtime][fixture] = found;
+    // A finding listed with a reason and an owner keeps them; only what was measured is renewed.
+    const before = known[project][runtime][fixture] ?? {};
+    const merged: Record<string, Listed> = {};
+    for (const [key, detail] of Object.entries(found)) {
+      const listed = before[key];
+      merged[key] = typeof listed === "object" ? { ...listed, detail } : detail;
+    }
+    if (Object.keys(merged).length === 0) delete known[project][runtime][fixture];
+    else known[project][runtime][fixture] = merged;
   }
   const sorted = (value: unknown): unknown =>
     value !== null && typeof value === "object"

@@ -3019,6 +3019,143 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/app-bar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiAppBarElement",
+          "description": "AppBar: classes and attributes only, written on the HTML a consumer writes. Parts: `data-part=\"brand\"` (AppBarBrand), `data-part=\"nav\"` (AppBarNav), `data-part=\"link\"` (AppBarLink), `data-part=\"actions\"` (AppBarActions).",
+          "tagName": "wui-app-bar",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "position",
+              "type": {
+                "text": "\"static\" | \"sticky\" | \"fixed\""
+              },
+              "description": "How it stays on the page as it scrolls.",
+              "default": "\"sticky\"",
+              "fieldName": "position"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"surface\" | \"primary\" | \"transparent\""
+              },
+              "description": "Its background.",
+              "default": "\"surface\"",
+              "fieldName": "color"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "position",
+              "type": {
+                "text": "\"static\" | \"sticky\" | \"fixed\""
+              },
+              "description": "How it stays on the page as it scrolls.",
+              "default": "\"sticky\"",
+              "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"surface\" | \"primary\" | \"transparent\""
+              },
+              "description": "Its background.",
+              "default": "\"surface\"",
+              "attribute": "color"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiAppBarElement",
+          "declaration": {
+            "name": "WuiAppBarElement",
+            "module": "dist/app-bar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-app-bar",
+          "declaration": {
+            "name": "WuiAppBarElement",
+            "module": "dist/app-bar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/aspect-ratio.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiAspectRatioElement",
+          "description": "AspectRatio: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-aspect-ratio",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "ratio",
+              "type": {
+                "text": "number"
+              },
+              "description": "The ratio, width over height.",
+              "default": "1.7777777777777777",
+              "fieldName": "ratio"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "ratio",
+              "type": {
+                "text": "number"
+              },
+              "description": "The ratio, width over height.",
+              "default": "1.7777777777777777",
+              "attribute": "ratio"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiAspectRatioElement",
+          "declaration": {
+            "name": "WuiAspectRatioElement",
+            "module": "dist/aspect-ratio.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-aspect-ratio",
+          "declaration": {
+            "name": "WuiAspectRatioElement",
+            "module": "dist/aspect-ratio.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/autocomplete.js",
       "declarations": [
         {
@@ -3552,6 +3689,97 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/badge.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiBadgeElement",
+          "description": "Badge: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-badge",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"solid\" | \"soft\" | \"outline\""
+              },
+              "default": "\"solid\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
+              },
+              "default": "\"primary\"",
+              "fieldName": "color"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "fieldName": "size"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"solid\" | \"soft\" | \"outline\""
+              },
+              "default": "\"solid\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"primary\" | \"destructive\" | \"success\" | \"warning\""
+              },
+              "default": "\"primary\"",
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "attribute": "size"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiBadgeElement",
+          "declaration": {
+            "name": "WuiBadgeElement",
+            "module": "dist/badge.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-badge",
+          "declaration": {
+            "name": "WuiBadgeElement",
+            "module": "dist/badge.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/bottom-nav.js",
       "declarations": [
         {
@@ -3852,6 +4080,101 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/button-group.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiButtonGroupElement",
+          "description": "ButtonGroup: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-button-group",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "Whether its buttons sit in a row or a column.",
+              "default": "\"horizontal\"",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"attached\" | \"spaced\""
+              },
+              "description": "`attached` joins the buttons; `spaced` keeps each one's corners, with a gap.",
+              "default": "\"attached\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\""
+              },
+              "description": "The size of each button that gives none of its own.",
+              "fieldName": "size"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "Whether its buttons sit in a row or a column.",
+              "default": "\"horizontal\"",
+              "attribute": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"attached\" | \"spaced\""
+              },
+              "description": "`attached` joins the buttons; `spaced` keeps each one's corners, with a gap.",
+              "default": "\"attached\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"icon\""
+              },
+              "description": "The size of each button that gives none of its own.",
+              "attribute": "size"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiButtonGroupElement",
+          "declaration": {
+            "name": "WuiButtonGroupElement",
+            "module": "dist/button-group.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-button-group",
+          "declaration": {
+            "name": "WuiButtonGroupElement",
+            "module": "dist/button-group.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/calendar.js",
       "declarations": [
         {
@@ -4100,6 +4423,63 @@
           "declaration": {
             "name": "WuiCalendarElement",
             "module": "dist/calendar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/card.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiCardElement",
+          "description": "Card: classes and attributes only, written on the HTML a consumer writes. Parts: `data-part=\"header\"` (CardHeader), `data-part=\"content\"` (CardContent), `data-part=\"footer\"` (CardFooter).",
+          "tagName": "wui-card",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"elevated\" | \"outlined\" | \"filled\""
+              },
+              "default": "\"elevated\"",
+              "fieldName": "variant"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"elevated\" | \"outlined\" | \"filled\""
+              },
+              "default": "\"elevated\"",
+              "attribute": "variant"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiCardElement",
+          "declaration": {
+            "name": "WuiCardElement",
+            "module": "dist/card.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-card",
+          "declaration": {
+            "name": "WuiCardElement",
+            "module": "dist/card.js"
           }
         }
       ]
@@ -4417,6 +4797,65 @@
           "declaration": {
             "name": "WuiChipElement",
             "module": "dist/chip.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/code.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiCodeElement",
+          "description": "Code, upgraded in place.",
+          "tagName": "wui-code",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Inline in the text; off, a block (`pre`) of its own.",
+              "default": "true",
+              "fieldName": "inline"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Inline in the text; off, a block (`pre`) of its own.",
+              "default": "true",
+              "attribute": "inline"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiCodeElement",
+          "declaration": {
+            "name": "WuiCodeElement",
+            "module": "dist/code.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-code",
+          "declaration": {
+            "name": "WuiCodeElement",
+            "module": "dist/code.js"
           }
         }
       ]
@@ -5100,6 +5539,63 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/container.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiContainerElement",
+          "description": "Container: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-container",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "max-width",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its greatest inline size: any CSS length (\"80ch\", \"1200px\").",
+              "fieldName": "maxWidth"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "maxWidth",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its greatest inline size: any CSS length (\"80ch\", \"1200px\").",
+              "attribute": "max-width"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiContainerElement",
+          "declaration": {
+            "name": "WuiContainerElement",
+            "module": "dist/container.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-container",
+          "declaration": {
+            "name": "WuiContainerElement",
+            "module": "dist/container.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/date-picker.js",
       "declarations": [
         {
@@ -5513,6 +6009,65 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/divider.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiDividerElement",
+          "description": "Divider: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-divider",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "The axis it is drawn along.",
+              "default": "\"horizontal\"",
+              "fieldName": "orientation"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "\"horizontal\" | \"vertical\""
+              },
+              "description": "The axis it is drawn along.",
+              "default": "\"horizontal\"",
+              "attribute": "orientation"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiDividerElement",
+          "declaration": {
+            "name": "WuiDividerElement",
+            "module": "dist/divider.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-divider",
+          "declaration": {
+            "name": "WuiDividerElement",
+            "module": "dist/divider.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/drawer.js",
       "declarations": [
         {
@@ -5603,6 +6158,118 @@
           "declaration": {
             "name": "WuiDrawerElement",
             "module": "dist/drawer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/empty-state.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiEmptyStateElement",
+          "description": "EmptyState, upgraded in place.",
+          "tagName": "wui-empty-state",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "empty-state-title",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its heading.",
+              "fieldName": "emptyStateTitle"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text under the title.",
+              "fieldName": "description"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its scale.",
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "\"vertical\" | \"horizontal\""
+              },
+              "description": "Whether the pieces stack or sit side by side.",
+              "default": "\"vertical\"",
+              "fieldName": "orientation"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "emptyStateTitle",
+              "type": {
+                "text": "string"
+              },
+              "description": "Its heading.",
+              "attribute": "empty-state-title"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text under the title.",
+              "attribute": "description"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its scale.",
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "\"vertical\" | \"horizontal\""
+              },
+              "description": "Whether the pieces stack or sit side by side.",
+              "default": "\"vertical\"",
+              "attribute": "orientation"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiEmptyStateElement",
+          "declaration": {
+            "name": "WuiEmptyStateElement",
+            "module": "dist/empty-state.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-empty-state",
+          "declaration": {
+            "name": "WuiEmptyStateElement",
+            "module": "dist/empty-state.js"
           }
         }
       ]
@@ -6135,6 +6802,139 @@
           "declaration": {
             "name": "WuiFormElement",
             "module": "dist/form.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/grid.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiGridElement",
+          "description": "Grid: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-grid",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "columns",
+              "type": {
+                "text": "string | number"
+              },
+              "description": "The number of equal columns, or a `grid-template-columns` value as written.",
+              "fieldName": "columns"
+            },
+            {
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap between its items: a spacing token step (0–8).",
+              "fieldName": "gap"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "string | number"
+              },
+              "description": "The number of equal columns, or a `grid-template-columns` value as written.",
+              "attribute": "columns"
+            },
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap between its items: a spacing token step (0–8).",
+              "attribute": "gap"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiGridElement",
+          "declaration": {
+            "name": "WuiGridElement",
+            "module": "dist/grid.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-grid",
+          "declaration": {
+            "name": "WuiGridElement",
+            "module": "dist/grid.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/heading.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiHeadingElement",
+          "description": "Heading: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-heading",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "level",
+              "type": {
+                "text": "1 | 2 | 3 | 4 | 5 | 6"
+              },
+              "description": "Its level in the page's outline.",
+              "default": "2",
+              "fieldName": "level"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "1 | 2 | 3 | 4 | 5 | 6"
+              },
+              "description": "Its level in the page's outline.",
+              "default": "2",
+              "attribute": "level"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiHeadingElement",
+          "declaration": {
+            "name": "WuiHeadingElement",
+            "module": "dist/heading.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-heading",
+          "declaration": {
+            "name": "WuiHeadingElement",
+            "module": "dist/heading.js"
           }
         }
       ]
@@ -6773,6 +7573,268 @@
           "declaration": {
             "name": "WuiInputOTPElement",
             "module": "dist/input-otp.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/kbd.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiKbdElement",
+          "description": "Kbd, upgraded in place.",
+          "tagName": "wui-kbd",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "shortcut",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A shortcut to show, as `\"mod+k\"` or `\"shift+?\"`: `mod` is ⌘ on Apple platforms and Ctrl elsewhere, decided on the client once hydrated. A reader hears every key by name. Without it, the content is shown as it is.",
+              "fieldName": "shortcut"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "shortcut",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A shortcut to show, as `\"mod+k\"` or `\"shift+?\"`: `mod` is ⌘ on Apple platforms and Ctrl elsewhere, decided on the client once hydrated. A reader hears every key by name. Without it, the content is shown as it is.",
+              "attribute": "shortcut"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiKbdElement",
+          "declaration": {
+            "name": "WuiKbdElement",
+            "module": "dist/kbd.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-kbd",
+          "declaration": {
+            "name": "WuiKbdElement",
+            "module": "dist/kbd.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/label.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiLabelElement",
+          "description": "Label, upgraded in place.",
+          "tagName": "wui-label",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a required mark (\"*\") after the text.",
+              "fieldName": "required"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its size.",
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Dims it, for a disabled control.",
+              "fieldName": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a required mark (\"*\") after the text.",
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its size.",
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Dims it, for a disabled control.",
+              "attribute": "disabled"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiLabelElement",
+          "declaration": {
+            "name": "WuiLabelElement",
+            "module": "dist/label.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-label",
+          "declaration": {
+            "name": "WuiLabelElement",
+            "module": "dist/label.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/link.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiLinkElement",
+          "description": "Link, upgraded in place.",
+          "tagName": "wui-link",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads.",
+              "fieldName": "href"
+            },
+            {
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether it leads off the site. Default: told from `href`.",
+              "fieldName": "external"
+            },
+            {
+              "name": "underline",
+              "type": {
+                "text": "\"always\" | \"hover\" | \"none\""
+              },
+              "description": "When its text is underlined.",
+              "default": "\"always\"",
+              "fieldName": "underline"
+            },
+            {
+              "name": "show-external-icon",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether an external link draws its icon.",
+              "default": "true",
+              "fieldName": "showExternalIcon"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where it leads.",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "external",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "Whether it leads off the site. Default: told from `href`.",
+              "attribute": "external"
+            },
+            {
+              "kind": "field",
+              "name": "underline",
+              "type": {
+                "text": "\"always\" | \"hover\" | \"none\""
+              },
+              "description": "When its text is underlined.",
+              "default": "\"always\"",
+              "attribute": "underline"
+            },
+            {
+              "kind": "field",
+              "name": "showExternalIcon",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether an external link draws its icon.",
+              "default": "true",
+              "attribute": "show-external-icon"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiLinkElement",
+          "declaration": {
+            "name": "WuiLinkElement",
+            "module": "dist/link.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-link",
+          "declaration": {
+            "name": "WuiLinkElement",
+            "module": "dist/link.js"
           }
         }
       ]
@@ -7640,6 +8702,256 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/portal.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiPortalElement",
+          "description": "`<wui-portal>`: Portal. Its content is rendered at the end of its target, or where it is written while `disabled`.",
+          "tagName": "wui-portal",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "to",
+              "type": {
+                "text": "string"
+              },
+              "description": "A CSS selector of the target.",
+              "default": "\"body\"",
+              "fieldName": "to"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the content where it is written, not in the target.",
+              "fieldName": "disabled"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "to",
+              "type": {
+                "text": "string"
+              },
+              "description": "A CSS selector of the target.",
+              "attribute": "to"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the content where it is written, not in the target.",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "container",
+              "type": {
+                "text": "Element | null"
+              },
+              "description": "The target element, over `to`."
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiPortalElement",
+          "declaration": {
+            "name": "WuiPortalElement",
+            "module": "dist/portal.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-portal",
+          "declaration": {
+            "name": "WuiPortalElement",
+            "module": "dist/portal.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/progress-bar.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiProgressBarElement",
+          "description": "ProgressBar, upgraded in place.",
+          "tagName": "wui-progress-bar",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far along it is.",
+              "default": "0",
+              "fieldName": "value"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "The value when it is done.",
+              "default": "100",
+              "fieldName": "max"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its height.",
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"primary\" | \"success\" | \"destructive\" | \"warning\""
+              },
+              "description": "Its colour.",
+              "default": "\"primary\"",
+              "fieldName": "color"
+            },
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Under way, how far unknown.",
+              "fieldName": "indeterminate"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a reader hears it named. Default: the strings table's.",
+              "fieldName": "label"
+            },
+            {
+              "name": "show-label",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the percent (\"42%\") over the bar.",
+              "fieldName": "showLabel"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "number"
+              },
+              "description": "How far along it is.",
+              "default": "0",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "description": "The value when it is done.",
+              "default": "100",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its height.",
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"primary\" | \"success\" | \"destructive\" | \"warning\""
+              },
+              "description": "Its colour.",
+              "default": "\"primary\"",
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Under way, how far unknown.",
+              "attribute": "indeterminate"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a reader hears it named. Default: the strings table's.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "showLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the percent (\"42%\") over the bar.",
+              "attribute": "show-label"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiProgressBarElement",
+          "declaration": {
+            "name": "WuiProgressBarElement",
+            "module": "dist/progress-bar.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-progress-bar",
+          "declaration": {
+            "name": "WuiProgressBarElement",
+            "module": "dist/progress-bar.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/radio-group.js",
       "declarations": [
         {
@@ -8025,6 +9337,241 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/search-input.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiSearchInputElement",
+          "description": "SearchInput, upgraded in place.",
+          "tagName": "wui-search-input",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "description": "The input's type.",
+              "default": "\"search\"",
+              "fieldName": "type"
+            },
+            {
+              "name": "purpose",
+              "type": {
+                "text": "InputPurpose | undefined"
+              },
+              "description": "What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `\"new-password\"` for a password being chosen, `\"one-time-code\"`, `\"numeric\"`…",
+              "fieldName": "purpose"
+            },
+            {
+              "name": "max-length",
+              "type": {
+                "text": "number | undefined"
+              },
+              "fieldName": "maxLength"
+            },
+            {
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a button that clears the input while it holds text. Default: true.",
+              "default": "true",
+              "fieldName": "clearable"
+            },
+            {
+              "name": "show-count",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a character count.",
+              "fieldName": "showCount"
+            },
+            {
+              "name": "revealable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A password input may show its text.",
+              "fieldName": "revealable"
+            },
+            {
+              "name": "invalid",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "The owner's verdict on whether the input is invalid; without one, the field's.",
+              "fieldName": "invalid"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "The owner's say on whether the input is disabled; without one, the field's.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "read-only",
+              "type": {
+                "text": "boolean"
+              },
+              "fieldName": "readOnly"
+            },
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value now: setting it changes it without an event. Its attribute `value` is where it starts (the value at first, while it holds its own state).",
+              "fieldName": "value"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "string"
+              },
+              "description": "The input's type.",
+              "default": "\"search\"",
+              "attribute": "type"
+            },
+            {
+              "kind": "field",
+              "name": "purpose",
+              "type": {
+                "text": "InputPurpose | undefined"
+              },
+              "description": "What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `\"new-password\"` for a password being chosen, `\"one-time-code\"`, `\"numeric\"`…",
+              "attribute": "purpose"
+            },
+            {
+              "kind": "field",
+              "name": "maxLength",
+              "type": {
+                "text": "number | undefined"
+              },
+              "attribute": "max-length"
+            },
+            {
+              "kind": "field",
+              "name": "clearable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a button that clears the input while it holds text. Default: true.",
+              "default": "true",
+              "attribute": "clearable"
+            },
+            {
+              "kind": "field",
+              "name": "showCount",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a character count.",
+              "attribute": "show-count"
+            },
+            {
+              "kind": "field",
+              "name": "revealable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A password input may show its text.",
+              "attribute": "revealable"
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "The owner's verdict on whether the input is invalid; without one, the field's.",
+              "attribute": "invalid"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "description": "The owner's say on whether the input is disabled; without one, the field's.",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "readOnly",
+              "type": {
+                "text": "boolean"
+              },
+              "attribute": "read-only"
+            },
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "The value now: setting it changes it without an event. Its attribute `value` is where it starts (the value at first, while it holds its own state).",
+              "attribute": "value"
+            }
+          ],
+          "events": [
+            {
+              "name": "value-change",
+              "type": {
+                "text": "CustomEvent<string>"
+              },
+              "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiSearchInputElement",
+          "declaration": {
+            "name": "WuiSearchInputElement",
+            "module": "dist/search-input.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-search-input",
+          "declaration": {
+            "name": "WuiSearchInputElement",
+            "module": "dist/search-input.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/select.js",
       "declarations": [
         {
@@ -8337,6 +9884,137 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/skeleton.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiSkeletonElement",
+          "description": "Skeleton, upgraded in place.",
+          "tagName": "wui-skeleton",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "variant",
+              "type": {
+                "text": "\"text\" | \"circle\" | \"rect\""
+              },
+              "description": "Its shape.",
+              "default": "\"rect\"",
+              "fieldName": "variant"
+            },
+            {
+              "name": "visible",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shown while on; the content stands in its place once it is off.",
+              "default": "true",
+              "fieldName": "visible"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its inline size: any CSS length, or a number of pixels.",
+              "fieldName": "width"
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its block size: any CSS length, or a number of pixels.",
+              "fieldName": "height"
+            },
+            {
+              "name": "count",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many blocks, one above another.",
+              "default": "1",
+              "fieldName": "count"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "\"text\" | \"circle\" | \"rect\""
+              },
+              "description": "Its shape.",
+              "default": "\"rect\"",
+              "attribute": "variant"
+            },
+            {
+              "kind": "field",
+              "name": "visible",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shown while on; the content stands in its place once it is off.",
+              "default": "true",
+              "attribute": "visible"
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its inline size: any CSS length, or a number of pixels.",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "string | number | undefined"
+              },
+              "description": "Its block size: any CSS length, or a number of pixels.",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "count",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many blocks, one above another.",
+              "default": "1",
+              "attribute": "count"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiSkeletonElement",
+          "declaration": {
+            "name": "WuiSkeletonElement",
+            "module": "dist/skeleton.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-skeleton",
+          "declaration": {
+            "name": "WuiSkeletonElement",
+            "module": "dist/skeleton.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/slider.js",
       "declarations": [
         {
@@ -8558,6 +10236,44 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/spacer.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiSpacerElement",
+          "description": "Spacer: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-spacer",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [],
+          "members": [],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiSpacerElement",
+          "declaration": {
+            "name": "WuiSpacerElement",
+            "module": "dist/spacer.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-spacer",
+          "declaration": {
+            "name": "WuiSpacerElement",
+            "module": "dist/spacer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/speed-dial.js",
       "declarations": [
         {
@@ -8693,6 +10409,101 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/spinner.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiSpinnerElement",
+          "description": "Spinner, upgraded in place.",
+          "tagName": "wui-spinner",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its size.",
+              "default": "\"md\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a reader hears. Default: the strings table's `spinner.label`.",
+              "fieldName": "label"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
+              },
+              "description": "Its colour; `default` is the text's.",
+              "default": "\"default\"",
+              "fieldName": "color"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"sm\" | \"md\" | \"lg\""
+              },
+              "description": "Its size.",
+              "default": "\"md\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a reader hears. Default: the strings table's `spinner.label`.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"default\" | \"primary\" | \"success\" | \"warning\" | \"destructive\""
+              },
+              "description": "Its colour; `default` is the text's.",
+              "default": "\"default\"",
+              "attribute": "color"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiSpinnerElement",
+          "declaration": {
+            "name": "WuiSpinnerElement",
+            "module": "dist/spinner.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-spinner",
+          "declaration": {
+            "name": "WuiSpinnerElement",
+            "module": "dist/spinner.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/splitter.js",
       "declarations": [
         {
@@ -8771,6 +10582,97 @@
           "declaration": {
             "name": "WuiSplitterElement",
             "module": "dist/splitter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/stack.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiStackElement",
+          "description": "Stack: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-stack",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap between children: a spacing token step (0–8).",
+              "fieldName": "gap"
+            },
+            {
+              "name": "direction",
+              "type": {
+                "text": "\"column\" | \"row\""
+              },
+              "default": "\"column\"",
+              "fieldName": "direction"
+            },
+            {
+              "name": "wrap",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "wrap"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap between children: a spacing token step (0–8).",
+              "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "direction",
+              "type": {
+                "text": "\"column\" | \"row\""
+              },
+              "default": "\"column\"",
+              "attribute": "direction"
+            },
+            {
+              "kind": "field",
+              "name": "wrap",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "wrap"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiStackElement",
+          "declaration": {
+            "name": "WuiStackElement",
+            "module": "dist/stack.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-stack",
+          "declaration": {
+            "name": "WuiStackElement",
+            "module": "dist/stack.js"
           }
         }
       ]
@@ -9110,6 +11012,120 @@
     },
     {
       "kind": "javascript-module",
+      "path": "dist/text.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiTextElement",
+          "description": "Text: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-text",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "size",
+              "type": {
+                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\""
+              },
+              "description": "Its size on the type scale.",
+              "default": "\"base\"",
+              "fieldName": "size"
+            },
+            {
+              "name": "color",
+              "type": {
+                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\""
+              },
+              "description": "Its colour token.",
+              "default": "\"foreground\"",
+              "fieldName": "color"
+            },
+            {
+              "name": "weight",
+              "type": {
+                "text": "\"regular\" | \"medium\" | \"semibold\" | \"bold\""
+              },
+              "description": "Its weight.",
+              "fieldName": "weight"
+            },
+            {
+              "name": "as",
+              "type": {
+                "text": "\"p\" | \"span\" | \"div\""
+              },
+              "description": "The element it is.",
+              "default": "\"p\"",
+              "fieldName": "as"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "size",
+              "type": {
+                "text": "\"xs\" | \"sm\" | \"base\" | \"lg\" | \"xl\""
+              },
+              "description": "Its size on the type scale.",
+              "default": "\"base\"",
+              "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "color",
+              "type": {
+                "text": "\"foreground\" | \"muted\" | \"primary\" | \"destructive\" | \"success\""
+              },
+              "description": "Its colour token.",
+              "default": "\"foreground\"",
+              "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "weight",
+              "type": {
+                "text": "\"regular\" | \"medium\" | \"semibold\" | \"bold\""
+              },
+              "description": "Its weight.",
+              "attribute": "weight"
+            },
+            {
+              "kind": "field",
+              "name": "as",
+              "type": {
+                "text": "\"p\" | \"span\" | \"div\""
+              },
+              "description": "The element it is.",
+              "default": "\"p\"",
+              "attribute": "as"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiTextElement",
+          "declaration": {
+            "name": "WuiTextElement",
+            "module": "dist/text.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-text",
+          "declaration": {
+            "name": "WuiTextElement",
+            "module": "dist/text.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "dist/textarea.js",
       "declarations": [
         {
@@ -9303,6 +11319,65 @@
           "declaration": {
             "name": "WuiTextareaElement",
             "module": "dist/textarea.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/timeline.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiTimelineElement",
+          "description": "Timeline, upgraded in place. Parts: `data-part=\"item\"` (TimelineItem).",
+          "tagName": "wui-timeline",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "mode",
+              "type": {
+                "text": "\"default\" | \"alternate\" | \"left\" | \"right\""
+              },
+              "description": "Where the content sits: after the dots (`default`, `left`), before them (`right`), or alternating.",
+              "default": "\"default\"",
+              "fieldName": "mode"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "\"default\" | \"alternate\" | \"left\" | \"right\""
+              },
+              "description": "Where the content sits: after the dots (`default`, `left`), before them (`right`), or alternating.",
+              "default": "\"default\"",
+              "attribute": "mode"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiTimelineElement",
+          "declaration": {
+            "name": "WuiTimelineElement",
+            "module": "dist/timeline.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-timeline",
+          "declaration": {
+            "name": "WuiTimelineElement",
+            "module": "dist/timeline.js"
           }
         }
       ]
@@ -10388,6 +12463,44 @@
           "declaration": {
             "name": "WuiTreeViewElement",
             "module": "dist/tree-view.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/visually-hidden.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiVisuallyHiddenElement",
+          "description": "VisuallyHidden: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-visually-hidden",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [],
+          "members": [],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiVisuallyHiddenElement",
+          "declaration": {
+            "name": "WuiVisuallyHiddenElement",
+            "module": "dist/visually-hidden.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-visually-hidden",
+          "declaration": {
+            "name": "WuiVisuallyHiddenElement",
+            "module": "dist/visually-hidden.js"
           }
         }
       ]

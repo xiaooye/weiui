@@ -1,7 +1,8 @@
 /*
  * Every fixture of every runtime, in every state its scenarios reach (open, closed, each step on
  * the way): each new state is audited with the project's audits — axe, target sizes, reflow,
- * forced colors, motion. What is found is compared with `known/findings.json`: a new finding
+ * text spacing, non-text contrast, forced colors, motion — and the element focus is on is looked
+ * at after every action. What is found is compared with `known/findings.json`: a new finding
  * fails, and so does a listed one that is gone. `WUI_RECORD=1` writes what was found instead.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +12,12 @@ import { requiredFixtures } from "@weiui/scenarios";
 import { engineMissing, expect, RUNTIMES, test } from "./harness";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
-type Known = Record<string, Record<string, Record<string, Record<string, string>>>>;
+/**
+ * A listed finding: what was measured, or that with why it is listed and who is to fix it
+ * (`owner: "core"`: the fix is in a Core controller or a blueprint, not in a style sheet).
+ */
+type Listed = string | { detail: string; reason: string; owner: string };
+type Known = Record<string, Record<string, Record<string, Record<string, Listed>>>>;
 const known = JSON.parse(readFileSync(join(here, "known/findings.json"), "utf8")) as Known;
 
 test.skip(({ browserName }) => engineMissing(browserName) !== undefined, "engine not installed");

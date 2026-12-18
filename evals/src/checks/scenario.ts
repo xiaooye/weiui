@@ -107,26 +107,37 @@ async function elementsAdapter(markup: string): Promise<Mounted> {
 const describeSelector = (sel: Selector) =>
   `${sel.role}${sel.name !== undefined ? ` "${sel.name}"` : sel.nameMatches !== undefined ? ` /${sel.nameMatches}/` : ""}`;
 
+/**
+ * The roles a step's role accepts. A task that asks for a text field is as well answered by a
+ * search field: in ARIA a searchbox is a textbox, and a solution may not be failed for the more
+ * specific element.
+ */
+const rolesFor = (role: string): string[] =>
+  role === "textbox" ? ["textbox", "searchbox"] : [role];
+
 function find(driver: Driver, sel: Selector): Element[] {
   const query: a11y.RoleQuery = {};
   if (sel.name !== undefined) query.name = sel.name;
   else if (sel.nameMatches !== undefined) query.name = new RegExp(sel.nameMatches, "i");
-  return driver.getAllByRole(sel.role, query).filter((element) => {
-    if (sel.checked !== undefined && a11y.checkedOf(element) !== sel.checked) return false;
-    if (sel.expanded !== undefined && a11y.isExpanded(element) !== sel.expanded) return false;
-    if (sel.selected !== undefined && a11y.isSelected(element) !== sel.selected) return false;
-    if (sel.disabled !== undefined && a11y.isDisabled(element) !== sel.disabled) return false;
-    if (
-      sel.invalid !== undefined &&
-      (element.getAttribute("aria-invalid") === "true") !== sel.invalid
-    )
-      return false;
-    if (sel.value !== undefined) {
-      const value = a11y.fieldValueOf(element) ?? element.textContent?.replace(/\s+/g, " ").trim();
-      if (value !== sel.value) return false;
-    }
-    return true;
-  });
+  return rolesFor(sel.role)
+    .flatMap((role) => driver.getAllByRole(role, query))
+    .filter((element) => {
+      if (sel.checked !== undefined && a11y.checkedOf(element) !== sel.checked) return false;
+      if (sel.expanded !== undefined && a11y.isExpanded(element) !== sel.expanded) return false;
+      if (sel.selected !== undefined && a11y.isSelected(element) !== sel.selected) return false;
+      if (sel.disabled !== undefined && a11y.isDisabled(element) !== sel.disabled) return false;
+      if (
+        sel.invalid !== undefined &&
+        (element.getAttribute("aria-invalid") === "true") !== sel.invalid
+      )
+        return false;
+      if (sel.value !== undefined) {
+        const value =
+          a11y.fieldValueOf(element) ?? element.textContent?.replace(/\s+/g, " ").trim();
+        if (value !== sel.value) return false;
+      }
+      return true;
+    });
 }
 
 /** Why no element matched, with what is there under the same role: the message an agent can act on. */

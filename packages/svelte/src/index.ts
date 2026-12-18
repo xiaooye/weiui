@@ -14,6 +14,7 @@ export {
   partProps,
   type StateOf,
 } from "./binding/core.svelte.ts";
+export { default as Portal } from "./binding/Portal.svelte";
 export type { Provided, WeiUIConfig } from "./binding/provider.svelte.ts";
 export { default as WeiUIProvider } from "./binding/WeiUIProvider.svelte";
 export * from "./components/index.ts";

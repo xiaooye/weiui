@@ -33,9 +33,12 @@ and each Core function by name, so a page pays only for what its elements do. Th
 `HTMLElementTagNameMap` typings, the subpath exports and the reference below come from the same
 plans. A change to Core needs only `pnpm --filter @weiui/elements generate`.
 
-A component is an element when it has behavior a page cannot write in HTML: a controller, a page
-behavior, a listener, an effect. A component that is only classes and attributes (a badge, a card,
-a stack) has no element: you write it as HTML with its classes, listed at the end of the reference.
+Every component is an element. One that is only classes and attributes around your content (a
+badge, a card, a stack, a heading) is a visual element: it writes its classes and attributes on
+itself and on your nodes, from its attributes, over a runtime of its own of about 2 kB
+(`src/runtime/visual.ts`), and shares nothing with the interactive elements' runtime. One that
+makes nodes of its own (a spinner, a progress bar, a timeline) is compiled as the interactive ones
+are. `<wui-portal>` is written by hand. The same classes written on your own HTML style the same.
 
 ## Without JavaScript
 
@@ -669,11 +672,15 @@ walks.
 <wui-breadcrumb>
   <ol>
     <li data-part="item">
-      <a class="wui-link" href="#home">Home</a>
+      <wui-link>
+        <a href="#home">Home</a>
+      </wui-link>
     </li>
     <span data-part="separator"></span>
     <li data-part="item">
-      <a class="wui-link" href="#products">Products</a>
+      <wui-link>
+        <a href="#products">Products</a>
+      </wui-link>
     </li>
     <span data-part="separator"></span>
     <li data-part="item" data-active>Laptop</li>
@@ -761,6 +768,19 @@ walks.
 <wui-chip id="vegan">
   <button type="button" aria-pressed="false">Vegan</button>
 </wui-chip>
+```
+
+### `<wui-code>` — Code
+
+`import { defineCode } from "@weiui/elements/code";` Class `WuiCodeElement`.
+
+- The element holds Code's own `<code>`, which the consumer writes inside it.
+- Attributes: `inline`.
+
+```html
+<wui-code>
+  <code>npm install</code>
+</wui-code>
 ```
 
 ### `<wui-color-picker>` — ColorPicker
@@ -896,6 +916,22 @@ walks.
 </wui-drawer>
 ```
 
+### `<wui-empty-state>` — EmptyState
+
+`import { defineEmptyState } from "@weiui/elements/empty-state";` Class `WuiEmptyStateElement`.
+
+- The element is EmptyState's root (`div` in other runtimes).
+- Written by the element as needed: `<h3 class="wui-empty-state__title">`, `<p class="wui-empty-state__description">`.
+- Attributes: `empty-state-title`, `description`, `size`, `orientation`.
+
+```html
+<wui-empty-state empty-state-title="No results" description="Try another search.">
+  <span slot="action">
+    <button type="button">Clear filters</button>
+  </span>
+</wui-empty-state>
+```
+
 ### `<wui-field>` — Field
 
 `import { defineField } from "@weiui/elements/field";` Class `WuiFieldElement`.
@@ -1002,6 +1038,55 @@ walks.
 <wui-input-otp aria-label="Verification code" name="code" length="6" pattern="numeric"></wui-input-otp>
 ```
 
+### `<wui-kbd>` — Kbd
+
+`import { defineKbd } from "@weiui/elements/kbd";` Class `WuiKbdElement`.
+
+- The element holds Kbd's own `<kbd>`, which the consumer writes inside it.
+- Written by the element as needed: `<span>`, `<span class="wui-sr-only">`.
+- Attributes: `shortcut`.
+
+```html
+<wui-kbd>
+  <kbd>Esc</kbd>
+</wui-kbd>
+```
+
+### `<wui-label>` — Label
+
+`import { defineLabel } from "@weiui/elements/label";` Class `WuiLabelElement`.
+
+- The element holds Label's own `<label>`, which the consumer writes inside it.
+- Written by the element as needed: `<span class="wui-label__required">`.
+- Attributes: `required`, `size`, `disabled`.
+
+```html
+<wui-label required>
+  <label for="email">Email</label>
+</wui-label>
+<input id="email" type="email">
+```
+
+### `<wui-link>` — Link
+
+`import { defineLink } from "@weiui/elements/link";` Class `WuiLinkElement`.
+
+- The element holds Link's own `<a>`, which the consumer writes inside it.
+- Written by the element as needed: `<span class="wui-link__external-icon">`.
+- Attributes: `href`, `external`, `underline`, `show-external-icon`.
+
+```html
+<wui-link>
+  <a href="#details">Details</a>
+</wui-link>
+<wui-link>
+  <a href="https://example.com/docs">Docs</a>
+</wui-link>
+<wui-link>
+  <a href="#home" aria-current="page">Home</a>
+</wui-link>
+```
+
 ### `<wui-menu>` — Menu
 
 `import { defineMenu } from "@weiui/elements/menu";` Class `WuiMenuElement`.
@@ -1087,6 +1172,18 @@ walks.
 </wui-popover>
 ```
 
+### `<wui-progress-bar>` — ProgressBar
+
+`import { defineProgressBar } from "@weiui/elements/progress-bar";` Class `WuiProgressBarElement`.
+
+- The element is ProgressBar's root (`div` in other runtimes).
+- Written by the element as needed: `<div class="wui-progress__bar">`, `<span class="wui-progress__label">`.
+- Attributes: `value`, `max`, `size`, `color`, `indeterminate`, `label`, `show-label`.
+
+```html
+<wui-progress-bar value="40" label="Upload"></wui-progress-bar>
+```
+
 ### `<wui-radio-group>` — RadioGroup
 
 `import { defineRadioGroup } from "@weiui/elements/radio-group";` Class `WuiRadioGroupElement`.
@@ -1129,6 +1226,20 @@ walks.
 
 ```html
 <wui-rating label="Quality" name="quality" value="3"></wui-rating>
+```
+
+### `<wui-search-input>` — SearchInput
+
+`import { defineSearchInput } from "@weiui/elements/search-input";` Class `WuiSearchInputElement`.
+
+- The element is SearchInput's root (`div` in other runtimes).
+- Written by the element as needed: `<span data-part="count" class="wui-input-group__count">`, `<button data-part="clear" class="wui-input-group__clear">`, `<button data-part="reveal" class="wui-input-group__reveal">`.
+- Attributes: `type`, `purpose`, `max-length`, `clearable`, `show-count`, `revealable`, `invalid`, `disabled`, `read-only`, `size`, `value`.
+- Events: `value-change`.
+
+```html
+<wui-search-input>
+  <input aria-label="Search products"></wui-search-input>
 ```
 
 ### `<wui-select>` — Select
@@ -1204,6 +1315,17 @@ walks.
 - Attributes: `label`, `open`.
 - Events: `open-change`.
 
+### `<wui-skeleton>` — Skeleton
+
+`import { defineSkeleton } from "@weiui/elements/skeleton";` Class `WuiSkeletonElement`.
+
+- Skeleton renders no element of its own: the element holds its parts.
+- Attributes: `variant`, `visible`, `width`, `height`, `count`.
+
+```html
+<wui-skeleton variant="text" count="3"></wui-skeleton>
+```
+
 ### `<wui-slider>` — Slider
 
 `import { defineSlider } from "@weiui/elements/slider";` Class `WuiSliderElement`. A form control (`ElementInternals`): its value is submitted under `name`.
@@ -1242,6 +1364,18 @@ walks.
     </span>
   </div>
 </wui-speed-dial>
+```
+
+### `<wui-spinner>` — Spinner
+
+`import { defineSpinner } from "@weiui/elements/spinner";` Class `WuiSpinnerElement`.
+
+- The element is Spinner's root (`div` in other runtimes).
+- Written by the element as needed: `<span class="wui-sr-only">`.
+- Attributes: `size`, `label`, `color`.
+
+```html
+<wui-spinner></wui-spinner>
 ```
 
 ### `<wui-splitter>` — Splitter
@@ -1338,6 +1472,23 @@ walks.
 <wui-textarea show-count>
   <textarea id="comment" name="comment" maxlength="140"></textarea>
 </wui-textarea>
+```
+
+### `<wui-timeline>` — Timeline
+
+`import { defineTimeline } from "@weiui/elements/timeline";` Class `WuiTimelineElement`.
+
+- The element is Timeline's root (`ol` in other runtimes).
+- TimelineItem: `data-part="item"` on a `<li>`; title `data-title`, description `data-description`, time `data-time`, color `data-color`.
+- Written by the element as needed: `<div class="wui-timeline-item__dot">`, `<div class="wui-timeline-item__line">`.
+- Attributes: `mode`.
+
+```html
+<wui-timeline>
+  <li data-part="item" data-title="Ordered" data-time="9:00"></li>
+  <li data-part="item" data-title="Shipped" data-description="Left the warehouse."></li>
+  <li data-part="item" data-title="Delivered"></li>
+</wui-timeline>
 ```
 
 ### `<wui-toast>` — Toast
@@ -1452,107 +1603,217 @@ walks.
 </script>
 ```
 
-### Written as HTML: no element
+### Visual elements
 
-These components have no behavior a page cannot write: each is an element of yours with WeiUI's classes, and `data-*` for what its variants say.
+These components have no behavior: each element writes its component's classes and attributes on itself and on its parts, from its attributes, and makes no node. They share none of the interactive elements' runtime. The classes written by hand on your own elements (`<div class="wui-card">`) style the same.
 
-#### AspectRatio
+#### `<wui-app-bar>` — AppBar
 
-- AspectRatio: `<div>` with `wui-aspect-ratio`; inline style `aspect-ratio`.
+`import { defineAppBar } from "@weiui/elements/app-bar";` Class `WuiAppBarElement`.
 
-#### Code
+- The element is AppBar's root.
+- AppBarBrand: `data-part="brand"` on a `<div>`.
+- AppBarNav: `data-part="nav"` on a `<nav>`.
+- AppBarLink: `data-part="link"` on a `<button>`; active `data-active`.
+- AppBarActions: `data-part="actions"` on a `<div>`.
+- Attributes: `position`, `color`.
 
-- Code: `<code>` with `wui-code`.
-- Code: `<pre>` with `wui-code-block`.
+```html
+<wui-app-bar>
+  <div data-part="brand">Acme</div>
+  <nav data-part="nav" aria-label="Main">
+    <button data-part="link" data-active>Overview</button>
+    <button data-part="link">Pricing</button>
+    <button data-part="link">Blog</button>
+  </nav>
+</wui-app-bar>
+```
 
-#### Container
+#### `<wui-aspect-ratio>` — AspectRatio
 
-- Container: `<div>` with `wui-container`; inline style `max-inline-size`.
+`import { defineAspectRatio } from "@weiui/elements/aspect-ratio";` Class `WuiAspectRatioElement`.
 
-#### Divider
+- The element is AspectRatio's root.
+- Attributes: `ratio`.
 
-- Divider: `<hr>` with `wui-divider`, `wui-divider--vertical` (when Divider says so).
+```html
+<wui-aspect-ratio ratio="1.7777777777777777">Chart area</wui-aspect-ratio>
+```
 
-#### EmptyState
+#### `<wui-badge>` — Badge
 
-- EmptyState: `<div>` with `wui-empty-state`, `wui-empty-state--{size}` (when EmptyState says so), `wui-empty-state--horizontal` (when EmptyState says so).
+`import { defineBadge } from "@weiui/elements/badge";` Class `WuiBadgeElement`.
 
-#### Grid
+- The element is Badge's root.
+- Attributes: `variant`, `color`, `size`.
 
-- Grid: `<div>` with `wui-grid`; inline style `grid-template-columns`, `gap`.
+```html
+<wui-badge variant="soft">New</wui-badge>
+```
 
-#### Heading
+#### `<wui-button-group>` — ButtonGroup
 
-- Heading: `<h{level}>` with `wui-heading`, `wui-heading--{level}`.
+`import { defineButtonGroup } from "@weiui/elements/button-group";` Class `WuiButtonGroupElement`.
 
-#### Kbd
+- The element is ButtonGroup's root.
+- Attributes: `orientation`, `variant`, `size`.
 
-- Kbd: `<kbd>` with `wui-kbd`.
+```html
+<wui-button-group aria-label="History">
+  <wui-button>
+    <button type="button">Undo</button>
+  </wui-button>
+  <wui-button>
+    <button type="button" disabled>Redo</button>
+  </wui-button>
+  <wui-button>
+    <button type="button">Repeat</button>
+  </wui-button>
+</wui-button-group>
+```
 
-#### Label
+#### `<wui-card>` — Card
 
-- Label: `<label>` with `wui-label`, `wui-label--{size}` (when Label says so), `wui-label--disabled` (when Label says so).
+`import { defineCard } from "@weiui/elements/card";` Class `WuiCardElement`.
 
-#### ProgressBar
+- The element is Card's root.
+- CardHeader: `data-part="header"` on a `<div>`.
+- CardContent: `data-part="content"` on a `<div>`.
+- CardFooter: `data-part="footer"` on a `<div>`.
+- Attributes: `variant`.
 
-- ProgressBar: `<div>` with `wui-progress`, `wui-progress--{size}` (when ProgressBar says so), `wui-progress--{color}` (when ProgressBar says so), `wui-progress--indeterminate` (when ProgressBar says so), `wui-progress--with-label` (when ProgressBar says so).
+```html
+<wui-card variant="outlined">
+  <div data-part="header">
+    <h3>Plan</h3>
+  </div>
+  <div data-part="content">Everything in Free, plus priority support.</div>
+  <div data-part="footer">
+    <wui-button>
+      <button type="button">Upgrade</button>
+    </wui-button>
+  </div>
+</wui-card>
+```
 
-#### Skeleton
+#### `<wui-container>` — Container
 
-- Skeleton: `<div>` with `wui-skeleton`, `wui-skeleton--text` (when Skeleton says so), `wui-skeleton--circle` (when Skeleton says so); inline style `inline-size`, `block-size`.
+`import { defineContainer } from "@weiui/elements/container";` Class `WuiContainerElement`.
 
-#### Spacer
+- The element is Container's root.
+- Attributes: `max-width`.
 
-- Spacer: `<div>` with `wui-spacer`.
+```html
+<wui-container max-width="40rem">Content</wui-container>
+```
 
-#### Spinner
+#### `<wui-divider>` — Divider
 
-- Spinner: `<div>` with `wui-spinner`, `wui-spinner--{color}` (when Spinner says so); inline style `width`, `height`.
+`import { defineDivider } from "@weiui/elements/divider";` Class `WuiDividerElement`.
 
-#### Text
+- The element is Divider's root.
+- Attributes: `orientation`.
 
-- Text: `<{as}>` with `wui-text`, `wui-text--{size}`, `wui-text--weight-{weight}`, `wui-text--{color}` (when Text says so).
+```html
+<wui-divider></wui-divider>
+```
 
-#### Timeline
+#### `<wui-grid>` — Grid
 
-- Timeline: `<ol>` with `wui-timeline`.
-- TimelineItem: `<li>` with `wui-timeline-item`.
+`import { defineGrid } from "@weiui/elements/grid";` Class `WuiGridElement`.
 
-#### VisuallyHidden
+- The element is Grid's root.
+- Attributes: `columns`, `gap`.
 
-- VisuallyHidden: `<span>` with `wui-sr-only`.
+```html
+<wui-grid columns="2" gap="2">
+  <wui-text>
+    <p>Revenue</p>
+  </wui-text>
+  <wui-text>
+    <p>Costs</p>
+  </wui-text>
+</wui-grid>
+```
 
-#### Badge
+#### `<wui-heading>` — Heading
 
-- Badge: `<span>` with `wui-badge`; variant: `solid` → `wui-badge--solid`, `soft` → `wui-badge--soft`, `outline` → `wui-badge--outline`; color: `primary` (no class), `destructive` → `wui-badge--destructive`, `success` → `wui-badge--success`, `warning` → `wui-badge--warning`; size: `sm` → `wui-badge--sm`, `md` (no class), `lg` → `wui-badge--lg`; `data-variant`, `data-size`.
+`import { defineHeading } from "@weiui/elements/heading";` Class `WuiHeadingElement`.
 
-#### AppBar
+- The element holds Heading's own `<h1>`, `<h2>`, `<h3>`, `<h4>`, `<h5>`, `<h6>`, which the consumer writes inside it.
+- Attributes: `level`.
 
-- AppBar: `<header>` with `wui-app-bar`.
-- AppBarBrand: `<div>` with `wui-app-bar__brand`.
-- AppBarNav: `<nav>` with `wui-app-bar__nav`.
-- AppBarLink: `<button>` with `wui-app-bar__link`.
-- AppBarActions: `<div>` with `wui-app-bar__actions`.
+```html
+<wui-heading>
+  <h2>Dashboard</h2>
+</wui-heading>
+```
 
-#### Link
+#### `<wui-spacer>` — Spacer
 
-- Link: `<a>` with `wui-link`.
+`import { defineSpacer } from "@weiui/elements/spacer";` Class `WuiSpacerElement`.
 
-#### ButtonGroup
+- The element is Spacer's root.
 
-- ButtonGroup: `<div>` with `wui-button-group`, `wui-button-group--vertical` (when ButtonGroup says so), `wui-button-group--spaced` (when ButtonGroup says so).
+```html
+<wui-spacer></wui-spacer>
+```
 
-#### Card
+#### `<wui-stack>` — Stack
 
-- Card: `<div>` with `wui-card`; variant: `elevated` (no class), `outlined` → `wui-card--outlined`, `filled` → `wui-card--filled`; `data-variant`.
-- CardHeader: `<div>` with `wui-card__header`.
-- CardContent: `<div>` with `wui-card__content`.
-- CardFooter: `<div>` with `wui-card__footer`.
+`import { defineStack } from "@weiui/elements/stack";` Class `WuiStackElement`.
 
-#### SearchInput
+- The element is Stack's root.
+- Attributes: `gap`, `direction`, `wrap`.
 
-#### Stack
+```html
+<wui-stack direction="row">
+  <wui-text>
+    <p>Left</p>
+  </wui-text>
+  <wui-spacer></wui-spacer>
+  <button type="button">Right</button>
+</wui-stack>
+```
 
-- Stack: `<div>` with `wui-stack`; direction: `column` (no class), `row` → `wui-stack--row`; wrap: `true` → `wui-stack--wrap`, `false` (no class); inline style `gap`.
+#### `<wui-text>` — Text
+
+`import { defineText } from "@weiui/elements/text";` Class `WuiTextElement`.
+
+- The element holds Text's own `<p>`, `<span>`, `<div>`, which the consumer writes inside it.
+- Attributes: `size`, `color`, `weight`, `as`.
+
+```html
+<wui-text size="sm" color="muted">
+  <p>Version 2.0 is out.</p>
+</wui-text>
+```
+
+#### `<wui-visually-hidden>` — VisuallyHidden
+
+`import { defineVisuallyHidden } from "@weiui/elements/visually-hidden";` Class `WuiVisuallyHiddenElement`.
+
+- The element is VisuallyHidden's root.
+
+```html
+<wui-visually-hidden>(opens the documentation)</wui-visually-hidden>
+```
+
+### Runtime primitives
+
+#### `<wui-portal>` — Portal
+
+`import { definePortal } from "@weiui/elements/portal";` Class `WuiPortalElement`.
+
+- While it is in the page, the element moves the nodes written in it to the end of its target, and those written in it later; `disabled`, or out of the page, it takes back the ones still there. It makes no node of its own.
+- Before it is defined, and with no JavaScript, its content is where it is written.
+- Attributes: `to`, `disabled`.
+- Properties: `container` (The target element, over `to`).
+
+```html
+<wui-portal>
+  <p>In body</p>
+</wui-portal>
+```
 
 <!-- /generated -->
