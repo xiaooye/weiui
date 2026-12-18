@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DTCG_EXTENSION, toDtcg } from "../dtcg";
 import { sourceTokens } from "../sources";
@@ -61,5 +64,13 @@ describe("toDtcg", () => {
       expect(typeof node.$value, name).toBe("string");
       expect(node.$extensions).toEqual({ [DTCG_EXTENSION]: { css: true } });
     }
+  });
+
+  it("is exported from the package entry when dist exists", async () => {
+    const entry = join(import.meta.dirname, "../../dist/index.js");
+    if (!existsSync(entry)) return;
+    const built = (await import(pathToFileURL(entry).href)) as { toDtcg?: typeof toDtcg };
+    expect(typeof built.toDtcg).toBe("function");
+    expect(built.toDtcg?.(sourceTokens(), "light")).toEqual(doc);
   });
 });

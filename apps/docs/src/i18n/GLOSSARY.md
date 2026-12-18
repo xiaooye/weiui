@@ -59,6 +59,8 @@
 | theme / theming            | 主题 / 主题定制     |                                       |
 | dark / light mode          | 深色 / 浅色模式     |                                       |
 | density                    | 密度                |                                       |
+| color scheme (light/dark)  | 配色（浅色 / 深色） | 指一套令牌的取值，如主题生成器的预览  |
+| brand color / neutral      | 品牌色 / 中性色     |                                       |
 | motion                     | 动效                |                                       |
 | compound component         | 复合组件            |                                       |
 | part                       | 部件                | 复合组件的组成部分                    |

@@ -25,9 +25,17 @@ export function mainText(html: string): string | undefined {
 export const htmlFileOf = (route: string) =>
   route === "/" ? "index.html" : `${route.slice(1)}.html`;
 
-/** What a page must show, beyond having a main with text: the Composer's server-rendered intro. */
+/**
+ * What a page must show, beyond having a main with text: the Composer's server-rendered intro; the
+ * theme builder's contrast table, CSS export and dark DTCG export, rendered on the server from the
+ * default theme.
+ */
 const MUST_CONTAIN: Readonly<Record<string, RegExp>> = {
   "/composer": /Composer/,
+  "/themes":
+    /color\.primary-foreground[\s\S]*--wui-color-primary:[\s\S]*dark scheme of createTheme\(/,
+  "/zh/themes":
+    /color\.primary-foreground[\s\S]*--wui-color-primary:[\s\S]*dark scheme of createTheme\(/,
 };
 
 /** A static endpoint and the least it can plausibly weigh: a copy of nothing is a broken build step. */

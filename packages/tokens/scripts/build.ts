@@ -1,6 +1,7 @@
 // The shipped tokens are the theme generator's output for WeiUI's own brand inputs:
 // `createTheme(DEFAULT_THEME_INPUT)`. Its light values go on `:root`, its dark values that differ on
-// `.dark`. The generator itself is compiled into `dist/theme/` and exported from the package entry.
+// `.dark`. The generator and the DTCG writer are compiled into `dist/theme/` and exported from the
+// package entry.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
@@ -30,7 +31,7 @@ mkdirSync(DIST, { recursive: true });
 writeFileSync(join(DIST, "tokens.css"), `${generateCss(light)}\n${generateDarkCss(darkOverrides)}`);
 
 // The generator's public surface, re-exported next to the token name constants.
-const THEME_VALUES = `export { ACCENT_TINT, CONTRAST_TARGETS, createTheme, DEFAULT_THEME_INPUT, ThemeInputError, themeToCss } from "./theme/theme.js";\n`;
+const THEME_VALUES = `export { ACCENT_TINT, CONTRAST_TARGETS, createTheme, DEFAULT_THEME_INPUT, ThemeInputError, themeToCss } from "./theme/theme.js";\nexport { toDtcg } from "./theme/dtcg.js";\n`;
 const THEME_TYPES = [
   `export type { ContrastKind, Density, Scheme, Theme, ThemeAdjustment, ThemeFonts, ThemeInput, ThemePair } from "./theme/theme.js";`,
   `export type { DesignToken, FlatToken } from "./theme/types.js";`,
@@ -80,7 +81,8 @@ console.log("  dist/{WeiTokens.swift, WeiTokens.kt, WeiTokens.xaml}");
 console.log("  dist/{index.ts, index.js, index.d.ts}, dist/theme/");
 
 /**
- * Compiles `src/theme.ts` and what it imports to ES modules with declarations in `outDir`: the
+ * Compiles `src/theme.ts`, `src/dtcg.ts` and what they import to ES modules with declarations in
+ * `outDir`: the
  * JavaScript without comments, the declarations with their documentation. Relative specifiers get
  * their `.js` extension, and the JSON token sources are inlined as object literals, so the output
  * runs in Node and in every bundler without import attributes.
@@ -102,7 +104,7 @@ function compileTheme(outDir: string): void {
     outDir,
     types: [],
   };
-  const entry = [join(SRC, "theme.ts")];
+  const entry = [join(SRC, "theme.ts"), join(SRC, "dtcg.ts")];
   const typed = ts.createProgram(entry, options);
   const diagnostics = ts.getPreEmitDiagnostics(typed);
   if (diagnostics.length > 0) {
