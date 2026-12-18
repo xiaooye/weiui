@@ -7,7 +7,7 @@ import {
   type Language,
 } from "@weiui/composer-engine";
 import { Button, Input } from "@weiui/react";
-import { type PointerEvent, useMemo, useState } from "react";
+import { type PointerEvent, useEffect, useMemo, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { contextual, paletteGroups } from "./model";
 
@@ -22,10 +22,21 @@ interface Props {
 
 const groups = paletteGroups();
 
+let summaries: Promise<Readonly<Record<string, string>>> | undefined;
+/** The Chinese summary of each component, derived when the site is built from its translated
+ * component index (see `summaries.json/route.ts`); none when it cannot be read. */
+function chineseSummaries() {
+  summaries ??= fetch("/composer/summaries.json")
+    .then((response) => (response.ok ? response.json() : {}))
+    .catch(() => ({}));
+  return summaries;
+}
+
 function Entry({
   component,
   slot,
   locale,
+  summary,
   onAdd,
   onPress,
   dragged,
@@ -33,6 +44,8 @@ function Entry({
   component: Component;
   slot?: string;
   locale: Language;
+  /** The component's summary in the page's language, when there is one. */
+  summary?: string;
   onAdd(): void;
   onPress(e: PointerEvent): void;
   dragged(): boolean;
@@ -57,8 +70,8 @@ function Entry({
           {component}
           {slot && <span className="wc-layer-slot">{format(t.slot, { slot })}</span>}
         </span>
-        <span id={id} className="wc-entry-description" lang="en">
-          {catalog[component].description}
+        <span id={id} className="wc-entry-description" lang={summary ? locale : "en"}>
+          {summary ?? catalog[component].description}
         </span>
       </Button>
     </li>
@@ -69,17 +82,28 @@ function Entry({
 export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Props) {
   const t = messagesOf(locale).composer;
   const [query, setQuery] = useState("");
+  const [local, setLocal] = useState<Readonly<Record<string, string>>>({});
+  useEffect(() => {
+    let live = true;
+    if (locale === "zh") chineseSummaries().then((found) => live && setLocal(found));
+    else setLocal({});
+    return () => {
+      live = false;
+    };
+  }, [locale]);
+  const summaryOf = (name: Component) => (locale === "zh" ? local[name] : undefined);
   const needle = query.trim().toLowerCase();
   const matches = (name: Component) =>
     !needle ||
     name.toLowerCase().includes(needle) ||
-    catalog[name].description.toLowerCase().includes(needle);
+    catalog[name].description.toLowerCase().includes(needle) ||
+    !!summaryOf(name)?.toLowerCase().includes(needle);
   const context = useMemo(() => contextual(doc, selected), [doc, selected]);
   const kinds: Readonly<Record<string, string>> = t.kinds;
   const shown = groups
     .map(([kind, names]) => [kind, names.filter(matches)] as const)
     .filter(([, names]) => names.length);
-  const local = context?.items.filter((item) => matches(item.component)) ?? [];
+  const inside = context?.items.filter((item) => matches(item.component)) ?? [];
   return (
     <section className="wc-palette" aria-labelledby="wc-palette-title">
       <h2 id="wc-palette-title">{t.components}</h2>
@@ -93,18 +117,19 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
         onValueChange={setQuery}
         autoComplete="off"
       />
-      {context && local.length > 0 && (
+      {context && inside.length > 0 && (
         <section aria-labelledby="wc-group-inside" className="wc-group wc-group-context">
           <h3 id="wc-group-inside">
             {format(t.inside, { component: `${context.host.component} · ${context.host.id}` })}
           </h3>
           <ul>
-            {local.map((item) => (
+            {inside.map((item) => (
               <Entry
                 key={`${item.component}:${item.slot ?? ""}`}
                 component={item.component}
                 slot={item.slot}
                 locale={locale}
+                summary={summaryOf(item.component)}
                 onAdd={() => onAdd(item.component, context.host.id)}
                 onPress={(e) => onPress(e, item.component)}
                 dragged={dragged}
@@ -122,6 +147,7 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
                 key={name}
                 component={name}
                 locale={locale}
+                summary={summaryOf(name)}
                 onAdd={() => onAdd(name)}
                 onPress={(e) => onPress(e, name)}
                 dragged={dragged}
@@ -130,7 +156,7 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
           </ul>
         </section>
       ))}
-      {!shown.length && !local.length && (
+      {!shown.length && !inside.length && (
         <p className="wc-hint" role="status">
           {format(t.noMatch, { query })}
         </p>

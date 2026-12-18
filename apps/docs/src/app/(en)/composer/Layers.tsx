@@ -16,15 +16,17 @@ import {
 } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { ancestry, captionOf, type Edge, nodeOf } from "./model";
+import type { Modifiers } from "./Workbench";
 
 interface Props {
   doc: DesignDocument;
-  selected: string;
+  /** The selected nodes, the one the inspector shows first. */
+  selection: readonly string[];
   locale: Language;
   /** A row the pointer is dropping on, and where. */
   drop?: { row: string; edge: Edge };
-  onSelect(id: string): void;
-  onStep(step: LayerStep, move: boolean): void;
+  onSelect(id: string, modifiers?: Modifiers): void;
+  onStep(step: LayerStep, move: boolean, extend?: boolean): void;
   onPress(e: PointerEvent, id: string): void;
   onKeyDown(e: KeyboardEvent): void;
   /** Whether a click that ends a drag should be ignored. */
@@ -41,7 +43,7 @@ const steps: Readonly<Record<string, LayerStep>> = {
 /** The document as an ARIA tree: roving focus on the selected node, selection follows focus. */
 export function Layers({
   doc,
-  selected,
+  selection,
   locale,
   drop,
   onSelect,
@@ -51,8 +53,10 @@ export function Layers({
   dragged,
 }: Props) {
   const t = messagesOf(locale).composer;
+  const selected = selection[0] ?? doc.root;
   const tree = useRef<HTMLDivElement>(null);
   const focused = useRef(false);
+  const pressed = useRef(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
 
   // A node selected elsewhere is never hidden in a collapsed branch.
@@ -82,9 +86,17 @@ export function Layers({
     });
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const node = nodeOf(doc, selected);
+    if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
     const step = steps[e.key];
+    if (e.shiftKey) {
+      // Shift with ↑ or ↓ grows or shrinks the selection along the siblings.
+      if (step && (e.key === "ArrowUp" || e.key === "ArrowDown") && !e.altKey) {
+        e.preventDefault();
+        onStep(step, false, true);
+      }
+      return;
+    }
+    const node = nodeOf(doc, selected);
     if (node && step && !e.altKey) {
       const children = childrenOf(node);
       const open = children.length > 0 && !collapsed.has(node.id);
@@ -131,13 +143,14 @@ export function Layers({
         aria-level={level}
         aria-posinset={position}
         aria-setsize={size}
-        aria-selected={id === selected}
+        aria-selected={selection.includes(id)}
         aria-expanded={children.length ? open : undefined}
         tabIndex={id === selected ? 0 : -1}
         data-layer-item={id}
         className="wc-layer"
         onFocus={(e) => {
-          if (e.target === e.currentTarget && id !== selected) onSelect(id);
+          // A press focuses the row before its click, which selects with the modifiers held.
+          if (e.target === e.currentTarget && id !== selected && !pressed.current) onSelect(id);
         }}
       >
         {/* biome-ignore lint/a11y: the row is the visible part of its treeitem, which takes focus and handles the keys */}
@@ -147,23 +160,38 @@ export function Layers({
           data-drop={edge}
           style={{ paddingInlineStart: `calc(${level - 1} * var(--wui-spacing-4))` }}
           onPointerDown={(e) => {
+            pressed.current = true;
+            window.addEventListener(
+              "pointerup",
+              () => setTimeout(() => (pressed.current = false)),
+              {
+                once: true,
+                capture: true,
+              },
+            );
             if (id !== doc.root) onPress(e, id);
           }}
           onClick={(e) => {
             if (dragged() && e.detail !== 0) return;
-            onSelect(id);
+            // Focus first: focusing a row selects it alone, the click then adds the modifiers.
             (e.currentTarget.parentElement as HTMLElement).focus();
+            onSelect(id, { extend: e.shiftKey, toggle: e.ctrlKey || e.metaKey });
           }}
         >
           <span
             className="wc-twisty"
             aria-hidden="true"
             data-leaf={children.length ? undefined : ""}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (children.length) toggle(id, !open);
-            }}
+            // Only a real twisty takes the press; a leaf's empty place is part of the row.
+            onPointerDown={children.length ? (e) => e.stopPropagation() : undefined}
+            onClick={
+              children.length
+                ? (e) => {
+                    e.stopPropagation();
+                    toggle(id, !open);
+                  }
+                : undefined
+            }
           >
             {children.length ? (open ? "▾" : "▸") : ""}
           </span>
@@ -193,6 +221,7 @@ export function Layers({
       <div
         ref={tree}
         role="tree"
+        aria-multiselectable="true"
         aria-labelledby="wc-layers-title"
         aria-describedby="wc-layers-hint"
         onKeyDown={keys}

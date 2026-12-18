@@ -54,6 +54,15 @@ interface Rendering {
 }
 const rendering: Readonly<Record<string, Rendering>> = render;
 
+/**
+ * The type a design can hold for a prop. A range of dates in a component's state is a `Date`
+ * pair in three runtimes and nothing an attribute can say, so `checkDocument` refuses it: such a
+ * state is one date here, and whoever reads the catalog (the inspector, an agent) offers one.
+ */
+function designType(type: PropType, state: boolean): PropType {
+  return state && type.type === "dateOrRange" ? { type: "string", format: "date" } : type;
+}
+
 /** GenUI's default catalog: what a design document is validated against. */
 export const rules = createCatalog();
 export const components = Object.keys(render) as Component[];
@@ -69,7 +78,7 @@ export const catalog = Object.fromEntries(
     const fields = Object.entries(entry.props).map(
       ([key, prop]): Field => ({
         key,
-        type: prop.type,
+        type: designType(prop.type, key === entry.state),
         ...(prop.description ? { description: prop.description } : {}),
         ...(prop.required ? { required: true } : {}),
         ...(made.defaults && key in made.defaults ? { default: made.defaults[key] } : {}),

@@ -5,6 +5,8 @@
 
 import {
   type Box,
+  type Change,
+  type Command,
   type Component,
   canPlace,
   catalog,
@@ -13,9 +15,16 @@ import {
   type DesignNode,
   type Destination,
   type Document,
+  edit,
   holdsText,
+  isComponent,
+  isContainer,
+  type LayerStep,
+  openEditor,
   type Point,
   parentOf,
+  stepLayer,
+  subtree,
   takes,
   type Value,
 } from "@weiui/composer-engine";
@@ -201,18 +210,79 @@ export function revealed(doc: Document, id: string): Document {
   };
 }
 
+const drawn = (rect: Box) => rect.right - rect.left > 0 && rect.bottom - rect.top > 0;
+const union = (a: Box | undefined, b: Box | undefined): Box | undefined =>
+  !a
+    ? b
+    : !b
+      ? a
+      : {
+          left: Math.min(a.left, b.left),
+          top: Math.min(a.top, b.top),
+          right: Math.max(a.right, b.right),
+          bottom: Math.max(a.bottom, b.bottom),
+        };
+
+/** What an element draws: its own box, or for an element that generates none (`display:
+ * contents`) the union of what its children draw, through nested ones too. */
+function drawnBox(element: Element): Box | undefined {
+  const rect = element.getBoundingClientRect();
+  if (drawn(rect)) return rect;
+  if (getComputedStyle(element).display !== "contents") return undefined;
+  let box: Box | undefined;
+  for (const child of element.childNodes) {
+    if (child instanceof Element) box = union(box, drawnBox(child));
+    else if (child.nodeType === 3 && child.textContent?.trim()) {
+      const range = element.ownerDocument.createRange();
+      range.selectNodeContents(child);
+      const text = range.getBoundingClientRect();
+      if (drawn(text)) box = union(box, text);
+    }
+  }
+  return box;
+}
+
 /** Every rendered node's outermost box, in viewport pixels; a node drawn with no size has none. */
 export function measureBoxes(container: ParentNode): Map<string, Box> {
   const boxes = new Map<string, Box>();
   for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
     const id = element.dataset.genuiNode;
     if (!id || boxes.has(id)) continue;
-    const rect = element.getBoundingClientRect();
     // A collapsed panel keeps its width with no height: not visible either.
-    if (rect.width === 0 || rect.height === 0) continue;
-    boxes.set(id, rect);
+    const box = drawnBox(element);
+    if (box) boxes.set(id, box);
   }
   return boxes;
+}
+
+/** The elements an element draws with: itself, or through `display: contents` its children. */
+function drawers(element: Element): Element[] {
+  if (getComputedStyle(element).display !== "contents") return [element];
+  return [...element.children].flatMap(drawers);
+}
+
+/**
+ * Elements of nodes that hold no child node and draw less than a target although they are shown
+ * (an empty container with no height, or a hairline): the canvas gives them a minimum target. Not
+ * one inside something hidden or collapsed, which stays out of sight.
+ */
+export function emptyTargets(doc: Document, container: ParentNode): HTMLElement[] {
+  const found: HTMLElement[] = [];
+  for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
+    const node = nodeOf(doc, element.dataset.genuiNode ?? "");
+    if (!node || childrenOf(node).length || !isContainer(node.component)) continue;
+    for (const drawer of drawers(element)) {
+      if (!(drawer instanceof HTMLElement) || drawer.hasAttribute("data-wc-empty")) continue;
+      const style = getComputedStyle(drawer);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      if (typeof drawer.checkVisibility === "function" && !drawer.checkVisibility()) continue;
+      const rect = drawer.getBoundingClientRect();
+      // Collapsed both ways means hidden by its owner, unless it is an inline element.
+      if (rect.width === 0 && rect.height === 0 && !style.display.startsWith("inline")) continue;
+      if (rect.width < 44 || rect.height < 44) found.push(drawer);
+    }
+  }
+  return found;
 }
 
 /** The root takes the whole stage, so a drop or click anywhere on it lands in the document. */
@@ -253,14 +323,15 @@ export function hitAt(
   return best?.id;
 }
 
-/** The line a drop at `at` draws: at the start of the child it goes before, at the end of the
- * one it follows, or the whole parent when it has no drawn children. */
+/** The line a drop at `at` draws: midway between the child it follows and the one it goes before
+ * (with the distance to each), at the edge of the only one, or the whole parent when it has no
+ * drawn children. */
 export function dropLine(
   doc: Document,
   boxes: ReadonlyMap<string, Box>,
   at: Destination,
   rtl: boolean,
-): { box: Box; line?: Box } | undefined {
+): { box: Box; line?: Box; gaps?: { previous: number; next: number } } | undefined {
   const parent = nodeOf(doc, at.parent);
   const box = boxes.get(at.parent);
   if (!parent || !box) return undefined;
@@ -279,15 +350,286 @@ export function dropLine(
   if (inline) {
     const startEdge = (b: Box) => (rtl ? b.right : b.left);
     const endEdge = (b: Box) => (rtl ? b.left : b.right);
-    const x = before ? startEdge(before) : endEdge(after as Box);
+    const from = after ? endEdge(after) : undefined;
+    const to = before ? startEdge(before) : undefined;
+    const x = from !== undefined && to !== undefined ? (from + to) / 2 : (to ?? from ?? 0);
     return {
       box,
       line: { left: x - t / 2, right: x + t / 2, top: one.top, bottom: one.bottom },
+      ...(from !== undefined && to !== undefined
+        ? { gaps: { previous: Math.abs(x - from), next: Math.abs(to - x) } }
+        : {}),
     };
   }
-  const y = before ? before.top : (after as Box).bottom;
+  const from = after?.bottom;
+  const to = before?.top;
+  const y = from !== undefined && to !== undefined ? (from + to) / 2 : (to ?? from ?? 0);
   return {
     box,
     line: { left: one.left, right: one.right, top: y - t / 2, bottom: y + t / 2 },
+    ...(from !== undefined && to !== undefined
+      ? { gaps: { previous: Math.abs(y - from), next: Math.abs(to - y) } }
+      : {}),
   };
+}
+
+/** Every node in document order, depth first from the root. */
+export function order(doc: Document): string[] {
+  const out: string[] = [];
+  const walk = (id: string) => {
+    const node = nodeOf(doc, id);
+    if (!node || out.includes(id)) return;
+    out.push(id);
+    for (const child of childrenOf(node)) walk(child);
+  };
+  walk(doc.root);
+  return out;
+}
+
+/** The nodes of a selection that no other selected node holds, in document order. */
+export function topmost(doc: Document, ids: readonly string[]): string[] {
+  const set = new Set(ids);
+  return order(doc).filter(
+    (id) => set.has(id) && !ancestry(doc, id).some((node) => set.has(node.id)),
+  );
+}
+
+/** A selection with `id` added as the one the inspector shows, or taken out when it is in. */
+export function toggled(selection: readonly string[], id: string): string[] {
+  return selection.includes(id)
+    ? selection.filter((each) => each !== id)
+    : [id, ...selection.filter((each) => each !== id)];
+}
+
+/** From the selection's first node to `id`: the siblings between them when they share a parent,
+ * otherwise `id` added; `id` becomes the one the inspector shows. */
+export function extended(doc: Document, selection: readonly string[], id: string): string[] {
+  const anchor = selection.at(-1) ?? id;
+  const parent = parentOf(doc, id);
+  if (parent && anchor !== id && parentOf(doc, anchor)?.id === parent.id) {
+    const ids = childrenOf(parent);
+    const [a, b] = [ids.indexOf(anchor), ids.indexOf(id)];
+    const span = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
+    return [id, ...span.filter((each) => each !== id && each !== anchor), anchor];
+  }
+  return [id, ...selection.filter((each) => each !== id)];
+}
+
+/** The children of the node's parent; for the root, its own children. */
+export function siblingsOf(doc: Document, id: string): string[] {
+  const parent = parentOf(doc, id);
+  const node = nodeOf(doc, id);
+  return parent ? childrenOf(parent) : node ? childrenOf(node) : [];
+}
+
+/** Removing the selection, as one batch: each top node once. */
+export const removeAll = (doc: Document, ids: readonly string[]): Command[] =>
+  topmost(doc, withoutRoot(doc, ids)).map((id) => ({ type: "remove", id }));
+
+/** The root is never removed, copied or duplicated: what is under it may be. */
+const withoutRoot = (doc: Document, ids: readonly string[]) => ids.filter((id) => id !== doc.root);
+
+/** What to select once the selection is removed: a sibling that stays, or the parent. */
+export function afterRemoval(doc: Document, ids: readonly string[]): string | undefined {
+  const gone = topmost(doc, withoutRoot(doc, ids));
+  const first = gone[0];
+  const parent = first ? parentOf(doc, first) : undefined;
+  if (!first || !parent) return undefined;
+  const siblings = childrenOf(parent);
+  const last = Math.max(...gone.map((id) => siblings.indexOf(id)));
+  const stays = (id: string) => !gone.includes(id);
+  return (
+    siblings.slice(last + 1).find(stays) ??
+    siblings.slice(0, siblings.indexOf(first)).reverse().find(stays) ??
+    parent.id
+  );
+}
+
+/** Moving the selection to `at`, as one batch: the top nodes in document order, side by side. */
+export function moveAll(doc: Document, ids: readonly string[], at: Destination): Command[] {
+  let scratch = openEditor(doc);
+  let previous: string | undefined;
+  const out: Command[] = [];
+  for (const id of topmost(doc, ids)) {
+    const host = nodeOf(scratch.doc, at.parent);
+    const index =
+      previous !== undefined && host ? childrenOf(host).indexOf(previous) + 1 : at.index;
+    const command: Command = { type: "move", id, at: { parent: at.parent, index } };
+    out.push(command);
+    scratch = edit(scratch, command);
+    previous = id;
+  }
+  return out;
+}
+
+/** Alt + an arrow for several nodes: the step of the first one (the last one going next), and
+ * the others follow it. */
+export function stepAll(
+  doc: Document,
+  ids: readonly string[],
+  direction: LayerStep,
+): Command[] | undefined {
+  const top = topmost(doc, ids);
+  const edge = direction === "next" ? top.at(-1) : top[0];
+  if (!edge) return undefined;
+  const command = stepLayer({ doc, selected: edge }, direction, true);
+  if (command?.type !== "move") return undefined;
+  return moveAll(doc, top, command.at);
+}
+
+/** A copy of each top node right after it, as one batch. */
+export function duplicateAll(doc: Document, ids: readonly string[]): Command[] {
+  return topmost(doc, withoutRoot(doc, ids))
+    .reverse()
+    .flatMap((id): Command[] => {
+      const parent = parentOf(doc, id);
+      if (!parent) return [];
+      const index = childrenOf(parent).indexOf(id) + 1;
+      return [
+        { type: "graft", at: { parent: parent.id, index }, root: id, nodes: subtree(doc, id) },
+      ];
+    });
+}
+
+/** What the clipboard holds of a design: a marker, so other text is never pasted as one. */
+export const CLIP_MARK = "weiui-composer/subtrees";
+export interface Clip {
+  root: string;
+  nodes: DesignNode[];
+}
+
+/** The selection's subtrees as clipboard text. */
+export function clipOf(doc: Document, ids: readonly string[]): string {
+  const items = topmost(doc, withoutRoot(doc, ids)).map((root) => ({
+    root,
+    nodes: subtree(doc, root),
+  }));
+  return JSON.stringify({ format: CLIP_MARK, items });
+}
+
+/** The subtrees clipboard text holds, or nothing when it is not a design's. */
+export function readClip(text: string): Clip[] | undefined {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (typeof data !== "object" || data === null) return undefined;
+  const { format, items } = data as { format?: unknown; items?: unknown };
+  if (format !== CLIP_MARK || !Array.isArray(items) || !items.length) return undefined;
+  const valid = items.every(
+    (item: { root?: unknown; nodes?: unknown }) =>
+      typeof item?.root === "string" &&
+      Array.isArray(item.nodes) &&
+      item.nodes.some(
+        (node: { id?: unknown; component?: unknown }) =>
+          node?.id === item.root &&
+          typeof node.component === "string" &&
+          isComponent(node.component),
+      ),
+  );
+  return valid ? (items as Clip[]) : undefined;
+}
+
+/** Where pasted subtrees go: into the selection when it takes the first, otherwise after it. */
+export function pasteAt(doc: Document, selected: string, items: readonly Clip[]): Command[] {
+  const node = nodeOf(doc, selected);
+  const first = items[0];
+  const top = first?.nodes.find((each) => each.id === first.root)?.component;
+  if (!node || !top) return [];
+  const into = { parent: node.id, index: childrenOf(node).length };
+  const parent = parentOf(doc, selected);
+  const at =
+    canPlace(doc, into, undefined, top) || !parent
+      ? into
+      : { parent: parent.id, index: childrenOf(parent).indexOf(selected) + 1 };
+  return items.map((item, index) => ({
+    type: "graft",
+    at: { parent: at.parent, index: at.index + index },
+    root: item.root,
+    nodes: item.nodes,
+  }));
+}
+
+/** The top nodes a batch added (the roots of grafts and inserts), in the order they were added. */
+export function addedRoots(changes: readonly Change[]): string[] {
+  const added = changes.filter((change) => change.type === "added");
+  const ids = new Set(added.map((change) => change.id));
+  return added
+    .filter((change) => change.type === "added" && !(change.parent && ids.has(change.parent)))
+    .map((change) => change.id);
+}
+
+/** The nodes a change list names that the document still has, to outline them. */
+export function changedNodes(doc: Document, changes: readonly Change[]): string[] {
+  const ids = changes.flatMap((change) =>
+    change.type === "removed" || change.type === "document" ? [] : [change.id],
+  );
+  return [...new Set(ids)].filter((id) => nodeOf(doc, id));
+}
+
+/** The top nodes whose boxes lie wholly inside a marquee, the root aside. */
+export function inMarquee(doc: Document, boxes: ReadonlyMap<string, Box>, area: Box): string[] {
+  const inside = [...boxes]
+    .filter(
+      ([id, box]) =>
+        id !== doc.root &&
+        box.left >= area.left &&
+        box.right <= area.right &&
+        box.top >= area.top &&
+        box.bottom <= area.bottom,
+    )
+    .map(([id]) => id);
+  return topmost(doc, inside);
+}
+
+/** A translated component index's entries (`- [Name](/docs/…) —— summary`), by component name. */
+export function summariesFrom(markdown: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const match of markdown.matchAll(
+    /^\s*[-*]\s+\[([A-Za-z][\w.]*)\]\([^)]*\)\s*(?:——|—|-)\s*(.+?)\s*$/gm,
+  )) {
+    const [, name, summary] = match;
+    if (name && summary && isComponent(name) && !out[name]) out[name] = summary;
+  }
+  return out;
+}
+
+/** How the design surface is shown; none of it is part of the document. */
+export interface View {
+  /** 0.25 to 4. */
+  zoom: number;
+  /** CSS pixels of the design's width, or as wide as the board. */
+  width: number | "fit";
+  theme: "light" | "dark";
+  dir: "ltr" | "rtl";
+  /** The densities the design system switches at run time: `data-wui-density`. */
+  density: "comfortable" | "compact";
+}
+export const ZOOM = { min: 0.25, max: 4 } as const;
+export const clampZoom = (zoom: number) =>
+  Math.round(Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) * 100) / 100;
+/** The next zoom step up or down: 25, 50, 75, 100, 125, 150, 200, 300, 400 %. */
+export function zoomStep(zoom: number, up: boolean): number {
+  const steps = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+  const next = up
+    ? steps.find((step) => step > zoom + 0.001)
+    : steps.findLast((step) => step < zoom - 0.001);
+  return next ?? (up ? ZOOM.max : ZOOM.min);
+}
+export const WIDTH = { min: 240, max: 2560 } as const;
+
+/** Whether keys typed there edit text, so the field's own undo, copy and paste apply. */
+export function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  if (target instanceof HTMLElement && target.isContentEditable) return true;
+  if (target.closest("textarea")) return true;
+  const input = target.closest("input");
+  return (
+    !!input &&
+    !["checkbox", "radio", "range", "button", "submit", "reset", "color", "file", "image"].includes(
+      input.type,
+    )
+  );
 }

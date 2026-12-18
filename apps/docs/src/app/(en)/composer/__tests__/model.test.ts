@@ -1,0 +1,225 @@
+import {
+  apply,
+  type Box,
+  type Command,
+  childrenOf,
+  createDocument,
+  type Document,
+  openEditor,
+} from "@weiui/composer-engine";
+import { describe, expect, it } from "vitest";
+import {
+  addedRoots,
+  afterRemoval,
+  changedNodes,
+  clampZoom,
+  clipOf,
+  dropLine,
+  duplicateAll,
+  extended,
+  inMarquee,
+  isTyping,
+  measureBoxes,
+  moveAll,
+  nodeOf,
+  order,
+  pasteAt,
+  readClip,
+  removeAll,
+  siblingsOf,
+  stepAll,
+  summariesFrom,
+  toggled,
+  topmost,
+  zoomStep,
+} from "../model";
+
+/** A root stack holding a, b, c, d (texts) and a box holding e. */
+function sample(): Document {
+  const blank = createDocument("en", "blank");
+  const root = blank.root;
+  const commands: Command[] = [
+    ...["a", "b", "c", "d"].map(
+      (id, index): Command => ({
+        type: "insert",
+        component: "Text",
+        id,
+        at: { parent: root, index },
+        text: id,
+      }),
+    ),
+    { type: "insert", component: "Stack", id: "box", at: { parent: root, index: 4 } },
+    { type: "insert", component: "Text", id: "e", at: { parent: "box", index: 0 }, text: "e" },
+  ];
+  const result = apply(openEditor(blank), commands);
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  return result.editor.doc;
+}
+const run = (doc: Document, commands: readonly Command[]) => {
+  const result = apply(openEditor(doc), commands);
+  if (!result.ok) throw new Error(JSON.stringify(result.issues));
+  return result;
+};
+const kids = (doc: Document, id: string) => childrenOf(nodeOf(doc, id) as never);
+
+describe("the selection", () => {
+  it("keeps only top nodes, in document order", () => {
+    const doc = sample();
+    expect(order(doc).slice(1)).toEqual(["a", "b", "c", "d", "box", "e"]);
+    expect(topmost(doc, ["e", "box", "b"])).toEqual(["b", "box"]);
+  });
+
+  it("toggles and extends with the clicked node first", () => {
+    const doc = sample();
+    expect(toggled(["a"], "c")).toEqual(["c", "a"]);
+    expect(toggled(["c", "a"], "c")).toEqual(["a"]);
+    expect(extended(doc, ["a"], "c").sort()).toEqual(["a", "b", "c"]);
+    expect(extended(doc, ["a"], "c")[0]).toBe("c");
+    expect(siblingsOf(doc, "b")).toEqual(["a", "b", "c", "d", "box"]);
+    expect(siblingsOf(doc, doc.root)).toEqual(["a", "b", "c", "d", "box"]);
+  });
+
+  it("takes in the nodes a marquee holds wholly, never the root", () => {
+    const doc = sample();
+    const boxes = new Map<string, Box>([
+      [doc.root, { left: 0, top: 0, right: 100, bottom: 100 }],
+      ["a", { left: 0, top: 0, right: 100, bottom: 10 }],
+      ["b", { left: 0, top: 10, right: 100, bottom: 20 }],
+      ["box", { left: 0, top: 40, right: 100, bottom: 60 }],
+      ["e", { left: 0, top: 40, right: 100, bottom: 50 }],
+    ]);
+    expect(inMarquee(doc, boxes, { left: -1, top: 5, right: 101, bottom: 61 })).toEqual([
+      "b",
+      "box",
+    ]);
+  });
+});
+
+describe("batches over the selection", () => {
+  it("removes each top node once and selects a sibling that stays", () => {
+    const doc = sample();
+    expect(removeAll(doc, ["b", "c", doc.root])).toEqual([
+      { type: "remove", id: "b" },
+      { type: "remove", id: "c" },
+    ]);
+    expect(afterRemoval(doc, ["b", "c"])).toBe("d");
+    expect(afterRemoval(doc, ["d", "box"])).toBe("c");
+    const next = run(doc, removeAll(doc, ["b", "c"])).editor.doc;
+    expect(kids(next, next.root)).toEqual(["a", "d", "box"]);
+  });
+
+  it("moves several nodes side by side, in one batch", () => {
+    const doc = sample();
+    const next = run(doc, moveAll(doc, ["d", "b"], { parent: "box", index: 0 })).editor.doc;
+    expect(kids(next, "box")).toEqual(["b", "d", "e"]);
+    const back = run(doc, moveAll(doc, ["c", "a"], { parent: doc.root, index: 5 })).editor.doc;
+    expect(kids(back, back.root)).toEqual(["b", "d", "box", "a", "c"]);
+  });
+
+  it("steps a group up and down as a whole", () => {
+    const doc = sample();
+    const up = stepAll(doc, ["b", "c"], "previous") ?? [];
+    expect(kids(run(doc, up).editor.doc, doc.root)).toEqual(["b", "c", "a", "d", "box"]);
+    const down = stepAll(doc, ["b", "c"], "next") ?? [];
+    expect(kids(run(doc, down).editor.doc, doc.root).slice(0, 4)).toEqual(["a", "d", "b", "c"]);
+  });
+
+  it("duplicates each top node right after itself, with fresh ids", () => {
+    const doc = sample();
+    const result = run(doc, duplicateAll(doc, ["a", "box", "e"]));
+    const ids = kids(result.editor.doc, doc.root);
+    expect(ids).toHaveLength(7);
+    expect(ids[0]).toBe("a");
+    expect(ids[2]).toBe("b");
+    const roots = addedRoots(result.changes);
+    expect(roots).toHaveLength(2);
+    expect(roots).not.toContain("a");
+    expect(ids).toEqual(expect.arrayContaining(roots));
+  });
+});
+
+describe("the clipboard", () => {
+  it("round-trips subtrees and refuses foreign text", () => {
+    const doc = sample();
+    const items = readClip(clipOf(doc, ["box", "e", "a"]));
+    expect(items?.map((item) => item.root)).toEqual(["a", "box"]);
+    expect(items?.[1]?.nodes.map((node) => node.id)).toEqual(["box", "e"]);
+    expect(readClip("hello")).toBeUndefined();
+    expect(readClip(JSON.stringify({ format: "other", items: [] }))).toBeUndefined();
+    expect(readClip(JSON.stringify({ format: "weiui-composer/subtrees", items: [{}] }))).toBe(
+      undefined,
+    );
+  });
+
+  it("pastes into a selection that takes it, otherwise after it", () => {
+    const doc = sample();
+    const items = readClip(clipOf(doc, ["a"])) ?? [];
+    const into = pasteAt(doc, "box", items);
+    expect(into[0]).toMatchObject({ type: "graft", at: { parent: "box", index: 1 } });
+    const after = pasteAt(doc, "b", items);
+    expect(after[0]).toMatchObject({ at: { parent: doc.root, index: 2 } });
+    const pasted = run(doc, after);
+    expect(addedRoots(pasted.changes)).toHaveLength(1);
+    expect(changedNodes(pasted.editor.doc, pasted.changes)).toEqual(addedRoots(pasted.changes));
+  });
+});
+
+describe("geometry", () => {
+  it("measures a node that generates no box by what it draws", () => {
+    const host = document.createElement("div");
+    host.innerHTML =
+      '<div data-genui-node="w" style="display: contents"><span style="display: contents"><i></i><b></b></span></div>';
+    const rects: Record<string, Box> = {
+      I: { left: 10, top: 10, right: 30, bottom: 20 },
+      B: { left: 5, top: 15, right: 25, bottom: 40 },
+    };
+    for (const element of host.querySelectorAll("*")) {
+      const box = rects[element.tagName] ?? { left: 0, top: 0, right: 0, bottom: 0 };
+      element.getBoundingClientRect = () =>
+        ({ ...box, width: box.right - box.left, height: box.bottom - box.top }) as DOMRect;
+    }
+    document.body.append(host);
+    expect(measureBoxes(host).get("w")).toEqual({ left: 5, top: 10, right: 30, bottom: 40 });
+    host.remove();
+  });
+
+  it("draws the drop line midway between neighbours, with the distance to each", () => {
+    const doc = sample();
+    const boxes = new Map<string, Box>([
+      [doc.root, { left: 0, top: 0, right: 100, bottom: 200 }],
+      ["a", { left: 0, top: 0, right: 100, bottom: 10 }],
+      ["b", { left: 0, top: 30, right: 100, bottom: 40 }],
+    ]);
+    const found = dropLine(doc, boxes, { parent: doc.root, index: 1 }, false);
+    expect(found?.gaps).toEqual({ previous: 10, next: 10 });
+    expect(found?.line?.top).toBeCloseTo(18.5);
+  });
+
+  it("zooms in steps between 25 and 400 %", () => {
+    expect(zoomStep(1, true)).toBe(1.25);
+    expect(zoomStep(1, false)).toBe(0.75);
+    expect(zoomStep(4, true)).toBe(4);
+    expect(clampZoom(9)).toBe(4);
+    expect(clampZoom(0.1)).toBe(0.25);
+  });
+});
+
+describe("the rest", () => {
+  it("knows a text field from a control", () => {
+    const input = document.createElement("input");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    const button = document.createElement("button");
+    expect(isTyping(input)).toBe(true);
+    expect(isTyping(box)).toBe(false);
+    expect(isTyping(button)).toBe(false);
+    expect(isTyping(document.createElement("textarea"))).toBe(true);
+  });
+
+  it("reads component summaries from a translated index, by catalog name only", () => {
+    const found = summariesFrom(
+      "- [Button](/docs/components/button) —— 操作与提交\n- [Nope](/x) —— 无\n* [Select](/docs/components/form) —— 下拉列表框\n",
+    );
+    expect(found).toEqual({ Button: "操作与提交", Select: "下拉列表框" });
+  });
+});

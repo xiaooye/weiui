@@ -10,6 +10,7 @@ import {
   type Field,
   type Issue,
   type Language,
+  type LayerStep,
   parentOf,
   type Value,
 } from "@weiui/composer-engine";
@@ -29,7 +30,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { editsText, textOf } from "./model";
 
-type Commit = (commands: readonly Command[]) => Issue | undefined;
+type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
 type Messages = ReturnType<typeof messagesOf>["composer"];
 const UNSET = "\u0000unset";
 
@@ -168,11 +169,14 @@ function Typed({
 
 function FieldEditor({
   node,
+  ids,
   field,
   t,
   commit,
 }: {
   node: DesignNode;
+  /** Every node the change applies to: the selection, when it is all one component. */
+  ids: readonly string[];
   field: Field;
   t: Messages;
   commit: Commit;
@@ -189,7 +193,7 @@ function FieldEditor({
       setIssue(undefined);
       return;
     }
-    setIssue(commit([{ type: "prop", id: node.id, key: field.key, value: next }]));
+    setIssue(commit(ids.map((id) => ({ type: "prop", id, key: field.key, value: next }))));
   };
   const options = optionsOf(type);
   let control: ReactNode;
@@ -361,25 +365,69 @@ function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commi
   );
 }
 
-/** Generated from the catalog entry: one control per field by its type. */
+/** Generated from the catalog entry: one control per field by its type. For several nodes of
+ * one component, the same fields, applied to all of them; of different ones, their actions. */
 export function Inspector({
-  node,
+  nodes,
   doc,
   locale,
   hidden,
   commit,
+  onStep,
+  onRemove,
 }: {
-  node: DesignNode;
+  nodes: readonly DesignNode[];
   doc: DesignDocument;
   locale: Language;
   hidden: boolean;
   commit: Commit;
+  onStep(direction: LayerStep): void;
+  onRemove(): void;
 }) {
   const t = messagesOf(locale).composer;
+  const node = nodes[0] as DesignNode;
   const entry = catalog[node.component];
+  const ids = nodes.map((each) => each.id);
+  const same = nodes.every((each) => each.component === node.component);
   const parent = parentOf(doc, node.id);
   const siblings = parent ? childrenOf(parent) : [];
   const index = siblings.indexOf(node.id);
+  if (nodes.length > 1)
+    return (
+      <section className="wc-inspector" aria-labelledby="wc-inspector-title">
+        <h2 id="wc-inspector-title">
+          {t.properties} · {format(t.selectedCount, { count: nodes.length })}
+        </h2>
+        <p className="wc-notice" role="note">
+          {same
+            ? format(t.sameComponents, { count: nodes.length, component: node.component })
+            : format(t.mixedComponents, { count: nodes.length })}
+        </p>
+        {same &&
+          entry.fields.map((field) => (
+            <FieldEditor
+              key={`${ids.join(" ")}:${field.key}`}
+              node={node}
+              ids={ids}
+              field={field}
+              t={t}
+              commit={(commands) => commit(commands, t.updated)}
+            />
+          ))}
+        <h3>{t.position}</h3>
+        <div className="wc-row">
+          <Button variant="outline" onClick={() => onStep("previous")}>
+            {t.earlier}
+          </Button>
+          <Button variant="outline" onClick={() => onStep("next")}>
+            {t.later}
+          </Button>
+          <Button color="destructive" variant="outline" onClick={onRemove}>
+            {t.remove}
+          </Button>
+        </div>
+      </section>
+    );
   const hosts = parent
     ? doc.nodes.filter(
         (item) =>
@@ -409,6 +457,7 @@ export function Inspector({
         <FieldEditor
           key={`${node.id}:${field.key}`}
           node={node}
+          ids={ids}
           field={field}
           t={t}
           commit={commit}
@@ -448,11 +497,7 @@ export function Inspector({
             >
               {t.later}
             </Button>
-            <Button
-              color="destructive"
-              variant="outline"
-              onClick={() => commit([{ type: "remove", id: node.id }])}
-            >
+            <Button color="destructive" variant="outline" onClick={onRemove}>
               {t.remove}
             </Button>
           </div>

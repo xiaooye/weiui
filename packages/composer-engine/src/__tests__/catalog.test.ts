@@ -10,6 +10,7 @@ import {
   slotFor,
   takes,
 } from "../catalog.js";
+import { checkDocument, createDocument } from "../document.js";
 
 interface Inner {
   slot?: string;
@@ -147,5 +148,29 @@ describe("what a component holds", () => {
     );
     for (const field of withDefault)
       expect(["boolean", "string", "number"]).toContain(typeof field.default);
+  });
+
+  it("types a state the design can only start as one date as one date", () => {
+    const dated = components.filter((name) =>
+      catalog[name].fields.some((field) => field.key === catalog[name].state),
+    );
+    for (const name of dated) {
+      const state = catalog[name].fields.find((field) => field.key === catalog[name].state);
+      expect(state?.type.type).not.toBe("dateOrRange");
+    }
+    const calendar = catalog.Calendar.fields.find((field) => field.key === "value");
+    expect(calendar?.type).toEqual({ type: "string", format: "date" });
+    const blank = createDocument("en", "blank");
+    const withValue = (value: unknown) => ({
+      ...blank,
+      nodes: [
+        { ...blank.nodes[0], children: ["c"] },
+        { id: "c", component: "Calendar", props: { value } },
+      ],
+    });
+    const range = withValue({ start: "2026-01-01", end: "2026-01-02" });
+    expect(checkDocument(range).issues.map((issue) => issue.code)).toContain("invalid-prop");
+    const one = withValue("2026-01-01");
+    expect(checkDocument(one).issues).toEqual([]);
   });
 });

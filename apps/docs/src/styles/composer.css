@@ -125,7 +125,7 @@
     padding-block: var(--wui-spacing-1);
     text-align: start;
     white-space: normal;
-    touch-action: none;
+    touch-action: pan-x pan-y;
     cursor: grab;
   }
   .wc-entry .wui-button-label {
@@ -163,36 +163,215 @@
     background-image: radial-gradient(var(--wui-color-border) 1px, transparent 1px);
     background-size: 16px 16px;
   }
-  .wc-stage {
-    margin-inline: auto;
-    max-inline-size: 42rem;
+  .wc-board-area {
+    display: flex;
+    flex-direction: column;
     min-inline-size: 0;
-    padding: var(--wui-spacing-4);
-    background: var(--wui-color-background);
+    border-inline: var(--wc-line);
+  }
+  .wc-board-area .wc-board {
+    border-inline: 0;
+    flex: 1;
+  }
+  .wc-board[data-panning] .wc-overlay {
+    cursor: move;
+  }
+  .wc-viewbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2) var(--wui-spacing-4);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border-block-end: var(--wc-line);
+  }
+  .wc-choices {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .wc-choices .wc-row {
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-width {
+    inline-size: 6.5rem;
+  }
+  .wc-actions {
+    padding-block: var(--wui-spacing-2);
+  }
+  /* The stage is as wide as the design at its zoom; the board scrolls around it. */
+  .wc-canvas-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    justify-content: center;
+  }
+  .wc-stage {
+    flex: none;
+    min-inline-size: 0;
     border: var(--wc-line);
     border-radius: var(--wc-radius);
     box-shadow: var(--wui-shadow-sm);
   }
   .wc-surface {
     position: relative;
+    overflow: hidden;
+  }
+  /* The design at its own width, scaled; a container, so it reflows as it would at that width. */
+  .wc-frame {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    box-sizing: border-box;
     min-block-size: 20rem;
+    padding: var(--wui-spacing-4);
+    container-type: inline-size;
+    transform-origin: top left;
+    color: var(--wui-color-foreground);
+    background: var(--wui-color-background);
+  }
+  .wc-surface:dir(rtl) > .wc-frame {
+    transform-origin: top right;
   }
   .wc-design {
     overflow-wrap: anywhere;
   }
   /* An empty container still has room to drop into. */
-  .wc-design div[data-genui-node]:empty {
-    min-block-size: 3rem;
+  .wc-design div[data-genui-node]:empty,
+  .wc-design [data-wc-empty] {
+    min-block-size: 44px;
+    min-inline-size: 44px;
     outline: 1px dashed var(--wui-color-border);
     outline-offset: -1px;
+    background-image: repeating-linear-gradient(
+      45deg,
+      color-mix(in srgb, var(--wui-color-muted-foreground) 22%, transparent) 0 1px,
+      transparent 1px 8px
+    );
+  }
+  .wc-design [data-wc-empty="inline"] {
+    display: inline-block;
+  }
+  .wc-editor .wc-resize {
+    flex: none;
+    align-self: stretch;
+    inline-size: 44px;
+    min-inline-size: 44px;
+    padding: 0;
+    cursor: ew-resize;
+    touch-action: none;
   }
   .wc-overlay {
     position: absolute;
     inset: 0;
     z-index: 1;
     cursor: grab;
-    touch-action: none;
+    /* A finger pans the page until a drag has really started (a held press, or the handle). */
+    touch-action: pan-x pan-y;
     user-select: none;
+    -webkit-touch-callout: none;
+  }
+  [data-lifted] .wc-overlay,
+  [data-lifted] .wc-layer-row,
+  [data-lifted] .wc-entry {
+    touch-action: none;
+  }
+  .wc-overlay .wc-handle {
+    display: none;
+    place-items: center;
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: -2px;
+    inline-size: 44px;
+    block-size: 44px;
+    pointer-events: auto;
+    touch-action: none;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius) var(--wc-radius) 0 0;
+    cursor: grab;
+  }
+  @media (any-pointer: coarse) {
+    .wc-overlay .wc-handle {
+      display: grid;
+    }
+  }
+  .wc-selection[data-extra] {
+    outline-style: dashed;
+  }
+  .wc-changed {
+    outline: 2px dotted var(--wui-color-primary);
+    outline-offset: 3px;
+  }
+  .wc-mark {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-end: -0.75rem;
+    min-inline-size: 1.25rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: 999px;
+  }
+  .wc-marquee {
+    outline: 1px dashed var(--wui-color-primary);
+    background: color-mix(in srgb, var(--wui-color-primary) 10%, transparent);
+  }
+  .wc-gap {
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-background);
+    background: var(--wui-color-foreground);
+    border-radius: var(--wc-radius);
+  }
+  .wc-size {
+    font-weight: 400;
+  }
+
+  /* What a load changed */
+  .wc-changes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    margin-block: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: var(--wc-line);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-changes-head {
+    justify-content: space-between;
+  }
+  .wc-changes h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  /* Focus lands here when the panel opens: always shown, whatever moved it. */
+  .wc-changes h2:focus {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+  .wc-changes ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-block-size: 16rem;
+    overflow: auto;
+  }
+  .wc-editor .wc-change {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    padding-block: var(--wui-spacing-1);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
   }
   [data-dragging] .wc-overlay {
     cursor: grabbing;
@@ -263,7 +442,7 @@
     padding-inline-end: var(--wui-spacing-2);
     border-inline-start: 3px solid transparent;
     cursor: pointer;
-    touch-action: none;
+    touch-action: pan-x pan-y;
     user-select: none;
     font-size: 0.875rem;
   }
@@ -413,7 +592,7 @@
     .wc-layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-    .wc-board {
+    .wc-board-area {
       grid-column: 1 / -1;
       grid-row: 1;
       border-inline: 0;
@@ -427,11 +606,9 @@
     .wc-layout {
       grid-template-columns: minmax(0, 1fr);
     }
-    .wc-stage {
-      padding: var(--wui-spacing-2);
-    }
-    .wc-surface {
+    .wc-frame {
       min-block-size: 12rem;
+      padding: var(--wui-spacing-2);
     }
     .wc-editor .wc-panel {
       max-block-size: none;
