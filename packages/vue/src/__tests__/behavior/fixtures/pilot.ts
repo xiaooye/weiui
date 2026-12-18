@@ -171,6 +171,22 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
       </Select>
     </Field>
   `),
+  "field-entry": fixture(`
+    <Field>
+      <FieldLabel>Verification code</FieldLabel>
+      <InputOTP :length="4" pattern="numeric" />
+    </Field>
+    <Field error="Choose a city from the list.">
+      <FieldLabel>City</FieldLabel>
+      <Combobox>
+        <ComboboxInput />
+        <ComboboxContent>
+          <ComboboxItem value="berlin">Berlin</ComboboxItem>
+          <ComboboxItem value="paris">Paris</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+    </Field>
+  `),
   input: fixture(`
     <FormHarness>
       <Field>
@@ -212,7 +228,7 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
   tooltip: fixture(`
     <Tooltip>
       <TooltipTrigger><button type="button">Save</button></TooltipTrigger>
-      <TooltipContent>Save changes</TooltipContent>
+      <TooltipContent>Save changes<TooltipArrow /></TooltipContent>
     </Tooltip>
     <button type="button">Other</button>
   `),

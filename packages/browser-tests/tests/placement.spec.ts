@@ -2,7 +2,8 @@
  * Where an anchored overlay ends up when its side has no room, measured in the browser: a tooltip
  * whose trigger sits at the top edge of the viewport opens below it instead of over it, so it
  * neither covers the trigger nor takes its click (WCAG 1.4.13: the content must not hide what it
- * describes). Chromium places it with CSS anchor positioning, Firefox and WebKit by measuring
+ * describes). And it says which side it is on (`data-side`), with its arrow on the edge that faces
+ * the trigger, also when the browser flipped it. Chromium places it with CSS anchor positioning, Firefox and WebKit by measuring
  * (`packages/core/src/layer.ts`); every runtime's tooltip is tried on each.
  */
 import { expect, type Page, test } from "@playwright/test";
@@ -45,12 +46,21 @@ async function open(page: Page, runtime: string, top: number) {
     const content = document.querySelector('[role="tooltip"]') as Element;
     const at = read(trigger);
     const hit = document.elementFromPoint((at.left + at.right) / 2, (at.top + at.bottom) / 2);
-    return { trigger: at, content: read(content), hitsTrigger: trigger.contains(hit) };
+    const arrow = content.querySelector('[data-part="arrow"]');
+    return {
+      trigger: at,
+      content: read(content),
+      hitsTrigger: trigger.contains(hit),
+      side: content.getAttribute("data-side"),
+      arrow: arrow === null ? null : read(arrow),
+    };
   });
   return { ...boxes, save, tooltip } as {
     trigger: Box;
     content: Box;
     hitsTrigger: boolean;
+    side: string | null;
+    arrow: Box | null;
     save: typeof save;
     tooltip: typeof tooltip;
   };
@@ -61,21 +71,34 @@ const overlap = (a: Box, b: Box) =>
 
 for (const runtime of RUNTIMES) {
   test(`${runtime} tooltip: with room above, it opens above its trigger`, async ({ page }) => {
-    const { trigger, content } = await open(page, runtime, 200);
+    const { trigger, content, side, arrow } = await open(page, runtime, 200);
     expect(content.bottom, "the tooltip's bottom edge").toBeLessThanOrEqual(trigger.top);
+    expect(side, "the side it says it is on").toBe("top");
+    // An arrow, where the fixture renders one, straddles the edge that faces the trigger.
+    if (arrow !== null) {
+      expect(arrow.top, "the arrow's top").toBeLessThan(content.bottom);
+      expect(arrow.bottom, "the arrow's bottom").toBeGreaterThan(content.bottom);
+    }
     expect(overlap(trigger, content), "covers its trigger").toBe(false);
   });
 
   test(`${runtime} tooltip: at the top edge it flips below, and the trigger takes the click`, async ({
     page,
   }) => {
-    const { trigger, content, hitsTrigger, save } = await open(page, runtime, 0);
+    const { trigger, content, hitsTrigger, save, side, arrow } = await open(page, runtime, 0);
+    expect(side, "the side it says it is on, flipped").toBe("bottom");
+    if (arrow !== null) {
+      expect(arrow.top, "the arrow's top").toBeLessThan(content.top);
+      expect(arrow.bottom, "the arrow's bottom").toBeGreaterThan(content.top);
+    }
     expect(trigger.top, "the trigger is at the top edge").toBeLessThan(1);
     expect(content.top, "the tooltip's top edge").toBeGreaterThanOrEqual(trigger.bottom);
     expect(content.top, "inside the viewport").toBeGreaterThanOrEqual(0);
     expect(overlap(trigger, content), "covers its trigger").toBe(false);
     expect(hitsTrigger, "a press at the trigger's middle lands on the trigger").toBe(true);
-    // A real click: Playwright refuses it when another element would take it.
-    await save.click({ timeout: 2000 });
+    // A real click: Playwright refuses it when another element would take it, and then waits out
+    // the timeout. Ten seconds, not two: with every worker busy WebKit has been seen to need more
+    // than two for a click nothing was in the way of (2 of 96 runs; never alone).
+    await save.click({ timeout: 10_000 });
   });
 }

@@ -8,6 +8,7 @@ import {
 } from "../dom";
 import { type InputOTPStrings, inputOTPStrings, type LocalizedOptions, localized } from "../i18n";
 import { createStore } from "../store";
+import type { FieldController } from "./field";
 import { inputPurposeAttributes } from "./input-purpose";
 import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
 
@@ -43,8 +44,13 @@ export interface InputOTPOptions extends LocalizedOptions<InputOTPStrings> {
   onValueChange?: (value: string) => void;
   /** Called with the whole value when an entry fills every slot. */
   onComplete?: (value: string) => void;
-  /** Names the group of slots. @default the strings table's `inputOTP.label` */
+  /**
+   * Names the group of slots. @default its field's label, where it sits in a field that renders
+   * one; else the strings table's `inputOTP.label`
+   */
   label?: Live<string | undefined>;
+  /** The field the code sits in: its label names the group, unless the owner gives a `label`. */
+  field?: Live<FieldController | null | undefined>;
 }
 export interface InputOTPController extends Controller<InputOTPState> {
   /** The characters of the filled slots: the owner's when it holds them, the controller's own otherwise. */
@@ -149,14 +155,21 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
       if (options.value?.() === undefined) store.setState({ ...store.getState(), value: initial });
       options.onValueChange?.(initial.replaceAll(GAP, ""));
     },
-    getRootProps: () => ({
-      attributes: {
-        ...semanticPart("input-otp", "root", { disabled: disabled() }),
-        ...(options.id === undefined ? {} : { id: options.id }),
-        role: "group",
-        "aria-label": live(options.label) ?? text.strings().label,
-      },
-    }),
+    getRootProps: () => {
+      const own = live(options.label);
+      const field = live(options.field);
+      // No `<label for>` names a group: a field's label names it by reference.
+      const byField = own === undefined && field?.getStatus().labelled === true;
+      return {
+        attributes: {
+          ...semanticPart("input-otp", "root", { disabled: disabled() }),
+          ...(options.id === undefined ? {} : { id: options.id }),
+          role: "group",
+          "aria-labelledby": byField ? field.getIds().label : undefined,
+          "aria-label": byField ? undefined : (own ?? text.strings().label),
+        },
+      };
+    },
     getSeparatorProps: () => ({
       attributes: { ...semanticPart("input-otp", "separator"), "aria-hidden": true },
     }),

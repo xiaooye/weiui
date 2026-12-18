@@ -8,6 +8,7 @@ import {
   attr,
   blueprint,
   call,
+  context,
   defined,
   each,
   el,
@@ -45,8 +46,9 @@ export const inputOTP = blueprint({
     groups: asProp(),
     disabled: asProp(),
     onComplete: asProp(),
-    // The group is named by its owner's `aria-label`.
+    // The group is named by its owner's `aria-label`, else by the label of the field it sits in.
     label: from(attr("aria-label")),
+    field: from(context("Field")),
   },
   parts: {
     InputOTP: {

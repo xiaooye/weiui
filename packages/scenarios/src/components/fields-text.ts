@@ -85,6 +85,32 @@ export const fieldScenarios = defineScenarios("Field", [
     },
   },
   {
+    id: "label-names-otp-group",
+    title: "A field's label names the group of a one-time code's slots, each slot by its place",
+    fixture: "field-entry",
+    async run(t) {
+      await t.mount("field-entry");
+      t.getByRole("group", { name: "Verification code" });
+      expect.equal(t.getAllByRole("textbox", { name: /^Digit \d$/ }).length, 4, "named slots");
+    },
+  },
+  {
+    id: "error-marks-combobox-invalid",
+    title:
+      "A field's label names the combobox in it, and its error marks the combobox invalid and describes it",
+    fixture: "field-entry",
+    async run(t) {
+      await t.mount("field-entry");
+      const city = t.getByRole("combobox", { name: "City" });
+      expect.that(isInvalid(city), "the City combobox reads invalid");
+      expect.description(city, "Choose a city from the list.");
+      expect.equal(errorMessageOf(city), "Choose a city from the list.", "its error message");
+      await t.click(city);
+      t.getByRole("listbox", { name: "City" });
+      t.getByRole("option", { name: "Paris" });
+    },
+  },
+  {
     id: "description-describes-control",
     title: "A field's description is its control's accessible description",
     fixture: "field",

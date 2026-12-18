@@ -27,6 +27,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   tabs: [() => import("./fixtures/TabsFixture.svelte")],
   field: [() => import("./fixtures/FieldFixture.svelte")],
   "field-composite": [() => import("./fixtures/FieldCompositeFixture.svelte")],
+  "field-entry": [() => import("./fixtures/FieldEntryFixture.svelte")],
   input: [() => import("./fixtures/InputFixture.svelte")],
   "radio-group": [() => import("./fixtures/RadioGroupFixture.svelte")],
   tooltip: [() => import("./fixtures/TooltipFixture.svelte")],

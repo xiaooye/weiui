@@ -560,6 +560,7 @@ InputOTP.form: names a form element of the host page
 InputOTP.onValueChange: a function
 InputOTP.children: a node's children are its `children`
 InputOTP.id: ids in the page belong to the host
+InputOTP.field: no JSON form in the specification
 InputOTP.locale: the document's locale applies
 InputOTP.strings: no JSON form in the specification
 SpeedDial.open: its state: bind `open` to data

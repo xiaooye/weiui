@@ -1,7 +1,13 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f91f4039b8006b7
+// @generated 11026be3e06710de
 "use client";
-import { type ComboboxController, type ListboxFilter, labelOf } from "@weiui/core";
+import {
+  type ComboboxController,
+  fieldValidityProps,
+  formFieldInvalid,
+  type ListboxFilter,
+  labelOf,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -15,6 +21,14 @@ import {
   useRef,
 } from "react";
 import { useCombobox } from "../../headless/components/Combobox/use-combobox";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
 import {
   useControlLabelRef,
   useOverlayNameRef,
@@ -33,6 +47,7 @@ import { cn } from "../../utils/cn";
 const ComboboxContext = /* @__PURE__ */ createContext<{
   readonly controller: ComboboxController;
   readonly input: RefObject<HTMLInputElement | null>;
+  readonly name: string | undefined;
 } | null>(null);
 
 export interface ComboboxProps
@@ -166,7 +181,7 @@ export const Combobox = /* @__PURE__ */ Object.assign(
         : children;
     useCollected(controller.syncItems, declaredItems(content, ComboboxItem));
     return (
-      <ComboboxContext.Provider value={{ controller, input: inputRef }}>
+      <ComboboxContext.Provider value={{ controller, input: inputRef, name: name }}>
         <div
           ref={ref}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -199,24 +214,35 @@ export const ComboboxInput = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(ComboboxContext), "Combobox", "ComboboxInput");
     const controller = root.controller;
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
     const inputRef = root.input;
     const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref, inputRef]);
     const labelRef = useControlLabelRef<HTMLInputElement>("ComboboxInput", setRef);
     return (
       <input
         ref={labelRef}
-        {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
-          type: "text",
-          ...rest,
-          onInput: (event: ReactInputEvent<HTMLInputElement>) => {
-            rest.onInput?.(event);
-            if (event.defaultPrevented) return;
-            controller.setInputValue(
-              (event.currentTarget as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
-                .value,
-            );
+        {...domProps<ComponentPropsWithoutRef<"input">>(
+          fieldValidityProps(
+            controller.getInputProps(),
+            field,
+            formFieldInvalid(formContext, root.name),
+          ),
+          {
+            type: "text",
+            ...rest,
+            onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+              rest.onInput?.(event);
+              if (event.defaultPrevented) return;
+              controller.setInputValue(
+                (event.currentTarget as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
+                  .value,
+              );
+            },
           },
-        })}
+        )}
         className={cn("wui-combobox__input", className)}
       />
     );

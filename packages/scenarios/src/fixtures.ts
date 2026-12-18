@@ -34,7 +34,7 @@ export const fixtureContracts = {
     'An editable combobox: a text field named "Fruit" (by `aria-label`), empty, whose list offers "Apple", "Banana", "Blueberry", "Cherry" (disabled), "Durian" — only those whose name contains the typed text, ignoring case. After it, a button "Elsewhere".',
   tabs: 'Horizontal tabs with automatic activation: a tab list named "Account" with tabs "Profile" (selected), "Password", "Billing" (disabled), "Notifications"; each panel holds only the text "<Tab> panel" (e.g. "Profile panel").',
   tooltip:
-    'A button "Save" with the tooltip "Save changes", shown with no delay, then a button "Other".',
+    'A button "Save" with the tooltip "Save changes", shown with no delay and drawn with its arrow (the arrow part, which says nothing), then a button "Other".',
   ...pickersFixtureContracts,
   ...collectionsFixtureContracts,
   ...fieldsFixtureContracts,

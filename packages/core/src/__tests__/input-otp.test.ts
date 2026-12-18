@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createInputOTPController } from "../index";
+import { createFieldController, createInputOTPController } from "../index";
 
 /** A slot's native input, as far as the controller reads it, and the code's focusable slots. */
 function code(length: number) {
@@ -318,6 +318,23 @@ describe("input-otp: its name and its form", () => {
     expect(createInputOTPController().getRootProps().attributes?.["aria-label"]).toBe(
       "One-time password",
     );
+  });
+
+  it("is named by its field's label, unless its owner names it or the field renders no label", () => {
+    const field = createFieldController({ id: "code", labelled: true });
+    const inField = createInputOTPController({ field }).getRootProps().attributes;
+    expect(inField?.["aria-labelledby"]).toBe(field.getIds().label);
+    expect(inField?.["aria-label"]).toBeUndefined();
+    // The owner's own name stands.
+    const named = createInputOTPController({ field, label: "PIN" }).getRootProps().attributes;
+    expect(named?.["aria-label"]).toBe("PIN");
+    expect(named?.["aria-labelledby"]).toBeUndefined();
+    // A field without a label names nothing.
+    const bare = createInputOTPController({
+      field: createFieldController({ id: "bare" }),
+    }).getRootProps().attributes;
+    expect(bare?.["aria-label"]).toBe("One-time password");
+    expect(bare?.["aria-labelledby"]).toBeUndefined();
   });
 
   it("goes back to its first code on reset", () => {

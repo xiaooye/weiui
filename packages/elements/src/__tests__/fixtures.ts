@@ -452,7 +452,15 @@ const written = {
       }),
   ),
   tabs: fixture(example("Tabs")),
-  tooltip: fixture([example("Tooltip"), button("Other")]),
+  tooltip: fixture([
+    family(
+      "Tooltip",
+      {},
+      part("trigger", {}, tag("button", { type: "button" }, "Save")),
+      part("content", {}, "Save changes", part("arrow", {})),
+    ),
+    button("Other"),
+  ]),
   button: fixture(
     [example("Button"), status("Saves: 0, uploads: 0", "Activity")],
     // The page's own script: counts, the toggle's pressed state, and the upload's loading.
@@ -522,6 +530,30 @@ const written = {
           {},
           part("item", { value: "designer" }, "Designer"),
           part("item", { value: "developer" }, "Developer"),
+        ),
+      ),
+    ),
+  ]),
+  "field-entry": fixture([
+    family(
+      "Field",
+      {},
+      part("label", {}, "Verification code"),
+      family("InputOTP", { length: 4, pattern: "numeric" }),
+    ),
+    family(
+      "Field",
+      { error: "Choose a city from the list." },
+      part("label", {}, "City"),
+      family(
+        "Combobox",
+        {},
+        part("input", {}),
+        part(
+          "content",
+          {},
+          part("item", { value: "berlin" }, "Berlin"),
+          part("item", { value: "paris" }, "Paris"),
         ),
       ),
     ),

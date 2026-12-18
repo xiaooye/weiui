@@ -1,8 +1,10 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd88bb76a9b89739
+// @generated f201ac42405afdb6
 import {
   type ComboboxController,
   createComboboxController,
+  fieldValidityProps,
+  formFieldInvalid,
   type ListboxFilter,
   labelOf,
   showOverlay,
@@ -25,9 +27,14 @@ import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { FieldContext } from "../Field/Field";
+import { FormContext } from "../Form/Form";
 
 export const ComboboxContext = /* @__PURE__ */ createContext<
-  BindingOf<ComboboxController> & { readonly input: Ref<HTMLElement | null> }
+  BindingOf<ComboboxController> & {
+    readonly input: Ref<HTMLElement | null>;
+    readonly name: () => string | undefined;
+  }
 >("Combobox");
 
 export const Combobox = /* @__PURE__ */ defineComponent({
@@ -113,7 +120,7 @@ export const Combobox = /* @__PURE__ */ defineComponent({
         strings: () => env().strings?.combobox,
       }),
     );
-    ComboboxContext.provide({ ...binding, input });
+    ComboboxContext.provide({ ...binding, input, name: () => props.name });
     return () => {
       const controller = binding.read();
       const children = slots.default?.({
@@ -146,11 +153,17 @@ export const ComboboxInput = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   setup(_props, { attrs }) {
     const root = ComboboxContext.use("ComboboxInput");
+    const field = FieldContext.optional();
+    const form = FormContext.optional();
     return () => {
       const controller = root.read();
       return h("input", {
         ...partProps(
-          controller.getInputProps(),
+          fieldValidityProps(
+            controller.getInputProps(),
+            field?.read(),
+            formFieldInvalid(form?.read(), root.name()),
+          ),
           withListener({ type: "text", ...attrs }, "onInput", (event: Event) => {
             if (event.defaultPrevented) return;
             controller.setInputValue((event.currentTarget as HTMLInputElement).value);

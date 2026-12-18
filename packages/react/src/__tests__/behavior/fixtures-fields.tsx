@@ -4,6 +4,7 @@
  */
 import type { FieldsFixtureName } from "@weiui/scenarios";
 import { type ComponentType, useState } from "react";
+import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from "../../components/Combobox";
 import { DatePicker } from "../../components/DatePicker";
 import { Field, FieldDescription, FieldLabel } from "../../components/Field";
 import { FileUpload } from "../../components/FileUpload";
@@ -72,6 +73,27 @@ function FieldCompositeFixture() {
             <SelectItem value="developer">Developer</SelectItem>
           </SelectContent>
         </Select>
+      </Field>
+    </>
+  );
+}
+
+function FieldEntryFixture() {
+  return (
+    <>
+      <Field>
+        <FieldLabel>Verification code</FieldLabel>
+        <InputOTP length={4} pattern="numeric" />
+      </Field>
+      <Field error="Choose a city from the list.">
+        <FieldLabel>City</FieldLabel>
+        <Combobox>
+          <ComboboxInput />
+          <ComboboxContent>
+            <ComboboxItem value="berlin">Berlin</ComboboxItem>
+            <ComboboxItem value="paris">Paris</ComboboxItem>
+          </ComboboxContent>
+        </Combobox>
       </Field>
     </>
   );
@@ -198,6 +220,7 @@ function FormValidationFixture() {
 export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
   field: FieldFixture,
   "field-composite": FieldCompositeFixture,
+  "field-entry": FieldEntryFixture,
   input: InputFixture,
   textarea: TextareaFixture,
   "input-number": InputNumberFixture,
