@@ -490,9 +490,38 @@ describe("starter", () => {
     );
   });
 
-  it.each(owners)("%s: a batch that applies and leaves a valid document", (owner) => {
+  /** Where the palette can add `name`: the root, or a node it must sit in, started first. */
+  function placeFor(name: Component): { state: Editor; where: { parent: string; index: number } } {
     let state = start();
-    const commands = starter(state.doc, owner, at("root", 0));
+    const holder = catalog[name].parent;
+    if (holder === undefined) return { state, where: at("root", 0) };
+    for (const command of starter(state.doc, catalog[holder].owner as Component, at("root", 0)))
+      state = edit(state, command);
+    const node = state.doc.nodes.find((item) => item.component === holder) as DesignNode;
+    return { state, where: at(node.id, childrenOf(node).length) };
+  }
+
+  it("offers a component that works only inside another only there", () => {
+    const only = components.filter((name) => !catalog[name].part && catalog[name].parent);
+    expect(only).toEqual(["SidebarSubMenu"]);
+    for (const name of only) {
+      const blank = start().doc;
+      expect(canPlace(blank, at("root", 0), undefined, name)).toBe(false);
+      expect(refuse(blank, insert(name, at("root", 0)))?.message).toMatch(/does not hold/);
+      const { state, where } = placeFor(name);
+      expect(canPlace(state.doc, where, undefined, name)).toBe(true);
+      expect(state.doc.nodes.find((node) => node.id === where.parent)?.component).toBe(
+        catalog[name].parent,
+      );
+    }
+  });
+
+  it.each(owners)("%s: a batch that applies and leaves a valid document", (owner) => {
+    const placed = placeFor(owner);
+    let state = placed.state;
+    const where = placed.where;
+    const before = new Set(state.doc.nodes.map((node) => node.id));
+    const commands = starter(state.doc, owner, where);
     expect(commands.length).toBeGreaterThan(1);
     for (const command of commands) {
       expect(refuse(state.doc, command), JSON.stringify(command)).toBeUndefined();
@@ -508,7 +537,9 @@ describe("starter", () => {
           : [],
     );
     expect(state.doc.nodes.filter((node) => added.includes(node.id))).toHaveLength(added.length);
-    const parts = state.doc.nodes.filter((node) => catalog[node.component].owner === owner);
+    const parts = state.doc.nodes.filter(
+      (node) => !before.has(node.id) && catalog[node.component].owner === owner,
+    );
     expect(new Set(parts.map((node) => node.component)).size).toBe(parts.length);
   });
 

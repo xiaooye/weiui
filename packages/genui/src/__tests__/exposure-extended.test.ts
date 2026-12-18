@@ -168,24 +168,74 @@ describe("group B structure", () => {
     expect(codes([{ id: "root", component: "Sidebar", children: [] }])).toEqual([
       "missing-prop nodes.root.props.label",
     ]);
-    expect(
-      codes([
-        { id: "root", component: "SidebarSubMenu", props: { label: "More" }, children: ["i"] },
-        { id: "i", component: "Sidebar.item", children: "Home" },
-      ]),
-    ).toEqual(["disallowed-child nodes.root.children", "unreachable nodes.i"]);
+    const menu = (item: string): GenNodeInput[] => [
+      { id: "root", component: "Stack", children: ["sm"] },
+      { id: "sm", component: "SidebarSubMenu", props: { label: "More" }, children: ["i"] },
+      { id: "i", component: item, children: "Home" },
+    ];
+    expect(codes(menu("Sidebar.item"))).toEqual([
+      "disallowed-child nodes.root.children",
+      "unreachable nodes.sm",
+      "unreachable nodes.i",
+    ]);
+  });
+
+  it("keeps a SidebarSubMenu inside a Sidebar's group, from its catalog data", () => {
+    const entry = catalog.components.get("SidebarSubMenu");
+    expect(entry?.parent).toBe("Sidebar.group");
+    expect(entry?.part).toBeUndefined();
+    // Only what names it holds it: it is in no `@kind` group.
+    expect(catalog.components.get("Stack")?.accepts.has("SidebarSubMenu")).toBe(false);
+    expect(catalog.components.get("Sidebar.group")?.accepts.has("SidebarSubMenu")).toBe(true);
+    const sidebar = (holder: GenNodeInput[]): GenNodeInput[] => [
+      { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["g"] },
+      { id: "g", component: "Sidebar.group", children: ["sm"] },
+      ...holder,
+    ];
+    const subMenu: GenNodeInput[] = [
+      { id: "sm", component: "SidebarSubMenu", props: { label: "More" }, children: ["i"] },
+      { id: "i", component: "SidebarSubMenu.item", children: "Archive" },
+    ];
+    expect(codes(sidebar(subMenu))).toEqual([]);
+    const inStack = validateDocument(
+      {
+        version: 1,
+        root: "root",
+        nodes: [{ id: "root", component: "Stack", children: ["sm"] }, ...subMenu],
+      },
+      catalog,
+    ).errors;
+    expect(inStack[0]).toMatchObject({ code: "disallowed-child", nodeId: "root" });
+    expect(inStack[0]?.message).toContain("SidebarSubMenu goes directly in Sidebar.group");
+    const asRoot = validateDocument({ version: 1, root: "sm", nodes: subMenu }, catalog).errors;
+    expect(asRoot.map((error) => `${error.code} ${error.path}`)).toEqual(["disallowed-child root"]);
+    expect(asRoot[0]?.message).toContain("a component that must sit in Sidebar.group");
+    // The prompt says where it goes; a catalog without it says nothing of it.
+    expect(describeCatalog(catalog)).toContain("SidebarSubMenu (in Sidebar.group)");
+    expect(describeCatalog(createCatalog())).not.toContain("SidebarSubMenu");
   });
 
   it("takes no icon, nor a current page a document could set against the bar", () => {
     for (const [component, prop] of [
       ["SpeedDial", "icon"],
-      ["SidebarSubMenu", "icon"],
       ["BottomNav", "value"],
     ] as const) {
       expect(codes([{ id: "root", component, props: { [prop]: "x" }, children: [] }])).toEqual([
         `unknown-prop nodes.root.props.${prop}`,
       ]);
     }
+    expect(
+      codes([
+        { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["g"] },
+        { id: "g", component: "Sidebar.group", children: ["sm"] },
+        {
+          id: "sm",
+          component: "SidebarSubMenu",
+          props: { label: "More", icon: "x" },
+          children: [],
+        },
+      ]),
+    ).toEqual(["unknown-prop nodes.sm.props.icon"]);
   });
 });
 

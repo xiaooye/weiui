@@ -29,8 +29,9 @@ export const layoutAdapters: Readonly<Record<string, Adapter>> = {
     },
   },
   // TooltipProvider and Portal draw no element of their own: the node's attributes go on a
-  // box-less one around them. What a Portal holds renders at the end of the page, where each
-  // child carries its own node's attributes.
+  // box-less one around them. What a Portal holds renders at the end of the page (of the region,
+  // in a contained interface: nothing until that end is there), where each child carries its
+  // own node's attributes.
   TooltipProvider: {
     uses: ["TooltipProvider"],
     render: ({ C, props, attrs, children }) => {
@@ -44,11 +45,13 @@ export const layoutAdapters: Readonly<Record<string, Adapter>> = {
   },
   Portal: {
     uses: ["Portal"],
-    render: ({ C, attrs, children }) => {
+    render: ({ C, attrs, children, container }) => {
       const Portal = open(C.Portal);
       return (
         <Contents attrs={attrs}>
-          <Portal>{children}</Portal>
+          {container === null ? null : (
+            <Portal {...(container === undefined ? {} : { container })}>{children}</Portal>
+          )}
         </Contents>
       );
     },

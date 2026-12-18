@@ -351,8 +351,25 @@ describe("renderPlan of the opt-in components", () => {
     ]);
   });
 
-  it("renders a submenu's items as the sidebar's own items", () => {
-    const item = nodeAt(started("SidebarSubMenu"), 0);
+  it("renders a submenu's items as the sidebar's own items, inside a sidebar's group", () => {
+    let state = openEditor(createDocument("en", "blank"));
+    for (const command of starter(state.doc, "Sidebar", { parent: "root", index: 0 }))
+      state = edit(state, command);
+    const group = state.doc.nodes.find((node) => node.component === "Sidebar.group");
+    for (const command of starter(state.doc, "SidebarSubMenu", {
+      parent: group?.id ?? "",
+      index: 0,
+    }))
+      state = edit(state, command);
+    const find = (node: PlanNode): PlanNode | undefined =>
+      node.export === "SidebarSubMenu"
+        ? node
+        : node.children.reduce<PlanNode | undefined>(
+            (found, child) => found ?? (typeof child === "object" ? find(child) : undefined),
+            undefined,
+          );
+    const submenu = find(renderPlan(state.doc));
+    const item = nodeAt(submenu as PlanNode, 0);
     expect(item).toMatchObject({ family: "Sidebar", part: "item", export: "SidebarItem" });
   });
 

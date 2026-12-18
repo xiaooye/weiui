@@ -214,11 +214,16 @@
     border-radius: var(--wc-radius);
     box-shadow: var(--wui-shadow-sm);
   }
+  /* Clipped, not a scroll container: a sticky element of the design sticks as the board scrolls. */
   .wc-surface {
     position: relative;
-    overflow: hidden;
+    overflow: clip;
   }
-  /* The design at its own width, scaled; a container, so it reflows as it would at that width. */
+  /*
+   * The design at its own width, scaled; a container, so it reflows as it would at that width.
+   * Always transformed (also at 100 %): the containing block of the design's `fixed` elements, so
+   * an overlay, a toast or a bottom bar is placed in the frame, never on the page.
+   */
   .wc-frame {
     position: absolute;
     inset-block-start: 0;

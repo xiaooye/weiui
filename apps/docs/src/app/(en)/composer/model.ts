@@ -99,7 +99,8 @@ export function paletteGroups(): [string, Component[]][] {
 }
 
 /** The node parts or slot fillers can be added inside: the selection, or the nearest ancestor
- * that takes some; with what it takes and the slot each fills. */
+ * that takes some; with what it takes and the slot each fills. A component that works only inside
+ * another (its catalog `parent`) is offered there as its parts are. */
 export function contextual(
   doc: Document,
   selected: string,
@@ -108,7 +109,11 @@ export function contextual(
   for (const host of node ? [node, ...ancestry(doc, selected)] : []) {
     const entry = catalog[host.component];
     const items: { component: Component; slot?: string }[] = components
-      .filter((name) => catalog[name].kind === "part" && takes(host.component, name))
+      .filter(
+        (name) =>
+          (catalog[name].kind === "part" || catalog[name].parent !== undefined) &&
+          takes(host.component, name),
+      )
       .map((component) => ({ component }));
     for (const [slot, fillers] of Object.entries(entry.slots)) {
       for (const component of fillers) items.push({ component, slot });
@@ -172,7 +177,9 @@ export function layerDrop(
 /**
  * The document the canvas draws to show a node that has no box now: every part with a `value`
  * on the way to it, whose owner's `state` holds such values, becomes where the owner starts
- * (the panel of a tab, the item of an accordion). The same document when nothing would change.
+ * (the panel of a tab, the item of an accordion); every node on the way, itself included, whose
+ * `state` is a boolean `open` starts open (an overlay, a submenu). The same document when nothing
+ * would change.
  */
 export function revealed(doc: Document, id: string): Document {
   const node = nodeOf(doc, id);
@@ -181,6 +188,9 @@ export function revealed(doc: Document, id: string): Document {
   const changes = new Map<string, Record<string, Value>>();
   chain.forEach((item, index) => {
     const entry = catalog[item.component];
+    const own = entry.fields.find((field) => field.key === entry.state);
+    if (own?.key === "open" && own.type.type === "boolean" && item.props?.open !== true)
+      changes.set(item.id, { ...(changes.get(item.id) ?? item.props), open: true });
     const value = item.props?.value;
     if (!entry.part || typeof value !== "string" || !entry.fields.some((f) => f.key === "value"))
       return;
@@ -263,23 +273,32 @@ function drawers(element: Element): Element[] {
 
 /**
  * Elements of nodes that hold no child node and draw less than a target although they are shown
- * (an empty container with no height, or a hairline): the canvas gives them a minimum target. Not
- * one inside something hidden or collapsed, which stays out of sight.
+ * (an empty container with no height, or a hairline; any node that draws nothing in one direction,
+ * such as a toast region with no toast yet): the canvas gives them a minimum target. Not one
+ * inside something hidden or collapsed, which stays out of sight.
  */
 export function emptyTargets(doc: Document, container: ParentNode): HTMLElement[] {
   const found: HTMLElement[] = [];
   for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
     const node = nodeOf(doc, element.dataset.genuiNode ?? "");
-    if (!node || childrenOf(node).length || !isContainer(node.component)) continue;
-    for (const drawer of drawers(element)) {
+    if (!node || childrenOf(node).length) continue;
+    const container = isContainer(node.component);
+    // A box-less element that holds nothing (a Portal, a provider) is its own target.
+    const own = drawers(element);
+    for (const drawer of own.length ? own : [element]) {
       if (!(drawer instanceof HTMLElement) || drawer.hasAttribute("data-wc-empty")) continue;
       const style = getComputedStyle(drawer);
+      if (style.display === "contents") {
+        if (!drawer.closest("[hidden]")) found.push(drawer);
+        continue;
+      }
       if (style.display === "none" || style.visibility === "hidden") continue;
       if (typeof drawer.checkVisibility === "function" && !drawer.checkVisibility()) continue;
       const rect = drawer.getBoundingClientRect();
       // Collapsed both ways means hidden by its owner, unless it is an inline element.
       if (rect.width === 0 && rect.height === 0 && !style.display.startsWith("inline")) continue;
-      if (rect.width < 44 || rect.height < 44) found.push(drawer);
+      if (container ? rect.width < 44 || rect.height < 44 : !rect.width || !rect.height)
+        found.push(drawer);
     }
   }
   return found;

@@ -168,7 +168,8 @@ export const NATIVE: Readonly<Record<string, readonly string[]>> = {
   ],
   select: ["disabled", "form", "multiple", "name", "required"],
   button: ["disabled", "form", "name", "type", "value"],
-  dialog: ["open"],
+  // No `dialog`: its `open` is never the consumer's to write. The element that holds one opens it
+  // itself (`showModal()`, from its own `open`), so a root's `open` stays on the element.
   a: ["download", "href", "hreflang", "rel", "target"],
 };
 const VOID = new Set(["input", "img", "br", "hr"]);

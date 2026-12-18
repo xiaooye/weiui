@@ -406,11 +406,18 @@ describe("exportCode of the opt-in components", () => {
   const roots = components.filter(
     (name) => catalog[name].optIn && !catalog[name].part && !foreign(name),
   );
-  /** A component as the palette adds it, under the root. */
+  /** A component as the palette adds it, under the root (or in the node it must sit in). */
   function started(name: Component): Document {
     let state = openEditor(createDocument("en", "blank"));
-    for (const command of starter(state.doc, name, { parent: "root", index: 0 }))
-      state = edit(state, command);
+    let where = { parent: "root", index: 0 };
+    const holder = catalog[name].parent;
+    if (!catalog[name].part && holder !== undefined) {
+      for (const command of starter(state.doc, catalog[holder].owner as Component, where))
+        state = edit(state, command);
+      const node = state.doc.nodes.find((item) => item.component === holder) as DesignNode;
+      where = { parent: node.id, index: 0 };
+    }
+    for (const command of starter(state.doc, name, where)) state = edit(state, command);
     return state.doc;
   }
   const exported = (name: Component, target: Runtime) =>
@@ -436,6 +443,14 @@ describe("exportCode of the opt-in components", () => {
     expect(exported("Tooltip", "svelte")).toContain("{#snippet child({ props })}");
   });
 
+  it("opens a command palette on its element, not on the dialog the element holds", () => {
+    let state = openEditor(started("CommandPalette"));
+    state = edit(state, { type: "prop", id: "n1", key: "open", value: true });
+    const elements = exportCode(renderPlan(state.doc), "elements");
+    expect(elements).toMatch(/<wui-command-palette[^>]*\sopen[\s>]/);
+    expect(elements).not.toMatch(/<dialog[^>]*\sopen/);
+  });
+
   it("writes a speed dial's actions in the menu Elements' markup asks for", () => {
     expect(exported("SpeedDial", "elements")).toMatch(
       /<div data-part="menu">\s*(<span>\s*)?<button[^>]*data-part="action"/,
@@ -443,11 +458,15 @@ describe("exportCode of the opt-in components", () => {
     expect(exported("SpeedDial", "react")).not.toContain("SpeedDialMenu");
   });
 
-  it("cannot write a submenu outside a sidebar, which GenUI's catalog allows", () => {
-    // GenUI accepts a SidebarSubMenu wherever a block goes, but its items are a Sidebar's: each
-    // runtime needs the Sidebar around them (React's SidebarItem throws without one).
+  it("writes a submenu only inside a sidebar's group, where GenUI's catalog keeps it", () => {
+    // Its items are a Sidebar's: each runtime needs the Sidebar around them (React's SidebarItem
+    // throws without one), and the catalog says where it sits.
     expect(components.filter(foreign)).toEqual(["SidebarSubMenu"]);
-    expect(() => exported("SidebarSubMenu", "elements")).toThrow(/has no part "item"/);
+    expect(catalog.SidebarSubMenu.parent).toBe("Sidebar.group");
+    for (const target of TARGETS) {
+      const code = exported("SidebarSubMenu", target);
+      expect(code, target).toMatch(/SidebarSubMenu|wui-sidebar-sub-menu|sub-menu/i);
+    }
   });
 
   it("keeps hostile strings in every text and free string of them inert", () => {

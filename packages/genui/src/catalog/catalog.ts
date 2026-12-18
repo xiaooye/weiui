@@ -98,7 +98,8 @@ function resolve(tokens: readonly string[], allowed: readonly CatalogComponentDa
     if (token.startsWith("@")) {
       const kind = token.slice(1);
       for (const entry of allowed) {
-        if (entry.part !== undefined) continue;
+        // A part, or a component that sits only in one place, is in no group.
+        if (entry.part !== undefined || entry.parent !== undefined) continue;
         if (kind === "flow" ? FLOW.has(entry.kind) : entry.kind === kind) out.add(entry.name);
       }
     } else if (allowed.some((entry) => entry.name === token)) {

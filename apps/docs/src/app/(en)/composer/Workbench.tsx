@@ -4,6 +4,7 @@ import {
   type Change,
   type Command,
   type Component,
+  childrenOf,
   type Destination,
   dropAt,
   type Editor,
@@ -12,6 +13,7 @@ import {
   type Language,
   type LayerStep,
   type Point,
+  refuse,
   stepLayer,
 } from "@weiui/composer-engine";
 import { Button, Input } from "@weiui/react";
@@ -203,6 +205,31 @@ export function Workbench({
   }
 
   /**
+   * Why nothing took a drop: the engine's reason for the node under the pointer (a layer row, or
+   * a node of the design), as a drop into its end would hear it; else that nothing here takes it.
+   */
+  function refusal(event: globalThis.PointerEvent, source: Source): string {
+    const under = document
+      .elementsFromPoint(event.clientX, event.clientY)
+      .map(
+        (element) =>
+          element.closest<HTMLElement>("[data-layer]")?.dataset.layer ??
+          element.closest<HTMLElement>(".wc-design [data-genui-node]")?.dataset.genuiNode,
+      )
+      .find((id) => id !== undefined && nodeOf(doc, id) !== undefined);
+    const host = under === undefined ? undefined : nodeOf(doc, under);
+    if (!host) return t.noDrop;
+    const at = { parent: host.id, index: childrenOf(host).length };
+    const issue = refuse(
+      doc,
+      "id" in source
+        ? { type: "move", id: source.id, at }
+        : { type: "insert", component: source.component, at },
+    );
+    return issue ? `${t.noDrop} ${issue.message}` : t.noDrop;
+  }
+
+  /**
    * A press on a node, a palette entry or a layer row. A mouse or a pen drags at once; a finger
    * taps (selects) or pans unless it rests on the node for a moment first, or presses the
    * selection's drag handle.
@@ -267,7 +294,7 @@ export function Workbench({
       }
       const target = locate({ x: event.clientX, y: event.clientY }, source) ?? last;
       if (!target) {
-        notify(t.noDrop);
+        notify(refusal(event, source));
         return;
       }
       if ("id" in source) {

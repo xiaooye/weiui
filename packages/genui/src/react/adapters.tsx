@@ -71,6 +71,13 @@ export interface AdapterProps {
    * under its own props, and runs its own handler first.
    */
   readonly handed: Readonly<Record<string, unknown>> | undefined;
+  /**
+   * Where content the component would move out of its place goes (a Portal's, an overlay's):
+   * `undefined` where the host leaves that to each component (the body, the browser's top layer);
+   * otherwise the host asked for a contained interface (`GenUI`'s `contained`), and this is the
+   * element at the end of its region such content renders into, `null` until it is there.
+   */
+  readonly container: HTMLElement | null | undefined;
 }
 
 export interface Adapter {
@@ -199,6 +206,13 @@ export function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
 }
 
 /** Adapters by catalog name: `Card`, `Card.header`. */
+/**
+ * An overlay's content that takes `inline` (rendered where it is written, not moved to `to`): in
+ * a contained interface it is asked to stay in its place.
+ */
+export const inlineIn = (container: HTMLElement | null | undefined, placed = true) =>
+  placed && container !== undefined ? { inline: true } : {};
+
 export const adapters: Readonly<Record<string, Adapter>> = {
   Stack: plain("Stack"),
   Grid: plain("Grid"),

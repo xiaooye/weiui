@@ -15,6 +15,7 @@
  * around it, never to the page. Destructive actions wait for the user in a Confirmation.
  */
 
+import { OVERLAY_FALLBACK_ATTRIBUTE } from "@weiui/core";
 import { AiProvider, Confirmation, useAnnouncer } from "@weiui/react/ai";
 import {
   Component,
@@ -137,6 +138,15 @@ export interface GenUIProps {
   /** The accessible name of the region the interface is drawn in. */
   readonly label?: string;
   readonly className?: string;
+  /**
+   * Everything the interface draws stays inside the region it is drawn in: overlays render where
+   * they are written, out of the browser's top layer; a Portal's content goes to the end of the
+   * region, not to the body; no overlay is modal to the page, which stays usable around it. For a
+   * host that shows the interface as part of its own page (a preview, a design canvas). An element
+   * placed `fixed` is placed against the region's nearest transformed ancestor: the host gives it
+   * one where it wants it held. @default false
+   */
+  readonly contained?: boolean;
 }
 
 /** A tiny store: a value, and who to tell when it changes. */
@@ -228,6 +238,10 @@ interface RenderContext {
   readonly strings: GenUIStrings;
   readonly reject: (errors: readonly GenError[]) => void;
   readonly speak: (text: string, priority: "polite" | "assertive") => void;
+  /** Where content that leaves its place goes (see `AdapterProps.container`). */
+  readonly container: HTMLElement | null | undefined;
+  /** Whether the event being handled now happened on the host's page, outside a contained region. */
+  readonly fromHost: () => boolean;
 }
 
 const Context = createContext<RenderContext | null>(null);
@@ -628,6 +642,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       : {
           value: props[stateProp],
           set(value: JsonValue) {
+            // A contained interface changes only by what happens inside it: an overlay that a
+            // press, a key or focus on the host's page would close stays as it is.
+            if (context.fromHost()) return;
             const path = resolved.statePath;
             if (path !== undefined) {
               store.write(toPointer(path), value, anchorsOf(scope, path, store.get()));
@@ -696,6 +713,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       fireItem={fireItem}
       onlyChild={only === undefined ? undefined : <Handed node={only} />}
       handed={handed?.id === node.id ? handed.props : undefined}
+      container={context.container}
     >
       {children}
     </Render>
@@ -831,6 +849,12 @@ function focusChain(element: Element | null, region: Element): string[] {
   return chain;
 }
 
+/** What a person does on a page: in a contained interface, what lands outside it is the host's. */
+const HOST_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "focusin", "scroll"] as const;
+
+/** A contained interface's layer draws no box of its own: what it holds is laid out in its place. */
+const LAYER = { display: "contents" } as const;
+
 /** Renders a generated interface: a whole document, or a stream as it arrives. */
 export function GenUI(props: GenUIProps) {
   return (
@@ -842,6 +866,12 @@ export function GenUI(props: GenUIProps) {
 
 function Renderer(props: GenUIProps) {
   const { catalog, components, document, stream, label, className } = props;
+  const contained = props.contained === true;
+  // A contained interface's own layer, at the end of its region: what a Portal holds goes there.
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
+  const container = contained ? layer : undefined;
+  /** Set while an event on the host's page, outside the region, is being handled. */
+  const host = useRef(false);
   const extra = props.adapters;
   // The host's adapters add to the built-in ones: a built-in one is never replaced.
   const allAdapters = useMemo(
@@ -960,6 +990,8 @@ function Renderer(props: GenUIProps) {
       strings,
       reject: (errors) => latest.current.onReject?.(errors),
       speak: (text, priority) => announcer?.announce(text, { priority }),
+      container,
+      fromHost: () => host.current,
     };
   }, [
     catalog,
@@ -974,6 +1006,7 @@ function Renderer(props: GenUIProps) {
     announcer,
     timeZone,
     hostLocale,
+    container,
   ]);
 
   // Focus: remember where it is in the interface; when an update removes it, move it to the
@@ -997,6 +1030,30 @@ function Renderer(props: GenUIProps) {
       element.removeEventListener("focusout", onFocusOut);
     };
   }, []);
+  // A contained interface: notes each press, key, focus and scroll on the page, before anything on
+  // the page hears it (on the window, capturing), as the host's when it lands outside the region,
+  // until the event has been handled everywhere.
+  useEffect(() => {
+    const element = region.current;
+    if (!contained || element === null) return;
+    const page = element.ownerDocument.defaultView;
+    if (page === null) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const note = (event: Event) => {
+      const target = event.target;
+      host.current = !(target instanceof Node && element.contains(target));
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        host.current = false;
+      }, 0);
+    };
+    for (const type of HOST_EVENTS) page.addEventListener(type, note, true);
+    return () => {
+      clearTimeout(timer);
+      host.current = false;
+      for (const type of HOST_EVENTS) page.removeEventListener(type, note, true);
+    };
+  }, [contained]);
   // Subscribed so that this runs after every change of the data as well as of the tree.
   useSyncExternalStore(data.subscribe, data.get, data.get);
   useLayoutEffect(() => {
@@ -1025,9 +1082,12 @@ function Renderer(props: GenUIProps) {
         data-state={tree.status}
         aria-busy={streaming || undefined}
         {...(label === undefined ? {} : { role: "region", "aria-label": label })}
+        // Core keeps every overlay inside on its fallback path: no top layer, no inert page.
+        {...(contained ? { [OVERLAY_FALLBACK_ATTRIBUTE]: "fallback" } : {})}
         className={className}
       >
         {tree.root === undefined ? null : <NodeView id={tree.root} />}
+        {contained ? <div ref={setLayer} data-genui-layer="" style={LAYER} /> : null}
       </div>
       <ConfirmationView />
       <Announcements status={tree.status} drawn={tree.nodes.size > 0} politeness={politeness} />

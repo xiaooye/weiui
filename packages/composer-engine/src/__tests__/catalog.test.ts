@@ -84,8 +84,9 @@ describe("the catalog's rendering data", () => {
     for (const name of components) {
       const entry = catalog[name];
       if (!entry.part) {
-        expect(entry.parent).toBeUndefined();
         expect(entry.owner).toBe(name);
+        // A component that works only inside another says so as a part does, from GenUI's data.
+        if (entry.parent !== undefined) expect(takes(entry.parent, name), name).toBe(true);
         continue;
       }
       expect(name).toBe(`${entry.owner}.${entry.part}`);

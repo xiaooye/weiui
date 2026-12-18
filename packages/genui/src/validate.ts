@@ -1381,7 +1381,7 @@ export function buildTree(
       genError(
         "disallowed-child",
         "root",
-        `The root is ${rootNode.component}, a part that must sit in ${rootEntry.parent}.`,
+        `The root is ${rootNode.component}, ${rootEntry.part === undefined ? "a component" : "a part"} that must sit in ${rootEntry.parent}.`,
         "Make the root a component such as Stack or Card.",
         root,
       ),

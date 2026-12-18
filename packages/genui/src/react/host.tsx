@@ -11,6 +11,7 @@ import {
   type Adapter,
   type AdapterProps,
   collected,
+  inlineIn,
   omit,
   open,
   plain,
@@ -35,12 +36,13 @@ export const hostAdapters: Readonly<Record<string, Adapter>> = {
   CommandPalette: {
     uses: ["CommandPalette"],
     collects: ["item"],
-    render: ({ C, props, attrs, state, items, fireItem }) => {
+    render: ({ C, props, attrs, state, items, fireItem, container }) => {
       const Palette = open(C.CommandPalette);
       const commands = items("item");
       return (
         <Palette
           {...omit(props, "open")}
+          {...inlineIn(container)}
           {...attrs}
           open={state?.value === true}
           onOpenChange={(next: boolean) => state?.set(next)}

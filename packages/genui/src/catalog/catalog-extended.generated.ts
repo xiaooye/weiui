@@ -1260,6 +1260,7 @@ export const extendedCatalogData: CatalogData = {
       state: "open",
       children: "nodes",
       accepts: ["SidebarSubMenu.item"],
+      parent: "Sidebar.group",
       slots: {},
       events: [],
       optIn: {

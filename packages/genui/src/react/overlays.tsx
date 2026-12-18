@@ -11,6 +11,7 @@ import {
   type Adapter,
   Contents,
   collected,
+  inlineIn,
   itemAttrs,
   omit,
   open,
@@ -21,16 +22,18 @@ import {
 /**
  * An overlay's root: it draws no element of its own, so the node's attributes go on a box-less
  * one around it. Its `open` is its state: the trigger opens it, a document may start it open.
+ * One that takes `modal` is never modal in a contained interface: the page around it stays usable.
  */
-function root(name: string): Adapter {
+function root(name: string, takesModal = false): Adapter {
   return {
     uses: [name],
-    render: ({ C, props, attrs, state, children }) => {
+    render: ({ C, props, attrs, state, children, container }) => {
       const Root = open(C[name]);
       return (
         <Contents attrs={attrs}>
           <Root
             {...omit(props, "open")}
+            {...(takesModal && container !== undefined ? { modal: false } : {})}
             open={state?.value === true}
             onOpenChange={(next: boolean) => state?.set(next)}
           >
@@ -63,13 +66,28 @@ function trigger(name: string, asChild = true): Adapter {
 }
 
 /** Content named by its `label` (no title part names it). */
-function named(name: string): Adapter {
+function named(name: string, placed = false): Adapter {
   return {
     uses: [name],
-    render: ({ C, props, attrs, children }) => {
+    render: ({ C, props, attrs, children, container }) => {
       const Content = open(C[name]);
       return (
-        <Content {...withAccessibleName(props)} {...attrs}>
+        <Content {...withAccessibleName(props)} {...inlineIn(container, placed)} {...attrs}>
+          {children}
+        </Content>
+      );
+    },
+  };
+}
+
+/** `plain`, for an overlay's content that takes `inline`. */
+function placedContent(name: string): Adapter {
+  return {
+    uses: [name],
+    render: ({ C, props, attrs, children, container }) => {
+      const Content = open(C[name]);
+      return (
+        <Content {...props} {...inlineIn(container)} {...attrs}>
           {children}
         </Content>
       );
@@ -78,30 +96,30 @@ function named(name: string): Adapter {
 }
 
 export const overlayAdapters: Readonly<Record<string, Adapter>> = {
-  Dialog: root("Dialog"),
+  Dialog: root("Dialog", true),
   "Dialog.trigger": trigger("DialogTrigger"),
-  "Dialog.content": plain("DialogContent"),
+  "Dialog.content": placedContent("DialogContent"),
   "Dialog.title": plain("DialogTitle"),
   "Dialog.description": plain("DialogDescription"),
   "Dialog.close": plain("DialogClose"),
   Drawer: root("Drawer"),
   "Drawer.trigger": trigger("DrawerTrigger"),
-  "Drawer.content": named("DrawerContent"),
+  "Drawer.content": named("DrawerContent", true),
   "Drawer.close": plain("DrawerClose"),
-  Popover: root("Popover"),
+  Popover: root("Popover", true),
   "Popover.trigger": trigger("PopoverTrigger"),
   "Popover.content": named("PopoverContent"),
   "Popover.close": plain("PopoverClose"),
   "Popover.arrow": plain("PopoverArrow", false),
   Tooltip: root("Tooltip"),
   "Tooltip.trigger": trigger("TooltipTrigger", false),
-  "Tooltip.content": plain("TooltipContent"),
+  "Tooltip.content": placedContent("TooltipContent"),
   Menu: root("Menu"),
   "Menu.trigger": trigger("MenuTrigger"),
   "Menu.content": {
     uses: ["MenuContent", "MenuItem"],
     collects: ["item"],
-    render: ({ C, props, attrs, node, children, items, fireItem }) => {
+    render: ({ C, props, attrs, node, children, items, fireItem, container }) => {
       const Content = open(C.MenuContent);
       const Item = open(C.MenuItem);
       // MenuContent numbers the MenuItem elements among its own children, so an item is drawn
@@ -109,7 +127,7 @@ export const overlayAdapters: Readonly<Record<string, Adapter>> = {
       const drawn: readonly ReactNode[] = Array.isArray(children) ? children : [];
       const all = items("item");
       return (
-        <Content {...props} {...attrs}>
+        <Content {...props} {...inlineIn(container)} {...attrs}>
           {(typeof node.children === "string" ? [] : node.children).flatMap<ReactNode>(
             (id, index) => {
               const own = all.filter((item) => item.id === id);

@@ -5,7 +5,9 @@ import {
   childrenOf,
   createDocument,
   type Document,
+  edit,
   openEditor,
+  starter,
 } from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
 import {
@@ -26,6 +28,7 @@ import {
   pasteAt,
   readClip,
   removeAll,
+  revealed,
   siblingsOf,
   stepAll,
   summariesFrom,
@@ -221,5 +224,42 @@ describe("the rest", () => {
       "- [Button](/docs/components/button) —— 操作与提交\n- [Nope](/x) —— 无\n* [Select](/docs/components/form) —— 下拉列表框\n",
     );
     expect(found).toEqual({ Button: "操作与提交", Select: "下拉列表框" });
+  });
+});
+
+describe("revealing a node that has no box", () => {
+  /** A blank document with `component` added from the palette under the root. */
+  function added(component: Parameters<typeof starter>[1]): Document {
+    let state = openEditor(createDocument("en", "blank"));
+    for (const command of starter(state.doc, component, { parent: state.doc.root, index: 0 }))
+      state = edit(state, command);
+    return state.doc;
+  }
+  const of = (doc: Document, component: string) =>
+    doc.nodes.find((node) => node.component === component)?.id ?? "";
+
+  it("opens the overlay around a node of its content, in the canvas's copy only", () => {
+    const doc = added("Dialog");
+    const title = of(doc, "Dialog.title");
+    const shown = revealed(doc, title);
+    expect(nodeOf(shown, of(doc, "Dialog"))?.props?.open).toBe(true);
+    expect(nodeOf(doc, of(doc, "Dialog"))?.props?.open).not.toBe(true);
+  });
+
+  it("opens a node that is itself closed (a palette), and keeps one already open as it is", () => {
+    const doc = added("CommandPalette");
+    const palette = of(doc, "CommandPalette");
+    expect(nodeOf(revealed(doc, palette), palette)?.props?.open).toBe(true);
+    const open = revealed(doc, palette);
+    expect(revealed(open, palette)).toBe(open);
+  });
+
+  it("still starts a tab's owner at the panel shown", () => {
+    const doc = added("Tabs");
+    const panel = doc.nodes.filter((node) => node.component === "Tabs.content").at(-1);
+    const shown = revealed(doc, panel?.id ?? "");
+    expect(nodeOf(shown, of(doc, "Tabs"))?.props?.value ?? panel?.props?.value).toBe(
+      panel?.props?.value,
+    );
   });
 });

@@ -62,7 +62,10 @@ export interface CatalogComponentData {
   readonly children: ChildrenRule;
   /** Component names and `@kind` groups it accepts as children; its parts are added. */
   readonly accepts: readonly string[];
-  /** For a part: the component or part it must sit directly in. */
+  /**
+   * The component or part it must sit directly in: a part's, or a component's that works only
+   * inside another (SidebarSubMenu in a Sidebar.group), which is then in no `@kind` group.
+   */
   readonly parent?: string;
   /** Named slots → what may fill each. */
   readonly slots: Readonly<Record<string, readonly string[]>>;

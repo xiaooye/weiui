@@ -160,6 +160,8 @@ export function Canvas({
   const [height, setHeight] = useState(0);
   const [darkPage, setDarkPage] = useState(false);
   const zoom = view.zoom;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
   const width =
     view.width === "fit" ? Math.max(WIDTH.min, Math.floor(available / zoom)) : view.width;
 
@@ -167,11 +169,14 @@ export function Canvas({
     const element = surface.current;
     if (!element || !design.current) return;
     // A node that holds nothing and draws nothing gets a target of its own (see composer.css).
-    for (const empty of emptyTargets(shown, design.current))
+    for (const empty of emptyTargets(shown, design.current)) {
+      // A box-less element gets a box to be a target.
+      if (getComputedStyle(empty).display === "contents") empty.style.display = "block";
       empty.setAttribute(
         "data-wc-empty",
         getComputedStyle(empty).display.startsWith("inline") ? "inline" : "",
       );
+    }
     const origin = element.getBoundingClientRect();
     const boxes = new Map<string, Box>();
     for (const [id, box] of measureBoxes(design.current)) {
@@ -187,7 +192,9 @@ export function Canvas({
       .map(([id, b]) => `${id}:${b.left},${b.top},${b.right},${b.bottom}`)
       .join(";")}`;
     setLayout((last) => (last?.signature === signature ? last : { key, boxes, rtl, signature }));
-    if (frame.current) setHeight(frame.current.offsetHeight);
+    // The surface reaches what the design draws below its frame too (an open menu near its end).
+    const reach = Math.max(0, ...[...boxes.values()].map((box) => box.bottom)) / zoomRef.current;
+    if (frame.current) setHeight(Math.max(frame.current.offsetHeight, Math.ceil(reach)));
   }, [key, shown, surface]);
 
   useLayoutEffect(() => {
@@ -239,12 +246,17 @@ export function Canvas({
     window.addEventListener("resize", onResize);
     const scroller = design.current;
     scroller?.addEventListener("scroll", schedule, true);
+    // An overlay that opens or closes moves as it animates: measured again where it ends.
+    scroller?.addEventListener("animationend", schedule, true);
+    scroller?.addEventListener("transitionend", schedule, true);
     return () => {
       cancelAnimationFrame(next);
       resize?.disconnect();
       mutation.disconnect();
       window.removeEventListener("resize", onResize);
       scroller?.removeEventListener("scroll", schedule, true);
+      scroller?.removeEventListener("animationend", schedule, true);
+      scroller?.removeEventListener("transitionend", schedule, true);
     };
   }, [measure, surface, board]);
 
@@ -254,6 +266,34 @@ export function Canvas({
     read();
     const observer = new MutationObserver(read);
     observer.observe(document.documentElement, { attributeFilter: ["class", "data-theme"] });
+    return () => observer.disconnect();
+  }, []);
+
+  // Core places an anchored overlay that is not in the top layer by measuring, in viewport
+  // pixels; in the frame, a `fixed` element is placed against the frame, scaled: each place it
+  // writes is turned into the frame's own pixels.
+  useEffect(() => {
+    const element = design.current;
+    const box = frame.current;
+    if (!element || !box) return;
+    const settle = (target: HTMLElement) => {
+      const left = Number.parseFloat(target.style.left);
+      const top = Number.parseFloat(target.style.top);
+      if (Number.isNaN(left) || Number.isNaN(top)) return;
+      if (target.dataset.wcPlaced === `${target.style.left} ${target.style.top}`) return;
+      const origin = box.getBoundingClientRect();
+      const scale = zoomRef.current || 1;
+      target.style.left = `${(left - origin.left) / scale - box.clientLeft}px`;
+      target.style.top = `${(top - origin.top) / scale - box.clientTop}px`;
+      target.dataset.wcPlaced = `${target.style.left} ${target.style.top}`;
+    };
+    const all = () => {
+      for (const target of element.querySelectorAll<HTMLElement>('[data-wui-position="measured"]'))
+        settle(target);
+    };
+    all();
+    const observer = new MutationObserver(all);
+    observer.observe(element, { subtree: true, attributeFilter: ["style", "data-wui-position"] });
     return () => observer.disconnect();
   }, []);
 
@@ -280,8 +320,6 @@ export function Canvas({
 
   // Zooming keeps the point under the pointer where it is.
   const anchor = useRef<{ x: number; y: number; dx: number; dy: number }>(undefined);
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
   const zoomAt = useCallback(
     (next: number, point?: { x: number; y: number }) => {
       const value = clampZoom(next);
@@ -571,6 +609,8 @@ export function Canvas({
                   document={shown as GenDocumentInput}
                   politeness="off"
                   locale={locale}
+                  // Overlays, portals and toasts stay in the frame, out of the page's top layer.
+                  contained
                 />
               </div>
             </div>

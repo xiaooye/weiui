@@ -630,6 +630,7 @@ export function deriveCatalog({
       ...(profile.state === undefined ? {} : { state: profile.state }),
       children: profile.children,
       accepts: [...(profile.accepts ?? [])],
+      ...(profile.parent === undefined ? {} : { parent: profile.parent }),
       slots: profile.slots ?? {},
       events: profile.events ?? [],
       ...(profile.optIn === undefined ? {} : { optIn: { risk: profile.optIn } }),

@@ -64,6 +64,12 @@ export interface ComponentProfile extends PropDecisions {
   readonly range?: string;
   readonly children: ChildrenRule;
   readonly accepts?: readonly string[];
+  /**
+   * The component or part, by catalog name, a component must sit directly in, as a part does:
+   * for one that is a component of its own but works only inside another (`Sidebar.group`). It is
+   * then in no `@kind` group, so only what names it holds it.
+   */
+  readonly parent?: string;
   readonly parts?: Readonly<Record<string, PartProfile>>;
   readonly slots?: Readonly<Record<string, readonly string[]>>;
   readonly events?: readonly GenEvent[];
@@ -796,6 +802,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     kind: "layout",
     description: "Items that open and close under a label, inside a Sidebar.group.",
     optIn: "a side panel that could pass for the host's own navigation",
+    parent: "Sidebar.group",
     state: "open",
     omit: { icon: noIcons },
     children: "nodes",

@@ -107,7 +107,7 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 | 2a   | GenUI：可选开机制与浮层打样（Opus），数据拆出根入口（Sonnet）                                                 | 2 个        | 已验收并提交（基线待构建） |
 | 2b   | GenUI：其余 19 个组件（Sonnet）                                                                               | 1 个        | 已验收并提交（基线待构建） |
 | 2c   | 引擎选开全部已映射组件，四端预览与导出（Opus）                                                                | 1 个        | 已验收并提交               |
-| 2d   | 画布上的浮层、portal 与固定定位组件；GenUI 让宿主决定这些内容画在哪；SidebarSubMenu 只能在 Sidebar 里（Opus） | 1 个        | 进行中                     |
+| 2d   | 画布上的浮层、portal 与固定定位组件；GenUI 让宿主决定这些内容画在哪；SidebarSubMenu 只能在 Sidebar 里（Opus） | 1 个        | 已验收并提交               |
 | 2e   | preview 状态的 21 个组件与 Chart / DataTable / Editor 进目录，引擎随之                                        |             | 未开始                     |
 | 3    | 文档与资产、演练场入口、端到端测试                                                                            | Opus        | 未开始                     |
 | 4    | 诊断接入、与运行中工作台的交接                                                                                | Opus        | 未开始                     |
@@ -191,3 +191,14 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 
 - 合并主会话的 `a4886800`（Tooltip 翻转后的朝向、InputOTP 取 Field 的标签、Combobox 接入字段校验）无冲突。整仓构建后：GenUI 的“没收的属性”清单多一行 `InputOTP.field`，引擎目录无漂移；GenUI 243、引擎 576、MCP 185 项测试通过；API、打包清单、包边界、摇树、运行时示例检查通过。体积基线只动了 MCP 两行（42000 → 59700 字节，tarball 98400 → 116300）：MCP 服务器现在带着全部 123 个目录名的设计目录。
 - 进程：本地时间 11:32 主代理清理卡死的浏览器脚本时，按可执行路径匹配 `ms-playwright` 结束了全部进程，误杀了主会话正在跑的 WebKit，造成它 12 条连续失败并重跑。此后只按 PID 或自己起的进程树结束进程，任务书里写明。
+
+### 波次 2d 的验收（2026-12-18）
+
+- 子代理：1 个 Opus，158 次工具调用，上下文 30.9 万，57 分钟——超出了 150 次和 17 万的线。慢的主因是它的浏览器脚本每轮有两处点击找不到按钮、各白等 30 秒；任务书以后要求“每个定位都带短超时”。
+- GenUI 的 React 渲染器新增 `contained`（默认 false）：界面画的一切留在它自己的区域里。做法：区域带上 Core 的 `data-wui-overlay="fallback"`，浮层因此不调 `showModal` / `showPopover`、不进浏览器顶层、页面不变 inert；Portal 的内容进区域末尾的一个 `display: contents` 层；Dialog、Popover 不作模态。区域外的按下、按键、焦点、滚动不改写节点状态（否则工作台上的点击会把正在设计的浮层关掉）——这一条靠在 window 捕获阶段记下“这次事件来自宿主页面”实现，是因为 Menu、CommandPalette、SpeedDial 没有“区域外交互”的钩子，记为待还的技术债。不传 `contained` 时行为与之前相同。
+- 目录里“只能放在某处”的规则：组件档案可写 `parent`，SidebarSubMenu 设为 `Sidebar.group`；校验器用原有的 `disallowed-child`，引擎的 `takes` / `canPlace` 和面板的上下文推荐跟着生效。默认目录数据无差异。
+- 画布：`revealed()` 多一条通用规则——状态是布尔 `open` 的祖先（含节点自己）在画布渲染的那份文档里设为 true；选到别处就关上，真实文档不动；在属性面板里设 `open` 则一直开着。画板在 100% 缩放时也带 transform，固定定位的组件（BottomNav、SpeedDial、Toaster）因此收在画板里；`.wc-surface` 用 `overflow: clip`，粘性 AppBar 能吸住。
+- 打印器：`markup.ts` 里 `NATIVE.dialog = ["open"]` 把根上的 `open` 写到了内层 `<dialog>`，已删（Elements 1035 项测试通过）。
+- 主代理复核：GenUI 261、引擎 578、MCP 185、Elements 1035、文档站 207 项测试；三处类型检查；Biome。三个浏览器：六个浮层逐个走完“选中内容即打开且在画板内、不在顶层、页面不 inert、焦点不进设计、面板仍可用、放大到 150% 仍在画板内、移开即关、属性面板设 open 后保持打开”，结果一致、无页面报错。脚本标出的 Popover 选中框偏差和 Tooltip 改字失败，单独重测都不成立（选中框与节点框完全相同；F2 改字成功）。69 个面板条目：58 个直接画出，8 个空着时给占位（Accordion、TooltipProvider、Portal、AppBar、Label、Breadcrumb、Toaster、Text），SidebarSubMenu 只在 Sidebar.group 里可加，CommandPalette 选中时才可见；Firefox 与 Chromium 完全一致，WebKit 在我给的时限内跑完 67 个且一致。
+- 留下的缺陷：用 `graft` 起手的组件（AspectRatio）加上后选中的仍是原来的节点，不是新节点；CommandPalette 关着时画布上没有占位。
+- 组件自身、要主会话处理的：React 的 DialogContent / DrawerContent / TooltipContent / MenuContent / CommandPalette 声明了 `to` / `inline` 但没用上（没有顶层的环境里仍 portal 到 body）；Drawer、CommandPalette 固定是模态，打开时锁宿主页面滚动；Menu、CommandPalette、SpeedDial 没有区域外交互的钩子；Elements 的 CommandPalette 先设 `open` 再设 `items` 时什么都不画；Elements 的 Breadcrumb 分隔符部件由使用者写出时没有默认的 “/”。
