@@ -293,9 +293,21 @@ export function boundaryless(): string[] {
   return found;
 }
 
+const outlined = (element: Element) => {
+  const style = getComputedStyle(element);
+  return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+};
+
 /**
  * Focusable elements that show no outline (the one indicator forced colors keep: box shadows are
  * dropped) when focused after a key press. Moves focus; the caller remounts afterwards.
+ *
+ * The outline is the focused element's own, or that of one of its direct children that is shown
+ * (visible, with a box) at that moment. WCAG 2.4.7 asks that focus be visible, not that the
+ * indicator be drawn on the focused element itself: a tree item takes focus on its `li` and its row
+ * draws the outline, so that an expanded parent's indicator does not go around its whole branch.
+ * Only a direct child counts, not any descendant, and only an outline: a box shadow or a
+ * background is wiped out when colors are forced.
  */
 export function focusWithoutIndicator(): string[] {
   const found: string[] = [];
@@ -305,9 +317,10 @@ export function focusWithoutIndicator(): string[] {
     if (!visible(element) || visuallyHidden(element)) continue;
     element.focus();
     if (document.activeElement !== element) continue;
-    const style = getComputedStyle(element);
-    const outlined = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
-    if (!outlined) found.push(a11y.describe(element));
+    const shown =
+      outlined(element) ||
+      Array.from(element.children).some((child) => visible(child) && outlined(child));
+    if (!shown) found.push(a11y.describe(element));
   }
   (document.activeElement as HTMLElement | null)?.blur?.();
   return found;

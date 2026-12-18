@@ -11,6 +11,12 @@
     touch-action: none;
     user-select: none;
     cursor: pointer;
+    /* What is placed by its inline-start edge (a thumb, a mark, a label) is centred on its place
+       by a shift of half its size: towards the start, which is the other way right to left. */
+    --wui-slider-centre: -50%;
+  }
+  .wui-slider:dir(rtl) {
+    --wui-slider-centre: 50%;
   }
   .wui-slider__track {
     position: relative;
@@ -33,7 +39,7 @@
   .wui-slider__thumb {
     position: absolute;
     inset-block-start: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(var(--wui-slider-centre), -50%);
     inline-size: 20px;
     block-size: 20px;
     border-radius: var(--wui-shape-radius-full);
@@ -63,7 +69,7 @@
     position: absolute;
     inset-block-end: calc(100% + var(--wui-spacing-2));
     inset-inline-start: 50%;
-    transform: translateX(-50%);
+    transform: translateX(var(--wui-slider-centre));
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-1);
     background-color: var(--wui-color-foreground);
@@ -90,18 +96,21 @@
     @keyframes wui-slider-tooltip-in {
       from {
         opacity: 0;
-        transform: translate(-50%, 4px);
+        transform: translate(var(--wui-slider-centre), 4px);
       }
       to {
         opacity: 1;
-        transform: translate(-50%, 0);
+        transform: translate(var(--wui-slider-centre), 0);
       }
     }
   }
 
   /* Vertical orientation — layout flips to the block axis. */
+  /* As wide as the thumb's touch area, with the track in the middle of it: the area stays inside
+     the slider on both sides, as the padding keeps it at the ends of a horizontal one. */
   .wui-slider--vertical {
-    inline-size: auto;
+    inline-size: fit-content;
+    justify-content: center;
     block-size: 160px;
     min-inline-size: var(--wui-size-target);
     min-block-size: auto;
@@ -121,7 +130,7 @@
   .wui-slider--vertical .wui-slider__thumb {
     inset-block-start: auto;
     inset-inline-start: 50%;
-    transform: translate(-50%, 50%);
+    transform: translate(var(--wui-slider-centre), 50%);
   }
 
   /* Marks */
@@ -132,14 +141,14 @@
     background-color: var(--wui-color-muted-foreground);
     border-radius: var(--wui-shape-radius-full);
     inset-block-start: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(var(--wui-slider-centre), -50%);
     pointer-events: none;
   }
   .wui-slider__mark-label {
     position: absolute;
     inset-block-start: calc(100% + var(--wui-spacing-2));
     inset-inline-start: 50%;
-    transform: translateX(-50%);
+    transform: translateX(var(--wui-slider-centre));
     font-size: var(--wui-font-size-xs);
     color: var(--wui-color-muted-foreground);
     white-space: nowrap;
@@ -147,7 +156,7 @@
   .wui-slider--vertical .wui-slider__mark {
     inset-block-start: auto;
     inset-inline-start: 50%;
-    transform: translate(-50%, 50%);
+    transform: translate(var(--wui-slider-centre), 50%);
   }
   .wui-slider--vertical .wui-slider__mark-label {
     inset-block-start: 50%;

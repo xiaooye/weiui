@@ -2,6 +2,7 @@
 @layer wui-elements {
   .wui-breadcrumb__list {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--wui-spacing-1);
     font-size: var(--wui-font-size-sm);

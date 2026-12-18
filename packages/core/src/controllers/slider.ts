@@ -295,8 +295,8 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
   /** Where a point along the track sits, as the logical inset that places it there. */
   const at = (value: number) =>
     orientation() === "vertical"
-      ? { insetBlockEnd: `${percent(value)}%` }
-      : { insetInlineStart: `${percent(value)}%` };
+      ? { "inset-block-end": `${percent(value)}%` }
+      : { "inset-inline-start": `${percent(value)}%` };
 
   return {
     ...baseController(store),
@@ -361,8 +361,8 @@ export function createSliderController<Value extends SliderValue = SliderValue>(
         attributes: semanticPart("slider", "range", { orientation: orientation() }),
         style:
           orientation() === "vertical"
-            ? { insetBlockEnd: `${start}%`, blockSize: `${end - start}%` }
-            : { insetInlineStart: `${start}%`, inlineSize: `${end - start}%` },
+            ? { "inset-block-end": `${start}%`, "block-size": `${end - start}%` }
+            : { "inset-inline-start": `${start}%`, "inline-size": `${end - start}%` },
       };
     },
     getThumbProps: (index) => {

@@ -1,11 +1,12 @@
 @layer wui-elements {
   .wui-stepper {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--wui-spacing-2);
   }
   .wui-stepper--vertical {
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: flex-start;
   }
   .wui-step {
@@ -114,6 +115,11 @@
     .wui-step__separator[data-completed]::before {
       forced-color-adjust: none;
       background-color: Highlight;
+    }
+    /* A step that can be pressed is a button: an outline gives it a button's shape. */
+    .wui-step[data-clickable]:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+      outline-offset: 2px;
     }
   }
 }

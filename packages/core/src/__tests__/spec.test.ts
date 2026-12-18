@@ -46,7 +46,22 @@ describe("component specification", () => {
     });
     expect(thumb?.attributes).toContainEqual({ name: "aria-valuenow" });
     expect(thumb?.listeners).toContain("keydown");
-    expect(thumb?.style).toContain("insetInlineStart");
+    expect(thumb?.style).toContain("inset-inline-start");
+  });
+
+  // The specification records every style property each part method gives, for every controller
+  // sample and variant (`check:spec` holds it to what the controllers do). A runtime that writes
+  // inline style text (Svelte, Elements) writes these names as they are: a camel-cased name is no
+  // CSS property there, and the browser drops the declaration without a word.
+  it("names every style property as CSS does: lower case with hyphens, or a custom property", () => {
+    const wrong = componentSpecs.flatMap((spec) =>
+      spec.parts.flatMap((part) =>
+        (part.style ?? [])
+          .filter((property) => !/^(--[A-Za-z0-9_-]+|-?[a-z]+(-[a-z]+)*)$/.test(property))
+          .map((property) => `${spec.name} ${part.name}: ${property}`),
+      ),
+    );
+    expect(wrong).toEqual([]);
   });
 
   it("asks for the arguments a part method cannot do without", () => {

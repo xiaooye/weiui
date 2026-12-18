@@ -277,5 +277,12 @@
     .wui-input-group[data-invalid] {
       border-width: var(--wui-shape-border-width-medium);
     }
+    /* A field in a group has no chrome of its own, and the group's ring is a soft tint: the
+       focused field itself shows an outline, inside the group's border. */
+    .wui-input-group .wui-input:focus-visible,
+    .wui-input.wui-input--with-addons:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }

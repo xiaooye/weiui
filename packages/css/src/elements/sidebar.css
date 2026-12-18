@@ -5,6 +5,8 @@
     /* The dynamic viewport: the browser's own bars come and go on a phone. */
     block-size: 100dvh;
     inline-size: 16rem;
+    /* Never wider than what holds it (a narrow viewport, large text). */
+    max-inline-size: 100%;
     background-color: var(--wui-color-background);
     border-inline-end: 1px solid var(--wui-color-border);
     box-shadow: var(--wui-elevation-2);

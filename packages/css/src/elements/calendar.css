@@ -1,11 +1,18 @@
 @layer wui-elements {
+  /* Seven day columns of the target size and the padding; narrower where the container is (a
+     320px viewport, large text): the columns then share the width, and the days and weekday names
+     take the text size their column has room for. */
   .wui-calendar {
-    inline-size: 320px;
+    container: wui-calendar / inline-size;
+    box-sizing: border-box;
+    inline-size: calc(7 * max(var(--wui-size-target), 2.75rem) + 2 * var(--wui-spacing-3));
+    max-inline-size: 100%;
     padding-block: var(--wui-spacing-3);
     padding-inline: var(--wui-spacing-3);
   }
   .wui-calendar__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     margin-block-end: var(--wui-spacing-3);
@@ -38,10 +45,11 @@
   }
   .wui-calendar__grid {
     inline-size: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
   }
   .wui-calendar__weekday {
-    font-size: var(--wui-font-size-xs);
+    font-size: min(var(--wui-font-size-xs), 5.5cqi);
     font-weight: var(--wui-font-weight-medium);
     color: var(--wui-color-muted-foreground);
     text-align: center;
@@ -51,9 +59,14 @@
     text-align: center;
     padding: 0;
   }
+  /* As wide as its column, up to the target size, and square; never under the compact target. */
   .wui-calendar__day-btn {
-    inline-size: max(var(--wui-size-target), 2.75rem);
-    block-size: max(var(--wui-size-target), 2.75rem);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: max(var(--wui-size-target), 2.75rem);
+    min-inline-size: var(--wui-size-target-compact);
+    aspect-ratio: 1;
+    padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -61,7 +74,7 @@
     border: none;
     background: none;
     cursor: pointer;
-    font-size: var(--wui-font-size-sm);
+    font-size: min(var(--wui-font-size-sm), 7.5cqi);
     color: var(--wui-color-foreground);
   }
   @media (hover: hover) {
@@ -104,10 +117,21 @@
   /* Year + month dropdowns */
   .wui-calendar__dropdowns {
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--wui-spacing-1);
     align-items: center;
+    min-inline-size: 0;
+  }
+  /* No room between the two month buttons: the choices take a line of their own below them. */
+  @container wui-calendar (inline-size < 18rem) {
+    .wui-calendar__dropdowns {
+      order: 1;
+      flex-basis: 100%;
+    }
   }
   .wui-calendar__select {
+    max-inline-size: 100%;
     padding-inline: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-1);
     font-size: var(--wui-font-size-sm);

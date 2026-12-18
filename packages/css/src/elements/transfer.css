@@ -1,11 +1,16 @@
 @layer wui-elements {
+  /* Two lists side by side with the move buttons between them; in a narrow container (see the
+     container query below) the three stack, and the buttons lie in a row. */
   .wui-transfer {
+    container: wui-transfer / inline-size;
     display: flex;
+    flex-wrap: wrap;
     align-items: stretch;
     gap: var(--wui-spacing-3);
   }
   .wui-transfer__list {
     flex: 1;
+    min-inline-size: 0;
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
     box-shadow: var(--wui-elevation-1);
@@ -15,8 +20,10 @@
   }
   .wui-transfer__header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    column-gap: var(--wui-spacing-2);
     padding-block: var(--wui-spacing-2);
     padding-inline: var(--wui-spacing-3);
     border-block-end: 1px solid var(--wui-color-border);
@@ -26,6 +33,8 @@
   }
   .wui-transfer__items {
     flex: 1;
+    /* overflow-block is not in every engine yet: the physical axis, horizontal writing assumed. */
+    overflow-y: auto;
     overflow-block: auto;
     max-block-size: 300px;
   }
@@ -81,11 +90,29 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
+  /* Stacked: source, the move buttons in a row, target. The arrows turn to point down to the
+     target and up to the source (their glyphs are mirrored in right-to-left text). */
+  @container wui-transfer (inline-size < 28rem) {
+    .wui-transfer__list,
+    .wui-transfer__actions {
+      flex-basis: 100%;
+    }
+    .wui-transfer__actions {
+      flex-flow: row wrap;
+    }
+    .wui-transfer__move-btn {
+      rotate: 90deg;
+    }
+    .wui-transfer__move-btn:dir(rtl) {
+      rotate: -90deg;
+    }
+  }
 
   .wui-transfer__header-label {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--wui-size-target);
+    min-inline-size: 0;
     gap: var(--wui-spacing-2);
     cursor: pointer;
   }

@@ -426,6 +426,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "arrows-move-by-a-step",
       "page-keys-move-by-ten-steps",
       "home-end-move-to-min-and-max",
+      "thumb-is-placed-at-its-value",
       "value-stays-within-bounds",
       "range-thumbs-move-on-their-own",
       "range-thumbs-bound-each-other",

@@ -96,6 +96,35 @@ export const sliderScenarios = defineScenarios("Slider", [
     },
   },
   {
+    id: "thumb-is-placed-at-its-value",
+    title:
+      "A thumb sits on the track where its value is: towards the inline end as the value grows, at the track's ends for the minimum and the maximum",
+    fixture: "slider",
+    async run(t) {
+      await t.mount("slider");
+      const volume = thumb(t, "Volume");
+      const track = volume.parentElement;
+      if (track === null) throw new Error("The Volume thumb has no track around it");
+      // Where the page is laid out (a browser): a test DOM has no positions to read.
+      const placed = (fraction: number, when: string) => {
+        const at = t.inlinePosition(volume, track);
+        if (at === undefined) return;
+        expect.that(
+          Math.abs(at - fraction) < 0.02,
+          `${when}, the Volume thumb is ${Math.round(at * 100)}% along its track, not ${fraction * 100}%`,
+        );
+      };
+      placed(0.4, "At 40 of 100");
+      await t.tab();
+      await t.press("End");
+      valueIs(volume, 100, "after End");
+      placed(1, "At the maximum");
+      await t.press("Home");
+      valueIs(volume, 0, "after Home");
+      placed(0, "At the minimum");
+    },
+  },
+  {
     id: "value-stays-within-bounds",
     title: "No key takes the value past the minimum or the maximum",
     fixture: "slider",

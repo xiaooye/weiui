@@ -222,7 +222,33 @@ async function axe(page: Page, contrast: boolean) {
       const engine = (window as unknown as { axe: { run(...args: unknown[]): Promise<unknown> } })
         .axe;
       const results = (await engine.run(document, options)) as { violations: AxeViolation[] };
-      return results.violations;
+      // The thumbs of one range slider sit where their values are: values that are close put the
+      // thumbs on each other, whatever their size, and no layout can keep them 24px apart. That
+      // is the control's own geometry (WCAG 2.5.8's "essential" exception), as `sameRange` in
+      // src/page/audits.ts has it for the 44px audit. A target-size violation is left out only
+      // when every node it names is a thumb (`role="slider"`) of the same slider (the same
+      // track); with any other node in it, the whole violation is reported as it is.
+      const thumbsOfOneRange = (violation: AxeViolation) => {
+        const thumbs = violation.nodes.map((node) =>
+          node.target.length === 1 && typeof node.target[0] === "string"
+            ? document.querySelector(node.target[0])
+            : null,
+        );
+        const track = thumbs[0]?.parentElement ?? null;
+        return (
+          thumbs.length > 1 &&
+          track !== null &&
+          thumbs.every(
+            (thumb) =>
+              thumb !== null &&
+              thumb.getAttribute("role") === "slider" &&
+              thumb.parentElement === track,
+          )
+        );
+      };
+      return results.violations.filter(
+        (violation) => !(violation.id === "target-size" && thumbsOfOneRange(violation)),
+      );
     },
     {
       runOnly: { type: "tag", values: AXE_TAGS },

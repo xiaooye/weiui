@@ -48,6 +48,16 @@
   .wui-file-upload__dropzone[aria-disabled="true"] {
     cursor: not-allowed;
   }
+  @media (forced-colors: active) {
+    /* The button in the zone draws nothing of its own: an outline gives it a button's shape. */
+    .wui-file-upload__dropzone:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+      outline-offset: -1px;
+    }
+    .wui-file-upload__dropzone[aria-disabled="true"]:not(:focus-visible) {
+      outline-color: GrayText;
+    }
+  }
   .wui-file-upload__text {
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);

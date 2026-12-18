@@ -62,7 +62,7 @@
 
 - ~~**新版主页**~~ —— 已取消（2026-12-18 用户决定不做）。现有主页保持原样。
 - [x] **网站对 AI 代理就绪**（2026-12-18 写完：`check:agents` 对构建后的站点核对 14 项全过，已进 `verify`；设计见 `docs/design/agent-readiness.md`；未提交；部署、DNS 记录、重扫是用户的事）（2026-12-17 用户提出，依据 Cloudflare 的诊断清单：Markdown 协商、API 目录、Link 头、MCP Server Card、WebMCP、Skills Index 等；适用项全做，不适用项写明原因）。里程碑一，与新版主页同做。细节见 `SUBAGENT-PLAN.md` 的 I-2。
-- [ ] **浏览器审计的三个项目还有 116 条新发现**（2026-12-18 闸门首次在最终代码上跑出）：重排 `chromium-reflow` 66 条（320px 宽时横向滚动或伸出视口：calendar、transfer、stepper、sidebar、toast、input-otp、radio-group、toggle-group、button-group、breadcrumb）、强制颜色 `chromium-forced-colors` 48 条（无边界：color-picker 的滑块、chip、file-upload、input、input-number、stepper、tree-view）、`chromium-rtl` 2 条（slider）。都是 WCAG 2.2 AA 范围内的真问题，修在 CSS；不记进 known。里程碑一。
+- [x] **浏览器审计的三个项目的 116 条发现已清零**（2026-12-18）：重排 66、强制颜色 48、从右到左 2，修在 CSS；其间查出并修掉 Svelte / Elements 的 Slider 不定位（Core 的 style 键写成了驼峰），加了两道防线（Core 的 style 键名测试、`Slider/thumb-is-placed-at-its-value` 场景）。主会话独立跑：十个项目 14661 条全过；`pnpm verify` 通过。`known/` 里只有 WebKit 的 5 条引擎行为 × 4 个运行时。
 - [ ] **单个组件的引入体积**（2026-12-18 闸门时量出：Vue 的 Button 单独引入 25.0 kB，生成前 0.9 kB；React 的 Dialog 37.6 kB，生成前 19.3 kB）。文案表按组件切开、绑定里读取与 Provider 分开、AI 的模块只经 `*/ai` 进入、播报与诊断按需。里程碑一。细节与目标预算见 `SUBAGENT-PLAN.md` 的 I-6。
 - [ ] **运行时支持补齐**（2026-12-18 用户指出）：Elements 的 23 个视觉组件、Vue / Svelte / Elements 的 Portal；Editor、DataTable、Chart 按架构规则只在 React，总览表单列说明。完成后除这三个外全部四个运行时可用，并成为 `check:parity` 的规则。里程碑一。细节见 `SUBAGENT-PLAN.md` 的 I-5。
 - [ ] **无障碍是 WeiUI 自己的能力：组件层面保证 WCAG 2.2 AA**（2026-12-18 用户定的目标：全用 WeiUI 组件，开发者不必再担心无障碍；级别先说 AAA，随后放宽为 AA，AAA 能做到的照做并单列）。逐条对照表写明哪些由 WeiUI 保证、哪些归使用者；每条保证都有自动检查。里程碑一。细节见 `SUBAGENT-PLAN.md` 的 I-4。
@@ -98,6 +98,7 @@
 
 - [ ] 所有检查进任务图并可缓存；只测受影响的包和改动的文件；轻重分层；CI 远程缓存、分片、取消旧运行；测试耗时报告；增量构建和每个 PR 的体积报告。
 - [~] 测试原子化（每个组件一个测试文件）：各运行时正在拆。
+- [x] 浏览器测试只跑受影响的部分：`pnpm test:browser:affected` / `test:browser:plan --json`（`scripts/browser-affected.mjs`，映射从仓库现读，19 条脚本测试，已进 `verify`）。单个组件的样式改动跑全量的 8%，控制器 2%。
 
 ### 还没关注到的环节（2026-12-17，细节见 `SUBAGENT-PLAN.md` 的 H-1 … H-9）
 

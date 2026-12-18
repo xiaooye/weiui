@@ -166,6 +166,13 @@ export interface Driver {
    */
   scrollTo(element: Element, distanceFromEnd: number): Promise<void>;
   /**
+   * Where the centre of `element` lies along the inline axis of `within`, as the page is laid out:
+   * 0 at its inline-start edge, 1 at its inline-end edge (right to left, counted from the right).
+   * `undefined` where nothing is laid out (a test DOM, whose boxes are all empty): a scenario
+   * checks a position only where there is one.
+   */
+  inlinePosition(element: Element, within: Element): number | undefined;
+  /**
    * What the announcer's live regions (`data-wui-component="announcer"`) held since the fixture
    * was mounted, in order, each text once each time it was written; only one region's with
    * `priority`.
@@ -900,6 +907,16 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
       await step(() => {
         fireCarrying(target, accepted ? "drop" : "dragleave", drag, "dataTransfer", transfer);
       });
+    },
+    inlinePosition(element, within) {
+      assertAlive(element);
+      assertAlive(within);
+      const frame = within.getBoundingClientRect();
+      if (frame.width === 0) return undefined;
+      const box = element.getBoundingClientRect();
+      const centre = box.left + box.width / 2;
+      const rtl = view.getComputedStyle(within).direction === "rtl";
+      return (rtl ? frame.right - centre : centre - frame.left) / frame.width;
     },
     async scrollTo(element, distanceFromEnd) {
       assertAlive(element);

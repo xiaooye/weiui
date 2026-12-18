@@ -124,12 +124,12 @@ describe("slider: several thumbs", () => {
 
   it("fills between the outermost thumbs, or from the start for one thumb", () => {
     expect(slider({ defaultValue: [20, 70] }).getRangeProps().style).toEqual({
-      insetInlineStart: "20%",
-      inlineSize: "50%",
+      "inset-inline-start": "20%",
+      "inline-size": "50%",
     });
     expect(slider({ defaultValue: [40], orientation: "vertical" }).getRangeProps().style).toEqual({
-      insetBlockEnd: "0%",
-      blockSize: "40%",
+      "inset-block-end": "0%",
+      "block-size": "40%",
     });
   });
 
@@ -282,7 +282,7 @@ describe("slider: ARIA and data", () => {
         "data-wui-component": "slider",
         "data-part": "thumb",
       },
-      style: { insetInlineStart: "40%" },
+      style: { "inset-inline-start": "40%" },
     });
     expect(controller.formatValue(42)).toBe("42%");
     expect(slider().formatValue(42)).toBe("42");
@@ -317,7 +317,7 @@ describe("slider: ARIA and data", () => {
   it("places a mark along the track, hidden from assistive technology", () => {
     expect(slider({ orientation: "vertical" }).getMarkProps(25)).toEqual({
       attributes: expect.objectContaining({ "aria-hidden": "true", "data-part": "mark" }),
-      style: { insetBlockEnd: "25%" },
+      style: { "inset-block-end": "25%" },
     });
   });
 });

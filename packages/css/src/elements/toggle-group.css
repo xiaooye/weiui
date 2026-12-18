@@ -1,6 +1,8 @@
 @layer wui-elements {
   .wui-toggle-group {
     display: inline-flex;
+    flex-wrap: wrap;
+    max-inline-size: 100%;
     gap: var(--wui-spacing-1);
     padding: var(--wui-spacing-1);
     background-color: var(--wui-surface-sunken);

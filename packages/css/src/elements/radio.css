@@ -1,9 +1,10 @@
 @layer wui-elements {
   .wui-radio-group {
     display: inline-flex;
-    flex-direction: row;
+    flex-flow: row wrap;
     gap: var(--wui-spacing-4);
     align-items: center;
+    max-inline-size: 100%;
   }
   .wui-radio-group--vertical {
     flex-direction: column;
@@ -16,6 +17,7 @@
     align-items: flex-start;
     gap: var(--wui-spacing-1);
     min-block-size: var(--wui-size-target);
+    max-inline-size: 100%;
     cursor: pointer;
   }
   /* Elements writes the control and its label straight into the item, with no row around them:

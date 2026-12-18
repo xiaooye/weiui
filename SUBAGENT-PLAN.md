@@ -7,7 +7,8 @@
 - 分支 `refactor/core-behavior`。远端（`xiaooye/weiui`）仍停在 `cbc61e0`（2026-12-17 那一次经用户放行的推送）；之后的提交只在本地。没有 PR，`main` 未动（`b661c0d`）。**再推送需要用户新的明确指示。**
 - 2026-12-18 夜：生成组件这一整波已过闸门并本地提交（提交说明以 "feat: every runtime component generated from Core blueprints" 开头）。闸门由主会话独立跑：`pnpm verify` 全部步骤通过；浏览器测试十个项目 14641 条里 14525 过、116 败——chromium、firefox、webkit、chromium-touch、reduced-motion、dark、contrast-more 七个项目全过，败的全在 reflow（66）、forced-colors（48）、rtl（2）三个审计项目，见 ROADMAP 的对应条目。
 - 运行时对等（注册表 86 个）：react 86、vue 82、svelte 82、elements 59。缺口见 I-5。
-- 没有在跑的子代理。接下来的顺序：审计三项目的 116 条 → 浏览器测试只跑受影响部分 → I-5 + I-6 → I-3、I-4 → G 组、D-1 及其余 → 里程碑一核对 → 里程碑二。
+- 2026-12-18 深夜：审计三项目的 116 条已清零并提交；浏览器十个项目 14661 条全过（主会话独立跑），`verify` 通过。`test:browser:affected` 已有（提交 `4dbe8ba8`）。
+- 接下来的顺序：I-5 + I-6 → I-3、I-4 → G 组、D-1 及其余 → 里程碑一核对 → 里程碑二。
 - `refs/backup/wave10-pre-integration`（`78bf1b9`）和 stash "parked: hand-written runtime ports" 都已无用：前者在本次提交后可删，后者作废不要恢复。删除属于破坏性操作，留给用户点头后做。
 - 已发布的包名定为 `@wx-dev/ui`（配套 `@wx-dev/ui-cli`、`@wx-dev/ui-mcp`），版本 0.1.0，首次发布步骤在 `RELEASING.md`。
 - Firefox 148 和 WebKit 26.4 已装好（Playwright 自带的解压在本机 Node 26 上会卡死，是用 Windows 的 `tar.exe` 手工解压到 `ms-playwright` 缓存的；以后重装照此办）。
@@ -172,6 +173,17 @@ ROADMAP "没开始" 的每一项都在范围内，按下面的顺序排在蓝图
 - 默认即合规：组件的默认值必须是 AAA 的那个；能把它弄坏的用法由诊断在开发时指出（已有 WUI1xx/2xx 诊断体系，补齐到对照表里每条「使用者可弄坏」的地方），`check_usage`（MCP）同步，这样写代码的代理也被拦住。
 - 检查：对照表里每条「由 WeiUI 保证」都指向一个自动检查（场景、axe 的 AAA 规则集、令牌校验、尺寸与焦点的浏览器测量），没有检查的条目不算保证；进 `verify` 和三引擎浏览器测试。真实读屏软件的人工验证仍是用户本人的事（已在清单）。
 - 发现的缺口逐个修在 Core / 蓝图 / CSS / 令牌里，再重新生成，不在某个运行时里补。
+
+**I-4 的对照表已写出（2026-12-18，`docs/design/wcag.md`，子代理只读仓库写成，主会话尚未逐条复核）**：A 31 条（4.1.1 已废止另列）、AA 24 条、AAA 31 条。A+AA 55 条的归属：WeiUI 保证 28、提供手段 12、纯内容 15。28 条保证里自动检查完整 13、部分 8、没有 7（1.3.2、2.3.1、2.5.2、2.5.3、2.5.4、1.3.4、2.4.11）。**在补上检查之前，后 15 条不算保证。** 缺口 29 条（检查 19、诊断 10）就是这一项的工作单，按文件里 G-01… 的顺序做；最要紧的：
+
+- G-02 Tooltip 内容不可悬停（1.4.13，行为缺陷，修在 Core 并加场景）。
+- G-04 WUI102/103/104/108 只有 React 会报：诊断要在 Core 或各运行时绑定里对四个运行时都生效。
+- G-03 焦点指示只在 forced-colors 项目、只查初始状态：扩到常规 / 暗色 / 高对比，并沿场景走。
+- G-05 Splitter 没有单指逐步调整（2.5.7）；场景驱动加按坐标点击后补 Slider 点轨道、ColorPicker 点色域。
+- G-06 焦点不被遮挡（2.4.11）、G-07 文本间距（1.4.12）、G-08 渲染后的非文本对比（1.4.11）各加一个审计。
+- 诊断：`check_usage` 只读 JSX（要读 Vue / Svelte 模板和 HTML）；表单控件无标签没有静态规则；WUI005 只管 Dialog 和 Drawer。
+- 声明页与代码不符 18 处（文件末尾 "Discrepancies found"）：声明页改为由 `wcag.md` 生成，`accessibility/page.mdx` 里手写的 CSS 示例和逐组件清单改为从样式表 / 规范取。browser-tests 的 README、`playwright.config.ts` 注释、ROADMAP 里残留的"AAA contrast"说法要改。
+- 对外公开前，条目名称与级别要对照 W3C 正式清单核一遍（子代理不能联网，凭记忆写的；这一步可由主会话联网核对）。
 
 ### I-5 运行时支持补齐（里程碑一；2026-12-18 用户指出组件总览表里"支持不全"）
 

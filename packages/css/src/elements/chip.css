@@ -191,8 +191,25 @@
     .wui-chip__action:disabled {
       color: GrayText;
     }
+    /* The button that is pressed shows the focus itself. It reaches the chip's frame on the sides
+       where nothing stands beside it (the layout is the same), so its outline follows the frame. */
     .wui-chip:has(> .wui-chip__action:focus-visible) {
-      outline-color: Highlight;
+      outline: none;
+    }
+    .wui-chip__action {
+      border-radius: inherit;
+    }
+    .wui-chip__action:first-child {
+      margin-inline-start: calc(-1 * var(--wui-chip-padding-inline));
+      padding-inline-start: var(--wui-chip-padding-inline);
+    }
+    .wui-chip__action:last-child {
+      margin-inline-end: calc(-1 * var(--wui-chip-padding-inline));
+      padding-inline-end: var(--wui-chip-padding-inline);
+    }
+    .wui-chip__action:focus-visible {
+      outline: 3px solid Highlight;
+      outline-offset: 2px;
     }
   }
 }

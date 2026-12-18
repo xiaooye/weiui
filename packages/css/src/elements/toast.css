@@ -27,7 +27,8 @@
     flex-direction: column;
     gap: var(--wui-spacing-2);
     max-inline-size: 420px;
-    inline-size: 100%;
+    /* The viewport's width less the offset on both sides: it stays inside a narrow viewport. */
+    inline-size: calc(100% - 2 * var(--wui-toaster-inline));
     pointer-events: none;
   }
   .wui-toaster > * {
