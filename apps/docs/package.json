@@ -22,6 +22,7 @@
     "@weiui/composer-engine": "workspace:*",
     "@weiui/core": "workspace:*",
     "@weiui/css": "workspace:*",
+    "@weiui/genui": "workspace:*",
     "@weiui/icons": "workspace:*",
     "@weiui/react": "workspace:*",
     "@weiui/tokens": "workspace:*",

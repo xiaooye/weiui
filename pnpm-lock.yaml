@@ -46,6 +46,9 @@ importers:
       '@weiui/css':
         specifier: workspace:*
         version: link:../../packages/css
+      '@weiui/genui':
+        specifier: workspace:*
+        version: link:../../packages/genui
       '@weiui/icons':
         specifier: workspace:*
         version: link:../../packages/icons

@@ -2,6 +2,7 @@
   .wc-editor {
     --wc-line: 1px solid var(--wui-color-border);
     --wc-radius: var(--wui-shape-radius-md);
+    --wc-focus: 2px solid var(--wui-color-primary);
     color: var(--wui-color-foreground);
   }
   .wc-editor .wc-row {
@@ -21,23 +22,41 @@
     padding-block: var(--wui-spacing-3);
     border-block: var(--wc-line);
   }
-  .wc-editor button:not(.wc-board *),
-  .wc-editor input:not([type="checkbox"]) {
+  .wc-editor button:not(.wc-design *),
+  .wc-editor input:not([type="checkbox"], .wc-design *),
+  .wc-editor .wui-select__trigger:not(.wc-design *) {
     min-block-size: 44px;
   }
+  .wc-editor button:not(.wc-board *) {
+    min-inline-size: 44px;
+  }
+  .wc-visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .wc-editor :focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+
+  /* Three panels: palette, canvas, layers with the inspector. */
   .wc-layout {
     display: grid;
-    grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr) minmax(14rem, 1.2fr);
-    min-block-size: 30rem;
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr) minmax(16rem, 1.2fr);
+    min-block-size: 32rem;
     border-block-end: var(--wc-line);
   }
   .wc-editor .wc-panel {
     display: flex;
     flex-direction: column;
-    gap: var(--wui-spacing-3);
+    gap: var(--wui-spacing-4);
     padding: var(--wui-spacing-4);
     min-inline-size: 0;
-    max-block-size: 70vh;
+    max-block-size: 80vh;
     overflow: auto;
   }
   .wc-panel h2 {
@@ -46,17 +65,35 @@
     margin: 0;
     font-weight: 600;
   }
-  .wc-panel h2:not(:first-child) {
+  .wc-panel h3 {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0;
+    font-weight: 600;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wc-panel section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    min-inline-size: 0;
+  }
+  .wc-panel section + section {
     border-block-start: var(--wc-line);
     padding-block-start: var(--wui-spacing-4);
   }
-  .wc-panel label:not(.wui-switch__label),
-  .wc-json {
-    display: grid;
-    gap: var(--wui-spacing-1);
-    font-size: 0.9rem;
+  .wc-panel ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
-  .wc-editor textarea {
+  .wc-label,
+  .wc-json {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .wc-editor textarea:not(.wc-design *) {
     font: inherit;
     padding: var(--wui-spacing-2);
     color: inherit;
@@ -67,67 +104,68 @@
     box-sizing: border-box;
     resize: vertical;
   }
-  .wc-palette {
+
+  /* Palette */
+  .wc-palette .wc-group ul {
     display: grid;
     gap: var(--wui-spacing-1);
   }
-  .wc-layers,
-  .wc-layers ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .wc-palette button,
-  .wc-layers button {
-    display: block;
-    inline-size: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    text-align: start;
-    color: inherit;
-    font: inherit;
-    font-size: 0.9rem;
-    border: 1px solid transparent;
-    background: none;
+  .wc-palette .wc-group.wc-group-context {
+    padding: var(--wui-spacing-2);
+    border: 1px dashed var(--wui-color-primary);
     border-radius: var(--wc-radius);
-    padding-inline: var(--wui-spacing-2);
-    cursor: pointer;
   }
-  .wc-palette button {
-    border: var(--wc-line);
+  .wc-editor .wc-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    inline-size: 100%;
+    block-size: auto;
+    padding-block: var(--wui-spacing-1);
+    text-align: start;
+    white-space: normal;
     touch-action: none;
     cursor: grab;
   }
-  .wc-palette button [aria-hidden] {
-    margin-inline-end: var(--wui-spacing-2);
+  .wc-entry .wui-button-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-inline-size: 0;
+  }
+  .wc-entry-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .wc-entry-name [aria-hidden] {
     color: var(--wui-color-primary);
   }
-  .wc-palette button:hover,
-  .wc-layers button:hover,
-  .wc-layers button[aria-pressed="true"] {
-    background: var(--wui-color-muted);
-  }
-  .wc-layers .wui-button-label {
-    display: block;
+  .wc-entry-description {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--wui-color-muted-foreground);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
-  .wc-layers button[aria-pressed="true"] {
-    border-color: var(--wui-color-primary);
-  }
+
+  /* Canvas */
   .wc-board {
     min-inline-size: 0;
-    padding: clamp(1rem, 3vw, 3rem);
+    padding: clamp(0.5rem, 3vw, 2.5rem);
     border-inline: var(--wc-line);
     overflow: auto;
+    max-block-size: 80vh;
     background-color: var(--wui-color-muted);
     background-image: radial-gradient(var(--wui-color-border) 1px, transparent 1px);
     background-size: 16px 16px;
   }
-  .wc-editor .wui-composer__stage {
+  .wc-stage {
     margin-inline: auto;
-    max-inline-size: 38rem;
+    max-inline-size: 42rem;
     min-inline-size: 0;
     padding: var(--wui-spacing-4);
     background: var(--wui-color-background);
@@ -135,100 +173,217 @@
     border-radius: var(--wc-radius);
     box-shadow: var(--wui-shadow-sm);
   }
-  .wc-editor [data-node] {
+  .wc-surface {
     position: relative;
-    min-inline-size: 0;
-    min-block-size: 1.5rem;
+    min-block-size: 20rem;
+  }
+  .wc-design {
     overflow-wrap: anywhere;
-    touch-action: none;
+  }
+  /* An empty container still has room to drop into. */
+  .wc-design div[data-genui-node]:empty {
+    min-block-size: 3rem;
+    outline: 1px dashed var(--wui-color-border);
+    outline-offset: -1px;
+  }
+  .wc-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     cursor: grab;
+    touch-action: none;
     user-select: none;
+  }
+  [data-dragging] .wc-overlay {
+    cursor: grabbing;
+  }
+  .wc-overlay > * {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: none;
     border-radius: var(--wc-radius);
   }
-  .wc-editor [data-stack] {
-    outline: 1px dashed var(--wui-color-border);
-  }
-  .wc-editor [data-stack]:has(> .wc-design-content > .wui-stack > .wc-empty) {
-    min-inline-size: 4rem;
-    min-block-size: 4rem;
-  }
-  .wc-editor [data-node]:has(> textarea) {
-    user-select: text;
-    touch-action: auto;
-    cursor: text;
-  }
-  .wc-editor .wui-composer__stage > [data-stack] {
-    min-block-size: 21rem;
-  }
-  .wc-editor [data-node]:hover:not(:has([data-node]:hover)) {
+  .wc-hover {
     outline: 1px dashed var(--wui-color-primary);
   }
-  .wc-editor [data-node][data-selected],
-  .wc-editor [data-node][data-receive] {
+  .wc-selection {
     outline: 2px solid var(--wui-color-primary);
-    outline-offset: 2px;
+    outline-offset: 1px;
   }
-  /* The drag handle must stretch its content just like a direct Stack child. */
-  .wc-editor .wc-design-content[inert] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    pointer-events: none;
+  .wc-drop {
+    outline: 2px dashed var(--wui-color-primary);
+    background: color-mix(in srgb, var(--wui-color-primary) 8%, transparent);
   }
-  /* Overlay the candidate edge without moving the boxes used for pointer hit testing. */
-  .wc-board [data-insertion]::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: 1;
-    border-radius: var(--wc-radius);
+  .wc-line {
     background: var(--wui-color-primary);
   }
-  .wc-board [data-insertion^="block"]::after {
-    inset-inline: 0;
-    block-size: 3px;
-  }
-  .wc-board [data-insertion^="inline"]::after {
-    inset-block: 0;
-    inline-size: 3px;
-  }
-  .wc-board [data-insertion="block-start"]::after {
-    inset-block-start: -2px;
-  }
-  .wc-board [data-insertion="block-end"]::after {
-    inset-block-end: -2px;
-  }
-  .wc-board [data-insertion="inline-start"]::after {
-    inset-inline-start: -2px;
-  }
-  .wc-board [data-insertion="inline-end"]::after {
-    inset-inline-end: -2px;
-  }
-  .wc-position {
+  .wc-tag {
     position: absolute;
-    inset-block-start: -1rem;
-    inset-inline-start: 0;
-    background: var(--wui-color-background);
-    color: var(--wui-color-primary);
-    border: 1px solid currentColor;
-    border-radius: var(--wc-radius);
-    padding-inline: 0.5rem;
-    pointer-events: none;
-    z-index: 1;
+    inset-block-end: 100%;
+    inset-inline-start: -2px;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius) var(--wc-radius) 0 0;
   }
-  .wc-empty {
+  .wc-editor .wc-inline-edit {
+    position: absolute;
+    z-index: 2;
+    max-inline-size: 100%;
+    box-shadow: var(--wui-shadow-md);
+    border: 2px solid var(--wui-color-primary);
+  }
+  .wc-stage:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 3px;
+  }
+
+  /* Layer tree */
+  .wc-layers [role="tree"] {
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    padding-block: var(--wui-spacing-1);
+  }
+  .wc-layer:focus-visible {
+    outline: none;
+  }
+  .wc-layer:focus-visible > .wc-layer-row {
+    outline: var(--wc-focus);
+    outline-offset: -2px;
+  }
+  .wc-layer-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    min-block-size: 44px;
+    padding-inline-end: var(--wui-spacing-2);
+    border-inline-start: 3px solid transparent;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    font-size: 0.875rem;
+  }
+  .wc-layer-row:hover {
+    background: var(--wui-color-muted);
+  }
+  .wc-layer[aria-selected="true"] > .wc-layer-row {
+    background: var(--wui-color-muted);
+    border-inline-start-color: var(--wui-color-primary);
+    font-weight: 600;
+  }
+  .wc-twisty {
+    flex: none;
     display: grid;
     place-items: center;
-    text-align: center;
-    min-block-size: 3rem;
-    font-size: 0.9rem;
+    inline-size: 44px;
+    block-size: 44px;
     color: var(--wui-color-muted-foreground);
   }
-  .wc-editor .wui-composer__stage > [data-stack] > .wc-design-content > .wui-stack > .wc-empty {
-    min-block-size: 18rem;
+  .wc-layer-name {
+    flex: none;
+    font-size: 0.8rem;
   }
+  .wc-layer-caption {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--wui-color-muted-foreground);
+    font-weight: 400;
+  }
+  .wc-layer-slot {
+    flex: none;
+    margin-inline-start: var(--wui-spacing-1);
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-row[data-drop]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+    background: var(--wui-color-primary);
+    block-size: 3px;
+  }
+  .wc-layer-row[data-drop="before"]::after {
+    inset-block-start: -1px;
+  }
+  .wc-layer-row[data-drop="after"]::after {
+    inset-block-end: -1px;
+  }
+  .wc-layer-row[data-drop="into"] {
+    outline: 2px dashed var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-layer-row[data-drop="into"]::after {
+    content: none;
+  }
+
+  /* Inspector */
+  .wc-inspector h2 code,
+  .wc-inspector h3 {
+    overflow-wrap: anywhere;
+  }
+  .wc-field {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    padding-block: var(--wui-spacing-2);
+    border-block-start: var(--wc-line);
+  }
+  .wc-field[data-invalid] {
+    border-inline-start: 3px solid var(--wui-color-destructive);
+    padding-inline-start: var(--wui-spacing-2);
+  }
+  .wc-field-state {
+    justify-content: space-between;
+  }
+  .wc-help,
+  .wc-hint {
+    margin: 0;
+    font-size: var(--wui-font-size-sm);
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .wc-hint {
+    margin-block: var(--wui-spacing-2);
+  }
+  .wc-issue,
+  .wc-refused {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--wui-color-destructive);
+    overflow-wrap: anywhere;
+  }
+  .wc-refused {
+    padding: var(--wui-spacing-3);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+  }
+  .wc-refused ul {
+    margin: 0;
+    padding-inline-start: var(--wui-spacing-5);
+  }
+  .wc-notice {
+    margin: 0;
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    font-size: 0.875rem;
+    border: 1px solid var(--wui-color-border);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-muted);
+  }
+
+  /* Other modes */
   .wc-preview {
     display: block;
-    inline-size: min(100%, 38rem);
+    inline-size: min(100%, 42rem);
     block-size: 65vh;
     min-block-size: 20rem;
     margin-inline: auto;
@@ -247,39 +402,40 @@
     background: var(--wui-color-muted);
     border-radius: var(--wc-radius);
   }
-  .wc-hint {
-    color: var(--wui-color-muted-foreground);
-    font-size: var(--wui-font-size-sm);
-    margin-block: var(--wui-spacing-1);
-  }
   .wc-status {
     margin-block: var(--wui-spacing-2) 0;
     font-size: 0.9rem;
     min-block-size: 1.5em;
     overflow-wrap: anywhere;
   }
-  @media (max-width: 60rem) {
+
+  @media (max-width: 64rem) {
     .wc-layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
     .wc-board {
       grid-column: 1 / -1;
       grid-row: 1;
+      border-inline: 0;
+      border-block-end: var(--wc-line);
     }
     .wc-editor .wc-panel {
-      max-block-size: none;
+      max-block-size: 70vh;
     }
   }
-  @media (max-width: 36rem) {
+  @media (max-width: 40rem) {
     .wc-layout {
       grid-template-columns: minmax(0, 1fr);
     }
-    .wc-palette {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .wc-stage {
+      padding: var(--wui-spacing-2);
     }
-    .wc-editor .wui-composer__stage > [data-stack],
-    .wc-editor .wui-composer__stage > [data-stack] > .wc-design-content > .wui-stack > .wc-empty {
-      min-block-size: 9rem;
+    .wc-surface {
+      min-block-size: 12rem;
+    }
+    .wc-editor .wc-panel {
+      max-block-size: none;
+      padding-inline: 0;
     }
   }
 }

@@ -1,266 +1,296 @@
 "use client";
 
 import {
-  type Command,
-  type Component,
-  catalog,
-  components,
+  type Box,
   type Document as DesignDocument,
   type Destination,
-  dropAt,
-  isContainer,
-  isDrag,
-  type Point,
-  type RenderNode,
+  type Language,
+  revisionOf,
+  rules,
 } from "@weiui/composer-engine";
-import { Button, Textarea } from "@weiui/react";
-import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { parts } from "../../../generated/composer/react";
-import { messagesOf } from "../../../i18n";
+import type { GenDocumentInput } from "@weiui/genui";
+import { GenUI } from "@weiui/genui/react";
+import { standardComponents } from "@weiui/genui/react/standard";
+import { Textarea } from "@weiui/react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { format, messagesOf } from "../../../i18n";
+import {
+  dropLine,
+  hitAt,
+  measureBoxes,
+  nodeOf,
+  revealed,
+  stretchRoot,
+  textOf,
+  within,
+} from "./model";
 
-type Source = { component: Component } | { id: string };
-interface Gesture {
-  source: Source;
-  start: Point;
-  pointer: number;
-  moved: boolean;
+interface Layout {
+  key: string;
+  /** Boxes relative to the surface, so they move with it when the board scrolls. */
+  boxes: Map<string, Box>;
+  rtl: boolean;
+  signature: string;
 }
+
 interface Props {
   doc: DesignDocument;
-  plan: RenderNode;
   selected: string;
-  zh: boolean;
-  run(command: Command): void;
-  onSelect(id: string): void;
-  onInsert(component: Component, at?: Destination): void;
-  onMove(id: string, at: Destination): void;
-  layers: ReactNode;
-  inspector: ReactNode;
+  locale: Language;
+  surface: RefObject<HTMLDivElement | null>;
+  drop?: Destination;
+  editing?: string;
+  onEditDone(value: string | undefined): void;
+  onPress(e: PointerEvent, id: string): void;
+  onEdit(id: string): void;
+  onHidden(hidden: boolean): void;
+  onKeyDown(e: KeyboardEvent): void;
 }
 
-function content(node: RenderNode, children: ReactNode) {
-  const Part = parts[node.component];
-  if (node.checked !== undefined) return <Part {...node.props} defaultChecked={node.checked} />;
-  return <Part {...node.props}>{isContainer(node.component) ? children : node.text}</Part>;
-}
+// Measured geometry is physical: the overlay is placed with the same physical offsets.
+const style = (box: Box) => ({
+  left: box.left,
+  top: box.top,
+  width: Math.max(0, box.right - box.left),
+  height: Math.max(0, box.bottom - box.top),
+});
 
+/**
+ * The design, drawn by GenUI's own React renderer and inert; one overlay above it hit-tests the
+ * pointer against the measured boxes and draws selection, hover and the drop indicator.
+ */
 export function Canvas({
   doc,
-  plan,
   selected,
-  zh,
-  run,
-  onSelect,
-  onInsert,
-  onMove,
-  layers,
-  inspector,
+  locale,
+  surface,
+  drop,
+  editing,
+  onEditDone,
+  onPress,
+  onEdit,
+  onHidden,
+  onKeyDown,
 }: Props) {
-  const stage = useRef<HTMLElement>(null);
-  const t = messagesOf(zh ? "zh" : "en").composer;
-  const [editing, setEditing] = useState<string>();
-  const input = useRef<HTMLTextAreaElement>(null);
-  const restore = useRef<HTMLElement | null>(null);
-  const gesture = useRef<Gesture | null>(null);
-  function beginEdit(id: string) {
-    const node = doc.nodes.find((item) => item.id === id);
-    if (!node || catalog[node.component].children !== "text") return;
-    restore.current =
-      document.activeElement instanceof HTMLElement && document.activeElement !== document.body
-        ? document.activeElement
-        : stage.current;
-    setEditing(id);
-  }
-  useEffect(() => {
-    if (!editing) return;
-    input.current?.focus();
-    input.current?.select();
-  }, [editing]);
-  function finishEdit(commit: boolean, refocus: boolean) {
-    const field = input.current;
-    if (!field || !editing) return;
-    input.current = null;
-    if (commit) run({ type: "text", id: editing, value: field.value });
-    setEditing(undefined);
-    if (refocus) restore.current?.focus();
-  }
-  const [target, setTarget] = useState<Destination>();
-  const suppressClick = useRef(false);
-  const locate = (e: PointerEvent, source: Source) => {
-    if (!stage.current) return;
-    const boxes = new Map<string, DOMRect>();
-    for (const element of stage.current.querySelectorAll<HTMLElement>("[data-node]")) {
-      if (element.dataset.node) boxes.set(element.dataset.node, element.getBoundingClientRect());
+  const t = messagesOf(locale).composer;
+  const design = useRef<HTMLDivElement>(null);
+  const [reveal, setReveal] = useState<string>();
+  const active =
+    reveal && nodeOf(doc, reveal) && within(doc, selected, reveal) ? reveal : undefined;
+  const shown = useMemo(() => (active ? revealed(doc, active) : doc), [doc, active]);
+  const key = useMemo(() => revisionOf(shown), [shown]);
+  const [layout, setLayout] = useState<Layout>();
+  const [hover, setHover] = useState<string>();
+
+  const measure = useCallback(() => {
+    const element = surface.current;
+    if (!element || !design.current) return;
+    const origin = element.getBoundingClientRect();
+    const boxes = new Map<string, Box>();
+    for (const [id, box] of measureBoxes(design.current)) {
+      boxes.set(id, {
+        left: box.left - origin.left,
+        top: box.top - origin.top,
+        right: box.right - origin.left,
+        bottom: box.bottom - origin.top,
+      });
     }
-    return dropAt(
-      doc,
-      boxes,
-      { x: e.clientX, y: e.clientY },
-      "id" in source ? source.id : undefined,
-      getComputedStyle(stage.current).direction === "rtl",
-      "component" in source ? source.component : undefined,
-    );
-  };
-  const start = (e: PointerEvent) => {
-    if (!e.isPrimary || e.button !== 0 || !(e.target instanceof Element)) return;
-    if (e.target.closest("textarea")) return;
-    const handle = e.target.closest<HTMLElement>("[data-node],[data-add]");
-    if (!handle) return;
-    const source: Source = handle.dataset.node
-      ? { id: handle.dataset.node }
-      : { component: handle.dataset.add as Component };
-    handle.setPointerCapture(e.pointerId);
-    suppressClick.current = false;
-    gesture.current = {
-      source,
-      start: { x: e.clientX, y: e.clientY },
-      pointer: e.pointerId,
-      moved: false,
+    const rtl = getComputedStyle(element).direction === "rtl";
+    const signature = `${key}|${rtl}|${[...boxes]
+      .map(([id, b]) => `${id}:${b.left},${b.top},${b.right},${b.bottom}`)
+      .join(";")}`;
+    setLayout((last) => (last?.signature === signature ? last : { key, boxes, rtl, signature }));
+  }, [key, surface]);
+
+  useLayoutEffect(() => {
+    measure();
+    const frame = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frame);
+  }, [measure]);
+  useEffect(() => {
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
     };
-  };
-  const move = (e: PointerEvent) => {
-    const drag = gesture.current;
-    if (!drag || drag.pointer !== e.pointerId) return;
-    drag.moved ||= isDrag(drag.start, { x: e.clientX, y: e.clientY });
-    if (drag.moved) setTarget(locate(e, drag.source));
-  };
-  const cancel = () => {
-    if (gesture.current) suppressClick.current = true;
-    gesture.current = null;
-    setTarget(undefined);
-  };
-  const finish = (e: PointerEvent) => {
-    const drag = gesture.current;
-    if (!drag || drag.pointer !== e.pointerId) return;
-    const { source, moved } = drag;
-    cancel();
-    suppressClick.current = moved;
-    if (!moved) {
-      if ("id" in source) onSelect(source.id);
+    // Where there is no ResizeObserver (a test's DOM), a window resize still measures again.
+    const resize = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(schedule);
+    if (surface.current) resize?.observe(surface.current);
+    if (design.current) resize?.observe(design.current);
+    const mutation = new MutationObserver(schedule);
+    if (design.current)
+      mutation.observe(design.current, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+    window.addEventListener("resize", schedule);
+    design.current?.addEventListener("scroll", schedule, true);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize?.disconnect();
+      mutation.disconnect();
+      window.removeEventListener("resize", schedule);
+      design.current?.removeEventListener("scroll", schedule, true);
+    };
+  }, [measure, surface]);
+
+  const current = layout?.key === key ? layout : undefined;
+  // A node with no box: show it by starting its owners where it is, or say it is not visible.
+  useEffect(() => {
+    if (!current) return;
+    const visible = current.boxes.has(selected);
+    if (!visible && reveal !== selected && revealed(doc, selected) !== doc) {
+      setReveal(selected);
       return;
     }
-    const at = locate(e, source);
-    if (!at) return;
-    if ("id" in source) onMove(source.id, at);
-    else onInsert(source.component, at);
+    onHidden(!visible);
+  }, [current, selected, doc, reveal, onHidden]);
+
+  const scrolled = useRef<string>(undefined);
+  useEffect(() => {
+    if (!current?.boxes.has(selected) || scrolled.current === selected) return;
+    scrolled.current = selected;
+    design.current
+      ?.querySelector(`[data-genui-node="${CSS.escape(selected)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [current, selected]);
+
+  const hit = (e: { clientX: number; clientY: number }) => {
+    const element = surface.current;
+    if (!element || !design.current) return undefined;
+    const stage = element.getBoundingClientRect();
+    const boxes = stretchRoot(measureBoxes(design.current), doc.root, stage);
+    return hitAt(doc, boxes, { x: e.clientX, y: e.clientY });
   };
-  function draw(node: RenderNode, marker?: string): ReactNode {
-    const stack = isContainer(node.component);
-    const position = target?.parent === node.id ? target.index : undefined;
-    const axis = node.props.direction === "row" ? "inline" : "block";
-    return (
-      <div
-        key={node.id}
-        data-node={node.id}
-        data-insertion={marker}
-        data-selected={selected === node.id || undefined}
-        data-stack={stack || undefined}
-        data-receive={position !== undefined || undefined}
-      >
-        {editing === node.id ? (
+
+  const field = useRef<HTMLTextAreaElement>(null);
+  const editingNode = editing ? nodeOf(doc, editing) : undefined;
+  useEffect(() => {
+    if (!editing) return;
+    field.current?.focus();
+    field.current?.select();
+  }, [editing]);
+  const finish = (value: string | undefined) => {
+    if (!field.current) return;
+    field.current = null;
+    onEditDone(value);
+  };
+
+  const boxes = current?.boxes;
+  const selectedBox = boxes?.get(selected);
+  const hoverBox = hover && hover !== selected ? boxes?.get(hover) : undefined;
+  const target = drop && boxes ? dropLine(doc, boxes, drop, current?.rtl ?? false) : undefined;
+  const dropParent = drop && nodeOf(doc, drop.parent);
+  const editBox = editing ? boxes?.get(editing) : undefined;
+  return (
+    <div
+      role="application"
+      aria-roledescription={t.canvas}
+      aria-label={t.canvas}
+      aria-describedby="wc-canvas-hint"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the canvas is a widget with its own keyboard model (arrows select, Alt + arrows move, F2 edits, Delete removes) over an inert design
+      tabIndex={0}
+      className="wc-stage"
+      onKeyDown={onKeyDown}
+    >
+      <p id="wc-canvas-hint" className="wc-visually-hidden">
+        {t.canvasHint}
+      </p>
+      <div ref={surface} className="wc-surface">
+        <div ref={design} className="wc-design" inert>
+          <GenUI
+            key={key}
+            catalog={rules}
+            components={standardComponents}
+            // A design document is GenUI's own format; only its arrays are typed read-only.
+            document={shown as GenDocumentInput}
+            politeness="off"
+            locale={locale}
+          />
+        </div>
+        <div
+          className="wc-overlay"
+          aria-hidden="true"
+          onPointerDown={(e) => {
+            const id = hit(e);
+            if (id) onPress(e, id);
+          }}
+          onPointerMove={(e) => {
+            if (e.buttons) return;
+            const id = hit(e);
+            setHover((last) => (last === id ? last : id));
+          }}
+          onPointerLeave={() => setHover(undefined)}
+          onDoubleClick={(e) => {
+            const id = hit(e);
+            if (id) onEdit(id);
+          }}
+        >
+          {hoverBox && <div className="wc-hover" style={style(hoverBox)} />}
+          {selectedBox && (
+            <div className="wc-selection" style={style(selectedBox)}>
+              <span className="wc-tag">{nodeOf(doc, selected)?.component}</span>
+            </div>
+          )}
+          {target && (
+            <div className="wc-drop" style={style(target.box)}>
+              <span className="wc-tag">
+                {format(t.dropInto, {
+                  component: dropParent?.component ?? "",
+                  position: (drop?.index ?? 0) + 1,
+                })}
+              </span>
+            </div>
+          )}
+          {target?.line && <div className="wc-line" style={style(target.line)} />}
+        </div>
+        {editingNode && (
           <Textarea
-            ref={input}
-            rows={2}
-            aria-label={`${t.editText} · ${node.component}`}
-            defaultValue={node.text ?? ""}
-            onBlur={() => finishEdit(true, false)}
+            ref={field}
+            className="wc-inline-edit"
+            style={
+              editBox
+                ? {
+                    left: editBox.left,
+                    top: editBox.top,
+                    minInlineSize: Math.max(160, editBox.right - editBox.left),
+                    minBlockSize: Math.max(44, editBox.bottom - editBox.top),
+                  }
+                : undefined
+            }
+            rows={1}
+            aria-label={format(t.editText, { component: editingNode.component })}
+            aria-describedby="wc-edit-hint"
+            defaultValue={textOf(editingNode) ?? ""}
+            onBlur={(e) => finish(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.nativeEvent.isComposing) return;
+              e.stopPropagation();
               if (e.key === "Escape" || (e.key === "Enter" && !e.shiftKey)) {
                 e.preventDefault();
-                e.stopPropagation();
-                finishEdit(e.key !== "Escape", true);
+                finish(e.key === "Escape" ? undefined : e.currentTarget.value);
               }
             }}
           />
-        ) : (
-          <div key={String(node.checked)} inert={!stack} className="wc-design-content">
-            {content(
-              node,
-              node.children.length ? (
-                node.children.map((child, index) =>
-                  draw(
-                    child,
-                    index === position
-                      ? `${axis}-start`
-                      : position === node.children.length && index + 1 === position
-                        ? `${axis}-end`
-                        : undefined,
-                  ),
-                )
-              ) : (
-                <span className="wc-empty">{t.drop}</span>
-              ),
-            )}
-          </div>
         )}
-        {position !== undefined && (
-          <span className="wc-position">
-            {t.insertAt} {position + 1}
-          </span>
+        {editingNode && (
+          <p id="wc-edit-hint" className="wc-visually-hidden">
+            {t.editHint}
+          </p>
         )}
       </div>
-    );
-  }
-  return (
-    <div
-      className="wc-layout"
-      onPointerDown={start}
-      onPointerMove={move}
-      onPointerUp={finish}
-      onPointerCancel={cancel}
-      onLostPointerCapture={cancel}
-      onKeyDownCapture={(e) => {
-        if (e.key === "Escape") cancel();
-        if (
-          e.key === "F2" &&
-          !editing &&
-          !e.nativeEvent.isComposing &&
-          e.target instanceof Element &&
-          !e.target.closest('input,textarea,[role="combobox"]')
-        ) {
-          e.preventDefault();
-          beginEdit(selected);
-        }
-      }}
-    >
-      <aside className="wc-panel wui-tool-palette" aria-label={t.palette}>
-        <h2>{t.components}</h2>
-        <div className="wc-palette">
-          {components.map((name) => (
-            <Button
-              key={name}
-              variant="outline"
-              data-add={name}
-              onClick={(e) => {
-                if (!suppressClick.current || e.detail === 0) onInsert(name);
-              }}
-            >
-              <span aria-hidden="true">＋</span>
-              {name}
-            </Button>
-          ))}
-        </div>
-        {layers}
-      </aside>
-      <div className="wc-board">
-        <section
-          ref={stage}
-          tabIndex={-1}
-          aria-label={t.canvas}
-          className="wui-composer__stage"
-          onDoubleClick={(event) => {
-            if (!(event.target instanceof Element) || editing) return;
-            const id = event.target.closest<HTMLElement>("[data-node]")?.dataset.node;
-            if (id) beginEdit(id);
-          }}
-        >
-          {draw(plan)}
-        </section>
-      </div>
-      <aside className="wc-panel" aria-label={t.properties}>
-        {inspector}
-      </aside>
     </div>
   );
 }

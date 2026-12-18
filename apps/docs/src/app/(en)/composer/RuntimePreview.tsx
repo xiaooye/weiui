@@ -1,6 +1,6 @@
 "use client";
 
-import type { RenderNode, Runtime } from "@weiui/composer-engine";
+import type { PlanNode, Runtime } from "@weiui/composer-engine";
 import { useCallback, useEffect, useRef } from "react";
 
 const previews: Record<Runtime, string> = {
@@ -17,7 +17,7 @@ export function RuntimePreview({
   lang,
 }: {
   lang: "en" | "zh";
-  plan: RenderNode;
+  plan: PlanNode;
   runtime: Runtime;
   title: string;
 }) {

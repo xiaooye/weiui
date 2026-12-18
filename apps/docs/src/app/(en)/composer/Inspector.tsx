@@ -7,9 +7,13 @@ import {
   childrenOf,
   type Document as DesignDocument,
   type DesignNode,
-  isContainer,
+  type Field,
+  type Issue,
+  type Language,
   parentOf,
+  type Value,
 } from "@weiui/composer-engine";
+import type { PropType } from "@weiui/genui";
 import {
   Button,
   Input,
@@ -21,24 +25,40 @@ import {
   Switch,
   Textarea,
 } from "@weiui/react";
-import type { ReactNode } from "react";
-import { messagesOf } from "../../../i18n";
+import { type ReactNode, useEffect, useState } from "react";
+import { format, messagesOf } from "../../../i18n";
+import { editsText, textOf } from "./model";
+
+type Commit = (commands: readonly Command[]) => Issue | undefined;
+type Messages = ReturnType<typeof messagesOf>["composer"];
+const UNSET = "\u0000unset";
 
 function Choice({
+  id,
   label,
   value,
+  describedBy,
   onValueChange,
   children,
 }: {
+  id: string;
   label: string;
   value: string;
+  describedBy?: string;
   onValueChange: (value: string) => void;
   children: ReactNode;
 }) {
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <span>{label}</span>
-      <SelectTrigger aria-label={label} className="wui-select__trigger">
+      <span className="wc-label" id={`${id}-label`}>
+        {label}
+      </span>
+      <SelectTrigger
+        id={id}
+        aria-labelledby={`${id}-label`}
+        aria-describedby={describedBy}
+        className="wui-select__trigger"
+      >
         <SelectValue />
         <span aria-hidden="true">▾</span>
       </SelectTrigger>
@@ -47,113 +67,369 @@ function Choice({
   );
 }
 
+/** A closed list of values a field takes: its `enum`, or an integer's small range. */
+function optionsOf(type: PropType): readonly (string | number)[] | undefined {
+  if (type.type === "string" || type.type === "number" || type.type === "integer") {
+    if (type.enum) return type.enum;
+  }
+  if (type.type !== "integer") return undefined;
+  const { minimum: low, maximum: high } = type;
+  if (low === undefined || high === undefined || high - low > 24) return undefined;
+  return Array.from({ length: high - low + 1 }, (_, i) => i + low);
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** A value as the text of an input. */
+function textValue(type: PropType, value: Value | undefined): string {
+  if (value === undefined) return "";
+  if (type.type === "array" && Array.isArray(value)) return value.join(", ");
+  if (typeof value === "object" && !Array.isArray(value)) return JSON.stringify(value);
+  return String(value);
+}
+
+/** The input's text as the field's value; an empty input goes back to the default. */
+function parse(type: PropType, text: string): Value | undefined {
+  const raw = text.trim();
+  if (raw === "") return undefined;
+  if (type.type === "number" || type.type === "integer") {
+    const number = Number(raw);
+    return Number.isFinite(number) ? number : raw;
+  }
+  if (type.type === "array") {
+    const items = raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    return type.items.type === "number" || type.items.type === "integer"
+      ? items.map((item) => (Number.isFinite(Number(item)) ? Number(item) : item))
+      : items;
+  }
+  return text;
+}
+
+function inputType(type: PropType): string {
+  if (type.type === "number" || type.type === "integer") return "number";
+  if (type.type === "string" && (type.format === "url" || type.format === "image")) return "url";
+  if (type.type === "string" && type.format === "date") return "date";
+  return "text";
+}
+
+/** An input that writes when it is left or Enter is pressed, and shows what it holds until then. */
+function Typed({
+  id,
+  type,
+  value,
+  describedBy,
+  invalid,
+  placeholder,
+  write,
+}: {
+  id: string;
+  type: PropType;
+  value: Value | undefined;
+  describedBy?: string;
+  invalid: boolean;
+  placeholder?: string;
+  write(value: Value | undefined): void;
+}) {
+  const shown = textValue(type, value);
+  const [draft, setDraft] = useState(shown);
+  useEffect(() => setDraft(shown), [shown]);
+  const commit = () => {
+    if (draft !== shown) write(parse(type, draft));
+  };
+  const numeric = type.type === "number" || type.type === "integer";
+  return (
+    <Input
+      id={id}
+      type={inputType(type)}
+      value={draft}
+      onValueChange={setDraft}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          commit();
+        }
+      }}
+      min={numeric ? type.minimum : undefined}
+      max={numeric ? type.maximum : undefined}
+      step={numeric ? (type.type === "integer" ? 1 : "any") : undefined}
+      maxLength={type.type === "string" ? type.maxLength : undefined}
+      pattern={type.type === "string" ? type.pattern : undefined}
+      placeholder={placeholder}
+      invalid={invalid}
+      aria-describedby={describedBy}
+      spellCheck={false}
+    />
+  );
+}
+
+function FieldEditor({
+  node,
+  field,
+  t,
+  commit,
+}: {
+  node: DesignNode;
+  field: Field;
+  t: Messages;
+  commit: Commit;
+}) {
+  const value = node.props?.[field.key];
+  const [issue, setIssue] = useState<Issue>();
+  const id = `wc-field-${field.key}`;
+  const help = field.description ? `${id}-help` : undefined;
+  const error = issue ? `${id}-error` : undefined;
+  const describedBy = [help, error].filter(Boolean).join(" ") || undefined;
+  const type = field.type;
+  const write = (next: Value | undefined) => {
+    if (same(next, value)) {
+      setIssue(undefined);
+      return;
+    }
+    setIssue(commit([{ type: "prop", id: node.id, key: field.key, value: next }]));
+  };
+  const options = optionsOf(type);
+  let control: ReactNode;
+  if (type.type === "boolean")
+    control = (
+      <Switch
+        id={id}
+        label={field.key}
+        checked={(value ?? field.default ?? false) === true}
+        onCheckedChange={(checked) => write(checked)}
+        aria-describedby={describedBy}
+      />
+    );
+  else if (options)
+    control = (
+      <Choice
+        id={id}
+        label={field.key}
+        value={value === undefined ? UNSET : String(value)}
+        describedBy={describedBy}
+        onValueChange={(raw) =>
+          write(raw === UNSET ? undefined : type.type === "string" ? raw : Number(raw))
+        }
+      >
+        <SelectItem className="wui-select__item" value={UNSET}>
+          {field.default === undefined
+            ? t.unset
+            : format(t.defaultOption, { value: String(field.default) })}
+        </SelectItem>
+        {options.map((option) => (
+          <SelectItem className="wui-select__item" key={option} value={String(option)}>
+            {String(option)}
+          </SelectItem>
+        ))}
+      </Choice>
+    );
+  else if (type.type === "dateOrRange") {
+    const start =
+      typeof value === "string"
+        ? value
+        : value && "start" in (value as object)
+          ? (value as { start: string }).start
+          : "";
+    const end = value && typeof value === "object" && "end" in value ? value.end : "";
+    const date = { type: "string", format: "date" } as const;
+    control = (
+      <>
+        <label htmlFor={id} className="wc-label">
+          {field.key}
+        </label>
+        <Typed
+          id={id}
+          type={date}
+          value={start || undefined}
+          describedBy={describedBy}
+          invalid={!!issue}
+          write={(next) =>
+            write(next === undefined ? undefined : end ? { start: String(next), end } : next)
+          }
+        />
+        <label htmlFor={`${id}-end`} className="wc-label">
+          {t.rangeEnd}
+        </label>
+        <Typed
+          id={`${id}-end`}
+          type={date}
+          value={end || undefined}
+          describedBy={describedBy}
+          invalid={!!issue}
+          write={(next) =>
+            write(next === undefined ? start || undefined : { start, end: String(next) })
+          }
+        />
+      </>
+    );
+  } else
+    control = (
+      <>
+        <label htmlFor={id} className="wc-label">
+          {field.key}
+          {field.required && <span aria-hidden="true"> *</span>}
+        </label>
+        <Typed
+          id={id}
+          type={type}
+          value={value}
+          describedBy={describedBy}
+          invalid={!!issue}
+          placeholder={
+            type.type === "array"
+              ? t.listHint
+              : field.default !== undefined
+                ? String(field.default)
+                : undefined
+          }
+          write={write}
+        />
+      </>
+    );
+  return (
+    <div className="wc-field" data-invalid={issue ? "" : undefined}>
+      {control}
+      {help && (
+        <p id={help} className="wc-help" lang="en">
+          {field.required && `${t.required} · `}
+          {field.description}
+        </p>
+      )}
+      <div className="wc-row wc-field-state">
+        <span className="wc-help">
+          {value === undefined
+            ? field.default === undefined
+              ? t.unset
+              : format(t.defaultIs, { value: String(field.default) })
+            : t.set}
+        </span>
+        {value !== undefined && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={format(t.reset, { field: field.key })}
+            onClick={() => write(undefined)}
+          >
+            {t.resetShort}
+          </Button>
+        )}
+      </div>
+      {issue && (
+        <p id={error} className="wc-issue" role="alert">
+          <span aria-hidden="true">⚠ </span>
+          <span lang="en">
+            <strong>{issue.message}</strong> {issue.hint}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commit: Commit }) {
+  const shown = textOf(node) ?? "";
+  const [draft, setDraft] = useState(shown);
+  const [issue, setIssue] = useState<Issue>();
+  useEffect(() => setDraft(shown), [shown]);
+  return (
+    <div className="wc-field">
+      <label htmlFor="wc-content" className="wc-label">
+        {t.content}
+      </label>
+      <Textarea
+        id="wc-content"
+        rows={3}
+        value={draft}
+        onValueChange={setDraft}
+        aria-describedby={issue ? "wc-content-error" : undefined}
+        onBlur={() => {
+          if (draft !== shown) setIssue(commit([{ type: "text", id: node.id, value: draft }]));
+        }}
+      />
+      {issue && (
+        <p id="wc-content-error" className="wc-issue" role="alert">
+          <span aria-hidden="true">⚠ </span>
+          <span lang="en">
+            <strong>{issue.message}</strong> {issue.hint}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Generated from the catalog entry: one control per field by its type. */
 export function Inspector({
   node,
   doc,
-  zh,
-  run,
+  locale,
+  hidden,
+  commit,
 }: {
   node: DesignNode;
   doc: DesignDocument;
-  zh: boolean;
-  run: (command: Command) => void;
+  locale: Language;
+  hidden: boolean;
+  commit: Commit;
 }) {
-  const t = messagesOf(zh ? "zh" : "en").composer;
+  const t = messagesOf(locale).composer;
   const entry = catalog[node.component];
-  const labels: Readonly<Record<string, string>> = t.labels;
-  const label = (key: string) => labels[key] ?? key;
   const parent = parentOf(doc, node.id);
   const siblings = parent ? childrenOf(parent) : [];
   const index = siblings.indexOf(node.id);
-  const stacks = doc.nodes.filter(
-    (item) =>
-      isContainer(item.component) &&
-      (item.id === parent?.id ||
-        canPlace(doc, { parent: item.id, index: childrenOf(item).length }, node.id)),
-  );
+  const hosts = parent
+    ? doc.nodes.filter(
+        (item) =>
+          item.id === parent.id ||
+          canPlace(doc, { parent: item.id, index: childrenOf(item).length }, node.id),
+      )
+    : [];
+  const move = (at: { parent: string; index: number }) =>
+    commit([{ type: "move", id: node.id, at }]);
   return (
-    <>
-      <h2 className="wui-composer__props-heading">
-        {node.component} · {t.properties}
+    <section className="wc-inspector" aria-labelledby="wc-inspector-title">
+      <h2 id="wc-inspector-title">
+        {t.properties} · <code>{node.component}</code> <span className="wc-help">{node.id}</span>
       </h2>
-      {entry.children === "text" && (
-        <label htmlFor="wc-content">
-          {t.content}
-          <Textarea
-            id="wc-content"
-            rows={3}
-            value={typeof node.children === "string" ? node.children : ""}
-            onValueChange={(value) => run({ type: "text", id: node.id, value })}
-          />
-        </label>
+      <p className="wc-help" lang="en">
+        {entry.description}
+      </p>
+      {hidden && (
+        <p className="wc-notice" role="note">
+          <span aria-hidden="true">ⓘ </span>
+          {t.hidden}
+        </p>
       )}
-      {entry.fields.map((field) => {
-        const value = node.props?.[field.key] ?? field.default;
-        const change = (value?: string | boolean | number) =>
-          run({ type: "prop", id: node.id, key: field.key, value });
-        if (field.type === "boolean")
-          return (
-            <Switch
-              key={field.key}
-              label={label(field.key)}
-              checked={value === true}
-              onCheckedChange={change}
-            />
-          );
-        const options =
-          field.enum ??
-          (field.type === "integer"
-            ? Array.from(
-                { length: (field.maximum ?? 0) - (field.minimum ?? 0) + 1 },
-                (_, i) => i + (field.minimum ?? 0),
-              )
-            : undefined);
-        if (options)
-          return (
-            <Choice
-              key={field.key}
-              label={label(field.key)}
-              value={String(value ?? "default")}
-              onValueChange={(raw) =>
-                change(raw === "default" ? undefined : field.type === "string" ? raw : Number(raw))
-              }
-            >
-              <SelectItem className="wui-select__item" value="default">
-                {t.default}
-              </SelectItem>
-              {options.map((item) => (
-                <SelectItem className="wui-select__item" key={item} value={String(item)}>
-                  {label(String(item))}
-                </SelectItem>
-              ))}
-            </Choice>
-          );
-        return (
-          <label key={field.key} htmlFor={`wc-${field.key}`}>
-            {label(field.key)}
-            <Input id={`wc-${field.key}`} value={String(value ?? "")} onValueChange={change} />
-          </label>
-        );
-      })}
-      {parent && (
+      {editsText(node) && <TextContent node={node} t={t} commit={commit} />}
+      {entry.fields.length === 0 && <p className="wc-help">{t.noFields}</p>}
+      {entry.fields.map((field) => (
+        <FieldEditor
+          key={`${node.id}:${field.key}`}
+          node={node}
+          field={field}
+          t={t}
+          commit={commit}
+        />
+      ))}
+      <h3>{t.position}</h3>
+      {parent ? (
         <>
-          <h2>{t.position}</h2>
           <Choice
+            id="wc-move-to"
             label={t.moveTo}
             value={parent.id}
             onValueChange={(id) => {
-              const stack = stacks.find((s) => s.id === id);
-              if (stack)
-                run({
-                  type: "move",
-                  id: node.id,
-                  at: { parent: stack.id, index: childrenOf(stack).length },
-                });
+              const host = hosts.find((item) => item.id === id);
+              if (host && host.id !== parent.id)
+                move({ parent: host.id, index: childrenOf(host).length });
             }}
           >
-            {stacks.map((s) => (
-              <SelectItem className="wui-select__item" key={s.id} value={s.id}>
-                {`${s.component} · ${s.id}`}
+            {hosts.map((host) => (
+              <SelectItem className="wui-select__item" key={host.id} value={host.id}>
+                {`${host.component} · ${host.id}`}
               </SelectItem>
             ))}
           </Choice>
@@ -161,31 +437,29 @@ export function Inspector({
             <Button
               variant="outline"
               disabled={index < 1}
-              onClick={() =>
-                run({ type: "move", id: node.id, at: { parent: parent.id, index: index - 1 } })
-              }
+              onClick={() => move({ parent: parent.id, index: index - 1 })}
             >
               {t.earlier}
             </Button>
             <Button
               variant="outline"
               disabled={index >= siblings.length - 1}
-              onClick={() =>
-                run({ type: "move", id: node.id, at: { parent: parent.id, index: index + 2 } })
-              }
+              onClick={() => move({ parent: parent.id, index: index + 2 })}
             >
               {t.later}
             </Button>
+            <Button
+              color="destructive"
+              variant="outline"
+              onClick={() => commit([{ type: "remove", id: node.id }])}
+            >
+              {t.remove}
+            </Button>
           </div>
-          <Button
-            color="destructive"
-            variant="ghost"
-            onClick={() => run({ type: "remove", id: node.id })}
-          >
-            {t.remove}
-          </Button>
         </>
+      ) : (
+        <p className="wc-help">{t.rootNote}</p>
       )}
-    </>
+    </section>
   );
 }

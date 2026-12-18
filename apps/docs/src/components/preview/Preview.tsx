@@ -1,6 +1,6 @@
 "use client";
 
-import { isComponent } from "@weiui/composer-engine/catalog";
+import { components as composable } from "@weiui/composer-engine/catalog";
 import {
   Button,
   Code,
@@ -43,7 +43,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
 
   const locale = useLocale();
   const composerHref =
-    component && isComponent(component)
+    component && composable.includes(component)
       ? `${locale === "zh" ? "/zh" : ""}/composer?add=${encodeURIComponent(component)}`
       : undefined;
 
