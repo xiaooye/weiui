@@ -1,23 +1,16 @@
-import { elementParts } from "@weiui/composer-engine/catalog";
+import { jsxExports, markupOf } from "@weiui/composer-engine/catalog";
 import "../src/generated/composer/elements";
 import { listen, target } from "./bridge.mjs";
 
-function create({ tag, attrs, text }) {
-  const element = document.createElement(tag);
-  for (const [name, value] of Object.entries(attrs)) {
-    const attribute = name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-    if (typeof value === "boolean") element.toggleAttribute(attribute, value);
-    else element.setAttribute(attribute, String(value));
+// The plan's components by export name, as the other runtimes' bindings hold them.
+const bindings = Object.fromEntries(jsxExports.map((name) => [name, true]));
+
+listen(bindings, (plan) => {
+  // The engine's printer escapes every text and attribute value it writes.
+  const { html, properties } = markupOf(plan);
+  target.innerHTML = html;
+  for (const [id, values] of Object.entries(properties)) {
+    const element = document.getElementById(id);
+    if (element) for (const [name, value] of Object.entries(values)) element[name] = value;
   }
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
-
-function view(node) {
-  const plan = elementParts(node);
-  const element = create(plan);
-  element.append(...plan.parts.map(create), ...node.children.map(view));
-  return element;
-}
-
-listen((plan) => target.replaceChildren(view(plan)));
+});

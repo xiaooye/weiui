@@ -134,7 +134,7 @@ export const tag = (
 /* ── Printing ────────────────────────────────────────────────────────────────────────────────── */
 
 /** Attributes the browser reads on these elements: a root prop of that name is written there. */
-const NATIVE: Readonly<Record<string, readonly string[]>> = {
+export const NATIVE: Readonly<Record<string, readonly string[]>> = {
   input: [
     "accept",
     "checked",

@@ -1,4 +1,11 @@
-import { type Component, catalog, components, isComponent, type Scalar } from "./catalog.js";
+import {
+  type Component,
+  catalog,
+  components,
+  isComponent,
+  notInCatalog,
+  type Value,
+} from "./catalog.js";
 import {
   type DesignNode,
   type Document,
@@ -22,8 +29,9 @@ export interface Refused {
 export type Change =
   | { type: "added"; id: string; component: Component; parent?: string; index?: number }
   | { type: "removed"; id: string; component: Component }
-  | { type: "moved"; id: string; parent: string; index: number; from: string }
-  | { type: "prop"; id: string; key: string; before?: Scalar; after?: Scalar }
+  /** `slot`: the parent's slot it fills now, when it fills one. */
+  | { type: "moved"; id: string; parent: string; index: number; from: string; slot?: string }
+  | { type: "prop"; id: string; key: string; before?: Value; after?: Value }
   | { type: "text"; id: string; before: string; after: string }
   | { type: "document"; key: "locale" | "root"; before?: string; after?: string };
 export interface Applied {
@@ -43,17 +51,37 @@ const failure = (path: string, message: string, hint: string, extra?: Partial<Is
 });
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isScalar = (value: unknown): value is Scalar =>
+const isScalar = (value: unknown) =>
   typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
-const TYPES = ["insert", "move", "remove", "text", "prop", "select", "load", "undo", "redo"];
+/** A prop's value as JSON: a scalar, a list of them, or a range's two ends. Its type is checked
+ * against the component's field when the command is applied. */
+const isValue = (value: unknown): value is Value =>
+  isScalar(value) ||
+  (Array.isArray(value) && value.every(isScalar)) ||
+  (isRecord(value) && Object.values(value).every(isScalar));
+const NODE_KEYS = ["id", "component", "props", "children", "slot"];
+const TYPES = [
+  "insert",
+  "graft",
+  "move",
+  "remove",
+  "text",
+  "prop",
+  "select",
+  "load",
+  "undo",
+  "redo",
+];
 /** The commands a writer sends, as `readCommand` below accepts them. */
 export const COMMANDS = {
   insert:
     '{ "type": "insert", "component", "at": { "parent", "index" }, "id"?, "props"?, "text"? }: name it with id so later commands of the batch can refer to it',
+  graft:
+    '{ "type": "graft", "at": { "parent", "index" }, "root", "nodes": [{ "id", "component", "props"?, "children"?, "slot"? }] }: adds a subtree whose top node is root; ids the document has are renamed (a suffix), consistently',
   move: '{ "type": "move", "id", "at": { "parent", "index" } }: index counts the parent\'s slots before the node is taken out',
   remove: '{ "type": "remove", "id" }: the node and everything under it',
   text: '{ "type": "text", "id", "value" }',
-  prop: '{ "type": "prop", "id", "key", "value"? }: without value the field goes back to its default',
+  prop: '{ "type": "prop", "id", "key", "value"? }: value is JSON of the field\'s type; without value the field goes back to its default',
   load: '{ "type": "load", "doc" }: replaces the whole document',
 } as const;
 
@@ -96,14 +124,52 @@ function readCommand(raw: unknown): Command | Issue {
       (typeof raw.key === "string"
         ? undefined
         : failure("key", "key is a field's name.", "Give one of the component's fields.")) ??
-      (raw.value === undefined || isScalar(raw.value)
+      (raw.value === undefined || isValue(raw.value)
         ? undefined
         : failure(
             "value",
-            "value is a boolean, a string or a number.",
+            "value is a boolean, a string, a number or a list of them.",
             "Leave value out to go back to the default.",
           ));
-  else {
+  else if (type === "graft") {
+    const { nodes } = raw;
+    const bad = Array.isArray(nodes)
+      ? nodes.findIndex(
+          (node) =>
+            !isRecord(node) ||
+            typeof node.id !== "string" ||
+            typeof node.component !== "string" ||
+            Object.keys(node).some((key) => !NODE_KEYS.includes(key)) ||
+            !(
+              node.props === undefined ||
+              (isRecord(node.props) && Object.values(node.props).every(isValue))
+            ) ||
+            !(
+              node.children === undefined ||
+              typeof node.children === "string" ||
+              (Array.isArray(node.children) && node.children.every((id) => typeof id === "string"))
+            ) ||
+            !(node.slot === undefined || typeof node.slot === "string"),
+        )
+      : -1;
+    issue =
+      known(["at", "root", "nodes"]) ??
+      needAt() ??
+      (typeof raw.root === "string"
+        ? undefined
+        : failure("root", "root is the id of the subtree's top node.", "Name one of the nodes.")) ??
+      (Array.isArray(nodes) && nodes.length > 0
+        ? undefined
+        : failure("nodes", "nodes is a list of design nodes.", "Give the subtree's nodes.")) ??
+      (bad === -1
+        ? undefined
+        : failure(
+            `nodes.${bad}`,
+            "A node is { id, component, props?, children?, slot? }.",
+            "Write it as a document's node.",
+            { allowed: NODE_KEYS },
+          ));
+  } else {
     const { props, text, locale } = raw;
     issue =
       known(["component", "at", "locale", "id", "props", "text"]) ??
@@ -122,9 +188,13 @@ function readCommand(raw: unknown): Command | Issue {
         : failure("locale", "locale names the placeholder's language.", "Leave it out.", {
             allowed: ["en", "zh"],
           })) ??
-      (props === undefined || (isRecord(props) && Object.values(props).every(isScalar))
+      (props === undefined || (isRecord(props) && Object.values(props).every(isValue))
         ? undefined
-        : failure("props", "props holds booleans, strings and numbers.", "Leave the rest out."));
+        : failure(
+            "props",
+            "props holds booleans, strings, numbers and lists of them.",
+            "Leave the rest out.",
+          ));
   }
   return issue ?? (raw as Command);
 }
@@ -229,6 +299,8 @@ export function diff(before: Document, after: Document): Change[] {
   const same = (id: string) => old.get(id)?.component === now.get(id)?.component;
   const oldParent = new Map<string, string>();
   for (const node of before.nodes) for (const id of childrenOf(node)) oldParent.set(id, node.id);
+  // A node that changed slot under the same parent moved too.
+  const reslotted = (id: string) => old.get(id)?.slot !== now.get(id)?.slot;
   for (const node of before.nodes) {
     if (!same(node.id)) changes.push({ type: "removed", id: node.id, component: node.component });
   }
@@ -240,7 +312,7 @@ export function diff(before: Document, after: Document): Change[] {
     const order = new Map((previous ? childrenOf(previous) : []).map((id, index) => [id, index]));
     for (const id of displaced(stayed, order)) moved.add(id);
     for (const id of children) {
-      if (same(id) && oldParent.get(id) !== node.id) moved.add(id);
+      if (same(id) && (oldParent.get(id) !== node.id || reslotted(id))) moved.add(id);
     }
   }
   for (const node of after.nodes) {
@@ -263,6 +335,7 @@ export function diff(before: Document, after: Document): Change[] {
         parent: parent.id,
         index,
         from: oldParent.get(node.id) ?? "",
+        ...(node.slot === undefined ? {} : { slot: node.slot }),
       });
     for (const key of new Set([
       ...Object.keys(previous.props ?? {}),
@@ -270,7 +343,7 @@ export function diff(before: Document, after: Document): Change[] {
     ])) {
       const was = previous.props?.[key];
       const is = node.props?.[key];
-      if (was !== is)
+      if (JSON.stringify(was) !== JSON.stringify(is))
         changes.push({
           type: "prop",
           id: node.id,
@@ -327,9 +400,13 @@ export function inspect(doc: Document, id: string = doc.root, depth = Infinity):
   return { ok: true, revision, path, nodes, cut };
 }
 
-/** What may be written: each component's fields, what it holds and which children it accepts. */
-export function describe(names: readonly string[] = components) {
-  const unknown = names.find((name) => !isComponent(name));
+/**
+ * What may be written: each component's fields, what it holds, which children it accepts, the
+ * part it sits in, its slots and the field a person changes. Asked for everything, also the
+ * registry components a design cannot hold, each with the reason.
+ */
+export function describe(names?: readonly string[]) {
+  const unknown = names?.find((name) => !isComponent(name));
   if (unknown !== undefined)
     return {
       ok: false as const,
@@ -342,10 +419,24 @@ export function describe(names: readonly string[] = components) {
   return {
     ok: true as const,
     components: Object.fromEntries(
-      names.filter(isComponent).map((name) => {
-        const { fields, children, accepts } = catalog[name];
-        return [name, { fields, children, accepts }];
+      (names ?? components).filter(isComponent).map((name) => {
+        const { description, kind, fields, children, accepts, parent, slots, state } =
+          catalog[name];
+        return [
+          name,
+          {
+            description,
+            kind,
+            fields,
+            children,
+            accepts,
+            ...(parent ? { parent } : {}),
+            ...(Object.keys(slots).length ? { slots } : {}),
+            ...(state ? { state } : {}),
+          },
+        ];
       }),
     ),
+    ...(names ? {} : { notInCatalog }),
   };
 }

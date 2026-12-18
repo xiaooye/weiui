@@ -1,6 +1,5 @@
 import {
   canonicalJson,
-  createCatalog,
   GENUI_FORMAT,
   type GenDocumentInput,
   type GenError,
@@ -8,26 +7,64 @@ import {
   toDocument,
   validateDocument,
 } from "@weiui/genui";
-import { type Component, catalog, components, isComponent, type Scalar } from "./catalog.js";
+import {
+  type Component,
+  catalog,
+  components,
+  type Field,
+  isComponent,
+  isContainer,
+  rules,
+  type Value,
+} from "./catalog.js";
 
 export type Language = "en" | "zh";
-export interface DesignNode extends Pick<GenNodeInput, "id" | "children"> {
+export interface DesignNode extends Pick<GenNodeInput, "id" | "children" | "slot"> {
   component: Component;
-  props?: Record<string, Scalar>;
+  props?: Record<string, Value>;
 }
 export interface Document extends Pick<GenDocumentInput, "version" | "root" | "locale"> {
   nodes: DesignNode[];
 }
-const rules = createCatalog({ components });
 
+const NAMES: Readonly<Record<string, string>> = {
+  Heading: "标题",
+  Text: "正文",
+  Button: "按钮",
+  Link: "链接",
+  Badge: "标记",
+  label: "标签",
+  description: "说明",
+  trigger: "标题",
+  item: "选项",
+};
+/** What a required field starts as, so a new node is a valid one. */
+function initial(field: Field, id: string, name: string): Value {
+  const { type } = field;
+  if (type.type === "boolean") return false;
+  if (type.type === "array") return [];
+  if (type.type === "dateOrRange") return "2026-01-01";
+  if (type.enum?.[0] !== undefined) return type.enum[0];
+  if (type.type !== "string") return type.minimum ?? 0;
+  if (type.format === "url") return "https://example.com";
+  if (type.format === "date") return "2026-01-01";
+  return field.key === "value" || type.format === "image" ? id : name;
+}
+
+/** A new node with what it needs to be valid: its required fields, and placeholder text. */
 export function makeNode(id: string, component: Component, locale: Language): DesignNode {
-  const zh = locale === "zh";
   const node: DesignNode = { id, component };
-  const { fields, children } = catalog[component];
-  const names: Record<string, string> = { Heading: "标题", Text: "正文", Button: "按钮" };
+  const { fields, children, part } = catalog[component];
+  const plain = part ?? component;
+  const name = locale === "zh" ? (NAMES[plain] ?? plain) : plain;
   if (children === "nodes") node.children = [];
-  if (children === "text") node.children = zh ? (names[component] ?? component) : component;
-  if (fields.some((field) => field.key === "label")) node.props = { label: zh ? "启用" : "Enable" };
+  if (children === "text" || children === "text-or-nodes") node.children = name;
+  const props: Record<string, Value> = {};
+  for (const field of fields) {
+    if (field.required || (field.key === "label" && children !== "text"))
+      props[field.key] = initial(field, id, name);
+  }
+  if (Object.keys(props).length) node.props = props;
   return node;
 }
 
@@ -71,7 +108,7 @@ export function createDocument(
  * what, and what to write instead. GenUI's own errors pass through as they are.
  */
 export type Issue = Omit<GenError, "code"> & {
-  readonly code: GenError["code"] | "invalid-command" | "stale-revision";
+  readonly code: GenError["code"] | "invalid-command" | "stale-revision" | "unknown-field";
   /** Everything that may be written at `path`, when that is a closed list. */
   readonly allowed?: readonly (string | number)[];
   /** The position, in a batch, of the command that caused it. */
@@ -86,9 +123,9 @@ export class DocumentError extends Error {
   }
 }
 const DOCUMENT_KEYS = ["version", "locale", "root", "nodes"];
-const NODE_KEYS = ["component", "id", "props", "children"];
+const NODE_KEYS = ["component", "id", "props", "children", "slot"];
 
-/** No silent data loss: report every feature the static pilot cannot edit or export. Never throws. */
+/** No silent data loss: report every feature a design cannot edit or export. Never throws. */
 export function checkDocument(input: unknown): { doc?: Document; issues: Issue[] } {
   const result = validateDocument(input, rules, { mode: "strict" });
   const issues: Issue[] = [...result.errors];
@@ -106,7 +143,7 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
   const doc = toDocument(result.tree);
   const raw = input as GenDocumentInput;
   const add = (
-    code: GenError["code"],
+    code: Issue["code"],
     path: string,
     message: string,
     hint: string,
@@ -139,20 +176,10 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
         DOCUMENT_KEYS,
       );
   }
-  const containers = components.filter((name) => catalog[name].children === "nodes");
+  const containers = components.filter((name) => isContainer(name) && !catalog[name].part);
   for (const node of raw.nodes) {
     const at = `nodes.${node.id}`;
-    if (!isComponent(node.component)) {
-      add(
-        "unknown-component",
-        `${at}.component`,
-        `"${node.component}" is not in the design catalog.`,
-        "Use a component of the catalog.",
-        components,
-        node.id,
-      );
-      continue;
-    }
+    if (!isComponent(node.component)) continue;
     for (const key of Object.keys(node)) {
       if (!NODE_KEYS.includes(key))
         add(
@@ -164,8 +191,8 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
           node.id,
         );
     }
-    const { fields, children } = catalog[node.component];
-    if (node.id === raw.root && children !== "nodes")
+    const entry = catalog[node.component];
+    if (node.id === raw.root && !containers.includes(node.component))
       add(
         "invalid-children",
         `${at}.component`,
@@ -174,26 +201,17 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
         containers,
         node.id,
       );
-    else if (Array.isArray(node.children) && children !== "nodes" && node.children.length > 0)
+    // A range's two dates are a `Date` pair in three runtimes and nothing an attribute can say.
+    const value = node.props?.[entry.state ?? ""];
+    if (typeof value === "object" && value !== null && !Array.isArray(value))
       add(
-        "invalid-children",
-        `${at}.children`,
-        `${node.component} holds no child nodes.`,
-        "Move them into a container.",
-        containers,
+        "invalid-prop",
+        `${at}.props.${entry.state}`,
+        "A range of dates cannot start chosen in a design.",
+        "Leave it out, or give one date.",
+        undefined,
         node.id,
       );
-    for (const key of Object.keys(node.props ?? {})) {
-      if (!fields.some((field) => field.key === key))
-        add(
-          "unknown-prop",
-          `${at}.props.${key}`,
-          `${node.component} has no "${key}" to edit.`,
-          "Use one of its fields, or leave it out.",
-          fields.map((field) => field.key),
-          node.id,
-        );
-    }
   }
   return issues.length ? { issues } : { doc: doc as Document, issues };
 }

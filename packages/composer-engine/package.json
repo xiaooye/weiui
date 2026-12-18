@@ -10,13 +10,13 @@
       "import": "./dist/index.js"
     },
     "./catalog": {
-      "types": "./dist/catalog.d.ts",
-      "import": "./dist/catalog.js"
+      "types": "./dist/bindings.d.ts",
+      "import": "./dist/bindings.js"
     }
   },
   "scripts": {
     "build": "tsx scripts/catalog.ts && tsc",
-    "catalog:update": "tsx scripts/catalog.ts --write",
+    "catalog:update": "tsx scripts/catalog.ts --write && biome format --write src/catalog.generated.ts src/anatomy.generated.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

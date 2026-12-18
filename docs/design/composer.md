@@ -79,3 +79,48 @@ M1 已有本地试点，未通过完整交付验收。开发期间仅查受影�
 ## 没动的事
 
 M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 Markdown 副本”“站点地图”“预渲染检查”，`src/i18n/__tests__/config.test.ts` 断言 `/composer` 不带语言前缀。演练场和主题页做中文版时要改同一处，由主会话统一做，这边只登记 `/composer`。
+
+## 2026-12-18 的决定与波次
+
+用户的决定：
+
+- 演练场并入 Composer。`/playground` 保留，作为“单组件”入口；主会话不再重做演练场（它已改了 `SUBAGENT-PLAN.md`）。
+- GenUI 的目录映射注册表里的全部组件。默认给模型用的清单不变（现有 44 个）；新加的组件由宿主点名开放；`notExposed` 里的理由改成组件上的风险说明。Composer 点名全部。这是对此前“不放宽 GenUI 安全排除项”的修正：排除项不删，从“目录里没有”变成“默认不开放”。
+- 用子代理做，遵守 `SUBAGENT-PLAN.md` 的运行规则；测试也由子代理写。主代理负责任务说明、验收、浏览器实操、提交和更新路线图。
+
+引擎的做法（M2.0）：
+
+- 目录是推出来的。`scripts/catalog.ts` 读 GenUI 的 `catalogData` 与 `componentProfiles`、Core 的 `blueprints`、Elements 的 `anatomies`，对每个目录名得出元素族、部件标记、导出名，以及每个属性的去处：同名属性、换名（状态属性写成 `defaultValue` 之类，`label` 写成 `aria-label`）、具名插槽、写在外围部件上（Select 的触发器和值）、作为宿主数据属性的一项（`options`、`sourceItems`、`nodes`）。归不了类的属性让生成失败，不默默丢掉。67 个目录名全部归类成功。
+- 一棵中性渲染树（族 / 部件 / 属性 / 插槽 / 子项）供四端使用。React、Vue、Svelte 共用一个打印器；Elements 用仓库里已有的 `packages/elements/scripts/markup.ts`，引擎里是生成的副本，构建时查漂移。为此把该文件的 `NATIVE` 常量改成了导出。
+- 手写的结构规则只有六条，都对应 `packages/genui/src/react/adapters.tsx` 里的同一处：Select 的外围部件、Stepper 的分隔、Tabs 的默认页、Slider 与 ToggleGroup 的初值形状、Combobox 不接受自由输入。
+- 画布不再给每个节点套包装层（会破坏复合组件）。画布用 GenUI 的 React 渲染器，节点位置从 `data-genui-node` 量出，指针命中按几何算。
+- 日期范围的初值在三个运行时里是一对 `Date`，属性写不出，设计文档里拒绝并说明。
+
+波次（同时在跑的子代理不超过 3 个；每个不超过 150 次工具调用，上下文到 20 万交稿；不得派生；浏览器和根目录构建只由主代理跑）：
+
+| 波次 | 内容                                                                  | 执行        | 状态   |
+| ---- | --------------------------------------------------------------------- | ----------- | ------ |
+| 0    | 引擎其余模块、MCP 适配、四端预览页、Node 里逐组件证明                 | 1 个 Opus   | 进行中 |
+| 1a   | 工作台界面                                                            | 1 个 Opus   | 未开始 |
+| 1b   | 引擎单测、MCP 设计工具测试                                            | 1 个 Sonnet | 未开始 |
+| 2    | GenUI 补全：浮层打样（Opus），其余几类铺开（Sonnet，同时不超过 2 个） |             | 未开始 |
+| 3    | 文档与资产、演练场入口、端到端测试                                    | Opus        | 未开始 |
+| 4    | 诊断接入、与运行中工作台的交接                                        | Opus        | 未开始 |
+
+每波结束用 `scripts/agent-usage.mjs` 核对实际用量并记在这里。
+
+### 波次 0 的验收（2026-12-18）
+
+- 子代理：1 个 Opus，63 次工具调用，上下文 21.3 万，17 分钟；没有派生。
+- 主代理复核：引擎构建（含漂移检查）、子代理的证明脚本重跑（74 个节点覆盖 67/67 个目录名，四端导出，往返修订号不变）、Biome、包边界、MCP 类型检查与 148 项测试。
+- 浏览器：一次性脚本起一个只服务 `apps/docs/public` 的本地静态服务，把每个根组件的渲染树逐个发给四个预览页，比较文字、`wui-*` 样式块和按钮 / 输入 / role 数量。空属性一轮、填满属性一轮（每个字段都有值：插槽文字、标签、日期、枚举、数字、列表项、初值），Chromium、Firefox、WebKit 各跑一遍。React、Vue、Svelte 完全一致；Elements 的差异都在运行时自身，不在渲染树：
+  - InputNumber 同时有 `prefix` 和 `suffix` 插槽时主线程死循环（三个浏览器都复现，单写一个不会）。
+  - Field 的 `error` 文字在标签之前，其它三端在最后。
+  - Kbd 同时有 `shortcut` 和文字时两者都显示，其它三端只显示快捷键。
+  - Switch 的开 / 关文字没有大写样式；Button、Input 的插槽内容没有 `wui-button-icon`、`wui-input-group` 包装类。
+  - 表单控件多一个隐藏输入、Divider / Pagination / Timeline 的宿主多一个 role：结构差异，不是缺陷。
+    这些已转给主会话（它名下的包）。
+- 子代理报告的偏离，复核后接受：Elements 导出里把属性脚本中的 `<` 写成 `\u003c`（`pageOf` 用 `JSON.stringify`，字符串里的 `</script>` 会提前结束脚本）；React 的插槽属性按解剖表里的插槽名放行（Switch 的 `onLabel` / `offLabel` 是插槽，属性名检查仍拒绝其它 `on*`）；Stepper 的步骤和分隔带显式序号；Select 触发器显示已选项的文字。
+- 没按适配器照搬、要在浏览器里再看的：Splitter 的 `sizes` 与面板数不一致时、TreeView 单选用 `defaultSelectedIds`。
+- 预览包体积（minified，未压缩）：React 429603、Vue 279574、Svelte 326519、Elements 270009 字节（试点时是 212897 / 72854 / 87144 / 33447；组件从 5 个到 44 个）。
+- GenUI 的问题，留到补全组件时修：EmptyState 的 `action` 插槽填不进去，校验器拒绝 `children: "none"` 的组件带任何子节点。

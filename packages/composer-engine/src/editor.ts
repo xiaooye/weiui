@@ -3,9 +3,12 @@ import {
   type Component,
   catalog,
   components,
+  holdsText,
   isComponent,
   isContainer,
-  type Scalar,
+  slotFor,
+  takes,
+  type Value,
 } from "./catalog.js";
 import {
   type DesignNode,
@@ -38,13 +41,21 @@ export type Command =
       locale?: Language;
       /** Named by the writer so later commands of a batch can refer to it; assigned when left out. */
       id?: string;
-      props?: Readonly<Record<string, Scalar>>;
+      props?: Readonly<Record<string, Value>>;
       text?: string;
+    }
+  | {
+      type: "graft";
+      at: Destination;
+      /** The top node of the subtree, one of `nodes`. */
+      root: string;
+      /** The subtree's nodes; ids the document already has are renamed, consistently. */
+      nodes: readonly DesignNode[];
     }
   | { type: "move"; id: string; at: Destination }
   | { type: "remove"; id: string }
   | { type: "text"; id: string; value: string }
-  | { type: "prop"; id: string; key: string; value?: Scalar }
+  | { type: "prop"; id: string; key: string; value?: Value }
   | { type: "load"; doc: Document }
   | { type: "undo" }
   | { type: "redo" };
@@ -73,6 +84,9 @@ const problem = (
   ...(allowed ? { allowed } : {}),
 });
 
+/** Everything a parent takes, as a child or in one of its slots. */
+const takenBy = (parent: Component) => components.filter((name) => takes(parent, name));
+
 /** Why a node cannot go to `at`, "same" when it already is there, nothing when it can.
  * Slots are indexed before detaching the dragged node, including the slot after the last child. */
 function placement(
@@ -92,6 +106,13 @@ function placement(
       parent.id,
       components.filter(isContainer),
     );
+  if (typeof parent.children === "string" && parent.children !== "")
+    return problem(
+      "at.parent",
+      `${parent.component} "${parent.id}" holds text, not child nodes.`,
+      'Clear its text first ({ "type": "text", "value": "" }), or place it elsewhere.',
+      parent.id,
+    );
   const count = childrenOf(parent).length;
   if (!Number.isInteger(at.index) || at.index < 0 || at.index > count)
     return problem(
@@ -101,14 +122,13 @@ function placement(
       parent.id,
     );
   const component = id ? doc.nodes.find((item) => item.id === id)?.component : adding;
-  const { accepts } = catalog[parent.component];
-  if (component && !accepts.includes(component))
+  if (component && !takes(parent.component, component))
     return problem(
       "at.parent",
       `${parent.component} does not hold ${component}.`,
       "Use a parent that accepts it.",
       parent.id,
-      accepts,
+      takenBy(parent.component),
     );
   if (!id) return;
   if (id === doc.root || !parentOf(doc, id))
@@ -128,10 +148,63 @@ function placement(
 export const canPlace = (doc: Document, at: Destination, id?: string, adding?: Component) =>
   placement(doc, at, id, adding) === undefined;
 
+/** Why a subtree given to `graft` is not one: every node once, all under `root`. */
+function malformed(nodes: readonly DesignNode[], root: string): Issue | undefined {
+  const given = new Map<string, DesignNode>();
+  for (const [index, node] of nodes.entries()) {
+    if (!isValidId(node.id))
+      return problem(
+        `nodes.${index}.id`,
+        "An id starts with a letter and holds up to 64 letters, digits, _ and -.",
+        "Give each node a valid id.",
+      );
+    if (given.has(node.id))
+      return problem(`nodes.${index}.id`, `"${node.id}" is listed twice.`, "List each node once.");
+    if (!isComponent(node.component))
+      return problem(
+        `nodes.${index}.component`,
+        `"${node.component}" is not in the design catalog.`,
+        "Use a component of the catalog.",
+        node.id,
+        components,
+      );
+    given.set(node.id, node);
+  }
+  if (!given.has(root))
+    return problem("root", `"${root}" is not one of the nodes.`, "Name the subtree's top node.");
+  const reached = new Set<string>();
+  const visit = (id: string): Issue | undefined => {
+    const node = given.get(id);
+    if (!node)
+      return problem("nodes", `"${id}" is a child but not one of the nodes.`, "List it too.", id);
+    if (reached.has(id))
+      return problem("nodes", `"${id}" is under two parents.`, "Put each node under one.", id);
+    reached.add(id);
+    for (const child of childrenOf(node)) {
+      const issue = visit(child);
+      if (issue) return issue;
+    }
+    return undefined;
+  };
+  const issue = visit(root);
+  if (issue) return issue;
+  const stray = nodes.find((node) => !reached.has(node.id));
+  return stray
+    ? problem("nodes", `"${stray.id}" is not under "${root}".`, "Leave it out.", stray.id)
+    : undefined;
+}
+
 /** Why `edit` leaves the document as it is for this command; nothing when it applies or
  * changes nothing. `path` is relative to the command. Values are checked when it is applied. */
 export function refuse(doc: Document, command: Command): Issue | undefined {
   if (command.type === "undo" || command.type === "redo" || command.type === "load") return;
+  if (command.type === "graft") {
+    const issue = malformed(command.nodes, command.root);
+    if (issue) return issue;
+    const top = command.nodes.find((node) => node.id === command.root);
+    const at = placement(doc, command.at, undefined, top?.component);
+    return at && at !== "same" ? at : undefined;
+  }
   if (command.type === "insert") {
     const { component, id, text } = command;
     if (!isComponent(component))
@@ -152,7 +225,7 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
       );
     if (doc.nodes.some((node) => node.id === id))
       return problem("id", `"${id}" is already a node.`, "Use a new id, or change that node.", id);
-    if (text !== undefined && catalog[component].children !== "text")
+    if (text !== undefined && !holdsText(component))
       return problem("text", `${component} holds no text.`, "Leave text out.");
     return;
   }
@@ -165,14 +238,23 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
   }
   if (command.type === "remove" && node.id === doc.root)
     return problem("id", "The root is not removed.", "Remove its children instead.", node.id);
-  if (command.type === "text" && catalog[node.component].children !== "text")
-    return problem(
-      "id",
-      `${node.component} "${node.id}" holds no text.`,
-      "Give the id of a node that holds text.",
-      node.id,
-      components.filter((name) => catalog[name].children === "text"),
-    );
+  if (command.type === "text") {
+    if (!holdsText(node.component))
+      return problem(
+        "id",
+        `${node.component} "${node.id}" holds no text.`,
+        "Give the id of a node that holds text.",
+        node.id,
+        components.filter(holdsText),
+      );
+    if (childrenOf(node).length)
+      return problem(
+        "id",
+        `${node.component} "${node.id}" holds child nodes, not text.`,
+        "Remove or move its children first, or edit the text of one of them.",
+        node.id,
+      );
+  }
   if (command.type === "prop") {
     const keys = catalog[node.component].fields.map((field) => field.key);
     if (!keys.includes(command.key))
@@ -185,6 +267,68 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
       );
   }
   return;
+}
+
+/** A node and everything under it, depth first: what `graft` takes back (copy, paste, duplicate). */
+export function subtree(doc: Document, id: string): DesignNode[] {
+  const all = new Map(doc.nodes.map((node) => [node.id, node]));
+  const out: DesignNode[] = [];
+  const visit = (key: string) => {
+    const node = all.get(key);
+    if (!node) return;
+    out.push(structuredClone(node));
+    childrenOf(node).forEach(visit);
+  };
+  visit(id);
+  return out;
+}
+
+/**
+ * What adding a component from the palette sends: its insert and, for a component with parts,
+ * one of each part at its place (under the owner, or under the part it sits in), in catalog
+ * order. Parts that need a `value` share one, so a tab's trigger names its content.
+ */
+export function starter(
+  doc: Document,
+  component: Component,
+  at: Destination,
+  locale?: Language,
+): Command[] {
+  const taken = new Set(doc.nodes.map((node) => node.id));
+  const fresh = () => {
+    for (let serial = 1; ; serial++) {
+      const id = `n${serial}`;
+      if (!taken.has(id)) {
+        taken.add(id);
+        return id;
+      }
+    }
+  };
+  const language = locale ? { locale } : {};
+  const id = fresh();
+  const commands: Command[] = [{ type: "insert", component, at, id, ...language }];
+  if (catalog[component].part) return commands;
+  const placed = new Map<string, { id: string; count: number }>([[component, { id, count: 0 }]]);
+  let shared: string | undefined;
+  for (const name of components) {
+    const entry = catalog[name];
+    if (name === component || entry.owner !== component || !entry.part) continue;
+    const parent = placed.get(entry.parent ?? component);
+    if (!parent) continue;
+    const partId = fresh();
+    const valued = entry.fields.some((field) => field.key === "value" && field.required);
+    if (valued) shared ??= partId;
+    commands.push({
+      type: "insert",
+      component: name,
+      at: { parent: parent.id, index: parent.count++ },
+      id: partId,
+      ...(valued && shared ? { props: { value: shared } } : {}),
+      ...language,
+    });
+    placed.set(name, { id: partId, count: 0 });
+  }
+  return commands;
 }
 
 export type LayerStep = "previous" | "next" | "parent" | "child";
@@ -227,6 +371,13 @@ export function stepLayer(
   return canPlace(doc, at, selected) ? { type: "move", id: selected, at } : undefined;
 }
 
+/** The node with the slot it fills in `parent`, or with none. */
+function slotted(node: DesignNode, parent: Component): DesignNode {
+  const { slot: _, ...rest } = node;
+  const slot = slotFor(parent, node.component);
+  return slot === undefined ? rest : { ...rest, slot };
+}
+
 export function edit(state: Editor, command: Command): Editor {
   const { doc, selected, past, future } = state;
   const current = { doc, selected };
@@ -260,6 +411,7 @@ export function edit(state: Editor, command: Command): Editor {
     children.splice(at.index, 0, id);
     nodes.set(target.id, { ...target, children });
   };
+  const parentComponent = (at: Destination) => nodes.get(at.parent)?.component as Component;
   if (command.type === "insert") {
     let id = command.id;
     for (let serial = 1; id === undefined; serial++) {
@@ -269,9 +421,36 @@ export function edit(state: Editor, command: Command): Editor {
     const made = makeNode(id, command.component, locale);
     if (command.props) made.props = { ...made.props, ...command.props };
     if (command.text !== undefined) made.children = command.text;
-    nodes.set(id, made);
+    nodes.set(id, slotted(made, parentComponent(command.at)));
     place(id, command.at);
     return result(id);
+  }
+  if (command.type === "graft") {
+    // Ids the document has get a suffix; every reference to them follows.
+    const taken = new Set([...nodes.keys(), ...command.nodes.map((node) => node.id)]);
+    const names = new Map<string, string>();
+    for (const node of command.nodes) {
+      let id = node.id;
+      for (let serial = 2; nodes.has(id); serial++) {
+        const candidate = `${node.id.slice(0, 58)}-${serial}`;
+        if (!taken.has(candidate)) id = candidate;
+      }
+      taken.add(id);
+      names.set(node.id, id);
+    }
+    const rename = (id: string) => names.get(id) ?? id;
+    for (const node of command.nodes) {
+      const copy: DesignNode = structuredClone(node);
+      copy.id = rename(node.id);
+      if (Array.isArray(node.children)) copy.children = node.children.map(rename);
+      nodes.set(
+        copy.id,
+        node.id === command.root ? slotted(copy, parentComponent(command.at)) : copy,
+      );
+    }
+    const root = rename(command.root);
+    place(root, command.at);
+    return result(root);
   }
   const node = nodes.get(command.id);
   if (!node) return state;
@@ -292,6 +471,7 @@ export function edit(state: Editor, command: Command): Editor {
     }
     if (placement(doc, command.at, node.id)) return state;
     const before = parent.id === command.at.parent && siblings.indexOf(node.id) < command.at.index;
+    nodes.set(node.id, slotted(node, parentComponent(command.at)));
     place(node.id, { parent: command.at.parent, index: command.at.index - (before ? 1 : 0) });
     return result(node.id);
   }
@@ -299,7 +479,8 @@ export function edit(state: Editor, command: Command): Editor {
     if (node.children === command.value) return state;
     nodes.set(node.id, { ...node, children: command.value });
   } else if (command.type === "prop") {
-    if (node.props?.[command.key] === command.value) return state;
+    const was = node.props?.[command.key];
+    if (JSON.stringify(was) === JSON.stringify(command.value)) return state;
     const props = { ...node.props };
     if (command.value === undefined) delete props[command.key];
     else props[command.key] = command.value;
