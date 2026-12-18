@@ -1,5 +1,7 @@
 import { describeDiagnostic, invariant, warnOnce } from "@weiui/core";
 
+declare const process: { env: { NODE_ENV?: string } };
+
 /**
  * The checks behind WeiUI's diagnostics (`@weiui/core`'s `warnOnce` / `invariant`). Each one reads an
  * element once, after it is mounted, and never runs in render.
@@ -13,10 +15,13 @@ export function requireRoot<Value>(context: Value | null, root: string, part?: s
   invariant(
     context,
     "WUI101",
-    describeDiagnostic(
-      `${root} compound components must be used within <${root}>, but ${part ?? `a ${root} part`} was rendered outside it`,
-      `render it inside <${root}>, for example <${root}>…<${part ?? `${root}Part`} />…</${root}>, and check that two copies of @weiui/react are not installed`,
-    ),
+    // In a production build the error is the code alone (`invariant`): the text falls out of it.
+    process.env.NODE_ENV === "production"
+      ? ""
+      : describeDiagnostic(
+          `${root} compound components must be used within <${root}>, but ${part ?? `a ${root} part`} was rendered outside it`,
+          `render it inside <${root}>, for example <${root}>…<${part ?? `${root}Part`} />…</${root}>, and check that two copies of @weiui/react are not installed`,
+        ),
   );
   return context;
 }

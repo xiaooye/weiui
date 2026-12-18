@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 13f95630c10f6848 -->
+<!-- @generated 65e37e5d2e22b894 -->
 <script lang="ts">
 import { createComboboxController } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ComboboxContext, ComboboxItems } from "./context.ts";
 import { type ComboboxProps } from "./types.ts";
 
@@ -30,7 +30,7 @@ let {
   class: className,
   ...rest
 }: ComboboxProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 let inputElement: HTMLElement | null = $state(null);
 const inputValueModel = ownerModel(
@@ -77,8 +77,8 @@ const binding = bindController(() =>
     },
     closedContent: "unmounted",
     loop: () => loop,
-    locale: () => env.locale(),
-    strings: () => env.strings("combobox"),
+    locale: () => env().locale,
+    strings: () => env().strings?.combobox,
   }),
 );
 ComboboxContext.set(

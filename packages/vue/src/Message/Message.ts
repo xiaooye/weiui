@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ebc3a45135ba5536
+// @generated d391915bed9fe924
 import {
   type MessageStatus as CoreMessageStatus,
   createMessageController,
@@ -16,16 +16,17 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useSync, whileOn } from "../binding/page";
+import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { MessageListContext } from "../MessageList/MessageList";
 import { StreamingText } from "../StreamingText/StreamingText";
 
-export const MessageContext = createContext<
+export const MessageContext = /* @__PURE__ */ createContext<
   BindingOf<MessageController> & { readonly role: () => MessageRole }
 >("Message");
 
@@ -33,7 +34,7 @@ export const MessageContext = createContext<
  * Give it its place among the loaded messages (`index`, from 0) inside a MessageList: the list's
  * position, Tab stop and keys are on it.
  */
-export const Message = defineComponent({
+export const Message = /* @__PURE__ */ defineComponent({
   name: "WuiMessage",
   inheritAttrs: false,
   props: {
@@ -57,7 +58,8 @@ export const Message = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const messageList = MessageListContext.optional();
     const binding = bindController(() =>
@@ -67,13 +69,13 @@ export const Message = defineComponent({
         status: () => props.status,
         authorName: () => props.authorName,
         error: () => props.error,
-        announce: () => props.announce ?? env.announce(),
+        announce: () => props.announce ?? env().announce,
         list: () => messageList?.read(),
         index: () => props.index,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     MessageContext.provide({ ...binding, role: () => props.role });
@@ -87,22 +89,19 @@ export const Message = defineComponent({
     );
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getRootProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "article",
-            { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("article", ownProps, slots.default?.()))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
 
 /** The author's name, the message's name: "You" or "Assistant" by role when none is given. */
-export const MessageAuthor = defineComponent({
+export const MessageAuthor = /* @__PURE__ */ defineComponent({
   name: "WuiMessageAuthor",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -123,7 +122,7 @@ export const MessageAuthor = defineComponent({
  * Decoration beside the author: an image (`src`, with `alt=""`: the name is in the author part),
  * or initials or an icon as content.
  */
-export const MessageAvatar = defineComponent({
+export const MessageAvatar = /* @__PURE__ */ defineComponent({
   name: "WuiMessageAvatar",
   inheritAttrs: false,
   props: {
@@ -149,7 +148,7 @@ export const MessageAvatar = defineComponent({
 });
 
 /** "Sending", "Stopped", "Response failed": visible text, not a live region. Nothing otherwise. */
-export const MessageStatus = defineComponent({
+export const MessageStatus = /* @__PURE__ */ defineComponent({
   name: "WuiMessageStatus",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -168,7 +167,7 @@ export const MessageStatus = defineComponent({
 });
 
 /** A group named "Message actions": copy, retry, edit, feedback. */
-export const MessageActions = defineComponent({
+export const MessageActions = /* @__PURE__ */ defineComponent({
   name: "WuiMessageActions",
   inheritAttrs: false,
   props: {
@@ -183,22 +182,19 @@ export const MessageActions = defineComponent({
     const root = MessageContext.use("MessageActions");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getActionsProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getActionsProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getActionsProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
 
 /** When it was written; the text is the consumer's. */
-export const MessageTime = defineComponent({
+export const MessageTime = /* @__PURE__ */ defineComponent({
   name: "WuiMessageTime",
   inheritAttrs: false,
   props: {
@@ -215,16 +211,13 @@ export const MessageTime = defineComponent({
     const root = MessageContext.use("MessageTime");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTimeProps(props.dateTime), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "time",
-            { ...partProps(controller.getTimeProps(props.dateTime), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("time", ownProps, slots.default?.()))({
+        ...partProps(controller.getTimeProps(props.dateTime), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -234,7 +227,7 @@ export const MessageTime = defineComponent({
  * StreamingText (Markdown unless the user wrote it); every other part through the `part` slot (`{
  * part, index }`).
  */
-export const MessageBody = defineComponent({
+export const MessageBody = /* @__PURE__ */ defineComponent({
   name: "WuiMessageBody",
   inheritAttrs: false,
   props: {

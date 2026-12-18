@@ -1,14 +1,14 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/citations.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5eaa0766c1707ccd -->
+<!-- @generated 775ec50d16fd3366 -->
 <!--
 @component
 The markers and the source list of one message: its content holds the response's text with its `CitationMarker`s, and its `CitationSources`.
 -->
 <script lang="ts">
 import { createCitationsController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController } from "../../binding/core.svelte.ts";
 import { useDocumentKeys } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { CitationsContext } from "./context.ts";
 import { type CitationsProps } from "./types.ts";
 
@@ -20,7 +20,8 @@ let {
   allowedProtocols,
   children,
 }: CitationsProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const binding = bindController(() =>
   createCitationsController({
@@ -29,10 +30,10 @@ const binding = bindController(() =>
     numbers: () => numbers,
     linkTarget: linkTarget,
     allowedProtocols: allowedProtocols,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 CitationsContext.set(binding);

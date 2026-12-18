@@ -1,9 +1,13 @@
 <!-- Generated from packages/core/src/blueprint/components/pagination.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ca329e44ba31a781 -->
+<!-- @generated feaaf663aba14c19 -->
 <script lang="ts">
-import { createPaginationController } from "@weiui/core";
+import {
+  createPaginationController,
+  formatFor,
+  paginationStrings as paginationDefaults,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { PaginationContext } from "./context.ts";
 import { type PaginationProps } from "./types.ts";
 
@@ -26,7 +30,7 @@ let {
   class: className,
   ...rest
 }: PaginationProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const pageModel = ownerModel(
   () => page,
@@ -57,8 +61,8 @@ const binding = bindController(() =>
     },
     total: () => total,
     size: size,
-    locale: () => env.locale(),
-    strings: () => env.strings("pagination"),
+    locale: () => env().locale,
+    strings: () => env().strings?.pagination,
   }),
 );
 PaginationContext.set(binding);
@@ -84,7 +88,7 @@ PaginationContext.set(binding);
         {...partProps(binding.controller.getItemProps(entry?.page))}
         class="wui-pagination__btn"
       >
-        {env.format()?.number(entry?.page)}
+        {formatFor(env().locale)?.number(entry?.page)}
       </button>
     {:else}
       <span
@@ -103,7 +107,7 @@ PaginationContext.set(binding);
   {/if}{#if pageSizeOptions !== undefined}
     <label class="wui-pagination__page-size">
       <span class="wui-pagination__page-size-label">
-        {env.strings("pagination").pageSizeLabel}
+        {stringsOf(env, "pagination", paginationDefaults).pageSizeLabel}
       </span><select
         {...partProps(binding.controller.getPageSizeSelectProps())}
         class="wui-pagination__page-size-select"
@@ -118,7 +122,7 @@ PaginationContext.set(binding);
   {/if}{#if jumpInput}
     <span class="wui-pagination__jump">
       <span class="wui-pagination__jump-label">
-        {env.strings("pagination").jumpLabel}
+        {stringsOf(env, "pagination", paginationDefaults).jumpLabel}
       </span><input
         {...partProps(binding.controller.getJumpInputProps())}
         class="wui-pagination__jump-input"

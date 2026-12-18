@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/container.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 41178036d80f7590
+// @generated 50d00328686f70c9
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -21,7 +21,7 @@ export interface ContainerProps
 
 /** Centres its content and bounds its width. */
 export const Container = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ContainerProps>(function Container(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ContainerProps>(function Container(
     { maxWidth, asChild = false, children, className, style, ...rest },
     ref,
   ) {

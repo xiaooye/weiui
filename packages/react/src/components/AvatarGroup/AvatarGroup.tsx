@@ -1,14 +1,14 @@
 // Generated from packages/core/src/blueprint/components/avatar-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 75381b47d72eb2f1
+// @generated 39f42d18e702a84c
 "use client";
-import { semanticPart } from "@weiui/core";
+import { avatarStrings as avatarDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
 import {
   createRegistryContext,
   useRegistry,
   useRegistryKinds,
 } from "../../headless/utils/registry";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What AvatarGroup gives the parts inside it. */
@@ -27,14 +27,14 @@ export interface AvatarGroupProps
 }
 
 export const AvatarGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AvatarGroupProps>(function AvatarGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AvatarGroupProps>(function AvatarGroup(
     { max = 3, children, className, ...rest },
     ref,
   ) {
     const registry = useRegistry();
-    const { strings: avatarStrings } = useStrings("avatar");
+    const avatarStrings = useGroupStrings("avatar", avatarDefaults);
     const registryKinds = useRegistryKinds(registry);
-    const weiui = useWeiUI();
+    const format = useFormat();
     return (
       <AvatarGroupRegistry.Provider value={registry}>
         <AvatarGroupContext.Provider value={{ max }}>
@@ -48,7 +48,7 @@ export const AvatarGroup = /* @__PURE__ */ Object.assign(
             {registryKinds?.length - max > 0 ? (
               <span
                 role="img"
-                aria-label={avatarStrings?.more(registryKinds?.length - max, weiui.format)}
+                aria-label={avatarStrings?.more(registryKinds?.length - max, format)}
                 className={cn("wui-avatar", "wui-avatar--overflow")}
               >
                 {registryKinds?.length - max === undefined

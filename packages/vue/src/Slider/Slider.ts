@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 10940ac1e7f5a4d7
+// @generated 5cf538f94c9078b0
 import {
   announceFormValue,
   createSliderController,
@@ -13,17 +13,18 @@ import {
   type SliderValue,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const SliderContext = createContext<BindingOf<SliderController<SliderValue>>>("Slider");
+export const SliderContext =
+  /* @__PURE__ */ createContext<BindingOf<SliderController<SliderValue>>>("Slider");
 
-export const Slider = defineComponent({
+export const Slider = /* @__PURE__ */ defineComponent({
   name: "WuiSlider",
   inheritAttrs: false,
   props: {
@@ -66,7 +67,7 @@ export const Slider = defineComponent({
   emits: { "update:modelValue": (_value: SliderValue) => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -87,8 +88,8 @@ export const Slider = defineComponent({
         formatValueText: props.formatValueText,
         measure: measureElement,
         direction: readDirection,
-        locale: () => env.locale(),
-        strings: () => env.strings("slider"),
+        locale: () => env().locale,
+        strings: () => env().strings?.slider,
       }),
     );
     SliderContext.provide(binding);
@@ -200,7 +201,7 @@ export const Slider = defineComponent({
 });
 
 /** A mark on the track at `value`; its content, if any, is its label. */
-export const SliderMark = defineComponent({
+export const SliderMark = /* @__PURE__ */ defineComponent({
   name: "WuiSliderMark",
   inheritAttrs: false,
   props: {

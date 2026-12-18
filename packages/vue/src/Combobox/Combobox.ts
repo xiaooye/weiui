@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 86768824adec4689
+// @generated 0a3fae77c5ff5621
 import {
   type ComboboxController,
   createComboboxController,
   type ListboxFilter,
   labelOf,
+  showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -16,18 +17,19 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild, declaredItems } from "../binding/slots";
+import { declaredItems } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const ComboboxContext = createContext<
+export const ComboboxContext = /* @__PURE__ */ createContext<
   BindingOf<ComboboxController> & { readonly input: Ref<HTMLElement | null> }
 >("Combobox");
 
-export const Combobox = defineComponent({
+export const Combobox = /* @__PURE__ */ defineComponent({
   name: "WuiCombobox",
   inheritAttrs: false,
   props: {
@@ -85,7 +87,7 @@ export const Combobox = defineComponent({
     default?: (scope: { value: string; inputValue: string; open: boolean }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const input = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -105,8 +107,8 @@ export const Combobox = defineComponent({
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
         loop: () => props.loop,
-        locale: () => env.locale(),
-        strings: () => env.strings("combobox"),
+        locale: () => env().locale,
+        strings: () => env().strings?.combobox,
       }),
     );
     ComboboxContext.provide({ ...binding, input });
@@ -137,7 +139,7 @@ export const Combobox = defineComponent({
   },
 });
 
-export const ComboboxInput = defineComponent({
+export const ComboboxInput = /* @__PURE__ */ defineComponent({
   name: "WuiComboboxInput",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -159,7 +161,7 @@ export const ComboboxInput = defineComponent({
   },
 });
 
-export const ComboboxContent = defineComponent({
+export const ComboboxContent = /* @__PURE__ */ defineComponent({
   name: "WuiComboboxContent",
   inheritAttrs: false,
   props: {
@@ -181,37 +183,28 @@ export const ComboboxContent = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => content.value,
-      () => ({ anchor: root.input.value, offset: 4, matchWidth: true }),
+      (element: HTMLElement) =>
+        showOverlay(element, { anchor: root.input.value, offset: 4, matchWidth: true }),
     );
     return () => {
       const controller = root.read();
       if (!controller.isOpen()) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(
-              controller.getContentProps(labelOf(root.input.value)),
-              withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-            ),
-            ref: content,
-            class: ["wui-combobox__content", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(
-                controller.getContentProps(labelOf(root.input.value)),
-                withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-              ),
-              ref: content,
-              class: ["wui-combobox__content", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(
+          controller.getContentProps(labelOf(root.input.value)),
+          withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
+        ),
+        ref: content,
+        class: ["wui-combobox__content", attrs.class],
+      });
     };
   },
 });
 
-export const ComboboxItem = defineComponent({
+export const ComboboxItem = /* @__PURE__ */ defineComponent({
   name: "WuiComboboxItem",
   inheritAttrs: false,
   props: {
@@ -231,25 +224,19 @@ export const ComboboxItem = defineComponent({
     return () => {
       const controller = root.read();
       if (!(controller.indexOf(props.value) >= 0)) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
-            class: ["wui-combobox__item", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
-              class: ["wui-combobox__item", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
+        class: ["wui-combobox__item", attrs.class],
+      });
     };
   },
 });
 
 /** What the list shows while no option is left in it. */
-export const ComboboxEmpty = defineComponent({
+export const ComboboxEmpty = /* @__PURE__ */ defineComponent({
   name: "WuiComboboxEmpty",
   inheritAttrs: false,
   props: {
@@ -265,19 +252,13 @@ export const ComboboxEmpty = defineComponent({
     return () => {
       const controller = root.read();
       if (!(controller.getItems().length === 0)) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getEmptyProps(), attrs),
-            class: ["wui-combobox__empty", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getEmptyProps(), attrs),
-              class: ["wui-combobox__empty", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getEmptyProps(), attrs),
+        class: ["wui-combobox__empty", attrs.class],
+      });
     };
   },
 });

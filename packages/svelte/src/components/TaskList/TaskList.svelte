@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 67e538f9543799bc -->
+<!-- @generated 785e80338aeb99d7 -->
 <script lang="ts">
 import { createTaskListController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { TaskListContext } from "./context.ts";
 import TaskListItem from "./TaskListItem.svelte";
 import { type TaskListProps } from "./types.ts";
@@ -19,7 +19,8 @@ let {
   class: className,
   ...rest
 }: TaskListProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const binding = bindController(() =>
   createTaskListController({
@@ -27,10 +28,10 @@ const binding = bindController(() =>
     tasks: () => tasks,
     label: () => label,
     announce: () => announce,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 TaskListContext.set(binding);

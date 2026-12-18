@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 276ac86385192d1b
+// @generated 21465d8c171b75e5
 "use client";
-import { announceOnPage, preparePageAnnouncer, semanticPart } from "@weiui/core";
+import {
+  announceOnPage,
+  preparePageAnnouncer,
+  semanticPart,
+  spinnerStrings as spinnerDefaults,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
@@ -13,7 +18,7 @@ import {
 } from "react";
 import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
 import { Spinner } from "../Spinner/Spinner";
@@ -72,7 +77,7 @@ export interface ButtonProps
 }
 
 export const Button = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>(function Button(
     {
       size,
       disabled = false,
@@ -90,7 +95,7 @@ export const Button = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: spinnerStrings } = useStrings("spinner");
+    const spinnerStrings = useGroupStrings("spinner", spinnerDefaults);
     const buttonGroup = useContext(ButtonGroupContext);
     const effect0 = loading != null;
     useEffect(() => {

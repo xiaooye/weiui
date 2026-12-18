@@ -1,20 +1,21 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8ec53420c5802ab9
+// @generated 22f0bcc3aef5f243
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useDomProperties, useFormReset, useMeasure } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
-export const TextareaContext = createContext<BindingOf<TextareaController>>("Textarea");
+export const TextareaContext =
+  /* @__PURE__ */ createContext<BindingOf<TextareaController>>("Textarea");
 
 /** The classes of Textarea's variants, by prop and value. */
 const textareaVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
 
-export const Textarea = defineComponent({
+export const Textarea = /* @__PURE__ */ defineComponent({
   name: "WuiTextarea",
   inheritAttrs: false,
   props: {
@@ -42,7 +43,7 @@ export const Textarea = defineComponent({
   },
   emits: { "update:modelValue": (_value: string) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const field = FieldContext.optional();
     const textarea = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -58,8 +59,8 @@ export const Textarea = defineComponent({
         invalid: () => props.invalid,
         disabled: () => props.disabled,
         field: () => field?.read(),
-        locale: () => env.locale(),
-        strings: () => env.strings("textarea"),
+        locale: () => env().locale,
+        strings: () => env().strings?.textarea,
       }),
     );
     TextareaContext.provide(binding);

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0b747f1ee71d63d0
+// @generated e05bee09ea44a7a1
 import {
   announceFormValue,
   createSelectController,
@@ -7,18 +7,21 @@ import {
   formFieldInvalid,
   labelOf,
   type SelectController,
+  selectStrings,
+  showOverlay,
 } from "@weiui/core";
 import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useFormReset, useOutsidePress, useOverlayLayer, useSync } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild, declaredItems } from "../binding/slots";
+import { declaredItems } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const SelectContext = createContext<
+export const SelectContext = /* @__PURE__ */ createContext<
   BindingOf<SelectController> & {
     readonly trigger: Ref<HTMLElement | null>;
     readonly name: () => string | undefined;
@@ -26,7 +29,7 @@ export const SelectContext = createContext<
   }
 >("Select");
 
-export const Select = defineComponent({
+export const Select = /* @__PURE__ */ defineComponent({
   name: "WuiSelect",
   inheritAttrs: false,
   props: {
@@ -132,7 +135,7 @@ export const Select = defineComponent({
   },
 });
 
-export const SelectTrigger = defineComponent({
+export const SelectTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiSelectTrigger",
   inheritAttrs: false,
   props: {
@@ -149,41 +152,27 @@ export const SelectTrigger = defineComponent({
     const form = FormContext.optional();
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(
-              fieldValidityProps(
-                controller.getTriggerProps(),
-                field?.read(),
-                formFieldInvalid(form?.read(), root.name()),
-              ),
-              { disabled: root.disabled(), ...attrs },
-            ),
-            ref: root.trigger,
-            class: ["wui-select__trigger", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(
-                fieldValidityProps(
-                  controller.getTriggerProps(),
-                  field?.read(),
-                  formFieldInvalid(form?.read(), root.name()),
-                ),
-                { disabled: root.disabled(), ...attrs },
-              ),
-              ref: root.trigger,
-              class: ["wui-select__trigger", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(
+          fieldValidityProps(
+            controller.getTriggerProps(),
+            field?.read(),
+            formFieldInvalid(form?.read(), root.name()),
+          ),
+          { disabled: root.disabled(), ...attrs },
+        ),
+        ref: root.trigger,
+        class: ["wui-select__trigger", attrs.class],
+      });
     };
   },
 });
 
 /** What the trigger reads: the chosen option's label, or the placeholder. */
-export const SelectValue = defineComponent({
+export const SelectValue = /* @__PURE__ */ defineComponent({
   name: "WuiSelectValue",
   inheritAttrs: false,
   props: {
@@ -191,7 +180,7 @@ export const SelectValue = defineComponent({
     placeholder: String,
   },
   setup(props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const root = SelectContext.use("SelectValue");
     return () => {
       const controller = root.read();
@@ -206,13 +195,13 @@ export const SelectValue = defineComponent({
           ],
         },
         controller.getSelectedItem()?.label ||
-          (props.placeholder ?? env.strings("select")?.placeholder),
+          (props.placeholder ?? stringsOf(env, "select", selectStrings)?.placeholder),
       );
     };
   },
 });
 
-export const SelectContent = defineComponent({
+export const SelectContent = /* @__PURE__ */ defineComponent({
   name: "WuiSelectContent",
   inheritAttrs: false,
   props: {
@@ -234,37 +223,28 @@ export const SelectContent = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => content.value,
-      () => ({ anchor: root.trigger.value, offset: 4, matchWidth: true }),
+      (element: HTMLElement) =>
+        showOverlay(element, { anchor: root.trigger.value, offset: 4, matchWidth: true }),
     );
     return () => {
       const controller = root.read();
       if (!controller.isOpen()) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(
-              controller.getContentProps(labelOf(root.trigger.value)),
-              withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-            ),
-            ref: content,
-            class: ["wui-select__content", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(
-                controller.getContentProps(labelOf(root.trigger.value)),
-                withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-              ),
-              ref: content,
-              class: ["wui-select__content", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(
+          controller.getContentProps(labelOf(root.trigger.value)),
+          withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
+        ),
+        ref: content,
+        class: ["wui-select__content", attrs.class],
+      });
     };
   },
 });
 
-export const SelectItem = defineComponent({
+export const SelectItem = /* @__PURE__ */ defineComponent({
   name: "WuiSelectItem",
   inheritAttrs: false,
   props: {
@@ -283,19 +263,13 @@ export const SelectItem = defineComponent({
     const root = SelectContext.use("SelectItem");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
-            class: ["wui-select__item", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
-              class: ["wui-select__item", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
+        class: ["wui-select__item", attrs.class],
+      });
     };
   },
 });

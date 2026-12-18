@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 82e4eb2c4e749701
+// @generated 3d05b6458b5fdb85
 import type { FileRejection } from "@weiui/core";
 import {
   type PromptAttachment as CorePromptAttachment,
@@ -16,26 +16,26 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const PromptAttachmentsContext =
-  createContext<BindingOf<PromptAttachmentsController>>("PromptAttachments");
+  /* @__PURE__ */ createContext<BindingOf<PromptAttachmentsController>>("PromptAttachments");
 
-const PromptAttachmentContext = createContext<{ readonly attachment: CorePromptAttachment }>(
-  "PromptAttachment",
-);
+const PromptAttachmentContext = /* @__PURE__ */ createContext<{
+  readonly attachment: CorePromptAttachment;
+}>("PromptAttachment");
 
 /**
  * Place it around a PromptInput, with the attachments' parts inside the prompt. It renders no
  * element of its own.
  */
-export const PromptAttachments = defineComponent({
+export const PromptAttachments = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachments",
   inheritAttrs: false,
   props: {
@@ -67,7 +67,8 @@ export const PromptAttachments = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createPromptAttachmentsController({
@@ -87,10 +88,10 @@ export const PromptAttachments = defineComponent({
           ? (rejection: FileRejection) => emit("reject", rejection)
           : undefined,
         onRetry: listens("retry") ? (id: string) => emit("retry", id) : undefined,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     PromptAttachmentsContext.provide(binding);
@@ -109,7 +110,7 @@ export const PromptAttachments = defineComponent({
 });
 
 /** The "Attach files" button, and the file picker's hidden input beside it. */
-export const PromptAttachmentsPick = defineComponent({
+export const PromptAttachmentsPick = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentsPick",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -134,7 +135,7 @@ export const PromptAttachmentsPick = defineComponent({
 });
 
 /** The attachments, a named list; nothing while there are none. */
-export const PromptAttachmentsList = defineComponent({
+export const PromptAttachmentsList = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentsList",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -163,7 +164,7 @@ export const PromptAttachmentsList = defineComponent({
  * One attachment, described by its error once it fails. By default: its name, its progress while
  * uploading, its error and Retry when it failed, and Remove.
  */
-export const PromptAttachment = defineComponent({
+export const PromptAttachment = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachment",
   inheritAttrs: false,
   props: {
@@ -195,7 +196,7 @@ export const PromptAttachment = defineComponent({
 });
 
 /** The file's name: what the progress bar is named by. */
-export const PromptAttachmentName = defineComponent({
+export const PromptAttachmentName = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentName",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -217,7 +218,7 @@ export const PromptAttachmentName = defineComponent({
 });
 
 /** The upload's progress bar, read as "Uploading {name}, {percent}%". */
-export const PromptAttachmentProgress = defineComponent({
+export const PromptAttachmentProgress = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentProgress",
   inheritAttrs: false,
   props: {
@@ -233,25 +234,19 @@ export const PromptAttachmentProgress = defineComponent({
     const promptAttachment = PromptAttachmentContext.use("PromptAttachmentProgress");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getItemProgressProps(promptAttachment.attachment?.id), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getItemProgressProps(promptAttachment.attachment?.id), attrs),
-              class: [attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getItemProgressProps(promptAttachment.attachment?.id), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
 
 /** Why the upload failed (its `error`, else "Upload failed"): the item's description. */
-export const PromptAttachmentError = defineComponent({
+export const PromptAttachmentError = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentError",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -273,7 +268,7 @@ export const PromptAttachmentError = defineComponent({
 });
 
 /** "Retry {name}", on a failed upload. Once it goes, focus goes to the item's Remove. */
-export const PromptAttachmentRetry = defineComponent({
+export const PromptAttachmentRetry = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentRetry",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -298,7 +293,7 @@ export const PromptAttachmentRetry = defineComponent({
  * "Remove {name}". Focus then goes to the next item's Remove, else the previous one's, else
  * Attach.
  */
-export const PromptAttachmentRemove = defineComponent({
+export const PromptAttachmentRemove = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentRemove",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -320,7 +315,7 @@ export const PromptAttachmentRemove = defineComponent({
 });
 
 /** What the prompt shows while files are dragged over it; hidden from assistive technology. */
-export const PromptAttachmentsDropOverlay = defineComponent({
+export const PromptAttachmentsDropOverlay = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentsDropOverlay",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -338,7 +333,7 @@ export const PromptAttachmentsDropOverlay = defineComponent({
 });
 
 /** Why the latest files were turned away, as text (they were also announced); nothing otherwise. */
-export const PromptAttachmentsRejections = defineComponent({
+export const PromptAttachmentsRejections = /* @__PURE__ */ defineComponent({
   name: "WuiPromptAttachmentsRejections",
   inheritAttrs: false,
   setup(_props, { attrs }) {

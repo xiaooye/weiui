@@ -1,9 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/tree-view.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 822e6f22c670e19d -->
+<!-- @generated 3c6d92cf848b5abe -->
 <script lang="ts">
 import { createTreeViewController, type TreeNode, type TreeViewController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { TreeViewContext } from "./context.ts";
 import { type TreeViewProps } from "./types.ts";
 
@@ -25,7 +25,7 @@ let {
   class: className,
   ...rest
 }: TreeViewProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const expandedModel = ownerModel(
   () => expanded,
@@ -68,8 +68,8 @@ const binding = bindController(() =>
     checkboxes: () => checkboxes,
     loadChildren: loadChildren,
     label: () => label,
-    locale: () => env.locale(),
-    strings: () => env.strings("treeView"),
+    locale: () => env().locale,
+    strings: () => env().strings?.treeView,
   }),
 );
 TreeViewContext.set(binding);

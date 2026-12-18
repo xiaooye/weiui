@@ -1,13 +1,13 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 84aa22dacf22c944 -->
+<!-- @generated a3cef93cecebbfa7 -->
 <!--
 @component
 Without content it renders the whole block: a header with the language, Copy and Wrap, then the code.
 -->
 <script lang="ts">
 import { createCodeBlockController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import CodeBlockCode from "./CodeBlockCode.svelte";
 import CodeBlockCopy from "./CodeBlockCopy.svelte";
 import CodeBlockHeader from "./CodeBlockHeader.svelte";
@@ -32,7 +32,8 @@ let {
   class: className,
   ...rest
 }: CodeBlockProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const wrapModel = ownerModel(
   () => wrap,
@@ -56,10 +57,10 @@ const binding = bindController(
       copyText: copyText,
       copiedDuration: copiedDuration,
       onCopy: onCopy !== undefined ? (text: string) => onCopy?.(text) : undefined,
-      strings: () => env.strings("ai"),
-      locale: () => env.locale(),
-      announcer: env.announcer(),
-      reducedMotion: () => env.reducedMotion(),
+      strings: () => env().strings?.ai,
+      locale: () => env().locale,
+      announcer: env().announcer,
+      reducedMotion: () => envReducedMotion(),
     }),
   (controller) => controller.dispose(),
 );

@@ -5,10 +5,12 @@ import {
   layerSupport,
   lockPageScroll,
   openLayer,
+  openUnanchoredLayer,
   placeFloating,
   positionArea,
   pressedOutside,
   showOverlay,
+  showUnanchoredOverlay,
 } from "../index";
 
 /** A browser as far as `layerSupport` reads it. */
@@ -361,6 +363,53 @@ describe("showOverlay", () => {
     hide();
     expect(body.style.overflow).toBe("");
     expect(content.hidePopover).toHaveBeenCalledOnce();
+  });
+});
+
+describe("openUnanchoredLayer", () => {
+  it("shows a modal <dialog> as openLayer does, and tells the owner of a dismissal", () => {
+    const dialog = fakeElement("dialog", viewWith({ modal: true, popover: true }));
+    const layer = openUnanchoredLayer(dialog as unknown as HTMLElement, { modal: true });
+    expect(layer.path).toBe("native");
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    expect(dialog.getAttribute("data-wui-layer")).toBe("modal");
+    layer.close();
+    expect(dialog.close).toHaveBeenCalledOnce();
+  });
+
+  it("places nothing: no anchor is named and no position is written", () => {
+    const view = viewWith({ popover: true, anchor: true });
+    const content = fakeElement("div", view);
+    const layer = openUnanchoredLayer(content as unknown as HTMLElement, {});
+    expect(content.showPopover).toHaveBeenCalledOnce();
+    expect(content.styles.has("position-anchor")).toBe(false);
+    expect(content.styles.has("position-area")).toBe(false);
+    layer.close();
+    expect(content.hidePopover).toHaveBeenCalledOnce();
+  });
+});
+
+describe("showUnanchoredOverlay", () => {
+  it("shows the content and locks the page's scroll while open, when asked", () => {
+    const content = fakeElement("dialog", viewWith({ modal: true }));
+    const body = { style: { overflow: "" } };
+    Object.assign(content.ownerDocument, {
+      body,
+      documentElement: {
+        clientWidth: 1000,
+        clientHeight: 800,
+        style: { getPropertyValue: () => "", setProperty: vi.fn(), removeProperty: vi.fn() },
+      },
+    });
+    const hide = showUnanchoredOverlay(content as unknown as HTMLElement, {
+      modal: true,
+      lockScroll: true,
+    });
+    expect(content.showModal).toHaveBeenCalledOnce();
+    expect(body.style.overflow).toBe("hidden");
+    hide();
+    expect(body.style.overflow).toBe("");
+    expect(content.close).toHaveBeenCalledOnce();
   });
 });
 

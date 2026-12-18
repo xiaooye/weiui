@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a75015d83a73b801
+// @generated 8df4144218313aac
 "use client";
 import {
   announceFormValue,
@@ -101,7 +101,7 @@ export interface ToggleGroupProps
 }
 
 export const ToggleGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
     {
       type = "single",
       value,
@@ -229,7 +229,7 @@ export interface ToggleGroupItemProps
 }
 
 export const ToggleGroupItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
     { value, disabled = false, asChild = false, children, className, ...rest },
     ref,
   ) {

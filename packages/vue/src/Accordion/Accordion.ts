@@ -1,25 +1,27 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 76257ac7712e5556
+// @generated ef661d17001b3d40
 import {
   type AccordionController,
   type AccordionType,
   createAccordionController,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const AccordionContext = createContext<BindingOf<AccordionController>>("Accordion");
+export const AccordionContext =
+  /* @__PURE__ */ createContext<BindingOf<AccordionController>>("Accordion");
 
-const AccordionItemContext = createContext<{ readonly value: string; readonly disabled: boolean }>(
-  "AccordionItem",
-);
+const AccordionItemContext = /* @__PURE__ */ createContext<{
+  readonly value: string;
+  readonly disabled: boolean;
+}>("AccordionItem");
 
-export const Accordion = defineComponent({
+export const Accordion = /* @__PURE__ */ defineComponent({
   name: "WuiAccordion",
   inheritAttrs: false,
   props: {
@@ -57,27 +59,25 @@ export const Accordion = defineComponent({
     AccordionContext.provide(binding);
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(
-            slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
-            {
-              ...partProps(controller.getRootProps(), attrs),
-              class: ["wui-accordion", attrs.class],
-            },
-          )
-        : h(
-            "div",
-            {
-              ...partProps(controller.getRootProps(), attrs),
-              class: ["wui-accordion", attrs.class],
-            },
-            slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(
+              slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
+              ownProps,
+            )
+          : h(
+              "div",
+              ownProps,
+              slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
+            ))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: ["wui-accordion", attrs.class],
+      });
     };
   },
 });
 
-export const AccordionItem = defineComponent({
+export const AccordionItem = /* @__PURE__ */ defineComponent({
   name: "WuiAccordionItem",
   inheritAttrs: false,
   props: {
@@ -106,24 +106,18 @@ export const AccordionItem = defineComponent({
     );
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.({ open: controller.isExpanded(props.value) }), {
-            ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-            class: ["wui-accordion__item", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-              class: ["wui-accordion__item", attrs.class],
-            },
-            slots.default?.({ open: controller.isExpanded(props.value) }),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.({ open: controller.isExpanded(props.value) }), ownProps)
+          : h("div", ownProps, slots.default?.({ open: controller.isExpanded(props.value) })))({
+        ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
+        class: ["wui-accordion__item", attrs.class],
+      });
     };
   },
 });
 
-export const AccordionTrigger = defineComponent({
+export const AccordionTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiAccordionTrigger",
   inheritAttrs: false,
   props: {
@@ -167,7 +161,7 @@ export const AccordionTrigger = defineComponent({
   },
 });
 
-export const AccordionContent = defineComponent({
+export const AccordionContent = /* @__PURE__ */ defineComponent({
   name: "WuiAccordionContent",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

@@ -1,19 +1,20 @@
 <!-- Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7d12de72717c34da -->
+<!-- @generated 20e19ab374be492c -->
 <!--
 @component
 The item in place of those left out.
 -->
 <script lang="ts">
-import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { breadcrumbStrings as breadcrumbDefaults } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { type BreadcrumbEllipsisProps } from "./types.ts";
 
 let { class: className, ...rest }: BreadcrumbEllipsisProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 </script>
 
 <li
-  aria-label={env.strings("breadcrumb")?.more}
+  aria-label={stringsOf(env, "breadcrumb", breadcrumbDefaults)?.more}
   {...rest}
   class={["wui-breadcrumb__ellipsis", className]}
 >

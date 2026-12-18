@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 88b704e2bf6e9431 -->
+<!-- @generated 22a4b8df39c41f89 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -7,10 +7,11 @@ import {
   fieldValidityProps,
   formFieldInvalid,
   type MultiSelectOption,
+  multiSelectStrings as multiSelectDefaults,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { MultiSelectContext } from "./context.ts";
@@ -39,7 +40,7 @@ let {
   class: className,
   ...rest
 }: MultiSelectProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -70,8 +71,8 @@ const binding = bindController(() =>
     loop: () => loop,
     grouped: () => grouped,
     closedContent: "unmounted",
-    locale: () => env.locale(),
-    strings: () => env.strings("multiSelect"),
+    locale: () => env().locale,
+    strings: () => env().strings?.multiSelect,
   }),
 );
 MultiSelectContext.set(
@@ -135,7 +136,7 @@ useSync(
         {/each}
       {:else}
         <span class="wui-multi-select__placeholder">
-          {placeholder ?? env.strings("multiSelect").placeholder}
+          {placeholder ?? stringsOf(env, "multiSelect", multiSelectDefaults).placeholder}
         </span>
       {/if}
     </div>{#if binding.controller.isOpen()}

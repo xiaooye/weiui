@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 4d34929ce3fb301a -->
+<!-- @generated e303b5543ad8bd88 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { clearInput, useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { InputContext } from "./context.ts";
 import { type InputProps } from "./types.ts";
@@ -34,7 +34,7 @@ let {
   style,
   ...rest
 }: InputProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const fieldContext = FieldContext.optional();
 let inputElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(
@@ -58,8 +58,8 @@ const binding = bindController(() =>
     readOnly: () => readOnly,
     field: () => fieldContext?.controller,
     onClear: () => clearInput(inputElement),
-    locale: () => env.locale(),
-    strings: () => env.strings("input"),
+    locale: () => env().locale,
+    strings: () => env().strings?.input,
   }),
 );
 InputContext.set(binding);

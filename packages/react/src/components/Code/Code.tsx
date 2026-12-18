@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/code.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b0a8ff59142bc35e
+// @generated 82fad04e0c20f90f
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode, useMemo, useRef } from "react";
@@ -15,7 +15,7 @@ export interface CodeProps extends Omit<ComponentPropsWithoutRef<"code">, "child
 
 /** Code: inline, or as a block of its own. */
 export const Code = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, CodeProps>(function Code(
+  /* @__PURE__ */ forwardRef<HTMLElement, CodeProps>(function Code(
     { inline = true, children, className, ...rest },
     ref,
   ) {

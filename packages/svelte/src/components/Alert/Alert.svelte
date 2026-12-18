@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/alert.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e61e2b910b02f730 -->
+<!-- @generated d3ea4b614553e186 -->
 <script lang="ts">
 import { createAlertController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { AlertContext } from "./context.ts";
 import { type AlertProps } from "./types.ts";
 
@@ -18,12 +18,12 @@ let {
   class: className,
   ...rest
 }: AlertProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const binding = bindController(() =>
   createAlertController({
     color: () => color,
     onDismiss: () => onDismiss?.(),
-    strings: () => env.strings("alert"),
+    strings: () => env().strings?.alert,
   }),
 );
 AlertContext.set(binding);

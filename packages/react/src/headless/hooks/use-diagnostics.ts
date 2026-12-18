@@ -1,4 +1,4 @@
-import { describeDiagnostic, isProduction, warnOnce } from "@weiui/core";
+import { describeDiagnostic, warnOnce } from "@weiui/core";
 import { type Ref, useEffect, useMemo, useRef } from "react";
 import {
   checkAccessibleName,
@@ -11,13 +11,20 @@ import {
 import { mergeRefs } from "../utils/merge-refs";
 
 /**
- * The React side of WeiUI's diagnostics. Each hook here is picked once, at its first call: in
- * production it is a function that does nothing and calls no hook, so a production build adds no
- * state, ref or effect. In development a check reads an element once, as it is attached, and never
- * during render.
+ * The React side of WeiUI's diagnostics. Each hook here asks `process.env.NODE_ENV`, written as
+ * that exact expression so that a bundler replaces it: in a production build the hook does
+ * nothing and calls no hook (no state, ref or effect), and the checks, their messages and Core's
+ * reporting fall out of the bundle. In development a check reads an element once, as it is
+ * attached, and never during render. Each hook is chosen once, as the module is read, by a
+ * conditional on that expression: a bundler keeps the one branch, and drops what only the other
+ * names.
  */
+declare const process: { env: { NODE_ENV?: string } };
 
 type ElementCheck<Node extends Element> = (element: Node) => void;
+
+/** A production build's hook of a check with nothing to give back. */
+const nothing = () => {};
 
 function useDiagnosticRefDev<Node extends Element>(
   check: ElementCheck<Node>,
@@ -37,26 +44,15 @@ function useDiagnosticRefDev<Node extends Element>(
   );
 }
 
-function useDiagnosticRefProd<Node extends Element>(
-  _check: ElementCheck<Node>,
-  outer: Ref<Node> | undefined,
-): Ref<Node> | undefined {
-  return outer;
-}
-
-let pickedRef: typeof useDiagnosticRefDev | undefined;
-
 /**
  * A ref to put on an element, which checks it once, when it is attached. The consumer's own ref
  * (`outer`) keeps working: the result hands the element to both.
  */
-export function useDiagnosticRef<Node extends Element>(
+export const useDiagnosticRef: <Node extends Element>(
   check: ElementCheck<Node>,
   outer?: Ref<Node>,
-): Ref<Node> | undefined {
-  pickedRef ??= isProduction() ? useDiagnosticRefProd : useDiagnosticRefDev;
-  return pickedRef(check, outer);
-}
+) => Ref<Node> | undefined =
+  process.env.NODE_ENV === "production" ? (_check, outer) => outer : useDiagnosticRefDev;
 
 /** A prop an owner holds, and the handler that lets the component ask the owner to change it. */
 export type OwnerHeldProp = readonly [prop: string, handler: string | readonly string[]];
@@ -102,22 +98,15 @@ function useOwnerHeldDev(component: string, options: object, props: readonly Own
   });
 }
 
-function useOwnerHeldProd(_component: string, _options: object, _props: readonly OwnerHeldProp[]) {}
-
-let pickedOwner: typeof useOwnerHeldDev | undefined;
-
 /**
  * Checks the owner-held props of a component (WUI105, WUI106): a `value` without `onValueChange`,
  * and a prop that is defined in one render and not in another.
  */
-export function useOwnerHeldDiagnostics(
+export const useOwnerHeldDiagnostics: (
   component: string,
   options: object,
   props: readonly OwnerHeldProp[],
-): void {
-  pickedOwner ??= isProduction() ? useOwnerHeldProd : useOwnerHeldDev;
-  pickedOwner(component, options, props);
-}
+) => void = process.env.NODE_ENV === "production" ? nothing : useOwnerHeldDev;
 
 /** The values each group's mounted items hold, and how many items hold each. */
 const mounted = new WeakMap<object, Map<string, number>>();
@@ -137,18 +126,16 @@ function useUniqueValueDev(group: object, component: string, item: string, value
   }, [group, component, item, value]);
 }
 
-function useUniqueValueProd(_group: object, _component: string, _item: string, _value: string) {}
-
-let pickedUnique: typeof useUniqueValueDev | undefined;
-
 /**
  * Registers an item of a group (the group is its controller) while it is mounted, and reports
  * WUI107 when another item of the same group already holds the value.
  */
-export function useUniqueValue(group: object, component: string, item: string, value: string) {
-  pickedUnique ??= isProduction() ? useUniqueValueProd : useUniqueValueDev;
-  pickedUnique(group, component, item, value);
-}
+export const useUniqueValue: (
+  group: object,
+  component: string,
+  item: string,
+  value: string,
+) => void = process.env.NODE_ENV === "production" ? nothing : useUniqueValueDev;
 
 function useUniqueValuesDev<Source>(
   component: string,
@@ -164,35 +151,44 @@ function useUniqueValuesDev<Source>(
   );
 }
 
-function useUniqueValuesProd<Source>(
-  _component: string,
-  _item: string,
-  _source: Source,
-  _collect: (source: Source) => Iterable<string>,
-) {}
-
-let pickedValues: typeof useUniqueValuesDev | undefined;
-
 /** WUI107 for data-driven items: the values `collect` reads from `source` are checked when it changes. */
-export function useUniqueValues<Source>(
+export const useUniqueValues: <Source>(
   component: string,
   item: string,
   source: Source,
   collect: (source: Source) => Iterable<string>,
-): void {
-  pickedValues ??= isProduction() ? useUniqueValuesProd : useUniqueValuesDev;
-  pickedValues(component, item, source, collect);
-}
+) => void = process.env.NODE_ENV === "production" ? nothing : useUniqueValuesDev;
 
-/** A ref for a button-like part: WUI103 when it is attached with nothing a screen reader could say. */
-export function useAccessibleNameRef<Node extends HTMLElement>(
+function useAccessibleNameRefDev<Node extends HTMLElement>(
   component: string,
   asChild: boolean | undefined,
   outer?: Ref<Node>,
 ): Ref<Node> | undefined {
   // With `asChild` the element is the consumer's own, and it checks itself if it is a WeiUI part.
-  return useDiagnosticRef<Node>((element) => {
+  return useDiagnosticRefDev<Node>((element) => {
     if (!asChild) checkAccessibleName(element, component);
+  }, outer);
+}
+
+/** A ref for a button-like part: WUI103 when it is attached with nothing a screen reader could say. */
+export const useAccessibleNameRef: <Node extends HTMLElement>(
+  component: string,
+  asChild: boolean | undefined,
+  outer?: Ref<Node>,
+) => Ref<Node> | undefined =
+  process.env.NODE_ENV === "production"
+    ? (_component, _asChild, outer) => outer
+    : useAccessibleNameRefDev;
+
+function useOverlayNameRefDev<Node extends HTMLElement>(
+  component: string,
+  titlePart: string | undefined,
+  outer?: Ref<Node>,
+): Ref<Node> | undefined {
+  return useDiagnosticRefDev<Node>((element) => {
+    const role = element.getAttribute("role");
+    if (element.tagName === "DIALOG" || role === "dialog" || role === "alertdialog")
+      checkOverlayName(element, component, titlePart);
   }, outer);
 }
 
@@ -201,29 +197,37 @@ export function useAccessibleNameRef<Node extends HTMLElement>(
  * alertdialog) is attached with no accessible name. `titlePart` is the part that names it, if the
  * component has one. (Added 2026-12-17, for generated overlays.)
  */
-export function useOverlayNameRef<Node extends HTMLElement>(
+export const useOverlayNameRef: <Node extends HTMLElement>(
   component: string,
   titlePart: string | undefined,
   outer?: Ref<Node>,
-): Ref<Node> | undefined {
-  return useDiagnosticRef<Node>((element) => {
-    const role = element.getAttribute("role");
-    if (element.tagName === "DIALOG" || role === "dialog" || role === "alertdialog")
-      checkOverlayName(element, component, titlePart);
-  }, outer);
-}
+) => Ref<Node> | undefined =
+  process.env.NODE_ENV === "production"
+    ? (_component, _titlePart, outer) => outer
+    : useOverlayNameRefDev;
 
-/** A ref for a form control: WUI104 when it is attached with no label. */
-export function useControlLabelRef<Node extends HTMLElement>(
+function useControlLabelRefDev<Node extends HTMLElement>(
   component: string,
   outer?: Ref<Node>,
 ): Ref<Node> | undefined {
-  return useDiagnosticRef<Node>((element) => checkControlLabel(element, component), outer);
+  return useDiagnosticRefDev<Node>((element) => checkControlLabel(element, component), outer);
+}
+
+/** A ref for a form control: WUI104 when it is attached with no label. */
+export const useControlLabelRef: <Node extends HTMLElement>(
+  component: string,
+  outer?: Ref<Node>,
+) => Ref<Node> | undefined =
+  process.env.NODE_ENV === "production" ? (_component, outer) => outer : useControlLabelRefDev;
+
+function useTooltipTriggerRefDev<Node extends HTMLElement>(
+  outer?: Ref<Node>,
+): Ref<Node> | undefined {
+  return useDiagnosticRefDev<Node>(checkTooltipTrigger, outer);
 }
 
 /** A ref for a tooltip's trigger: WUI108 when the keyboard cannot reach it. */
-export function useTooltipTriggerRef<Node extends HTMLElement>(
+export const useTooltipTriggerRef: <Node extends HTMLElement>(
   outer?: Ref<Node>,
-): Ref<Node> | undefined {
-  return useDiagnosticRef<Node>(checkTooltipTrigger, outer);
-}
+) => Ref<Node> | undefined =
+  process.env.NODE_ENV === "production" ? (outer) => outer : useTooltipTriggerRefDev;

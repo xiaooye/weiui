@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fc7894b541fe3b32
+// @generated 1f1eeef72297b533
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
@@ -8,12 +8,12 @@ import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
-export const SwitchContext = createContext<BindingOf<ChoiceController>>("Switch");
+export const SwitchContext = /* @__PURE__ */ createContext<BindingOf<ChoiceController>>("Switch");
 
 /** The classes of Switch's variants, by prop and value. */
 const switchVariants = { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } } as const;
 
-export const Switch = defineComponent({
+export const Switch = /* @__PURE__ */ defineComponent({
   name: "WuiSwitch",
   inheritAttrs: false,
   props: {

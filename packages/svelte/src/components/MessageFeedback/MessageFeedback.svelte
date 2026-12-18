@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 56c26e0522348581 -->
+<!-- @generated 892f3bcc989b9bf3 -->
 <!--
 @component
 Its buttons are named "Good response" and "Bad response"; the `upIcon` and `downIcon` slots replace their icons, its content the reason form.
@@ -10,8 +10,8 @@ import {
   type FeedbackValue,
   type MessageFeedbackSubmission,
 } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { MessageFeedbackContext } from "./context.ts";
 import MessageFeedbackReasons from "./MessageFeedbackReasons.svelte";
 import { type MessageFeedbackProps } from "./types.ts";
@@ -31,7 +31,8 @@ let {
   class: className,
   ...rest
 }: MessageFeedbackProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const valueModel = ownerModel(
   () => value,
@@ -51,10 +52,10 @@ const binding = bindController(() =>
     askReasonFor: () => askReasonFor,
     comment: () => comment,
     onSubmit: (submission: MessageFeedbackSubmission) => onSubmit?.(submission),
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 MessageFeedbackContext.set(binding);

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7a86ee1d4c0c9eec
+// @generated 5f86163cf2bf5134
 "use client";
 import type { CodeBlockController, HighlightToken } from "@weiui/core/ai";
 import {
@@ -81,7 +81,7 @@ export interface CodeBlockProps
  * code.
  */
 export const CodeBlock = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CodeBlockProps>(function CodeBlock(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockProps>(function CodeBlock(
     {
       code,
       language,
@@ -147,7 +147,7 @@ export interface CodeBlockHeaderProps
 }
 
 export const CodeBlockHeader = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CodeBlockHeaderProps>(function CodeBlockHeader(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockHeaderProps>(function CodeBlockHeader(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -177,7 +177,7 @@ export interface CodeBlockLanguageProps extends Omit<ComponentPropsWithoutRef<"s
 
 /** The language's name; nothing when the block has none. */
 export const CodeBlockLanguage = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, CodeBlockLanguageProps>(function CodeBlockLanguage(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, CodeBlockLanguageProps>(function CodeBlockLanguage(
     { children, className, ...rest },
     ref,
   ) {
@@ -204,7 +204,7 @@ export interface CodeBlockCopyProps extends Omit<ComponentPropsWithoutRef<"butto
 
 /** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
 export const CodeBlockCopy = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, CodeBlockCopyProps>(function CodeBlockCopy(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, CodeBlockCopyProps>(function CodeBlockCopy(
     { children, className, ...rest },
     ref,
   ) {
@@ -231,7 +231,7 @@ export interface CodeBlockWrapProps extends Omit<ComponentPropsWithoutRef<"butto
 
 /** A toggle button: wrap long lines, or scroll them. */
 export const CodeBlockWrap = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, CodeBlockWrapProps>(function CodeBlockWrap(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, CodeBlockWrapProps>(function CodeBlockWrap(
     { children, className, ...rest },
     ref,
   ) {
@@ -259,7 +259,7 @@ export interface CodeBlockCodeProps extends Omit<ComponentPropsWithoutRef<"pre">
 
 /** The code, one line per `span`; a focusable, named region while it overflows without wrapping. */
 export const CodeBlockCode = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, CodeBlockCodeProps>(function CodeBlockCode(
+  /* @__PURE__ */ forwardRef<HTMLElement, CodeBlockCodeProps>(function CodeBlockCode(
     { children, className, ...rest },
     ref,
   ) {

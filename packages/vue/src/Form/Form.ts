@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/form.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9d0edb8961339f9e
+// @generated 2b61a5726ea187b8
 import {
   createFormValidationController,
   type FormFirstCheck,
   type FormOutput,
   type FormValidationController,
+  formStrings,
   type StandardSchemaV1,
 } from "@weiui/core";
 import {
@@ -16,14 +17,15 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const FormContext = createContext<BindingOf<FormValidationController<unknown>>>("Form");
+export const FormContext =
+  /* @__PURE__ */ createContext<BindingOf<FormValidationController<unknown>>>("Form");
 
-export const Form = defineComponent({
+export const Form = /* @__PURE__ */ defineComponent({
   name: "WuiForm",
   inheritAttrs: false,
   props: {
@@ -56,7 +58,7 @@ export const Form = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const binding = bindController(() =>
       createFormValidationController({
@@ -67,8 +69,8 @@ export const Form = defineComponent({
         values: () => props.values,
         onValidSubmit: props.onValidSubmit,
         onInvalidSubmit: props.onInvalidSubmit,
-        strings: () => env.strings("form"),
-        locale: () => env.locale(),
+        strings: () => stringsOf(env, "form", formStrings),
+        locale: () => env().locale,
       }),
     );
     FormContext.provide(binding);
@@ -94,7 +96,7 @@ export const Form = defineComponent({
  * The errors of the enclosing `Form`, after a submit has failed: a heading and a link to each
  * invalid control. Hidden while there are none.
  */
-export const FormErrorSummary = defineComponent({
+export const FormErrorSummary = /* @__PURE__ */ defineComponent({
   name: "WuiFormErrorSummary",
   inheritAttrs: false,
   props: {

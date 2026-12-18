@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/rating.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0bd7f47ec35b0934
+// @generated b2ece6e14909ef13
 import {
   announceFormValue,
   createRatingController,
@@ -11,17 +11,17 @@ import {
   readDirection,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const RatingContext = createContext<BindingOf<RatingController>>("Rating");
+export const RatingContext = /* @__PURE__ */ createContext<BindingOf<RatingController>>("Rating");
 
-export const Rating = defineComponent({
+export const Rating = /* @__PURE__ */ defineComponent({
   name: "WuiRating",
   inheritAttrs: false,
   props: {
@@ -79,7 +79,7 @@ export const Rating = defineComponent({
     }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -98,8 +98,8 @@ export const Rating = defineComponent({
         label: () => props.label,
         measure: measureElement,
         direction: readDirection,
-        locale: () => env.locale(),
-        strings: () => env.strings("rating"),
+        locale: () => env().locale,
+        strings: () => env().strings?.rating,
       }),
     );
     RatingContext.provide(binding);

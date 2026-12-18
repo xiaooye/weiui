@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1af1c6bdebcad678
+// @generated 152e893543754892
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -23,7 +23,7 @@ export interface CardProps
 }
 
 export const Card = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CardProps>(function Card(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(function Card(
     { variant = "elevated", asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -56,7 +56,7 @@ export interface CardHeaderProps
 }
 
 export const CardHeader = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CardHeaderProps>(function CardHeader(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CardHeaderProps>(function CardHeader(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -85,7 +85,7 @@ export interface CardContentProps
 }
 
 export const CardContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CardContentProps>(function CardContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CardContentProps>(function CardContent(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -114,7 +114,7 @@ export interface CardFooterProps
 }
 
 export const CardFooter = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CardFooterProps>(function CardFooter(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CardFooterProps>(function CardFooter(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

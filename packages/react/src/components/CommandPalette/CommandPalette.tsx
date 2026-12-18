@@ -1,13 +1,15 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3d3eefedb456cbd3
+// @generated 8f5cf5060f18575d
 "use client";
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
   type CommandPaletteItem,
   type CommandPaletteRecent,
+  commandPaletteStrings as commandPaletteDefaults,
   formatShortcut,
   isShortcutDefinition,
+  kbdStrings as kbdDefaults,
   sayInRegion,
 } from "@weiui/core";
 import {
@@ -26,12 +28,12 @@ import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useEnvironment } from "../../headless/hooks/use-environment";
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal } from "../../headless/utils/popup-portal";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
 
@@ -107,7 +109,7 @@ export interface CommandPaletteProps
  * closes.
  */
 export const CommandPalette = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, CommandPaletteProps>(function CommandPalette(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, CommandPaletteProps>(function CommandPalette(
     {
       items,
       open,
@@ -129,10 +131,10 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: commandPaletteStrings } = useStrings("commandPalette");
+    const commandPaletteStrings = useGroupStrings("commandPalette", commandPaletteDefaults);
     const platform = useEnvironment("platform");
-    const { strings: kbdStrings } = useStrings("kbd");
-    const weiui = useWeiUI();
+    const kbdStrings = useGroupStrings("kbd", kbdDefaults);
+    const format = useFormat();
     const elementRef = useRef<HTMLDialogElement>(null);
     const statusRef = useRef<HTMLSpanElement>(null);
     const controller = useCommandPalette({
@@ -149,7 +151,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
     useOutsidePress([elementRef], controller, controller.isOpen());
     useFocusMoves(controller.isOpen(), elementRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useOverlayLayer(elementRef, controller.isOpen(), {
+    const { native } = useUnanchoredLayer(elementRef, controller.isOpen(), {
       modal: true,
       lockScroll: true,
       onDismiss: () => controller.close(),
@@ -254,7 +256,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
                                             entry.item?.shortcut,
                                             platform,
                                             kbdStrings,
-                                            weiui.format,
+                                            format,
                                           )?.text
                                         }
                                       </span>
@@ -264,7 +266,7 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
                                             entry.item?.shortcut,
                                             platform,
                                             kbdStrings,
-                                            weiui.format,
+                                            format,
                                           )?.label
                                         }
                                       </span>

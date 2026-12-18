@@ -1,15 +1,19 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1c742affcba525e8
+// @generated 109d20bd6d0036e7
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
   type CommandPaletteItem,
   type CommandPaletteRecent,
+  commandPaletteStrings,
   createCommandPaletteController,
+  formatFor,
   formatShortcut,
   isShortcutDefinition,
+  kbdStrings,
   layerSupport,
   sayInRegion,
+  showUnanchoredOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -24,27 +28,22 @@ import {
   type VNode,
   type VNodeChild,
 } from "vue";
+import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
-import {
-  trapFocus,
-  useDocumentKeys,
-  useFocusMoves,
-  useOutsidePress,
-  whileOn,
-} from "../binding/page";
+import { trapFocus, useDocumentKeys, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { Spinner } from "../Spinner/Spinner";
 
 export const CommandPaletteContext =
-  createContext<BindingOf<CommandPaletteController>>("CommandPalette");
+  /* @__PURE__ */ createContext<BindingOf<CommandPaletteController>>("CommandPalette");
 
 /**
  * The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and
  * closes.
  */
-export const CommandPalette = defineComponent({
+export const CommandPalette = /* @__PURE__ */ defineComponent({
   name: "WuiCommandPalette",
   inheritAttrs: false,
   props: {
@@ -86,7 +85,8 @@ export const CommandPalette = defineComponent({
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{ emptyState?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readPlatform = usePlatform();
     const generatedId = useId();
     const element = ref<HTMLElement | null>(null);
     const status = ref<HTMLElement | null>(null);
@@ -101,9 +101,9 @@ export const CommandPalette = defineComponent({
         recent: () => props.recent,
         loading: () => props.loading,
         label: () => props.label,
-        platform: () => env.platform(),
-        locale: () => env.locale(),
-        strings: () => env.strings("commandPalette"),
+        platform: () => readPlatform(),
+        locale: () => env().locale,
+        strings: () => env().strings?.commandPalette,
       }),
     );
     CommandPaletteContext.provide(binding);
@@ -115,7 +115,12 @@ export const CommandPalette = defineComponent({
     useFocusMoves({
       open: () => binding.read().isOpen(),
       content: () => element.value,
-      layer: () => ({ modal: true, lockScroll: true, onDismiss: () => binding.read().close() }),
+      layer: (element: HTMLElement) =>
+        showUnanchoredOverlay(element, {
+          modal: true,
+          lockScroll: true,
+          onDismiss: () => binding.read().close(),
+        }),
     });
     // The top layer, known once on the page: the server, and hydration, render the fallback.
     const native = ref(false);
@@ -133,7 +138,11 @@ export const CommandPalette = defineComponent({
     );
     whileOn(
       () => binding.read().isOpen() && props.loading,
-      () => sayInRegion(status.value, props.loadingLabel ?? env.strings("commandPalette").loading),
+      () =>
+        sayInRegion(
+          status.value,
+          props.loadingLabel ?? stringsOf(env, "commandPalette", commandPaletteStrings).loading,
+        ),
     );
     return () => {
       const controller = binding.read();
@@ -168,7 +177,8 @@ export const CommandPalette = defineComponent({
                       withListener(
                         {
                           placeholder:
-                            props.placeholder ?? env.strings("commandPalette").placeholder,
+                            props.placeholder ??
+                            stringsOf(env, "commandPalette", commandPaletteStrings).placeholder,
                         },
                         "onInput",
                         (event: Event) => {
@@ -228,9 +238,9 @@ export const CommandPalette = defineComponent({
                                                   { "aria-hidden": "true" },
                                                   formatShortcut(
                                                     entry?.item?.shortcut,
-                                                    env.platform(),
-                                                    env.strings("kbd"),
-                                                    env.format(),
+                                                    readPlatform(),
+                                                    stringsOf(env, "kbd", kbdStrings),
+                                                    formatFor(env().locale),
                                                   )?.text,
                                                 ),
                                                 h(
@@ -238,9 +248,9 @@ export const CommandPalette = defineComponent({
                                                   { class: "wui-sr-only" },
                                                   formatShortcut(
                                                     entry?.item?.shortcut,
-                                                    env.platform(),
-                                                    env.strings("kbd"),
-                                                    env.format(),
+                                                    readPlatform(),
+                                                    stringsOf(env, "kbd", kbdStrings),
+                                                    formatFor(env().locale),
                                                   )?.label,
                                                 ),
                                               ]
@@ -262,7 +272,8 @@ export const CommandPalette = defineComponent({
                       h(
                         "span",
                         { "aria-hidden": "true", class: "wui-command-palette__loading-label" },
-                        props.loadingLabel ?? env.strings("commandPalette").loading,
+                        props.loadingLabel ??
+                          stringsOf(env, "commandPalette", commandPaletteStrings).loading,
                       ),
                       h("span", {
                         ...partProps(controller.getLoadingProps()),
@@ -276,7 +287,8 @@ export const CommandPalette = defineComponent({
                     h(
                       "div",
                       { ...partProps(controller.getEmptyProps()), class: "wui-command__empty" },
-                      props.emptyText ?? env.strings("commandPalette").empty,
+                      props.emptyText ??
+                        stringsOf(env, "commandPalette", commandPaletteStrings).empty,
                     ))
                   : null,
               ],

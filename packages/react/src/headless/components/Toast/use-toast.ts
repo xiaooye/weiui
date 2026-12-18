@@ -1,7 +1,7 @@
 import { createToastController, type ToastController } from "@weiui/core";
 import { readEnvironment } from "@weiui/core/environment";
 import { useEffect } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseToastOptions {

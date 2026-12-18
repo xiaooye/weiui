@@ -1,6 +1,6 @@
 import { createPopoverController, focusOrigin, type PopoverController } from "@weiui/core";
 import { type RefObject, useEffect, useRef } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6406380011e13a95
+// @generated 0d637f19a21be113
 import { type ComponentPropsWithoutRef, type ComponentRef, forwardRef } from "react";
 import { Input } from "../Input/Input";
 
@@ -18,7 +18,7 @@ export interface SearchInputProps
  * `clearable` is false. It takes every other prop of Input.
  */
 export const SearchInput = /* @__PURE__ */ Object.assign(
-  forwardRef<ComponentRef<typeof Input>, SearchInputProps>(function SearchInput(
+  /* @__PURE__ */ forwardRef<ComponentRef<typeof Input>, SearchInputProps>(function SearchInput(
     { clearable, ...rest },
     ref,
   ) {

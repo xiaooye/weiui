@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f35dd04acb282dc4
+// @generated cbd3b4193b75510f
 import {
   createTaskListController,
   type Task,
@@ -15,16 +15,17 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { eachTree } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const TaskListContext = createContext<BindingOf<TaskListController>>("TaskList");
+export const TaskListContext =
+  /* @__PURE__ */ createContext<BindingOf<TaskListController>>("TaskList");
 
-export const TaskList = defineComponent({
+export const TaskList = /* @__PURE__ */ defineComponent({
   name: "WuiTaskList",
   inheritAttrs: false,
   props: {
@@ -40,7 +41,8 @@ export const TaskList = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createTaskListController({
@@ -48,10 +50,10 @@ export const TaskList = defineComponent({
         tasks: () => props.tasks,
         label: () => props.label,
         announce: () => props.announce,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     TaskListContext.provide(binding);
@@ -88,7 +90,7 @@ export const TaskList = defineComponent({
  * One task: its status in words, its title, its detail, and its subtasks in a nested list. The
  * task in progress is the current step.
  */
-export const TaskListItem = defineComponent({
+export const TaskListItem = /* @__PURE__ */ defineComponent({
   name: "WuiTaskListItem",
   inheritAttrs: false,
   props: {

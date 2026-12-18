@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/aspect-ratio.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f33c6afb52603eb3
+// @generated 62ea62650733f2d0
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -21,7 +21,7 @@ export interface AspectRatioProps
 
 /** Holds its content to one ratio of width to height. */
 export const AspectRatio = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AspectRatioProps>(function AspectRatio(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AspectRatioProps>(function AspectRatio(
     { ratio = 1.7777777777777777, asChild = false, children, className, style, ...rest },
     ref,
   ) {

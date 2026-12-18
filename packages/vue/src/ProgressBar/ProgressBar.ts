@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/progress-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ca77b137ddd5fe4c
-import { semanticPart } from "@weiui/core";
+// @generated 4cffe5cf05edfdf7
+import { progressBarStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { addStyle } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 
 /** How far along a task is, or that it is under way. */
-export const ProgressBar = defineComponent({
+export const ProgressBar = /* @__PURE__ */ defineComponent({
   name: "WuiProgressBar",
   inheritAttrs: false,
   props: {
@@ -29,7 +29,7 @@ export const ProgressBar = defineComponent({
     showLabel: Boolean,
   },
   setup(props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
     return () => {
       return h(
         "div",
@@ -39,7 +39,7 @@ export const ProgressBar = defineComponent({
           "aria-valuenow": props.indeterminate ? undefined : props.value,
           "aria-valuemin": 0,
           "aria-valuemax": props.max,
-          "aria-label": props.label ?? env.strings("progressBar")?.label,
+          "aria-label": props.label ?? stringsOf(env, "progressBar", progressBarStrings)?.label,
           class: [
             "wui-progress",
             !(props.size === "md") && props.size !== undefined && `wui-progress--${props.size}`,

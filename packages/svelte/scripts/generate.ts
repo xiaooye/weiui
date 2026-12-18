@@ -31,6 +31,7 @@ import {
   type PlanExpr,
   type PlanNode,
   type PropPlan,
+  type ProvidedName,
   planBlueprints,
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
@@ -180,8 +181,10 @@ class PartPrinter {
   readonly itemOf?: PartPlan;
   /** It takes a `child` snippet: `asChild`, or an element that is the consumer's own child. */
   readonly takesChild: boolean;
-  /** It reads the provider (`const env = useWeiUI()`). */
+  /** It reads the provider (`const env = useConfig()`). */
   usesEnv = false;
+  /** It reads what the page says, once hydrated: by the reader's name. */
+  readonly usesPage = new Set<"ReducedMotion" | "Platform">();
   /** The trees' snippets written once, at the top of its markup, by name. */
   readonly snippets = new Map<string, string>();
 
@@ -226,6 +229,43 @@ class PartPrinter {
   }
   binding(module: string, name: string, type = false) {
     this.imports.add(`../../binding/${module}`, name, type);
+  }
+
+  /**
+   * What the provider gives, as the part reads it (`binding/config.svelte.ts`): each a reader of
+   * its own, so the component's bundle holds only what it reads. A group of the strings is the
+   * providers' entries over the group's English defaults, which the component imports;
+   * `override`: only the providers' entries, for a controller, which has its group's defaults.
+   */
+  provided(name: ProvidedName, group: string | undefined, override = false): string {
+    switch (name) {
+      case "strings": {
+        this.usesEnv = true;
+        if (group === undefined) return this.fail('provided("strings") names no group');
+        if (override) return `env().strings?.${group}`;
+        const defaults = group === "ai" ? "AI_STRINGS" : `${group}Strings`;
+        if (group === "ai") this.imports.add("@weiui/core/ai", defaults, false);
+        else {
+          if (!this.types.exports(defaults)) this.fail(`@weiui/core exports no ${defaults}`);
+          this.core(defaults, false, this.imports, `${group}Defaults`);
+        }
+        this.binding("config.svelte.ts", "stringsOf");
+        return `stringsOf(env, ${JSON.stringify(group)}, ${group === "ai" ? defaults : `${group}Defaults`})`;
+      }
+      case "format":
+        this.usesEnv = true;
+        this.core("formatFor");
+        return "formatFor(env().locale)";
+      case "reducedMotion":
+        this.usesPage.add("ReducedMotion");
+        return "envReducedMotion()";
+      case "platform":
+        this.usesPage.add("Platform");
+        return "envPlatform()";
+      default:
+        this.usesEnv = true;
+        return `env().${name}`;
+    }
   }
   context(name: string) {
     this.imports.add("./context.ts", name);
@@ -409,8 +449,7 @@ class PartPrinter {
       case "preventDefault":
         return "event.preventDefault()";
       case "string":
-        this.usesEnv = true;
-        return `env.strings(${JSON.stringify(value.table)}).${value.key}`;
+        return `${this.provided("strings", value.table)}.${value.key}`;
       case "context":
         // A component without a controller shares what its part provides (ButtonGroup's size).
         return this.component.plans.get(value.component)?.controller === undefined
@@ -422,10 +461,7 @@ class PartPrinter {
         this.core(value.name);
         return value.name;
       case "provided":
-        this.usesEnv = true;
-        return value.name === "strings"
-          ? `env.strings(${JSON.stringify(value.group)})`
-          : `env.${value.name}()`;
+        return this.provided(value.name, value.group);
       case "invoke":
         return `${sub(value.of)}(${args(value.args)})`;
       case "core":
@@ -1279,11 +1315,7 @@ class PartPrinter {
       });
       // What the provider gives: read as the controller asks, so a provider's change reaches it.
       for (const given of plan.provided ?? []) {
-        this.usesEnv = true;
-        const read =
-          given.name === "strings"
-            ? `env.strings(${JSON.stringify(given.group)})`
-            : `env.${given.name}()`;
+        const read = this.provided(given.name, given.group, true);
         options.push(`${key(given.option)}: ${given.accessor ? `() => ${read}` : read}`);
       }
       const dispose =
@@ -1428,6 +1460,11 @@ class PartPrinter {
       if (layer.dismiss !== undefined)
         options.push(`onDismiss: () => ${this.expr(layer.dismiss)}()`);
       const layerFn = `() => ({ ${options.join(", ")} })`;
+      // Core shows it; placed against nothing (a dialog, a drawer), through the function that
+      // brings no placement with it.
+      const show =
+        layer.anchor === undefined && !layer.anchored ? "showUnanchoredOverlay" : "showOverlay";
+      this.core(show);
       if (part.focus !== undefined) {
         this.binding("page.svelte.ts", "useFocusMoves");
         const moves = [`open: ${openFn}`, `content: ${main}`];
@@ -1438,11 +1475,11 @@ class PartPrinter {
         if (enter !== undefined) moves.push(`askEnter: () => ${enter}`);
         const back = this.ask("focusBack");
         if (back !== undefined) moves.push(`askBack: () => ${back}`);
-        moves.push(`layer: ${layerFn}`);
+        moves.push(`layer: ${layerFn}`, `show: ${show}`);
         script.push(`useFocusMoves({ ${moves.join(", ")} });`);
       } else {
         this.binding("page.svelte.ts", "useOverlayLayer");
-        script.push(`useOverlayLayer(${openFn}, ${main}, ${layerFn});`);
+        script.push(`useOverlayLayer(${openFn}, ${main}, ${layerFn}, ${show});`);
       }
     }
     if (part.documentKeys !== undefined) {
@@ -1597,10 +1634,16 @@ class PartPrinter {
     }
 
     this.imports.add("./types.ts", `${part.name}Props`, true);
-    if (this.usesEnv) {
-      this.binding("provider.svelte.ts", "useWeiUI");
+    {
       const at = part.root && plan.provider === "ai" ? 2 : 0;
-      script.splice(at, 0, "const env = useWeiUI();");
+      for (const reader of this.usesPage) {
+        this.binding("config.svelte.ts", `use${reader}`);
+        script.splice(at, 0, `const env${reader} = use${reader}();`);
+      }
+      if (this.usesEnv) {
+        this.binding("config.svelte.ts", "useConfig");
+        script.splice(at, 0, "const env = useConfig();");
+      }
     }
     const destructure = this.destructure();
     const description =

@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0bf2fca767ac051d
+// @generated f5a1de11845c22e0
 "use client";
-import { formatShortcut, isShortcutDefinition, type MenuController } from "@weiui/core";
+import {
+  formatShortcut,
+  isShortcutDefinition,
+  kbdStrings as kbdDefaults,
+  type MenuController,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -31,7 +36,7 @@ import { createItemIndex, useCollected } from "../../headless/utils/items";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { PopupPortal } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Menu gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -108,7 +113,7 @@ export interface MenuTriggerProps
 }
 
 export const MenuTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, MenuTriggerProps>(function MenuTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, MenuTriggerProps>(function MenuTrigger(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -152,7 +157,7 @@ export interface MenuContentProps
 }
 
 export const MenuContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
     { to = "body", inline = false, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -233,7 +238,7 @@ export interface MenuItemProps
 }
 
 export const MenuItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuItemProps>(function MenuItem(
     { disabled = false, shortcut, onSelect, children, className, ...rest },
     ref,
   ) {
@@ -241,8 +246,8 @@ export const MenuItem = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const index = MenuContentItems.useIndex("MenuItem");
     const platform = useEnvironment("platform");
-    const { strings: kbdStrings } = useStrings("kbd");
-    const weiui = useWeiUI();
+    const kbdStrings = useGroupStrings("kbd", kbdDefaults);
+    const format = useFormat();
     return (
       <div
         ref={ref}
@@ -260,10 +265,10 @@ export const MenuItem = /* @__PURE__ */ Object.assign(
                 {isShortcutDefinition(shortcut) ? (
                   <>
                     <span aria-hidden="true">
-                      {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.text}
+                      {formatShortcut(shortcut, platform, kbdStrings, format)?.text}
                     </span>
                     <span className="wui-sr-only">
-                      {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.label}
+                      {formatShortcut(shortcut, platform, kbdStrings, format)?.label}
                     </span>
                   </>
                 ) : (
@@ -311,7 +316,7 @@ export interface MenuCheckboxItemProps
 }
 
 export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuCheckboxItemProps>(function MenuCheckboxItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuCheckboxItemProps>(function MenuCheckboxItem(
     {
       disabled = false,
       shortcut,
@@ -329,8 +334,8 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const index = MenuContentItems.useIndex("MenuCheckboxItem");
     const platform = useEnvironment("platform");
-    const { strings: kbdStrings } = useStrings("kbd");
-    const weiui = useWeiUI();
+    const kbdStrings = useGroupStrings("kbd", kbdDefaults);
+    const format = useFormat();
     const [ownChecked, setOwnChecked] = useState(defaultChecked);
     return (
       <div
@@ -366,10 +371,10 @@ export const MenuCheckboxItem = /* @__PURE__ */ Object.assign(
                 {isShortcutDefinition(shortcut) ? (
                   <>
                     <span aria-hidden="true">
-                      {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.text}
+                      {formatShortcut(shortcut, platform, kbdStrings, format)?.text}
                     </span>
                     <span className="wui-sr-only">
-                      {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.label}
+                      {formatShortcut(shortcut, platform, kbdStrings, format)?.label}
                     </span>
                   </>
                 ) : (
@@ -411,7 +416,7 @@ export interface MenuRadioItemProps
 
 /** One choice of several: checked while it is the one chosen. */
 export const MenuRadioItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuRadioItemProps>(function MenuRadioItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuRadioItemProps>(function MenuRadioItem(
     { disabled = false, shortcut, value, checked = false, onSelect, children, className, ...rest },
     ref,
   ) {
@@ -419,8 +424,8 @@ export const MenuRadioItem = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const index = MenuContentItems.useIndex("MenuRadioItem");
     const platform = useEnvironment("platform");
-    const { strings: kbdStrings } = useStrings("kbd");
-    const weiui = useWeiUI();
+    const kbdStrings = useGroupStrings("kbd", kbdDefaults);
+    const format = useFormat();
     useUniqueValue(controller, "Menu", "MenuRadioItem", value);
     return (
       <div
@@ -448,10 +453,10 @@ export const MenuRadioItem = /* @__PURE__ */ Object.assign(
             {isShortcutDefinition(shortcut) ? (
               <>
                 <span aria-hidden="true">
-                  {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.text}
+                  {formatShortcut(shortcut, platform, kbdStrings, format)?.text}
                 </span>
                 <span className="wui-sr-only">
-                  {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.label}
+                  {formatShortcut(shortcut, platform, kbdStrings, format)?.label}
                 </span>
               </>
             ) : (
@@ -478,7 +483,7 @@ export interface MenuGroupProps
 
 /** A group of items, labelled by the MenuLabel inside it. */
 export const MenuGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuGroupProps>(function MenuGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuGroupProps>(function MenuGroup(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -526,7 +531,7 @@ export interface MenuLabelProps
  * names the group.
  */
 export const MenuLabel = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuLabelProps>(function MenuLabel(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuLabelProps>(function MenuLabel(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -555,7 +560,7 @@ export interface MenuSeparatorProps extends Omit<ComponentPropsWithoutRef<"div">
 }
 
 export const MenuSeparator = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MenuSeparatorProps>(function MenuSeparator(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSeparatorProps>(function MenuSeparator(
     { children, className, ...rest },
     ref,
   ) {

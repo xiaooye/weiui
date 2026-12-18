@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 91252e48125971b7
+// @generated 7bb0c179de633138
 import { gridColumns, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 
 /** Lays its content out in equal columns. */
-export const Grid = defineComponent({
+export const Grid = /* @__PURE__ */ defineComponent({
   name: "WuiGrid",
   inheritAttrs: false,
   props: {
@@ -23,28 +23,18 @@ export const Grid = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(
-            slots.default?.(),
-            addStyle(
-              { ...semanticPart("grid", "root"), ...attrs, class: ["wui-grid", attrs.class] },
-              {
-                "grid-template-columns": gridColumns(props.columns),
-                gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})`,
-              },
-            ),
-          )
-        : h(
-            "div",
-            addStyle(
-              { ...semanticPart("grid", "root"), ...attrs, class: ["wui-grid", attrs.class] },
-              {
-                "grid-template-columns": gridColumns(props.columns),
-                gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})`,
-              },
-            ),
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))(
+        addStyle(
+          { ...semanticPart("grid", "root"), ...attrs, class: ["wui-grid", attrs.class] },
+          {
+            "grid-template-columns": gridColumns(props.columns),
+            gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})`,
+          },
+        ),
+      );
     };
   },
 });

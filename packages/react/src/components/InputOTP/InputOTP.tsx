@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2c664c54022ea643
+// @generated 464383b26bbc1566
 "use client";
 import {
   announceFormValue,
@@ -80,7 +80,7 @@ export interface InputOTPProps
 }
 
 export const InputOTP = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, InputOTPProps>(function InputOTP(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, InputOTPProps>(function InputOTP(
     {
       length = 6,
       value,

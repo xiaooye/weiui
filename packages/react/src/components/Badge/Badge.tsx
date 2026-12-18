@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c28ccded04d26e56
+// @generated 13494debd72987c6
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -35,7 +35,7 @@ export interface BadgeProps
 }
 
 export const Badge = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
     {
       variant = "solid",
       color = "primary",

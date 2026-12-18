@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 460853a55cc7f4db
+// @generated a6a4bdf0d3ccc1fd
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
-import { asChild } from "../binding/slots";
 
-export const ButtonGroupContext = createContext<{
+export const ButtonGroupContext = /* @__PURE__ */ createContext<{
   readonly size: "sm" | "md" | "lg" | "xl" | "icon" | undefined;
 }>("ButtonGroup");
 
@@ -13,7 +13,7 @@ export const ButtonGroupContext = createContext<{
  * A row of buttons that belong together: an ARIA group, not a toolbar (no arrow keys). Its
  * buttons take its size while they have none of their own.
  */
-export const ButtonGroup = defineComponent({
+export const ButtonGroup = /* @__PURE__ */ defineComponent({
   name: "WuiButtonGroup",
   inheritAttrs: false,
   props: {
@@ -33,35 +33,21 @@ export const ButtonGroup = defineComponent({
   setup(props, { attrs, slots }) {
     ButtonGroupContext.provide(props);
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("button-group", "root"),
-            ...{ role: "group", ...attrs },
-            "data-orientation": props.orientation,
-            "data-variant": props.variant,
-            class: [
-              "wui-button-group",
-              props.orientation === "vertical" && "wui-button-group--vertical",
-              props.variant === "spaced" && "wui-button-group--spaced",
-              attrs.class,
-            ],
-          })
-        : h(
-            "div",
-            {
-              ...semanticPart("button-group", "root"),
-              ...{ role: "group", ...attrs },
-              "data-orientation": props.orientation,
-              "data-variant": props.variant,
-              class: [
-                "wui-button-group",
-                props.orientation === "vertical" && "wui-button-group--vertical",
-                props.variant === "spaced" && "wui-button-group--spaced",
-                attrs.class,
-              ],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...semanticPart("button-group", "root"),
+        ...{ role: "group", ...attrs },
+        "data-orientation": props.orientation,
+        "data-variant": props.variant,
+        class: [
+          "wui-button-group",
+          props.orientation === "vertical" && "wui-button-group--vertical",
+          props.variant === "spaced" && "wui-button-group--spaced",
+          attrs.class,
+        ],
+      });
     };
   },
 });

@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3c9de2898e72f772
+// @generated f47660695af25f8f
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 
 /** Body text in one of the type scale's sizes and colours. */
-export const Text = defineComponent({
+export const Text = /* @__PURE__ */ defineComponent({
   name: "WuiText",
   inheritAttrs: false,
   props: {

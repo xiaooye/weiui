@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f0e2027ee8e21ec8
+// @generated aa5be70613dc08a4
 "use client";
 import type { SourceCardController, SourcePart } from "@weiui/core/ai";
 import {
@@ -37,7 +37,7 @@ export interface SourceCardProps
 }
 
 export const SourceCard = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, SourceCardProps>(function SourceCard(
+  /* @__PURE__ */ forwardRef<HTMLElement, SourceCardProps>(function SourceCard(
     { source, linkTarget = "_blank", allowedProtocols, onOpen, icon, children, className, ...rest },
     ref,
   ) {

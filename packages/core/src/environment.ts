@@ -119,11 +119,30 @@ function platformOf(view: EnvironmentView): EnvironmentFacts["platform"] {
   return APPLE.test(name) ? "apple" : "other";
 }
 
-function keyboardInsetOf(view: EnvironmentView): number {
-  const visual = view.visualViewport;
-  if (visual === null || visual === undefined || view.innerHeight === undefined) return 0;
+/**
+ * The on-screen keyboard's inset now (`readEnvironment("keyboardInset")`), by itself: what reads
+ * only this (an open modal) brings none of the media facts with it.
+ */
+export function readKeyboardInset(view: EnvironmentView | undefined = pageView()): number {
+  const visual = view?.visualViewport;
+  if (visual === null || visual === undefined || view?.innerHeight === undefined) return 0;
   const lost = view.innerHeight - (visual.height + visual.offsetTop);
   return lost > 1 ? Math.round(lost) : 0;
+}
+
+/** Calls `listener` whenever the keyboard's inset may have changed, until what it returns is called. */
+export function watchKeyboardInset(
+  listener: () => void,
+  view: EnvironmentView | undefined = pageView(),
+): () => void {
+  const visual = view?.visualViewport;
+  if (visual === null || visual === undefined) return () => {};
+  visual.addEventListener("resize", listener);
+  visual.addEventListener("scroll", listener);
+  return () => {
+    visual.removeEventListener("resize", listener);
+    visual.removeEventListener("scroll", listener);
+  };
 }
 
 /** `fact` now; its server value with no window, or where the browser cannot tell. */
@@ -133,7 +152,7 @@ export function readEnvironment<Fact extends EnvironmentFact>(
 ): EnvironmentFacts[Fact] {
   if (view === undefined) return serverEnvironment[fact];
   if (fact === "platform") return platformOf(view) as EnvironmentFacts[Fact];
-  if (fact === "keyboardInset") return keyboardInsetOf(view) as EnvironmentFacts[Fact];
+  if (fact === "keyboardInset") return readKeyboardInset(view) as EnvironmentFacts[Fact];
   const queries = MEDIA[fact] as readonly (readonly [string, EnvironmentFacts[Fact]])[];
   if (typeof view.matchMedia !== "function") return serverEnvironment[fact];
   for (const [query, value] of queries) if (view.matchMedia(query).matches) return value;
@@ -150,16 +169,7 @@ export function subscribeEnvironment(
   view: EnvironmentView | undefined = pageView(),
 ): () => void {
   if (view === undefined) return () => {};
-  if (fact === "keyboardInset") {
-    const visual = view.visualViewport;
-    if (visual === null || visual === undefined) return () => {};
-    visual.addEventListener("resize", listener);
-    visual.addEventListener("scroll", listener);
-    return () => {
-      visual.removeEventListener("resize", listener);
-      visual.removeEventListener("scroll", listener);
-    };
-  }
+  if (fact === "keyboardInset") return watchKeyboardInset(listener, view);
   const queries = MEDIA[fact];
   if (queries === undefined || typeof view.matchMedia !== "function") return () => {};
   const lists = queries.map(([query]) => view.matchMedia?.(query));

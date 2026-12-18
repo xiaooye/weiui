@@ -1,13 +1,14 @@
 <!-- Generated from packages/core/src/blueprint/components/form.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7f78fb5ac4c785af -->
+<!-- @generated fdbe7c390189346e -->
 <script lang="ts">
 import {
   createFormValidationController,
   type FormOutput,
+  formStrings as formDefaults,
   type StandardSchemaV1,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FormContext } from "./context.ts";
 import { type FormProps } from "./types.ts";
 
@@ -23,7 +24,7 @@ let {
   class: className,
   ...rest
 }: FormProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const binding = bindController(() =>
   createFormValidationController<FormOutput<StandardSchemaV1 | undefined>>({
@@ -34,8 +35,8 @@ const binding = bindController(() =>
     values: () => values,
     onValidSubmit: onValidSubmit,
     onInvalidSubmit: onInvalidSubmit,
-    strings: () => env.strings("form"),
-    locale: () => env.locale(),
+    strings: () => stringsOf(env, "form", formDefaults),
+    locale: () => env().locale,
   }),
 );
 FormContext.set(binding);

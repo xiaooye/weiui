@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f999bc4cb89a9965
+// @generated 83925d29910986de
 import {
   type CitationsController,
   createCitationsController,
@@ -15,19 +15,20 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useDocumentKeys } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const CitationsContext = createContext<BindingOf<CitationsController>>("Citations");
+export const CitationsContext =
+  /* @__PURE__ */ createContext<BindingOf<CitationsController>>("Citations");
 
 /**
  * The markers and the source list of one message: its content holds the response's text with its
  * `CitationMarker`s, and its `CitationSources`.
  */
-export const Citations = defineComponent({
+export const Citations = /* @__PURE__ */ defineComponent({
   name: "WuiCitations",
   inheritAttrs: false,
   props: {
@@ -42,7 +43,8 @@ export const Citations = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createCitationsController({
@@ -51,10 +53,10 @@ export const Citations = defineComponent({
         numbers: () => props.numbers,
         linkTarget: props.linkTarget,
         allowedProtocols: props.allowedProtocols,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     CitationsContext.provide(binding);
@@ -73,7 +75,7 @@ export const Citations = defineComponent({
  * A numbered link to its source in the list, named "Source n", described by a preview that shows
  * on hover and focus. A source the message does not give renders as `[n]` text.
  */
-export const CitationMarker = defineComponent({
+export const CitationMarker = /* @__PURE__ */ defineComponent({
   name: "WuiCitationMarker",
   inheritAttrs: false,
   props: {
@@ -154,7 +156,7 @@ export const CitationMarker = defineComponent({
  * The numbered list of the message's sources, under a "Sources" heading: a `CitationSource` for
  * every source, in number order, unless its content gives them.
  */
-export const CitationSources = defineComponent({
+export const CitationSources = /* @__PURE__ */ defineComponent({
   name: "WuiCitationSources",
   inheritAttrs: false,
   props: {
@@ -194,7 +196,7 @@ export const CitationSources = defineComponent({
 });
 
 /** One source: a link when its URL passes the policy (text otherwise), then its host and kind. */
-export const CitationSource = defineComponent({
+export const CitationSource = /* @__PURE__ */ defineComponent({
   name: "WuiCitationSource",
   inheritAttrs: false,
   props: {

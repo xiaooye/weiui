@@ -245,3 +245,14 @@ Elsewhere:
 
 17. `packages/browser-tests/README.md` (table "What runs where") and the comment in `playwright.config.ts` say the `chromium` project runs "AAA contrast"; `tests/harness.ts` disables it. `ROADMAP.md` says "axe（WCAG 2.2 A/AA/AAA）" in the same sense.
 18. The task brief for this file counted 32 level A criteria (33 with 4.1.1); WCAG 2.2 has 31 in force (32 numbers with 4.1.1).
+
+## Found by the docs site's own scan (2026-12-18)
+
+The bilingual docs work ran axe on every page in both languages. What it found in the components, not in the site; each is a gap in the guarantee until fixed and covered by a scenario or audit page:
+
+- **Editor** (React): the editable region (`role="textbox"`) has no accessible name; `label` reaches only the root element.
+- **Chart** (React) with `showBrush`: focusable brush handles sit inside an `svg` that has an `aria-label` (nested interactive).
+- **Field + Select**: a `FieldLabel` does not name the Select's trigger.
+- **Tooltip**: does not flip when its trigger is at the top edge of the viewport; it covers the trigger and takes the click.
+
+The first two are in components with no fixture page in `packages/browser-tests`, which is why the audits never saw them.

@@ -1,11 +1,13 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated dd4b2da3cc887173
+// @generated c363daaddeac6dc1
 import {
   createDrawerController,
   type DrawerController,
   type DrawerSide,
+  dialogStrings,
   layerSupport,
   readDirection,
+  showUnanchoredOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -18,17 +20,18 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
-import { askOnEscape, onRise, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
+import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
 import { addStyle, partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { onRise } from "../binding/when";
 
-export const DrawerContext = createContext<BindingOf<DrawerController>>("Drawer");
+export const DrawerContext = /* @__PURE__ */ createContext<BindingOf<DrawerController>>("Drawer");
 
-export const Drawer = defineComponent({
+export const Drawer = /* @__PURE__ */ defineComponent({
   name: "WuiDrawer",
   inheritAttrs: false,
   props: {
@@ -48,22 +51,23 @@ export const Drawer = defineComponent({
     default?: (scope: { open: boolean; close: () => void }) => VNode[];
   }>,
   setup(props, { emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createDrawerController({
         side: () => props.side,
-        swipeable: () => !env.reducedMotion(),
+        swipeable: () => !readReducedMotion(),
         direction: readDirection,
         id: props.id ?? generatedId,
         open: () => props.open,
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
-        strings: () => env.strings("dialog"),
+        strings: () => stringsOf(env, "dialog", dialogStrings),
         ignoreHandledEscape: true,
         outsideInteraction: "reported",
-        locale: () => env.locale(),
+        locale: () => env().locale,
       }),
     );
     DrawerContext.provide(binding);
@@ -74,7 +78,7 @@ export const Drawer = defineComponent({
   },
 });
 
-export const DrawerTrigger = defineComponent({
+export const DrawerTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerTrigger",
   inheritAttrs: false,
   props: {
@@ -89,25 +93,19 @@ export const DrawerTrigger = defineComponent({
     const root = DrawerContext.use("DrawerTrigger");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-            class: [attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-              class: [attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        class: [attrs.class],
+      });
     };
   },
 });
 
 /** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
-export const DrawerContent = defineComponent({
+export const DrawerContent = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerContent",
   inheritAttrs: false,
   props: {
@@ -144,11 +142,12 @@ export const DrawerContent = defineComponent({
     useFocusMoves({
       open: () => root.read().isOpen(),
       content: () => content.value,
-      layer: () => ({
-        modal: root.read().isModal(),
-        lockScroll: root.read().isModal(),
-        onDismiss: () => root.read().close(),
-      }),
+      layer: (element: HTMLElement) =>
+        showUnanchoredOverlay(element, {
+          modal: root.read().isModal(),
+          lockScroll: root.read().isModal(),
+          onDismiss: () => root.read().close(),
+        }),
     });
     // The top layer, known once on the page: the server, and hydration, render the fallback.
     const native = ref(false);
@@ -176,72 +175,35 @@ export const DrawerContent = defineComponent({
                       class: "wui-drawer-overlay",
                     }),
                   ]),
-              props.asChild
-                ? asChild(
-                    slots.default?.(),
-                    addStyle(
-                      {
-                        ...partProps(
-                          controller.getContentProps({
-                            onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
-                          }),
-                          withListener(
-                            { tabindex: "-1", ...attrs },
-                            "onKeydown",
-                            (event: Event) => {
-                              if (root.read().isModal())
-                                trapFocus(event as KeyboardEvent, content.value);
-                            },
-                          ),
-                        ),
-                        ref: content,
-                        class: [
-                          "wui-drawer",
-                          controller.getSide() === "left" && "wui-drawer--left",
-                          controller.getSide() === "right" && "wui-drawer--right",
-                          controller.getSide() === "top" && "wui-drawer--top",
-                          controller.getSide() === "bottom" && "wui-drawer--bottom",
-                          controller.getSide() === "start" && "wui-drawer--start",
-                          controller.getSide() === "end" && "wui-drawer--end",
-                          attrs.class,
-                        ],
-                      },
-                      { transition: root.state.value.dragOffset === 0 ? undefined : "none" },
+              ((ownProps) =>
+                props.asChild
+                  ? asChild(slots.default?.(), ownProps)
+                  : h("dialog", ownProps, slots.default?.()))(
+                addStyle(
+                  {
+                    ...partProps(
+                      controller.getContentProps({
+                        onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
+                      }),
+                      withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
+                        if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
+                      }),
                     ),
-                  )
-                : h(
-                    "dialog",
-                    addStyle(
-                      {
-                        ...partProps(
-                          controller.getContentProps({
-                            onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
-                          }),
-                          withListener(
-                            { tabindex: "-1", ...attrs },
-                            "onKeydown",
-                            (event: Event) => {
-                              if (root.read().isModal())
-                                trapFocus(event as KeyboardEvent, content.value);
-                            },
-                          ),
-                        ),
-                        ref: content,
-                        class: [
-                          "wui-drawer",
-                          controller.getSide() === "left" && "wui-drawer--left",
-                          controller.getSide() === "right" && "wui-drawer--right",
-                          controller.getSide() === "top" && "wui-drawer--top",
-                          controller.getSide() === "bottom" && "wui-drawer--bottom",
-                          controller.getSide() === "start" && "wui-drawer--start",
-                          controller.getSide() === "end" && "wui-drawer--end",
-                          attrs.class,
-                        ],
-                      },
-                      { transition: root.state.value.dragOffset === 0 ? undefined : "none" },
-                    ),
-                    slots.default?.(),
-                  ),
+                    ref: content,
+                    class: [
+                      "wui-drawer",
+                      controller.getSide() === "left" && "wui-drawer--left",
+                      controller.getSide() === "right" && "wui-drawer--right",
+                      controller.getSide() === "top" && "wui-drawer--top",
+                      controller.getSide() === "bottom" && "wui-drawer--bottom",
+                      controller.getSide() === "start" && "wui-drawer--start",
+                      controller.getSide() === "end" && "wui-drawer--end",
+                      attrs.class,
+                    ],
+                  },
+                  { transition: root.state.value.dragOffset === 0 ? undefined : "none" },
+                ),
+              ),
             ]
           : [];
       return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
@@ -249,7 +211,7 @@ export const DrawerContent = defineComponent({
   },
 });
 
-export const DrawerHeader = defineComponent({
+export const DrawerHeader = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerHeader",
   inheritAttrs: false,
   props: {
@@ -262,14 +224,18 @@ export const DrawerHeader = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-drawer__header", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-drawer__header", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-drawer__header", attrs.class],
+      });
     };
   },
 });
 
-export const DrawerFooter = defineComponent({
+export const DrawerFooter = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerFooter",
   inheritAttrs: false,
   props: {
@@ -282,14 +248,18 @@ export const DrawerFooter = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-drawer__footer", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-drawer__footer", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-drawer__footer", attrs.class],
+      });
     };
   },
 });
 
-export const DrawerClose = defineComponent({
+export const DrawerClose = /* @__PURE__ */ defineComponent({
   name: "WuiDrawerClose",
   inheritAttrs: false,
   props: {
@@ -304,25 +274,16 @@ export const DrawerClose = defineComponent({
     const root = DrawerContext.use("DrawerClose");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.() ?? glyph("close"), {
-            ...partProps(
-              controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-              attrs,
-            ),
-            class: [attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(
-                controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-                attrs,
-              ),
-              class: [attrs.class],
-            },
-            slots.default?.() ?? glyph("close"),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.() ?? glyph("close"), ownProps)
+          : h("button", ownProps, slots.default?.() ?? glyph("close")))({
+        ...partProps(
+          controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
+          attrs,
+        ),
+        class: [attrs.class],
+      });
     };
   },
 });

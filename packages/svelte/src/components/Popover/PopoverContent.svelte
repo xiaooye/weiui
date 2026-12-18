@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c925f0bdc882b19b -->
+<!-- @generated 35eab72cb5f7ea8f -->
 <!--
 @component
 The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`.
 -->
 <script lang="ts">
-import { trapFocus } from "@weiui/core";
+import { showOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import {
   askOnEscape,
@@ -51,6 +51,7 @@ useFocusMoves({
     offset: root.offset,
     padding: root.collisionPadding,
   }),
+  show: showOverlay,
 });
 </script>
 

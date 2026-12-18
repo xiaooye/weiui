@@ -4,5 +4,7 @@ EnvironmentPlatform	type
 EnvironmentView	type
 readEnvironment	value
 readEnvironmentFacts	value
+readKeyboardInset	value
 serverEnvironment	value
 subscribeEnvironment	value
+watchKeyboardInset	value

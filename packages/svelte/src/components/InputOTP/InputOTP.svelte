@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-otp.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7699961261b871af -->
+<!-- @generated 00cedfecfcbd8caf -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -7,9 +7,9 @@ import {
   fieldValidityProps,
   formFieldInvalid,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { InputOTPContext } from "./context.ts";
@@ -32,7 +32,7 @@ let {
   class: className,
   ...rest
 }: InputOTPProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -57,8 +57,8 @@ const binding = bindController(() =>
     disabled: () => disabled,
     onComplete: onComplete,
     label: () => ariaLabelAttribute ?? undefined,
-    locale: () => env.locale(),
-    strings: () => env.strings("inputOTP"),
+    locale: () => env().locale,
+    strings: () => env().strings?.inputOTP,
   }),
 );
 InputOTPContext.set(binding);

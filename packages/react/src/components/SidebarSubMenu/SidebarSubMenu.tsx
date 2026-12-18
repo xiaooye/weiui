@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar-submenu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a8afbe289759f6b3
+// @generated 8e049e3e86b532f3
 "use client";
 import type { SidebarSubmenuController } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -34,7 +34,7 @@ export interface SidebarSubMenuProps
 }
 
 export const SidebarSubMenu = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarSubMenuProps>(function SidebarSubMenu(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarSubMenuProps>(function SidebarSubMenu(
     { open, defaultOpen = false, label, onOpenChange, icon, children, className, ...rest },
     ref,
   ) {

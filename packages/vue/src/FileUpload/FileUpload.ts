@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7cceb561215e3623
+// @generated d1dc11c7bfc2972c
 import {
   announceFormValue,
   createFileUploadController,
@@ -7,21 +7,23 @@ import {
   type FileUploadController,
   fieldValidityProps,
   fileNames,
+  fileUploadStrings,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { openFilePicker, setFiles, useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const FileUploadContext = createContext<BindingOf<FileUploadController>>("FileUpload");
+export const FileUploadContext =
+  /* @__PURE__ */ createContext<BindingOf<FileUploadController>>("FileUpload");
 
-export const FileUpload = defineComponent({
+export const FileUpload = /* @__PURE__ */ defineComponent({
   name: "WuiFileUpload",
   inheritAttrs: false,
   props: {
@@ -73,7 +75,7 @@ export const FileUpload = defineComponent({
   },
   emits: { "update:files": (_value: readonly File[]) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const field = FieldContext.optional();
     const form = FormContext.optional();
     const input = ref<HTMLElement | null>(null);
@@ -94,8 +96,8 @@ export const FileUpload = defineComponent({
           onFilesAdd: props.onFilesAdd,
           openPicker: () => openFilePicker(input.value),
           thumbnails: () => props.thumbnails,
-          locale: () => env.locale(),
-          strings: () => env.strings("fileUpload"),
+          locale: () => env().locale,
+          strings: () => env().strings?.fileUpload,
         }),
       (controller) => controller.dispose(),
     );
@@ -161,7 +163,7 @@ export const FileUpload = defineComponent({
               h(
                 "span",
                 { class: "wui-file-upload__text" },
-                props.label ?? env.strings("fileUpload").dropzone,
+                props.label ?? stringsOf(env, "fileUpload", fileUploadStrings).dropzone,
               ),
               props.hint !== undefined
                 ? h("span", { class: "wui-file-upload__hint" }, props.hint)

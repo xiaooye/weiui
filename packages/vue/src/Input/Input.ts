@@ -1,21 +1,21 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1ecac5e58ff9d23f
+// @generated 635e9954368ebf56
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { clearInput, useDomProperties, useFormReset } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
-export const InputContext = createContext<BindingOf<InputController>>("Input");
+export const InputContext = /* @__PURE__ */ createContext<BindingOf<InputController>>("Input");
 
 /** The classes of Input's variants, by prop and value. */
 const inputVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
 
-export const Input = defineComponent({
+export const Input = /* @__PURE__ */ defineComponent({
   name: "WuiInput",
   inheritAttrs: false,
   props: {
@@ -58,7 +58,7 @@ export const Input = defineComponent({
     endAddon?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -78,8 +78,8 @@ export const Input = defineComponent({
         readOnly: () => props.readOnly,
         field: () => field?.read(),
         onClear: () => clearInput(input.value),
-        locale: () => env.locale(),
-        strings: () => env.strings("input"),
+        locale: () => env().locale,
+        strings: () => env().strings?.input,
       }),
     );
     InputContext.provide(binding);

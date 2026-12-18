@@ -1,13 +1,13 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e68919e9f142c611 -->
+<!-- @generated 1ce7a5dbe836ec96 -->
 <!--
 @component
 Its `submit` listener (`@submit`) is handed the text and `{ attachments }`; its answer `false` vetoes the send, and a promise that rejects or resolves to `false` gives the text back.
 -->
 <script lang="ts">
 import { createPromptInputController, type PromptSubmitDetails } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { PromptAttachmentsContext } from "../PromptAttachments/context.ts";
 import { PromptTriggerContext } from "../PromptTrigger/context.ts";
 import { PromptInputContext } from "./context.ts";
@@ -36,7 +36,8 @@ let {
   class: className,
   ...rest
 }: PromptInputProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const promptAttachmentsContext = PromptAttachmentsContext.optional();
 const promptTriggerContext = PromptTriggerContext.optional();
@@ -69,10 +70,10 @@ const binding = bindController(() =>
     clearOnSubmit: () => clearOnSubmit,
     attachments: () => promptAttachmentsContext?.controller,
     trigger: () => promptTriggerContext?.controller,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 PromptInputContext.set(binding);

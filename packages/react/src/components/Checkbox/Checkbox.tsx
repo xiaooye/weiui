@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5cb86644e20b19d5
+// @generated ab82c637c61010ad
 "use client";
 import { type ChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import {
@@ -95,7 +95,7 @@ export interface CheckboxProps
 }
 
 export const Checkbox = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
     {
       checked,
       defaultChecked = false,

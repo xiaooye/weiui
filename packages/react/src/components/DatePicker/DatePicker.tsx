@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1416364f96c98930
+// @generated c84daacd805e6cb4
 "use client";
 import {
   announceFormValue,
@@ -8,6 +8,7 @@ import {
   type CalendarWeekday,
   type DatePickerController,
   type DatePickerPreset,
+  datePickerStrings as datePickerDefaults,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
@@ -42,7 +43,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useGroupStrings, useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { Calendar } from "../Calendar/Calendar";
 
@@ -139,7 +140,7 @@ export interface DatePickerProps
 }
 
 export const DatePicker = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, DatePickerProps>(function DatePicker(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DatePickerProps>(function DatePicker(
     {
       mode = "single",
       value,
@@ -168,8 +169,8 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
-    const { strings: datePickerStrings } = useStrings("datePicker");
+    const weiui = useProvided();
+    const datePickerStrings = useGroupStrings("datePicker", datePickerDefaults);
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
@@ -334,7 +335,7 @@ export interface DatePickerContentProps extends Omit<ComponentPropsWithoutRef<"d
 
 /** The popup, which the date picker renders itself while open: its presets, then the calendar. */
 export const DatePickerContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, DatePickerContentProps>(function DatePickerContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DatePickerContentProps>(function DatePickerContent(
     { children, className, ...rest },
     ref,
   ) {

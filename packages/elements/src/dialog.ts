@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 05861e97caf43b30
+// @generated cc87e24a1f5e44da
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { closeIcon } from "./runtime/glyphs.js";
-import { layer } from "./runtime/layer.js";
+import { unanchoredLayer } from "./runtime/layer.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
 import { discover } from "./runtime/parts.js";
@@ -95,7 +95,7 @@ const family: Family = {
       rf: [["content", 0]],
       b: [
         [
-          layer,
+          unanchoredLayer,
           {
             mo: (x: X) => x.c.isModal?.(),
             ls: (x: X) => x.c.isModal?.(),

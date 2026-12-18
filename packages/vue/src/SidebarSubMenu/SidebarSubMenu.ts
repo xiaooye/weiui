@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar-submenu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 08f9d38508684563
+// @generated 0fdc6fc822b3d608
 import { createSidebarSubmenuController, type SidebarSubmenuController } from "@weiui/core";
 import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
@@ -7,9 +7,9 @@ import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const SidebarSubMenuContext =
-  createContext<BindingOf<SidebarSubmenuController>>("SidebarSubMenu");
+  /* @__PURE__ */ createContext<BindingOf<SidebarSubmenuController>>("SidebarSubMenu");
 
-export const SidebarSubMenu = defineComponent({
+export const SidebarSubMenu = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarSubMenu",
   inheritAttrs: false,
   props: {

@@ -5,7 +5,7 @@ import {
   type SpeedDialTriggerMode,
 } from "@weiui/core";
 import { type RefObject, useEffect } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 

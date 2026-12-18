@@ -1,7 +1,12 @@
 import { type CollectionItem, type CollectionStore, createCollection } from "../collection";
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createHiddenFormControl } from "../form";
-import { type ComboboxStrings, comboboxStrings, type LocalizedOptions, localized } from "../i18n";
+import {
+  type ComboboxStrings,
+  comboboxStrings,
+  type LocalizedOptions,
+  localizedStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { inputPurposeAttributes } from "./input-purpose";
@@ -148,7 +153,7 @@ export function createItemMatcher<Item extends CollectionItem>(): (
 export function createComboboxController(options: ComboboxOptions): ComboboxController {
   const component = options.component ?? "combobox";
   const ids = createIds(component, options.id);
-  const text = localized(comboboxStrings, options);
+  const text = localizedStrings(comboboxStrings, options);
   const collection = createCollection();
   const closedContent = options.closedContent ?? "hidden";
   const match = createItemMatcher<CollectionItem>();

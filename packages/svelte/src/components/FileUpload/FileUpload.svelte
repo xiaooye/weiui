@@ -1,17 +1,18 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 41aea33299d6ad42 -->
+<!-- @generated b40eaeafb4663d92 -->
 <script lang="ts">
 import {
   announceFormValue,
   createFileUploadController,
   fieldValidityProps,
   fileNames,
+  fileUploadStrings as fileUploadDefaults,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { openFilePicker, setFiles, useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { FileUploadContext } from "./context.ts";
@@ -37,7 +38,7 @@ let {
   class: className,
   ...rest
 }: FileUploadProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const partId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -68,8 +69,8 @@ const binding = bindController(
       onFilesAdd: onFilesAdd,
       openPicker: () => openFilePicker(inputElement),
       thumbnails: () => thumbnails,
-      locale: () => env.locale(),
-      strings: () => env.strings("fileUpload"),
+      locale: () => env().locale,
+      strings: () => env().strings?.fileUpload,
     }),
   (controller) => controller.dispose(),
 );
@@ -120,7 +121,7 @@ useSync(
     class="wui-file-upload__dropzone"
   >
     <span class="wui-file-upload__text">
-      {label ?? env.strings("fileUpload").dropzone}
+      {label ?? stringsOf(env, "fileUpload", fileUploadDefaults).dropzone}
     </span>{#if hint !== undefined}
       <span class="wui-file-upload__hint">
         {hint}

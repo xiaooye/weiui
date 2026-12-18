@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/link.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9578b374c4558478
+// @generated 9b11f63f4a58e93b
 import { isExternalHref, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
-export const Link = defineComponent({
+export const Link = /* @__PURE__ */ defineComponent({
   name: "WuiLink",
   inheritAttrs: false,
   props: {
@@ -25,37 +25,24 @@ export const Link = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("link", "root"),
-            ...attrs,
-            href: props.href,
-            "data-external": (props.external ?? isExternalHref(props.href)) ? "" : undefined,
-            "data-underline": props.underline,
-            target: (props.external ?? isExternalHref(props.href)) ? "_blank" : undefined,
-            rel: (props.external ?? isExternalHref(props.href)) ? "noopener noreferrer" : undefined,
-            class: ["wui-link", attrs.class],
-          })
-        : h(
-            "a",
-            {
-              ...semanticPart("link", "root"),
-              ...attrs,
-              href: props.href,
-              "data-external": (props.external ?? isExternalHref(props.href)) ? "" : undefined,
-              "data-underline": props.underline,
-              target: (props.external ?? isExternalHref(props.href)) ? "_blank" : undefined,
-              rel:
-                (props.external ?? isExternalHref(props.href)) ? "noopener noreferrer" : undefined,
-              class: ["wui-link", attrs.class],
-            },
-            [
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("a", ownProps, [
               slots.default?.(),
               (props.external ?? isExternalHref(props.href)) && props.showExternalIcon
                 ? h("span", { "aria-hidden": "true", class: "wui-link__external-icon" }, "↗")
                 : null,
-            ],
-          );
+            ]))({
+        ...semanticPart("link", "root"),
+        ...attrs,
+        href: props.href,
+        "data-external": (props.external ?? isExternalHref(props.href)) ? "" : undefined,
+        "data-underline": props.underline,
+        target: (props.external ?? isExternalHref(props.href)) ? "_blank" : undefined,
+        rel: (props.external ?? isExternalHref(props.href)) ? "noopener noreferrer" : undefined,
+        class: ["wui-link", attrs.class],
+      });
     };
   },
 });

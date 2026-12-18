@@ -1,15 +1,21 @@
 // Generated from packages/core/src/blueprint/components/pagination.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8e68d82198ec3282
-import { createPaginationController, type PaginationController } from "@weiui/core";
+// @generated 7f65d43c3efbb82b
+import {
+  createPaginationController,
+  formatFor,
+  type PaginationController,
+  paginationStrings,
+} from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, useId } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const PaginationContext = createContext<BindingOf<PaginationController>>("Pagination");
+export const PaginationContext =
+  /* @__PURE__ */ createContext<BindingOf<PaginationController>>("Pagination");
 
-export const Pagination = defineComponent({
+export const Pagination = /* @__PURE__ */ defineComponent({
   name: "WuiPagination",
   inheritAttrs: false,
   props: {
@@ -47,7 +53,7 @@ export const Pagination = defineComponent({
   },
   emits: { "update:page": (_value: number) => true, "update:pageSize": (_value: number) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const binding = bindController(() =>
       createPaginationController({
@@ -62,8 +68,8 @@ export const Pagination = defineComponent({
         onPageSizeChange: (value) => emit("update:pageSize", value),
         total: () => props.total,
         size: props.size,
-        locale: () => env.locale(),
-        strings: () => env.strings("pagination"),
+        locale: () => env().locale,
+        strings: () => env().strings?.pagination,
       }),
     );
     PaginationContext.provide(binding);
@@ -109,7 +115,7 @@ export const Pagination = defineComponent({
                         ...partProps(controller.getItemProps(entry?.page)),
                         class: "wui-pagination__btn",
                       },
-                      env.format()?.number(entry?.page),
+                      formatFor(env().locale)?.number(entry?.page),
                     )
                   : h(
                       "span",
@@ -139,7 +145,7 @@ export const Pagination = defineComponent({
                 h(
                   "span",
                   { class: "wui-pagination__page-size-label" },
-                  env.strings("pagination").pageSizeLabel,
+                  stringsOf(env, "pagination", paginationStrings).pageSizeLabel,
                 ),
                 h(
                   "select",
@@ -158,7 +164,7 @@ export const Pagination = defineComponent({
                 h(
                   "span",
                   { class: "wui-pagination__jump-label" },
-                  env.strings("pagination").jumpLabel,
+                  stringsOf(env, "pagination", paginationStrings).jumpLabel,
                 ),
                 h("input", {
                   ...partProps(controller.getJumpInputProps()),

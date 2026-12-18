@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c2861798073989fa
+// @generated 734ed76177885c58
 import {
   announceFormValue,
   type ColorPickerController,
@@ -10,22 +10,23 @@ import {
   measureElement,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const ColorPickerContext = createContext<BindingOf<ColorPickerController>>("ColorPicker");
+export const ColorPickerContext =
+  /* @__PURE__ */ createContext<BindingOf<ColorPickerController>>("ColorPicker");
 
 /** The classes of ColorPicker's variants, by prop and value. */
 const colorPickerVariants = {
   variant: { popover: "", inline: "wui-color-picker--inline" },
 } as const;
 
-export const ColorPicker = defineComponent({
+export const ColorPicker = /* @__PURE__ */ defineComponent({
   name: "WuiColorPicker",
   inheritAttrs: false,
   props: {
@@ -63,7 +64,7 @@ export const ColorPicker = defineComponent({
   },
   emits: { "update:modelValue": (_value: string) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -83,8 +84,8 @@ export const ColorPicker = defineComponent({
           onFormatChange: props.onFormatChange,
           measure: measureElement,
           swatches: () => props.swatches,
-          locale: () => env.locale(),
-          strings: () => env.strings("colorPicker"),
+          locale: () => env().locale,
+          strings: () => env().strings?.colorPicker,
         }),
       (controller) => controller.dispose(),
     );

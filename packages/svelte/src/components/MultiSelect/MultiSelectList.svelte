@@ -1,20 +1,20 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5c64903acea1e4ef -->
+<!-- @generated 7e32142148259b9d -->
 <!--
 @component
 The open list, which the multi-select renders itself: its search field, then the listbox of options.
 -->
 <script lang="ts">
-import { sayInRegion } from "@weiui/core";
+import { multiSelectStrings as multiSelectDefaults, sayInRegion, showOverlay } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { partProps, withListener } from "../../binding/core.svelte.ts";
 import { useOutsidePress, useOverlayLayer, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import Spinner from "../Spinner/Spinner.svelte";
 import { MultiSelectContext } from "./context.ts";
 import { type MultiSelectListProps } from "./types.ts";
 
 let { class: className, ...rest }: MultiSelectListProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const root = MultiSelectContext.get("MultiSelectList");
 let dropdownElement: HTMLElement | null = $state(null);
 let statusElement: HTMLElement | null = $state(null);
@@ -27,16 +27,17 @@ useOverlayLayer(
   () => root.controller.isOpen(),
   () => dropdownElement,
   () => ({ anchor: root.triggerElement, offset: 4, matchWidth: true }),
+  showOverlay,
 );
 whileOn(
   () => root.loading,
-  () => sayInRegion(statusElement, env.strings("multiSelect").loading),
+  () => sayInRegion(statusElement, stringsOf(env, "multiSelect", multiSelectDefaults).loading),
 );
 </script>
 
 <div {...rest} bind:this={dropdownElement} class={["wui-multi-select__dropdown", className]}>
   <input
-    {...partProps(root.controller.getInputProps(), withListener({ placeholder: env.strings("multiSelect").searchPlaceholder }, "oninput", (event: Event) => {
+    {...partProps(root.controller.getInputProps(), withListener({ placeholder: stringsOf(env, "multiSelect", multiSelectDefaults).searchPlaceholder }, "oninput", (event: Event) => {
     if (event.defaultPrevented) return;
     root.controller.setInputValue((event.currentTarget as HTMLInputElement).value);
     }))}
@@ -44,7 +45,7 @@ whileOn(
   />{#if root.loading}
     <div class="wui-multi-select__loading">
       <span aria-hidden="true">
-        <Spinner size="sm" label="" />{env.strings("multiSelect").loading}
+        <Spinner size="sm" label="" />{stringsOf(env, "multiSelect", multiSelectDefaults).loading}
       </span><span
         {...partProps(root.controller.getLoadingProps())}
         bind:this={statusElement}

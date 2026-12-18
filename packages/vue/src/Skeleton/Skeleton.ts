@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/skeleton.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 02cd471c3d06cfb2
+// @generated a6a115416aa2b9cd
 import { cssLength, semanticPart } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, type SlotsType, type VNode } from "vue";
 import { addStyle } from "../binding/part-props";
@@ -8,7 +8,7 @@ import { addStyle } from "../binding/part-props";
  * Where content is still loading: one block, or `count` of them; its content once `visible` is
  * off.
  */
-export const Skeleton = defineComponent({
+export const Skeleton = /* @__PURE__ */ defineComponent({
   name: "WuiSkeleton",
   inheritAttrs: false,
   props: {

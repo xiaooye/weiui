@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5a49d4a3fb881d47
+// @generated 920e59c3cf56da5c
 import {
   type CaretMeasure,
   type PromptTriggerItem as CorePromptTriggerItem,
@@ -17,21 +17,21 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const PromptTriggerContext =
-  createContext<BindingOf<PromptTriggerController>>("PromptTrigger");
+  /* @__PURE__ */ createContext<BindingOf<PromptTriggerController>>("PromptTrigger");
 
 /**
  * Place it around a PromptInput, with a PromptTriggerPopup inside the prompt. It renders no
  * element of its own. `onSelect` may answer `false` to write nothing (a command that runs at
  * once).
  */
-export const PromptTrigger = defineComponent({
+export const PromptTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiPromptTrigger",
   inheritAttrs: false,
   props: {
@@ -51,7 +51,8 @@ export const PromptTrigger = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createPromptTriggerController({
@@ -64,10 +65,10 @@ export const PromptTrigger = defineComponent({
         loop: () => props.loop,
         closedContent: "unmounted",
         measureCaret: props.measureCaret,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     PromptTriggerContext.provide(binding);
@@ -88,7 +89,7 @@ export const PromptTrigger = defineComponent({
  * the status: a PromptTriggerItem for each of the shown items. The `item` slot (`{ item, index
  * }`) replaces only each item's content.
  */
-export const PromptTriggerPopup = defineComponent({
+export const PromptTriggerPopup = /* @__PURE__ */ defineComponent({
   name: "WuiPromptTriggerPopup",
   inheritAttrs: false,
   slots: Object as SlotsType<{
@@ -140,7 +141,7 @@ export const PromptTriggerPopup = defineComponent({
  * One option. A press chooses it and leaves focus in the textarea; hovering highlights it. By
  * default its label, then its description.
  */
-export const PromptTriggerItem = defineComponent({
+export const PromptTriggerItem = /* @__PURE__ */ defineComponent({
   name: "WuiPromptTriggerItem",
   inheritAttrs: false,
   props: {
@@ -177,7 +178,7 @@ export const PromptTriggerItem = defineComponent({
 /**
  * The list's status, outside the listbox: "No matches", "Loading"; hidden while there are items.
  */
-export const PromptTriggerEmpty = defineComponent({
+export const PromptTriggerEmpty = /* @__PURE__ */ defineComponent({
   name: "WuiPromptTriggerEmpty",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

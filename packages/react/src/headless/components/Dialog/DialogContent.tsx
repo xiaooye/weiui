@@ -1,11 +1,10 @@
 "use client";
 import { focusOrigin } from "@weiui/core";
 import { type HTMLAttributes, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
-import { useDiagnosticRef } from "../../hooks/use-diagnostics";
+import { useOverlayNameRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../hooks/use-outside-press";
-import { useOverlayLayer } from "../../hooks/use-overlay-layer";
-import { checkOverlayName } from "../../utils/diagnostics";
+import { useUnanchoredLayer } from "../../hooks/use-overlay-layer";
 import { domProps } from "../../utils/dom-props";
 import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
@@ -22,10 +21,7 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   const { controller } = useDialogContext();
   const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDialogElement>(null);
-  const checkedRef = useDiagnosticRef<HTMLDialogElement>(
-    (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
-    contentRef,
-  );
+  const checkedRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", contentRef);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen);
@@ -36,7 +32,7 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   useLayoutEffect(() => {
     if (isOpen) previousFocusRef.current = focusOrigin(contentRef.current);
   }, [isOpen]);
-  useOverlayLayer(contentRef, isOpen, {
+  useUnanchoredLayer(contentRef, isOpen, {
     modal: true,
     lockScroll: true,
     onDismiss: () => controller.close(),

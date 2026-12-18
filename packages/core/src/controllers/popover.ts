@@ -1,5 +1,10 @@
 import { isPartElement, partSelector, semanticPart, type WeiDOMProps } from "../dom";
-import { type LocalizedOptions, localized, type PopoverStrings, popoverStrings } from "../i18n";
+import {
+  type LocalizedOptions,
+  localizedStrings,
+  type PopoverStrings,
+  popoverStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import type { DialogCloseOptions } from "./dialog";
 import {
@@ -37,7 +42,7 @@ export interface PopoverController extends DisclosureController {
 export function createPopoverController(options: PopoverOptions): PopoverController {
   const base = createDisclosureController({ ...options, component: "popover" });
   const ids = createIds("popover", options.id);
-  const text = localized(popoverStrings, options);
+  const text = localizedStrings(popoverStrings, options);
   /**
    * Whether a press landed on this popover's own trigger. The trigger is outside the content, but
    * a press on it is the trigger's: its click toggles the popover. Closing on the press as well

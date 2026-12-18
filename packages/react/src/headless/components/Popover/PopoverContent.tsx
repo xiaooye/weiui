@@ -1,10 +1,9 @@
 "use client";
 import { type HTMLAttributes, type ReactNode, useMemo, useRef } from "react";
-import { useDiagnosticRef } from "../../hooks/use-diagnostics";
+import { useOverlayNameRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../hooks/use-outside-press";
 import { useOverlayLayer } from "../../hooks/use-overlay-layer";
-import { checkOverlayName } from "../../utils/diagnostics";
 import { domProps } from "../../utils/dom-props";
 import { mergeRefs } from "../../utils/merge-refs";
 import { usePopoverContext } from "./PopoverContext";
@@ -28,9 +27,7 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
     [refs.setFloating, anchored],
   );
 
-  const checkedRef = useDiagnosticRef<HTMLDivElement>((element) => {
-    if (element.getAttribute("role") === "dialog") checkOverlayName(element, "Popover");
-  }, setRefs);
+  const checkedRef = useOverlayNameRef<HTMLDivElement>("Popover", undefined, setRefs);
 
   useFocusTrap(contentRef, isOpen && controller.isModal());
   // Core decides what a press outside does; only the page can tell what is outside.

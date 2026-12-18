@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/kbd.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 91a1ad3202a6ccb6
-import { formatShortcut, semanticPart } from "@weiui/core";
+// @generated a4289d1b790ad007
+import { formatFor, formatShortcut, kbdStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type SlotsType, type VNode } from "vue";
-import { useWeiUI } from "../binding/provider";
+import { stringsOf, useConfig, usePlatform } from "../binding/config";
 
 /** A key, or a shortcut, as the keyboard shows it. */
-export const Kbd = defineComponent({
+export const Kbd = /* @__PURE__ */ defineComponent({
   name: "WuiKbd",
   inheritAttrs: false,
   props: {
@@ -18,7 +18,8 @@ export const Kbd = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readPlatform = usePlatform();
     return () => {
       return h(
         "kbd",
@@ -29,14 +30,22 @@ export const Kbd = defineComponent({
                 h(
                   "span",
                   { "aria-hidden": "true" },
-                  formatShortcut(props.shortcut, env.platform(), env.strings("kbd"), env.format())
-                    ?.text,
+                  formatShortcut(
+                    props.shortcut,
+                    readPlatform(),
+                    stringsOf(env, "kbd", kbdStrings),
+                    formatFor(env().locale),
+                  )?.text,
                 ),
                 h(
                   "span",
                   { class: "wui-sr-only" },
-                  formatShortcut(props.shortcut, env.platform(), env.strings("kbd"), env.format())
-                    ?.label,
+                  formatShortcut(
+                    props.shortcut,
+                    readPlatform(),
+                    stringsOf(env, "kbd", kbdStrings),
+                    formatFor(env().locale),
+                  )?.label,
                 ),
               ]
             : slots.default?.(),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated feaaa4de229fcd35
+// @generated ced5a7e69fa5ccdb
 "use client";
 import type { ToolCallStatus as CoreToolCallStatus, ToolCallController } from "@weiui/core/ai";
 import {
@@ -70,7 +70,7 @@ export interface ToolCallProps
 }
 
 export const ToolCall = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToolCallProps>(function ToolCall(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToolCallProps>(function ToolCall(
     {
       name,
       title,
@@ -140,7 +140,7 @@ export interface ToolCallTriggerProps extends Omit<ComponentPropsWithoutRef<"but
  * them.
  */
 export const ToolCallTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ToolCallTriggerProps>(function ToolCallTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ToolCallTriggerProps>(function ToolCallTrigger(
     { children, className, ...rest },
     ref,
   ) {
@@ -182,7 +182,7 @@ export interface ToolCallStatusProps extends Omit<ComponentPropsWithoutRef<"span
 
 /** The status in words, with an icon for the eye only. */
 export const ToolCallStatus = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, ToolCallStatusProps>(function ToolCallStatus(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, ToolCallStatusProps>(function ToolCallStatus(
     { children, className, ...rest },
     ref,
   ) {
@@ -215,7 +215,7 @@ export interface ToolCallContentProps extends Omit<ComponentPropsWithoutRef<"div
  * was shortened, a note and "Show all".
  */
 export const ToolCallContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToolCallContentProps>(function ToolCallContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToolCallContentProps>(function ToolCallContent(
     { children, className, ...rest },
     ref,
   ) {
@@ -260,7 +260,7 @@ export interface ToolCallInputProps
 
 /** The arguments, as text: never Markdown, never HTML. Nothing when there are none. */
 export const ToolCallInput = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, ToolCallInputProps>(function ToolCallInput(
+  /* @__PURE__ */ forwardRef<HTMLElement, ToolCallInputProps>(function ToolCallInput(
     { headingLevel = 4, children, className, ...rest },
     ref,
   ) {
@@ -296,7 +296,7 @@ export interface ToolCallOutputProps
 
 /** The result, or the error, as text: never Markdown, never HTML. Nothing when there is none. */
 export const ToolCallOutput = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, ToolCallOutputProps>(function ToolCallOutput(
+  /* @__PURE__ */ forwardRef<HTMLElement, ToolCallOutputProps>(function ToolCallOutput(
     { headingLevel = 4, children, className, ...rest },
     ref,
   ) {
@@ -341,7 +341,7 @@ export interface ToolCallApprovalProps
  * call awaits approval only.
  */
 export const ToolCallApproval = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToolCallApprovalProps>(function ToolCallApproval(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToolCallApprovalProps>(function ToolCallApproval(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

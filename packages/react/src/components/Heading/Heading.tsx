@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/heading.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5edd1054e0426ada
+// @generated 50cc07c890bcd602
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -13,7 +13,7 @@ export interface HeadingProps extends Omit<ComponentPropsWithoutRef<"h2">, "chil
 
 /** A heading of a given level, `h1` to `h6`. */
 export const Heading = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLHeadingElement, HeadingProps>(function Heading(
+  /* @__PURE__ */ forwardRef<HTMLHeadingElement, HeadingProps>(function Heading(
     { level = 2, children, className, ...rest },
     ref,
   ) {

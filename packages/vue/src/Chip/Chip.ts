@@ -1,6 +1,6 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 434c56b37156a9e8
-import { removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
+// @generated d3bbb1a02618dda0
+import { chipStrings, removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
 import {
   defineComponent,
   h,
@@ -11,8 +11,8 @@ import {
   type SlotsType,
   type VNode,
 } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { useListens, withListener, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 
 /** The classes of Chip's variants, by prop and value. */
 const chipVariants = {
@@ -27,7 +27,7 @@ const chipVariants = {
   variant: { filled: "", outlined: "wui-chip--outlined" },
 } as const;
 
-export const Chip = defineComponent({
+export const Chip = /* @__PURE__ */ defineComponent({
   name: "WuiChip",
   inheritAttrs: false,
   props: {
@@ -44,7 +44,7 @@ export const Chip = defineComponent({
   slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
     const chip = ref<HTMLElement | null>(null);
     const root = ref<HTMLElement | null>(null);
     const label = ref<HTMLElement | null>(null);
@@ -99,7 +99,9 @@ export const Chip = defineComponent({
                       ...withListener(
                         {
                           type: "button",
-                          "aria-label": env.strings("chip")?.remove(localLabel.value),
+                          "aria-label": stringsOf(env, "chip", chipStrings)?.remove(
+                            localLabel.value,
+                          ),
                         },
                         "onClick",
                         (event: Event) => {
@@ -143,7 +145,9 @@ export const Chip = defineComponent({
                       ...withListener(
                         {
                           type: "button",
-                          "aria-label": env.strings("chip")?.remove(localLabel.value),
+                          "aria-label": stringsOf(env, "chip", chipStrings)?.remove(
+                            localLabel.value,
+                          ),
                         },
                         "onClick",
                         (event: Event) => {

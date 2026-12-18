@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fd281feab72e87c8
+// @generated 181f5f964e2d8e15
 import {
   announceFormValue,
   createMultiSelectController,
@@ -7,19 +7,22 @@ import {
   formFieldInvalid,
   type MultiSelectController,
   type MultiSelectOption,
+  multiSelectStrings,
   sayInRegion,
+  showOverlay,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, type Ref, ref, useId } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useFormReset, useOutsidePress, useOverlayLayer, useSync, whileOn } from "../binding/page";
+import { useFormReset, useOutsidePress, useOverlayLayer, useSync } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 import { Spinner } from "../Spinner/Spinner";
 
-export const MultiSelectContext = createContext<
+export const MultiSelectContext = /* @__PURE__ */ createContext<
   BindingOf<MultiSelectController> & {
     readonly container: Ref<HTMLElement | null>;
     readonly trigger: Ref<HTMLElement | null>;
@@ -29,7 +32,7 @@ export const MultiSelectContext = createContext<
   }
 >("MultiSelect");
 
-export const MultiSelect = defineComponent({
+export const MultiSelect = /* @__PURE__ */ defineComponent({
   name: "WuiMultiSelect",
   inheritAttrs: false,
   props: {
@@ -80,7 +83,7 @@ export const MultiSelect = defineComponent({
   },
   emits: { "update:modelValue": (_value: readonly string[]) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -103,8 +106,8 @@ export const MultiSelect = defineComponent({
         loop: () => props.loop,
         grouped: () => props.grouped,
         closedContent: "unmounted",
-        locale: () => env.locale(),
-        strings: () => env.strings("multiSelect"),
+        locale: () => env().locale,
+        strings: () => env().strings?.multiSelect,
       }),
     );
     MultiSelectContext.provide({
@@ -174,7 +177,8 @@ export const MultiSelect = defineComponent({
                   : h(
                       "span",
                       { class: "wui-multi-select__placeholder" },
-                      props.placeholder ?? env.strings("multiSelect").placeholder,
+                      props.placeholder ??
+                        stringsOf(env, "multiSelect", multiSelectStrings).placeholder,
                     ),
               ],
             ),
@@ -224,11 +228,11 @@ export const MultiSelect = defineComponent({
  * The open list, which the multi-select renders itself: its search field, then the listbox of
  * options.
  */
-export const MultiSelectList = defineComponent({
+export const MultiSelectList = /* @__PURE__ */ defineComponent({
   name: "WuiMultiSelectList",
   inheritAttrs: false,
   setup(_props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const root = MultiSelectContext.use("MultiSelectList");
     const dropdown = ref<HTMLElement | null>(null);
     const status = ref<HTMLElement | null>(null);
@@ -240,11 +244,12 @@ export const MultiSelectList = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => dropdown.value,
-      () => ({ anchor: root.trigger.value, offset: 4, matchWidth: true }),
+      (element: HTMLElement) =>
+        showOverlay(element, { anchor: root.trigger.value, offset: 4, matchWidth: true }),
     );
     whileOn(
       () => root.loading(),
-      () => sayInRegion(status.value, env.strings("multiSelect").loading),
+      () => sayInRegion(status.value, stringsOf(env, "multiSelect", multiSelectStrings).loading),
     );
     return () => {
       const controller = root.read();
@@ -256,7 +261,9 @@ export const MultiSelectList = defineComponent({
             ...partProps(
               controller.getInputProps(),
               withListener(
-                { placeholder: env.strings("multiSelect").searchPlaceholder },
+                {
+                  placeholder: stringsOf(env, "multiSelect", multiSelectStrings).searchPlaceholder,
+                },
                 "onInput",
                 (event: Event) => {
                   if (event.defaultPrevented) return;
@@ -270,7 +277,7 @@ export const MultiSelectList = defineComponent({
             ? h("div", { class: "wui-multi-select__loading" }, [
                 h("span", { "aria-hidden": "true" }, [
                   h(Spinner, { size: "sm", label: "" }),
-                  env.strings("multiSelect").loading,
+                  stringsOf(env, "multiSelect", multiSelectStrings).loading,
                 ]),
                 h("span", {
                   ...partProps(controller.getLoadingProps()),

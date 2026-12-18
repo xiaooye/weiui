@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/rating.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1bc6768b038bc67f -->
+<!-- @generated 66e4b398f124000d -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -9,9 +9,9 @@ import {
   measureElement,
   readDirection,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { RatingContext } from "./context.ts";
@@ -35,7 +35,7 @@ let {
   class: className,
   ...rest
 }: RatingProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -62,8 +62,8 @@ const binding = bindController(() =>
     label: () => label,
     measure: measureElement,
     direction: readDirection,
-    locale: () => env.locale(),
-    strings: () => env.strings("rating"),
+    locale: () => env().locale,
+    strings: () => env().strings?.rating,
   }),
 );
 RatingContext.set(binding);

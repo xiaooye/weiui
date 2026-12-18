@@ -616,6 +616,7 @@ const BEHAVIOR_MODULES: Readonly<Record<string, string>> = {
   outsidePress: "outside",
   scrollOutside: "outside",
   documentKeys: "keys",
+  unanchoredLayer: "layer",
 };
 
 /** The event a part asks the page with, from its ask's prop (`onEscapeKeyDown` → `escape-key-down`). */
@@ -1486,7 +1487,8 @@ class Compiler {
     if (layer !== undefined) {
       const backdrop = layer.backdrop;
       add(
-        "layer",
+        // Placed against nothing (a dialog, a drawer): the behaviour that brings no placement.
+        layer.anchor === undefined && !layer.anchored ? "unanchoredLayer" : "layer",
         obj([
           opt("o", layer.open),
           opt("an", layer.anchor),

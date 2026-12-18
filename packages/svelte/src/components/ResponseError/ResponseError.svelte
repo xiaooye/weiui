@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 461d8b9a0286b202 -->
+<!-- @generated 707d9e6f43dccee8 -->
 <script lang="ts">
 import { createResponseErrorController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { onPage, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ResponseErrorContext } from "./context.ts";
 import ResponseErrorDetails from "./ResponseErrorDetails.svelte";
 import ResponseErrorRetry from "./ResponseErrorRetry.svelte";
@@ -27,7 +27,8 @@ let {
   class: className,
   ...rest
 }: ResponseErrorProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -51,10 +52,10 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     closedContent: "unmounted",
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 ResponseErrorContext.set(binding);

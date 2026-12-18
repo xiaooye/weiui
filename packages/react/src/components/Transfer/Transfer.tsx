@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/transfer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3aa659c1389e4680
+// @generated 6053fb7adf2d72b8
 "use client";
 import {
   announceFormValue,
@@ -9,6 +9,7 @@ import {
   type ListboxFilter,
   type TransferChangeDetails,
   type TransferController,
+  transferStrings as transferDefaults,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -32,7 +33,7 @@ import { useTransfer } from "../../headless/components/Transfer/use-transfer";
 import { useDomProperties, useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Transfer gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -95,7 +96,7 @@ export interface TransferProps
 }
 
 export const Transfer = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, TransferProps>(function Transfer(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TransferProps>(function Transfer(
     {
       sourceItems,
       targetItems,
@@ -120,7 +121,7 @@ export const Transfer = /* @__PURE__ */ Object.assign(
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
     useFormValidationState(formContext);
-    const { strings: transferStrings } = useStrings("transfer");
+    const transferStrings = useGroupStrings("transfer", transferDefaults);
     const sourceSelectAllRef = useRef<HTMLInputElement>(null);
     const targetSelectAllRef = useRef<HTMLInputElement>(null);
     const formAnchorRef = useRef<HTMLInputElement>(null);

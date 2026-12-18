@@ -1,17 +1,18 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 41927511b39754c8
+// @generated 5809381653987b86
 import { createReasoningController, type ReasoningController } from "@weiui/core/ai";
 import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const ReasoningContext = createContext<BindingOf<ReasoningController>>("Reasoning");
+export const ReasoningContext =
+  /* @__PURE__ */ createContext<BindingOf<ReasoningController>>("Reasoning");
 
-export const Reasoning = defineComponent({
+export const Reasoning = /* @__PURE__ */ defineComponent({
   name: "WuiReasoning",
   inheritAttrs: false,
   props: {
@@ -41,7 +42,8 @@ export const Reasoning = defineComponent({
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createReasoningController({
@@ -54,10 +56,10 @@ export const Reasoning = defineComponent({
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     ReasoningContext.provide(binding);
@@ -70,16 +72,13 @@ export const Reasoning = defineComponent({
     );
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getRootProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -88,7 +87,7 @@ export const Reasoning = defineComponent({
  * Named "Thinking" while it streams, "Thought for 12 seconds" once done; the ticking count is for
  * the eye.
  */
-export const ReasoningTrigger = defineComponent({
+export const ReasoningTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiReasoningTrigger",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -117,7 +116,7 @@ export const ReasoningTrigger = defineComponent({
 });
 
 /** The reasoning, rendered only while open; busy while it streams. */
-export const ReasoningContent = defineComponent({
+export const ReasoningContent = /* @__PURE__ */ defineComponent({
   name: "WuiReasoningContent",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

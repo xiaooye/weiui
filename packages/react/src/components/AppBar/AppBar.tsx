@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9dcea27ea006066e
+// @generated 0505eede3eebc18e
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -22,7 +22,7 @@ export interface AppBarProps
 }
 
 export const AppBar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, AppBarProps>(function AppBar(
+  /* @__PURE__ */ forwardRef<HTMLElement, AppBarProps>(function AppBar(
     { position = "sticky", color = "surface", asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -59,7 +59,7 @@ export interface AppBarBrandProps
 
 /** Its brand. */
 export const AppBarBrand = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AppBarBrandProps>(function AppBarBrand(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AppBarBrandProps>(function AppBarBrand(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -90,7 +90,7 @@ export interface AppBarNavProps
 
 /** Its navigation: name it with `aria-label`. */
 export const AppBarNav = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, AppBarNavProps>(function AppBarNav(
+  /* @__PURE__ */ forwardRef<HTMLElement, AppBarNavProps>(function AppBarNav(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -123,7 +123,7 @@ export interface AppBarLinkProps
 
 /** A page of its navigation, as a button. */
 export const AppBarLink = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, AppBarLinkProps>(function AppBarLink(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, AppBarLinkProps>(function AppBarLink(
     { active = false, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -161,7 +161,7 @@ export interface AppBarActionsProps
 
 /** Its actions. */
 export const AppBarActions = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AppBarActionsProps>(function AppBarActions(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AppBarActionsProps>(function AppBarActions(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 052125c0ddcd3dc5
+// @generated 19a2e7492fb6df3a
 import {
   announceFormValue,
   type CalendarMode,
@@ -8,9 +8,11 @@ import {
   createDatePickerController,
   type DatePickerController,
   type DatePickerPreset,
+  datePickerStrings,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
+  showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -23,6 +25,7 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import {
   useFocusApply,
@@ -32,13 +35,12 @@ import {
   useSync,
 } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { Calendar } from "../Calendar/Calendar";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const DatePickerContext = createContext<
+export const DatePickerContext = /* @__PURE__ */ createContext<
   BindingOf<DatePickerController> & {
     readonly control: Ref<HTMLElement | null>;
     readonly inputWrapper: Ref<HTMLElement | null>;
@@ -55,7 +57,7 @@ export const DatePickerContext = createContext<
   }
 >("DatePicker");
 
-export const DatePicker = defineComponent({
+export const DatePicker = /* @__PURE__ */ defineComponent({
   name: "WuiDatePicker",
   inheritAttrs: false,
   props: {
@@ -111,7 +113,7 @@ export const DatePicker = defineComponent({
   emits: { "update:modelValue": (_value: Date | null) => true },
   slots: Object as SlotsType<{ topSlot?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -135,8 +137,8 @@ export const DatePicker = defineComponent({
         min: () => props.min,
         max: () => props.max,
         isDateDisabled: props.isDateDisabled,
-        locale: () => props.locale ?? env.locale(),
-        strings: () => env.strings("datePicker"),
+        locale: () => props.locale ?? env().locale,
+        strings: () => env().strings?.datePicker,
       }),
     );
     DatePickerContext.provide({
@@ -187,7 +189,11 @@ export const DatePicker = defineComponent({
                       formFieldInvalid(form?.read(), props.name),
                     ),
                     withListener(
-                      { placeholder: props.placeholder ?? env.strings("datePicker").placeholder },
+                      {
+                        placeholder:
+                          props.placeholder ??
+                          stringsOf(env, "datePicker", datePickerStrings).placeholder,
+                      },
                       "onInput",
                       (event: Event) => {
                         if (event.defaultPrevented) return;
@@ -225,7 +231,8 @@ export const DatePicker = defineComponent({
                       : h(
                           "span",
                           { class: "wui-date-picker__placeholder" },
-                          props.placeholder ?? env.strings("datePicker").placeholder,
+                          props.placeholder ??
+                            stringsOf(env, "datePicker", datePickerStrings).placeholder,
                         ),
                   ],
                 ),
@@ -267,7 +274,7 @@ export const DatePicker = defineComponent({
 });
 
 /** The popup, which the date picker renders itself while open: its presets, then the calendar. */
-export const DatePickerContent = defineComponent({
+export const DatePickerContent = /* @__PURE__ */ defineComponent({
   name: "WuiDatePickerContent",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -282,10 +289,11 @@ export const DatePickerContent = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => content.value,
-      () => ({
-        anchor: root.variant() === "input" ? root.inputWrapper.value : root.trigger.value,
-        offset: 4,
-      }),
+      (element: HTMLElement) =>
+        showOverlay(element, {
+          anchor: root.variant() === "input" ? root.inputWrapper.value : root.trigger.value,
+          offset: 4,
+        }),
     );
     return () => {
       const controller = root.read();

@@ -1,21 +1,24 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7166a237c8e376e3
+// @generated 1b7abd19a3728793
 import { createMessageListController, type MessageListController } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useSync, whileOn } from "../binding/page";
+import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI, withAiProvider } from "../binding/provider";
+import { withAiProvider } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 
-export const MessageListContext = createContext<BindingOf<MessageListController>>("MessageList");
+export const MessageListContext =
+  /* @__PURE__ */ createContext<BindingOf<MessageListController>>("MessageList");
 
 /**
  * Its content is the messages: a `Message` each, given its `index`. The `jumpToLatest` slot
  * replaces the jump button's visible label.
  */
-export const MessageList = withAiProvider(
-  defineComponent({
+export const MessageList = /* @__PURE__ */ withAiProvider(
+  /* @__PURE__ */ defineComponent({
     name: "WuiMessageList",
     inheritAttrs: false,
     props: {
@@ -52,7 +55,8 @@ export const MessageList = withAiProvider(
     slots: Object as SlotsType<{ default?: () => VNode[]; jumpToLatest?: () => VNode[] }>,
     setup(props, { attrs, emit, slots }) {
       const listens = useListens();
-      const env = useWeiUI();
+      const env = useConfig();
+      const readReducedMotion = useReducedMotion();
       const generatedId = useId();
       const scroller = ref<HTMLElement | null>(null);
       const content = ref<HTMLElement | null>(null);
@@ -67,17 +71,17 @@ export const MessageList = withAiProvider(
           loadingHistory: () => props.loadingHistory,
           historyThreshold: props.historyThreshold,
           stickThreshold: props.stickThreshold,
-          announce: () => props.announce ?? env.announce(),
+          announce: () => props.announce ?? env().announce,
           onLoadHistory: () => emit("loadHistory"),
           onStuckChange: (stuck: boolean) => emit("stuckChange", stuck),
           onRequestVisible: (index: number) => emit("requestVisible", index),
           onLeave: listens("leave")
             ? (direction: "before" | "after") => emit("leave", direction)
             : undefined,
-          strings: () => env.strings("ai"),
-          locale: () => env.locale(),
-          announcer: env.announcer(),
-          reducedMotion: () => env.reducedMotion(),
+          strings: () => env().strings?.ai,
+          locale: () => env().locale,
+          announcer: env().announcer,
+          reducedMotion: () => readReducedMotion(),
         }),
       );
       MessageListContext.provide(binding);

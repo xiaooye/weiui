@@ -1,5 +1,5 @@
 import { isPartElement, ownParts, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
-import { type LocalizedOptions, localized, type ToastStrings, toastStrings } from "../i18n";
+import { type LocalizedOptions, localizedStrings, type ToastStrings, toastStrings } from "../i18n";
 import { createStore } from "../store";
 import {
   baseController,
@@ -261,7 +261,7 @@ export function createToasterController<Content = string>(
   options: ToasterOptions = {},
 ): ToasterController<Content> {
   const store = createStore<Omit<ToasterState, "toasts">>({ expanded: false, announcement: "" });
-  const text = localized(toastStrings, options);
+  const text = localizedStrings(toastStrings, options);
   const queue = options.queue ?? toastQueue;
   // The queue holds what the runtime's `toast()` was given: the content its toaster renders.
   const getToasts = () => queue.getToasts() as readonly PageToast<Content>[];
@@ -424,7 +424,7 @@ export function createToastController(options: ToastOptions): ToastController {
   const schedule = options.scheduler ?? pageTimers;
   const now = options.now ?? (() => Date.now());
   const store = createStore<ToastState>({ paused: false, offset: null });
-  const text = localized(toastStrings, options);
+  const text = localizedStrings(toastStrings, options);
   const patch = (next: Partial<ToastState>) => store.setState((state) => ({ ...state, ...next }));
 
   let cancel: (() => void) | undefined;

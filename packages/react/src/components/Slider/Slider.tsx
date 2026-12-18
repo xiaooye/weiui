@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ce9831fd8b699494
+// @generated 7383907dfabb51cf
 "use client";
 import {
   announceFormValue,
@@ -96,7 +96,7 @@ export interface SliderProps<Value extends SliderValue = number>
 }
 
 export const Slider = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SliderProps<SliderValue>>(function Slider(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SliderProps<SliderValue>>(function Slider(
     {
       min = 0,
       max = 100,
@@ -243,7 +243,7 @@ export interface SliderMarkProps
 
 /** A mark on the track at `value`; its content, if any, is its label. */
 export const SliderMark = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SliderMarkProps>(function SliderMark(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SliderMarkProps>(function SliderMark(
     { value, children, className, ...rest },
     ref,
   ) {

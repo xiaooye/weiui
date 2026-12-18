@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 565cc53da6e7855a
+// @generated a30c8d3e61a67dfb
 import {
   createPromptInputController,
   type PromptInputController,
@@ -7,23 +7,24 @@ import {
   supportsFieldSizing,
 } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { useMeasure } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { PromptAttachmentsContext } from "../PromptAttachments/PromptAttachments";
 import { PromptTriggerContext } from "../PromptTrigger/PromptTrigger";
 
-export const PromptInputContext = createContext<BindingOf<PromptInputController>>("PromptInput");
+export const PromptInputContext =
+  /* @__PURE__ */ createContext<BindingOf<PromptInputController>>("PromptInput");
 
 /**
  * Its `submit` listener (`@submit`) is handed the text and `{ attachments }`; its answer `false`
  * vetoes the send, and a promise that rejects or resolves to `false` gives the text back.
  */
-export const PromptInput = defineComponent({
+export const PromptInput = /* @__PURE__ */ defineComponent({
   name: "WuiPromptInput",
   inheritAttrs: false,
   props: {
@@ -72,7 +73,8 @@ export const PromptInput = defineComponent({
   emits: { "update:modelValue": (_value: string) => true, stop: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const promptAttachments = PromptAttachmentsContext.optional();
     const promptTrigger = PromptTriggerContext.optional();
@@ -97,25 +99,22 @@ export const PromptInput = defineComponent({
         clearOnSubmit: () => props.clearOnSubmit,
         attachments: () => promptAttachments?.read(),
         trigger: () => promptTrigger?.read(),
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     PromptInputContext.provide(binding);
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getRootProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "form",
-            { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("form", ownProps, slots.default?.()))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -124,7 +123,7 @@ export const PromptInput = defineComponent({
  * Named, described by the hint, sending on Enter. It renders the visually hidden hint after
  * itself unless `hint` is false.
  */
-export const PromptInputTextarea = defineComponent({
+export const PromptInputTextarea = /* @__PURE__ */ defineComponent({
   name: "WuiPromptInputTextarea",
   inheritAttrs: false,
   props: {
@@ -160,7 +159,7 @@ export const PromptInputTextarea = defineComponent({
  * How to send, visually hidden: the textarea's description ("Enter to send, Shift+Enter for a new
  * line"). The textarea renders it; render it yourself only with `hint` false on the textarea.
  */
-export const PromptInputHint = defineComponent({
+export const PromptInputHint = /* @__PURE__ */ defineComponent({
   name: "WuiPromptInputHint",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -178,7 +177,7 @@ export const PromptInputHint = defineComponent({
 });
 
 /** The row under the textarea: attach and voice at its start, Send/Stop at its end. */
-export const PromptInputToolbar = defineComponent({
+export const PromptInputToolbar = /* @__PURE__ */ defineComponent({
   name: "WuiPromptInputToolbar",
   inheritAttrs: false,
   props: {
@@ -193,16 +192,13 @@ export const PromptInputToolbar = defineComponent({
     const root = PromptInputContext.use("PromptInputToolbar");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getToolbarProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getToolbarProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getToolbarProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -211,7 +207,7 @@ export const PromptInputToolbar = defineComponent({
  * Send, and Stop while a response streams: named "Send message" or "Stop response" whatever its
  * content (an icon).
  */
-export const PromptInputSubmit = defineComponent({
+export const PromptInputSubmit = /* @__PURE__ */ defineComponent({
   name: "WuiPromptInputSubmit",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

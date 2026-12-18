@@ -1,6 +1,6 @@
-import { formatShortcut, type ShortcutDisplay } from "@weiui/core";
+import { formatShortcut, kbdStrings, type ShortcutDisplay } from "@weiui/core";
 import { useMemo } from "react";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { useEnvironment } from "./use-environment";
 
 /** A definition such as `"mod+k"` or `"shift+?"`, as against text already shown as keys ("⌘ K"). */
@@ -20,7 +20,8 @@ export function useShortcut(shortcut: string): ShortcutDisplay;
 export function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined;
 export function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined {
   const platform = useEnvironment("platform");
-  const { strings, format } = useStrings("kbd");
+  const strings = useGroupStrings("kbd", kbdStrings);
+  const format = useFormat();
   return useMemo(
     () =>
       shortcut === undefined ? undefined : formatShortcut(shortcut, platform, strings, format),

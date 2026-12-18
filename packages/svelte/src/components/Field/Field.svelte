@@ -1,11 +1,16 @@
 <!-- Generated from packages/core/src/blueprint/components/field.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 791573bce0a01fa1 -->
+<!-- @generated ef800167eba5d717 -->
 <script lang="ts">
-import { createFieldController, messageOf } from "@weiui/core";
+import {
+  createFieldController,
+  fieldStrings as fieldDefaults,
+  formStrings as formDefaults,
+  messageOf,
+} from "@weiui/core";
 import { Presence } from "../../binding/collection.svelte.ts";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps, share } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FormContext } from "../Form/context.ts";
 import { FieldContext } from "./context.ts";
 import { type FieldProps } from "./types.ts";
@@ -23,7 +28,7 @@ let {
   class: className,
   ...rest
 }: FieldProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const formContext = FormContext.optional();
 const hasFieldDescription = new Presence();
@@ -39,8 +44,8 @@ const binding = bindController(() =>
     form: () => formContext?.controller,
     name: () => name,
     validate: () => validate,
-    strings: () => env.strings("form"),
-    locale: () => env.locale(),
+    strings: () => stringsOf(env, "form", formDefaults),
+    locale: () => env().locale,
   }),
 );
 FieldContext.set(share(binding, { hasFieldDescription }));
@@ -61,7 +66,7 @@ useSync(
     </p>
   {/if}{#if binding.controller.getStatus()?.validating}
     <p {...partProps(binding.controller.getValidatingProps())} class="wui-field__validating">
-      {env.strings("field").validating}
+      {stringsOf(env, "field", fieldDefaults).validating}
     </p>
   {/if}
 </div>

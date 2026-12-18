@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3fb47ff13420a8c8
+// @generated 0e8c512cf7604238
 "use client";
 import type {
   CaretMeasure,
@@ -114,7 +114,7 @@ export interface PromptTriggerPopupProps
  * }`) replaces only each item's content.
  */
 export const PromptTriggerPopup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptTriggerPopupProps>(function PromptTriggerPopup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptTriggerPopupProps>(function PromptTriggerPopup(
     { item, children, className, ...rest },
     ref,
   ) {
@@ -179,7 +179,7 @@ export interface PromptTriggerItemProps
  * default its label, then its description.
  */
 export const PromptTriggerItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptTriggerItemProps>(function PromptTriggerItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptTriggerItemProps>(function PromptTriggerItem(
     { index, children, className, ...rest },
     ref,
   ) {
@@ -230,7 +230,7 @@ export interface PromptTriggerEmptyProps extends Omit<ComponentPropsWithoutRef<"
  * The list's status, outside the listbox: "No matches", "Loading"; hidden while there are items.
  */
 export const PromptTriggerEmpty = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptTriggerEmptyProps>(function PromptTriggerEmpty(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptTriggerEmptyProps>(function PromptTriggerEmpty(
     { children, className, ...rest },
     ref,
   ) {

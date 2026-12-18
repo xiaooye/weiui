@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c2b4c9cb9e9e2262
+// @generated 6f91f4039b8006b7
 "use client";
 import { type ComboboxController, type ListboxFilter, labelOf } from "@weiui/core";
 import {
@@ -115,7 +115,7 @@ export interface ComboboxProps
 }
 
 export const Combobox = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ComboboxProps>(function Combobox(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ComboboxProps>(function Combobox(
     {
       inputValue,
       defaultInputValue,
@@ -193,7 +193,7 @@ export interface ComboboxInputProps extends Omit<ComponentPropsWithoutRef<"input
 }
 
 export const ComboboxInput = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, ComboboxInputProps>(function ComboboxInput(
     { children, className, ...rest },
     ref,
   ) {
@@ -235,7 +235,7 @@ export interface ComboboxContentProps
 }
 
 export const ComboboxContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ComboboxContentProps>(function ComboboxContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ComboboxContentProps>(function ComboboxContent(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -296,7 +296,7 @@ export interface ComboboxItemProps
 }
 
 export const ComboboxItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ComboboxItemProps>(function ComboboxItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ComboboxItemProps>(function ComboboxItem(
     { value, disabled = false, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -337,7 +337,7 @@ export interface ComboboxEmptyProps
 
 /** What the list shows while no option is left in it. */
 export const ComboboxEmpty = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ComboboxEmptyProps>(function ComboboxEmpty(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ComboboxEmptyProps>(function ComboboxEmpty(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

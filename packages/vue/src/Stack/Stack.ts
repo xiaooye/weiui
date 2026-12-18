@@ -1,14 +1,14 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1f2711ef6b8b696f
+// @generated f5a0edd584cae13a
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 
 /** The classes of Stack's variants, by prop and value. */
 const stackVariants = { direction: { column: "", row: "wui-stack--row" } } as const;
 
-export const Stack = defineComponent({
+export const Stack = /* @__PURE__ */ defineComponent({
   name: "WuiStack",
   inheritAttrs: false,
   props: {
@@ -25,40 +25,24 @@ export const Stack = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(
-            slots.default?.(),
-            addStyle(
-              {
-                ...semanticPart("stack", "root"),
-                ...attrs,
-                class: [
-                  "wui-stack",
-                  stackVariants.direction[props.direction],
-                  props.wrap && "wui-stack--wrap",
-                  attrs.class,
-                ],
-              },
-              { gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})` },
-            ),
-          )
-        : h(
-            "div",
-            addStyle(
-              {
-                ...semanticPart("stack", "root"),
-                ...attrs,
-                class: [
-                  "wui-stack",
-                  stackVariants.direction[props.direction],
-                  props.wrap && "wui-stack--wrap",
-                  attrs.class,
-                ],
-              },
-              { gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})` },
-            ),
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))(
+        addStyle(
+          {
+            ...semanticPart("stack", "root"),
+            ...attrs,
+            class: [
+              "wui-stack",
+              stackVariants.direction[props.direction],
+              props.wrap && "wui-stack--wrap",
+              attrs.class,
+            ],
+          },
+          { gap: props.gap === undefined ? undefined : `var(--wui-spacing-${props.gap})` },
+        ),
+      );
     };
   },
 });

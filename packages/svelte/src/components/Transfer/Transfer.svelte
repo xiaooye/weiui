@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/transfer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6b8d1a58b3b52bd7 -->
+<!-- @generated 915affc289a1c03c -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -8,10 +8,11 @@ import {
   fieldValidityProps,
   formFieldInvalid,
   type TransferChangeDetails,
+  transferStrings as transferDefaults,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import { useDomProperties, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { TransferContext } from "./context.ts";
@@ -35,7 +36,7 @@ let {
   class: className,
   ...rest
 }: TransferProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -61,8 +62,8 @@ const binding = bindController(() =>
     filter: () => filter,
     sourceTitle: () => sourceTitle,
     targetTitle: () => targetTitle,
-    locale: () => env.locale(),
-    strings: () => env.strings("transfer"),
+    locale: () => env().locale,
+    strings: () => env().strings?.transfer,
   }),
 );
 TransferContext.set(binding);
@@ -98,7 +99,7 @@ useSync(
           bind:this={sourceSelectAllElement}
           class="wui-transfer__select-all"
         /><span>
-          {sourceTitle ?? env.strings("transfer").sourceTitle}
+          {sourceTitle ?? stringsOf(env, "transfer", transferDefaults).sourceTitle}
         </span>
       </label><span
         style:font-size={"var(--wui-font-size-xs)"}
@@ -109,7 +110,7 @@ useSync(
     </div>{#if searchable}
       <div class="wui-transfer__search-wrap">
         <input
-          {...partProps(binding.controller.getSearchProps("source"), withListener({ placeholder: searchPlaceholder ?? env.strings("transfer").searchPlaceholder }, "oninput", (event: Event) => {
+          {...partProps(binding.controller.getSearchProps("source"), withListener({ placeholder: searchPlaceholder ?? stringsOf(env, "transfer", transferDefaults).searchPlaceholder }, "oninput", (event: Event) => {
           if (event.defaultPrevented) return;
           binding.controller.setSearch("source", (event.currentTarget as HTMLInputElement).value);
           }))}
@@ -156,7 +157,7 @@ useSync(
           bind:this={targetSelectAllElement}
           class="wui-transfer__select-all"
         /><span>
-          {targetTitle ?? env.strings("transfer").targetTitle}
+          {targetTitle ?? stringsOf(env, "transfer", transferDefaults).targetTitle}
         </span>
       </label><span
         style:font-size={"var(--wui-font-size-xs)"}
@@ -167,7 +168,7 @@ useSync(
     </div>{#if searchable}
       <div class="wui-transfer__search-wrap">
         <input
-          {...partProps(binding.controller.getSearchProps("target"), withListener({ placeholder: searchPlaceholder ?? env.strings("transfer").searchPlaceholder }, "oninput", (event: Event) => {
+          {...partProps(binding.controller.getSearchProps("target"), withListener({ placeholder: searchPlaceholder ?? stringsOf(env, "transfer", transferDefaults).searchPlaceholder }, "oninput", (event: Event) => {
           if (event.defaultPrevented) return;
           binding.controller.setSearch("target", (event.currentTarget as HTMLInputElement).value);
           }))}

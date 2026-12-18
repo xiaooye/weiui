@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/calendar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 851b6e102c0d1c51 -->
+<!-- @generated 7c38c52cf6243d1a -->
 <script lang="ts">
 import { createCalendarController, readDirection } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useFocusApply, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { CalendarContext } from "./context.ts";
 import { type CalendarProps } from "./types.ts";
 
@@ -30,7 +30,7 @@ let {
   class: className,
   ...rest
 }: CalendarProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 let elementElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(
@@ -60,8 +60,8 @@ const binding = bindController(() =>
     monthChoice: () => monthChoice,
     autoFocus: autoFocus,
     direction: readDirection,
-    locale: () => locale ?? env.locale(),
-    strings: () => env.strings("calendar"),
+    locale: () => locale ?? env().locale,
+    strings: () => env().strings?.calendar,
   }),
 );
 CalendarContext.set(binding);

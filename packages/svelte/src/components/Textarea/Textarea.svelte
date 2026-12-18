@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 83460c60ff461564 -->
+<!-- @generated bd3e6dd204fecb5c -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import { useDomProperties, useFormReset, useMeasure } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { TextareaContext } from "./context.ts";
 import { type TextareaProps } from "./types.ts";
@@ -27,7 +27,7 @@ let {
   style,
   ...rest
 }: TextareaProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const fieldContext = FieldContext.optional();
 let textareaElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(
@@ -47,8 +47,8 @@ const binding = bindController(() =>
     invalid: () => invalid,
     disabled: () => disabled,
     field: () => fieldContext?.controller,
-    locale: () => env.locale(),
-    strings: () => env.strings("textarea"),
+    locale: () => env().locale,
+    strings: () => env().strings?.textarea,
   }),
 );
 TextareaContext.set(binding);

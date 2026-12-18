@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cdf11f5e45b0189b
+// @generated d853534c8c227e5b
 "use client";
 import type { InputController, InputPurpose } from "@weiui/core";
 import {
@@ -96,7 +96,7 @@ export interface InputProps
 }
 
 export const Input = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLInputElement, InputProps>(function Input(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function Input(
     {
       type,
       purpose,

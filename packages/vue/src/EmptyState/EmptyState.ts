@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/empty-state.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7aecb919fb9d562b
+// @generated 86d726cccac4fab5
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 
@@ -7,7 +7,7 @@ import { defineComponent, h, type PropType, type SlotsType, type VNode } from "v
  * What a view shows while it has nothing in it: a title, a description, and what to do next (the
  * `action` slot); an `icon` and an `illustration` slot above.
  */
-export const EmptyState = defineComponent({
+export const EmptyState = /* @__PURE__ */ defineComponent({
   name: "WuiEmptyState",
   inheritAttrs: false,
   props: {

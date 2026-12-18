@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/timeline.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 302c4515500bf44d
+// @generated 8cbb121cf829f77d
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -24,7 +24,7 @@ export interface TimelineProps
 
 /** Events in order, each a `TimelineItem`. */
 export const Timeline = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLOListElement, TimelineProps>(function Timeline(
+  /* @__PURE__ */ forwardRef<HTMLOListElement, TimelineProps>(function Timeline(
     { mode = "default", asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -74,7 +74,7 @@ export interface TimelineItemProps
  * replaces the dot.
  */
 export const TimelineItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, TimelineItemProps>(function TimelineItem(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, TimelineItemProps>(function TimelineItem(
     { title, description, time, color = "default", dot, children, className, ...rest },
     ref,
   ) {

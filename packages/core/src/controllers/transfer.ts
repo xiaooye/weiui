@@ -7,7 +7,12 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
-import { type LocalizedOptions, localized, type TransferStrings, transferStrings } from "../i18n";
+import {
+  type LocalizedOptions,
+  localizedStrings,
+  type TransferStrings,
+  transferStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { createItemMatcher, type ListboxFilter, labelContains } from "./combobox";
@@ -121,7 +126,7 @@ export function createTransferController<Item extends CollectionItem>(
     focused: { source: 0, target: 0 },
   });
   const targetValues = () => options.targetValues?.() ?? store.getState().targetValues;
-  const text = localized(transferStrings, options);
+  const text = localizedStrings(transferStrings, options);
   const title = (side: TransferSide) =>
     side === "source"
       ? live(options.sourceTitle) || text.strings().sourceTitle

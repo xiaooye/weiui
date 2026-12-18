@@ -8,10 +8,8 @@ import {
   focusFirst,
   focusOrigin,
   type OverlayEntry,
-  type OverlayOptions,
   partSelector,
   returnFocus,
-  showOverlay,
   trapFocus as trapTab,
   type WeiUIEvent,
   watchFormReset,
@@ -118,8 +116,12 @@ export function useScrollOutside(
   });
 }
 
-/** How an overlay is shown: Core's `showOverlay` options. */
-export type OverlayLayerOptions = OverlayOptions;
+/**
+ * Shows an element as an overlay, and gives back what takes it out again: Core's `showOverlay`
+ * with the part's options, or `showUnanchoredOverlay` for one placed against nothing. The
+ * component names which, so that a dialog brings no placement with it.
+ */
+export type ShowLayer = (content: HTMLElement) => () => void;
 
 /**
  * While `open()` and mounted, shows `content` as an overlay — in the top layer and anchored
@@ -129,11 +131,11 @@ export type OverlayLayerOptions = OverlayOptions;
 export function useOverlayLayer(
   open: () => boolean,
   content: () => MaybeElement,
-  options: () => OverlayLayerOptions,
+  show: ShowLayer,
 ): void {
   watchPostEffect((onCleanup) => {
     const element = content();
-    if (open() && element) onCleanup(showOverlay(element, options()));
+    if (open() && element) onCleanup(show(element));
   });
 }
 
@@ -153,7 +155,7 @@ export interface FocusMoves {
    * Shown as an overlay as well (see `useOverlayLayer`): after focus is noted, before it moves
    * in, as `showModal()` would move it otherwise.
    */
-  layer?: () => OverlayLayerOptions;
+  layer?: ShowLayer;
   /** Asked before focus moves in, with a cancelable event: `preventDefault()` keeps focus where it is. */
   askEnter?: () => ((event: Event) => void) | undefined;
   /** Asked before focus moves back, with a cancelable event: `preventDefault()` leaves it alone. */
@@ -197,7 +199,7 @@ export function useFocusMoves(moves: FocusMoves): void {
     was = open;
     if (open) {
       before = focusOrigin(content);
-      if (moves.layer && content) hide = showOverlay(content, moves.layer());
+      if (moves.layer && content) hide = moves.layer(content);
       if (moves.enter === false || !content || !allowed(moves.askEnter?.(), "openautofocus"))
         return;
       if (!focusFirst(focusableElements(content))) content.focus();
@@ -440,45 +442,4 @@ function focusTarget(target: MaybeElement | string | undefined): void {
  */
 export function focusAfterRender(target: MaybeElement | string | undefined): void {
   void nextTick().then(() => focusTarget(target));
-}
-
-/**
- * While `active()` holds, once mounted, `run` is done; a function it gives back is called as
- * `active()` stops holding, or the component goes.
- */
-export function whileOn(active: () => unknown, run: () => unknown): void {
-  // Only a change of whether it holds stops and starts it again, not one of what `active` or
-  // `run` read: a watcher's callback is not tracked.
-  let undo: (() => void) | undefined;
-  const stop = () => {
-    undo?.();
-    undo = undefined;
-  };
-  const start = () => {
-    const given = run();
-    if (typeof given === "function") undo = given as () => void;
-  };
-  onMounted(() => {
-    if (active()) start();
-    watch(
-      () => Boolean(active()),
-      (now) => {
-        stop();
-        if (now) start();
-      },
-      { flush: "post" },
-    );
-  });
-  onScopeDispose(stop);
-}
-
-/** Each time `value()` turns from not holding to holding, once mounted, `run` is done. */
-export function onRise(value: () => unknown, run: () => void): void {
-  watch(
-    () => Boolean(value()),
-    (now, before) => {
-      if (now && !before) run();
-    },
-    { flush: "post" },
-  );
 }

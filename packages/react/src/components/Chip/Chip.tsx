@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6bf247203fe55fac
+// @generated 454b53f9eb8eadd8
 "use client";
-import { removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
+import {
+  chipStrings as chipDefaults,
+  removeKeepingFocus,
+  semanticPart,
+  textContentOf,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   forwardRef,
@@ -13,7 +18,7 @@ import {
   useState,
 } from "react";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The classes of Chip's variants, by prop and value. */
@@ -47,7 +52,7 @@ export interface ChipProps
 }
 
 export const Chip = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, ChipProps>(function Chip(
+  /* @__PURE__ */ forwardRef<HTMLElement, ChipProps>(function Chip(
     {
       disabled = false,
       color = "default",
@@ -62,7 +67,7 @@ export const Chip = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: chipStrings } = useStrings("chip");
+    const chipStrings = useGroupStrings("chip", chipDefaults);
     const [localLabel, setLocalLabel] = useState("");
     const chipRef = useRef<HTMLSpanElement>(null);
     const rootRef = useRef<HTMLElement>(null);

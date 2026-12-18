@@ -1,6 +1,11 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated eb22501d822193b1
-import { createTooltipController, layerSupport, type TooltipController } from "@weiui/core";
+// @generated 872adf10f5e74b78
+import {
+  createTooltipController,
+  layerSupport,
+  showOverlay,
+  type TooltipController,
+} from "@weiui/core";
 import {
   defineComponent,
   h,
@@ -12,14 +17,14 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { useDocumentKeys, useOverlayLayer } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { TooltipProviderContext } from "../TooltipProvider/TooltipProvider";
 
-export const TooltipContext = createContext<
+export const TooltipContext = /* @__PURE__ */ createContext<
   BindingOf<TooltipController> & {
     readonly side: () => "top" | "bottom" | "start" | "end" | "left" | "right";
     readonly align: () => "start" | "center" | "end";
@@ -27,7 +32,7 @@ export const TooltipContext = createContext<
   }
 >("Tooltip");
 
-export const Tooltip = defineComponent({
+export const Tooltip = /* @__PURE__ */ defineComponent({
   name: "WuiTooltip",
   inheritAttrs: false,
   props: {
@@ -96,7 +101,7 @@ export const Tooltip = defineComponent({
  * The element the tooltip describes: the consumer's own single child (a button, a link), which
  * takes the trigger's props.
  */
-export const TooltipTrigger = defineComponent({
+export const TooltipTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiTooltipTrigger",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -117,7 +122,7 @@ export const TooltipTrigger = defineComponent({
   },
 });
 
-export const TooltipContent = defineComponent({
+export const TooltipContent = /* @__PURE__ */ defineComponent({
   name: "WuiTooltipContent",
   inheritAttrs: false,
   props: {
@@ -141,7 +146,13 @@ export const TooltipContent = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => content.value,
-      () => ({ anchored: true, side: root.side(), align: root.align(), offset: root.offset() }),
+      (element: HTMLElement) =>
+        showOverlay(element, {
+          anchored: true,
+          side: root.side(),
+          align: root.align(),
+          offset: root.offset(),
+        }),
     );
     // The top layer, known once on the page: the server, and hydration, render the fallback.
     const native = ref(false);
@@ -153,21 +164,14 @@ export const TooltipContent = defineComponent({
       const controller = root.read();
       const open = controller.isOpen()
         ? [
-            props.asChild
-              ? asChild(slots.default?.(), {
-                  ...partProps(controller.getContentProps(), attrs),
-                  ref: content,
-                  class: ["wui-tooltip__content", attrs.class],
-                })
-              : h(
-                  "span",
-                  {
-                    ...partProps(controller.getContentProps(), attrs),
-                    ref: content,
-                    class: ["wui-tooltip__content", attrs.class],
-                  },
-                  slots.default?.(),
-                ),
+            ((ownProps) =>
+              props.asChild
+                ? asChild(slots.default?.(), ownProps)
+                : h("span", ownProps, slots.default?.()))({
+              ...partProps(controller.getContentProps(), attrs),
+              ref: content,
+              class: ["wui-tooltip__content", attrs.class],
+            }),
           ]
         : [];
       return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
@@ -176,7 +180,7 @@ export const TooltipContent = defineComponent({
 });
 
 /** An arrow on the edge that faces the trigger, pointing at its middle. */
-export const TooltipArrow = defineComponent({
+export const TooltipArrow = /* @__PURE__ */ defineComponent({
   name: "WuiTooltipArrow",
   inheritAttrs: false,
   props: {

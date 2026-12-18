@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 47a1601167cf022d -->
+<!-- @generated cbfd720068750062 -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -7,12 +7,17 @@ The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the p
 <script lang="ts">
 import {
   type CommandPaletteItem,
+  commandPaletteStrings as commandPaletteDefaults,
   createCommandPaletteController,
+  formatFor,
   formatShortcut,
   isShortcutDefinition,
+  kbdStrings as kbdDefaults,
   sayInRegion,
+  showUnanchoredOverlay,
   trapFocus,
 } from "@weiui/core";
+import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import {
   portal,
@@ -22,7 +27,6 @@ import {
   useTopLayer,
   whileOn,
 } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import Spinner from "../Spinner/Spinner.svelte";
 import { CommandPaletteContext } from "./context.ts";
 import { type CommandPaletteProps } from "./types.ts";
@@ -46,7 +50,8 @@ let {
   class: className,
   ...rest
 }: CommandPaletteProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envPlatform = usePlatform();
 const generatedId = $props.id();
 let elementElement: HTMLElement | null = $state(null);
 let statusElement: HTMLElement | null = $state(null);
@@ -73,9 +78,9 @@ const binding = bindController(() =>
     recent: () => recent,
     loading: () => loading,
     label: () => label,
-    platform: () => env.platform(),
-    locale: () => env.locale(),
-    strings: () => env.strings("commandPalette"),
+    platform: () => envPlatform(),
+    locale: () => env().locale,
+    strings: () => env().strings?.commandPalette,
   }),
 );
 CommandPaletteContext.set(binding);
@@ -88,6 +93,7 @@ useFocusMoves({
   open: () => binding.controller.isOpen(),
   content: () => elementElement,
   layer: () => ({ modal: true, lockScroll: true, onDismiss: () => binding.controller.close() }),
+  show: showUnanchoredOverlay,
 });
 useDocumentKeys(
   () => true,
@@ -99,7 +105,11 @@ whileOn(
 );
 whileOn(
   () => binding.controller.isOpen() && loading,
-  () => sayInRegion(statusElement, loadingLabel ?? env.strings("commandPalette").loading),
+  () =>
+    sayInRegion(
+      statusElement,
+      loadingLabel ?? stringsOf(env, "commandPalette", commandPaletteDefaults).loading,
+    ),
 );
 </script>
 
@@ -118,7 +128,7 @@ whileOn(
       <span aria-hidden="true" class="wui-command__icon">
         ⌕
       </span><input
-        {...partProps(binding.controller.getInputProps(), withListener({ placeholder: placeholder ?? env.strings("commandPalette").placeholder }, "oninput", (event: Event) => {
+        {...partProps(binding.controller.getInputProps(), withListener({ placeholder: placeholder ?? stringsOf(env, "commandPalette", commandPaletteDefaults).placeholder }, "oninput", (event: Event) => {
         if (event.defaultPrevented) return;
         binding.controller.setQuery((event.currentTarget as HTMLInputElement).value);
         }))}
@@ -150,9 +160,9 @@ whileOn(
                   <span class="wui-command__item-shortcut">
                     {#if isShortcutDefinition(entry?.item?.shortcut)}
                       <span aria-hidden="true">
-                        {formatShortcut(entry?.item?.shortcut, env.platform(), env.strings("kbd"), env.format())?.text}
+                        {formatShortcut(entry?.item?.shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.text}
                       </span><span class="wui-sr-only">
-                        {formatShortcut(entry?.item?.shortcut, env.platform(), env.strings("kbd"), env.format())?.label}
+                        {formatShortcut(entry?.item?.shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.label}
                       </span>
                     {:else}
                       {entry?.item?.shortcut}
@@ -169,7 +179,7 @@ whileOn(
         <span aria-hidden="true">
           <Spinner size="sm" label="" />
         </span><span aria-hidden="true" class="wui-command-palette__loading-label">
-          {loadingLabel ?? env.strings("commandPalette").loading}
+          {loadingLabel ?? stringsOf(env, "commandPalette", commandPaletteDefaults).loading}
         </span><span
           {...partProps(binding.controller.getLoadingProps())}
           bind:this={statusElement}
@@ -181,7 +191,7 @@ whileOn(
         {@render emptyState()}
       {:else}
         <div {...partProps(binding.controller.getEmptyProps())} class="wui-command__empty">
-          {emptyText ?? env.strings("commandPalette").empty}
+          {emptyText ?? stringsOf(env, "commandPalette", commandPaletteDefaults).empty}
         </div>
       {/if}
     {/if}

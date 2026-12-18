@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7cddb89d84d2457a
+// @generated 25a895255231bece
 "use client";
 import type { FileRejection } from "@weiui/core";
 import type {
@@ -128,50 +128,53 @@ export interface PromptAttachmentsPickProps
 
 /** The "Attach files" button, and the file picker's hidden input beside it. */
 export const PromptAttachmentsPick = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PromptAttachmentsPickProps>(function PromptAttachmentsPick(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentsPick",
-    );
-    const controller = root.controller;
-    const pickRef = useRef<HTMLButtonElement>(null);
-    const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, pickRef), [ref]);
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("PromptAttachmentsPick", false, setRef);
-    return (
-      <>
-        <button
-          ref={nameRef}
-          {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPickProps(), rest)}
-          className={className}
-        >
-          {children ?? (
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              aria-hidden="true"
-              focusable="false"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10 17.4a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" />
-            </svg>
-          )}
-        </button>
-        <input
-          {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps())}
-          className={className}
-        />
-      </>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PromptAttachmentsPickProps>(
+    function PromptAttachmentsPick({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentsPick",
+      );
+      const controller = root.controller;
+      const pickRef = useRef<HTMLButtonElement>(null);
+      const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, pickRef), [ref]);
+      const nameRef = useAccessibleNameRef<HTMLButtonElement>(
+        "PromptAttachmentsPick",
+        false,
+        setRef,
+      );
+      return (
+        <>
+          <button
+            ref={nameRef}
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPickProps(), rest)}
+            className={className}
+          >
+            {children ?? (
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                aria-hidden="true"
+                focusable="false"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L10 17.4a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8" />
+              </svg>
+            )}
+          </button>
+          <input
+            {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps())}
+            className={className}
+          />
+        </>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentsPick" },
 );
 
@@ -183,32 +186,31 @@ export interface PromptAttachmentsListProps
 
 /** The attachments, a named list; nothing while there are none. */
 export const PromptAttachmentsList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLUListElement, PromptAttachmentsListProps>(function PromptAttachmentsList(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentsList",
-    );
-    const controller = root.controller;
-    if (controller.getAttachments()?.length === 0) return null;
-    return (
-      <ul
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"ul">>(controller.getListProps(), rest)}
-        className={className}
-      >
-        {children ??
-          controller.getAttachments().map((attachment) => (
-            <Fragment key={attachment.id}>
-              <PromptAttachment attachment={attachment} />
-            </Fragment>
-          ))}
-      </ul>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLUListElement, PromptAttachmentsListProps>(
+    function PromptAttachmentsList({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentsList",
+      );
+      const controller = root.controller;
+      if (controller.getAttachments()?.length === 0) return null;
+      return (
+        <ul
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"ul">>(controller.getListProps(), rest)}
+          className={className}
+        >
+          {children ??
+            controller.getAttachments().map((attachment) => (
+              <Fragment key={attachment.id}>
+                <PromptAttachment attachment={attachment} />
+              </Fragment>
+            ))}
+        </ul>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentsList" },
 );
 
@@ -227,7 +229,7 @@ export interface PromptAttachmentProps
  * uploading, its error and Retry when it failed, and Remove.
  */
 export const PromptAttachment = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, PromptAttachmentProps>(function PromptAttachment(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, PromptAttachmentProps>(function PromptAttachment(
     { attachment, children, className, ...rest },
     ref,
   ) {
@@ -275,34 +277,33 @@ export interface PromptAttachmentNameProps
 
 /** The file's name: what the progress bar is named by. */
 export const PromptAttachmentName = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, PromptAttachmentNameProps>(function PromptAttachmentName(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentName",
-    );
-    const controller = root.controller;
-    const promptAttachment = requireRoot(
-      useContext(PromptAttachmentContext),
-      "PromptAttachment",
-      "PromptAttachmentName",
-    );
-    return (
-      <span
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"span">>(
-          controller.getItemNameProps(promptAttachment.attachment?.id),
-          rest,
-        )}
-        className={className}
-      >
-        {children ?? promptAttachment.attachment?.name}
-      </span>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, PromptAttachmentNameProps>(
+    function PromptAttachmentName({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentName",
+      );
+      const controller = root.controller;
+      const promptAttachment = requireRoot(
+        useContext(PromptAttachmentContext),
+        "PromptAttachment",
+        "PromptAttachmentName",
+      );
+      return (
+        <span
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"span">>(
+            controller.getItemNameProps(promptAttachment.attachment?.id),
+            rest,
+          )}
+          className={className}
+        >
+          {children ?? promptAttachment.attachment?.name}
+        </span>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentName" },
 );
 
@@ -319,38 +320,37 @@ export interface PromptAttachmentProgressProps
 
 /** The upload's progress bar, read as "Uploading {name}, {percent}%". */
 export const PromptAttachmentProgress = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptAttachmentProgressProps>(function PromptAttachmentProgress(
-    { asChild = false, children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentProgress",
-    );
-    const controller = root.controller;
-    const promptAttachment = requireRoot(
-      useContext(PromptAttachmentContext),
-      "PromptAttachment",
-      "PromptAttachmentProgress",
-    );
-    const elementProps = {
-      ...domProps<ComponentPropsWithoutRef<"div">>(
-        controller.getItemProgressProps(promptAttachment.attachment?.id),
-        rest,
-      ),
-      className,
-    } as const;
-    return asChild ? (
-      <Slot ref={ref} {...elementProps}>
-        {children}
-      </Slot>
-    ) : (
-      <div ref={ref} {...elementProps}>
-        {children}
-      </div>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptAttachmentProgressProps>(
+    function PromptAttachmentProgress({ asChild = false, children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentProgress",
+      );
+      const controller = root.controller;
+      const promptAttachment = requireRoot(
+        useContext(PromptAttachmentContext),
+        "PromptAttachment",
+        "PromptAttachmentProgress",
+      );
+      const elementProps = {
+        ...domProps<ComponentPropsWithoutRef<"div">>(
+          controller.getItemProgressProps(promptAttachment.attachment?.id),
+          rest,
+        ),
+        className,
+      } as const;
+      return asChild ? (
+        <Slot ref={ref} {...elementProps}>
+          {children}
+        </Slot>
+      ) : (
+        <div ref={ref} {...elementProps}>
+          {children}
+        </div>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentProgress" },
 );
 
@@ -362,34 +362,33 @@ export interface PromptAttachmentErrorProps
 
 /** Why the upload failed (its `error`, else "Upload failed"): the item's description. */
 export const PromptAttachmentError = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptAttachmentErrorProps>(function PromptAttachmentError(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentError",
-    );
-    const controller = root.controller;
-    const promptAttachment = requireRoot(
-      useContext(PromptAttachmentContext),
-      "PromptAttachment",
-      "PromptAttachmentError",
-    );
-    return (
-      <div
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"div">>(
-          controller.getItemErrorProps(promptAttachment.attachment?.id),
-          rest,
-        )}
-        className={className}
-      >
-        {children ?? controller.getErrorText(promptAttachment.attachment?.id)}
-      </div>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptAttachmentErrorProps>(
+    function PromptAttachmentError({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentError",
+      );
+      const controller = root.controller;
+      const promptAttachment = requireRoot(
+        useContext(PromptAttachmentContext),
+        "PromptAttachment",
+        "PromptAttachmentError",
+      );
+      return (
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(
+            controller.getItemErrorProps(promptAttachment.attachment?.id),
+            rest,
+          )}
+          className={className}
+        >
+          {children ?? controller.getErrorText(promptAttachment.attachment?.id)}
+        </div>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentError" },
 );
 
@@ -401,53 +400,52 @@ export interface PromptAttachmentRetryProps
 
 /** "Retry {name}", on a failed upload. Once it goes, focus goes to the item's Remove. */
 export const PromptAttachmentRetry = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PromptAttachmentRetryProps>(function PromptAttachmentRetry(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentRetry",
-    );
-    const controller = root.controller;
-    const promptAttachment = requireRoot(
-      useContext(PromptAttachmentContext),
-      "PromptAttachment",
-      "PromptAttachmentRetry",
-    );
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("PromptAttachmentRetry", false, ref);
-    return (
-      <button
-        ref={nameRef}
-        {...domProps<ComponentPropsWithoutRef<"button">>(
-          controller.getItemRetryProps(promptAttachment.attachment?.id),
-          rest,
-        )}
-        className={className}
-      >
-        {children ?? (
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            aria-hidden="true"
-            focusable="false"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
-            <path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
-            <path d="M3 21v-5h5" />
-          </svg>
-        )}
-      </button>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PromptAttachmentRetryProps>(
+    function PromptAttachmentRetry({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentRetry",
+      );
+      const controller = root.controller;
+      const promptAttachment = requireRoot(
+        useContext(PromptAttachmentContext),
+        "PromptAttachment",
+        "PromptAttachmentRetry",
+      );
+      const nameRef = useAccessibleNameRef<HTMLButtonElement>("PromptAttachmentRetry", false, ref);
+      return (
+        <button
+          ref={nameRef}
+          {...domProps<ComponentPropsWithoutRef<"button">>(
+            controller.getItemRetryProps(promptAttachment.attachment?.id),
+            rest,
+          )}
+          className={className}
+        >
+          {children ?? (
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" />
+              <path d="M21 3v5h-5" />
+              <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" />
+              <path d="M3 21v-5h5" />
+            </svg>
+          )}
+        </button>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentRetry" },
 );
 
@@ -465,51 +463,50 @@ export interface PromptAttachmentRemoveProps
  * Attach.
  */
 export const PromptAttachmentRemove = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PromptAttachmentRemoveProps>(function PromptAttachmentRemove(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentRemove",
-    );
-    const controller = root.controller;
-    const promptAttachment = requireRoot(
-      useContext(PromptAttachmentContext),
-      "PromptAttachment",
-      "PromptAttachmentRemove",
-    );
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("PromptAttachmentRemove", false, ref);
-    return (
-      <button
-        ref={nameRef}
-        {...domProps<ComponentPropsWithoutRef<"button">>(
-          controller.getItemRemoveProps(promptAttachment.attachment?.id),
-          rest,
-        )}
-        className={className}
-      >
-        {children ?? (
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            aria-hidden="true"
-            focusable="false"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        )}
-      </button>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PromptAttachmentRemoveProps>(
+    function PromptAttachmentRemove({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentRemove",
+      );
+      const controller = root.controller;
+      const promptAttachment = requireRoot(
+        useContext(PromptAttachmentContext),
+        "PromptAttachment",
+        "PromptAttachmentRemove",
+      );
+      const nameRef = useAccessibleNameRef<HTMLButtonElement>("PromptAttachmentRemove", false, ref);
+      return (
+        <button
+          ref={nameRef}
+          {...domProps<ComponentPropsWithoutRef<"button">>(
+            controller.getItemRemoveProps(promptAttachment.attachment?.id),
+            rest,
+          )}
+          className={className}
+        >
+          {children ?? (
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          )}
+        </button>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentRemove" },
 );
 
@@ -521,7 +518,7 @@ export interface PromptAttachmentsDropOverlayProps
 
 /** What the prompt shows while files are dragged over it; hidden from assistive technology. */
 export const PromptAttachmentsDropOverlay = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptAttachmentsDropOverlayProps>(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptAttachmentsDropOverlayProps>(
     function PromptAttachmentsDropOverlay({ children, className, ...rest }, ref) {
       const root = requireRoot(
         useContext(PromptAttachmentsContext),
@@ -551,30 +548,29 @@ export interface PromptAttachmentsRejectionsProps
 
 /** Why the latest files were turned away, as text (they were also announced); nothing otherwise. */
 export const PromptAttachmentsRejections = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptAttachmentsRejectionsProps>(function PromptAttachmentsRejections(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(PromptAttachmentsContext),
-      "PromptAttachments",
-      "PromptAttachmentsRejections",
-    );
-    const controller = root.controller;
-    if (controller.getRejectionMessages()?.length === 0) return null;
-    return (
-      <div
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRejectionsProps(), rest)}
-        className={className}
-      >
-        {controller.getRejectionMessages().map((message) => (
-          <Fragment key={message}>
-            <p>{message}</p>
-          </Fragment>
-        ))}
-      </div>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptAttachmentsRejectionsProps>(
+    function PromptAttachmentsRejections({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptAttachmentsContext),
+        "PromptAttachments",
+        "PromptAttachmentsRejections",
+      );
+      const controller = root.controller;
+      if (controller.getRejectionMessages()?.length === 0) return null;
+      return (
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRejectionsProps(), rest)}
+          className={className}
+        >
+          {controller.getRejectionMessages().map((message) => (
+            <Fragment key={message}>
+              <p>{message}</p>
+            </Fragment>
+          ))}
+        </div>
+      );
+    },
+  ),
   { displayName: "PromptAttachmentsRejections" },
 );

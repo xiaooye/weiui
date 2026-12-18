@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b13502caf33441b7
+// @generated b8e78be1a2faff6c
 "use client";
 import {
   announceFormValue,
@@ -8,6 +8,7 @@ import {
   formFieldInvalid,
   type MultiSelectController,
   type MultiSelectOption,
+  multiSelectStrings as multiSelectDefaults,
   sayInRegion,
 } from "@weiui/core";
 import {
@@ -42,7 +43,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
 
@@ -126,7 +127,7 @@ export interface MultiSelectProps
 }
 
 export const MultiSelect = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MultiSelectProps>(function MultiSelect(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MultiSelectProps>(function MultiSelect(
     {
       label,
       value,
@@ -155,7 +156,7 @@ export const MultiSelect = /* @__PURE__ */ Object.assign(
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
     useFormValidationState(formContext);
-    const { strings: multiSelectStrings } = useStrings("multiSelect");
+    const multiSelectStrings = useGroupStrings("multiSelect", multiSelectDefaults);
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLDivElement>(null);
     const formAnchorRef = useRef<HTMLInputElement>(null);
@@ -291,13 +292,13 @@ export interface MultiSelectListProps extends Omit<ComponentPropsWithoutRef<"div
  * options.
  */
 export const MultiSelectList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MultiSelectListProps>(function MultiSelectList(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MultiSelectListProps>(function MultiSelectList(
     { children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(MultiSelectContext), "MultiSelect", "MultiSelectList");
     const controller = root.controller;
-    const { strings: multiSelectStrings } = useStrings("multiSelect");
+    const multiSelectStrings = useGroupStrings("multiSelect", multiSelectDefaults);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const statusRef = useRef<HTMLSpanElement>(null);
     const triggerRef = root.trigger;

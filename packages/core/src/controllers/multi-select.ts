@@ -8,7 +8,7 @@ import {
 } from "../dom";
 import {
   type LocalizedOptions,
-  localized,
+  localizedStrings,
   type MultiSelectStrings,
   multiSelectStrings,
 } from "../i18n";
@@ -175,7 +175,7 @@ export function createMultiSelectController<Item extends CollectionItem>(
   options: MultiSelectOptions<Item>,
 ): MultiSelectController<Item> {
   const ids = createIds("multi-select", options.id);
-  const text = localized(multiSelectStrings, options);
+  const text = localizedStrings(multiSelectStrings, options);
   /** The search field's name: by the control's label, where it has one. */
   const searchName = () => {
     const label = live(options.label);

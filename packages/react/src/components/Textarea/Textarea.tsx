@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b13406d0484234ef
+// @generated b315f81b5dfefb1a
 "use client";
 import type { TextareaController } from "@weiui/core";
 import {
@@ -73,7 +73,7 @@ export interface TextareaProps
 }
 
 export const Textarea = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  /* @__PURE__ */ forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
     {
       value,
       defaultValue,

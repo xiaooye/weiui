@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 24041b31a3b3b60c -->
+<!-- @generated 228cb284a2f27801 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -11,9 +11,9 @@ import {
   readDirection,
   type SliderValue,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { SliderContext } from "./context.ts";
@@ -38,7 +38,7 @@ let {
   class: className,
   ...rest
 }: SliderProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -66,8 +66,8 @@ const binding = bindController(() =>
     formatValueText: formatValueText,
     measure: measureElement,
     direction: readDirection,
-    locale: () => env.locale(),
-    strings: () => env.strings("slider"),
+    locale: () => env().locale,
+    strings: () => env().strings?.slider,
   }),
 );
 SliderContext.set(binding);

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d6376a2338fe1ebe
+// @generated a7f65b76ecce97fa
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -27,7 +27,7 @@ export interface StackProps
 }
 
 export const Stack = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, StackProps>(function Stack(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, StackProps>(function Stack(
     {
       gap,
       direction = "column",

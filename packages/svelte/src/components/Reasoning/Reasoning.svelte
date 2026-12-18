@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d9d366565c90d647 -->
+<!-- @generated c0da06cc9ccc2509 -->
 <script lang="ts">
 import { createReasoningController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { whileActive } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ReasoningContext } from "./context.ts";
 import { type ReasoningProps } from "./types.ts";
 
@@ -22,7 +22,8 @@ let {
   class: className,
   ...rest
 }: ReasoningProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -43,10 +44,10 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     closedContent: "unmounted",
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 ReasoningContext.set(binding);

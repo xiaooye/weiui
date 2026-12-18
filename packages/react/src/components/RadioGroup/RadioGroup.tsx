@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 221183e504f8dc96
+// @generated a813df39b4e2f819
 "use client";
 import {
   announceFormValue,
@@ -85,7 +85,7 @@ export interface RadioGroupProps
 }
 
 export const RadioGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, RadioGroupProps>(function RadioGroup(
     {
       name,
       value,
@@ -181,7 +181,7 @@ export interface RadioGroupItemProps
 }
 
 export const RadioGroupItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLInputElement, RadioGroupItemProps>(function RadioGroupItem(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, RadioGroupItemProps>(function RadioGroupItem(
     {
       value,
       label,

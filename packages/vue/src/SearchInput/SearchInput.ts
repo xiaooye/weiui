@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d452b7599944f6bb
+// @generated 96b89fafa12f9ae4
 import { defineComponent, h } from "vue";
 import { glyph } from "../binding/glyphs";
 import { Input } from "../Input/Input";
@@ -8,7 +8,7 @@ import { Input } from "../Input/Input";
  * An Input for searching: of type `search`, with a magnifier before it, and clearable unless
  * `clearable` is false. It takes every other prop of Input.
  */
-export const SearchInput = defineComponent({
+export const SearchInput = /* @__PURE__ */ defineComponent({
   name: "WuiSearchInput",
   inheritAttrs: false,
   props: {

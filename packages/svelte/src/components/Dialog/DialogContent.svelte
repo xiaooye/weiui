@@ -1,7 +1,7 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated fa9add89e8dfaac9 -->
+<!-- @generated c6118596763c9789 -->
 <script lang="ts">
-import { trapFocus } from "@weiui/core";
+import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import {
   askOnEscape,
@@ -43,6 +43,7 @@ useFocusMoves({
     lockScroll: root.controller.isModal(),
     onDismiss: () => root.controller.close(),
   }),
+  show: showUnanchoredOverlay,
 });
 /** The classes of its variants, by prop and value. */
 const variants = {

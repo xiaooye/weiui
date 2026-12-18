@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/app-bar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e55115b20c64a2a3
+// @generated 73ec5bc58b4cca11
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
-export const AppBar = defineComponent({
+export const AppBar = /* @__PURE__ */ defineComponent({
   name: "WuiAppBar",
   inheritAttrs: false,
   props: {
@@ -21,31 +21,22 @@ export const AppBar = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("app-bar", "root"),
-            ...attrs,
-            "data-position": props.position,
-            "data-color": props.color,
-            class: ["wui-app-bar", attrs.class],
-          })
-        : h(
-            "header",
-            {
-              ...semanticPart("app-bar", "root"),
-              ...attrs,
-              "data-position": props.position,
-              "data-color": props.color,
-              class: ["wui-app-bar", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("header", ownProps, slots.default?.()))({
+        ...semanticPart("app-bar", "root"),
+        ...attrs,
+        "data-position": props.position,
+        "data-color": props.color,
+        class: ["wui-app-bar", attrs.class],
+      });
     };
   },
 });
 
 /** Its brand. */
-export const AppBarBrand = defineComponent({
+export const AppBarBrand = /* @__PURE__ */ defineComponent({
   name: "WuiAppBarBrand",
   inheritAttrs: false,
   props: {
@@ -58,15 +49,19 @@ export const AppBarBrand = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-app-bar__brand", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-app-bar__brand", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-app-bar__brand", attrs.class],
+      });
     };
   },
 });
 
 /** Its navigation: name it with `aria-label`. */
-export const AppBarNav = defineComponent({
+export const AppBarNav = /* @__PURE__ */ defineComponent({
   name: "WuiAppBarNav",
   inheritAttrs: false,
   props: {
@@ -79,15 +74,19 @@ export const AppBarNav = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-app-bar__nav", attrs.class] })
-        : h("nav", { ...attrs, class: ["wui-app-bar__nav", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("nav", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-app-bar__nav", attrs.class],
+      });
     };
   },
 });
 
 /** A page of its navigation, as a button. */
-export const AppBarLink = defineComponent({
+export const AppBarLink = /* @__PURE__ */ defineComponent({
   name: "WuiAppBarLink",
   inheritAttrs: false,
   props: {
@@ -102,29 +101,21 @@ export const AppBarLink = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...{ type: "button", ...attrs },
-            "data-active": props.active ? "" : undefined,
-            "aria-current": props.active ? "page" : undefined,
-            class: ["wui-app-bar__link", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...{ type: "button", ...attrs },
-              "data-active": props.active ? "" : undefined,
-              "aria-current": props.active ? "page" : undefined,
-              class: ["wui-app-bar__link", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...{ type: "button", ...attrs },
+        "data-active": props.active ? "" : undefined,
+        "aria-current": props.active ? "page" : undefined,
+        class: ["wui-app-bar__link", attrs.class],
+      });
     };
   },
 });
 
 /** Its actions. */
-export const AppBarActions = defineComponent({
+export const AppBarActions = /* @__PURE__ */ defineComponent({
   name: "WuiAppBarActions",
   inheritAttrs: false,
   props: {
@@ -137,9 +128,13 @@ export const AppBarActions = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-app-bar__actions", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-app-bar__actions", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-app-bar__actions", attrs.class],
+      });
     };
   },
 });

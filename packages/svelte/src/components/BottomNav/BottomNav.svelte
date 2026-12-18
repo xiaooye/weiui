@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c2da0a669ab17a68 -->
+<!-- @generated 9efd936a2ea0bdb6 -->
 <script lang="ts">
-import { semanticPart } from "@weiui/core";
+import { bottomNavStrings as bottomNavDefaults, semanticPart } from "@weiui/core";
 import { untrack } from "svelte";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { ownerModel } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { BottomNavContext } from "./context.ts";
 import { type BottomNavProps } from "./types.ts";
 
@@ -18,7 +18,7 @@ let {
   class: className,
   ...rest
 }: BottomNavProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const valueModel = ownerModel(
   () => value,
   (next) => (value = next),
@@ -37,10 +37,10 @@ BottomNavContext.set({
 </script>
 
 {#if child}
-  {@render child({ props: { "aria-label": env.strings("bottomNav")?.label, ...semanticPart("bottom-nav", "root"), ...rest, "data-show-labels": showLabels, class: ["wui-bottom-nav", className] } })}
+  {@render child({ props: { "aria-label": stringsOf(env, "bottomNav", bottomNavDefaults)?.label, ...semanticPart("bottom-nav", "root"), ...rest, "data-show-labels": showLabels, class: ["wui-bottom-nav", className] } })}
 {:else}
   <nav
-    aria-label={env.strings("bottomNav")?.label}
+    aria-label={stringsOf(env, "bottomNav", bottomNavDefaults)?.label}
     {...semanticPart("bottom-nav", "root")}
     {...rest}
     data-show-labels={showLabels}

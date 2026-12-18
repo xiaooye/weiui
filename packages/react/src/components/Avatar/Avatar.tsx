@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 385b5672f2775ae3
+// @generated 675869ad06b52af6
 "use client";
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import {
@@ -40,7 +40,7 @@ export interface AvatarProps
 }
 
 export const Avatar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, AvatarProps>(function Avatar(
     { name, colorFromName, src, alt, size = "md", children, className, ...rest },
     ref,
   ) {
@@ -103,7 +103,7 @@ export interface AvatarImageProps extends Omit<ComponentPropsWithoutRef<"img">, 
 
 /** Its picture, written out. */
 export const AvatarImage = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLImageElement, AvatarImageProps>(function AvatarImage(
+  /* @__PURE__ */ forwardRef<HTMLImageElement, AvatarImageProps>(function AvatarImage(
     { children, className, ...rest },
     ref,
   ) {
@@ -125,7 +125,7 @@ export interface AvatarFallbackProps
 
 /** What stands in for its picture, written out. */
 export const AvatarFallback = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, AvatarFallbackProps>(function AvatarFallback(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, AvatarFallbackProps>(function AvatarFallback(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/usage-meter.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e1ec0f0434c7a1ec -->
+<!-- @generated f1a5acb11656efa3 -->
 <script lang="ts">
 import { createUsageMeterController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { UsageMeterContext } from "./context.ts";
 import { type UsageMeterProps } from "./types.ts";
 
@@ -19,7 +19,8 @@ let {
   class: className,
   ...rest
 }: UsageMeterProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const binding = bindController(() =>
   createUsageMeterController({
@@ -30,10 +31,10 @@ const binding = bindController(() =>
     thresholds: () => thresholds,
     valueText: () => valueText,
     compact: () => compact,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 UsageMeterContext.set(binding);

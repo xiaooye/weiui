@@ -6,6 +6,7 @@ import {
   layerSupport,
   lockPageScroll,
   openLayer,
+  openUnanchoredLayer,
   physicalSide,
 } from "@weiui/core";
 import {
@@ -97,6 +98,37 @@ export function useOverlayLayer(
   open: boolean,
   options: UseOverlayLayerOptions = {},
 ): OverlayLayer {
+  return useLayer(openLayer, controlOf, content, open, options);
+}
+
+/** What `useUnanchoredLayer` takes: `useOverlayLayer`'s options but those of a placement. */
+export type UseUnanchoredLayerOptions = Pick<
+  UseOverlayLayerOptions,
+  "modal" | "lockScroll" | "onDismiss" | "backdrop"
+>;
+
+const noControl = () => null;
+
+/**
+ * `useOverlayLayer` for an overlay that is placed against nothing (a dialog, a drawer, a command
+ * palette): through Core's `openUnanchoredLayer`, which brings none of the placement with it.
+ */
+export function useUnanchoredLayer(
+  content: RefObject<HTMLElement | null>,
+  open: boolean,
+  options: UseUnanchoredLayerOptions = {},
+): OverlayLayer {
+  return useLayer(openUnanchoredLayer, noControl, content, open, options);
+}
+
+/** The hook both are: `show` opens the layer, `controlFor` finds the control an anchored one names. */
+function useLayer(
+  show: typeof openLayer,
+  controlFor: typeof controlOf,
+  content: RefObject<HTMLElement | null>,
+  open: boolean,
+  options: UseOverlayLayerOptions,
+): OverlayLayer {
   const support = useLayerSupport();
   const hasAnchor = options.anchor !== undefined || options.anchored === true;
   const enabled = options.requireAnchor !== true || (support.anchor && hasAnchor);
@@ -115,11 +147,11 @@ export function useOverlayLayer(
     const anchorElement = !anchored
       ? null
       : anchor === undefined
-        ? controlOf(element)
+        ? controlFor(element)
         : typeof anchor === "function"
           ? (anchor() ?? null)
           : (anchor.current ?? null);
-    const layer = openLayer(element, {
+    const layer = show(element, {
       modal,
       anchor: anchorElement,
       side,
@@ -155,6 +187,8 @@ export function useOverlayLayer(
     matchWidth,
     lockScroll,
     enclosing,
+    show,
+    controlFor,
   ]);
   return { native, anchored };
 }

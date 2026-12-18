@@ -1,17 +1,18 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1bee3c37b8a70adf
+// @generated afd14824de203fc4
 import { createToastController, type ToastController, toastWords } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
-import { whileActive, whileOn } from "../binding/page";
+import { whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { ToasterContext } from "../Toaster/Toaster";
 
-export const ToastContext = createContext<BindingOf<ToastController>>("Toast");
+export const ToastContext = /* @__PURE__ */ createContext<BindingOf<ToastController>>("Toast");
 
-export const Toast = defineComponent({
+export const Toast = /* @__PURE__ */ defineComponent({
   name: "WuiToast",
   inheritAttrs: false,
   props: {
@@ -38,7 +39,8 @@ export const Toast = defineComponent({
   emits: { dismiss: () => true, action: () => true },
   slots: Object as SlotsType<{ title?: () => VNode[]; description?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const toaster = ToasterContext.optional();
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -46,9 +48,9 @@ export const Toast = defineComponent({
         duration: () => props.duration,
         onDismiss: () => emit("dismiss"),
         urgent: () => props.variant === "destructive" || props.variant === "warning",
-        reducedMotion: () => env.reducedMotion(),
-        locale: () => env.locale(),
-        strings: () => env.strings("toast"),
+        reducedMotion: () => readReducedMotion(),
+        locale: () => env().locale,
+        strings: () => env().strings?.toast,
       }),
     );
     ToastContext.provide(binding);

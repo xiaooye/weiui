@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/transfer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 910d2858515613f5
+// @generated 1b6421b72fb8b723
 import {
   announceFormValue,
   type CollectionItem,
@@ -8,19 +8,21 @@ import {
   formFieldInvalid,
   type ListboxFilter,
   type TransferController,
+  transferStrings,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useDomProperties, useSync } from "../binding/page";
 import { addStyle, partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const TransferContext = createContext<BindingOf<TransferController>>("Transfer");
+export const TransferContext =
+  /* @__PURE__ */ createContext<BindingOf<TransferController>>("Transfer");
 
-export const Transfer = defineComponent({
+export const Transfer = /* @__PURE__ */ defineComponent({
   name: "WuiTransfer",
   inheritAttrs: false,
   props: {
@@ -63,7 +65,7 @@ export const Transfer = defineComponent({
   },
   emits: { "update:targetValues": (_value: readonly string[]) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -81,8 +83,8 @@ export const Transfer = defineComponent({
         filter: () => props.filter,
         sourceTitle: () => props.sourceTitle,
         targetTitle: () => props.targetTitle,
-        locale: () => env.locale(),
-        strings: () => env.strings("transfer"),
+        locale: () => env().locale,
+        strings: () => env().strings?.transfer,
       }),
     );
     TransferContext.provide(binding);
@@ -131,7 +133,11 @@ export const Transfer = defineComponent({
                     ref: sourceSelectAll,
                     class: "wui-transfer__select-all",
                   }),
-                  h("span", null, props.sourceTitle ?? env.strings("transfer").sourceTitle),
+                  h(
+                    "span",
+                    null,
+                    props.sourceTitle ?? stringsOf(env, "transfer", transferStrings).sourceTitle,
+                  ),
                 ]),
                 h(
                   "span",
@@ -158,7 +164,8 @@ export const Transfer = defineComponent({
                         withListener(
                           {
                             placeholder:
-                              props.searchPlaceholder ?? env.strings("transfer").searchPlaceholder,
+                              props.searchPlaceholder ??
+                              stringsOf(env, "transfer", transferStrings).searchPlaceholder,
                           },
                           "onInput",
                           (event: Event) => {
@@ -246,7 +253,11 @@ export const Transfer = defineComponent({
                     ref: targetSelectAll,
                     class: "wui-transfer__select-all",
                   }),
-                  h("span", null, props.targetTitle ?? env.strings("transfer").targetTitle),
+                  h(
+                    "span",
+                    null,
+                    props.targetTitle ?? stringsOf(env, "transfer", transferStrings).targetTitle,
+                  ),
                 ]),
                 h(
                   "span",
@@ -273,7 +284,8 @@ export const Transfer = defineComponent({
                         withListener(
                           {
                             placeholder:
-                              props.searchPlaceholder ?? env.strings("transfer").searchPlaceholder,
+                              props.searchPlaceholder ??
+                              stringsOf(env, "transfer", transferStrings).searchPlaceholder,
                           },
                           "onInput",
                           (event: Event) => {

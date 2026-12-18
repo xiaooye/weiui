@@ -1,20 +1,20 @@
 <!-- Generated from packages/core/src/blueprint/components/toaster.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a6fdbb7fcfa881a9 -->
+<!-- @generated 4e0699e9a7ee153b -->
 <script lang="ts">
-import { createToasterController } from "@weiui/core";
+import { createToasterController, toastStrings as toastDefaults } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import Toast from "../Toast/Toast.svelte";
 import { ToasterContext } from "./context.ts";
 import { type ToasterProps } from "./types.ts";
 
 let { position = "bottom-right", class: className, ...rest }: ToasterProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const binding = bindController(() =>
   createToasterController<string>({
     position: () => position,
-    strings: () => env.strings("toast"),
-    locale: () => env.locale(),
+    strings: () => stringsOf(env, "toast", toastDefaults),
+    locale: () => env().locale,
   }),
 );
 ToasterContext.set(binding);

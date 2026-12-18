@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/field.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 50a2cf309a0bc05a
+// @generated b7428d739ee195bc
 "use client";
-import { type FieldController, messageOf, type StandardSchemaV1 } from "@weiui/core";
+import {
+  type FieldController,
+  fieldStrings as fieldDefaults,
+  messageOf,
+  type StandardSchemaV1,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -24,7 +29,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { holds } from "../../headless/utils/items";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Field gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -58,7 +63,7 @@ export interface FieldProps
 }
 
 export const Field = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, FieldProps>(function Field(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, FieldProps>(function Field(
     {
       error,
       success,
@@ -75,7 +80,7 @@ export const Field = /* @__PURE__ */ Object.assign(
   ) {
     const form = useContext(FormValidationContext);
     useFormValidationState(form);
-    const { strings: fieldStrings } = useStrings("field");
+    const fieldStrings = useGroupStrings("field", fieldDefaults);
     const hasFieldDescription = holds(children, FieldDescription);
     const controller = useField({
       id: rest.id,
@@ -139,7 +144,7 @@ export interface FieldLabelProps extends Omit<ComponentPropsWithoutRef<"label">,
 }
 
 export const FieldLabel = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLabelElement, FieldLabelProps>(function FieldLabel(
+  /* @__PURE__ */ forwardRef<HTMLLabelElement, FieldLabelProps>(function FieldLabel(
     { children, className, ...rest },
     ref,
   ) {
@@ -182,7 +187,7 @@ export interface FieldDescriptionProps
 }
 
 export const FieldDescription = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, FieldDescriptionProps>(function FieldDescription(
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, FieldDescriptionProps>(function FieldDescription(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -218,7 +223,7 @@ export interface FieldControlProps extends Omit<ComponentPropsWithoutRef<"div">,
  * validity, disabled and required state. What the child says of itself stands.
  */
 export const FieldControl = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, FieldControlProps>(function FieldControl(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, FieldControlProps>(function FieldControl(
     { children, className, ...rest },
     ref,
   ) {

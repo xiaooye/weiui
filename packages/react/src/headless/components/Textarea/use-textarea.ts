@@ -3,7 +3,7 @@ import {
   type FieldController,
   type TextareaController,
 } from "@weiui/core";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseTextareaOptions {

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/usage-meter.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1b81e1284b3beb7e
+// @generated 46417a023c3f8eb6
 "use client";
 import type { UsageMeterController, UsageThresholds } from "@weiui/core/ai";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -28,7 +28,7 @@ export interface UsageMeterProps
 }
 
 export const UsageMeter = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, UsageMeterProps>(function UsageMeter(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, UsageMeterProps>(function UsageMeter(
     { used, max, label, thresholds, valueText, compact = true, children, className, ...rest },
     ref,
   ) {

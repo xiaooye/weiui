@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 39fbff28b8557144 -->
+<!-- @generated 559aa22403d30a02 -->
 <!--
 @component
 A named group; by default a PromptSuggestion for each item.
@@ -7,8 +7,8 @@ A named group; by default a PromptSuggestion for each item.
 <script lang="ts">
 import { type CollectionItem } from "@weiui/core";
 import { createPromptSuggestionsController, type PromptSuggestionAction } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { PromptInputContext } from "../PromptInput/context.ts";
 import { PromptSuggestionsContext } from "./context.ts";
 import PromptSuggestion from "./PromptSuggestion.svelte";
@@ -24,7 +24,8 @@ let {
   class: className,
   ...rest
 }: PromptSuggestionsProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const promptInputContext = PromptInputContext.optional();
 const binding = bindController(() =>
@@ -38,10 +39,10 @@ const binding = bindController(() =>
         ? (item: CollectionItem, action: PromptSuggestionAction) => onSelect?.(item, action)
         : undefined,
     prompt: () => promptInputContext?.controller,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 PromptSuggestionsContext.set(binding);

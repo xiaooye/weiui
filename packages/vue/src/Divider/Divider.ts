@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/divider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 968781341814a56f
+// @generated 248300575923e740
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType } from "vue";
 
 /** A rule between two pieces of content. */
-export const Divider = defineComponent({
+export const Divider = /* @__PURE__ */ defineComponent({
   name: "WuiDivider",
   inheritAttrs: false,
   props: {

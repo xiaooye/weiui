@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated fdf3c741bf86826c
+// @generated 7a229163f5526702
 "use client";
 import type {
   TreeNode,
@@ -82,7 +82,7 @@ export interface TreeViewProps
 }
 
 export const TreeView = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
+  /* @__PURE__ */ forwardRef<HTMLUListElement, TreeViewProps>(function TreeView(
     {
       nodes,
       expanded,

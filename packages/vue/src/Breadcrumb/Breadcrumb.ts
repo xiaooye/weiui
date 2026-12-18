@@ -1,18 +1,18 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bd767c88648030ad
-import { semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
+// @generated f149d935056e051e
+import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
 import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useWeiUI } from "../binding/provider";
 import { createRegistry, type Registry, useRegistration } from "../binding/slots";
 
-export const BreadcrumbRegistry = createContext<Registry>("Breadcrumb registry");
+export const BreadcrumbRegistry = /* @__PURE__ */ createContext<Registry>("Breadcrumb registry");
 
-export const BreadcrumbContext = createContext<{ readonly maxItems: number | undefined }>(
-  "Breadcrumb",
-);
+export const BreadcrumbContext = /* @__PURE__ */ createContext<{
+  readonly maxItems: number | undefined;
+}>("Breadcrumb");
 
-export const Breadcrumb = defineComponent({
+export const Breadcrumb = /* @__PURE__ */ defineComponent({
   name: "WuiBreadcrumb",
   inheritAttrs: false,
   props: {
@@ -21,7 +21,7 @@ export const Breadcrumb = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     BreadcrumbContext.provide(props);
     const registry = createRegistry();
     BreadcrumbRegistry.provide(registry);
@@ -30,7 +30,7 @@ export const Breadcrumb = defineComponent({
         "nav",
         {
           ...semanticPart("breadcrumb", "root"),
-          "aria-label": env.strings("breadcrumb")?.label,
+          "aria-label": stringsOf(env, "breadcrumb", breadcrumbStrings)?.label,
           ...attrs,
           class: ["wui-breadcrumb", attrs.class],
         },
@@ -41,7 +41,7 @@ export const Breadcrumb = defineComponent({
 });
 
 /** A page of the trail: a link to it, or, for the current page, its name. */
-export const BreadcrumbItem = defineComponent({
+export const BreadcrumbItem = /* @__PURE__ */ defineComponent({
   name: "WuiBreadcrumbItem",
   inheritAttrs: false,
   props: {
@@ -76,7 +76,7 @@ export const BreadcrumbItem = defineComponent({
 });
 
 /** What is drawn between two items: left out of the accessibility tree. */
-export const BreadcrumbSeparator = defineComponent({
+export const BreadcrumbSeparator = /* @__PURE__ */ defineComponent({
   name: "WuiBreadcrumbSeparator",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -107,16 +107,16 @@ export const BreadcrumbSeparator = defineComponent({
 });
 
 /** The item in place of those left out. */
-export const BreadcrumbEllipsis = defineComponent({
+export const BreadcrumbEllipsis = /* @__PURE__ */ defineComponent({
   name: "WuiBreadcrumbEllipsis",
   inheritAttrs: false,
   setup(_props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
     return () => {
       return h(
         "li",
         {
-          "aria-label": env.strings("breadcrumb")?.more,
+          "aria-label": stringsOf(env, "breadcrumb", breadcrumbStrings)?.more,
           ...attrs,
           class: ["wui-breadcrumb__ellipsis", attrs.class],
         },

@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/label.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 69d8a4146a488a23
+// @generated 3891f31d91744028
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 
 /** A control's visible label. */
-export const Label = defineComponent({
+export const Label = /* @__PURE__ */ defineComponent({
   name: "WuiLabel",
   inheritAttrs: false,
   props: {

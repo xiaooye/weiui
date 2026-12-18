@@ -1,6 +1,7 @@
 <!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b6a93354f58334e5 -->
+<!-- @generated e945040e8547fb91 -->
 <script lang="ts">
+import { showOverlay } from "@weiui/core";
 import { attachment, partProps } from "../../binding/core.svelte.ts";
 import { portal, useOverlayLayer, useTopLayer } from "../../binding/page.svelte.ts";
 import { TooltipContext } from "./context.ts";
@@ -23,6 +24,7 @@ useOverlayLayer(
   () => root.controller.isOpen(),
   () => contentElement,
   () => ({ anchored: true, side: root.side, align: root.align, offset: root.offset }),
+  showOverlay,
 );
 </script>
 

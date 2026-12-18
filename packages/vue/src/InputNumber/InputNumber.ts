@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 141a4605b3601835
+// @generated ad559d53d8288e7c
 import {
   announceFormValue,
   createInputNumberController,
@@ -8,17 +8,18 @@ import {
   type InputNumberController,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useDomProperties, useFormReset, useSync } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const InputNumberContext = createContext<BindingOf<InputNumberController>>("InputNumber");
+export const InputNumberContext =
+  /* @__PURE__ */ createContext<BindingOf<InputNumberController>>("InputNumber");
 
-export const InputNumber = defineComponent({
+export const InputNumber = /* @__PURE__ */ defineComponent({
   name: "WuiInputNumber",
   inheritAttrs: false,
   props: {
@@ -56,7 +57,7 @@ export const InputNumber = defineComponent({
   emits: { "update:modelValue": (_value: number) => true },
   slots: Object as SlotsType<{ prefix?: () => VNode[]; suffix?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -78,8 +79,8 @@ export const InputNumber = defineComponent({
           (attrs["aria-label"] as string | undefined) ?? (field?.read() ? null : undefined),
         labelledBy: () => attrs["aria-labelledby"] as string | undefined,
         inputId: () => field?.read()?.getIds()?.control,
-        locale: () => props.locale ?? env.locale(),
-        strings: () => env.strings("inputNumber"),
+        locale: () => props.locale ?? env().locale,
+        strings: () => env().strings?.inputNumber,
       }),
     );
     InputNumberContext.provide(binding);

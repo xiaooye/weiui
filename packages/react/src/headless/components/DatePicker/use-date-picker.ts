@@ -3,7 +3,7 @@ import {
   createDatePickerController,
   type DatePickerController,
 } from "@weiui/core";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 

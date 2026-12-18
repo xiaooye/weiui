@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated eff7963e4622629b
+// @generated 3d8472b456d2bed1
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -39,7 +39,7 @@ export interface ButtonGroupProps
  * buttons take its size while they have none of their own.
  */
 export const ButtonGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
     {
       orientation = "horizontal",
       variant = "attached",

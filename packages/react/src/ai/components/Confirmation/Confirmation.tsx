@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0fe7a3b1b6ddd8a0
+// @generated 672c4e43d3125056
 "use client";
 import { focusPart } from "@weiui/core";
 import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
@@ -83,7 +83,7 @@ export interface ConfirmationProps
 }
 
 export const Confirmation = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ConfirmationProps>(function Confirmation(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmationProps>(function Confirmation(
     {
       title,
       description,
@@ -174,7 +174,7 @@ export interface ConfirmationTitleProps
 
 /** The title: the confirmation's `title`, unless its content replaces it. */
 export const ConfirmationTitle = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLHeadingElement, ConfirmationTitleProps>(function ConfirmationTitle(
+  /* @__PURE__ */ forwardRef<HTMLHeadingElement, ConfirmationTitleProps>(function ConfirmationTitle(
     { headingLevel = 3, children, className, ...rest },
     ref,
   ) {
@@ -208,40 +208,39 @@ export interface ConfirmationDescriptionProps
  * a destructive action — "This can't be undone." Both describe the root.
  */
 export const ConfirmationDescription = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, ConfirmationDescriptionProps>(function ConfirmationDescription(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(ConfirmationContext),
-      "Confirmation",
-      "ConfirmationDescription",
-    );
-    const controller = root.controller;
-    const descriptionRef = useRef<HTMLParagraphElement>(null);
-    const setRef = useMemo(() => mergeRefs<HTMLParagraphElement>(ref, descriptionRef), [ref]);
-    return (
-      <>
-        {children != null || root.description != null ? (
-          <p
-            ref={setRef}
-            {...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest)}
-            className={className}
-          >
-            {children ?? root.description}
-          </p>
-        ) : null}
-        {!controller.getWarningProps()?.attributes?.hidden ? (
-          <p
-            {...domProps<ComponentPropsWithoutRef<"p">>(controller.getWarningProps())}
-            className={className}
-          >
-            {controller.getWarningText()}
-          </p>
-        ) : null}
-      </>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, ConfirmationDescriptionProps>(
+    function ConfirmationDescription({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(ConfirmationContext),
+        "Confirmation",
+        "ConfirmationDescription",
+      );
+      const controller = root.controller;
+      const descriptionRef = useRef<HTMLParagraphElement>(null);
+      const setRef = useMemo(() => mergeRefs<HTMLParagraphElement>(ref, descriptionRef), [ref]);
+      return (
+        <>
+          {children != null || root.description != null ? (
+            <p
+              ref={setRef}
+              {...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest)}
+              className={className}
+            >
+              {children ?? root.description}
+            </p>
+          ) : null}
+          {!controller.getWarningProps()?.attributes?.hidden ? (
+            <p
+              {...domProps<ComponentPropsWithoutRef<"p">>(controller.getWarningProps())}
+              className={className}
+            >
+              {controller.getWarningText()}
+            </p>
+          ) : null}
+        </>
+      );
+    },
+  ),
   { displayName: "ConfirmationDescription" },
 );
 
@@ -258,7 +257,7 @@ export interface ConfirmationDetailsProps
 
 /** What the action would do: its arguments, a diff, an "always allow" checkbox. */
 export const ConfirmationDetails = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ConfirmationDetailsProps>(function ConfirmationDetails(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmationDetailsProps>(function ConfirmationDetails(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -299,7 +298,7 @@ export interface ConfirmationActionsProps
  * the choice is pending; gone once it is made.
  */
 export const ConfirmationActions = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ConfirmationActionsProps>(function ConfirmationActions(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmationActionsProps>(function ConfirmationActions(
     { children, className, ...rest },
     ref,
   ) {
@@ -337,7 +336,7 @@ export interface ConfirmationDenyProps
 
 /** The safe choice: first in order, first to take focus. */
 export const ConfirmationDeny = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ConfirmationDenyProps>(function ConfirmationDeny(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ConfirmationDenyProps>(function ConfirmationDeny(
     { children, className, ...rest },
     ref,
   ) {
@@ -366,7 +365,7 @@ export interface ConfirmationEditProps
 
 /** Asks to edit, when the owner listens for `edit`. */
 export const ConfirmationEdit = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ConfirmationEditProps>(function ConfirmationEdit(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ConfirmationEditProps>(function ConfirmationEdit(
     { children, className, ...rest },
     ref,
   ) {
@@ -395,28 +394,27 @@ export interface ConfirmationApproveProps
 
 /** Approves: last in order; a danger button when destructive; inert while the arguments stream. */
 export const ConfirmationApprove = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ConfirmationApproveProps>(function ConfirmationApprove(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(ConfirmationContext),
-      "Confirmation",
-      "ConfirmationApprove",
-    );
-    const controller = root.controller;
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("ConfirmationApprove", false, ref);
-    if (!controller.isPending()) return null;
-    return (
-      <button
-        ref={nameRef}
-        {...domProps<ComponentPropsWithoutRef<"button">>(controller.getApproveProps(), rest)}
-        className={className}
-      >
-        {children ?? controller.getLabels()?.approve}
-      </button>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ConfirmationApproveProps>(
+    function ConfirmationApprove({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(ConfirmationContext),
+        "Confirmation",
+        "ConfirmationApprove",
+      );
+      const controller = root.controller;
+      const nameRef = useAccessibleNameRef<HTMLButtonElement>("ConfirmationApprove", false, ref);
+      if (!controller.isPending()) return null;
+      return (
+        <button
+          ref={nameRef}
+          {...domProps<ComponentPropsWithoutRef<"button">>(controller.getApproveProps(), rest)}
+          className={className}
+        >
+          {children ?? controller.getLabels()?.approve}
+        </button>
+      );
+    },
+  ),
   { displayName: "ConfirmationApprove" },
 );
 
@@ -433,7 +431,7 @@ export interface ConfirmationEditorProps
 
 /** The consumer's editor, shown once Edit was chosen. */
 export const ConfirmationEditor = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ConfirmationEditorProps>(function ConfirmationEditor(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmationEditorProps>(function ConfirmationEditor(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -470,22 +468,25 @@ export interface ConfirmationResultProps extends Omit<ComponentPropsWithoutRef<"
  * focus moves here when it was on a button that went.
  */
 export const ConfirmationResult = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, ConfirmationResultProps>(function ConfirmationResult(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(useContext(ConfirmationContext), "Confirmation", "ConfirmationResult");
-    const controller = root.controller;
-    if (controller.getResultProps()?.attributes?.hidden) return null;
-    return (
-      <p
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"p">>(controller.getResultProps(), rest)}
-        className={className}
-      >
-        {children ?? controller.getResultText()}
-      </p>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, ConfirmationResultProps>(
+    function ConfirmationResult({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(ConfirmationContext),
+        "Confirmation",
+        "ConfirmationResult",
+      );
+      const controller = root.controller;
+      if (controller.getResultProps()?.attributes?.hidden) return null;
+      return (
+        <p
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"p">>(controller.getResultProps(), rest)}
+          className={className}
+        >
+          {children ?? controller.getResultText()}
+        </p>
+      );
+    },
+  ),
   { displayName: "ConfirmationResult" },
 );

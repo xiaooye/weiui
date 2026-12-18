@@ -1,20 +1,21 @@
 // Generated from packages/core/src/blueprint/components/ai/usage-meter.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d8ec7523162211e4
+// @generated f91858cd2658efc8
 import {
   createUsageMeterController,
   type UsageMeterController,
   type UsageThresholds,
 } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, useId } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const UsageMeterContext = createContext<BindingOf<UsageMeterController>>("UsageMeter");
+export const UsageMeterContext =
+  /* @__PURE__ */ createContext<BindingOf<UsageMeterController>>("UsageMeter");
 
-export const UsageMeter = defineComponent({
+export const UsageMeter = /* @__PURE__ */ defineComponent({
   name: "WuiUsageMeter",
   inheritAttrs: false,
   props: {
@@ -30,7 +31,8 @@ export const UsageMeter = defineComponent({
     compact: { type: Boolean, default: true },
   },
   setup(props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createUsageMeterController({
@@ -41,10 +43,10 @@ export const UsageMeter = defineComponent({
         thresholds: () => props.thresholds,
         valueText: () => props.valueText,
         compact: () => props.compact,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     UsageMeterContext.provide(binding);

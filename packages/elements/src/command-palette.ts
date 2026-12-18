@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 201ee7b206c5eb87
+// @generated 01ec9317d6b807f8
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -29,7 +29,7 @@ import { empty } from "./runtime/expr.js";
 import { focus } from "./runtime/focus.js";
 import { it } from "./runtime/item.js";
 import { documentKeys } from "./runtime/keys.js";
-import { layer } from "./runtime/layer.js";
+import { unanchoredLayer } from "./runtime/layer.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
 import { locale, platform } from "./runtime/provided.js";
@@ -476,7 +476,7 @@ const family: Family = {
     ],
     b: [
       [
-        layer,
+        unanchoredLayer,
         {
           mo: () => true,
           ls: () => true,

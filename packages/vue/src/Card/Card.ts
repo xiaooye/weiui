@@ -1,15 +1,15 @@
 // Generated from packages/core/src/blueprint/components/card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9d999fa0fef37082
+// @generated a1da2a9585cf9871
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
 /** The classes of Card's variants, by prop and value. */
 const cardVariants = {
   variant: { elevated: "", outlined: "wui-card--outlined", filled: "wui-card--filled" },
 } as const;
 
-export const Card = defineComponent({
+export const Card = /* @__PURE__ */ defineComponent({
   name: "WuiCard",
   inheritAttrs: false,
   props: {
@@ -23,26 +23,19 @@ export const Card = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("card", "root", { variant: props.variant }),
-            ...attrs,
-            class: ["wui-card", cardVariants.variant[props.variant], attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...semanticPart("card", "root", { variant: props.variant }),
-              ...attrs,
-              class: ["wui-card", cardVariants.variant[props.variant], attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...semanticPart("card", "root", { variant: props.variant }),
+        ...attrs,
+        class: ["wui-card", cardVariants.variant[props.variant], attrs.class],
+      });
     };
   },
 });
 
-export const CardHeader = defineComponent({
+export const CardHeader = /* @__PURE__ */ defineComponent({
   name: "WuiCardHeader",
   inheritAttrs: false,
   props: {
@@ -55,14 +48,18 @@ export const CardHeader = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-card__header", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-card__header", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-card__header", attrs.class],
+      });
     };
   },
 });
 
-export const CardContent = defineComponent({
+export const CardContent = /* @__PURE__ */ defineComponent({
   name: "WuiCardContent",
   inheritAttrs: false,
   props: {
@@ -75,14 +72,18 @@ export const CardContent = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-card__content", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-card__content", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-card__content", attrs.class],
+      });
     };
   },
 });
 
-export const CardFooter = defineComponent({
+export const CardFooter = /* @__PURE__ */ defineComponent({
   name: "WuiCardFooter",
   inheritAttrs: false,
   props: {
@@ -95,9 +96,13 @@ export const CardFooter = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-card__footer", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-card__footer", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-card__footer", attrs.class],
+      });
     };
   },
 });

@@ -6,7 +6,12 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
-import { type LocalizedOptions, localized, type TreeViewStrings, treeViewStrings } from "../i18n";
+import {
+  type LocalizedOptions,
+  localizedStrings,
+  type TreeViewStrings,
+  treeViewStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -139,7 +144,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
   options: TreeViewOptions<Node>,
 ): TreeViewController<Node> {
   const ids = createIds("tree-view", options.id);
-  const text = localized(treeViewStrings, options);
+  const text = localizedStrings(treeViewStrings, options);
   const store = createStore<TreeViewState<Node>>({
     expanded: new Set(options.defaultExpanded ?? []),
     selected: new Set(options.defaultSelectedIds ?? []),

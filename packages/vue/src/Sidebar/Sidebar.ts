@@ -1,6 +1,11 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4252b66d5b22e473
-import { createSidebarController, type SidebarController, textContentOf } from "@weiui/core";
+// @generated c74d23f6c106984d
+import {
+  createSidebarController,
+  type SidebarController,
+  sidebarStrings,
+  textContentOf,
+} from "@weiui/core";
 import {
   defineComponent,
   h,
@@ -11,15 +16,16 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const SidebarContext = createContext<BindingOf<SidebarController>>("Sidebar");
+export const SidebarContext =
+  /* @__PURE__ */ createContext<BindingOf<SidebarController>>("Sidebar");
 
-export const Sidebar = defineComponent({
+export const Sidebar = /* @__PURE__ */ defineComponent({
   name: "WuiSidebar",
   inheritAttrs: false,
   props: {
@@ -53,21 +59,18 @@ export const Sidebar = defineComponent({
     SidebarContext.provide(binding);
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getRootProps(), attrs),
-            class: ["wui-sidebar", attrs.class],
-          })
-        : h(
-            "aside",
-            { ...partProps(controller.getRootProps(), attrs), class: ["wui-sidebar", attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("aside", ownProps, slots.default?.()))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: ["wui-sidebar", attrs.class],
+      });
     };
   },
 });
 
-export const SidebarHeader = defineComponent({
+export const SidebarHeader = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarHeader",
   inheritAttrs: false,
   props: {
@@ -80,14 +83,18 @@ export const SidebarHeader = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-sidebar__header", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-sidebar__header", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-sidebar__header", attrs.class],
+      });
     };
   },
 });
 
-export const SidebarContent = defineComponent({
+export const SidebarContent = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarContent",
   inheritAttrs: false,
   props: {
@@ -100,14 +107,18 @@ export const SidebarContent = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-sidebar__content", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-sidebar__content", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-sidebar__content", attrs.class],
+      });
     };
   },
 });
 
-export const SidebarFooter = defineComponent({
+export const SidebarFooter = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarFooter",
   inheritAttrs: false,
   props: {
@@ -120,20 +131,24 @@ export const SidebarFooter = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-sidebar__footer", attrs.class] })
-        : h("div", { ...attrs, class: ["wui-sidebar__footer", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-sidebar__footer", attrs.class],
+      });
     };
   },
 });
 
 /** The button that narrows and widens the sidebar: named "Toggle sidebar". */
-export const SidebarTrigger = defineComponent({
+export const SidebarTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarTrigger",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(_props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const root = SidebarContext.use("SidebarTrigger");
     return () => {
       const controller = root.read();
@@ -141,7 +156,7 @@ export const SidebarTrigger = defineComponent({
         "button",
         {
           ...partProps(controller.getTriggerProps(), {
-            "aria-label": env.strings("sidebar")?.toggle,
+            "aria-label": stringsOf(env, "sidebar", sidebarStrings)?.toggle,
             ...attrs,
           }),
           class: ["wui-sidebar__trigger", attrs.class],
@@ -158,7 +173,7 @@ export const SidebarTrigger = defineComponent({
 });
 
 /** An item: a button named by its label, which stays its name while collapsed. */
-export const SidebarItem = defineComponent({
+export const SidebarItem = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarItem",
   inheritAttrs: false,
   props: {
@@ -185,41 +200,29 @@ export const SidebarItem = defineComponent({
     });
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(
-              controller.getItemProps({
-                active: props.active,
-                label: props.tooltip ?? localLabel.value,
-              }),
-              { type: "button", ...attrs },
-            ),
-            class: ["wui-sidebar__item", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(
-                controller.getItemProps({
-                  active: props.active,
-                  label: props.tooltip ?? localLabel.value,
-                }),
-                { type: "button", ...attrs },
-              ),
-              class: ["wui-sidebar__item", attrs.class],
-            },
-            [
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, [
               slots.icon !== undefined
                 ? h("span", { "aria-hidden": "true", class: "wui-sidebar__icon" }, slots.icon?.())
                 : null,
               h("span", { ref: label, class: "wui-sidebar__label" }, slots.default?.()),
-            ],
-          );
+            ]))({
+        ...partProps(
+          controller.getItemProps({
+            active: props.active,
+            label: props.tooltip ?? localLabel.value,
+          }),
+          { type: "button", ...attrs },
+        ),
+        class: ["wui-sidebar__item", attrs.class],
+      });
     };
   },
 });
 
-export const SidebarGroup = defineComponent({
+export const SidebarGroup = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarGroup",
   inheritAttrs: false,
   props: {
@@ -234,24 +237,18 @@ export const SidebarGroup = defineComponent({
     const root = SidebarContext.use("SidebarGroup");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getGroupProps(), attrs),
-            class: ["wui-sidebar__group", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getGroupProps(), attrs),
-              class: ["wui-sidebar__group", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getGroupProps(), attrs),
+        class: ["wui-sidebar__group", attrs.class],
+      });
     };
   },
 });
 
-export const SidebarGroupLabel = defineComponent({
+export const SidebarGroupLabel = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarGroupLabel",
   inheritAttrs: false,
   props: {
@@ -264,13 +261,13 @@ export const SidebarGroupLabel = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-sidebar__group-label", attrs.class] })
-        : h(
-            "div",
-            { ...attrs, class: ["wui-sidebar__group-label", attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-sidebar__group-label", attrs.class],
+      });
     };
   },
 });

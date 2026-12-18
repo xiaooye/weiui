@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ad852b281b2f6159
+// @generated 6689bb5d39c61f50
 "use client";
 import type { CalendarController, CalendarMode, CalendarRange, CalendarWeekday } from "@weiui/core";
 import {
@@ -15,7 +15,7 @@ import { useCalendar } from "../../headless/components/Calendar/use-calendar";
 import { useFocusApply } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useWeiUI } from "../../provider/WeiUIProvider";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Calendar gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -108,7 +108,7 @@ export interface CalendarProps
 }
 
 export const Calendar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
     {
       mode = "single",
       value,
@@ -133,7 +133,7 @@ export const Calendar = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
+    const weiui = useProvided();
     const elementRef = useRef<HTMLDivElement>(null);
     const controller = useCalendar({
       id: rest.id,

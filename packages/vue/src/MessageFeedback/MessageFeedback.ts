@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c6f01ffc27037244
+// @generated 248aa5a90a5b500d
 import type { CollectionItem } from "@weiui/core";
 import {
   createMessageFeedbackController,
@@ -16,19 +16,19 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const MessageFeedbackContext =
-  createContext<BindingOf<MessageFeedbackController>>("MessageFeedback");
+  /* @__PURE__ */ createContext<BindingOf<MessageFeedbackController>>("MessageFeedback");
 
 /**
  * Its buttons are named "Good response" and "Bad response"; the `upIcon` and `downIcon` slots
  * replace their icons, its content the reason form.
  */
-export const MessageFeedback = defineComponent({
+export const MessageFeedback = /* @__PURE__ */ defineComponent({
   name: "WuiMessageFeedback",
   inheritAttrs: false,
   props: {
@@ -58,7 +58,8 @@ export const MessageFeedback = defineComponent({
     default?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createMessageFeedbackController({
@@ -70,10 +71,10 @@ export const MessageFeedback = defineComponent({
         askReasonFor: () => props.askReasonFor,
         comment: () => props.comment,
         onSubmit: (submission: MessageFeedbackSubmission) => emit("submit", submission),
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     MessageFeedbackContext.provide(binding);
@@ -103,7 +104,7 @@ export const MessageFeedback = defineComponent({
  * The reason form: ready-made reasons as toggle buttons, a comment, and Send. Shown when asked
  * for.
  */
-export const MessageFeedbackReasons = defineComponent({
+export const MessageFeedbackReasons = /* @__PURE__ */ defineComponent({
   name: "WuiMessageFeedbackReasons",
   inheritAttrs: false,
   setup(_props, { attrs }) {

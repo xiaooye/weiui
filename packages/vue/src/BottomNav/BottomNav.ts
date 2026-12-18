@@ -1,18 +1,18 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fc6b361ad9b354dd
-import { semanticPart } from "@weiui/core";
+// @generated 26de34132d4378b1
+import { bottomNavStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 
-export const BottomNavContext = createContext<{
+export const BottomNavContext = /* @__PURE__ */ createContext<{
   readonly value: string | undefined;
   readonly setValue: (next: string) => void;
 }>("BottomNav");
 
-export const BottomNav = defineComponent({
+export const BottomNav = /* @__PURE__ */ defineComponent({
   name: "WuiBottomNav",
   inheritAttrs: false,
   props: {
@@ -31,7 +31,7 @@ export const BottomNav = defineComponent({
   emits: { "update:modelValue": (_value: string) => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const ownValue = ref(props.defaultValue);
     BottomNavContext.provide({
       get value() {
@@ -43,29 +43,21 @@ export const BottomNav = defineComponent({
       },
     });
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("bottom-nav", "root"),
-            ...{ "aria-label": env.strings("bottomNav")?.label, ...attrs },
-            "data-show-labels": props.showLabels,
-            class: ["wui-bottom-nav", attrs.class],
-          })
-        : h(
-            "nav",
-            {
-              ...semanticPart("bottom-nav", "root"),
-              ...{ "aria-label": env.strings("bottomNav")?.label, ...attrs },
-              "data-show-labels": props.showLabels,
-              class: ["wui-bottom-nav", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("nav", ownProps, slots.default?.()))({
+        ...semanticPart("bottom-nav", "root"),
+        ...{ "aria-label": stringsOf(env, "bottomNav", bottomNavStrings)?.label, ...attrs },
+        "data-show-labels": props.showLabels,
+        class: ["wui-bottom-nav", attrs.class],
+      });
     };
   },
 });
 
 /** A page: a button named by its label, its icon and badge drawn only. */
-export const BottomNavItem = defineComponent({
+export const BottomNavItem = /* @__PURE__ */ defineComponent({
   name: "WuiBottomNavItem",
   inheritAttrs: false,
   props: {

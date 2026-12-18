@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/visually-hidden.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d69c12e3a7109bea
+// @generated e80216da46087bf6
 "use client";
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -19,7 +19,7 @@ export interface VisuallyHiddenProps
 
 /** Read by assistive technology, and not shown. */
 export const VisuallyHidden = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, VisuallyHiddenProps>(function VisuallyHidden(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, VisuallyHiddenProps>(function VisuallyHidden(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

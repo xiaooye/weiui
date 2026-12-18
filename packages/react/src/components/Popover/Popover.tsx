@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d583c1272edbbeb5
+// @generated c51b65e5e9a7235d
 "use client";
 import type { PopoverController } from "@weiui/core";
 import {
@@ -124,7 +124,7 @@ export interface PopoverTriggerProps
 }
 
 export const PopoverTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PopoverTriggerProps>(function PopoverTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverTriggerProps>(function PopoverTrigger(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -183,7 +183,7 @@ export interface PopoverContentProps
 
 /** The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`. */
 export const PopoverContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PopoverContentProps>(function PopoverContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverContentProps>(function PopoverContent(
     {
       onInteractOutside,
       onEscapeKeyDown,
@@ -254,7 +254,7 @@ export interface PopoverCloseProps
 }
 
 export const PopoverClose = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PopoverCloseProps>(function PopoverClose(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverCloseProps>(function PopoverClose(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -306,7 +306,7 @@ export interface PopoverArrowProps
 
 /** An arrow on the edge that faces the trigger, pointing at its middle. */
 export const PopoverArrow = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, PopoverArrowProps>(function PopoverArrow(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, PopoverArrowProps>(function PopoverArrow(
     { size = 8, children, className, ...rest },
     ref,
   ) {

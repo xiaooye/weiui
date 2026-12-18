@@ -1,17 +1,18 @@
 // Generated from packages/core/src/blueprint/components/avatar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f85e9769154c04f9
+// @generated 46e5806b4dfce643
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/AvatarGroup";
+import { asChild } from "../binding/as-child";
 import { withListener } from "../binding/part-props";
-import { asChild, useRegistration } from "../binding/slots";
+import { useRegistration } from "../binding/slots";
 
 /** The classes of Avatar's variants, by prop and value. */
 const avatarVariants = {
   size: { sm: "wui-avatar--sm", md: "", lg: "wui-avatar--lg", xl: "wui-avatar--xl" },
 } as const;
 
-export const Avatar = defineComponent({
+export const Avatar = /* @__PURE__ */ defineComponent({
   name: "WuiAvatar",
   inheritAttrs: false,
   props: {
@@ -32,6 +33,7 @@ export const Avatar = defineComponent({
     const localFailed = ref(false);
     const registration = useRegistration(AvatarGroupRegistry.optional(), "item");
     return () => {
+      const nameUsed = props.name ?? "";
       if (!(!(avatarGroup !== undefined) || registration.index() < (avatarGroup?.max ?? 0)))
         return null;
       return h(
@@ -44,19 +46,19 @@ export const Avatar = defineComponent({
             "wui-avatar",
             props.name !== undefined &&
               (props.colorFromName ?? true) &&
-              nameColorOf(props.name ?? "") === "primary" &&
+              nameColorOf(nameUsed) === "primary" &&
               "wui-avatar--primary",
             props.name !== undefined &&
               (props.colorFromName ?? true) &&
-              nameColorOf(props.name ?? "") === "success" &&
+              nameColorOf(nameUsed) === "success" &&
               "wui-avatar--success",
             props.name !== undefined &&
               (props.colorFromName ?? true) &&
-              nameColorOf(props.name ?? "") === "warning" &&
+              nameColorOf(nameUsed) === "warning" &&
               "wui-avatar--warning",
             props.name !== undefined &&
               (props.colorFromName ?? true) &&
-              nameColorOf(props.name ?? "") === "destructive" &&
+              nameColorOf(nameUsed) === "destructive" &&
               "wui-avatar--destructive",
             avatarVariants.size[props.size],
             attrs.class,
@@ -66,7 +68,7 @@ export const Avatar = defineComponent({
           props.src !== undefined && !localFailed.value
             ? h("img", {
                 ...withListener(
-                  { src: props.src, alt: props.alt ?? props.name ?? "" },
+                  { src: props.src, alt: props.alt ?? nameUsed },
                   "onError",
                   (event: Event) => {
                     if (event.defaultPrevented) return;
@@ -87,7 +89,7 @@ export const Avatar = defineComponent({
 });
 
 /** Its picture, written out. */
-export const AvatarImage = defineComponent({
+export const AvatarImage = /* @__PURE__ */ defineComponent({
   name: "WuiAvatarImage",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -98,7 +100,7 @@ export const AvatarImage = defineComponent({
 });
 
 /** What stands in for its picture, written out. */
-export const AvatarFallback = defineComponent({
+export const AvatarFallback = /* @__PURE__ */ defineComponent({
   name: "WuiAvatarFallback",
   inheritAttrs: false,
   props: {
@@ -111,9 +113,13 @@ export const AvatarFallback = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-avatar__fallback", attrs.class] })
-        : h("span", { ...attrs, class: ["wui-avatar__fallback", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("span", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-avatar__fallback", attrs.class],
+      });
     };
   },
 });

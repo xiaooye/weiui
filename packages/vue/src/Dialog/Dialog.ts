@@ -1,6 +1,11 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1bfccae849e16b12
-import { createDialogController, type DialogController, layerSupport } from "@weiui/core";
+// @generated 031b60f43d617f03
+import {
+  createDialogController,
+  type DialogController,
+  layerSupport,
+  showUnanchoredOverlay,
+} from "@weiui/core";
 import {
   defineComponent,
   h,
@@ -12,15 +17,15 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const DialogContext = createContext<BindingOf<DialogController>>("Dialog");
+export const DialogContext = /* @__PURE__ */ createContext<BindingOf<DialogController>>("Dialog");
 
 /** The classes of DialogContent's variants, by prop and value. */
 const dialogContentVariants = {
@@ -32,7 +37,7 @@ const dialogContentVariants = {
   },
 } as const;
 
-export const Dialog = defineComponent({
+export const Dialog = /* @__PURE__ */ defineComponent({
   name: "WuiDialog",
   inheritAttrs: false,
   props: {
@@ -56,7 +61,7 @@ export const Dialog = defineComponent({
     default?: (scope: { open: boolean; close: () => void }) => VNode[];
   }>,
   setup(props, { emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const binding = bindController(() =>
       createDialogController({
@@ -66,8 +71,8 @@ export const Dialog = defineComponent({
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
-        locale: () => env.locale(),
-        strings: () => env.strings("dialog"),
+        locale: () => env().locale,
+        strings: () => env().strings?.dialog,
       }),
     );
     DialogContext.provide(binding);
@@ -78,7 +83,7 @@ export const Dialog = defineComponent({
   },
 });
 
-export const DialogTrigger = defineComponent({
+export const DialogTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiDialogTrigger",
   inheritAttrs: false,
   props: {
@@ -93,24 +98,18 @@ export const DialogTrigger = defineComponent({
     const root = DialogContext.use("DialogTrigger");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-            class: ["wui-dialog__trigger", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-              class: ["wui-dialog__trigger", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        class: ["wui-dialog__trigger", attrs.class],
+      });
     };
   },
 });
 
-export const DialogContent = defineComponent({
+export const DialogContent = /* @__PURE__ */ defineComponent({
   name: "WuiDialogContent",
   inheritAttrs: false,
   props: {
@@ -148,11 +147,12 @@ export const DialogContent = defineComponent({
     useFocusMoves({
       open: () => root.read().isOpen(),
       content: () => content.value,
-      layer: () => ({
-        modal: root.read().isModal(),
-        lockScroll: root.read().isModal(),
-        onDismiss: () => root.read().close(),
-      }),
+      layer: (element: HTMLElement) =>
+        showUnanchoredOverlay(element, {
+          modal: root.read().isModal(),
+          lockScroll: root.read().isModal(),
+          onDismiss: () => root.read().close(),
+        }),
     });
     // The top layer, known once on the page: the server, and hydration, render the fallback.
     const native = ref(false);
@@ -172,43 +172,19 @@ export const DialogContent = defineComponent({
                     class: "wui-dialog__overlay",
                   }),
                 ]),
-            props.asChild
-              ? asChild(slots.default?.(), {
-                  ...partProps(
-                    controller.getContentProps({
-                      onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
-                    }),
-                    withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
-                      if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
-                    }),
-                  ),
-                  ref: content,
-                  class: [
-                    "wui-dialog__content",
-                    dialogContentVariants.size[props.size],
-                    attrs.class,
-                  ],
-                })
-              : h(
-                  "dialog",
-                  {
-                    ...partProps(
-                      controller.getContentProps({
-                        onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown),
-                      }),
-                      withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
-                        if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
-                      }),
-                    ),
-                    ref: content,
-                    class: [
-                      "wui-dialog__content",
-                      dialogContentVariants.size[props.size],
-                      attrs.class,
-                    ],
-                  },
-                  slots.default?.(),
-                ),
+            ((ownProps) =>
+              props.asChild
+                ? asChild(slots.default?.(), ownProps)
+                : h("dialog", ownProps, slots.default?.()))({
+              ...partProps(
+                controller.getContentProps({ onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown) }),
+                withListener({ tabindex: "-1", ...attrs }, "onKeydown", (event: Event) => {
+                  if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
+                }),
+              ),
+              ref: content,
+              class: ["wui-dialog__content", dialogContentVariants.size[props.size], attrs.class],
+            }),
           ]
         : [];
       return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
@@ -220,7 +196,7 @@ export const DialogContent = defineComponent({
  * The layer that dims the page behind a modal dialog. The content renders one itself where the
  * browser has no top layer (where it has one, `::backdrop` dims the page).
  */
-export const DialogOverlay = defineComponent({
+export const DialogOverlay = /* @__PURE__ */ defineComponent({
   name: "WuiDialogOverlay",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -235,7 +211,7 @@ export const DialogOverlay = defineComponent({
   },
 });
 
-export const DialogTitle = defineComponent({
+export const DialogTitle = /* @__PURE__ */ defineComponent({
   name: "WuiDialogTitle",
   inheritAttrs: false,
   props: {
@@ -250,24 +226,18 @@ export const DialogTitle = defineComponent({
     const root = DialogContext.use("DialogTitle");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTitleProps(), attrs),
-            class: ["wui-dialog__title", attrs.class],
-          })
-        : h(
-            "h2",
-            {
-              ...partProps(controller.getTitleProps(), attrs),
-              class: ["wui-dialog__title", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("h2", ownProps, slots.default?.()))({
+        ...partProps(controller.getTitleProps(), attrs),
+        class: ["wui-dialog__title", attrs.class],
+      });
     };
   },
 });
 
-export const DialogDescription = defineComponent({
+export const DialogDescription = /* @__PURE__ */ defineComponent({
   name: "WuiDialogDescription",
   inheritAttrs: false,
   props: {
@@ -282,24 +252,18 @@ export const DialogDescription = defineComponent({
     const root = DialogContext.use("DialogDescription");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getDescriptionProps(), attrs),
-            class: ["wui-dialog__description", attrs.class],
-          })
-        : h(
-            "p",
-            {
-              ...partProps(controller.getDescriptionProps(), attrs),
-              class: ["wui-dialog__description", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild ? asChild(slots.default?.(), ownProps) : h("p", ownProps, slots.default?.()))(
+        {
+          ...partProps(controller.getDescriptionProps(), attrs),
+          class: ["wui-dialog__description", attrs.class],
+        },
+      );
     };
   },
 });
 
-export const DialogClose = defineComponent({
+export const DialogClose = /* @__PURE__ */ defineComponent({
   name: "WuiDialogClose",
   inheritAttrs: false,
   props: {
@@ -314,25 +278,16 @@ export const DialogClose = defineComponent({
     const root = DialogContext.use("DialogClose");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.() ?? glyph("close"), {
-            ...partProps(
-              controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-              attrs,
-            ),
-            class: ["wui-dialog__close", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(
-                controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-                attrs,
-              ),
-              class: ["wui-dialog__close", attrs.class],
-            },
-            slots.default?.() ?? glyph("close"),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.() ?? glyph("close"), ownProps)
+          : h("button", ownProps, slots.default?.() ?? glyph("close")))({
+        ...partProps(
+          controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
+          attrs,
+        ),
+        class: ["wui-dialog__close", attrs.class],
+      });
     };
   },
 });

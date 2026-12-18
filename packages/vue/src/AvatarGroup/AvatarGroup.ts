@@ -1,16 +1,18 @@
 // Generated from packages/core/src/blueprint/components/avatar-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 63edab9f45d721f7
-import { semanticPart } from "@weiui/core";
+// @generated a36406163e1a3dff
+import { avatarStrings, formatFor, semanticPart } from "@weiui/core";
 import { defineComponent, h, type SlotsType, type VNode } from "vue";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useWeiUI } from "../binding/provider";
 import { createRegistry, type Registry } from "../binding/slots";
 
-export const AvatarGroupRegistry = createContext<Registry>("AvatarGroup registry");
+export const AvatarGroupRegistry = /* @__PURE__ */ createContext<Registry>("AvatarGroup registry");
 
-export const AvatarGroupContext = createContext<{ readonly max: number }>("AvatarGroup");
+export const AvatarGroupContext = /* @__PURE__ */ createContext<{ readonly max: number }>(
+  "AvatarGroup",
+);
 
-export const AvatarGroup = defineComponent({
+export const AvatarGroup = /* @__PURE__ */ defineComponent({
   name: "WuiAvatarGroup",
   inheritAttrs: false,
   props: {
@@ -19,7 +21,7 @@ export const AvatarGroup = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     AvatarGroupContext.provide(props);
     const registry = createRegistry();
     AvatarGroupRegistry.provide(registry);
@@ -38,9 +40,10 @@ export const AvatarGroup = defineComponent({
                 "span",
                 {
                   role: "img",
-                  "aria-label": env
-                    .strings("avatar")
-                    ?.more(registry.kinds()?.length - props.max, env.format()),
+                  "aria-label": stringsOf(env, "avatar", avatarStrings)?.more(
+                    registry.kinds()?.length - props.max,
+                    formatFor(env().locale),
+                  ),
                   class: ["wui-avatar", "wui-avatar--overflow"],
                 },
                 registry.kinds()?.length - props.max === undefined

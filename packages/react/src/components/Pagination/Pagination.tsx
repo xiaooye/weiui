@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/pagination.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f5b5d05d57abaea7
+// @generated 22a986f799f3b2e7
 "use client";
-import type { PaginationController } from "@weiui/core";
+import { type PaginationController, paginationStrings as paginationDefaults } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -11,7 +11,7 @@ import {
 } from "react";
 import { usePagination } from "../../headless/components/Pagination/use-pagination";
 import { domProps } from "../../headless/utils/dom-props";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Pagination gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -75,7 +75,7 @@ export interface PaginationProps
 }
 
 export const Pagination = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, PaginationProps>(function Pagination(
+  /* @__PURE__ */ forwardRef<HTMLElement, PaginationProps>(function Pagination(
     {
       totalPages = 1,
       siblingCount = 1,
@@ -97,8 +97,8 @@ export const Pagination = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
-    const { strings: paginationStrings } = useStrings("pagination");
+    const format = useFormat();
+    const paginationStrings = useGroupStrings("pagination", paginationDefaults);
     const controller = usePagination({
       id: rest.id,
       totalPages,
@@ -155,7 +155,7 @@ export const Pagination = /* @__PURE__ */ Object.assign(
                   )}
                   className="wui-pagination__btn"
                 >
-                  {weiui.format?.number(entry.page)}
+                  {format?.number(entry.page)}
                 </button>
               ) : (
                 <span

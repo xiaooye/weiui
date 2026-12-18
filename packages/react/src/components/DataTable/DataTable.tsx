@@ -20,6 +20,7 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { dataTableStrings } from "@weiui/core";
 import {
   forwardRef,
   type KeyboardEvent,
@@ -30,7 +31,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 export type DataTableDensity = "comfortable" | "dense";
@@ -152,7 +153,8 @@ function DataTableInner<TData>(
   }: DataTableProps<TData>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
-  const { strings, format } = useStrings("dataTable");
+  const strings = useGroupStrings("dataTable", dataTableStrings);
+  const format = useFormat();
   const searchPlaceholder = ownSearchPlaceholder ?? strings.searchPlaceholder;
   const emptyText = ownEmptyText ?? strings.empty;
   const loadingText = ownLoadingText ?? strings.loading;

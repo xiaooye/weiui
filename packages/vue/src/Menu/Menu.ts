@@ -1,11 +1,14 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6a0be0ad943a77ee
+// @generated fe4cb4e1823d6313
 import {
   createMenuController,
+  formatFor,
   formatShortcut,
   isShortcutDefinition,
+  kbdStrings,
   layerSupport,
   type MenuController,
+  showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -19,15 +22,16 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { tabFrom, useFocusFollowsHighlight, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild, createItemIndex } from "../binding/slots";
+import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const MenuContext = createContext<
+export const MenuContext = /* @__PURE__ */ createContext<
   BindingOf<MenuController> & {
     readonly trigger: Ref<HTMLElement | null>;
     readonly side: () => "top" | "bottom" | "start" | "end" | "left" | "right";
@@ -36,12 +40,12 @@ export const MenuContext = createContext<
   }
 >("Menu");
 
-const MenuGroupContext = createContext<{ readonly key: string }>("MenuGroup");
+const MenuGroupContext = /* @__PURE__ */ createContext<{ readonly key: string }>("MenuGroup");
 
 /** An item's place among MenuContent's items, which Core's keys walk. */
 const MenuContentItems = createItemIndex("MenuContent");
 
-export const Menu = defineComponent({
+export const Menu = /* @__PURE__ */ defineComponent({
   name: "WuiMenu",
   inheritAttrs: false,
   props: {
@@ -94,7 +98,7 @@ export const Menu = defineComponent({
   },
 });
 
-export const MenuTrigger = defineComponent({
+export const MenuTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiMenuTrigger",
   inheritAttrs: false,
   props: {
@@ -109,26 +113,19 @@ export const MenuTrigger = defineComponent({
     const root = MenuContext.use("MenuTrigger");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTriggerProps(), attrs),
-            ref: root.trigger,
-            class: ["wui-menu__trigger", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getTriggerProps(), attrs),
-              ref: root.trigger,
-              class: ["wui-menu__trigger", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getTriggerProps(), attrs),
+        ref: root.trigger,
+        class: ["wui-menu__trigger", attrs.class],
+      });
     };
   },
 });
 
-export const MenuContent = defineComponent({
+export const MenuContent = /* @__PURE__ */ defineComponent({
   name: "WuiMenuContent",
   inheritAttrs: false,
   props: {
@@ -166,12 +163,13 @@ export const MenuContent = defineComponent({
       enter: false,
       back: () => root.trigger.value,
       onlyWhenLost: true,
-      layer: () => ({
-        anchor: root.trigger.value,
-        side: root.side(),
-        align: root.align(),
-        offset: root.offset(),
-      }),
+      layer: (element: HTMLElement) =>
+        showOverlay(element, {
+          anchor: root.trigger.value,
+          side: root.side(),
+          align: root.align(),
+          offset: root.offset(),
+        }),
     });
     // The top layer, known once on the page: the server, and hydration, render the fallback.
     const native = ref(false);
@@ -190,35 +188,18 @@ export const MenuContent = defineComponent({
       controller.setItems(items);
       const open = controller.isOpen()
         ? [
-            props.asChild
-              ? asChild(nodes, {
-                  ...partProps(
-                    controller.getContentProps(),
-                    withListener(
-                      attrs,
-                      "onKeydown",
-                      tabFrom(() => root.trigger.value),
-                    ),
-                  ),
-                  ref: content,
-                  class: ["wui-menu__content", attrs.class],
-                })
-              : h(
-                  "div",
-                  {
-                    ...partProps(
-                      controller.getContentProps(),
-                      withListener(
-                        attrs,
-                        "onKeydown",
-                        tabFrom(() => root.trigger.value),
-                      ),
-                    ),
-                    ref: content,
-                    class: ["wui-menu__content", attrs.class],
-                  },
-                  nodes,
+            ((ownProps) => (props.asChild ? asChild(nodes, ownProps) : h("div", ownProps, nodes)))({
+              ...partProps(
+                controller.getContentProps(),
+                withListener(
+                  attrs,
+                  "onKeydown",
+                  tabFrom(() => root.trigger.value),
                 ),
+              ),
+              ref: content,
+              class: ["wui-menu__content", attrs.class],
+            }),
           ]
         : [];
       return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
@@ -226,7 +207,7 @@ export const MenuContent = defineComponent({
   },
 });
 
-export const MenuItem = defineComponent({
+export const MenuItem = /* @__PURE__ */ defineComponent({
   name: "WuiMenuItem",
   inheritAttrs: false,
   props: {
@@ -241,7 +222,8 @@ export const MenuItem = defineComponent({
   emits: { select: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readPlatform = usePlatform();
     const root = MenuContext.use("MenuItem");
     const index = MenuContentItems.use("MenuItem");
     return () => {
@@ -271,9 +253,9 @@ export const MenuItem = defineComponent({
                               { "aria-hidden": "true" },
                               formatShortcut(
                                 props.shortcut,
-                                env.platform(),
-                                env.strings("kbd"),
-                                env.format(),
+                                readPlatform(),
+                                stringsOf(env, "kbd", kbdStrings),
+                                formatFor(env().locale),
                               )?.text,
                             ),
                             h(
@@ -281,9 +263,9 @@ export const MenuItem = defineComponent({
                               { class: "wui-sr-only" },
                               formatShortcut(
                                 props.shortcut,
-                                env.platform(),
-                                env.strings("kbd"),
-                                env.format(),
+                                readPlatform(),
+                                stringsOf(env, "kbd", kbdStrings),
+                                formatFor(env().locale),
                               )?.label,
                             ),
                           ]
@@ -298,7 +280,7 @@ export const MenuItem = defineComponent({
   },
 });
 
-export const MenuCheckboxItem = defineComponent({
+export const MenuCheckboxItem = /* @__PURE__ */ defineComponent({
   name: "WuiMenuCheckboxItem",
   inheritAttrs: false,
   props: {
@@ -317,7 +299,8 @@ export const MenuCheckboxItem = defineComponent({
   emits: { "update:checked": (_checked: boolean) => true, select: () => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readPlatform = usePlatform();
     const root = MenuContext.use("MenuCheckboxItem");
     const index = MenuContentItems.use("MenuCheckboxItem");
     const ownChecked = ref(props.defaultChecked);
@@ -362,9 +345,9 @@ export const MenuCheckboxItem = defineComponent({
                               { "aria-hidden": "true" },
                               formatShortcut(
                                 props.shortcut,
-                                env.platform(),
-                                env.strings("kbd"),
-                                env.format(),
+                                readPlatform(),
+                                stringsOf(env, "kbd", kbdStrings),
+                                formatFor(env().locale),
                               )?.text,
                             ),
                             h(
@@ -372,9 +355,9 @@ export const MenuCheckboxItem = defineComponent({
                               { class: "wui-sr-only" },
                               formatShortcut(
                                 props.shortcut,
-                                env.platform(),
-                                env.strings("kbd"),
-                                env.format(),
+                                readPlatform(),
+                                stringsOf(env, "kbd", kbdStrings),
+                                formatFor(env().locale),
                               )?.label,
                             ),
                           ]
@@ -390,7 +373,7 @@ export const MenuCheckboxItem = defineComponent({
 });
 
 /** One choice of several: checked while it is the one chosen. */
-export const MenuRadioItem = defineComponent({
+export const MenuRadioItem = /* @__PURE__ */ defineComponent({
   name: "WuiMenuRadioItem",
   inheritAttrs: false,
   props: {
@@ -409,7 +392,8 @@ export const MenuRadioItem = defineComponent({
   emits: { select: (_value: string) => true },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readPlatform = usePlatform();
     const root = MenuContext.use("MenuRadioItem");
     const index = MenuContentItems.use("MenuRadioItem");
     return () => {
@@ -447,9 +431,9 @@ export const MenuRadioItem = defineComponent({
                         { "aria-hidden": "true" },
                         formatShortcut(
                           props.shortcut,
-                          env.platform(),
-                          env.strings("kbd"),
-                          env.format(),
+                          readPlatform(),
+                          stringsOf(env, "kbd", kbdStrings),
+                          formatFor(env().locale),
                         )?.text,
                       ),
                       h(
@@ -457,9 +441,9 @@ export const MenuRadioItem = defineComponent({
                         { class: "wui-sr-only" },
                         formatShortcut(
                           props.shortcut,
-                          env.platform(),
-                          env.strings("kbd"),
-                          env.format(),
+                          readPlatform(),
+                          stringsOf(env, "kbd", kbdStrings),
+                          formatFor(env().locale),
                         )?.label,
                       ),
                     ]
@@ -473,7 +457,7 @@ export const MenuRadioItem = defineComponent({
 });
 
 /** A group of items, labelled by the MenuLabel inside it. */
-export const MenuGroup = defineComponent({
+export const MenuGroup = /* @__PURE__ */ defineComponent({
   name: "WuiMenuGroup",
   inheritAttrs: false,
   props: {
@@ -495,16 +479,13 @@ export const MenuGroup = defineComponent({
     const localKey = ref(partId);
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getGroupProps(localKey.value), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getGroupProps(localKey.value), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getGroupProps(localKey.value), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -513,7 +494,7 @@ export const MenuGroup = defineComponent({
  * A heading over a group of items: not an item, the keys pass over it. Inside a MenuGroup, it
  * names the group.
  */
-export const MenuLabel = defineComponent({
+export const MenuLabel = /* @__PURE__ */ defineComponent({
   name: "WuiMenuLabel",
   inheritAttrs: false,
   props: {
@@ -529,21 +510,18 @@ export const MenuLabel = defineComponent({
     const menuGroup = MenuGroupContext.optional();
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getLabelProps(menuGroup?.key), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getLabelProps(menuGroup?.key), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getLabelProps(menuGroup?.key), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
 
-export const MenuSeparator = defineComponent({
+export const MenuSeparator = /* @__PURE__ */ defineComponent({
   name: "WuiMenuSeparator",
   inheritAttrs: false,
   setup(_props, { attrs }) {

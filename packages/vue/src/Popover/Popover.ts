@@ -1,7 +1,9 @@
 // Generated from packages/core/src/blueprint/components/popover.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 616243e7ad59d6d6
-import { createPopoverController, type PopoverController } from "@weiui/core";
+// @generated 372e45d26d8ddf90
+import { createPopoverController, type PopoverController, showOverlay } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import {
@@ -12,11 +14,9 @@ import {
   useScrollOutside,
 } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const PopoverContext = createContext<
+export const PopoverContext = /* @__PURE__ */ createContext<
   BindingOf<PopoverController> & {
     readonly side: () => "top" | "bottom" | "start" | "end" | "left" | "right";
     readonly align: () => "start" | "center" | "end";
@@ -25,7 +25,7 @@ export const PopoverContext = createContext<
   }
 >("Popover");
 
-export const Popover = defineComponent({
+export const Popover = /* @__PURE__ */ defineComponent({
   name: "WuiPopover",
   inheritAttrs: false,
   props: {
@@ -63,7 +63,7 @@ export const Popover = defineComponent({
     default?: (scope: { open: boolean; close: () => void }) => VNode[];
   }>,
   setup(props, { emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const binding = bindController(() =>
       createPopoverController({
@@ -74,8 +74,8 @@ export const Popover = defineComponent({
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
-        locale: () => env.locale(),
-        strings: () => env.strings("popover"),
+        locale: () => env().locale,
+        strings: () => env().strings?.popover,
       }),
     );
     PopoverContext.provide({
@@ -92,7 +92,7 @@ export const Popover = defineComponent({
   },
 });
 
-export const PopoverTrigger = defineComponent({
+export const PopoverTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiPopoverTrigger",
   inheritAttrs: false,
   props: {
@@ -107,25 +107,19 @@ export const PopoverTrigger = defineComponent({
     const root = PopoverContext.use("PopoverTrigger");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-            class: ["wui-popover__trigger", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
-              class: ["wui-popover__trigger", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        class: ["wui-popover__trigger", attrs.class],
+      });
     };
   },
 });
 
 /** The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`. */
-export const PopoverContent = defineComponent({
+export const PopoverContent = /* @__PURE__ */ defineComponent({
   name: "WuiPopoverContent",
   inheritAttrs: false,
   props: {
@@ -169,47 +163,36 @@ export const PopoverContent = defineComponent({
       content: () => content.value,
       askEnter: () => props.onOpenAutoFocus,
       askBack: () => props.onCloseAutoFocus,
-      layer: () => ({
-        anchored: true,
-        side: root.side(),
-        align: root.align(),
-        offset: root.offset(),
-        padding: root.collisionPadding(),
-      }),
+      layer: (element: HTMLElement) =>
+        showOverlay(element, {
+          anchored: true,
+          side: root.side(),
+          align: root.align(),
+          offset: root.offset(),
+          padding: root.collisionPadding(),
+        }),
     });
     return () => {
       const controller = root.read();
       if (!controller.isOpen()) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(
-              controller.getContentProps({ onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown) }),
-              withListener(attrs, "onKeydown", (event: Event) => {
-                if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
-              }),
-            ),
-            ref: content,
-            class: ["wui-popover__content", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(
-                controller.getContentProps({ onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown) }),
-                withListener(attrs, "onKeydown", (event: Event) => {
-                  if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
-                }),
-              ),
-              ref: content,
-              class: ["wui-popover__content", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(
+          controller.getContentProps({ onEscapeKeyDown: askOnEscape(props.onEscapeKeyDown) }),
+          withListener(attrs, "onKeydown", (event: Event) => {
+            if (root.read().isModal()) trapFocus(event as KeyboardEvent, content.value);
+          }),
+        ),
+        ref: content,
+        class: ["wui-popover__content", attrs.class],
+      });
     };
   },
 });
 
-export const PopoverClose = defineComponent({
+export const PopoverClose = /* @__PURE__ */ defineComponent({
   name: "WuiPopoverClose",
   inheritAttrs: false,
   props: {
@@ -224,31 +207,22 @@ export const PopoverClose = defineComponent({
     const root = PopoverContext.use("PopoverClose");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.() ?? glyph("close"), {
-            ...partProps(
-              controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-              attrs,
-            ),
-            class: ["wui-popover__close", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(
-                controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
-                attrs,
-              ),
-              class: ["wui-popover__close", attrs.class],
-            },
-            slots.default?.() ?? glyph("close"),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.() ?? glyph("close"), ownProps)
+          : h("button", ownProps, slots.default?.() ?? glyph("close")))({
+        ...partProps(
+          controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
+          attrs,
+        ),
+        class: ["wui-popover__close", attrs.class],
+      });
     };
   },
 });
 
 /** An arrow on the edge that faces the trigger, pointing at its middle. */
-export const PopoverArrow = defineComponent({
+export const PopoverArrow = /* @__PURE__ */ defineComponent({
   name: "WuiPopoverArrow",
   inheritAttrs: false,
   props: {

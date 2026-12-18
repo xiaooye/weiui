@@ -1,9 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/source-card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0eb7365258ad027f -->
+<!-- @generated a759f32c5b347eda -->
 <script lang="ts">
 import { createSourceCardController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { SourceCardContext } from "./context.ts";
 import { type SourceCardProps } from "./types.ts";
 
@@ -17,7 +17,8 @@ let {
   class: className,
   ...rest
 }: SourceCardProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 let rootElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
@@ -27,10 +28,10 @@ const binding = bindController(() =>
     onOpen: onOpen !== undefined ? () => onOpen?.() : undefined,
     linkTarget: linkTarget,
     allowedProtocols: allowedProtocols,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 SourceCardContext.set(binding);

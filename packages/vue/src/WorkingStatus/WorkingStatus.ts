@@ -1,17 +1,17 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 13c6247fb974c00f
+// @generated 1180ec356536348c
 import { createWorkingStatusController, type WorkingStatusController } from "@weiui/core/ai";
 import { defineComponent, h } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync, whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const WorkingStatusContext =
-  createContext<BindingOf<WorkingStatusController>>("WorkingStatus");
+  /* @__PURE__ */ createContext<BindingOf<WorkingStatusController>>("WorkingStatus");
 
-export const WorkingStatus = defineComponent({
+export const WorkingStatus = /* @__PURE__ */ defineComponent({
   name: "WuiWorkingStatus",
   inheritAttrs: false,
   props: {
@@ -28,7 +28,8 @@ export const WorkingStatus = defineComponent({
     minLabelInterval: { type: Number, default: 2000 },
   },
   setup(props, { attrs }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const binding = bindController(() =>
       createWorkingStatusController({
         label: () => props.label,
@@ -37,10 +38,10 @@ export const WorkingStatus = defineComponent({
         showElapsed: () => props.showElapsed,
         remindEvery: () => props.remindEvery,
         minLabelInterval: props.minLabelInterval,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     WorkingStatusContext.provide(binding);

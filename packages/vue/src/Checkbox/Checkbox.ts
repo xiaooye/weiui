@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3736151732122ea6
+// @generated d0942f5a4ee125e9
 import {
   type ChoiceController,
   createChoiceController,
@@ -14,7 +14,8 @@ import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 
-export const CheckboxContext = createContext<BindingOf<ChoiceController>>("Checkbox");
+export const CheckboxContext =
+  /* @__PURE__ */ createContext<BindingOf<ChoiceController>>("Checkbox");
 
 /** The classes of Checkbox's variants, by prop and value. */
 const checkboxVariants = {
@@ -27,7 +28,7 @@ const checkboxVariants = {
   },
 } as const;
 
-export const Checkbox = defineComponent({
+export const Checkbox = /* @__PURE__ */ defineComponent({
   name: "WuiCheckbox",
   inheritAttrs: false,
   props: {

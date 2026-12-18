@@ -1,18 +1,18 @@
 // Generated from packages/core/src/blueprint/components/tooltip-provider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 346feb5ce8d90f47
+// @generated 84e3a640711ed134
 import { createTooltipGroupController, type TooltipGroupController } from "@weiui/core";
 import { defineComponent, type SlotsType, type VNode } from "vue";
 import { createContext } from "../binding/context";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const TooltipProviderContext =
-  createContext<BindingOf<TooltipGroupController>>("TooltipProvider");
+  /* @__PURE__ */ createContext<BindingOf<TooltipGroupController>>("TooltipProvider");
 
 /**
  * Tooltips that share an open delay and a warm-up: once one has shown, the next opens at once.
  * Every Tooltip inside it belongs to its group.
  */
-export const TooltipProvider = defineComponent({
+export const TooltipProvider = /* @__PURE__ */ defineComponent({
   name: "WuiTooltipProvider",
   inheritAttrs: false,
   props: {

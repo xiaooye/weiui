@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toast.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d36c79e2b48e9273
+// @generated c575ec5215ff98e8
 "use client";
 import { type ToastController, toastWords } from "@weiui/core";
 import {
@@ -62,7 +62,7 @@ export interface ToastProps
 }
 
 export const Toast = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToastProps>(function Toast(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(function Toast(
     {
       duration = 0,
       variant = "default",

@@ -1,12 +1,12 @@
 <!-- Generated from packages/core/src/blueprint/components/progress-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 09e6c4d1d272ae1f -->
+<!-- @generated bdae6d9eb491eeac -->
 <!--
 @component
 How far along a task is, or that it is under way.
 -->
 <script lang="ts">
-import { semanticPart } from "@weiui/core";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { progressBarStrings as progressBarDefaults, semanticPart } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { type ProgressBarProps } from "./types.ts";
 
 let {
@@ -20,7 +20,7 @@ let {
   class: className,
   ...rest
 }: ProgressBarProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 </script>
 
 <div
@@ -30,7 +30,7 @@ const env = useWeiUI();
   aria-valuenow={indeterminate ? undefined : value}
   aria-valuemin={0}
   aria-valuemax={max}
-  aria-label={label ?? env.strings("progressBar")?.label}
+  aria-label={label ?? stringsOf(env, "progressBar", progressBarDefaults)?.label}
   class={[
     "wui-progress",
     !(size === "md") && size !== undefined && `wui-progress--${size}`,

@@ -1,7 +1,7 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f10c741e5e61acb3
+// @generated 49a28c1a2ef1d450
 "use client";
-import { semanticPart } from "@weiui/core";
+import { bottomNavStrings as bottomNavDefaults, semanticPart } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -13,7 +13,7 @@ import {
 } from "react";
 import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What BottomNav gives the parts inside it. */
@@ -44,7 +44,7 @@ export interface BottomNavProps
 }
 
 export const BottomNav = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, BottomNavProps>(function BottomNav(
+  /* @__PURE__ */ forwardRef<HTMLElement, BottomNavProps>(function BottomNav(
     {
       showLabels = "always",
       value,
@@ -57,7 +57,7 @@ export const BottomNav = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: bottomNavStrings } = useStrings("bottomNav");
+    const bottomNavStrings = useGroupStrings("bottomNav", bottomNavDefaults);
     const [ownValue, setOwnValue] = useState(defaultValue);
     const elementProps = {
       ...semanticPart("bottom-nav", "root"),
@@ -112,7 +112,7 @@ export interface BottomNavItemProps
 
 /** A page: a button named by its label, its icon and badge drawn only. */
 export const BottomNavItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, BottomNavItemProps>(function BottomNavItem(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, BottomNavItemProps>(function BottomNavItem(
     { label, value, active, icon, badge, children, className, ...rest },
     ref,
   ) {

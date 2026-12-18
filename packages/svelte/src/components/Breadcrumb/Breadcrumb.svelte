@@ -1,14 +1,14 @@
 <!-- Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 32d75e9aa51b1e8a -->
+<!-- @generated 23c24c879710a837 -->
 <script lang="ts">
-import { semanticPart } from "@weiui/core";
+import { breadcrumbStrings as breadcrumbDefaults, semanticPart } from "@weiui/core";
 import { Registry } from "../../binding/collection.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { BreadcrumbContext, BreadcrumbRegistry } from "./context.ts";
 import { type BreadcrumbProps } from "./types.ts";
 
 let { maxItems, children, class: className, ...rest }: BreadcrumbProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 BreadcrumbContext.set({
   get maxItems() {
     return maxItems;
@@ -19,7 +19,7 @@ BreadcrumbRegistry.set(registry);
 </script>
 
 <nav
-  aria-label={env.strings("breadcrumb")?.label}
+  aria-label={stringsOf(env, "breadcrumb", breadcrumbDefaults)?.label}
   {...semanticPart("breadcrumb", "root")}
   {...rest}
   class={["wui-breadcrumb", className]}

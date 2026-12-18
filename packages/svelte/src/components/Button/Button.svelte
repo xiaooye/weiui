@@ -1,10 +1,15 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 16461b92a52903ee -->
+<!-- @generated 5d502e55a53b1c67 -->
 <script lang="ts">
-import { announceOnPage, preparePageAnnouncer, semanticPart } from "@weiui/core";
+import {
+  announceOnPage,
+  preparePageAnnouncer,
+  semanticPart,
+  spinnerStrings as spinnerDefaults,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { refuse } from "../../binding/core.svelte.ts";
 import { onRise, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ButtonGroupContext } from "../ButtonGroup/context.ts";
 import Spinner from "../Spinner/Spinner.svelte";
 import { type ButtonProps } from "./types.ts";
@@ -24,7 +29,7 @@ let {
   class: className,
   ...rest
 }: ButtonProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const buttonGroupContext = ButtonGroupContext.optional();
 whileOn(
   () => loading !== undefined,
@@ -33,7 +38,7 @@ whileOn(
 onRise(
   () => loading,
   () => {
-    announceOnPage(document, env.strings("spinner")?.label);
+    announceOnPage(document, stringsOf(env, "spinner", spinnerDefaults)?.label);
   },
 );
 /** The classes of its variants, by prop and value. */

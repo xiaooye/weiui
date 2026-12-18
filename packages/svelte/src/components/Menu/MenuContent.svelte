@@ -1,6 +1,7 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f33bedcb115530e1 -->
+<!-- @generated 4864c9fbc3ad93be -->
 <script lang="ts">
+import { showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import {
@@ -52,6 +53,7 @@ useFocusMoves({
     align: root.align,
     offset: root.offset,
   }),
+  show: showOverlay,
 });
 </script>
 

@@ -1,13 +1,18 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 08288a45eb09d7e4 -->
+<!-- @generated 4bb9e74ab947d61e -->
 <!--
 @component
 One choice of several: checked while it is the one chosen.
 -->
 <script lang="ts">
-import { formatShortcut, isShortcutDefinition } from "@weiui/core";
+import {
+  formatFor,
+  formatShortcut,
+  isShortcutDefinition,
+  kbdStrings as kbdDefaults,
+} from "@weiui/core";
+import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { MenuContentItems, MenuContext } from "./context.ts";
 import { type MenuRadioItemProps } from "./types.ts";
 
@@ -21,7 +26,8 @@ let {
   class: className,
   ...rest
 }: MenuRadioItemProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envPlatform = usePlatform();
 const root = MenuContext.get("MenuRadioItem");
 const item = MenuContentItems.get("MenuRadioItem").register(() => ({ disabled }));
 </script>
@@ -44,9 +50,9 @@ const item = MenuContentItems.get("MenuRadioItem").register(() => ({ disabled })
     <span class="wui-menu__shortcut">
       {#if isShortcutDefinition(shortcut)}
         <span aria-hidden="true">
-          {formatShortcut(shortcut, env.platform(), env.strings("kbd"), env.format())?.text}
+          {formatShortcut(shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.text}
         </span><span class="wui-sr-only">
-          {formatShortcut(shortcut, env.platform(), env.strings("kbd"), env.format())?.label}
+          {formatShortcut(shortcut, envPlatform(), stringsOf(env, "kbd", kbdDefaults), formatFor(env().locale))?.label}
         </span>
       {:else}
         {shortcut}

@@ -1,9 +1,9 @@
 // Generated from packages/core/src/blueprint/components/spinner.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8d089ee5c5fdf268
+// @generated dd7979a63ee311c5
 "use client";
-import { semanticPart } from "@weiui/core";
+import { semanticPart, spinnerStrings as spinnerDefaults } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** Says that something is in progress, and how it is named to a reader. */
@@ -20,11 +20,11 @@ export interface SpinnerProps
 
 /** Says that something is in progress, and how it is named to a reader. */
 export const Spinner = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SpinnerProps>(function Spinner(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SpinnerProps>(function Spinner(
     { size = "md", label, color = "default", children, className, style, ...rest },
     ref,
   ) {
-    const { strings: spinnerStrings } = useStrings("spinner");
+    const spinnerStrings = useGroupStrings("spinner", spinnerDefaults);
     const widthStyle = size === "sm" ? "16px" : size === "lg" ? "32px" : "24px";
     return (
       <div

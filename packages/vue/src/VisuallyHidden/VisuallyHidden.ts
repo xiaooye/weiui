@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/visually-hidden.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ccafc29f854e43bb
+// @generated f4987c55bb3424f9
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
 /** Read by assistive technology, and not shown. */
-export const VisuallyHidden = defineComponent({
+export const VisuallyHidden = /* @__PURE__ */ defineComponent({
   name: "WuiVisuallyHidden",
   inheritAttrs: false,
   props: {
@@ -18,21 +18,14 @@ export const VisuallyHidden = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("visually-hidden", "root"),
-            ...attrs,
-            class: ["wui-sr-only", attrs.class],
-          })
-        : h(
-            "span",
-            {
-              ...semanticPart("visually-hidden", "root"),
-              ...attrs,
-              class: ["wui-sr-only", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("span", ownProps, slots.default?.()))({
+        ...semanticPart("visually-hidden", "root"),
+        ...attrs,
+        class: ["wui-sr-only", attrs.class],
+      });
     };
   },
 });

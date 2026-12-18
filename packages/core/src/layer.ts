@@ -10,7 +10,7 @@
  * A runtime calls these with elements already on the page, from an effect: nothing here runs at
  * import, and nothing reads the page outside these calls.
  */
-import { readEnvironment, subscribeEnvironment } from "./environment";
+import { readKeyboardInset, watchKeyboardInset } from "./environment";
 import {
   type FloatingAlign,
   type FloatingSide,
@@ -215,6 +215,37 @@ function popoverOpen(element: HTMLElement): boolean {
  * `data-wui-position` how it is placed (`anchor`, `measured`), for a stylesheet.
  */
 export function openLayer(content: HTMLElement, options: LayerOptions = {}): Layer {
+  return open(content, options, placeAgainstAnchor);
+}
+
+/** What `openUnanchoredLayer` takes: `openLayer`'s options but those of a placement. */
+export type UnanchoredLayerOptions = Pick<
+  LayerOptions,
+  "modal" | "onDismiss" | "backdrop" | "within"
+>;
+
+/**
+ * `openLayer` for an overlay that is placed against nothing — a dialog, a drawer, a command
+ * palette: the stylesheet places it. It brings none of the placement with it (anchoring,
+ * measuring, the arrow), which `openLayer` holds for any overlay it may be given.
+ */
+export function openUnanchoredLayer(
+  content: HTMLElement,
+  options: UnanchoredLayerOptions = {},
+): Layer {
+  return open(content, options, undefined);
+}
+
+/** How an open layer is placed: what `placeAgainstAnchor` is, and the unanchored path leaves out. */
+type Placer = (
+  content: HTMLElement,
+  options: LayerOptions,
+  support: LayerSupport,
+  isClosed: () => boolean,
+  cleanups: (() => void)[],
+) => Pick<Layer, "placement" | "update">;
+
+function open(content: HTMLElement, options: LayerOptions, place: Placer | undefined): Layer {
   const support = layerSupport(content);
   const document = content.ownerDocument;
   const view = document.defaultView;
@@ -276,15 +307,40 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
   // bottom, for a modal's stylesheet to keep the content (and its focused field) above.
   if (options.modal && view !== null) {
     const keyboard = () => {
-      const inset = readEnvironment("keyboardInset", view);
+      const inset = readKeyboardInset(view);
       if (inset > 0) content.style.setProperty("--wui-keyboard-inset", `${inset}px`);
       else content.style.removeProperty("--wui-keyboard-inset");
     };
-    cleanups.push(subscribeEnvironment("keyboardInset", keyboard, view));
+    cleanups.push(watchKeyboardInset(keyboard, view));
     keyboard();
   }
 
-  // The placement.
+  // The placement: against the anchor, where the caller places it so; else the stylesheet's.
+  const placed = place?.(content, options, support, () => closed, cleanups);
+  const placement = placed?.placement ?? "none";
+  const update = placed?.update ?? (() => {});
+  if (placement === "none") content.removeAttribute("data-wui-position");
+
+  return {
+    path,
+    placement,
+    update,
+    close() {
+      if (closed) return;
+      closed = true;
+      for (const cleanup of cleanups.splice(0)) cleanup();
+      hide();
+    },
+  };
+}
+
+/**
+ * Places `content` against `options.anchor`: by the browser's anchor positioning where it has it,
+ * by measuring otherwise (unless `measure` is off), with its arrow. No anchor: the stylesheet's.
+ */
+const placeAgainstAnchor: Placer = (content, options, support, isClosed, cleanups) => {
+  const document = content.ownerDocument;
+  const view = document.defaultView;
   const anchor =
     typeof options.anchor === "string"
       ? document.getElementById(options.anchor)
@@ -322,7 +378,7 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
     style.setProperty("inset", "auto");
     style.setProperty("margin", "0");
     update = () => {
-      if (closed) return;
+      if (isClosed()) return;
       const box: RectLike = (() => {
         const rect = anchor.getBoundingClientRect();
         return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
@@ -386,18 +442,8 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
     if (arrow !== null) placeArrow(arrow, physical);
   }
 
-  return {
-    path,
-    placement,
-    update,
-    close() {
-      if (closed) return;
-      closed = true;
-      for (const cleanup of cleanups.splice(0)) cleanup();
-      hide();
-    },
-  };
-}
+  return { placement, update };
+};
 
 /** The arrow of an overlay: its `arrow` part, inside the content (`data-part="arrow"`). */
 function arrowOf(content: HTMLElement): HTMLElement | null {
@@ -685,9 +731,34 @@ export interface OverlayOptions extends LayerOptions {
  * locked when `lockScroll`. Returns what takes it out again, and the scroll lock off.
  */
 export function showOverlay(content: HTMLElement, options: OverlayOptions = {}): () => void {
+  // (An overlay that is placed against nothing: `showUnanchoredOverlay`, which brings less.)
   const { anchored, lockScroll, ...layer } = options;
   const anchor = layer.anchor ?? (anchored ? controlOf(content) : null);
   const opened = openLayer(content, { ...layer, anchor });
+  const unlock = lockScroll ? lockPageScroll(content.ownerDocument) : undefined;
+  return () => {
+    unlock?.();
+    opened.close();
+  };
+}
+
+/** How `showUnanchoredOverlay` shows an overlay: `openUnanchoredLayer`'s options, and the scroll lock. */
+export interface UnanchoredOverlayOptions extends UnanchoredLayerOptions {
+  /** Keeps the page behind from scrolling while it is open (a modal's). */
+  lockScroll?: boolean;
+}
+
+/**
+ * `showOverlay` for an overlay that is placed against nothing (a dialog, a drawer): shown through
+ * `openUnanchoredLayer`, with the page's scroll locked when `lockScroll`. Returns what takes it
+ * out again, and the scroll lock off.
+ */
+export function showUnanchoredOverlay(
+  content: HTMLElement,
+  options: UnanchoredOverlayOptions = {},
+): () => void {
+  const { lockScroll, ...layer } = options;
+  const opened = openUnanchoredLayer(content, layer);
   const unlock = lockScroll ? lockPageScroll(content.ownerDocument) : undefined;
   return () => {
     unlock?.();

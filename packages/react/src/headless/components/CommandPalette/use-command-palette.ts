@@ -6,7 +6,7 @@ import {
   createCommandPaletteController,
 } from "@weiui/core";
 import { useEffect } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useEnvironment } from "../../hooks/use-environment";

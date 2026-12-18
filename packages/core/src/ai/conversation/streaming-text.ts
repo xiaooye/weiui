@@ -302,7 +302,7 @@ export function createStreamingTextController(
    * closed, so the sentence it ends counts as complete while the stream goes on.
    */
   const plainText = (blocks: readonly Block[], ended = false) => {
-    const key = `${live(options.locale ?? "en")}\u0000${JSON.stringify(live(options.strings ?? {}))}`;
+    const key = `${live(options.locale ?? "en")}\u0000${JSON.stringify(live(options.strings) ?? {})}`;
     const fresh = key !== stringsKey;
     stringsKey = key;
     const lines: string[] = [];

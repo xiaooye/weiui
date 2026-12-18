@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/grid.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2aeb3cfb951b1e56
+// @generated da5e6394e2e81496
 "use client";
 import { gridColumns, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -23,7 +23,7 @@ export interface GridProps
 
 /** Lays its content out in equal columns. */
 export const Grid = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, GridProps>(function Grid(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, GridProps>(function Grid(
     { columns, gap, asChild = false, children, className, style, ...rest },
     ref,
   ) {

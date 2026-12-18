@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5b6429de3cf5927a
-import { announceOnPage, preparePageAnnouncer, semanticPart } from "@weiui/core";
+// @generated e0df22f9e648901a
+import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
-import { onRise, whileOn } from "../binding/page";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { refuse } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
+import { onRise, whileOn } from "../binding/when";
 import { Spinner } from "../Spinner/Spinner";
 
 /** The classes of Button's variants, by prop and value. */
@@ -21,7 +21,7 @@ const buttonVariants = {
   color: { primary: "", destructive: "wui-button--destructive", success: "", warning: "" },
 } as const;
 
-export const Button = defineComponent({
+export const Button = /* @__PURE__ */ defineComponent({
   name: "WuiButton",
   inheritAttrs: false,
   props: {
@@ -57,7 +57,7 @@ export const Button = defineComponent({
     endIcon?: () => VNode[];
   }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const buttonGroup = ButtonGroupContext.optional();
     whileOn(
       () => props.loading !== undefined,
@@ -66,81 +66,20 @@ export const Button = defineComponent({
     onRise(
       () => props.loading,
       () => {
-        announceOnPage(document, env.strings("spinner")?.label);
+        announceOnPage(document, stringsOf(env, "spinner", spinnerStrings)?.label);
       },
     );
     return () => {
-      return props.asChild
-        ? asChild(
-            slots.default?.(),
-            refuse(
-              {
-                ...semanticPart("button", "root", {
-                  variant: props.variant,
-                  size: props.size ?? buttonGroup?.size ?? "md",
-                  disabled: props.disabled || props.loading,
-                }),
-                ...{ type: "button", ...attrs },
-                disabled: props.disabled,
-                "aria-busy": props.loading ? "true" : undefined,
-                "aria-disabled": props.disabled || props.loading ? "true" : undefined,
-                "data-loading": props.loading ? "" : undefined,
-                class: [
-                  "wui-button",
-                  (props.size ?? buttonGroup?.size ?? "md") === "sm" && "wui-button--sm",
-                  (props.size ?? buttonGroup?.size ?? "md") === "lg" && "wui-button--lg",
-                  (props.size ?? buttonGroup?.size ?? "md") === "xl" && "wui-button--xl",
-                  (props.size ?? buttonGroup?.size ?? "md") === "icon" && "wui-button--icon",
-                  props.iconOnly && "wui-button--icon-only",
-                  buttonVariants.variant[props.variant],
-                  buttonVariants.color[props.color],
-                  props.fullWidth && "wui-button--full-width",
-                  attrs.class,
-                ],
-              },
-              "onClick",
-              () => props.loading,
-            ),
-          )
-        : h(
-            "button",
-            refuse(
-              {
-                ...semanticPart("button", "root", {
-                  variant: props.variant,
-                  size: props.size ?? buttonGroup?.size ?? "md",
-                  disabled: props.disabled || props.loading,
-                }),
-                ...{ type: "button", ...attrs },
-                disabled: props.disabled,
-                "aria-busy": props.loading ? "true" : undefined,
-                "aria-disabled": props.disabled || props.loading ? "true" : undefined,
-                "data-loading": props.loading ? "" : undefined,
-                class: [
-                  "wui-button",
-                  (props.size ?? buttonGroup?.size ?? "md") === "sm" && "wui-button--sm",
-                  (props.size ?? buttonGroup?.size ?? "md") === "lg" && "wui-button--lg",
-                  (props.size ?? buttonGroup?.size ?? "md") === "xl" && "wui-button--xl",
-                  (props.size ?? buttonGroup?.size ?? "md") === "icon" && "wui-button--icon",
-                  props.iconOnly && "wui-button--icon-only",
-                  buttonVariants.variant[props.variant],
-                  buttonVariants.color[props.color],
-                  props.fullWidth && "wui-button--full-width",
-                  attrs.class,
-                ],
-              },
-              "onClick",
-              () => props.loading,
-            ),
-            [
+      const sizeUsed = props.size ?? buttonGroup?.size ?? "md";
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, [
               props.loading
                 ? h(
                     "span",
                     { "aria-hidden": "true", class: "wui-button-icon" },
-                    h(Spinner, {
-                      size: (props.size ?? buttonGroup?.size ?? "md") === "lg" ? "md" : "sm",
-                      label: "",
-                    }),
+                    h(Spinner, { size: sizeUsed === "lg" ? "md" : "sm", label: "" }),
                   )
                 : null,
               !props.loading && slots.startIcon !== undefined
@@ -150,8 +89,36 @@ export const Button = defineComponent({
               slots.endIcon !== undefined
                 ? h("span", { class: "wui-button-icon" }, slots.endIcon?.())
                 : null,
+            ]))(
+        refuse(
+          {
+            ...semanticPart("button", "root", {
+              variant: props.variant,
+              size: sizeUsed,
+              disabled: props.disabled || props.loading,
+            }),
+            ...{ type: "button", ...attrs },
+            disabled: props.disabled,
+            "aria-busy": props.loading ? "true" : undefined,
+            "aria-disabled": props.disabled || props.loading ? "true" : undefined,
+            "data-loading": props.loading ? "" : undefined,
+            class: [
+              "wui-button",
+              sizeUsed === "sm" && "wui-button--sm",
+              sizeUsed === "lg" && "wui-button--lg",
+              sizeUsed === "xl" && "wui-button--xl",
+              sizeUsed === "icon" && "wui-button--icon",
+              props.iconOnly && "wui-button--icon-only",
+              buttonVariants.variant[props.variant],
+              buttonVariants.color[props.color],
+              props.fullWidth && "wui-button--full-width",
+              attrs.class,
             ],
-          );
+          },
+          "onClick",
+          () => props.loading,
+        ),
+      );
     };
   },
 });

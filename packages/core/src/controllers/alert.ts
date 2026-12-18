@@ -1,5 +1,5 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
-import { type AlertStrings, alertStrings, type LocalizedOptions, localized } from "../i18n";
+import { type AlertStrings, alertStrings, type LocalizedOptions, localizedStrings } from "../i18n";
 import { createStore } from "../store";
 import { baseController, type Controller, type Live, live } from "./shared";
 
@@ -31,7 +31,7 @@ export interface AlertController extends Controller<AlertState> {
 
 export function createAlertController(options: AlertOptions = {}): AlertController {
   const store = createStore<AlertState>({ dismissed: false });
-  const text = localized(alertStrings, options);
+  const text = localizedStrings(alertStrings, options);
   const variant = () => live(options.color ?? "info");
   const dismiss = () => {
     if (store.getState().dismissed) return;

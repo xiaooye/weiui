@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 85d741069197130d -->
+<!-- @generated b85864fdc8a722a5 -->
 <script lang="ts">
 import { createWorkingStatusController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import { useSync, whileActive } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { WorkingStatusContext } from "./context.ts";
 import { type WorkingStatusProps } from "./types.ts";
 
@@ -18,7 +18,8 @@ let {
   class: className,
   ...rest
 }: WorkingStatusProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const binding = bindController(() =>
   createWorkingStatusController({
     label: () => label,
@@ -27,10 +28,10 @@ const binding = bindController(() =>
     showElapsed: () => showElapsed,
     remindEvery: () => remindEvery,
     minLabelInterval: minLabelInterval,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 WorkingStatusContext.set(binding);

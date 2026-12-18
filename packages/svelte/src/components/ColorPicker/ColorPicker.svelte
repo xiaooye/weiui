@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/color-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6b68322ceda3c4ec -->
+<!-- @generated 7274b1288f7f6f7d -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -8,9 +8,9 @@ import {
   formFieldInvalid,
   measureElement,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { ColorPickerContext } from "./context.ts";
@@ -35,7 +35,7 @@ let {
   class: className,
   ...rest
 }: ColorPickerProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -63,8 +63,8 @@ const binding = bindController(
       onFormatChange: onFormatChange,
       measure: measureElement,
       swatches: () => swatches,
-      locale: () => env.locale(),
-      strings: () => env.strings("colorPicker"),
+      locale: () => env().locale,
+      strings: () => env().strings?.colorPicker,
     }),
   (controller) => controller.dispose(),
 );

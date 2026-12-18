@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1713d172d0e52d5d
+// @generated 786789d5bd58087d
 "use client";
 import type { CollectionItem } from "@weiui/core";
 import type { PromptSuggestionAction, PromptSuggestionsController } from "@weiui/core/ai";
@@ -39,7 +39,7 @@ export interface PromptSuggestionsProps
 
 /** A named group; by default a PromptSuggestion for each item. */
 export const PromptSuggestions = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptSuggestionsProps>(function PromptSuggestions(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptSuggestionsProps>(function PromptSuggestions(
     { items, action = "fill", label, onSelect, children, className, ...rest },
     ref,
   ) {
@@ -85,7 +85,7 @@ export interface PromptSuggestionProps
 
 /** One suggestion's button; its label by default. */
 export const PromptSuggestion = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PromptSuggestionProps>(function PromptSuggestion(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PromptSuggestionProps>(function PromptSuggestion(
     { index, children, className, ...rest },
     ref,
   ) {

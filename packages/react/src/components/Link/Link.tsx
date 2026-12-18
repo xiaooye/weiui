@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/link.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 28369a95abede035
+// @generated a5334e1fa4ef26a3
 "use client";
 import { isExternalHref, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
@@ -28,7 +28,7 @@ export interface LinkProps
 }
 
 export const Link = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLAnchorElement, LinkProps>(function Link(
+  /* @__PURE__ */ forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     {
       href,
       external,

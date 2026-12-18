@@ -2,21 +2,19 @@ import type { CollectionItem } from "@weiui/core";
 import {
   Comment,
   type Component,
-  cloneVNode,
   defineComponent,
-  Fragment,
   getCurrentInstance,
   h,
   type InjectionKey,
   inject,
   isVNode,
-  mergeProps,
   onBeforeUnmount,
   onMounted,
   provide,
   shallowRef,
   type VNode,
 } from "vue";
+import { flatten } from "./as-child";
 
 /** A slot's output: vnodes, nested arrays of them, text, or nothing. */
 type Rendered = unknown;
@@ -74,13 +72,6 @@ export function declaredItems(rendered: Rendered, item: Component): CollectionIt
 /** Whether `rendered` holds one of `parts`, looking as `findParts` does. */
 export const holds = (rendered: Rendered, ...parts: Component[]) =>
   findParts(rendered, parts).length > 0;
-
-function flatten(rendered: Rendered): Rendered[] {
-  if (Array.isArray(rendered)) return rendered.flatMap(flatten);
-  if (isVNode(rendered) && rendered.type === Fragment && Array.isArray(rendered.children))
-    return flatten(rendered.children);
-  return [rendered];
-}
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
 
@@ -265,24 +256,4 @@ export function useRegistration(registry: Registry | null | undefined, kind: str
     index: () => mounted.value?.index() ?? -1,
     leave: () => mounted.value?.leave(),
   };
-}
-
-/**
- * The consumer's single child element, with a part's props merged onto it (`asChild`): its own
- * content stays; classes join, listeners both run, ID lists join, and the child's own attributes win.
- */
-export function asChild(rendered: Rendered, props: Record<string, unknown> | null): VNode | null {
-  const [child] = flatten(rendered).filter(
-    (node): node is VNode => isVNode(node) && node.type !== Comment,
-  );
-  if (child === undefined) return null;
-  const own = (child.props ?? {}) as Record<string, unknown>;
-  const merged = mergeProps(props ?? {}, own);
-  // The lists of IDs that name or describe it join: the child's first, then the part's.
-  for (const name of ["aria-describedby", "aria-labelledby"]) {
-    const joined = [own[name], props?.[name]].filter((each) => typeof each === "string" && each);
-    if (joined.length > 0) merged[name] = [...new Set(joined)].join(" ");
-  }
-  // Its props go once, merged: the child's own are among them.
-  return cloneVNode({ ...child, props: null } as VNode, merged, true);
 }

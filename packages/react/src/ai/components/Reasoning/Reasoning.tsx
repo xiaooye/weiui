@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e6d4f2328abf7df5
+// @generated fb1ee23be4bf7e8a
 "use client";
 import type { ReasoningController } from "@weiui/core/ai";
 import {
@@ -59,7 +59,7 @@ export interface ReasoningProps
 }
 
 export const Reasoning = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ReasoningProps>(function Reasoning(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ReasoningProps>(function Reasoning(
     {
       streaming = false,
       startedAt,
@@ -120,7 +120,7 @@ export interface ReasoningTriggerProps
  * the eye.
  */
 export const ReasoningTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ReasoningTriggerProps>(function ReasoningTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ReasoningTriggerProps>(function ReasoningTrigger(
     { children, className, ...rest },
     ref,
   ) {
@@ -155,7 +155,7 @@ export interface ReasoningContentProps extends Omit<ComponentPropsWithoutRef<"di
 
 /** The reasoning, rendered only while open; busy while it streams. */
 export const ReasoningContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ReasoningContentProps>(function ReasoningContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ReasoningContentProps>(function ReasoningContent(
     { children, className, ...rest },
     ref,
   ) {

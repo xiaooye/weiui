@@ -7,7 +7,7 @@ import {
   type StandardSchemaV1,
 } from "@weiui/core";
 import { type SyntheticEvent, useEffect, useRef } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useLatest } from "../../hooks/use-core-controller";
 import { useFormValidationContext, useFormValidationState } from "./form-context";
 

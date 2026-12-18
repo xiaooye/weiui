@@ -1,22 +1,23 @@
 <!-- Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 415c32bce392dc0d -->
+<!-- @generated 85161d39669a2410 -->
 <!--
 @component
 The button that narrows and widens the sidebar: named "Toggle sidebar".
 -->
 <script lang="ts">
+import { sidebarStrings as sidebarDefaults } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { partProps } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { SidebarContext } from "./context.ts";
 import { type SidebarTriggerProps } from "./types.ts";
 
 let { children, class: className, ...rest }: SidebarTriggerProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const root = SidebarContext.get("SidebarTrigger");
 </script>
 
 <button
-  {...partProps(root.controller.getTriggerProps(), { "aria-label": env.strings("sidebar")?.toggle, ...rest })}
+  {...partProps(root.controller.getTriggerProps(), { "aria-label": stringsOf(env, "sidebar", sidebarDefaults)?.toggle, ...rest })}
   class={["wui-sidebar__trigger", className]}
 >
   {#if children}

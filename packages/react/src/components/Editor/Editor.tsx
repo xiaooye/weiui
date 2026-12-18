@@ -11,6 +11,7 @@ import {
 } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
+import { editorStrings } from "@weiui/core";
 import { common, createLowlight } from "lowlight";
 import {
   forwardRef,
@@ -22,7 +23,7 @@ import {
   useState,
 } from "react";
 import { Markdown } from "tiptap-markdown";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 export type ToolbarItem =
@@ -178,7 +179,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
     },
     ref,
   ) => {
-    const { strings, format } = useStrings("editor");
+    const strings = useGroupStrings("editor", editorStrings);
+    const format = useFormat();
     const placeholder = ownPlaceholder ?? strings.placeholder;
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const rootRef = useRef<HTMLDivElement | null>(null);

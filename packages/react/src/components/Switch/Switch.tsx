@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e961a560624b501c
+// @generated f49a94f15efdab18
 "use client";
 import { type ChoiceController, resetChoiceInput } from "@weiui/core";
 import {
@@ -72,7 +72,7 @@ export interface SwitchProps
 }
 
 export const Switch = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLInputElement, SwitchProps>(function Switch(
+  /* @__PURE__ */ forwardRef<HTMLInputElement, SwitchProps>(function Switch(
     {
       checked,
       defaultChecked = false,

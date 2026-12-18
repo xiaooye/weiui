@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/label.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5fe55b343b352d2b
+// @generated 24167581672aa003
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -18,7 +18,7 @@ export interface LabelProps
 
 /** A control's visible label. */
 export const Label = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLabelElement, LabelProps>(function Label(
+  /* @__PURE__ */ forwardRef<HTMLLabelElement, LabelProps>(function Label(
     { required = false, size = "md", disabled = false, children, className, ...rest },
     ref,
   ) {

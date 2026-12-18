@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 38e5074650e3ae54
+// @generated 95b2bc1d9be633cd
 "use client";
 import type { TabsActivationMode, TabsController, TabsOrientation } from "@weiui/core";
 import {
@@ -56,7 +56,7 @@ export interface TabsProps
 }
 
 export const Tabs = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(function Tabs(
     {
       value,
       defaultValue,
@@ -118,7 +118,7 @@ export interface TabsListProps
 
 /** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
 export const TabsList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -155,7 +155,7 @@ export interface TabsTriggerProps
 }
 
 export const TabsTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
     { value, disabled = false, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -196,7 +196,7 @@ export interface TabsContentProps
 }
 
 export const TabsContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, TabsContentProps>(function TabsContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TabsContentProps>(function TabsContent(
     { value, asChild = false, children, className, ...rest },
     ref,
   ) {

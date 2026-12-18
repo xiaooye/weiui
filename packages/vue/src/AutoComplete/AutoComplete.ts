@@ -1,15 +1,17 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c10a8d2b5e23d8a6
+// @generated b18ed728c295a6ba
 import {
   type AutocompleteController,
   announceFormValue,
   type CollectionItem,
+  comboboxStrings,
   createAutocompleteController,
   fieldValidityProps,
   formFieldInvalid,
   type ListboxFilter,
   labelOf,
   sayInRegion,
+  showOverlay,
 } from "@weiui/core";
 import {
   defineComponent,
@@ -22,6 +24,8 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import {
@@ -30,23 +34,21 @@ import {
   useOutsidePress,
   useOverlayLayer,
   useSync,
-  whileOn,
 } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const AutoCompleteContext = createContext<
+export const AutoCompleteContext = /* @__PURE__ */ createContext<
   BindingOf<AutocompleteController> & {
     readonly input: Ref<HTMLElement | null>;
     readonly wrapper: Ref<HTMLElement | null>;
   }
 >("AutoComplete");
 
-export const AutoComplete = defineComponent({
+export const AutoComplete = /* @__PURE__ */ defineComponent({
   name: "WuiAutoComplete",
   inheritAttrs: false,
   props: {
@@ -126,7 +128,7 @@ export const AutoComplete = defineComponent({
     emptyState?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -154,8 +156,8 @@ export const AutoComplete = defineComponent({
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
         loop: () => props.loop,
-        strings: () => env.strings("combobox"),
-        locale: () => env.locale(),
+        strings: () => stringsOf(env, "combobox", comboboxStrings),
+        locale: () => env().locale,
       }),
     );
     AutoCompleteContext.provide({ ...binding, input, wrapper });
@@ -174,7 +176,7 @@ export const AutoComplete = defineComponent({
     );
     whileOn(
       () => binding.read().isOpen() && props.loading,
-      () => sayInRegion(status.value, env.strings("combobox").loading),
+      () => sayInRegion(status.value, stringsOf(env, "combobox", comboboxStrings).loading),
     );
     return () => {
       const controller = binding.read();
@@ -243,7 +245,11 @@ export const AutoComplete = defineComponent({
                   ),
                   props.loading
                     ? h("div", { class: "wui-autocomplete__loading" }, [
-                        h("span", { "aria-hidden": "true" }, env.strings("combobox").loading),
+                        h(
+                          "span",
+                          { "aria-hidden": "true" },
+                          stringsOf(env, "combobox", comboboxStrings).loading,
+                        ),
                         h("span", {
                           ...partProps(controller.getLoadingProps()),
                           ref: status,
@@ -259,7 +265,7 @@ export const AutoComplete = defineComponent({
                           ...partProps(controller.getEmptyProps()),
                           class: "wui-autocomplete__empty",
                         },
-                        props.emptyText ?? env.strings("combobox").empty,
+                        props.emptyText ?? stringsOf(env, "combobox", comboboxStrings).empty,
                       ))
                     : null,
                 ])
@@ -300,7 +306,7 @@ export const AutoComplete = defineComponent({
  * The open list, which the autocomplete renders itself and fills: the listbox of the options the
  * text leaves, and beside it the loading status or what it says when none is left.
  */
-export const AutoCompleteList = defineComponent({
+export const AutoCompleteList = /* @__PURE__ */ defineComponent({
   name: "WuiAutoCompleteList",
   inheritAttrs: false,
   props: {
@@ -322,25 +328,19 @@ export const AutoCompleteList = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => element.value,
-      () => ({ anchor: root.input.value, offset: 4, matchWidth: true }),
+      (element: HTMLElement) =>
+        showOverlay(element, { anchor: root.input.value, offset: 4, matchWidth: true }),
     );
     return () => {
       root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-            ref: element,
-            class: ["wui-autocomplete__list", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
-              ref: element,
-              class: ["wui-autocomplete__list", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
+        ref: element,
+        class: ["wui-autocomplete__list", attrs.class],
+      });
     };
   },
 });

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b4cba9bcf7662ba2
+// @generated 23521528b56cfd1f
 "use client";
 import type { DrawerController, DrawerSide } from "@weiui/core";
 import {
@@ -17,7 +17,7 @@ import { useDrawer } from "../../headless/components/Drawer/use-drawer";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
@@ -84,7 +84,7 @@ export interface DrawerTriggerProps
 }
 
 export const DrawerTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, DrawerTriggerProps>(function DrawerTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DrawerTriggerProps>(function DrawerTrigger(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -141,7 +141,7 @@ export interface DrawerContentProps
 
 /** The drawer itself: name it with `aria-label` or `aria-labelledby`. */
 export const DrawerContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, DrawerContentProps>(function DrawerContent(
     {
       onInteractOutside,
       onEscapeKeyDown,
@@ -167,7 +167,7 @@ export const DrawerContent = /* @__PURE__ */ Object.assign(
     );
     useFocusMoves(controller.isOpen(), contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+    const { native } = useUnanchoredLayer(contentRef, controller.isOpen(), {
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
       onDismiss: () => controller.close(),
@@ -245,7 +245,7 @@ export interface DrawerHeaderProps
 }
 
 export const DrawerHeader = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, DrawerHeaderProps>(function DrawerHeader(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerHeaderProps>(function DrawerHeader(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -274,7 +274,7 @@ export interface DrawerFooterProps
 }
 
 export const DrawerFooter = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, DrawerFooterProps>(function DrawerFooter(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerFooterProps>(function DrawerFooter(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -303,7 +303,7 @@ export interface DrawerCloseProps
 }
 
 export const DrawerClose = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, DrawerCloseProps>(function DrawerClose(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DrawerCloseProps>(function DrawerClose(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

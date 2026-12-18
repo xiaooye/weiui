@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toaster.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c5cb9f198a15e01a
+// @generated 670f39f1158731c1
 "use client";
 import type { ToasterController, ToastPosition } from "@weiui/core";
 import {
@@ -26,7 +26,7 @@ export interface ToasterProps
 }
 
 export const Toaster = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ToasterProps>(function Toaster(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ToasterProps>(function Toaster(
     { position = "bottom-right", children, className, ...rest },
     ref,
   ) {

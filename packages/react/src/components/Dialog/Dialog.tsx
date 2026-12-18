@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5fdde4299a965bdf
+// @generated acd7c3ad80eba10c
 "use client";
 import type { DialogController } from "@weiui/core";
 import {
@@ -15,7 +15,7 @@ import { useDialog } from "../../headless/components/Dialog/use-dialog";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
 import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
@@ -99,7 +99,7 @@ export interface DialogTriggerProps
 }
 
 export const DialogTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, DialogTriggerProps>(function DialogTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DialogTriggerProps>(function DialogTrigger(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -155,7 +155,7 @@ export interface DialogContentProps
 }
 
 export const DialogContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDialogElement, DialogContentProps>(function DialogContent(
+  /* @__PURE__ */ forwardRef<HTMLDialogElement, DialogContentProps>(function DialogContent(
     {
       onInteractOutside,
       onEscapeKeyDown,
@@ -180,7 +180,7 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     );
     useFocusMoves(controller.isOpen(), contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+    const { native } = useUnanchoredLayer(contentRef, controller.isOpen(), {
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
       onDismiss: () => controller.close(),
@@ -235,7 +235,7 @@ export interface DialogOverlayProps extends Omit<ComponentPropsWithoutRef<"div">
  * browser has no top layer (where it has one, `::backdrop` dims the page).
  */
 export const DialogOverlay = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, DialogOverlayProps>(function DialogOverlay(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, DialogOverlayProps>(function DialogOverlay(
     { children, className, ...rest },
     ref,
   ) {
@@ -263,7 +263,7 @@ export interface DialogTitleProps
 }
 
 export const DialogTitle = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLHeadingElement, DialogTitleProps>(function DialogTitle(
+  /* @__PURE__ */ forwardRef<HTMLHeadingElement, DialogTitleProps>(function DialogTitle(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -297,26 +297,25 @@ export interface DialogDescriptionProps
 }
 
 export const DialogDescription = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, DialogDescriptionProps>(function DialogDescription(
-    { asChild = false, children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogDescription");
-    const controller = root.controller;
-    const elementProps = {
-      ...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest),
-      className: cn("wui-dialog__description", className),
-    } as const;
-    return asChild ? (
-      <Slot ref={ref} {...elementProps}>
-        {children}
-      </Slot>
-    ) : (
-      <p ref={ref} {...elementProps}>
-        {children}
-      </p>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, DialogDescriptionProps>(
+    function DialogDescription({ asChild = false, children, className, ...rest }, ref) {
+      const root = requireRoot(useContext(DialogContext), "Dialog", "DialogDescription");
+      const controller = root.controller;
+      const elementProps = {
+        ...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest),
+        className: cn("wui-dialog__description", className),
+      } as const;
+      return asChild ? (
+        <Slot ref={ref} {...elementProps}>
+          {children}
+        </Slot>
+      ) : (
+        <p ref={ref} {...elementProps}>
+          {children}
+        </p>
+      );
+    },
+  ),
   { displayName: "DialogDescription" },
 );
 
@@ -331,7 +330,7 @@ export interface DialogCloseProps
 }
 
 export const DialogClose = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, DialogCloseProps>(function DialogClose(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, DialogCloseProps>(function DialogClose(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

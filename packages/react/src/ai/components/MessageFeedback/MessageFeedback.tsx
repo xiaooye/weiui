@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a67258cb9e500bc9
+// @generated 07b83d462fdb9ec1
 "use client";
 import type { CollectionItem } from "@weiui/core";
 import type {
@@ -71,7 +71,7 @@ export interface MessageFeedbackProps
  * replace their icons, its content the reason form.
  */
 export const MessageFeedback = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageFeedbackProps>(function MessageFeedback(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageFeedbackProps>(function MessageFeedback(
     {
       value,
       defaultValue,
@@ -138,51 +138,50 @@ export interface MessageFeedbackReasonsProps
  * for.
  */
 export const MessageFeedbackReasons = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageFeedbackReasonsProps>(function MessageFeedbackReasons(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(MessageFeedbackContext),
-      "MessageFeedback",
-      "MessageFeedbackReasons",
-    );
-    const controller = root.controller;
-    if (controller.getFormProps()?.attributes?.hidden) return null;
-    return (
-      <div
-        ref={ref}
-        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getFormProps(), rest)}
-        className={className}
-      >
-        <p {...domProps<ComponentPropsWithoutRef<"p">>(controller.getReasonLabelProps())}>
-          {controller.getTexts()?.reasonLabel}
-        </p>
-        {controller.getReasons()?.length ? (
-          <div {...domProps<ComponentPropsWithoutRef<"div">>(controller.getReasonsProps())}>
-            {controller.getReasons().map((reason) => (
-              <Fragment key={reason.value}>
-                <button
-                  {...domProps<ComponentPropsWithoutRef<"button">>(
-                    controller.getReasonProps(reason.value),
-                  )}
-                >
-                  {reason.label}
-                </button>
-              </Fragment>
-            ))}
-          </div>
-        ) : null}
-        {!controller.getCommentProps()?.attributes?.hidden ? (
-          <textarea
-            {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getCommentProps())}
-          />
-        ) : null}
-        <button {...domProps<ComponentPropsWithoutRef<"button">>(controller.getSubmitProps())}>
-          {controller.getTexts()?.submit}
-        </button>
-      </div>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageFeedbackReasonsProps>(
+    function MessageFeedbackReasons({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(MessageFeedbackContext),
+        "MessageFeedback",
+        "MessageFeedbackReasons",
+      );
+      const controller = root.controller;
+      if (controller.getFormProps()?.attributes?.hidden) return null;
+      return (
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getFormProps(), rest)}
+          className={className}
+        >
+          <p {...domProps<ComponentPropsWithoutRef<"p">>(controller.getReasonLabelProps())}>
+            {controller.getTexts()?.reasonLabel}
+          </p>
+          {controller.getReasons()?.length ? (
+            <div {...domProps<ComponentPropsWithoutRef<"div">>(controller.getReasonsProps())}>
+              {controller.getReasons().map((reason) => (
+                <Fragment key={reason.value}>
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(
+                      controller.getReasonProps(reason.value),
+                    )}
+                  >
+                    {reason.label}
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+          ) : null}
+          {!controller.getCommentProps()?.attributes?.hidden ? (
+            <textarea
+              {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getCommentProps())}
+            />
+          ) : null}
+          <button {...domProps<ComponentPropsWithoutRef<"button">>(controller.getSubmitProps())}>
+            {controller.getTexts()?.submit}
+          </button>
+        </div>
+      );
+    },
+  ),
   { displayName: "MessageFeedbackReasons" },
 );

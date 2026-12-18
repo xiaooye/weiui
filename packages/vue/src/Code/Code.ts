@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/code.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6a476b915f164124
+// @generated be92d4e2e7897fc6
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
 import { without } from "../binding/part-props";
 
 /** Code: inline, or as a block of its own. */
-export const Code = defineComponent({
+export const Code = /* @__PURE__ */ defineComponent({
   name: "WuiCode",
   inheritAttrs: false,
   props: {

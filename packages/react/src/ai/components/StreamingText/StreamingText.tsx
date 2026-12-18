@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5ea81977a5e7ea46
+// @generated f0ba4619bc3b66d3
 "use client";
 import {
   type CitationRef,
@@ -19,7 +19,7 @@ import {
 } from "react";
 import { useStreamingText } from "../../../ai/headless/conversation/StreamingText/use-streaming-text";
 import { domProps } from "../../../headless/utils/dom-props";
-import { useWeiUI } from "../../../provider/WeiUIProvider";
+import { useProvided } from "../../../provider/config";
 import { CodeBlock } from "../CodeBlock/CodeBlock";
 import { MessageContext } from "../Message/Message";
 
@@ -133,7 +133,7 @@ export interface StreamingTextProps
  * renders (`{ code, language, streaming }`), the `citation` slot a citation (`{ citation }`).
  */
 export const StreamingText = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, StreamingTextProps>(function StreamingText(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, StreamingTextProps>(function StreamingText(
     {
       streaming = false,
       markdown = true,
@@ -156,7 +156,7 @@ export const StreamingText = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
+    const weiui = useProvided();
     const message = useContext(MessageContext);
     const controller = useStreamingText({
       id: rest.id,

@@ -3,7 +3,7 @@ import {
   type InputNumberStrings,
   inputNumberStrings,
   type LocalizedOptions,
-  localized,
+  localizedStrings,
 } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
@@ -124,7 +124,7 @@ export function numberInputMode(
 
 export function createInputNumberController(options: InputNumberOptions): InputNumberController {
   const ids = createIds("input-number", options.id);
-  const text = localized(inputNumberStrings, options);
+  const text = localizedStrings(inputNumberStrings, options);
   const min = () => live(options.min) ?? -Infinity;
   const max = () => live(options.max) ?? Infinity;
   const step = () => live(options.step ?? 1);

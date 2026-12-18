@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8b460e36554ee1c9
+// @generated 5b9d2ec072fd3c95
 import {
   type CalendarController,
   type CalendarDayState,
@@ -20,15 +20,16 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useFocusApply, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const CalendarContext = createContext<BindingOf<CalendarController>>("Calendar");
+export const CalendarContext =
+  /* @__PURE__ */ createContext<BindingOf<CalendarController>>("Calendar");
 
-export const Calendar = defineComponent({
+export const Calendar = /* @__PURE__ */ defineComponent({
   name: "WuiCalendar",
   inheritAttrs: false,
   props: {
@@ -93,7 +94,7 @@ export const Calendar = defineComponent({
     }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const element = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -115,8 +116,8 @@ export const Calendar = defineComponent({
         monthChoice: () => props.monthChoice,
         autoFocus: props.autoFocus,
         direction: readDirection,
-        locale: () => props.locale ?? env.locale(),
-        strings: () => env.strings("calendar"),
+        locale: () => props.locale ?? env().locale,
+        strings: () => env().strings?.calendar,
       }),
     );
     CalendarContext.provide(binding);

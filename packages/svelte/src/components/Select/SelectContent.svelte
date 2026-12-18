@@ -1,7 +1,7 @@
 <!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 62a95833db941e9a -->
+<!-- @generated 44a6f2af90c7287c -->
 <script lang="ts">
-import { labelOf } from "@weiui/core";
+import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import { SelectContext } from "./context.ts";
@@ -19,6 +19,7 @@ useOverlayLayer(
   () => root.controller.isOpen(),
   () => contentElement,
   () => ({ anchor: root.triggerElement, offset: 4, matchWidth: true }),
+  showOverlay,
 );
 </script>
 

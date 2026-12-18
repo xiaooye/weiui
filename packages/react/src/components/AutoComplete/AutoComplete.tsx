@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1e3599b7670879c3
+// @generated 3e38b8fef79940c0
 "use client";
 import {
   announceFormValue,
   type CollectionItem,
   type ComboboxController,
+  comboboxStrings as comboboxDefaults,
   fieldValidityProps,
   formFieldInvalid,
   type ListboxFilter,
@@ -44,7 +45,7 @@ import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What AutoComplete gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -165,7 +166,7 @@ export interface AutoCompleteProps
 }
 
 export const AutoComplete = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AutoCompleteProps>(function AutoComplete(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AutoCompleteProps>(function AutoComplete(
     {
       inputValue,
       defaultInputValue,
@@ -198,7 +199,7 @@ export const AutoComplete = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: comboboxStrings } = useStrings("combobox");
+    const comboboxStrings = useGroupStrings("combobox", comboboxDefaults);
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
@@ -398,7 +399,7 @@ export interface AutoCompleteListProps
  * text leaves, and beside it the loading status or what it says when none is left.
  */
 export const AutoCompleteList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AutoCompleteListProps>(function AutoCompleteList(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AutoCompleteListProps>(function AutoCompleteList(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

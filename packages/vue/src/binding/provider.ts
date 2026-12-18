@@ -1,14 +1,14 @@
 /*
- * The provider: the locale, the writing direction and the strings every component renders (Core's
- * table, with partial overrides over a parent's), how much of an AI response is spoken, and the
- * announcer the components speak through. Generated components read it through `useWeiUI()`, the
- * blueprint format's `provided(...)`; `WeiUIProvider` and `AiProvider` are this runtime's own (the
- * escape hatch: `escape-hatch.ts`, "WeiUIProvider").
+ * The provider components: the locale, the writing direction and the strings the components
+ * inside render (what each provider was given, over its parent's), how much of an AI response is
+ * spoken, and the announcer the components speak through. Generated components do not import this
+ * module: they read the provider through `./config`, the blueprint format's `provided(...)`.
+ * `WeiUIProvider` and `AiProvider` are this runtime's own (the escape hatch: `escape-hatch.ts`,
+ * "WeiUIProvider"); `useWeiUI()` is for an application's own components.
  */
 import {
-  coreStrings,
-  DEFAULT_LOCALE,
   directionOf,
+  enStrings,
   formatFor,
   mergeStrings,
   type ShortcutPlatform,
@@ -17,21 +17,11 @@ import {
   type WeiStrings,
   type WeiStringsOverride,
 } from "@weiui/core";
-import {
-  AI_STRINGS,
-  type AiStrings,
-  type AnnounceMode,
-  type Announcer,
-  createAnnouncer,
-} from "@weiui/core/ai";
-import { readEnvironment } from "@weiui/core/environment";
+import { type AiStrings, type AnnounceMode, type Announcer, createAnnouncer } from "@weiui/core/ai";
 import {
   computed,
   defineComponent,
   h,
-  type InjectionKey,
-  inject,
-  onMounted,
   onScopeDispose,
   type PropType,
   provide,
@@ -39,9 +29,10 @@ import {
   shallowRef,
   type VNode,
 } from "vue";
+import { configKey, type ProvidedConfig, useConfig, usePlatform, useReducedMotion } from "./config";
 import { partProps } from "./part-props";
 
-/** What every component reads from its nearest `WeiUIProvider`. */
+/** What `useWeiUI().config()` gives: the nearest `WeiUIProvider`'s configuration. */
 export interface WeiUIConfig {
   readonly locale: string;
   readonly dir: TextDirection;
@@ -54,18 +45,7 @@ export interface WeiUIConfig {
   readonly provided: boolean;
 }
 
-const outside: WeiUIConfig = {
-  locale: DEFAULT_LOCALE,
-  dir: "ltr",
-  strings: { ai: AI_STRINGS, ...coreStrings },
-  announce: "status",
-  announcer: undefined,
-  provided: false,
-};
-
-const key: InjectionKey<() => WeiUIConfig> = Symbol("WeiUIProvider");
-
-/** What a generated component reads of the provider: each a function, read as it renders. */
+/** What `useWeiUI()` gives of the provider: each a function, read as the component renders. */
 export interface Provided {
   config(): WeiUIConfig;
   locale(): string;
@@ -82,31 +62,36 @@ export interface Provided {
   platform(): ShortcutPlatform;
 }
 
-/** The nearest provider, as a generated component reads it: the defaults outside one. */
+/**
+ * The nearest provider, for an application's own components: the defaults outside one. It holds
+ * the whole strings table, every group's English defaults under the providers' entries; WeiUI's
+ * own components read only their group (`./config`).
+ */
 export function useWeiUI(): Provided {
-  const config = inject(key, () => outside);
-  // What the page says is read once hydrated: the server's render, and the first in the browser,
-  // agree on the server's answer.
-  const hydrated = shallowRef(false);
-  onMounted(() => {
-    hydrated.value = true;
+  const given = useConfig();
+  const config = computed<WeiUIConfig>(() => {
+    const read = given();
+    return { ...read, strings: mergeStrings(enStrings, read.strings) };
   });
   return {
-    config,
-    locale: () => config().locale,
-    dir: () => config().dir,
-    strings: (group) => config().strings[group],
-    announce: () => config().announce,
-    announcer: () => config().announcer,
-    reducedMotion: () => hydrated.value && readEnvironment("reducedMotion"),
-    format: () => formatFor(config().locale),
-    platform: () => (hydrated.value ? readEnvironment("platform") : "unknown"),
+    config: () => config.value,
+    locale: () => given().locale,
+    dir: () => given().dir,
+    strings: (group) => config.value.strings[group],
+    announce: () => given().announce,
+    announcer: () => given().announcer,
+    reducedMotion: useReducedMotion(),
+    format: () => formatFor(given().locale),
+    platform: usePlatform(),
   };
 }
 
-/** The AI group's overrides over the defaults: `strings.ai` may hold only some entries. */
-function withAi(strings: WeiStrings, ai: Partial<AiStrings> | undefined): WeiStrings {
-  return ai === undefined ? strings : { ...strings, ai: { ...strings.ai, ...ai } };
+/** The AI group's entries over the strings given so far. */
+function withAi(
+  strings: WeiStringsOverride | undefined,
+  ai: Partial<AiStrings> | undefined,
+): WeiStringsOverride | undefined {
+  return ai === undefined ? strings : mergeStrings(strings, { ai });
 }
 
 const providerProps = {
@@ -137,12 +122,12 @@ function setupProvider(
   strings: () => WeiStringsOverride | undefined,
   ai: () => Partial<AiStrings> | undefined,
 ) {
-  const parent = inject(key, () => outside);
+  const parent = useConfig();
   const inherits = parent().provided && props.announcer === undefined;
   // One announcer per outermost provider, made as it is set up: making one touches no timer.
   const own = inherits || props.announcer !== undefined ? undefined : createAnnouncer();
   if (own) onScopeDispose(() => own.clear());
-  const config = computed<WeiUIConfig>(() => {
+  const config = computed<ProvidedConfig>(() => {
     const outer = parent();
     const locale = props.locale ?? outer.locale;
     return {
@@ -154,7 +139,7 @@ function setupProvider(
       provided: true,
     };
   });
-  provide(key, () => config.value);
+  provide(configKey, () => config.value);
   const speaker = props.announcer ?? own;
   if (speaker === undefined) return () => null;
   const state = shallowRef(speaker.getState());
@@ -220,7 +205,7 @@ export function withAiProvider<Component extends object>(component: Component): 
     name: inner.name,
     inheritAttrs: false,
     setup(_, { attrs, slots }) {
-      const config = inject(key, () => outside);
+      const config = useConfig();
       return () =>
         config().provided
           ? h(inner, attrs, slots)

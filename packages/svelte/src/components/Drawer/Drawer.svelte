@@ -1,9 +1,13 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 16208be53a1bc17b -->
+<!-- @generated 5f5f53ed4c7509fa -->
 <script lang="ts">
-import { createDrawerController, readDirection } from "@weiui/core";
+import {
+  createDrawerController,
+  dialogStrings as dialogDefaults,
+  readDirection,
+} from "@weiui/core";
+import { stringsOf, useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { DrawerContext } from "./context.ts";
 import { type DrawerProps } from "./types.ts";
 
@@ -15,7 +19,8 @@ let {
   onOpenChange,
   children,
 }: DrawerProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -24,7 +29,7 @@ const openModel = ownerModel(
 const binding = bindController(() =>
   createDrawerController({
     side: () => side,
-    swipeable: () => !env.reducedMotion(),
+    swipeable: () => !envReducedMotion(),
     direction: readDirection,
     id: id ?? generatedId,
     open: () => openModel.current,
@@ -35,10 +40,10 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     closedContent: "unmounted",
-    strings: () => env.strings("dialog"),
+    strings: () => stringsOf(env, "dialog", dialogDefaults),
     ignoreHandledEscape: true,
     outsideInteraction: "reported",
-    locale: () => env.locale(),
+    locale: () => env().locale,
   }),
 );
 DrawerContext.set(binding);

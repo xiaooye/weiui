@@ -8,7 +8,12 @@ import {
   type WeiUIEvent,
 } from "../dom";
 import { nextFocusIndex } from "../focus";
-import { type LocalizedOptions, localized, type SpeedDialStrings, speedDialStrings } from "../i18n";
+import {
+  type LocalizedOptions,
+  localizedStrings,
+  type SpeedDialStrings,
+  speedDialStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import type { FloatingSide } from "../positioning";
 import { createDisclosureController, type DisclosureState } from "./disclosure";
@@ -136,7 +141,7 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
     onOpenChange: options.onOpenChange,
   });
   const schedule = options.scheduler ?? pageTimers;
-  const text = localized(speedDialStrings, options);
+  const text = localizedStrings(speedDialStrings, options);
   const label = () => live(options.label) || text.strings().label;
   const opensOnHover = () => live(options.trigger ?? "click") === "hover";
   const isOpen = base.isOpen;

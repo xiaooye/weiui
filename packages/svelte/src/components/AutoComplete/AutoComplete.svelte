@@ -1,14 +1,16 @@
 <!-- Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 44fb3be0db28a218 -->
+<!-- @generated b6d56914e03fccc4 -->
 <script lang="ts">
 import {
   announceFormValue,
+  comboboxStrings as comboboxDefaults,
   createAutocompleteController,
   fieldValidityProps,
   formFieldInvalid,
   labelOf,
   sayInRegion,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import {
   bindController,
   ownerModel,
@@ -18,7 +20,6 @@ import {
 } from "../../binding/core.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { focusAfterRender, useFormReset, useSync, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import AutoCompleteList from "./AutoCompleteList.svelte";
@@ -55,7 +56,7 @@ let {
   class: className,
   ...rest
 }: AutoCompleteProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -108,8 +109,8 @@ const binding = bindController(() =>
     },
     closedContent: "unmounted",
     loop: () => loop,
-    strings: () => env.strings("combobox"),
-    locale: () => env.locale(),
+    strings: () => stringsOf(env, "combobox", comboboxDefaults),
+    locale: () => env().locale,
   }),
 );
 AutoCompleteContext.set(
@@ -143,7 +144,7 @@ useSync(
 );
 whileOn(
   () => binding.controller.isOpen() && loading,
-  () => sayInRegion(statusElement, env.strings("combobox").loading),
+  () => sayInRegion(statusElement, stringsOf(env, "combobox", comboboxDefaults).loading),
 );
 </script>
 
@@ -187,7 +188,7 @@ whileOn(
         </div>{#if loading}
           <div class="wui-autocomplete__loading">
             <span aria-hidden="true">
-              {env.strings("combobox").loading}
+              {stringsOf(env, "combobox", comboboxDefaults).loading}
             </span><span
               {...partProps(binding.controller.getLoadingProps())}
               bind:this={statusElement}
@@ -202,7 +203,7 @@ whileOn(
               {...partProps(binding.controller.getEmptyProps())}
               class="wui-autocomplete__empty"
             >
-              {emptyText ?? env.strings("combobox").empty}
+              {emptyText ?? stringsOf(env, "combobox", comboboxDefaults).empty}
             </div>
           {/if}
         {/if}

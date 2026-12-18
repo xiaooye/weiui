@@ -1,9 +1,9 @@
 // Generated from packages/core/src/blueprint/components/progress-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2920e84e0048f0da
+// @generated 0efdfc4827ef157c
 "use client";
-import { semanticPart } from "@weiui/core";
+import { progressBarStrings as progressBarDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** How far along a task is, or that it is under way. */
@@ -31,7 +31,7 @@ export interface ProgressBarProps
 
 /** How far along a task is, or that it is under way. */
 export const ProgressBar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ProgressBarProps>(function ProgressBar(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ProgressBarProps>(function ProgressBar(
     {
       value = 0,
       max = 100,
@@ -46,7 +46,7 @@ export const ProgressBar = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const { strings: progressBarStrings } = useStrings("progressBar");
+    const progressBarStrings = useGroupStrings("progressBar", progressBarDefaults);
     return (
       <div
         ref={ref}

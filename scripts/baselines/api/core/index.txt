@@ -310,6 +310,8 @@ TreeViewOptions	type
 TreeViewSelectionMode	type
 TreeViewState	type
 TreeViewStrings	type
+UnanchoredLayerOptions	type
+UnanchoredOverlayOptions	type
 WeiAttributeValue	type
 WeiCoreStrings	type
 WeiDOMProps	type
@@ -465,6 +467,7 @@ leaveElement	value
 listComponentsForFramework	value
 listboxName	value
 localized	value
+localizedStrings	value
 lockPageScroll	value
 matchesAccept	value
 matchesShortcut	value
@@ -479,6 +482,7 @@ nextFocusIndex	value
 numberInputMode	value
 openLayer	value
 openOverlays	value
+openUnanchoredLayer	value
 overlayContainer	value
 overlayContaining	value
 ownParts	value
@@ -500,6 +504,7 @@ readFormValues	value
 removeKeepingFocus	value
 resetChoiceInput	value
 resetDiagnostics	value
+resolveStrings	value
 returnFocus	value
 rgbToHsl	value
 sameCollectionItems	value
@@ -507,6 +512,7 @@ sayInRegion	value
 selectStrings	value
 semanticPart	value
 showOverlay	value
+showUnanchoredOverlay	value
 sidebarStrings	value
 sliderStrings	value
 speedDialMenuSide	value

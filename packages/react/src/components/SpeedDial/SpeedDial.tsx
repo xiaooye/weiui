@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated b8f6a463d586ec76
+// @generated 8808075b21e3e342
 "use client";
 import {
   type SpeedDialController,
@@ -79,7 +79,7 @@ export interface SpeedDialProps
 
 /** The dial: its trigger, then its menu of the actions in its default slot. */
 export const SpeedDial = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SpeedDialProps>(function SpeedDial(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SpeedDialProps>(function SpeedDial(
     {
       open,
       defaultOpen = false,
@@ -149,7 +149,7 @@ export interface SpeedDialMenuProps
 
 /** The menu of actions, shown while the dial is open; the dial renders it. */
 export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SpeedDialMenuProps>(function SpeedDialMenu(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SpeedDialMenuProps>(function SpeedDialMenu(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -204,7 +204,7 @@ export interface SpeedDialActionProps
 
 /** An action: a menu item named by its label, its icon in its default slot. */
 export const SpeedDialAction = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, SpeedDialActionProps>(function SpeedDialAction(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SpeedDialActionProps>(function SpeedDialAction(
     { label, children, className, ...rest },
     ref,
   ) {

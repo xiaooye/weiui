@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/empty-state.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5af7b048bd95295f
+// @generated ae2c0ba6ace6a2be
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -42,7 +42,7 @@ export interface EmptyStateProps
  * `action` slot); an `icon` and an `illustration` slot above.
  */
 export const EmptyState = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
     {
       title,
       description,

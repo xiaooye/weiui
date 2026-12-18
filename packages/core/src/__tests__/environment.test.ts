@@ -3,8 +3,10 @@ import {
   type EnvironmentView,
   readEnvironment,
   readEnvironmentFacts,
+  readKeyboardInset,
   serverEnvironment,
   subscribeEnvironment,
+  watchKeyboardInset,
 } from "../environment";
 
 /** A window whose media queries in `matching` match, and that reports changes to them. */
@@ -77,5 +79,24 @@ describe("environment", () => {
     expect(visual.addEventListener).toHaveBeenCalledWith("resize", expect.any(Function));
     stop();
     expect(visual.removeEventListener).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads and watches the keyboard on its own, for what needs no other fact", () => {
+    const visual = {
+      height: 500,
+      offsetTop: 40,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    const view: EnvironmentView = { innerHeight: 800, visualViewport: visual };
+    expect(readKeyboardInset(view)).toBe(260);
+    expect(readKeyboardInset(undefined)).toBe(0);
+    expect(readKeyboardInset({ innerHeight: 800 })).toBe(0);
+    const listener = vi.fn();
+    const stop = watchKeyboardInset(listener, view);
+    expect(visual.addEventListener).toHaveBeenCalledWith("scroll", listener);
+    stop();
+    expect(visual.removeEventListener).toHaveBeenCalledWith("resize", listener);
+    expect(watchKeyboardInset(listener, undefined)).toBeTypeOf("function");
   });
 });

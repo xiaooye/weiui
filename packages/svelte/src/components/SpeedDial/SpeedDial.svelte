@@ -1,13 +1,13 @@
 <!-- Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated feb20a82691dee01 -->
+<!-- @generated c1b6e9d4b07ec05f -->
 <!--
 @component
 The dial: its trigger, then its menu of the actions in its default slot.
 -->
 <script lang="ts">
 import { createSpeedDialController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { SpeedDialContext } from "./context.ts";
 import SpeedDialMenu from "./SpeedDialMenu.svelte";
 import { type SpeedDialProps } from "./types.ts";
@@ -26,7 +26,7 @@ let {
   class: className,
   ...rest
 }: SpeedDialProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 let rootElement: HTMLElement | null = $state(null);
 let triggerElement: HTMLElement | null = $state(null);
@@ -49,8 +49,8 @@ const binding = bindController(
       direction: () => direction,
       trigger: () => trigger,
       closeDelay: () => closeDelay,
-      locale: () => env.locale(),
-      strings: () => env.strings("speedDial"),
+      locale: () => env().locale,
+      strings: () => env().strings?.speedDial,
     }),
   (controller) => controller.cancelPending(),
 );

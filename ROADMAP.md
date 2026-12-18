@@ -63,10 +63,10 @@
 - ~~**新版主页**~~ —— 已取消（2026-12-18 用户决定不做）。现有主页保持原样。
 - [x] **网站对 AI 代理就绪**（2026-12-18 写完：`check:agents` 对构建后的站点核对 14 项全过，已进 `verify`；设计见 `docs/design/agent-readiness.md`；未提交；部署、DNS 记录、重扫是用户的事）（2026-12-17 用户提出，依据 Cloudflare 的诊断清单：Markdown 协商、API 目录、Link 头、MCP Server Card、WebMCP、Skills Index 等；适用项全做，不适用项写明原因）。里程碑一，与新版主页同做。细节见 `SUBAGENT-PLAN.md` 的 I-2。
 - [x] **浏览器审计的三个项目的 116 条发现已清零**（2026-12-18）：重排 66、强制颜色 48、从右到左 2，修在 CSS；其间查出并修掉 Svelte / Elements 的 Slider 不定位（Core 的 style 键写成了驼峰），加了两道防线（Core 的 style 键名测试、`Slider/thumb-is-placed-at-its-value` 场景）。主会话独立跑：十个项目 14661 条全过；`pnpm verify` 通过。`known/` 里只有 WebKit 的 5 条引擎行为 × 4 个运行时。
-- [ ] **单个组件的引入体积**（2026-12-18 闸门时量出：Vue 的 Button 单独引入 25.0 kB，生成前 0.9 kB；React 的 Dialog 37.6 kB，生成前 19.3 kB）。文案表按组件切开、绑定里读取与 Provider 分开、AI 的模块只经 `*/ai` 进入、播报与诊断按需。里程碑一。细节与目标预算见 `SUBAGENT-PLAN.md` 的 I-6。
+- [x] **单个组件的引入体积**（2026-12-18）：组件只带自己那组默认文案，Provider 只存覆盖项；“读配置”与 Provider 组件分开；不定位的浮层（Dialog、Drawer、CommandPalette）不带定位代码；React 诊断在生产构建下摇掉。打包器原样字节：vue Button 25.0→6.0 kB，react Button 15.2→5.8，react Dialog 加部件 21.0（原仅根 37.6），svelte Button 21.1→7.2，elements defineButton 18.2（下限是约 12 kB 的共享运行时，已记录的取舍）。`check:treeshake` 21 个样本（原来 Svelte 没有），`--json`，预算只降不升，守护“Button 的包不含别组文案”。主会话独立跑：`verify` 通过，浏览器十个项目 14661 条全过。
 - [ ] **运行时支持补齐**（2026-12-18 用户指出）：Elements 的 23 个视觉组件、Vue / Svelte / Elements 的 Portal；Editor、DataTable、Chart 按架构规则只在 React，总览表单列说明。完成后除这三个外全部四个运行时可用，并成为 `check:parity` 的规则。里程碑一。细节见 `SUBAGENT-PLAN.md` 的 I-5。
 - [ ] **无障碍是 WeiUI 自己的能力：组件层面保证 WCAG 2.2 AA**（2026-12-18 用户定的目标：全用 WeiUI 组件，开发者不必再担心无障碍；级别先说 AAA，随后放宽为 AA，AAA 能做到的照做并单列）。逐条对照表写明哪些由 WeiUI 保证、哪些归使用者；每条保证都有自动检查。里程碑一。细节见 `SUBAGENT-PLAN.md` 的 I-4。
-- [ ] **文档站国际化与无障碍完备**（2026-12-18 用户提出：至少中英双语；每页过无障碍检查）。里程碑一。细节见 `SUBAGENT-PLAN.md` 的 I-3。
+- [x] **文档站中英双语与自身无障碍**（2026-12-18）：英文保持原地址，中文在 `/zh`，`/en/*` 308 回无前缀；只有 `/` 按 cookie / Accept-Language 协商；`/locale` 路由由服务端记住语言。52/52 页已译（`i18n:status --strict`，译文的代码块 / 组件 / 锚点与英文页一致由脚本检查），词典 257 键两份强制一致，术语表 `apps/docs/src/i18n/GLOSSARY.md`。英文原文里 31 处与代码不符的事实已改正；无障碍声明改为属实（保证 2.2 AA，AAA 只列四条）；逐组件清单由场景数据生成。axe：53 页 × 中英 × 明暗 212 次，208 次零违规，其余 8 次是 Editor 与 Chart 两处组件层问题（记在 `docs/design/wcag.md`，归 I-4）。未验证：Cloudflare 上的重定向与 `Vary`（部署后看）；API 表格与场景标题的中文说明（规范里还没有中文）。
 - [ ] 205 个选项缺说明文字（文档现用回退描述；名单在 docs 的 `fallbackNames`）。
 - [ ] 用 Firefox 和 WebKit 实跑浏览器测试。
 - [ ] 依赖升到"最新且发布满 14 天"（含 pnpm）；加入 `svelte-check`。

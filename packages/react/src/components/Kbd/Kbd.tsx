@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/kbd.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3fc058c83eaa8361
+// @generated 943f6936acfffb06
 "use client";
-import { formatShortcut, semanticPart } from "@weiui/core";
+import { formatShortcut, kbdStrings as kbdDefaults, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { useEnvironment } from "../../headless/hooks/use-environment";
-import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** A key, or a shortcut, as the keyboard shows it. */
@@ -20,10 +20,13 @@ export interface KbdProps extends Omit<ComponentPropsWithoutRef<"kbd">, "childre
 
 /** A key, or a shortcut, as the keyboard shows it. */
 export const Kbd = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, KbdProps>(function Kbd({ shortcut, children, className, ...rest }, ref) {
+  /* @__PURE__ */ forwardRef<HTMLElement, KbdProps>(function Kbd(
+    { shortcut, children, className, ...rest },
+    ref,
+  ) {
     const platform = useEnvironment("platform");
-    const { strings: kbdStrings } = useStrings("kbd");
-    const weiui = useWeiUI();
+    const kbdStrings = useGroupStrings("kbd", kbdDefaults);
+    const format = useFormat();
     return (
       <kbd
         ref={ref}
@@ -34,10 +37,10 @@ export const Kbd = /* @__PURE__ */ Object.assign(
         {shortcut != null ? (
           <>
             <span aria-hidden="true">
-              {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.text}
+              {formatShortcut(shortcut, platform, kbdStrings, format)?.text}
             </span>
             <span className="wui-sr-only">
-              {formatShortcut(shortcut, platform, kbdStrings, weiui.format)?.label}
+              {formatShortcut(shortcut, platform, kbdStrings, format)?.label}
             </span>
           </>
         ) : (

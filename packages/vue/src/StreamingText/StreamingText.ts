@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b50b099776575f2b
+// @generated dfd214847f9bcd75
 import {
   type Block,
   type CitationRef,
@@ -18,23 +18,24 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useSync, whileOn } from "../binding/page";
+import { useSync } from "../binding/page";
 import { addStyle, partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { eachTree } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 import { CodeBlock } from "../CodeBlock/CodeBlock";
 import { MessageContext } from "../Message/Message";
 
 export const StreamingTextContext =
-  createContext<BindingOf<StreamingTextController>>("StreamingText");
+  /* @__PURE__ */ createContext<BindingOf<StreamingTextController>>("StreamingText");
 
 /**
  * Give it the text so far and whether more is coming. The `code` slot replaces how a fence
  * renders (`{ code, language, streaming }`), the `citation` slot a citation (`{ citation }`).
  */
-export const StreamingText = defineComponent({
+export const StreamingText = /* @__PURE__ */ defineComponent({
   name: "WuiStreamingText",
   inheritAttrs: false,
   props: {
@@ -103,7 +104,8 @@ export const StreamingText = defineComponent({
     }) => VNode[];
   }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const message = MessageContext.optional();
     const binding = bindController(
@@ -120,13 +122,13 @@ export const StreamingText = defineComponent({
           allowedProtocols: props.allowedProtocols,
           linkHost: props.linkHost,
           allowImage: props.allowImage,
-          announce: () => props.announce ?? env.announce(),
+          announce: () => props.announce ?? env().announce,
           announceInterval: props.announceInterval,
           announcePause: props.announcePause,
-          strings: () => env.strings("ai"),
-          locale: () => env.locale(),
-          announcer: env.announcer(),
-          reducedMotion: () => env.reducedMotion(),
+          strings: () => env().strings?.ai,
+          locale: () => env().locale,
+          announcer: env().announcer,
+          reducedMotion: () => readReducedMotion(),
         }),
       (controller) => controller.dispose(),
     );

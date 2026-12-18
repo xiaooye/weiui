@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4cb5165ae9b21db7
+// @generated 1bdb04a4e0da5d0a
 import { focusPart } from "@weiui/core";
 import {
   type ConfirmationController,
@@ -16,21 +16,21 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { trapFocus, useSync } from "../binding/page";
 import { partProps, useListens, withListener } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const ConfirmationContext = createContext<
+export const ConfirmationContext = /* @__PURE__ */ createContext<
   BindingOf<ConfirmationController> & {
     readonly title: () => string;
     readonly description: () => string | undefined;
   }
 >("Confirmation");
 
-export const Confirmation = defineComponent({
+export const Confirmation = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmation",
   inheritAttrs: false,
   props: {
@@ -62,7 +62,8 @@ export const Confirmation = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[]; details?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const root = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -83,10 +84,10 @@ export const Confirmation = defineComponent({
         focusOnAppear: () => props.focusOnAppear,
         initialFocus: () => props.initialFocus,
         announce: () => props.announce,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     ConfirmationContext.provide({
@@ -136,7 +137,7 @@ export const Confirmation = defineComponent({
 });
 
 /** The title: the confirmation's `title`, unless its content replaces it. */
-export const ConfirmationTitle = defineComponent({
+export const ConfirmationTitle = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationTitle",
   inheritAttrs: false,
   props: {
@@ -161,7 +162,7 @@ export const ConfirmationTitle = defineComponent({
  * The description (the confirmation's `description`, unless its content replaces it), then — for
  * a destructive action — "This can't be undone." Both describe the root.
  */
-export const ConfirmationDescription = defineComponent({
+export const ConfirmationDescription = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationDescription",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -198,7 +199,7 @@ export const ConfirmationDescription = defineComponent({
 });
 
 /** What the action would do: its arguments, a diff, an "always allow" checkbox. */
-export const ConfirmationDetails = defineComponent({
+export const ConfirmationDetails = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationDetails",
   inheritAttrs: false,
   props: {
@@ -213,16 +214,13 @@ export const ConfirmationDetails = defineComponent({
     const root = ConfirmationContext.use("ConfirmationDetails");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getDetailsProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getDetailsProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getDetailsProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -231,7 +229,7 @@ export const ConfirmationDetails = defineComponent({
  * The buttons (Deny, Edit when the owner edits, Approve, unless its content replaces them), while
  * the choice is pending; gone once it is made.
  */
-export const ConfirmationActions = defineComponent({
+export const ConfirmationActions = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationActions",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -254,7 +252,7 @@ export const ConfirmationActions = defineComponent({
 });
 
 /** The safe choice: first in order, first to take focus. */
-export const ConfirmationDeny = defineComponent({
+export const ConfirmationDeny = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationDeny",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -273,7 +271,7 @@ export const ConfirmationDeny = defineComponent({
 });
 
 /** Asks to edit, when the owner listens for `edit`. */
-export const ConfirmationEdit = defineComponent({
+export const ConfirmationEdit = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationEdit",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -292,7 +290,7 @@ export const ConfirmationEdit = defineComponent({
 });
 
 /** Approves: last in order; a danger button when destructive; inert while the arguments stream. */
-export const ConfirmationApprove = defineComponent({
+export const ConfirmationApprove = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationApprove",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -311,7 +309,7 @@ export const ConfirmationApprove = defineComponent({
 });
 
 /** The consumer's editor, shown once Edit was chosen. */
-export const ConfirmationEditor = defineComponent({
+export const ConfirmationEditor = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationEditor",
   inheritAttrs: false,
   props: {
@@ -327,16 +325,13 @@ export const ConfirmationEditor = defineComponent({
     return () => {
       const controller = root.read();
       if (controller.getEditorProps()?.attributes?.hidden) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getEditorProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getEditorProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getEditorProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -345,7 +340,7 @@ export const ConfirmationEditor = defineComponent({
  * The decision, once made ("Approved", "Denied" or "Edited", unless its content replaces it);
  * focus moves here when it was on a button that went.
  */
-export const ConfirmationResult = defineComponent({
+export const ConfirmationResult = /* @__PURE__ */ defineComponent({
   name: "WuiConfirmationResult",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

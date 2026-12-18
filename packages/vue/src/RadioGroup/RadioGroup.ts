@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 33f1208676790661
+// @generated c1f0b2508265dc5e
 import {
   announceFormValue,
   createRadioGroupController,
@@ -17,7 +17,7 @@ import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const RadioGroupContext = createContext<
+export const RadioGroupContext = /* @__PURE__ */ createContext<
   BindingOf<RadioGroupController> & { readonly defaultValue: () => string | undefined }
 >("RadioGroup");
 
@@ -26,7 +26,7 @@ const radioGroupVariants = {
   size: { sm: "wui-radio-group--sm", md: "", lg: "wui-radio-group--lg" },
 } as const;
 
-export const RadioGroup = defineComponent({
+export const RadioGroup = /* @__PURE__ */ defineComponent({
   name: "WuiRadioGroup",
   inheritAttrs: false,
   props: {
@@ -124,7 +124,7 @@ export const RadioGroup = defineComponent({
   },
 });
 
-export const RadioGroupItem = defineComponent({
+export const RadioGroupItem = /* @__PURE__ */ defineComponent({
   name: "WuiRadioGroupItem",
   inheritAttrs: false,
   props: {

@@ -27,6 +27,7 @@ import {
   type PlanExpr,
   type PlanNode,
   type PropPlan,
+  type ProvidedName,
   planBlueprints,
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
@@ -123,6 +124,8 @@ class ComponentPrinter {
   readonly hoisted: string[] = [];
   /** The part being printed reads the provider (`env`). */
   usesEnv = false;
+  /** The part being printed reads what the page says, once hydrated: by the reader's name. */
+  usesPage = new Set<"ReducedMotion" | "Platform">();
   /** Whether the part being printed asks whether its consumer listens to an event. */
   usesListens = false;
 
@@ -151,6 +154,45 @@ class ComponentPrinter {
   }
   binding(module: string, name: string, type = false) {
     this.imports.add(`../binding/${module}`, name, type);
+  }
+
+  /**
+   * What the provider gives, as the part reads it (`binding/config`): each a reader of its own,
+   * so the component's bundle holds only what it reads. A group of the strings is the providers'
+   * entries over the group's English defaults, which the component imports; `override`: only the
+   * providers' entries, for a controller, which has its group's defaults itself.
+   */
+  provided(name: ProvidedName, group: string | undefined, override = false): string {
+    switch (name) {
+      case "strings": {
+        this.usesEnv = true;
+        if (group === undefined)
+          throw new Error(`${this.plan.name}: provided("strings") names no group`);
+        if (override) return `env().strings?.${group}`;
+        const defaults = group === "ai" ? "AI_STRINGS" : `${group}Strings`;
+        if (group === "ai") this.imports.add("@weiui/core/ai", defaults, false);
+        else {
+          if (!this.types.exports(defaults))
+            throw new Error(`${this.plan.name}: @weiui/core exports no ${defaults}`);
+          this.core(defaults);
+        }
+        this.binding("config", "stringsOf");
+        return `stringsOf(env, ${JSON.stringify(group)}, ${defaults})`;
+      }
+      case "format":
+        this.usesEnv = true;
+        this.core("formatFor");
+        return "formatFor(env().locale)";
+      case "reducedMotion":
+        this.usesPage.add("ReducedMotion");
+        return "readReducedMotion()";
+      case "platform":
+        this.usesPage.add("Platform");
+        return "readPlatform()";
+      default:
+        this.usesEnv = true;
+        return `env().${name}`;
+    }
   }
 
   /**
@@ -325,8 +367,7 @@ class ComponentPrinter {
       case "preventDefault":
         return "event.preventDefault()";
       case "string":
-        this.usesEnv = true;
-        return `env.strings(${JSON.stringify(value.table)}).${value.key}`;
+        return `${this.provided("strings", value.table)}.${value.key}`;
       case "context":
         // Read, so that a render (or an accessor Core calls in one) follows its state.
         return this.plans.get(value.component)?.controller === undefined
@@ -338,10 +379,7 @@ class ComponentPrinter {
         this.core(value.name);
         return value.name;
       case "provided":
-        this.usesEnv = true;
-        return value.name === "strings"
-          ? `env.strings(${JSON.stringify(value.group)})`
-          : `env.${value.name}()`;
+        return this.provided(value.name, value.group);
       case "invoke":
         return `${sub(value.of)}(${value.args.map((arg) => this.expr(arg, scope)).join(", ")})`;
       case "core":
@@ -719,15 +757,15 @@ class ComponentPrinter {
       props = `addStyle(${props === "null" ? "{}" : props}, { ${style.join(", ")} })`;
     }
     if (typeof node.tag !== "string") {
-      this.binding("slots", "asChild");
+      this.binding("as-child", "asChild");
       return `asChild(${scope.children ?? "slots.default?.()"}, ${props})`;
     }
     const children = this.children(node.children ?? [], part, scope);
-    const self =
-      children === undefined ? `h(${tagText}, ${props})` : `h(${tagText}, ${props}, ${children})`;
-    if (!(node.own && part.asChild)) return self;
+    const element = (given: string) =>
+      children === undefined ? `h(${tagText}, ${given})` : `h(${tagText}, ${given}, ${children})`;
+    if (!(node.own && part.asChild)) return element(props);
     // With `asChild`, the consumer's single child takes the element's place and props.
-    this.binding("slots", "asChild");
+    this.binding("as-child", "asChild");
     // Its content is what the element would hold, the consumer's children (scoped, if they are),
     // or, where the blueprint says so (a button), the default slot alone.
     const findSlot = (nodes: readonly PlanNode[]): PlanNode | undefined => {
@@ -746,7 +784,8 @@ class ComponentPrinter {
     };
     const slotNode = findSlot(node.children ?? []);
     const content = slotNode === undefined ? "undefined" : this.node(slotNode, part, scope);
-    return `props.asChild ? asChild(${content}, ${props}) : ${self}`;
+    // The props are written once, for whichever of the two takes them.
+    return `((ownProps) => props.asChild ? asChild(${content}, ownProps) : ${element("ownProps")})(${props})`;
   }
 
   partMethod(name: string): string {
@@ -895,6 +934,7 @@ class ComponentPrinter {
   printPart(part: PartPlan): string {
     const plan = this.plan;
     this.usesEnv = false;
+    this.usesPage.clear();
     this.usesListens = false;
     const render = this.renderScope(part);
     const closure = this.closureScope(part);
@@ -995,11 +1035,7 @@ class ComponentPrinter {
       });
       // What the provider gives: read as the controller asks, so a provider's change reaches it.
       for (const given of plan.provided ?? []) {
-        this.usesEnv = true;
-        const read =
-          given.name === "strings"
-            ? `env.strings(${JSON.stringify(given.group)})`
-            : `env.${given.name}()`;
+        const read = this.provided(given.name, given.group, true);
         options.push(`${key(given.option)}: ${given.accessor ? `() => ${read}` : read}`);
       }
       const dispose =
@@ -1104,7 +1140,12 @@ class ComponentPrinter {
         options.push(`lockScroll: ${this.expr(layer.lockScroll, closure)}`);
       if (layer.dismiss !== undefined)
         options.push(`onDismiss: () => ${this.expr(layer.dismiss, closure)}()`);
-      const layerFn = `() => ({ ${options.join(", ")} })`;
+      // Core shows it; placed against nothing (a dialog, a drawer), through the function that
+      // brings no placement with it.
+      const show =
+        layer.anchor === undefined && !layer.anchored ? "showUnanchoredOverlay" : "showOverlay";
+      this.core(show);
+      const layerFn = `(element: HTMLElement) => ${show}(element, { ${options.join(", ")} })`;
       if (part.focus !== undefined) {
         this.binding("page", "useFocusMoves");
         const moves = [`open: ${openFn}`, `content: ${main}`];
@@ -1213,10 +1254,10 @@ class ComponentPrinter {
       // What is done is done as a listener's work is: actions at once, a list in order.
       const run = this.expr(effect.run, { ...closure, event: true });
       if (effect.while !== undefined) {
-        this.binding("page", "whileOn");
+        this.binding("when", "whileOn");
         setup.push(`whileOn(() => ${this.expr(effect.while, closure)}, () => ${run});`);
       } else if (effect.rises !== undefined) {
-        this.binding("page", "onRise");
+        this.binding("when", "onRise");
         setup.push(`onRise(() => ${this.expr(effect.rises, closure)}, () => {\n${run};\n});`);
       } else if (effect.afterRender) {
         this.vue("onMounted");
@@ -1350,9 +1391,13 @@ class ComponentPrinter {
     ].map((prop) => this.propDecl(prop));
     const emits = this.emits(part);
     const slots = this.slotsType(part);
+    for (const reader of this.usesPage) {
+      this.binding("config", `use${reader}`);
+      setup.unshift(`const read${reader} = use${reader}();`);
+    }
     if (this.usesEnv) {
-      this.binding("provider", "useWeiUI");
-      setup.unshift("const env = useWeiUI();");
+      this.binding("config", "useConfig");
+      setup.unshift("const env = useConfig();");
     }
     if (this.usesListens) {
       this.binding("part-props", "useListens");
@@ -1364,7 +1409,7 @@ class ComponentPrinter {
     const read = body.findIndex((line) => /^const controller = \w+\.read\(\);$/.test(line));
     if (read >= 0 && !/\bcontroller\b/.test(body.filter((_, at) => at !== read).join("\n")))
       body[read] = (body[read] as string).replace("const controller = ", "");
-    const bodyText = body.join("\n");
+    const bodyText = this.shareFallbacks(body.join("\n"), setupText);
     const all = `${setupText}\n${bodyText}`;
     const used = (name: string) => new RegExp(`\\b${name}\\b`).test(all);
     const context = ["attrs", "emit", "slots"].filter(used);
@@ -1379,7 +1424,9 @@ class ComponentPrinter {
     // inside the provider it renders, so that it speaks through that provider's announcer.
     const own = part.root && this.plan.provider === "ai";
     if (own) this.binding("provider", "withAiProvider");
-    const component = `defineComponent({
+    // Marked pure: a bundler drops a part nothing renders (and a component of which another reads
+    // only the context).
+    const component = `/* @__PURE__ */ defineComponent({
   ${options.join("\n")}
   setup(${propsParam}${context.length ? `, { ${context.join(", ")} }` : ""}) {
 ${setupText}
@@ -1388,7 +1435,43 @@ ${bodyText}
 };
   },
 })`;
-    return `${doc(part.description)}export const ${part.name} = ${own ? `withAiProvider(${component})` : component};`;
+    return `${doc(part.description)}export const ${part.name} = ${own ? `/* @__PURE__ */ withAiProvider(${component})` : component};`;
+  }
+
+  /**
+   * A render that reads the same fallback of a prop three times or more (`props.size ??
+   * buttonGroup?.size ?? "md"`, once per class it decides) reads it once, into a constant at its
+   * start. Only a chain of the prop, the contexts the setup holds and literals: each is in reach
+   * of the whole render and reads the same there.
+   */
+  shareFallbacks(body: string, setup: string): string {
+    const chain = /props\.(\w+)(?: \?\? (?:[a-z]\w*\?\.\w+|"[^"\\]*"|-?\d+))+/g;
+    const counts = new Map<string, number>();
+    for (const [text] of body.matchAll(chain)) counts.set(text, (counts.get(text) ?? 0) + 1);
+    let out = body;
+    const consts: string[] = [];
+    for (const [text, count] of counts) {
+      if (count < 3) continue;
+      const held = [...text.matchAll(/ \?\? ([a-z]\w*)\?\./g)].every(([, name]) =>
+        new RegExp(`\\bconst ${name} = \\w+Context\\.`).test(setup),
+      );
+      const name = `${(/^props\.(\w+)/.exec(text) as RegExpExecArray)[1]}Used`;
+      if (!held || new RegExp(`\\b${name}\\b`).test(`${setup}\n${body}`)) continue;
+      // Parentheses around it alone go with it; a call's (`nameColorOf(…)`) stay.
+      const grouped = (at: number) => at > 0 && /[\w)\]]/.test(out[at - 1] as string);
+      let from = 0;
+      for (;;) {
+        const at = out.indexOf(text, from);
+        if (at < 0) break;
+        const wrapped = out[at - 1] === "(" && out[at + text.length] === ")" && !grouped(at - 1);
+        const start = wrapped ? at - 1 : at;
+        const end = at + text.length + (wrapped ? 1 : 0);
+        out = `${out.slice(0, start)}${name}${out.slice(end)}`;
+        from = start + name.length;
+      }
+      consts.push(`const ${name} = ${text};`);
+    }
+    return consts.length === 0 ? out : `${consts.join("\n")}\n${out}`;
   }
 
   print(): string {
@@ -1425,7 +1508,7 @@ ${bodyText}
         : plan.controller.type;
       const type = `BindingOf<${controllerType}>${shared.length ? ` & { ${shared.join("; ")} }` : ""}`;
       head.push(
-        `export const ${this.rootContext} = createContext<${type}>(${JSON.stringify(plan.name)});`,
+        `export const ${this.rootContext} = /* @__PURE__ */ createContext<${type}>(${JSON.stringify(plan.name)});`,
       );
     }
     // The registries its parts keep, which parts of this or another component register with.
@@ -1433,7 +1516,7 @@ ${bodyText}
       this.binding("context", "createContext");
       this.binding("slots", "Registry", true);
       head.push(
-        `export const ${part.name}Registry = createContext<Registry>(${JSON.stringify(`${part.name} registry`)});`,
+        `export const ${part.name}Registry = /* @__PURE__ */ createContext<Registry>(${JSON.stringify(`${part.name} registry`)});`,
       );
     }
     // What a part provides its parts (and, a root without a controller, other components).
@@ -1454,7 +1537,7 @@ ${bodyText}
             : field;
         });
         head.push(
-          `${part.root ? "export " : ""}const ${part.name}Context = createContext<{ ${fields.join("; ")} }>(${JSON.stringify(part.name)});`,
+          `${part.root ? "export " : ""}const ${part.name}Context = /* @__PURE__ */ createContext<{ ${fields.join("; ")} }>(${JSON.stringify(part.name)});`,
         );
       }
     }

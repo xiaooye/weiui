@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ea4e0e7332f4e0d5
+// @generated 0d3bd08dae08820d
 "use client";
 import {
   type PromptInputController,
@@ -105,7 +105,7 @@ export interface PromptInputProps
  * vetoes the send, and a promise that rejects or resolves to `false` gives the text back.
  */
 export const PromptInput = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLFormElement, PromptInputProps>(function PromptInput(
+  /* @__PURE__ */ forwardRef<HTMLFormElement, PromptInputProps>(function PromptInput(
     {
       value,
       defaultValue = "",
@@ -190,34 +190,37 @@ export interface PromptInputTextareaProps
  * itself unless `hint` is false.
  */
 export const PromptInputTextarea = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLTextAreaElement, PromptInputTextareaProps>(function PromptInputTextarea(
-    { hint = true, children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(useContext(PromptInputContext), "PromptInput", "PromptInputTextarea");
-    const controller = root.controller;
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    useMeasure(textareaRef, "contentHeight", {
-      into: (reading) => controller.fit(reading),
-      while: !supportsFieldSizing(),
-      style: (measured) => ({
-        height: measured.height === undefined ? undefined : `${measured.height}px`,
-        "overflow-y": measured.overflowY,
-      }),
-    });
-    const setRef = useMemo(() => mergeRefs<HTMLTextAreaElement>(ref, textareaRef), [ref]);
-    const labelRef = useControlLabelRef<HTMLTextAreaElement>("PromptInputTextarea", setRef);
-    return (
-      <>
-        <textarea
-          ref={labelRef}
-          {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getTextareaProps(), rest)}
-          className={className}
-        />
-        {hint ? <PromptInputHint /> : null}
-      </>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLTextAreaElement, PromptInputTextareaProps>(
+    function PromptInputTextarea({ hint = true, children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(PromptInputContext),
+        "PromptInput",
+        "PromptInputTextarea",
+      );
+      const controller = root.controller;
+      const textareaRef = useRef<HTMLTextAreaElement>(null);
+      useMeasure(textareaRef, "contentHeight", {
+        into: (reading) => controller.fit(reading),
+        while: !supportsFieldSizing(),
+        style: (measured) => ({
+          height: measured.height === undefined ? undefined : `${measured.height}px`,
+          "overflow-y": measured.overflowY,
+        }),
+      });
+      const setRef = useMemo(() => mergeRefs<HTMLTextAreaElement>(ref, textareaRef), [ref]);
+      const labelRef = useControlLabelRef<HTMLTextAreaElement>("PromptInputTextarea", setRef);
+      return (
+        <>
+          <textarea
+            ref={labelRef}
+            {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getTextareaProps(), rest)}
+            className={className}
+          />
+          {hint ? <PromptInputHint /> : null}
+        </>
+      );
+    },
+  ),
   { displayName: "PromptInputTextarea" },
 );
 
@@ -234,7 +237,7 @@ export interface PromptInputHintProps extends Omit<ComponentPropsWithoutRef<"div
  * line"). The textarea renders it; render it yourself only with `hint` false on the textarea.
  */
 export const PromptInputHint = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptInputHintProps>(function PromptInputHint(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptInputHintProps>(function PromptInputHint(
     { children, className, ...rest },
     ref,
   ) {
@@ -266,7 +269,7 @@ export interface PromptInputToolbarProps
 
 /** The row under the textarea: attach and voice at its start, Send/Stop at its end. */
 export const PromptInputToolbar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, PromptInputToolbarProps>(function PromptInputToolbar(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, PromptInputToolbarProps>(function PromptInputToolbar(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -303,7 +306,7 @@ export interface PromptInputSubmitProps
  * content (an icon).
  */
 export const PromptInputSubmit = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, PromptInputSubmitProps>(function PromptInputSubmit(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, PromptInputSubmitProps>(function PromptInputSubmit(
     { children, className, ...rest },
     ref,
   ) {

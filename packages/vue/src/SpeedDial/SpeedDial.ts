@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bdb0f5a8e08e9779
+// @generated 1cce79a8621a3799
 import {
   createSpeedDialController,
   type SpeedDialController,
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
+  showOverlay,
   speedDialMenuSide,
 } from "@weiui/core";
 import {
@@ -17,14 +18,16 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useOutsidePress, useOverlayLayer, whileOn } from "../binding/page";
+import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild, createItemIndex } from "../binding/slots";
+import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 
-export const SpeedDialContext = createContext<
+export const SpeedDialContext = /* @__PURE__ */ createContext<
   BindingOf<SpeedDialController> & {
     readonly root: Ref<HTMLElement | null>;
     readonly trigger: Ref<HTMLElement | null>;
@@ -36,7 +39,7 @@ export const SpeedDialContext = createContext<
 const SpeedDialActionPlaces = createItemIndex("SpeedDialMenu");
 
 /** The dial: its trigger, then its menu of the actions in its default slot. */
-export const SpeedDial = defineComponent({
+export const SpeedDial = /* @__PURE__ */ defineComponent({
   name: "WuiSpeedDial",
   inheritAttrs: false,
   props: {
@@ -62,7 +65,7 @@ export const SpeedDial = defineComponent({
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const root = ref<HTMLElement | null>(null);
     const trigger = ref<HTMLElement | null>(null);
@@ -77,8 +80,8 @@ export const SpeedDial = defineComponent({
           direction: () => props.direction,
           trigger: () => props.trigger,
           closeDelay: () => props.closeDelay,
-          locale: () => env.locale(),
-          strings: () => env.strings("speedDial"),
+          locale: () => env().locale,
+          strings: () => env().strings?.speedDial,
         }),
       (controller) => controller.cancelPending(),
     );
@@ -114,7 +117,7 @@ export const SpeedDial = defineComponent({
 });
 
 /** The menu of actions, shown while the dial is open; the dial renders it. */
-export const SpeedDialMenu = defineComponent({
+export const SpeedDialMenu = /* @__PURE__ */ defineComponent({
   name: "WuiSpeedDialMenu",
   inheritAttrs: false,
   props: {
@@ -136,11 +139,12 @@ export const SpeedDialMenu = defineComponent({
     useOverlayLayer(
       () => root.read().isOpen(),
       () => menu.value,
-      () => ({
-        anchor: root.trigger.value,
-        side: speedDialMenuSide(root.direction()),
-        align: "center",
-      }),
+      (element: HTMLElement) =>
+        showOverlay(element, {
+          anchor: root.trigger.value,
+          side: speedDialMenuSide(root.direction()),
+          align: "center",
+        }),
     );
     whileOn(
       () => root.read().isOpen(),
@@ -150,27 +154,19 @@ export const SpeedDialMenu = defineComponent({
       const controller = root.read();
       const { nodes } = SpeedDialActionPlaces.number(slots.default?.(), [SpeedDialAction]);
       if (!controller.isOpen()) return null;
-      return props.asChild
-        ? asChild(nodes, {
-            ...partProps(controller.getMenuProps(), attrs),
-            ref: menu,
-            class: ["wui-speed-dial__menu", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getMenuProps(), attrs),
-              ref: menu,
-              class: ["wui-speed-dial__menu", attrs.class],
-            },
-            nodes,
-          );
+      return ((ownProps) => (props.asChild ? asChild(nodes, ownProps) : h("div", ownProps, nodes)))(
+        {
+          ...partProps(controller.getMenuProps(), attrs),
+          ref: menu,
+          class: ["wui-speed-dial__menu", attrs.class],
+        },
+      );
     };
   },
 });
 
 /** An action: a menu item named by its label, its icon in its default slot. */
-export const SpeedDialAction = defineComponent({
+export const SpeedDialAction = /* @__PURE__ */ defineComponent({
   name: "WuiSpeedDialAction",
   inheritAttrs: false,
   props: {

@@ -1,8 +1,10 @@
 // Generated from packages/core/src/blueprint/components/field.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a448ba3eaf8393e1
+// @generated 97084176b1dc2b7b
 import {
   createFieldController,
   type FieldController,
+  fieldStrings,
+  formStrings,
   messageOf,
   type StandardSchemaV1,
 } from "@weiui/core";
@@ -15,17 +17,18 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild, holds } from "../binding/slots";
+import { holds } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FormContext } from "../Form/Form";
 
-export const FieldContext = createContext<BindingOf<FieldController>>("Field");
+export const FieldContext = /* @__PURE__ */ createContext<BindingOf<FieldController>>("Field");
 
-export const Field = defineComponent({
+export const Field = /* @__PURE__ */ defineComponent({
   name: "WuiField",
   inheritAttrs: false,
   props: {
@@ -51,7 +54,7 @@ export const Field = defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const form = FormContext.optional();
     const hasFieldDescription = shallowRef(false);
@@ -67,8 +70,8 @@ export const Field = defineComponent({
         form: () => form?.read(),
         name: () => props.name,
         validate: () => props.validate,
-        strings: () => env.strings("form"),
-        locale: () => env.locale(),
+        strings: () => stringsOf(env, "form", formStrings),
+        locale: () => env().locale,
       }),
     );
     FieldContext.provide(binding);
@@ -103,7 +106,7 @@ export const Field = defineComponent({
             ? h(
                 "p",
                 { ...partProps(controller.getValidatingProps()), class: "wui-field__validating" },
-                env.strings("field").validating,
+                stringsOf(env, "field", fieldStrings).validating,
               )
             : null,
         ],
@@ -112,7 +115,7 @@ export const Field = defineComponent({
   },
 });
 
-export const FieldLabel = defineComponent({
+export const FieldLabel = /* @__PURE__ */ defineComponent({
   name: "WuiFieldLabel",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -138,7 +141,7 @@ export const FieldLabel = defineComponent({
   },
 });
 
-export const FieldDescription = defineComponent({
+export const FieldDescription = /* @__PURE__ */ defineComponent({
   name: "WuiFieldDescription",
   inheritAttrs: false,
   props: {
@@ -153,19 +156,13 @@ export const FieldDescription = defineComponent({
     const root = FieldContext.use("FieldDescription");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getDescriptionProps(), attrs),
-            class: ["wui-field__description", attrs.class],
-          })
-        : h(
-            "p",
-            {
-              ...partProps(controller.getDescriptionProps(), attrs),
-              class: ["wui-field__description", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild ? asChild(slots.default?.(), ownProps) : h("p", ownProps, slots.default?.()))(
+        {
+          ...partProps(controller.getDescriptionProps(), attrs),
+          class: ["wui-field__description", attrs.class],
+        },
+      );
     };
   },
 });
@@ -174,7 +171,7 @@ export const FieldDescription = defineComponent({
  * Wires its single child, a control of any kind, to the field: its ID, what describes it, its
  * validity, disabled and required state. What the child says of itself stands.
  */
-export const FieldControl = defineComponent({
+export const FieldControl = /* @__PURE__ */ defineComponent({
   name: "WuiFieldControl",
   inheritAttrs: false,
   setup(_props, { attrs, slots }) {

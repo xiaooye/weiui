@@ -129,16 +129,10 @@ const pageRegions = new WeakMap<Document, Partial<Record<LivePriority, LiveText>
 /** Hides an element from sight, and from nothing else. */
 function hideVisually(element: HTMLElement): void {
   element.className = "wui-sr-only";
-  const style = element.style;
-  style.setProperty("position", "absolute");
-  style.setProperty("inline-size", "1px");
-  style.setProperty("block-size", "1px");
-  style.setProperty("margin", "-1px");
-  style.setProperty("padding", "0");
-  style.setProperty("overflow", "hidden");
-  style.setProperty("clip-path", "inset(50%)");
-  style.setProperty("white-space", "nowrap");
-  style.setProperty("border", "0");
+  // Its own style, for a page without WeiUI's CSS. Written through the CSSOM, which a content
+  // security policy without `unsafe-inline` allows.
+  element.style.cssText =
+    "position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0";
 }
 
 function pageRegion(document: Document, priority: LivePriority): LiveText {

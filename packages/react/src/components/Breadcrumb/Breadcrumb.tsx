@@ -1,7 +1,12 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0cf7c8aea33b5d67
+// @generated 8a69073478768b8c
 "use client";
-import { semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
+import {
+  breadcrumbStrings as breadcrumbDefaults,
+  semanticPart,
+  trailEllipsisAfter,
+  trailShows,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -13,7 +18,7 @@ import {
 } from "react";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { createRegistryContext, useRegistration, useRegistry } from "../../headless/utils/registry";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Breadcrumb gives the parts inside it. */
@@ -32,12 +37,12 @@ export interface BreadcrumbProps
 }
 
 export const Breadcrumb = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
+  /* @__PURE__ */ forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
     { maxItems, children, className, ...rest },
     ref,
   ) {
     const registry = useRegistry();
-    const { strings: breadcrumbStrings } = useStrings("breadcrumb");
+    const breadcrumbStrings = useGroupStrings("breadcrumb", breadcrumbDefaults);
     return (
       <BreadcrumbRegistry.Provider value={registry}>
         <BreadcrumbContext.Provider value={{ maxItems }}>
@@ -67,7 +72,7 @@ export interface BreadcrumbItemProps
 
 /** A page of the trail: a link to it, or, for the current page, its name. */
 export const BreadcrumbItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
     { active = false, children, className, ...rest },
     ref,
   ) {
@@ -104,32 +109,35 @@ export interface BreadcrumbSeparatorProps
 
 /** What is drawn between two items: left out of the accessibility tree. */
 export const BreadcrumbSeparator = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, BreadcrumbSeparatorProps>(function BreadcrumbSeparator(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const breadcrumb = useContext(BreadcrumbContext);
-    const separatorRef = useRef<HTMLSpanElement>(null);
-    const registration = useRegistration(useContext(BreadcrumbRegistry), "separator", separatorRef);
-    const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, separatorRef), [ref]);
-    return (
-      <>
-        {trailShows(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
-          <span
-            ref={setRef}
-            {...rest}
-            aria-hidden="true"
-            className={cn("wui-breadcrumb__separator", className)}
-          >
-            {children ?? "/"}
-          </span>
-        ) : null}
-        {trailEllipsisAfter(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
-          <BreadcrumbEllipsis />
-        ) : null}
-      </>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, BreadcrumbSeparatorProps>(
+    function BreadcrumbSeparator({ children, className, ...rest }, ref) {
+      const breadcrumb = useContext(BreadcrumbContext);
+      const separatorRef = useRef<HTMLSpanElement>(null);
+      const registration = useRegistration(
+        useContext(BreadcrumbRegistry),
+        "separator",
+        separatorRef,
+      );
+      const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, separatorRef), [ref]);
+      return (
+        <>
+          {trailShows(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+            <span
+              ref={setRef}
+              {...rest}
+              aria-hidden="true"
+              className={cn("wui-breadcrumb__separator", className)}
+            >
+              {children ?? "/"}
+            </span>
+          ) : null}
+          {trailEllipsisAfter(registration.kinds, registration.index, breadcrumb?.maxItems) ? (
+            <BreadcrumbEllipsis />
+          ) : null}
+        </>
+      );
+    },
+  ),
   { displayName: "BreadcrumbSeparator" },
 );
 
@@ -140,11 +148,11 @@ export interface BreadcrumbEllipsisProps extends Omit<ComponentPropsWithoutRef<"
 
 /** The item in place of those left out. */
 export const BreadcrumbEllipsis = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, BreadcrumbEllipsisProps>(function BreadcrumbEllipsis(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbEllipsisProps>(function BreadcrumbEllipsis(
     { children, className, ...rest },
     ref,
   ) {
-    const { strings: breadcrumbStrings } = useStrings("breadcrumb");
+    const breadcrumbStrings = useGroupStrings("breadcrumb", breadcrumbDefaults);
     return (
       <li
         ref={ref}

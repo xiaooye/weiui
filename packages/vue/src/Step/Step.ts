@@ -1,17 +1,18 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 707e873ccfc90e96
+// @generated e08303e6c27538a3
 import {
   createStepperController,
   type StepperController,
   type StepperOrientation,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { partProps, useListens } from "../binding/part-props";
-import { asChild, createItemIndex } from "../binding/slots";
+import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const StepContext = createContext<BindingOf<StepperController>>("Step");
+export const StepContext = /* @__PURE__ */ createContext<BindingOf<StepperController>>("Step");
 
 /** A Step's place among Stepper's Step parts. */
 const StepPlaces = createItemIndex("Stepper");
@@ -19,7 +20,7 @@ const StepPlaces = createItemIndex("Stepper");
 /** A StepSeparator's place among Stepper's StepSeparator parts. */
 const StepSeparatorPlaces = createItemIndex("Stepper");
 
-export const Stepper = defineComponent({
+export const Stepper = /* @__PURE__ */ defineComponent({
   name: "WuiStepper",
   inheritAttrs: false,
   props: {
@@ -59,33 +60,22 @@ export const Stepper = defineComponent({
       const controller = binding.read();
       const { nodes: nodes0 } = StepPlaces.number(slots.default?.(), [Step]);
       const { nodes } = StepSeparatorPlaces.number(nodes0, [StepSeparator]);
-      return props.asChild
-        ? asChild(nodes, {
-            ...partProps(controller.getRootProps(), attrs),
-            class: [
-              "wui-stepper",
-              props.orientation === "vertical" && "wui-stepper--vertical",
-              attrs.class,
-            ],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getRootProps(), attrs),
-              class: [
-                "wui-stepper",
-                props.orientation === "vertical" && "wui-stepper--vertical",
-                attrs.class,
-              ],
-            },
-            nodes,
-          );
+      return ((ownProps) => (props.asChild ? asChild(nodes, ownProps) : h("div", ownProps, nodes)))(
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          class: [
+            "wui-stepper",
+            props.orientation === "vertical" && "wui-stepper--vertical",
+            attrs.class,
+          ],
+        },
+      );
     };
   },
 });
 
 /** One step: its indicator (its number, a check once completed), its label. */
-export const Step = defineComponent({
+export const Step = /* @__PURE__ */ defineComponent({
   name: "WuiStep",
   inheritAttrs: false,
   props: {
@@ -145,7 +135,7 @@ export const Step = defineComponent({
 });
 
 /** The line from one step to the next: completed once the stepper is past it. */
-export const StepSeparator = defineComponent({
+export const StepSeparator = /* @__PURE__ */ defineComponent({
   name: "WuiStepSeparator",
   inheritAttrs: false,
   props: {

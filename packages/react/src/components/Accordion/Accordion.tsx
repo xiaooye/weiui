@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/accordion.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0eb9e80724660926
+// @generated 16921fed72a00c1a
 "use client";
 import type { AccordionController, AccordionType } from "@weiui/core";
 import {
@@ -54,7 +54,7 @@ export interface AccordionProps
 }
 
 export const Accordion = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
     {
       type = "single",
       value,
@@ -126,7 +126,7 @@ export interface AccordionItemProps
 }
 
 export const AccordionItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
     { value, disabled = false, open, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -167,7 +167,7 @@ export interface AccordionTriggerProps
 }
 
 export const AccordionTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, AccordionTriggerProps>(function AccordionTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, AccordionTriggerProps>(function AccordionTrigger(
     { disabled, headingLevel = 3, children, className, ...rest },
     ref,
   ) {
@@ -206,7 +206,7 @@ export interface AccordionContentProps extends Omit<ComponentPropsWithoutRef<"di
 }
 
 export const AccordionContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AccordionContentProps>(function AccordionContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionContentProps>(function AccordionContent(
     { children, className, ...rest },
     ref,
   ) {

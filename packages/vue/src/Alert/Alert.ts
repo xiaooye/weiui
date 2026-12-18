@@ -1,17 +1,17 @@
 // Generated from packages/core/src/blueprint/components/alert.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 9f8706f9dbef8ef8
+// @generated 179a03083def662b
 import { type AlertController, type AlertVariant, createAlertController } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { glyph } from "../binding/glyphs";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const AlertContext = createContext<BindingOf<AlertController>>("Alert");
+export const AlertContext = /* @__PURE__ */ createContext<BindingOf<AlertController>>("Alert");
 
-export const Alert = defineComponent({
+export const Alert = /* @__PURE__ */ defineComponent({
   name: "WuiAlert",
   inheritAttrs: false,
   props: {
@@ -30,12 +30,12 @@ export const Alert = defineComponent({
     action?: () => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const binding = bindController(() =>
       createAlertController({
         color: () => props.color,
         onDismiss: () => emit("dismiss"),
-        strings: () => env.strings("alert"),
+        strings: () => env().strings?.alert,
       }),
     );
     AlertContext.provide(binding);
@@ -91,7 +91,7 @@ export const Alert = defineComponent({
 });
 
 /** Its title. */
-export const AlertTitle = defineComponent({
+export const AlertTitle = /* @__PURE__ */ defineComponent({
   name: "WuiAlertTitle",
   inheritAttrs: false,
   props: {
@@ -104,15 +104,19 @@ export const AlertTitle = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-alert__title", attrs.class] })
-        : h("h5", { ...attrs, class: ["wui-alert__title", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("h5", ownProps, slots.default?.()))({
+        ...attrs,
+        class: ["wui-alert__title", attrs.class],
+      });
     };
   },
 });
 
 /** What it says. */
-export const AlertDescription = defineComponent({
+export const AlertDescription = /* @__PURE__ */ defineComponent({
   name: "WuiAlertDescription",
   inheritAttrs: false,
   props: {
@@ -125,9 +129,10 @@ export const AlertDescription = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), { ...attrs, class: ["wui-alert__description", attrs.class] })
-        : h("p", { ...attrs, class: ["wui-alert__description", attrs.class] }, slots.default?.());
+      return ((ownProps) =>
+        props.asChild ? asChild(slots.default?.(), ownProps) : h("p", ownProps, slots.default?.()))(
+        { ...attrs, class: ["wui-alert__description", attrs.class] },
+      );
     };
   },
 });

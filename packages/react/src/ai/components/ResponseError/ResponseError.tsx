@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 225c38d2a22904a2
+// @generated b6d5a51c2d9229c4
 "use client";
 import { focusClosestOnRemoval } from "@weiui/core";
 import type { ResponseErrorController } from "@weiui/core/ai";
@@ -70,7 +70,7 @@ export interface ResponseErrorProps
 }
 
 export const ResponseError = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ResponseErrorProps>(function ResponseError(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ResponseErrorProps>(function ResponseError(
     {
       title,
       message,
@@ -148,36 +148,35 @@ export interface ResponseErrorRetryProps
  * worked), focus moves to the closest message `article`.
  */
 export const ResponseErrorRetry = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, ResponseErrorRetryProps>(function ResponseErrorRetry(
-    { children, className, ...rest },
-    ref,
-  ) {
-    const root = requireRoot(
-      useContext(ResponseErrorContext),
-      "ResponseError",
-      "ResponseErrorRetry",
-    );
-    const controller = root.controller;
-    const retryRef = useRef<HTMLButtonElement>(null);
-    const effect0 = controller.canRetry();
-    useEffect(() => {
-      if (!effect0) return undefined;
-      const release: unknown = focusClosestOnRemoval(retryRef.current, "article");
-      return typeof release === "function" ? (release as () => void) : undefined;
-    }, [effect0]);
-    const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, retryRef), [ref]);
-    const nameRef = useAccessibleNameRef<HTMLButtonElement>("ResponseErrorRetry", false, setRef);
-    if (!controller.canRetry()) return null;
-    return (
-      <button
-        ref={nameRef}
-        {...domProps<ComponentPropsWithoutRef<"button">>(controller.getRetryProps(), rest)}
-        className={className}
-      >
-        {controller.getRetryLabel()}
-      </button>
-    );
-  }),
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, ResponseErrorRetryProps>(
+    function ResponseErrorRetry({ children, className, ...rest }, ref) {
+      const root = requireRoot(
+        useContext(ResponseErrorContext),
+        "ResponseError",
+        "ResponseErrorRetry",
+      );
+      const controller = root.controller;
+      const retryRef = useRef<HTMLButtonElement>(null);
+      const effect0 = controller.canRetry();
+      useEffect(() => {
+        if (!effect0) return undefined;
+        const release: unknown = focusClosestOnRemoval(retryRef.current, "article");
+        return typeof release === "function" ? (release as () => void) : undefined;
+      }, [effect0]);
+      const setRef = useMemo(() => mergeRefs<HTMLButtonElement>(ref, retryRef), [ref]);
+      const nameRef = useAccessibleNameRef<HTMLButtonElement>("ResponseErrorRetry", false, setRef);
+      if (!controller.canRetry()) return null;
+      return (
+        <button
+          ref={nameRef}
+          {...domProps<ComponentPropsWithoutRef<"button">>(controller.getRetryProps(), rest)}
+          className={className}
+        >
+          {controller.getRetryLabel()}
+        </button>
+      );
+    },
+  ),
   { displayName: "ResponseErrorRetry" },
 );
 
@@ -189,7 +188,7 @@ export interface ResponseErrorDetailsProps
 
 /** A "Details" disclosure over the technical details (its content), shown as text. */
 export const ResponseErrorDetails = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, ResponseErrorDetailsProps>(function ResponseErrorDetails(
+  /* @__PURE__ */ forwardRef<HTMLElement, ResponseErrorDetailsProps>(function ResponseErrorDetails(
     { children, className, style, ...rest },
     ref,
   ) {

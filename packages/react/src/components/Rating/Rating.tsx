@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/rating.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bb063787c2667d74
+// @generated dfc603b4cb74a076
 "use client";
 import {
   announceFormValue,
@@ -112,7 +112,7 @@ export interface RatingProps
 }
 
 export const Rating = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, RatingProps>(function Rating(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, RatingProps>(function Rating(
     {
       max = 5,
       value,

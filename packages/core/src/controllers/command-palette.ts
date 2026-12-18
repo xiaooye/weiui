@@ -3,7 +3,7 @@ import {
   type CommandPaletteStrings,
   commandPaletteStrings,
   type LocalizedOptions,
-  localized,
+  localizedStrings,
 } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
@@ -227,7 +227,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
   options: CommandPaletteOptions<Item>,
 ): CommandPaletteController<Item> {
   const ids = createIds(component, options.id);
-  const text = localized(commandPaletteStrings, options);
+  const text = localizedStrings(commandPaletteStrings, options);
   const store = createStore<CommandPaletteState>({
     open: false,
     query: "",

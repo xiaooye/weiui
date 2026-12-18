@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/skeleton.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 041d1bac6db9c4f0
+// @generated 33965a9c1b2211f8
 import { cssLength, semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, Fragment, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -31,7 +31,7 @@ export interface SkeletonProps
  * off.
  */
 export const Skeleton = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
     {
       variant = "rect",
       visible = true,

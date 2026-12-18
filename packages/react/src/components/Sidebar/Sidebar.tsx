@@ -1,7 +1,11 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1dfad3df39f5bc81
+// @generated 1b92e857e57e81cf
 "use client";
-import { type SidebarController, textContentOf } from "@weiui/core";
+import {
+  type SidebarController,
+  sidebarStrings as sidebarDefaults,
+  textContentOf,
+} from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
   createContext,
@@ -17,7 +21,7 @@ import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Sidebar gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -48,7 +52,7 @@ export interface SidebarProps
 }
 
 export const Sidebar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, SidebarProps>(function Sidebar(
+  /* @__PURE__ */ forwardRef<HTMLElement, SidebarProps>(function Sidebar(
     {
       collapsed,
       defaultCollapsed = false,
@@ -93,7 +97,7 @@ export interface SidebarHeaderProps
 }
 
 export const SidebarHeader = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarHeaderProps>(function SidebarHeader(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarHeaderProps>(function SidebarHeader(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -122,7 +126,7 @@ export interface SidebarContentProps
 }
 
 export const SidebarContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarContentProps>(function SidebarContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarContentProps>(function SidebarContent(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -151,7 +155,7 @@ export interface SidebarFooterProps
 }
 
 export const SidebarFooter = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarFooterProps>(function SidebarFooter(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarFooterProps>(function SidebarFooter(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -176,13 +180,13 @@ export interface SidebarTriggerProps extends Omit<ComponentPropsWithoutRef<"butt
 
 /** The button that narrows and widens the sidebar: named "Toggle sidebar". */
 export const SidebarTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, SidebarTriggerProps>(function SidebarTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SidebarTriggerProps>(function SidebarTrigger(
     { children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarTrigger");
     const controller = root.controller;
-    const { strings: sidebarStrings } = useStrings("sidebar");
+    const sidebarStrings = useGroupStrings("sidebar", sidebarDefaults);
     const nameRef = useAccessibleNameRef<HTMLButtonElement>("SidebarTrigger", false, ref);
     return (
       <button
@@ -226,7 +230,7 @@ export interface SidebarItemProps
 
 /** An item: a button named by its label, which stays its name while collapsed. */
 export const SidebarItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SidebarItemProps>(function SidebarItem(
     { active = false, tooltip, icon, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -276,7 +280,7 @@ export interface SidebarGroupProps
 }
 
 export const SidebarGroup = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarGroupProps>(function SidebarGroup(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupProps>(function SidebarGroup(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -310,7 +314,7 @@ export interface SidebarGroupLabelProps
 }
 
 export const SidebarGroupLabel = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SidebarGroupLabelProps>(function SidebarGroupLabel(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupLabelProps>(function SidebarGroupLabel(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated af583ca3ae0aada2 -->
+<!-- @generated 9d0807da17dbe61d -->
 <script lang="ts">
 import { createToolCallController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ToolCallContext } from "./context.ts";
 import ToolCallApproval from "./ToolCallApproval.svelte";
 import ToolCallContent from "./ToolCallContent.svelte";
@@ -30,7 +30,8 @@ let {
   class: className,
   ...rest
 }: ToolCallProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -56,10 +57,10 @@ const binding = bindController(() =>
     maxChars: () => maxChars,
     formatValue: formatValue,
     closedContent: "unmounted",
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 ToolCallContext.set(binding);

@@ -32,6 +32,14 @@ vi.mock("../i18n", async (importOriginal) => {
       const own = actual.localized(defaults, { ...options, locale: "zh-CN" });
       return { ...own, strings: () => pseudo(own.strings()) };
     },
+    // The same, for a controller whose text takes none of the locale's rules.
+    localizedStrings: <Strings extends object>(
+      defaults: Strings,
+      options: Parameters<typeof actual.localizedStrings<Strings>>[1],
+    ) => {
+      const own = actual.localizedStrings(defaults, { ...options, locale: "zh-CN" });
+      return { ...own, strings: () => pseudo(own.strings()) };
+    },
   };
 });
 

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-number.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a2e86a21e85a6052 -->
+<!-- @generated 033f51979e20638b -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -7,9 +7,9 @@ import {
   fieldValidityProps,
   formFieldInvalid,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
 import { useDomProperties, useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { InputNumberContext } from "./context.ts";
@@ -37,7 +37,7 @@ let {
   class: className,
   ...rest
 }: InputNumberProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -66,8 +66,8 @@ const binding = bindController(() =>
     label: () => ariaLabelAttribute ?? (fieldContext?.controller ? null : undefined),
     labelledBy: () => ariaLabelledbyAttribute ?? undefined,
     inputId: () => fieldContext?.controller?.getIds()?.control,
-    locale: () => locale ?? env.locale(),
-    strings: () => env.strings("inputNumber"),
+    locale: () => locale ?? env().locale,
+    strings: () => env().strings?.inputNumber,
   }),
 );
 InputNumberContext.set(binding);

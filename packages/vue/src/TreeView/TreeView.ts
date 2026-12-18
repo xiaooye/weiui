@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fd93b32b63715138
+// @generated e1ff7bec8c19d2e7
 import {
   createTreeViewController,
   type TreeNode,
@@ -7,15 +7,16 @@ import {
   type TreeViewSelectionMode,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, useId, type VNodeChild } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { eachTree } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const TreeViewContext = createContext<BindingOf<TreeViewController>>("TreeView");
+export const TreeViewContext =
+  /* @__PURE__ */ createContext<BindingOf<TreeViewController>>("TreeView");
 
-export const TreeView = defineComponent({
+export const TreeView = /* @__PURE__ */ defineComponent({
   name: "WuiTreeView",
   inheritAttrs: false,
   props: {
@@ -63,7 +64,7 @@ export const TreeView = defineComponent({
     "update:selectedIds": (_value: readonly string[]) => true,
   },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const binding = bindController(() =>
       createTreeViewController({
@@ -81,8 +82,8 @@ export const TreeView = defineComponent({
         checkboxes: () => props.checkboxes,
         loadChildren: props.loadChildren,
         label: () => props.label,
-        locale: () => env.locale(),
-        strings: () => env.strings("treeView"),
+        locale: () => env().locale,
+        strings: () => env().strings?.treeView,
       }),
     );
     TreeViewContext.provide(binding);

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 011d54fb324b783d -->
+<!-- @generated 9f4b90f07d000bbb -->
 <!--
 @component
 Place it around a PromptInput, with the attachments' parts inside the prompt. It renders no element of its own.
@@ -10,9 +10,9 @@ import {
   type PromptAttachment as CorePromptAttachment,
   createPromptAttachmentsController,
 } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel } from "../../binding/core.svelte.ts";
 import { useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { PromptAttachmentsContext } from "./context.ts";
 import { type PromptAttachmentsProps } from "./types.ts";
 
@@ -31,7 +31,8 @@ let {
   onRetry,
   children,
 }: PromptAttachmentsProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const attachmentsModel = ownerModel(
   () => attachments,
@@ -59,10 +60,10 @@ const binding = bindController(() =>
     onReject:
       onReject !== undefined ? (rejection: FileRejection) => onReject?.(rejection) : undefined,
     onRetry: onRetry !== undefined ? (id: string) => onRetry?.(id) : undefined,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 PromptAttachmentsContext.set(binding);

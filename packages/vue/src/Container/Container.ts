@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/container.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 09e32dc3ff685416
+// @generated 037778af833eb862
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type SlotsType, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { addStyle } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 
 /** Centres its content and bounds its width. */
-export const Container = defineComponent({
+export const Container = /* @__PURE__ */ defineComponent({
   name: "WuiContainer",
   inheritAttrs: false,
   props: {
@@ -21,30 +21,15 @@ export const Container = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(
-            slots.default?.(),
-            addStyle(
-              {
-                ...semanticPart("container", "root"),
-                ...attrs,
-                class: ["wui-container", attrs.class],
-              },
-              { "max-inline-size": props.maxWidth },
-            ),
-          )
-        : h(
-            "div",
-            addStyle(
-              {
-                ...semanticPart("container", "root"),
-                ...attrs,
-                class: ["wui-container", attrs.class],
-              },
-              { "max-inline-size": props.maxWidth },
-            ),
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))(
+        addStyle(
+          { ...semanticPart("container", "root"), ...attrs, class: ["wui-container", attrs.class] },
+          { "max-inline-size": props.maxWidth },
+        ),
+      );
     };
   },
 });

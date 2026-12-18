@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6672879c4822565e
+// @generated 08bc3d3f03d98bb3
 "use client";
 import {
   announceFormValue,
@@ -7,6 +7,7 @@ import {
   type FileUploadController,
   fieldValidityProps,
   fileNames,
+  fileUploadStrings as fileUploadDefaults,
   formFieldInvalid,
   keyedEntries,
 } from "@weiui/core";
@@ -33,7 +34,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { openFilePicker, setFiles, useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What FileUpload gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -109,7 +110,7 @@ export interface FileUploadProps
 }
 
 export const FileUpload = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
     {
       accept,
       multiple = false,
@@ -138,7 +139,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
     useFormValidationState(formContext);
-    const { strings: fileUploadStrings } = useStrings("fileUpload");
+    const fileUploadStrings = useGroupStrings("fileUpload", fileUploadDefaults);
     const inputRef = useRef<HTMLInputElement>(null);
     const formAnchorRef = useRef<HTMLInputElement>(null);
     const controller = useFileUpload({

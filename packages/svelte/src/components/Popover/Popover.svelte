@@ -1,9 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5293706a09da480f -->
+<!-- @generated 5bec0fcbea87bd3e -->
 <script lang="ts">
 import { createPopoverController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { PopoverContext } from "./context.ts";
 import { type PopoverProps } from "./types.ts";
 
@@ -20,7 +20,7 @@ let {
   onOpenChange,
   children,
 }: PopoverProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -39,8 +39,8 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     closedContent: "unmounted",
-    locale: () => env.locale(),
-    strings: () => env.strings("popover"),
+    locale: () => env().locale,
+    strings: () => env().strings?.popover,
   }),
 );
 PopoverContext.set(

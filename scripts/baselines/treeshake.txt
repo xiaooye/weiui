@@ -1,8 +1,24 @@
-react: Button	16000
-react: Dialog	39600
-react: Select	14400
-react/headless: useDialog	13700
-core: createAccordionController	3600
-icons/react: Check	900
-vue: Button	26300
-elements/button: defineButton	19300
+react: Button	6100
+react: Dialog	5000
+# floor: core/layer without placement (4.5 kB), core/overlay (2.5 kB), the headless prop merging (2.0 kB)
+react: Dialog + parts	21600
+react: Select	12000
+react: Select + parts	27700
+react/headless: useDialog	4500
+core: createAccordionController	3500
+icons/react: Check	800
+# floor: the loading announcement (core/live, 1.6 kB), asChild and the Spinner it renders
+vue: Button	6200
+vue: Dialog	4900
+vue: Dialog + parts	19100
+vue: Select	11200
+vue: Select + parts	25500
+svelte: Button	7500
+svelte: Dialog	5800
+svelte: Dialog + parts	22500
+svelte: Select	12500
+svelte: Select + parts	29000
+# floor: the shared element runtime (element, render, patch: 12 kB, a recorded decision) and core/live
+elements/button: defineButton	18800
+elements/dialog: defineDialog	31000
+elements/select: defineSelect	43300

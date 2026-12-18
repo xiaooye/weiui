@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/task-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8ab4fdd85e3d81a6
+// @generated edd3fdaaac0ad87a
 "use client";
 import type { Task, TaskListAnnounce, TaskListController } from "@weiui/core/ai";
 import {
@@ -35,7 +35,7 @@ export interface TaskListProps
 }
 
 export const TaskList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, TaskListProps>(function TaskList(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, TaskListProps>(function TaskList(
     { tasks, label, announce = "failures", headingLevel = 3, children, className, ...rest },
     ref,
   ) {
@@ -87,7 +87,7 @@ export interface TaskListItemProps
  * task in progress is the current step.
  */
 export const TaskListItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, TaskListItemProps>(function TaskListItem(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, TaskListItemProps>(function TaskListItem(
     { task, children, className, ...rest },
     ref,
   ) {

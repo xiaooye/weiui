@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a554bc4dfee89058
+// @generated 14e8bb3aa45fd29a
 "use client";
 import {
   announceFormValue,
@@ -7,6 +7,7 @@ import {
   formFieldInvalid,
   labelOf,
   type SelectController,
+  selectStrings as selectDefaults,
 } from "@weiui/core";
 import {
   type ComponentPropsWithoutRef,
@@ -43,7 +44,7 @@ import { declaredItems, useCollected } from "../../headless/utils/items";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { Slot } from "../../headless/utils/slot";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Select gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -101,7 +102,7 @@ export interface SelectProps
 }
 
 export const Select = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SelectProps>(function Select(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SelectProps>(function Select(
     {
       value,
       defaultValue,
@@ -192,7 +193,7 @@ export interface SelectTriggerProps
 }
 
 export const SelectTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger(
+  /* @__PURE__ */ forwardRef<HTMLButtonElement, SelectTriggerProps>(function SelectTrigger(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -239,13 +240,13 @@ export interface SelectValueProps
 
 /** What the trigger reads: the chosen option's label, or the placeholder. */
 export const SelectValue = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, SelectValueProps>(function SelectValue(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, SelectValueProps>(function SelectValue(
     { placeholder, children, className, ...rest },
     ref,
   ) {
     const root = requireRoot(useContext(SelectContext), "Select", "SelectValue");
     const controller = root.controller;
-    const { strings: selectStrings } = useStrings("select");
+    const selectStrings = useGroupStrings("select", selectDefaults);
     return (
       <span
         ref={ref}
@@ -274,7 +275,7 @@ export interface SelectContentProps
 }
 
 export const SelectContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SelectContentProps>(function SelectContent(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -335,7 +336,7 @@ export interface SelectItemProps
 }
 
 export const SelectItem = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SelectItemProps>(function SelectItem(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SelectItemProps>(function SelectItem(
     { value, disabled = false, asChild = false, children, className, ...rest },
     ref,
   ) {

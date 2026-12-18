@@ -6,7 +6,7 @@ import {
   type SwipeDismissController,
 } from "@weiui/core";
 import { readEnvironment } from "@weiui/core/environment";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";

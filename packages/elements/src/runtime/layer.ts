@@ -2,7 +2,13 @@
  * `layer`: while open, the part's element is shown as an overlay — in the top layer and placed
  * against its anchor where the browser can, measured where it cannot (Core's `showOverlay`).
  */
-import { focusOrigin, layerSupport, type OverlayOptions, showOverlay } from "@weiui/core";
+import {
+  focusOrigin,
+  layerSupport,
+  type OverlayOptions,
+  showOverlay,
+  showUnanchoredOverlay,
+} from "@weiui/core";
 import { type Inst, isGen, type Run, type State, X } from "./element.js";
 import { isOpen, type Moves, mover, type Read } from "./moves.js";
 import { consumerAttribute, GENERATED, type Props, patch, unpatch } from "./patch.js";
@@ -34,7 +40,7 @@ export interface Layer {
  * backdrop is the consumer's `data-part` of that name, or one the element makes beside the
  * content; in the top layer the content's own `::backdrop` stands for it.
  */
-export function layer(s: State, n: Inst, spec: Layer): Run {
+function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Run {
   let was: boolean | undefined;
   let shown: HTMLElement | null = null;
   let hide: (() => void) | undefined;
@@ -120,7 +126,7 @@ export function layer(s: State, n: Inst, spec: Layer): Run {
         // Shown before focus moves in: `showModal()` would move it first.
         const active = s.h.ownerDocument.activeElement;
         const origin = focusOrigin(content);
-        hide = showOverlay(content, options);
+        hide = show(content, options);
         if (active instanceof HTMLElement && s.h.ownerDocument.activeElement !== active)
           active.focus();
         move(x, true, first, content, shown, origin);
@@ -138,4 +144,17 @@ export function layer(s: State, n: Inst, spec: Layer): Run {
       if (wrote) unpatch(wrote, false);
     },
   };
+}
+
+/** `layer`, for a part placed against an anchor (or that may be). */
+export function layer(s: State, n: Inst, spec: Layer): Run {
+  return shownWith(showOverlay, s, n, spec);
+}
+
+/**
+ * `layer`, for a part placed against nothing (a dialog, a drawer): shown through Core's
+ * `showUnanchoredOverlay`, which brings none of the placement with it.
+ */
+export function unanchoredLayer(s: State, n: Inst, spec: Layer): Run {
+  return shownWith(showUnanchoredOverlay, s, n, spec);
 }

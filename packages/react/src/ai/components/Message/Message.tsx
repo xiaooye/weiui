@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 33a7ed0d796366ef
+// @generated d36e6fa0d6e95540
 "use client";
 import type {
   MessageStatus as CoreMessageStatus,
@@ -21,7 +21,7 @@ import { useMessage } from "../../../ai/headless/conversation/Message/use-messag
 import { requireRoot } from "../../../headless/utils/diagnostics";
 import { domProps } from "../../../headless/utils/dom-props";
 import { Slot } from "../../../headless/utils/slot";
-import { useWeiUI } from "../../../provider/WeiUIProvider";
+import { useProvided } from "../../../provider/config";
 import { MessageListContext } from "../MessageList/MessageList";
 import { StreamingText } from "../StreamingText/StreamingText";
 
@@ -63,7 +63,7 @@ export interface MessageProps
  * position, Tab stop and keys are on it.
  */
 export const Message = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, MessageProps>(function Message(
+  /* @__PURE__ */ forwardRef<HTMLElement, MessageProps>(function Message(
     {
       role,
       status = "complete",
@@ -78,7 +78,7 @@ export const Message = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
+    const weiui = useProvided();
     const messageList = useContext(MessageListContext);
     const controller = useMessage({
       id: rest.id,
@@ -122,7 +122,7 @@ export interface MessageAuthorProps extends Omit<ComponentPropsWithoutRef<"div">
 
 /** The author's name, the message's name: "You" or "Assistant" by role when none is given. */
 export const MessageAuthor = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageAuthorProps>(function MessageAuthor(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageAuthorProps>(function MessageAuthor(
     { children, className, ...rest },
     ref,
   ) {
@@ -156,7 +156,7 @@ export interface MessageAvatarProps
  * or initials or an icon as content.
  */
 export const MessageAvatar = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLImageElement, MessageAvatarProps>(function MessageAvatar(
+  /* @__PURE__ */ forwardRef<HTMLImageElement, MessageAvatarProps>(function MessageAvatar(
     { src, children, className, ...rest },
     ref,
   ) {
@@ -192,7 +192,7 @@ export interface MessageStatusProps extends Omit<ComponentPropsWithoutRef<"div">
 
 /** "Sending", "Stopped", "Response failed": visible text, not a live region. Nothing otherwise. */
 export const MessageStatus = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageStatusProps>(function MessageStatus(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageStatusProps>(function MessageStatus(
     { children, className, ...rest },
     ref,
   ) {
@@ -225,7 +225,7 @@ export interface MessageActionsProps
 
 /** A group named "Message actions": copy, retry, edit, feedback. */
 export const MessageActions = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageActionsProps>(function MessageActions(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageActionsProps>(function MessageActions(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -263,7 +263,7 @@ export interface MessageTimeProps
 
 /** When it was written; the text is the consumer's. */
 export const MessageTime = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLTimeElement, MessageTimeProps>(function MessageTime(
+  /* @__PURE__ */ forwardRef<HTMLTimeElement, MessageTimeProps>(function MessageTime(
     { dateTime, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -313,7 +313,7 @@ export interface MessageBodyProps
  * part, index }`).
  */
 export const MessageBody = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageBodyProps>(function MessageBody(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageBodyProps>(function MessageBody(
     { parts, part, children, className, ...rest },
     ref,
   ) {

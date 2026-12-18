@@ -12,7 +12,6 @@ import {
   type OverlayOptions,
   partSelector,
   returnFocus,
-  showOverlay,
   type WeiUIEvent,
   watchFormReset,
   watchOutsidePress,
@@ -95,6 +94,13 @@ export function askOnEscape(
 }
 
 /**
+ * Shows an element as an overlay, and gives back what takes it out again: Core's `showOverlay`,
+ * or `showUnanchoredOverlay` for one placed against nothing. The component names which, so that
+ * a dialog brings no placement with it.
+ */
+export type ShowLayer = (content: HTMLElement, options: OverlayOptions) => () => void;
+
+/**
  * While `open()` and mounted, shows `content` as an overlay — in the top layer and anchored
  * where the browser can — for an overlay that moves no focus. One that does says so to
  * `useFocusMoves` (`layer`), which shows it between noting focus and moving it.
@@ -103,12 +109,13 @@ export function useOverlayLayer(
   open: () => boolean,
   content: () => MaybeElement,
   options: () => OverlayOptions,
+  show: ShowLayer,
 ): void {
   $effect(() => {
     const element = content();
     if (!open() || !element) return;
     const shown = options();
-    return untrack(() => showOverlay(element, shown));
+    return untrack(() => show(element, shown));
   });
 }
 
@@ -129,6 +136,8 @@ export interface FocusMoves {
    * in, as `showModal()` would move it otherwise.
    */
   layer?: () => OverlayOptions;
+  /** What shows it, when it has a `layer`. */
+  show?: ShowLayer;
   /** Asked before focus moves in, with a cancelable event: `preventDefault()` leaves it alone. */
   askEnter?: () => ((event: Event) => void) | undefined;
   /** Asked before focus moves back, with a cancelable event: `preventDefault()` leaves it alone. */
@@ -160,7 +169,7 @@ export function useFocusMoves(moves: FocusMoves): void {
       was = open;
       if (open && content) {
         before = focusOrigin(content);
-        if (moves.layer) hide = showOverlay(content, moves.layer());
+        if (moves.layer && moves.show) hide = moves.show(content, moves.layer());
         if (moves.enter === false || !allowed(moves.askEnter?.(), "openautofocus")) return;
         if (!focusFirst(focusableElements(content))) content.focus();
         return;

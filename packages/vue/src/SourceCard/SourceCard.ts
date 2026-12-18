@@ -1,19 +1,20 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3b58d9144afdee6b
+// @generated bfa77575dc31b076
 import {
   createSourceCardController,
   type SourceCardController,
   type SourcePart,
 } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const SourceCardContext = createContext<BindingOf<SourceCardController>>("SourceCard");
+export const SourceCardContext =
+  /* @__PURE__ */ createContext<BindingOf<SourceCardController>>("SourceCard");
 
-export const SourceCard = defineComponent({
+export const SourceCard = /* @__PURE__ */ defineComponent({
   name: "WuiSourceCard",
   inheritAttrs: false,
   props: {
@@ -27,7 +28,8 @@ export const SourceCard = defineComponent({
   slots: Object as SlotsType<{ icon?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const root = ref<HTMLElement | null>(null);
     const binding = bindController(() =>
@@ -37,10 +39,10 @@ export const SourceCard = defineComponent({
         onOpen: listens("open") ? () => emit("open") : undefined,
         linkTarget: props.linkTarget,
         allowedProtocols: props.allowedProtocols,
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     SourceCardContext.provide(binding);

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-suggestions.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0a6dd9d231d5d8d2
+// @generated eaa79ed8f2786fd0
 import type { CollectionItem } from "@weiui/core";
 import {
   createPromptSuggestionsController,
@@ -15,17 +15,17 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { PromptInputContext } from "../PromptInput/PromptInput";
 
 export const PromptSuggestionsContext =
-  createContext<BindingOf<PromptSuggestionsController>>("PromptSuggestions");
+  /* @__PURE__ */ createContext<BindingOf<PromptSuggestionsController>>("PromptSuggestions");
 
 /** A named group; by default a PromptSuggestion for each item. */
-export const PromptSuggestions = defineComponent({
+export const PromptSuggestions = /* @__PURE__ */ defineComponent({
   name: "WuiPromptSuggestions",
   inheritAttrs: false,
   props: {
@@ -40,7 +40,8 @@ export const PromptSuggestions = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const promptInput = PromptInputContext.optional();
     const binding = bindController(() =>
@@ -53,10 +54,10 @@ export const PromptSuggestions = defineComponent({
           ? (item: CollectionItem, action: PromptSuggestionAction) => emit("select", item, action)
           : undefined,
         prompt: () => promptInput?.read(),
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     PromptSuggestionsContext.provide(binding);
@@ -77,7 +78,7 @@ export const PromptSuggestions = defineComponent({
 });
 
 /** One suggestion's button; its label by default. */
-export const PromptSuggestion = defineComponent({
+export const PromptSuggestion = /* @__PURE__ */ defineComponent({
   name: "WuiPromptSuggestion",
   inheritAttrs: false,
   props: {

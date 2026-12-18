@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/alert.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bbcf469e7cf28a68
+// @generated a8ca94bf08c0f546
 "use client";
 import type { AlertController, AlertVariant } from "@weiui/core";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -35,7 +35,7 @@ export interface AlertProps
 }
 
 export const Alert = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, AlertProps>(function Alert(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, AlertProps>(function Alert(
     { color = "info", dismissible = false, onDismiss, icon, action, children, className, ...rest },
     ref,
   ) {
@@ -120,7 +120,7 @@ export interface AlertTitleProps
 
 /** Its title. */
 export const AlertTitle = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLHeadingElement, AlertTitleProps>(function AlertTitle(
+  /* @__PURE__ */ forwardRef<HTMLHeadingElement, AlertTitleProps>(function AlertTitle(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -151,7 +151,7 @@ export interface AlertDescriptionProps
 
 /** What it says. */
 export const AlertDescription = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, AlertDescriptionProps>(function AlertDescription(
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, AlertDescriptionProps>(function AlertDescription(
     { asChild = false, children, className, ...rest },
     ref,
   ) {

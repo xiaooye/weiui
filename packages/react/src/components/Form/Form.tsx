@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/form.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2c77820f3af97f0f
+// @generated 496f1e22baa91676
 "use client";
 import type {
   FormFirstCheck,
@@ -61,49 +61,51 @@ export interface FormProps<Schema extends StandardSchemaV1 | undefined = undefin
 }
 
 export const Form = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLFormElement, FormProps<StandardSchemaV1 | undefined>>(function Form(
-    {
-      schema,
-      nativeConstraints = true,
-      firstCheck = "submit",
-      values,
-      onValidSubmit,
-      onInvalidSubmit,
-      children,
-      className,
-      ...rest
-    },
-    ref,
-  ) {
-    const controller = useFormValidation({
-      id: rest.id,
-      schema,
-      nativeConstraints,
-      firstCheck,
-      values,
-      onValidSubmit,
-      onInvalidSubmit,
-    });
-    return (
-      <FormValidationContext.Provider value={controller}>
-        <FormContext.Provider value={{ controller }}>
-          <form
-            ref={ref}
-            {...domProps<ComponentPropsWithoutRef<"form">>(controller.getFormProps(), rest)}
-            className={cn("wui-form", className)}
-          >
-            {children}
-            <div
-              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getStatusProps())}
-              className="wui-sr-only"
+  /* @__PURE__ */ forwardRef<HTMLFormElement, FormProps<StandardSchemaV1 | undefined>>(
+    function Form(
+      {
+        schema,
+        nativeConstraints = true,
+        firstCheck = "submit",
+        values,
+        onValidSubmit,
+        onInvalidSubmit,
+        children,
+        className,
+        ...rest
+      },
+      ref,
+    ) {
+      const controller = useFormValidation({
+        id: rest.id,
+        schema,
+        nativeConstraints,
+        firstCheck,
+        values,
+        onValidSubmit,
+        onInvalidSubmit,
+      });
+      return (
+        <FormValidationContext.Provider value={controller}>
+          <FormContext.Provider value={{ controller }}>
+            <form
+              ref={ref}
+              {...domProps<ComponentPropsWithoutRef<"form">>(controller.getFormProps(), rest)}
+              className={cn("wui-form", className)}
             >
-              {controller.getState().announcement}
-            </div>
-          </form>
-        </FormContext.Provider>
-      </FormValidationContext.Provider>
-    );
-  }),
+              {children}
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getStatusProps())}
+                className="wui-sr-only"
+              >
+                {controller.getState().announcement}
+              </div>
+            </form>
+          </FormContext.Provider>
+        </FormValidationContext.Provider>
+      );
+    },
+  ),
   { displayName: "Form" },
 ) as unknown as (<Schema extends StandardSchemaV1 | undefined = undefined>(
   props: FormProps<Schema> & RefAttributes<HTMLFormElement>,
@@ -125,7 +127,7 @@ export interface FormErrorSummaryProps
  * invalid control. Hidden while there are none.
  */
 export const FormErrorSummary = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, FormErrorSummaryProps>(function FormErrorSummary(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, FormErrorSummaryProps>(function FormErrorSummary(
     { title, children, className, ...rest },
     ref,
   ) {

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e0f036d735ba0fb2 -->
+<!-- @generated ceb09ef3e73e414c -->
 <!--
 @component
 Give it the text so far and whether more is coming. The `code` slot replaces how a fence renders (`{ code, language, streaming }`), the `citation` slot a citation (`{ citation }`).
@@ -12,9 +12,9 @@ import {
   tableCellAlign,
   tightItemInlines,
 } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, type Entry, type Field, partProps } from "../../binding/core.svelte.ts";
 import { useSync, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import CodeBlock from "../CodeBlock/CodeBlock.svelte";
 import { MessageContext } from "../Message/context.ts";
 import { StreamingTextContext } from "./context.ts";
@@ -40,7 +40,8 @@ let {
   class: className,
   ...rest
 }: StreamingTextProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const messageContext = MessageContext.optional();
 const binding = bindController(
@@ -57,13 +58,13 @@ const binding = bindController(
       allowedProtocols: allowedProtocols,
       linkHost: linkHost,
       allowImage: allowImage,
-      announce: () => announce ?? env.announce(),
+      announce: () => announce ?? env().announce,
       announceInterval: announceInterval,
       announcePause: announcePause,
-      strings: () => env.strings("ai"),
-      locale: () => env.locale(),
-      announcer: env.announcer(),
-      reducedMotion: () => env.reducedMotion(),
+      strings: () => env().strings?.ai,
+      locale: () => env().locale,
+      announcer: env().announcer,
+      reducedMotion: () => envReducedMotion(),
     }),
   (controller) => controller.dispose(),
 );

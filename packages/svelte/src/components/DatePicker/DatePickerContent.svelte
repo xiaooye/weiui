@@ -1,10 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e8025861cf6843ce -->
+<!-- @generated 606bd58941536919 -->
 <!--
 @component
 The popup, which the date picker renders itself while open: its presets, then the calendar.
 -->
 <script lang="ts">
+import { showOverlay } from "@weiui/core";
 import { partProps } from "../../binding/core.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import Calendar from "../Calendar/Calendar.svelte";
@@ -26,6 +27,7 @@ useOverlayLayer(
     anchor: root.variant === "input" ? root.inputWrapperElement : root.triggerElement,
     offset: 4,
   }),
+  showOverlay,
 );
 </script>
 

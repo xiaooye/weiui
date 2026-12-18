@@ -1,13 +1,15 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b79b7d45962143ac -->
+<!-- @generated ef7c0f47d264bd16 -->
 <script lang="ts">
 import {
   announceFormValue,
   createDatePickerController,
+  datePickerStrings as datePickerDefaults,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
 } from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import {
   bindController,
   ownerModel,
@@ -16,7 +18,6 @@ import {
   withListener,
 } from "../../binding/core.svelte.ts";
 import { useFocusApply, useFormReset, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
 import { FormContext } from "../Form/context.ts";
 import { DatePickerContext } from "./context.ts";
@@ -49,7 +50,7 @@ let {
   class: className,
   ...rest
 }: DatePickerProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();
@@ -81,8 +82,8 @@ const binding = bindController(() =>
     min: () => min,
     max: () => max,
     isDateDisabled: isDateDisabled,
-    locale: () => locale ?? env.locale(),
-    strings: () => env.strings("datePicker"),
+    locale: () => locale ?? env().locale,
+    strings: () => env().strings?.datePicker,
   }),
 );
 DatePickerContext.set(
@@ -158,7 +159,7 @@ useSync(
     {#if variant === "input"}
       <div bind:this={inputWrapperElement} class="wui-date-picker__input-wrapper">
         <input
-          {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), withListener({ placeholder: placeholder ?? env.strings("datePicker").placeholder }, "oninput", (event: Event) => {
+          {...partProps(fieldValidityProps(binding.controller.getInputProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, name)), withListener({ placeholder: placeholder ?? stringsOf(env, "datePicker", datePickerDefaults).placeholder }, "oninput", (event: Event) => {
           if (event.defaultPrevented) return;
           binding.controller.input((event.currentTarget as HTMLInputElement).value);
           }))}
@@ -183,7 +184,7 @@ useSync(
             {binding.controller.getText()}
           {:else}
             <span class="wui-date-picker__placeholder">
-              {placeholder ?? env.strings("datePicker").placeholder}
+              {placeholder ?? stringsOf(env, "datePicker", datePickerDefaults).placeholder}
             </span>
           {/if}
         </button>{#if binding.controller.canClear()}

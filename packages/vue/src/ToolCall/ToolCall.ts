@@ -1,21 +1,22 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 93df14df45d0d9fd
+// @generated 7245f3ec395a088e
 import {
   type ToolCallStatus as CoreToolCallStatus,
   createToolCallController,
   type ToolCallController,
 } from "@weiui/core/ai";
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const ToolCallContext = createContext<BindingOf<ToolCallController>>("ToolCall");
+export const ToolCallContext =
+  /* @__PURE__ */ createContext<BindingOf<ToolCallController>>("ToolCall");
 
-export const ToolCall = defineComponent({
+export const ToolCall = /* @__PURE__ */ defineComponent({
   name: "WuiToolCall",
   inheritAttrs: false,
   props: {
@@ -49,7 +50,8 @@ export const ToolCall = defineComponent({
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{ default?: () => VNode[]; approval?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createToolCallController({
@@ -67,10 +69,10 @@ export const ToolCall = defineComponent({
         maxChars: () => props.maxChars,
         formatValue: props.formatValue,
         closedContent: "unmounted",
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     ToolCallContext.provide(binding);
@@ -97,7 +99,7 @@ export const ToolCall = defineComponent({
  * The disclosure button: its name says the tool, its summary and its status. Its content replaces
  * them.
  */
-export const ToolCallTrigger = defineComponent({
+export const ToolCallTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallTrigger",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -125,7 +127,7 @@ export const ToolCallTrigger = defineComponent({
 });
 
 /** The status in words, with an icon for the eye only. */
-export const ToolCallStatus = defineComponent({
+export const ToolCallStatus = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallStatus",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -144,7 +146,7 @@ export const ToolCallStatus = defineComponent({
  * Input and output (its content replaces them), rendered only while open. After them, when either
  * was shortened, a note and "Show all".
  */
-export const ToolCallContent = defineComponent({
+export const ToolCallContent = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallContent",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -175,7 +177,7 @@ export const ToolCallContent = defineComponent({
 });
 
 /** The arguments, as text: never Markdown, never HTML. Nothing when there are none. */
-export const ToolCallInput = defineComponent({
+export const ToolCallInput = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallInput",
   inheritAttrs: false,
   props: {
@@ -208,7 +210,7 @@ export const ToolCallInput = defineComponent({
 });
 
 /** The result, or the error, as text: never Markdown, never HTML. Nothing when there is none. */
-export const ToolCallOutput = defineComponent({
+export const ToolCallOutput = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallOutput",
   inheritAttrs: false,
   props: {
@@ -244,7 +246,7 @@ export const ToolCallOutput = defineComponent({
  * Where the approval (the consumer's Confirmation) goes: outside the content, visible while the
  * call awaits approval only.
  */
-export const ToolCallApproval = defineComponent({
+export const ToolCallApproval = /* @__PURE__ */ defineComponent({
   name: "WuiToolCallApproval",
   inheritAttrs: false,
   props: {
@@ -260,16 +262,13 @@ export const ToolCallApproval = defineComponent({
     return () => {
       const controller = root.read();
       if (!controller.needsApproval()) return null;
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getApprovalProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getApprovalProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getApprovalProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });

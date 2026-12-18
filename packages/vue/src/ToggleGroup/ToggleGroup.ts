@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1461406d6b9feefd
+// @generated ebf8535dafbf2607
 import {
   announceFormValue,
   createToggleGroupController,
@@ -21,15 +21,17 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { asChild, createItemIndex } from "../binding/slots";
+import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const ToggleGroupContext = createContext<BindingOf<ToggleGroupController>>("ToggleGroup");
+export const ToggleGroupContext =
+  /* @__PURE__ */ createContext<BindingOf<ToggleGroupController>>("ToggleGroup");
 
 /** The classes of ToggleGroup's variants, by prop and value. */
 const toggleGroupVariants = {
@@ -44,7 +46,7 @@ interface ToggleGroupItemFields {
 /** An item's place among ToggleGroup's items, and the props they declare. */
 const ToggleGroupItems = createItemIndex("ToggleGroup");
 
-export const ToggleGroup = defineComponent({
+export const ToggleGroup = /* @__PURE__ */ defineComponent({
   name: "WuiToggleGroup",
   inheritAttrs: false,
   props: {
@@ -179,7 +181,7 @@ export const ToggleGroup = defineComponent({
   },
 });
 
-export const ToggleGroupItem = defineComponent({
+export const ToggleGroupItem = /* @__PURE__ */ defineComponent({
   name: "WuiToggleGroupItem",
   inheritAttrs: false,
   props: {
@@ -198,19 +200,13 @@ export const ToggleGroupItem = defineComponent({
     const root = ToggleGroupContext.use("ToggleGroupItem");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-            class: ["wui-toggle-group__item", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-              class: ["wui-toggle-group__item", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
+        class: ["wui-toggle-group__item", attrs.class],
+      });
     };
   },
 });

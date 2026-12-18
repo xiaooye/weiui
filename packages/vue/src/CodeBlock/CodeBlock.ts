@@ -1,6 +1,7 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 70fb9c092f86843d
+// @generated d25a8534e4b960cf
 import {
+  AI_STRINGS,
   type CodeBlockController,
   createCodeBlockController,
   type HighlightToken,
@@ -15,20 +16,21 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { asChild } from "../binding/as-child";
+import { stringsOf, useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useMeasure } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const CodeBlockContext = createContext<BindingOf<CodeBlockController>>("CodeBlock");
+export const CodeBlockContext =
+  /* @__PURE__ */ createContext<BindingOf<CodeBlockController>>("CodeBlock");
 
 /**
  * Without content it renders the whole block: a header with the language, Copy and Wrap, then the
  * code.
  */
-export const CodeBlock = defineComponent({
+export const CodeBlock = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlock",
   inheritAttrs: false,
   props: {
@@ -65,7 +67,8 @@ export const CodeBlock = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(
       () =>
@@ -81,10 +84,10 @@ export const CodeBlock = defineComponent({
           copyText: props.copyText,
           copiedDuration: props.copiedDuration,
           onCopy: listens("copy") ? (text: string) => emit("copy", text) : undefined,
-          strings: () => env.strings("ai"),
-          locale: () => env.locale(),
-          announcer: env.announcer(),
-          reducedMotion: () => env.reducedMotion(),
+          strings: () => env().strings?.ai,
+          locale: () => env().locale,
+          announcer: env().announcer,
+          reducedMotion: () => readReducedMotion(),
         }),
       (controller) => controller.dispose(),
     );
@@ -107,7 +110,7 @@ export const CodeBlock = defineComponent({
   },
 });
 
-export const CodeBlockHeader = defineComponent({
+export const CodeBlockHeader = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockHeader",
   inheritAttrs: false,
   props: {
@@ -122,22 +125,19 @@ export const CodeBlockHeader = defineComponent({
     const root = CodeBlockContext.use("CodeBlockHeader");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getHeaderProps(), attrs),
-            class: [attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getHeaderProps(), attrs), class: [attrs.class] },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getHeaderProps(), attrs),
+        class: [attrs.class],
+      });
     };
   },
 });
 
 /** The language's name; nothing when the block has none. */
-export const CodeBlockLanguage = defineComponent({
+export const CodeBlockLanguage = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockLanguage",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -156,7 +156,7 @@ export const CodeBlockLanguage = defineComponent({
 });
 
 /** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
-export const CodeBlockCopy = defineComponent({
+export const CodeBlockCopy = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockCopy",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
@@ -174,26 +174,26 @@ export const CodeBlockCopy = defineComponent({
 });
 
 /** A toggle button: wrap long lines, or scroll them. */
-export const CodeBlockWrap = defineComponent({
+export const CodeBlockWrap = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockWrap",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(_props, { attrs, slots }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const root = CodeBlockContext.use("CodeBlockWrap");
     return () => {
       const controller = root.read();
       return h(
         "button",
         { ...partProps(controller.getWrapProps(), attrs), class: [attrs.class] },
-        slots.default?.() ?? env.strings("ai")?.["codeBlock.wrap"],
+        slots.default?.() ?? stringsOf(env, "ai", AI_STRINGS)?.["codeBlock.wrap"],
       );
     };
   },
 });
 
 /** The code, one line per `span`; a focusable, named region while it overflows without wrapping. */
-export const CodeBlockCode = defineComponent({
+export const CodeBlockCode = /* @__PURE__ */ defineComponent({
   name: "WuiCodeBlockCode",
   inheritAttrs: false,
   setup(_props, { attrs }) {

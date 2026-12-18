@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 12c248e5107decc5
+// @generated ba00730bac5fea61
 import { semanticPart } from "@weiui/core";
 import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
@@ -20,7 +20,7 @@ export interface TextProps
 
 /** Body text in one of the type scale's sizes and colours. */
 export const Text = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLParagraphElement, TextProps>(function Text(
+  /* @__PURE__ */ forwardRef<HTMLParagraphElement, TextProps>(function Text(
     { size = "base", color = "foreground", weight, as = "p", children, className, ...rest },
     ref,
   ) {

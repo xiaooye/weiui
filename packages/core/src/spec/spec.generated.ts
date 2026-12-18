@@ -1200,7 +1200,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -1442,7 +1442,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "onCopy", type: "(text: string) => void", optional: true },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -2525,7 +2525,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -4865,7 +4865,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -5028,7 +5028,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "onSubmit", type: "(submission: MessageFeedbackSubmission) => void", optional: true },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -5271,7 +5271,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -6207,7 +6207,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -6533,7 +6533,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -6688,7 +6688,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -6796,7 +6796,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -7295,7 +7295,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -7464,7 +7464,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -8194,7 +8194,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -8799,7 +8799,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -9307,7 +9307,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -10016,7 +10016,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -10967,7 +10967,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",
@@ -11123,7 +11123,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "strings",
-        type: "Live<Partial<AiStrings>>",
+        type: "Live<Partial<AiStrings> | undefined>",
         optional: true,
         default: "{}",
         description: "Strings over the English defaults.",

@@ -37,15 +37,15 @@ export interface Localized<Strings> {
 
 /**
  * The strings and the locale a controller renders with, read from its options when asked. The
- * merged table is kept while the given strings are the same object.
+ * merged table is kept while the given strings are the same object. For a controller none of
+ * whose text takes the locale's rules: it brings no formatting with it (`localized` does).
  */
-export function localized<Strings extends object>(
+export function localizedStrings<Strings extends object>(
   defaults: Strings,
   options: LocalizedOptions<Strings>,
-): Localized<Strings> {
+): Omit<Localized<Strings>, "format"> {
   let given: Partial<Strings> | undefined;
   let merged = defaults;
-  const locale = () => live(options.locale) || DEFAULT_LOCALE;
   return {
     strings: () => {
       const own = live(options.strings);
@@ -55,24 +55,64 @@ export function localized<Strings extends object>(
       }
       return merged;
     },
-    format: () => formatFor(locale()),
-    locale,
+    locale: () => live(options.locale) || DEFAULT_LOCALE,
   };
 }
 
+/** `localizedStrings`, and the locale's rules: for a controller with a number, a date or a plural in its text. */
+export function localized<Strings extends object>(
+  defaults: Strings,
+  options: LocalizedOptions<Strings>,
+): Localized<Strings> {
+  const text = localizedStrings(defaults, options);
+  return { ...text, format: () => formatFor(text.locale()) };
+}
+
+/** The group `resolveStrings` last merged for what was given: the defaults under it, and the result. */
+const resolved = /* @__PURE__ */ new WeakMap<object, readonly [defaults: object, merged: object]>();
+
 /**
- * `override` over `base`, group by group: what a nested provider does with its parent's table.
- * A group the override leaves out is the base's own object.
+ * One group's strings as a component reads them: `given` (the provider's entries of the group, a
+ * whole locale pack's or only some) over `defaults` (the group's English constant, which the
+ * component imports: only its own group reaches a page). The merged group is kept while both are
+ * the same objects, so a render reads the same object as the one before it.
+ */
+export function resolveStrings<Strings extends object>(
+  defaults: Strings,
+  given: Partial<Strings> | undefined,
+): Strings {
+  if (given === undefined) return defaults;
+  const kept = resolved.get(given);
+  if (kept?.[0] === defaults) return kept[1] as Strings;
+  const merged = { ...defaults, ...given };
+  resolved.set(given, [defaults, merged]);
+  return merged;
+}
+
+/**
+ * `override` over `base`, group by group: what a nested provider does with its parent's table,
+ * or with its parent's overrides (a provider keeps only what it was given; each component reads
+ * its group of them over its own defaults, `resolveStrings`). A group the override leaves out is
+ * the base's own object.
  */
 export function mergeStrings(
   base: WeiStrings,
   override: WeiStringsOverride | undefined,
-): WeiStrings {
+): WeiStrings;
+export function mergeStrings(
+  base: WeiStringsOverride | undefined,
+  override: WeiStringsOverride | undefined,
+): WeiStringsOverride | undefined;
+export function mergeStrings(
+  base: WeiStringsOverride | undefined,
+  override: WeiStringsOverride | undefined,
+): WeiStringsOverride | undefined {
   if (override === undefined) return base;
+  if (base === undefined) return override;
   const merged: Record<string, unknown> = { ...base };
   for (const group of Object.keys(override) as WeiStringGroup[]) {
     const entries = override[group];
     if (entries !== undefined) merged[group] = { ...base[group], ...entries };
   }
-  return merged as unknown as WeiStrings;
+  return merged as WeiStringsOverride;
 }

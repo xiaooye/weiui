@@ -8,7 +8,9 @@
 - 2026-12-18 夜：生成组件这一整波已过闸门并本地提交（提交说明以 "feat: every runtime component generated from Core blueprints" 开头）。闸门由主会话独立跑：`pnpm verify` 全部步骤通过；浏览器测试十个项目 14641 条里 14525 过、116 败——chromium、firefox、webkit、chromium-touch、reduced-motion、dark、contrast-more 七个项目全过，败的全在 reflow（66）、forced-colors（48）、rtl（2）三个审计项目，见 ROADMAP 的对应条目。
 - 运行时对等（注册表 86 个）：react 86、vue 82、svelte 82、elements 59。缺口见 I-5。
 - 2026-12-18 深夜：审计三项目的 116 条已清零并提交；浏览器十个项目 14661 条全过（主会话独立跑），`verify` 通过。`test:browser:affected` 已有（提交 `4dbe8ba8`）。
-- 接下来的顺序：I-5 + I-6 → I-3、I-4 → G 组、D-1 及其余 → 里程碑一核对 → 里程碑二。
+- 2026-12-18 凌晨后：I-6（引入体积）与 I-3（文档站双语）已完成并提交，结果见 ROADMAP。I-3 的路由与本文件下面 I-3 一节的字面写法不同，以实际为准：英文无前缀（旧地址不变、给代理的入口不变），中文 `/zh`，`/en/*` 308；语言记忆走 `/locale?to=&from=`（服务端设 cookie `wui-locale`，303 回原页）。
+- I-4 新增的组件层问题（文档站全页扫描发现）：Editor 可编辑区无名称、Chart brush 嵌套可聚焦、Field 不给 Select 触发器命名、Tooltip 贴顶不翻转；Editor / Chart 在 browser-tests 里没有测试页，要补。规范里的选项说明与场景标题需要中文（供文档站 API 表格），与 E-2 一起做。
+- 接下来的顺序：I-5（I-6 已完成） → I-3、I-4 → G 组、D-1 及其余 → 里程碑一核对 → 里程碑二。
 - `refs/backup/wave10-pre-integration`（`78bf1b9`）和 stash "parked: hand-written runtime ports" 都已无用：前者在本次提交后可删，后者作废不要恢复。删除属于破坏性操作，留给用户点头后做。
 - 已发布的包名定为 `@wx-dev/ui`（配套 `@wx-dev/ui-cli`、`@wx-dev/ui-mcp`），版本 0.1.0，首次发布步骤在 `RELEASING.md`。
 - Firefox 148 和 WebKit 26.4 已装好（Playwright 自带的解压在本机 Node 26 上会卡死，是用 Windows 的 `tar.exe` 手工解压到 `ms-playwright` 缓存的；以后重装照此办）。

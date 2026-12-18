@@ -6,7 +6,12 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
-import { type CalendarStrings, calendarStrings, type LocalizedOptions, localized } from "../i18n";
+import {
+  type CalendarStrings,
+  calendarStrings,
+  type LocalizedOptions,
+  localizedStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -244,7 +249,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   const mode = () => live(options.mode ?? "single");
   const disabled = () => live(options.disabled ?? false);
   const firstDayOfWeek = () => live(options.firstDayOfWeek ?? 0);
-  const text = localized(calendarStrings, options);
+  const text = localizedStrings(calendarStrings, options);
   const locale = text.locale;
   const today = () => options.today?.() ?? new Date();
 

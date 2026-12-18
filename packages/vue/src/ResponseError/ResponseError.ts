@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated dabb325cab4913d7
+// @generated 172ce12807ff3222
 import { focusClosestOnRemoval } from "@weiui/core";
 import { createResponseErrorController, type ResponseErrorController } from "@weiui/core/ai";
 import {
@@ -12,16 +12,17 @@ import {
   useId,
   type VNode,
 } from "vue";
+import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
-import { useSync, whileOn } from "../binding/page";
+import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { whileOn } from "../binding/when";
 
 export const ResponseErrorContext =
-  createContext<BindingOf<ResponseErrorController>>("ResponseError");
+  /* @__PURE__ */ createContext<BindingOf<ResponseErrorController>>("ResponseError");
 
-export const ResponseError = defineComponent({
+export const ResponseError = /* @__PURE__ */ defineComponent({
   name: "WuiResponseError",
   inheritAttrs: false,
   props: {
@@ -54,7 +55,8 @@ export const ResponseError = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const listens = useListens();
-    const env = useWeiUI();
+    const env = useConfig();
+    const readReducedMotion = useReducedMotion();
     const generatedId = useId();
     const binding = bindController(() =>
       createResponseErrorController({
@@ -70,10 +72,10 @@ export const ResponseError = defineComponent({
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
-        strings: () => env.strings("ai"),
-        locale: () => env.locale(),
-        announcer: env.announcer(),
-        reducedMotion: () => env.reducedMotion(),
+        strings: () => env().strings?.ai,
+        locale: () => env().locale,
+        announcer: env().announcer,
+        reducedMotion: () => readReducedMotion(),
       }),
     );
     ResponseErrorContext.provide(binding);
@@ -108,7 +110,7 @@ export const ResponseError = defineComponent({
  * Retry: `aria-disabled` and "Retrying" while under way. When it goes while focused (the retry
  * worked), focus moves to the closest message `article`.
  */
-export const ResponseErrorRetry = defineComponent({
+export const ResponseErrorRetry = /* @__PURE__ */ defineComponent({
   name: "WuiResponseErrorRetry",
   inheritAttrs: false,
   setup(_props, { attrs }) {
@@ -131,7 +133,7 @@ export const ResponseErrorRetry = defineComponent({
 });
 
 /** A "Details" disclosure over the technical details (its content), shown as text. */
-export const ResponseErrorDetails = defineComponent({
+export const ResponseErrorDetails = /* @__PURE__ */ defineComponent({
   name: "WuiResponseErrorDetails",
   inheritAttrs: false,
   slots: Object as SlotsType<{ default?: () => VNode[] }>,

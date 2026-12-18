@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/splitter.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e5727ebb95f280ea
+// @generated dc20e7291f180494
 import {
   createSplitterController,
   measureElement,
@@ -8,12 +8,14 @@ import {
   type SplitterOrientation,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { asChild, createItemIndex } from "../binding/slots";
+import { createItemIndex } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const SplitterContext = createContext<BindingOf<SplitterController>>("Splitter");
+export const SplitterContext =
+  /* @__PURE__ */ createContext<BindingOf<SplitterController>>("Splitter");
 
 /** What each SplitterPanel declares, as Splitter hands it to Core. */
 interface SplitterPanelFields {
@@ -28,7 +30,7 @@ interface SplitterPanelFields {
 /** An item's place among Splitter's items, and the props they declare. */
 const SplitterItems = createItemIndex("Splitter");
 
-export const Splitter = defineComponent({
+export const Splitter = /* @__PURE__ */ defineComponent({
   name: "WuiSplitter",
   inheritAttrs: false,
   props: {
@@ -78,27 +80,16 @@ export const Splitter = defineComponent({
         ["minSize", "maxSize", "defaultSize", "collapsible", "collapsedSize", "label"],
       );
       splitterPanelFields = fields;
-      return props.asChild
-        ? asChild(nodes, {
-            ...partProps(controller.getRootProps(), attrs),
-            class: [
-              "wui-splitter",
-              props.orientation === "vertical" && "wui-splitter--vertical",
-              attrs.class,
-            ],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getRootProps(), attrs),
-              class: [
-                "wui-splitter",
-                props.orientation === "vertical" && "wui-splitter--vertical",
-                attrs.class,
-              ],
-            },
-            nodes,
-          );
+      return ((ownProps) => (props.asChild ? asChild(nodes, ownProps) : h("div", ownProps, nodes)))(
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          class: [
+            "wui-splitter",
+            props.orientation === "vertical" && "wui-splitter--vertical",
+            attrs.class,
+          ],
+        },
+      );
     };
   },
 });
@@ -106,7 +97,7 @@ export const Splitter = defineComponent({
 /**
  * A panel of the splitter, and the separator after it (unless it is the last), which resizes it.
  */
-export const SplitterPanel = defineComponent({
+export const SplitterPanel = /* @__PURE__ */ defineComponent({
   name: "WuiSplitterPanel",
   inheritAttrs: false,
   props: {

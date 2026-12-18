@@ -1,14 +1,14 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/message.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 28c4a8649e8d6e3b -->
+<!-- @generated 2be53b0f711af50c -->
 <!--
 @component
 Give it its place among the loaded messages (`index`, from 0) inside a MessageList: the list's position, Tab stop and keys are on it.
 -->
 <script lang="ts">
 import { createMessageController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps, share } from "../../binding/core.svelte.ts";
 import { useSync, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { MessageListContext } from "../MessageList/context.ts";
 import { MessageContext } from "./context.ts";
 import { type MessageProps } from "./types.ts";
@@ -26,7 +26,8 @@ let {
   class: className,
   ...rest
 }: MessageProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 const messageListContext = MessageListContext.optional();
 const binding = bindController(() =>
@@ -36,13 +37,13 @@ const binding = bindController(() =>
     status: () => status,
     authorName: () => authorName,
     error: () => error,
-    announce: () => announce ?? env.announce(),
+    announce: () => announce ?? env().announce,
     list: () => messageListContext?.controller,
     index: () => index,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 MessageContext.set(

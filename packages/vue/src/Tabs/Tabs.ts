@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e83d4bc978b82e05
+// @generated 7e95719729a7e875
 import {
   createTabsController,
   type TabsActivationMode,
@@ -7,14 +7,14 @@ import {
   type TabsOrientation,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
+import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
 import { partProps } from "../binding/part-props";
-import { asChild } from "../binding/slots";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-export const TabsContext = createContext<BindingOf<TabsController>>("Tabs");
+export const TabsContext = /* @__PURE__ */ createContext<BindingOf<TabsController>>("Tabs");
 
-export const Tabs = defineComponent({
+export const Tabs = /* @__PURE__ */ defineComponent({
   name: "WuiTabs",
   inheritAttrs: false,
   props: {
@@ -55,22 +55,26 @@ export const Tabs = defineComponent({
     TabsContext.provide(binding);
     return () => {
       const controller = binding.read();
-      return props.asChild
-        ? asChild(slots.default?.({ value: props.modelValue ?? binding.state.value.value }), {
-            ...partProps(controller.getRootProps(), attrs),
-            class: ["wui-tabs", attrs.class],
-          })
-        : h(
-            "div",
-            { ...partProps(controller.getRootProps(), attrs), class: ["wui-tabs", attrs.class] },
-            slots.default?.({ value: props.modelValue ?? binding.state.value.value }),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(
+              slots.default?.({ value: props.modelValue ?? binding.state.value.value }),
+              ownProps,
+            )
+          : h(
+              "div",
+              ownProps,
+              slots.default?.({ value: props.modelValue ?? binding.state.value.value }),
+            ))({
+        ...partProps(controller.getRootProps(), attrs),
+        class: ["wui-tabs", attrs.class],
+      });
     };
   },
 });
 
 /** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
-export const TabsList = defineComponent({
+export const TabsList = /* @__PURE__ */ defineComponent({
   name: "WuiTabsList",
   inheritAttrs: false,
   props: {
@@ -85,24 +89,18 @@ export const TabsList = defineComponent({
     const root = TabsContext.use("TabsList");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getListProps(), attrs),
-            class: ["wui-tabs__list", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getListProps(), attrs),
-              class: ["wui-tabs__list", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getListProps(), attrs),
+        class: ["wui-tabs__list", attrs.class],
+      });
     };
   },
 });
 
-export const TabsTrigger = defineComponent({
+export const TabsTrigger = /* @__PURE__ */ defineComponent({
   name: "WuiTabsTrigger",
   inheritAttrs: false,
   props: {
@@ -120,24 +118,18 @@ export const TabsTrigger = defineComponent({
     const root = TabsContext.use("TabsTrigger");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getTriggerProps(props.value, props.disabled), attrs),
-            class: ["wui-tabs__trigger", attrs.class],
-          })
-        : h(
-            "button",
-            {
-              ...partProps(controller.getTriggerProps(props.value, props.disabled), attrs),
-              class: ["wui-tabs__trigger", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("button", ownProps, slots.default?.()))({
+        ...partProps(controller.getTriggerProps(props.value, props.disabled), attrs),
+        class: ["wui-tabs__trigger", attrs.class],
+      });
     };
   },
 });
 
-export const TabsContent = defineComponent({
+export const TabsContent = /* @__PURE__ */ defineComponent({
   name: "WuiTabsContent",
   inheritAttrs: false,
   props: {
@@ -154,19 +146,13 @@ export const TabsContent = defineComponent({
     const root = TabsContext.use("TabsContent");
     return () => {
       const controller = root.read();
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...partProps(controller.getContentProps(props.value), attrs),
-            class: ["wui-tabs__content", attrs.class],
-          })
-        : h(
-            "div",
-            {
-              ...partProps(controller.getContentProps(props.value), attrs),
-              class: ["wui-tabs__content", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("div", ownProps, slots.default?.()))({
+        ...partProps(controller.getContentProps(props.value), attrs),
+        class: ["wui-tabs__content", attrs.class],
+      });
     };
   },
 });

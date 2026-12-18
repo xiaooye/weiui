@@ -9,7 +9,7 @@ import { type AiStrings, type AiTextKey, type AiTextValues, aiText } from "./str
  */
 export interface AiControllerOptions {
   /** Strings over the English defaults. @default {} */
-  strings?: Live<Partial<AiStrings>>;
+  strings?: Live<Partial<AiStrings> | undefined>;
   /** @default "en" */
   locale?: Live<string>;
   /** Where the controller speaks; without one it announces nothing. */
@@ -25,5 +25,5 @@ export function aiTextFor(
   options: Pick<AiControllerOptions, "strings" | "locale">,
 ): (key: AiTextKey, values?: AiTextValues) => string {
   return (key, values) =>
-    aiText(key, values, live(options.strings ?? {}), live(options.locale ?? "en"));
+    aiText(key, values, live(options.strings) ?? {}, live(options.locale ?? "en"));
 }

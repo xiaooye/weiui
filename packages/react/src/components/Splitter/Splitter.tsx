@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/splitter.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated bdf6859a315da5e0
+// @generated 690489cad61cb30b
 "use client";
 import type { SplitterController, SplitterOrientation } from "@weiui/core";
 import {
@@ -65,7 +65,7 @@ export interface SplitterProps
 }
 
 export const Splitter = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SplitterProps>(function Splitter(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterProps>(function Splitter(
     {
       orientation = "horizontal",
       sizes,
@@ -155,7 +155,7 @@ export interface SplitterPanelProps
  * A panel of the splitter, and the separator after it (unless it is the last), which resizes it.
  */
 export const SplitterPanel = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, SplitterPanelProps>(function SplitterPanel(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterPanelProps>(function SplitterPanel(
     {
       minSize = 10,
       maxSize = 90,

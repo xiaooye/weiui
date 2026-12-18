@@ -1,11 +1,11 @@
 // Generated from packages/core/src/blueprint/components/timeline.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0c02bbe4971ecac4
+// @generated fedc636fa44d27c9
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
 /** Events in order, each a `TimelineItem`. */
-export const Timeline = defineComponent({
+export const Timeline = /* @__PURE__ */ defineComponent({
   name: "WuiTimeline",
   inheritAttrs: false,
   props: {
@@ -26,23 +26,15 @@ export const Timeline = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("timeline", "root"),
-            ...attrs,
-            "data-mode": props.mode,
-            class: ["wui-timeline", attrs.class],
-          })
-        : h(
-            "ol",
-            {
-              ...semanticPart("timeline", "root"),
-              ...attrs,
-              "data-mode": props.mode,
-              class: ["wui-timeline", attrs.class],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("ol", ownProps, slots.default?.()))({
+        ...semanticPart("timeline", "root"),
+        ...attrs,
+        "data-mode": props.mode,
+        class: ["wui-timeline", attrs.class],
+      });
     };
   },
 });
@@ -51,7 +43,7 @@ export const Timeline = defineComponent({
  * One event: its title, a description and a time (props or slots of those names); a `dot` slot
  * replaces the dot.
  */
-export const TimelineItem = defineComponent({
+export const TimelineItem = /* @__PURE__ */ defineComponent({
   name: "WuiTimelineItem",
   inheritAttrs: false,
   props: {

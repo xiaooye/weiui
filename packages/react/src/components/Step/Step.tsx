@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated ae70a9c188fb4a8f
+// @generated cecb5641d54151b1
 "use client";
 import type { StepperController, StepperOrientation } from "@weiui/core";
 import {
@@ -56,7 +56,7 @@ export interface StepperProps
 }
 
 export const Stepper = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, StepperProps>(function Stepper(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, StepperProps>(function Stepper(
     {
       activeStep,
       defaultActiveStep = 0,
@@ -136,7 +136,7 @@ export interface StepProps
 
 /** One step: its indicator (its number, a check once completed), its label. */
 export const Step = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, StepProps>(function Step(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, StepProps>(function Step(
     {
       index,
       label,
@@ -193,7 +193,7 @@ export interface StepSeparatorProps
 
 /** The line from one step to the next: completed once the stepper is past it. */
 export const StepSeparator = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, StepSeparatorProps>(function StepSeparator(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, StepSeparatorProps>(function StepSeparator(
     { index, children, className, ...rest },
     ref,
   ) {

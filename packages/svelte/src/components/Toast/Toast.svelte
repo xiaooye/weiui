@@ -1,10 +1,10 @@
 <!-- Generated from packages/core/src/blueprint/components/toast.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 00a74c228ae4f58d -->
+<!-- @generated d1819f583e58f0cd -->
 <script lang="ts">
 import { createToastController, toastWords } from "@weiui/core";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps } from "../../binding/core.svelte.ts";
 import { whileActive, whileOn } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { ToasterContext } from "../Toaster/context.ts";
 import { ToastContext } from "./context.ts";
 import { type ToastProps } from "./types.ts";
@@ -23,7 +23,8 @@ let {
   class: className,
   ...rest
 }: ToastProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const toasterContext = ToasterContext.optional();
 let elementElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
@@ -31,9 +32,9 @@ const binding = bindController(() =>
     duration: () => duration,
     onDismiss: () => onDismiss?.(),
     urgent: () => variant === "destructive" || variant === "warning",
-    reducedMotion: () => env.reducedMotion(),
-    locale: () => env.locale(),
-    strings: () => env.strings("toast"),
+    reducedMotion: () => envReducedMotion(),
+    locale: () => env().locale,
+    strings: () => env().strings?.toast,
   }),
 );
 ToastContext.set(binding);

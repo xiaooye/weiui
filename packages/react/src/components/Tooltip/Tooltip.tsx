@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 6f933118d03c1a92
+// @generated a32d18cb78494886
 "use client";
 import type { TooltipController } from "@weiui/core";
 import {
@@ -106,7 +106,7 @@ export interface TooltipTriggerProps extends Omit<ComponentPropsWithoutRef<"div"
  * takes the trigger's props.
  */
 export const TooltipTrigger = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, TooltipTriggerProps>(function TooltipTrigger(
+  /* @__PURE__ */ forwardRef<HTMLElement, TooltipTriggerProps>(function TooltipTrigger(
     { "aria-describedby": attrAriaDescribedby, children, className, ...rest },
     ref,
   ) {
@@ -147,7 +147,7 @@ export interface TooltipContentProps
 }
 
 export const TooltipContent = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, TooltipContentProps>(function TooltipContent(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, TooltipContentProps>(function TooltipContent(
     { to = "body", inline = false, asChild = false, children, className, ...rest },
     ref,
   ) {
@@ -195,7 +195,7 @@ export interface TooltipArrowProps
 
 /** An arrow on the edge that faces the trigger, pointing at its middle. */
 export const TooltipArrow = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLSpanElement, TooltipArrowProps>(function TooltipArrow(
+  /* @__PURE__ */ forwardRef<HTMLSpanElement, TooltipArrowProps>(function TooltipArrow(
     { size = 8, children, className, ...rest },
     ref,
   ) {

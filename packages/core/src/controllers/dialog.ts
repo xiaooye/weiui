@@ -1,5 +1,10 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
-import { type DialogStrings, dialogStrings, type LocalizedOptions, localized } from "../i18n";
+import {
+  type DialogStrings,
+  dialogStrings,
+  type LocalizedOptions,
+  localizedStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import {
   createDisclosureController,
@@ -47,7 +52,7 @@ export function createDialogController(options: DialogOptions): DialogController
   const component = options.component ?? "dialog";
   const base = createDisclosureController({ ...options, component });
   const ids = createIds(component, options.id);
-  const text = localized(dialogStrings, options);
+  const text = localizedStrings(dialogStrings, options);
   const isModal = () => live(options.modal ?? true);
   return {
     ...base,

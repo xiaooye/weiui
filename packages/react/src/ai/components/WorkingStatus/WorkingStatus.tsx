@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/working-status.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated e97ade15819911d2
+// @generated 374e4d72b7bbaa67
 "use client";
 import type { WorkingStatusController } from "@weiui/core/ai";
 import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
@@ -37,7 +37,7 @@ export interface WorkingStatusProps
 }
 
 export const WorkingStatus = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, WorkingStatusProps>(function WorkingStatus(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, WorkingStatusProps>(function WorkingStatus(
     {
       label,
       active = true,

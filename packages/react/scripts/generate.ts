@@ -566,6 +566,23 @@ class ComponentPrinter {
     if (!type && /^use[A-Z]/.test(name)) this.client = true;
     this.imports.add(module, name, type);
   }
+  /**
+   * A group of the strings table, as the part reads it: the providers' entries over the group's
+   * English defaults, which the component imports itself (only its own group reaches a page).
+   */
+  groupStrings(group: string): string {
+    const defaults = `${low(group)}Strings`;
+    if (!this.types.exports(defaults))
+      throw new Error(`${this.plan.name}: @weiui/core exports no ${defaults}`);
+    this.core(defaults, false, `${low(group)}Defaults`);
+    this.from("../../provider/config", "useGroupStrings");
+    this.need(
+      defaults,
+      `const ${defaults} = useGroupStrings(${JSON.stringify(group)}, ${low(group)}Defaults);`,
+    );
+    return defaults;
+  }
+
   /** A hook call the part makes before anything else, once. */
   need(name: string, statement: string) {
     if (this.preludeNames.has(name)) return;
@@ -794,10 +811,7 @@ class ComponentPrinter {
       case "preventDefault":
         return "event.preventDefault()";
       case "string": {
-        this.from("../../provider/WeiUIProvider", "useStrings");
-        const name = `${low(value.table)}Strings`;
-        this.need(name, `const { strings: ${name} } = useStrings(${JSON.stringify(value.table)});`);
-        return `${name}.${value.key}`;
+        return `${this.groupStrings(value.table)}.${value.key}`;
       }
       case "context": {
         const other = this.plans.get(value.component);
@@ -826,15 +840,7 @@ class ComponentPrinter {
           this.need("aiStrings", "const { strings: aiStrings } = useAiConfig();");
           return "aiStrings";
         }
-        if (value.name === "strings") {
-          this.from("../../provider/WeiUIProvider", "useStrings");
-          const name = `${low(value.group ?? "")}Strings`;
-          this.need(
-            name,
-            `const { strings: ${name} } = useStrings(${JSON.stringify(value.group)});`,
-          );
-          return name;
-        }
+        if (value.name === "strings") return this.groupStrings(value.group ?? "");
         // A fact of the page, not of the provider: the headless environment hook keeps it current.
         if (value.name === "platform" || value.name === "reducedMotion") {
           this.from("../../headless/hooks/use-environment", "useEnvironment");
@@ -844,8 +850,14 @@ class ComponentPrinter {
           );
           return value.name;
         }
-        this.from("../../provider/WeiUIProvider", "useWeiUI");
-        this.need("weiui", "const weiui = useWeiUI();");
+        // The locale's rules: a hook of their own, so that only a component that formats has them.
+        if (value.name === "format") {
+          this.from("../../provider/config", "useFormat");
+          this.need("format", "const format = useFormat();");
+          return "format";
+        }
+        this.from("../../provider/config", "useProvided");
+        this.need("weiui", "const weiui = useProvided();");
         return `weiui.${value.name}`;
       }
       case "invoke":
@@ -1564,7 +1576,7 @@ class ComponentPrinter {
     return `${doc(part.description)}export interface ${propsType} extends ${omit === "" ? base : `Omit<${base}, ${omit}>`} {\n${fields.join("\n")}\n}
 
 ${doc(part.description)}export const ${part.name} = /* @__PURE__ */ Object.assign(
-  forwardRef<ComponentRef<typeof ${node.part}>, ${propsType}>(function ${part.name}({ ${destructured.join(", ")} }, ref) {
+  /* @__PURE__ */ forwardRef<ComponentRef<typeof ${node.part}>, ${propsType}>(function ${part.name}({ ${destructured.join(", ")} }, ref) {
 ${this.prelude.join("\n")}
 return ${body};
   }),
@@ -2121,7 +2133,7 @@ return ${body};
       this.from("../../ai/headless/shared/ai-provider-when-alone", "AiProviderWhenAlone");
     const printed = ownsProvider ? `${part.name}Own` : part.name;
     const own = `${ownsProvider ? "" : `${doc(part.description)}export `}const ${printed} = /* @__PURE__ */ Object.assign(
-  ${elementless ? "" : `forwardRef<${refType}, ${propsType}${generic === "" ? "" : `<${bounds.join(", ")}>`}>(`}function ${printed}({ ${destructured.join(", ")} }${elementless ? `: ${propsType}` : ", ref"}) {
+  ${elementless ? "" : `/* @__PURE__ */ forwardRef<${refType}, ${propsType}${generic === "" ? "" : `<${bounds.join(", ")}>`}>(`}function ${printed}({ ${destructured.join(", ")} }${elementless ? `: ${propsType}` : ", ref"}) {
 ${statements}
 ${when}return ${body.startsWith("asChild") ? `(${body})` : body};
   }${elementless ? "" : ")"},
@@ -2133,7 +2145,7 @@ ${when}return ${body.startsWith("asChild") ? `(${body})` : body};
 ${own}
 
 ${doc(part.description)}export const ${part.name} = /* @__PURE__ */ Object.assign(
-  forwardRef<${refType}, ${propsType}>(function ${part.name}(props, ref) {
+  /* @__PURE__ */ forwardRef<${refType}, ${propsType}>(function ${part.name}(props, ref) {
     return (
       <AiProviderWhenAlone announce={props.announce}>
         <${printed} {...props} ref={ref} />
@@ -2491,8 +2503,11 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
         lines.push(`const ${layer.backdrop}Ref = useRef<HTMLDivElement>(null);`);
         options.push(`backdrop: ${layer.backdrop}Ref`);
       }
-      this.from(PAGE_HOOKS.useOverlayLayer as string, "useOverlayLayer");
-      const call = `useOverlayLayer(${main}, ${openText}, { ${options.join(", ")} });`;
+      // Placed against nothing (a dialog, a drawer): the hook that brings no placement with it.
+      const hook =
+        layer.anchor === undefined && !layer.anchored ? "useUnanchoredLayer" : "useOverlayLayer";
+      this.from(PAGE_HOOKS.useOverlayLayer as string, hook);
+      const call = `${hook}(${main}, ${openText}, { ${options.join(", ")} });`;
       lines.push(layer.portal ? `const { native } = ${call}` : call);
     }
     const apply = part.focus?.apply;

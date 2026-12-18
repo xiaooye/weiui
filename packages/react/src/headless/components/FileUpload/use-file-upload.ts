@@ -4,7 +4,7 @@ import {
   type FileUploadController,
 } from "@weiui/core";
 import { useEffect } from "react";
-import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
+import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseFileUploadOptions {

@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b76be23a462432b0 -->
+<!-- @generated a9ca32ded379fce4 -->
 <script lang="ts">
 import { focusPart, trapFocus } from "@weiui/core";
 import { createConfirmationController } from "@weiui/core/ai";
+import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, partProps, share, withListener } from "../../binding/core.svelte.ts";
 import { onPage, useSync } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import ConfirmationActions from "./ConfirmationActions.svelte";
 import ConfirmationDescription from "./ConfirmationDescription.svelte";
 import ConfirmationDetails from "./ConfirmationDetails.svelte";
@@ -36,7 +36,8 @@ let {
   class: className,
   ...rest
 }: ConfirmationProps = $props();
-const env = useWeiUI();
+const env = useConfig();
+const envReducedMotion = useReducedMotion();
 const generatedId = $props.id();
 let rootElement: HTMLElement | null = $state(null);
 const binding = bindController(() =>
@@ -57,10 +58,10 @@ const binding = bindController(() =>
     focusOnAppear: () => focusOnAppear,
     initialFocus: () => initialFocus,
     announce: () => announce,
-    strings: () => env.strings("ai"),
-    locale: () => env.locale(),
-    announcer: env.announcer(),
-    reducedMotion: () => env.reducedMotion(),
+    strings: () => env().strings?.ai,
+    locale: () => env().locale,
+    announcer: env().announcer,
+    reducedMotion: () => envReducedMotion(),
   }),
 );
 ConfirmationContext.set(

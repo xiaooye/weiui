@@ -1,10 +1,15 @@
 <!-- Generated from packages/core/src/blueprint/components/chip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1ae1bb8c0d301656 -->
+<!-- @generated 55c667cc36836280 -->
 <script lang="ts">
-import { removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
+import {
+  chipStrings as chipDefaults,
+  removeKeepingFocus,
+  semanticPart,
+  textContentOf,
+} from "@weiui/core";
+import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { withListener } from "../../binding/core.svelte.ts";
 import { afterRender } from "../../binding/page.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { type ChipProps } from "./types.ts";
 
 let {
@@ -19,7 +24,7 @@ let {
   style,
   ...rest
 }: ChipProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 let chipElement: HTMLElement | null = $state(null);
 let rootElement: HTMLElement | null = $state(null);
 let labelElement: HTMLElement | null = $state(null);
@@ -82,7 +87,7 @@ const variants = {
         removeKeepingFocus(chipElement ?? rootElement, () => onRemove?.());
         })}
         type="button"
-        aria-label={env.strings("chip")?.remove(localLabel)}
+        aria-label={stringsOf(env, "chip", chipDefaults)?.remove(localLabel)}
         class="wui-chip__remove"
       >
         ×
@@ -118,7 +123,7 @@ const variants = {
         removeKeepingFocus(chipElement ?? rootElement, () => onRemove?.());
         })}
         type="button"
-        aria-label={env.strings("chip")?.remove(localLabel)}
+        aria-label={stringsOf(env, "chip", chipDefaults)?.remove(localLabel)}
         class="wui-chip__remove"
       >
         ×

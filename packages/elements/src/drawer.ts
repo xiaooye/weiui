@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated af343f423a829e17
+// @generated 4e1d62510b6f6d3a
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -7,7 +7,7 @@ import { effects } from "./runtime/effects.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { closeIcon } from "./runtime/glyphs.js";
-import { layer } from "./runtime/layer.js";
+import { unanchoredLayer } from "./runtime/layer.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
 import { discover } from "./runtime/parts.js";
@@ -99,7 +99,7 @@ const family: Family = {
       rf: [["content", 0]],
       b: [
         [
-          layer,
+          unanchoredLayer,
           {
             mo: (x: X) => x.c.isModal?.(),
             ls: (x: X) => x.c.isModal?.(),

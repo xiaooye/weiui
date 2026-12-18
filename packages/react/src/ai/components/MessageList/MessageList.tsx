@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 588c3dfc44887483
+// @generated 7781a68f4a40723e
 "use client";
 import type { MessageListController } from "@weiui/core/ai";
 import {
@@ -14,7 +14,7 @@ import { useMessageList } from "../../../ai/headless/conversation/MessageList/us
 import { AiProviderWhenAlone } from "../../../ai/headless/shared/ai-provider-when-alone";
 import { useFollowing } from "../../../headless/hooks/use-page";
 import { domProps } from "../../../headless/utils/dom-props";
-import { useWeiUI } from "../../../provider/WeiUIProvider";
+import { useProvided } from "../../../provider/config";
 
 /** What MessageList gives its parts: a new object each render, so that each reads the controller afresh. */
 export const MessageListContext = /* @__PURE__ */ createContext<{
@@ -79,7 +79,7 @@ export interface MessageListProps
 }
 
 const MessageListOwn = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageListProps>(function MessageListOwn(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageListProps>(function MessageListOwn(
     {
       label,
       labelledBy,
@@ -101,7 +101,7 @@ const MessageListOwn = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const weiui = useWeiUI();
+    const weiui = useProvided();
     const scrollerRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const controller = useMessageList({
@@ -167,7 +167,7 @@ const MessageListOwn = /* @__PURE__ */ Object.assign(
  * replaces the jump button's visible label.
  */
 export const MessageList = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, MessageListProps>(function MessageList(props, ref) {
+  /* @__PURE__ */ forwardRef<HTMLDivElement, MessageListProps>(function MessageList(props, ref) {
     return (
       <AiProviderWhenAlone announce={props.announce}>
         <MessageListOwn {...props} ref={ref} />

@@ -1,9 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2b7c29721f041f2e -->
+<!-- @generated 25e30f8fbf401206 -->
 <script lang="ts">
 import { createDialogController } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel } from "../../binding/core.svelte.ts";
-import { useWeiUI } from "../../binding/provider.svelte.ts";
 import { DialogContext } from "./context.ts";
 import { type DialogProps } from "./types.ts";
 
@@ -15,7 +15,7 @@ let {
   onOpenChange,
   children,
 }: DialogProps = $props();
-const env = useWeiUI();
+const env = useConfig();
 const generatedId = $props.id();
 const openModel = ownerModel(
   () => open,
@@ -33,8 +33,8 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     closedContent: "unmounted",
-    locale: () => env.locale(),
-    strings: () => env.strings("dialog"),
+    locale: () => env().locale,
+    strings: () => env().strings?.dialog,
   }),
 );
 DialogContext.set(binding);

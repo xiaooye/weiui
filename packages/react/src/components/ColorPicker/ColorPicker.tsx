@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0948e6a16895123c
+// @generated 2a9a32441de6fe8b
 "use client";
 import {
   announceFormValue,
@@ -95,7 +95,7 @@ export interface ColorPickerProps
 }
 
 export const ColorPicker = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, ColorPickerProps>(function ColorPicker(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps>(function ColorPicker(
     {
       value,
       defaultValue = "#000000",

@@ -1,4 +1,5 @@
 "use client";
+import { chartStrings } from "@weiui/core";
 import { forwardRef, type ReactNode } from "react";
 import {
   Area,
@@ -24,7 +25,7 @@ import {
   YAxis,
 } from "recharts";
 import { useEnvironment } from "../../headless/hooks/use-environment";
-import { useStrings } from "../../provider/WeiUIProvider";
+import { useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { EmptyState } from "../EmptyState";
 import { VisuallyHidden } from "../VisuallyHidden";
@@ -208,7 +209,7 @@ interface EmptyShellProps {
 
 const EmptyShell = forwardRef<HTMLDivElement, EmptyShellProps>(
   ({ title, description, className, emptyState }, ref) => {
-    const { strings } = useStrings("chart");
+    const strings = useGroupStrings("chart", chartStrings);
     return (
       <div ref={ref} className={cn("wui-chart", className)}>
         {title && <div className="wui-chart__title">{title}</div>}

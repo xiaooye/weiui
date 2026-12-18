@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0309e9ae517b3ad9
+// @generated d2b61eaf346016a6
 import {
   announceFormValue,
   createInputOTPController,
@@ -9,17 +9,18 @@ import {
   type OtpPattern,
 } from "@weiui/core";
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
-import { useWeiUI } from "../binding/provider";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
 
-export const InputOTPContext = createContext<BindingOf<InputOTPController>>("InputOTP");
+export const InputOTPContext =
+  /* @__PURE__ */ createContext<BindingOf<InputOTPController>>("InputOTP");
 
-export const InputOTP = defineComponent({
+export const InputOTP = /* @__PURE__ */ defineComponent({
   name: "WuiInputOTP",
   inheritAttrs: false,
   props: {
@@ -49,7 +50,7 @@ export const InputOTP = defineComponent({
   },
   emits: { "update:modelValue": (_value: string) => true },
   setup(props, { attrs, emit }) {
-    const env = useWeiUI();
+    const env = useConfig();
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();
@@ -66,8 +67,8 @@ export const InputOTP = defineComponent({
         disabled: () => props.disabled,
         onComplete: props.onComplete,
         label: () => attrs["aria-label"] as string | undefined,
-        locale: () => env.locale(),
-        strings: () => env.strings("inputOTP"),
+        locale: () => env().locale,
+        strings: () => env().strings?.inputOTP,
       }),
     );
     InputOTPContext.provide(binding);

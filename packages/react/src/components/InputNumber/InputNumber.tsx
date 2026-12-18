@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c968d245ef07ad89
+// @generated 82b56e5d057e54cd
 "use client";
 import {
   announceFormValue,
@@ -29,7 +29,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
-import { useWeiUI } from "../../provider/WeiUIProvider";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What InputNumber gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -93,7 +93,7 @@ export interface InputNumberProps
 }
 
 export const InputNumber = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLDivElement, InputNumberProps>(function InputNumber(
+  /* @__PURE__ */ forwardRef<HTMLDivElement, InputNumberProps>(function InputNumber(
     {
       min,
       max,
@@ -120,7 +120,7 @@ export const InputNumber = /* @__PURE__ */ Object.assign(
   ) {
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
-    const weiui = useWeiUI();
+    const weiui = useProvided();
     const formContext = useContext(FormValidationContext);
     useFormValidationState(formContext);
     const inputRef = useRef<HTMLInputElement>(null);

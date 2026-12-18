@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated d20a0c1603bb372c
+// @generated 3d39800d081bf317
 "use client";
 import type { CitationsController, SourcePart } from "@weiui/core/ai";
 import {
@@ -79,7 +79,7 @@ export interface CitationMarkerProps
  * on hover and focus. A source the message does not give renders as `[n]` text.
  */
 export const CitationMarker = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLAnchorElement, CitationMarkerProps>(function CitationMarker(
+  /* @__PURE__ */ forwardRef<HTMLAnchorElement, CitationMarkerProps>(function CitationMarker(
     { sourceId, children, className, style, ...rest },
     ref,
   ) {
@@ -159,7 +159,7 @@ export interface CitationSourcesProps
  * every source, in number order, unless its content gives them.
  */
 export const CitationSources = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLElement, CitationSourcesProps>(function CitationSources(
+  /* @__PURE__ */ forwardRef<HTMLElement, CitationSourcesProps>(function CitationSources(
     { headingLevel = 4, children, className, ...rest },
     ref,
   ) {
@@ -199,7 +199,7 @@ export interface CitationSourceProps
 
 /** One source: a link when its URL passes the policy (text otherwise), then its host and kind. */
 export const CitationSource = /* @__PURE__ */ Object.assign(
-  forwardRef<HTMLLIElement, CitationSourceProps>(function CitationSource(
+  /* @__PURE__ */ forwardRef<HTMLLIElement, CitationSourceProps>(function CitationSource(
     { sourceId, children, className, ...rest },
     ref,
   ) {

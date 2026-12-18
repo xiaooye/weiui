@@ -1,8 +1,8 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 59f429460355efaa
+// @generated 484f7292c171f15a
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
-import { asChild } from "../binding/slots";
+import { asChild } from "../binding/as-child";
 
 /** The classes of Badge's variants, by prop and value. */
 const badgeVariants = {
@@ -16,7 +16,7 @@ const badgeVariants = {
   size: { sm: "wui-badge--sm", md: "", lg: "wui-badge--lg" },
 } as const;
 
-export const Badge = defineComponent({
+export const Badge = /* @__PURE__ */ defineComponent({
   name: "WuiBadge",
   inheritAttrs: false,
   props: {
@@ -35,33 +35,20 @@ export const Badge = defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     return () => {
-      return props.asChild
-        ? asChild(slots.default?.(), {
-            ...semanticPart("badge", "root", { variant: props.variant, size: props.size }),
-            ...attrs,
-            class: [
-              "wui-badge",
-              badgeVariants.variant[props.variant],
-              badgeVariants.color[props.color],
-              badgeVariants.size[props.size],
-              attrs.class,
-            ],
-          })
-        : h(
-            "span",
-            {
-              ...semanticPart("badge", "root", { variant: props.variant, size: props.size }),
-              ...attrs,
-              class: [
-                "wui-badge",
-                badgeVariants.variant[props.variant],
-                badgeVariants.color[props.color],
-                badgeVariants.size[props.size],
-                attrs.class,
-              ],
-            },
-            slots.default?.(),
-          );
+      return ((ownProps) =>
+        props.asChild
+          ? asChild(slots.default?.(), ownProps)
+          : h("span", ownProps, slots.default?.()))({
+        ...semanticPart("badge", "root", { variant: props.variant, size: props.size }),
+        ...attrs,
+        class: [
+          "wui-badge",
+          badgeVariants.variant[props.variant],
+          badgeVariants.color[props.color],
+          badgeVariants.size[props.size],
+          attrs.class,
+        ],
+      });
     };
   },
 });
