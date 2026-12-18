@@ -52,11 +52,30 @@ M1 已有本地试点，未通过完整交付验收。开发期间仅查受影�
 - 验证：一次性脚本（不在仓库里）对 `dist` 实跑批量、过期修订、整批回滚、十四种错误输入、差异、撤销、局部读取、四端导出，全部符合预期。界面在三个浏览器里实操拖入、Alt+↑ 移动、Ctrl+Z / Ctrl+Y、Delete、撤销按钮、拖动重排，画布顺序、JSON、代码三者一致，无页面错误。引擎编译、文档站类型检查、Biome、包边界、已有的 `composer-server-content` 测试（3 项）通过。没有重跑 `check:fixtures`（导出器没改）和整仓 `verify`。
 - 实测（Node 26，一次）：405 个节点的文档，404 条命令的批量 111 ms，单条改属性 2.7 ms；该修改发 59 字节、回 101 字节，整份文档紧凑 JSON 24086 字节，读单个节点 213 字节。超过 GenUI 的 500 节点上限时整批拒绝，并指出是第几条。
 
-等用户确认的 `packages/mcp` 改动：
+## MCP 工具（2026-12-18，用户放行后做）
 
-1. `@wx-dev/ui-mcp` 是要发布的包，引擎和 GenUI 是私有的。建议用 tsup 把两者打进 MCP 的产物，不新增发布包；`package.json` 加两条 workspace 依赖。
-2. 新增一个文件 `src/tools/design.ts`，四个工具：`describe_design`（设计目录，可按组件名取）、`read_design`（文档文件，可按节点和深度取局部，返回修订号）、`edit_design`（文档文件 + 命令 + 修订号，全部通过才写回，返回新修订号和差异，否则返回问题）、`export_design`（react、vue、svelte、elements、json）。文档是使用者项目里的 JSON 文件，`check_usage` 已有读文件的先例。文件没有历史，一次撤销只在运行中的工作台里成立。
-3. `src/server.ts` 注册这四个工具（8 → 12）。
-4. 跟着要改的清单：根 `README.md` 与 `packages/mcp/README.md` 的工具数、文档站 `ai-guide` 中英两页、`ROADMAP.md` 第 28 行、`scripts/baselines/size.txt` 里 `@wx-dev/ui-mcp` 两行（现 30800 与 86800，新数字要构建后才知道）、接口基线、给代理的清单（`check:agents`）若列出工具也要改。
+`packages/mcp/src/tools/design.ts`，四个工具，回答都是 JSON：
 
-M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定"有无 Markdown 副本""站点地图""预渲染检查"，`src/i18n/__tests__/config.test.ts` 第 34 行断言 `/composer` 不带语言前缀。要改就得拆出"有语言前缀的工具页"这一层并改这条断言，等用户对测试的答复。
+- `describe_design`：设计目录（可按组件名取）和各条命令的写法。
+- `read_design`：整份或某个节点往下若干层，带修订号。
+- `edit_design`：一批命令，全部通过才生效，返回新修订号和差异；被拒时返回问题。
+- `export_design`：react、vue、svelte、elements、json。
+
+决定与更正：
+
+- 文件读写只在 `weiui-mcp` 命令（本机 stdio，`createServer({ designFiles: true })`）里开启。HTTP 端点对任何来源开放，那里不读不写文件：文档作为 `document` 传入，新文档在回答里返回，四个工具的 `readOnlyHint` 都是 true。此前写的“`check_usage` 有读文件的先例”是错的，它接收的是代码文本。
+- 写文件的保护：只接受 `.json`；已存在的文件必须带读到的修订号才改；不是合法设计文档的文件拒绝（不会覆盖 `package.json` 之类）；不存在的文件从空白设计建起。文件没有历史，撤销只在运行中的工作台里成立。
+- 引擎是 MCP 的 devDependency，由 tsup 打进产物；`@weiui/genui` 是运行依赖，组装后是 `@wx-dev/ui/genui`。为避免把 GenUI 目录再打一份进 MCP，`planPart` 从 `@weiui/genui` 根入口导出（接口基线 +1），引擎不再按相对路径引用 GenUI 的产物。
+- `pnpm install` 重新解析会被锁文件里已有的 Biome 2.6.11（发布 6 天）挡住；锁文件的两条 workspace 链接是手工加的，再用 `--frozen-lockfile --offline` 校验通过。没有下载任何依赖。
+- 改了一处现有断言：`packages/mcp/src/__tests__/server.test.ts` 的工具清单加入四个新名字。没有新增测试用例。
+- `scripts/baselines/size.txt` 只改了 `@wx-dev/ui-mcp` 两行；`size:update` 顺带改写的其它行已还原。
+
+没做：`packages/cli` 写进 `AGENTS.md` 的工具说明没有加这四个工具；`check:agents` 要构建文档站，未跑。
+
+## 子代理用量脚本
+
+`scripts/agent-usage.mjs <会话 id>` 读本机 Claude Code 的会话记录，输出一行 JSON：各模型的调用数和 token、子代理的上下文峰值、同时在跑的最大数量、子代理自己派生的次数、最费的几个子代理。对主重构会话实跑过，没有配测试。
+
+## 没动的事
+
+M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 Markdown 副本”“站点地图”“预渲染检查”，`src/i18n/__tests__/config.test.ts` 断言 `/composer` 不带语言前缀。演练场和主题页做中文版时要改同一处，由主会话统一做，这边只登记 `/composer`。

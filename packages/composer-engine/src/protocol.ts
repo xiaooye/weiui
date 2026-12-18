@@ -46,6 +46,16 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isScalar = (value: unknown): value is Scalar =>
   typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
 const TYPES = ["insert", "move", "remove", "text", "prop", "select", "load", "undo", "redo"];
+/** The commands a writer sends, as `readCommand` below accepts them. */
+export const COMMANDS = {
+  insert:
+    '{ "type": "insert", "component", "at": { "parent", "index" }, "id"?, "props"?, "text"? }: name it with id so later commands of the batch can refer to it',
+  move: '{ "type": "move", "id", "at": { "parent", "index" } }: index counts the parent\'s slots before the node is taken out',
+  remove: '{ "type": "remove", "id" }: the node and everything under it',
+  text: '{ "type": "text", "id", "value" }',
+  prop: '{ "type": "prop", "id", "key", "value"? }: without value the field goes back to its default',
+  load: '{ "type": "load", "doc" }: replaces the whole document',
+} as const;
 
 /** A command as written by anyone: its shape is checked here, its meaning by `refuse` and `edit`. */
 function readCommand(raw: unknown): Command | Issue {

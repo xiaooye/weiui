@@ -42,7 +42,7 @@ Model Context Protocol 服务器让代理可以边干边问。把它加到你的
 }
 ```
 
-八个工具：
+十二个工具：
 
 | 工具 | 代理在什么时候调用 |
 |------|-------------------------|
@@ -54,6 +54,10 @@ Model Context Protocol 服务器让代理可以边干边问。把它加到你的
 | `get_diagnostic` | 出现了某个 `WUI` 代码（用法规则或开发期诊断）时：它的含义和修法 |
 | `get_migration` | 旧的名称或属性不再通过类型检查时：现在的写法 |
 | `get_tokens` | 需要颜色、间距、圆角或阴影时：对应的 `--wui-*` 变量 |
+| `describe_design` | 编辑 Composer 设计之前：可用的组件、字段和命令 |
+| `read_design` | 需要一份设计或其中一个节点，以及编辑时要带上的修订号 |
+| `edit_design` | 修改设计时：一批命令，要么全部生效要么都不生效，并返回改了什么 |
+| `export_design` | 设计完成时：React、Vue、Svelte、自定义元素，或它的 JSON |
 
 同样的文档也作为资源提供（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`），下面的 CLI 则可以离线提供。
 

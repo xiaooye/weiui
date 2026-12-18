@@ -45,6 +45,14 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 | `get_diagnostic`    | A `WUI` code appeared (usage rule or development diagnostic): meaning and fix. |
 | `get_migration`     | An old name or prop no longer type-checks: the current one.                    |
 | `get_tokens`        | You need a color, spacing, radius or shadow: the `--wui-*` variable.           |
+| `describe_design`   | Before editing a Composer design: its components, fields and commands.         |
+| `read_design`       | You need a design, or one node of it, and the revision an edit must name.      |
+| `edit_design`       | You change a design: a batch of commands, all or nothing, with what changed.   |
+| `export_design`     | The design is ready: React, Vue, Svelte, custom elements, or its JSON.         |
+
+A design is the JSON document the Composer saves. The `weiui-mcp` command reads and writes the
+`.json` file you name; a server reached over HTTP reads no files, so pass the design as `document`
+and it answers with the new one.
 
 Resources: `weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`,
 `weiui://docs/tokens` and `weiui://docs/components/{name}` serve the same files as `weiui docs`.

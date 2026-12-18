@@ -8,6 +8,7 @@ import { defaultLoadComponent, defaultLoadIndex } from "./registry-loader.js";
 import type { RegistryComponentSchema, RegistryIndex } from "./registry-types.js";
 import type { TokenTable } from "./tokens.js";
 import { checkUsageFiles, renderUsage } from "./tools/check-usage.js";
+import { describeDesign, editDesign, exportDesign, readDesign } from "./tools/design.js";
 import { getComponent } from "./tools/get-component.js";
 import { getDiagnostic } from "./tools/get-diagnostic.js";
 import { getExample } from "./tools/get-example.js";
@@ -34,6 +35,12 @@ export interface CreateServerOptions {
   loadDocs?: () => Promise<DocsFiles>;
   /** The flat token table `get_tokens` answers from. */
   loadTokens?: () => Promise<TokenTable>;
+  /**
+   * Lets the design tools read and write the JSON file a caller names. Only for a server that
+   * runs on the caller's own machine (`run()` turns it on); elsewhere a design is passed as
+   * `document` and nothing is read or written.
+   */
+  designFiles?: boolean;
 }
 
 /** What the server says about itself when a client connects: where to start and what not to do. */
@@ -41,6 +48,7 @@ export const SERVER_INSTRUCTIONS = [
   "WeiUI component library. Look a component up before writing it: never guess a name, a part or a prop.",
   "Start with search_components or list_components, then get_component. Write the code, then run check_usage on it.",
   "Use design tokens (get_tokens), never raw colors or physical sides; get_diagnostic explains a WUI code; get_migration maps an old name to the new one.",
+  "A Composer design is a JSON document: describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
   "Offline docs are also resources: weiui://docs/index.",
 ].join(" ");
 
@@ -238,6 +246,103 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       ),
   );
 
+  // A design answers as JSON, as it is: it holds the caller's own text.
+  const json = (value: { ok: boolean }) => ({
+    content: [{ type: "text" as const, text: JSON.stringify(value) }],
+    ...(value.ok ? {} : { isError: true }),
+  });
+  const access = { files: options.designFiles === true };
+  const source = {
+    file: z
+      .string()
+      .optional()
+      .describe(
+        access.files
+          ? "Path of the design's .json file. Give this or `document`."
+          : "Not available on this server: pass `document`.",
+      ),
+    document: z
+      .union([z.string(), z.record(z.unknown())])
+      .optional()
+      .describe("The design itself, as an object or as JSON text."),
+  };
+
+  server.registerTool(
+    "describe_design",
+    {
+      title: "What a design may hold",
+      description:
+        "The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes and which children it accepts, and the commands edit_design takes. Call it before writing commands; pass `components` to get only the ones you need.",
+      inputSchema: {
+        components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
+      },
+      annotations: readOnly,
+    },
+    async ({ components }) => json(describeDesign(components ? { components } : {})),
+  );
+
+  server.registerTool(
+    "read_design",
+    {
+      title: "Read a design",
+      description:
+        "A Composer design, or one node of it with `depth` levels under it, and its revision. Call it before edit_design: the revision is what an edit names as `base`. `cut` lists the nodes whose children were left out; read them by their own id.",
+      inputSchema: {
+        ...source,
+        id: z.string().optional().describe("A node id. The root when left out."),
+        depth: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe("Levels under the node. All by default."),
+      },
+      annotations: readOnly,
+    },
+    async (input) => json(readDesign(input, access)),
+  );
+
+  server.registerTool(
+    "edit_design",
+    {
+      title: "Edit a design",
+      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. ${
+        access.files
+          ? "With `file` the file is written and the answer holds the new revision and what changed; a file that does not exist is made."
+          : "The answer holds the new document, its revision and what changed; nothing is stored here."
+      }`,
+      inputSchema: {
+        ...source,
+        commands: z
+          .array(z.object({ type: z.string() }).passthrough())
+          .min(1)
+          .describe("See describe_design for each command's shape."),
+        base: z.string().optional().describe("The revision the commands were written against."),
+      },
+      annotations: access.files
+        ? {
+            readOnlyHint: false,
+            destructiveHint: false,
+            idempotentHint: false,
+            openWorldHint: false,
+          }
+        : readOnly,
+    },
+    async (input) => json(editDesign(input, access)),
+  );
+
+  server.registerTool(
+    "export_design",
+    {
+      title: "Export a design",
+      description:
+        "A Composer design as code that runs: a React component, a Vue or Svelte single-file component, HTML with WeiUI's custom elements, or the document's canonical JSON. Call it when the design is ready to go into a project.",
+      inputSchema: { ...source, target: z.enum(["react", "vue", "svelte", "elements", "json"]) },
+      annotations: readOnly,
+    },
+    async (input) => json(exportDesign(input, access)),
+  );
+
   // Resources: the bundled offline docs, the same files `weiui docs <Name>` prints.
   let docs: DocsFiles | undefined;
   const files = async (): Promise<DocsFiles> => {
@@ -285,7 +390,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
 }
 
 export async function run(): Promise<void> {
-  const server = createServer();
+  const server = createServer({ designFiles: true });
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`[${mcpPackageName}] ready — awaiting stdio messages`);

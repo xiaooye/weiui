@@ -25,7 +25,7 @@
 - [x] 动效三档（完整 / 减少 / 关闭）、强制颜色、更高对比度、减少透明度、安全区、动态视口单位、44px 目标尺寸（紧凑密度可选）。
 - [x] 主题生成：`createTheme`，对比度由构造保证（212 个对比对），DTCG 输出。
 - [x] AI 界面组件（React，预览）：对话、流式文本与 Markdown、输入框、工具调用、思考、引用、需要人确认的操作、任务清单、用量、反馈；读屏播报；不可信内容规则。
-- [x] 给代理的面：MCP（8 个工具）、CLI、`llms.txt`、`weiui init` 写入规则文件和技能包、使用规则 `WUI001`–`WUI009`、开发诊断 `WUI1xx` / `WUI2xx`、随包分发的文档。
+- [x] 给代理的面：MCP（12 个工具）、CLI、`llms.txt`、`weiui init` 写入规则文件和技能包、使用规则 `WUI001`–`WUI009`、开发诊断 `WUI1xx` / `WUI2xx`、随包分发的文档。
 - [x] 代理评测任务集（48 个任务、四种条件、不用模型的评分器）和它的自测。
 - [x] 文档：每个运行时的入门、主题、AI 组件、给代理的指南、无障碍声明、浏览器支持、迁移；文档里的 `tsx` 示例都过类型检查并运行；每个组件页的属性对照规格检查；静态端点 `/weiui.min.css`、`/schema.json`、`/custom-elements.json`、`/tokens.dtcg.json`、`llms.txt`。
 - [x] 发布流程写好（Changesets、可信发布、依赖冷却期）；推送前无法验证。
@@ -123,8 +123,8 @@
 - 缓存、只测受影响、分层、可度量：设计目录在构建时生成并查漂移；开发期只验改动涉及的包和页面，整仓 `verify` 只在交付时跑；预览构建耗时和四端产物字节数已记在设计文档里。代理效率（一次生成即合法的比例、局部修改的 token 量）还没有测量办法，随 M1.5 建立，现在没有数字。
 - 由规范或蓝图推出：组件清单来自 `@weiui/core/registry`，属性、取值、默认值来自蓝图，文档格式与校验来自 `packages/genui`；Composer 里不维护组件表。
 
-- [~] **M1 纵向试点**：私有包 `packages/composer-engine`（不依赖框架）；Stack、Heading、Text、Button、Switch 五个组件的拖入、嵌套、重排、画布改字、改属性、撤销重做、键盘等价操作、JSON 交接、中英双语、四端同源预览与代码导出。已本地提交 `1ff564bb`；三浏览器 × 四运行时实操过，四端 `check:fixtures` 通过。还差：引擎没有随仓的单元测试；`apps/docs/e2e/composer*.spec.ts` 七份还是旧编辑器的断言（Card、Pricing grid、CodeSandbox），新流程没有随仓的端到端测试；`apps/docs/src/i18n/config.ts` 仍把 Composer 记为只有英文的工具；Vue / Svelte 模板的完整类型检查缺 `vue-tsc`、`svelte-check`（未安装）。
-- [~] **M1.5 代理编辑协议**：引擎部分已写（`packages/composer-engine/src/protocol.ts`，未提交）：一组命令原子应用（一条被拒则全部不生效，成功占一格历史）、按内容计算的修订号与过期拒绝、按节点读局部、变更差异、结构化问题（节点、路径、原因、允许的取值）、插入命令可带编号、属性和文字。一次性脚本对编译产物逐项实跑通过；界面走的编辑路径改写后在 Chromium、Firefox、WebKit 实操通过。实测 405 个节点的文档改一个属性：发 59 字节、回 101 字节，整份文档 24086 字节；404 条命令的批量 111 ms。还差：`packages/mcp` 的工具（改动清单等用户确认，见 `docs/design/composer.md`）；随仓的单元测试。
+- [~] **M1 纵向试点**：私有包 `packages/composer-engine`（不依赖框架）；Stack、Heading、Text、Button、Switch 五个组件的拖入、嵌套、重排、画布改字、改属性、撤销重做、键盘等价操作、JSON 交接、中英双语、四端同源预览与代码导出。已本地提交 `1ff564bb`；三浏览器 × 四运行时实操过，四端 `check:fixtures` 通过。还差：引擎没有随仓的单元测试；`apps/docs/e2e/composer*.spec.ts` 七份还是旧编辑器的断言（Card、Pricing grid、CodeSandbox），新流程没有随仓的端到端测试；`apps/docs/src/i18n/config.ts` 仍把 Composer 记为只有英文的工具（演练场和主题页要做中文版时是同一处改动，由主会话统一加“带语言前缀的工具页”，这边只登记 `/composer`）；Vue / Svelte 模板的完整类型检查缺 `vue-tsc`、`svelte-check`（未安装）。
+- [~] **M1.5 代理编辑协议**（已本地提交）：引擎 `packages/composer-engine/src/protocol.ts`：一组命令原子应用（一条被拒则全部不生效，成功占一格历史）、按内容计算的修订号与过期拒绝、按节点读局部、变更差异、结构化问题（节点、路径、原因、允许的取值）。MCP 增加 `describe_design`、`read_design`、`edit_design`、`export_design`（8 → 12 个工具）：`weiui-mcp` 命令读写使用者指名的 `.json` 文件，HTTP 端点不碰文件、文档进文档出、全部只读；引擎打进 MCP 的产物，不新增发布包。基线：`@wx-dev/ui/genui` 新增导出 `planPart`；`@wx-dev/ui-mcp` 入口预算 30800 → 42000（实测 39971 B gzip），压缩包 86800 → 98400（实测 93655）。验证：一次性脚本对引擎产物和内存里的 MCP 客户端逐项实跑；MCP 现有测试 148 项、文档站 190 项、`check:api`、`check:size`、`check:package`、`check:fixtures`、包边界通过；界面编辑路径在 Chromium、Firefox、WebKit 实操通过（合并 `53620a24` 之后重跑）。实测 405 个节点的文档改一个属性：发 59 字节、回 101 字节，整份文档 24086 字节。还差：新代码没有随仓的单元测试（等用户决定是否由本会话写）；整仓 `verify` 未跑。
 - [ ] **M2 人与代理共用的工作台**：由注册表、蓝图、GenUI 推出的可移植设计目录（每个开放的组件都能编辑、预览、导出，排除项写明原因）；图层树、按元数据生成的属性面板、多选、复制粘贴、缩放平移、参考线、设备宽度、明暗、文字方向、密度；代理的修改在画布上可看差异、可撤销。
 - [ ] **M3 文档与设计资产**：新建、命名、本地自动保存与恢复、文件导入导出、链接分享、文档格式版本与迁移、起步模板（登录、设置、数据表页、对话）、主题令牌调整与 CSS 变量导出。
 - [ ] **M4 闭环**：结构化无障碍诊断接入画布和代理（用 Core 的判定，不另写；等 `refactor/core-behavior` 那批提交合入）；按坐标的场景驱动用于拖放的端到端测试（同一批）；MCP 与正在运行的工作台之间的文档交接。

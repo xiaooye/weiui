@@ -1,5 +1,5 @@
 import type { WeiFramework } from "@weiui/core/registry";
-import { planPart } from "../../genui/dist/render-plan.js";
+import { planPart } from "@weiui/genui";
 import type { Component, Scalar } from "./catalog.js";
 import type { Document } from "./document.js";
 

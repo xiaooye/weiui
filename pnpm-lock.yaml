@@ -319,6 +319,9 @@ importers:
       '@weiui/core':
         specifier: workspace:*
         version: link:../core
+      '@weiui/genui':
+        specifier: workspace:*
+        version: link:../genui
       zod:
         specifier: ^3.23.0
         version: 3.25.76
@@ -326,6 +329,9 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.39
+      '@weiui/composer-engine':
+        specifier: workspace:*
+        version: link:../composer-engine
       '@weiui/tokens':
         specifier: workspace:*
         version: link:../tokens
