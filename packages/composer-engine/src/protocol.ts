@@ -1,0 +1,341 @@
+import { type Component, catalog, components, isComponent, type Scalar } from "./catalog.js";
+import {
+  type DesignNode,
+  type Document,
+  DocumentError,
+  type Issue,
+  revisionOf,
+} from "./document.js";
+import { type Command, childrenOf, type Editor, edit, parentOf, refuse } from "./editor.js";
+
+/*
+ * What an agent edits a design through, with no browser: the same commands, the same checks and
+ * the same history a person's edits go through. Everything in and out is plain JSON.
+ */
+
+export interface Refused {
+  readonly ok: false;
+  /** The revision the document is at, unchanged. */
+  readonly revision: string;
+  readonly issues: readonly Issue[];
+}
+export type Change =
+  | { type: "added"; id: string; component: Component; parent?: string; index?: number }
+  | { type: "removed"; id: string; component: Component }
+  | { type: "moved"; id: string; parent: string; index: number; from: string }
+  | { type: "prop"; id: string; key: string; before?: Scalar; after?: Scalar }
+  | { type: "text"; id: string; before: string; after: string }
+  | { type: "document"; key: "locale" | "root"; before?: string; after?: string };
+export interface Applied {
+  readonly ok: true;
+  readonly editor: Editor;
+  readonly revision: string;
+  readonly changes: readonly Change[];
+}
+
+const failure = (path: string, message: string, hint: string, extra?: Partial<Issue>): Issue => ({
+  code: "invalid-command",
+  path,
+  message,
+  hint,
+  severity: "error",
+  ...extra,
+});
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+const isScalar = (value: unknown): value is Scalar =>
+  typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
+const TYPES = ["insert", "move", "remove", "text", "prop", "select", "load", "undo", "redo"];
+
+/** A command as written by anyone: its shape is checked here, its meaning by `refuse` and `edit`. */
+function readCommand(raw: unknown): Command | Issue {
+  if (!isRecord(raw) || typeof raw.type !== "string" || !TYPES.includes(raw.type))
+    return failure("type", "Not a command.", "Write { type, … }.", { allowed: TYPES });
+  const { type, id, at } = raw;
+  const known = (keys: readonly string[]) => {
+    const extra = Object.keys(raw).find((key) => key !== "type" && !keys.includes(key));
+    return extra === undefined
+      ? undefined
+      : failure(extra, `${type} has no "${extra}".`, "Leave it out.", { allowed: keys });
+  };
+  const needId = () =>
+    typeof id === "string" ? undefined : failure("id", "id is a node id.", "Give a node's id.");
+  const needAt = () =>
+    isRecord(at) && typeof at.parent === "string" && typeof at.index === "number"
+      ? undefined
+      : failure("at", "at is { parent, index }.", "Give the parent's id and the slot, from 0.");
+  let issue: Issue | undefined;
+  if (type === "undo" || type === "redo") issue = known([]);
+  else if (type === "select" || type === "remove") issue = known(["id"]) ?? needId();
+  else if (type === "move") issue = known(["id", "at"]) ?? needId() ?? needAt();
+  else if (type === "load")
+    issue =
+      known(["doc"]) ??
+      (isRecord(raw.doc) ? undefined : failure("doc", "doc is a document.", "Give the document."));
+  else if (type === "text")
+    issue =
+      known(["id", "value"]) ??
+      needId() ??
+      (typeof raw.value === "string"
+        ? undefined
+        : failure("value", "value is the text.", "Write a string."));
+  else if (type === "prop")
+    issue =
+      known(["id", "key", "value"]) ??
+      needId() ??
+      (typeof raw.key === "string"
+        ? undefined
+        : failure("key", "key is a field's name.", "Give one of the component's fields.")) ??
+      (raw.value === undefined || isScalar(raw.value)
+        ? undefined
+        : failure(
+            "value",
+            "value is a boolean, a string or a number.",
+            "Leave value out to go back to the default.",
+          ));
+  else {
+    const { props, text, locale } = raw;
+    issue =
+      known(["component", "at", "locale", "id", "props", "text"]) ??
+      (typeof raw.component === "string"
+        ? undefined
+        : failure("component", "component is a name.", "Give a component of the catalog.", {
+            allowed: components,
+          })) ??
+      needAt() ??
+      (id === undefined ? undefined : needId()) ??
+      (text === undefined || typeof text === "string"
+        ? undefined
+        : failure("text", "text is a string.", "Write a string, or leave it out.")) ??
+      (locale === undefined || locale === "en" || locale === "zh"
+        ? undefined
+        : failure("locale", "locale names the placeholder's language.", "Leave it out.", {
+            allowed: ["en", "zh"],
+          })) ??
+      (props === undefined || (isRecord(props) && Object.values(props).every(isScalar))
+        ? undefined
+        : failure("props", "props holds booleans, strings and numbers.", "Leave the rest out."));
+  }
+  return issue ?? (raw as Command);
+}
+
+/**
+ * A batch of commands, all or nothing: one refused command leaves the document as it was, and a
+ * batch that applies takes one step of the history. `base` is the revision the writer read; when
+ * the document has moved on since, nothing is applied and the writer reads again.
+ */
+export function apply(
+  state: Editor,
+  commands: readonly unknown[],
+  base?: string,
+): Applied | Refused {
+  const revision = revisionOf(state.doc);
+  const refused = (issues: readonly Issue[]): Refused => ({ ok: false, revision, issues });
+  if (base !== undefined && base !== revision)
+    return refused([
+      {
+        code: "stale-revision",
+        path: "base",
+        message: `The document is at revision ${revision}, not ${base}.`,
+        hint: "Read it again and write the commands for what it holds now.",
+        severity: "error",
+      },
+    ]);
+  let next = state;
+  let selected: string | undefined;
+  for (const [index, raw] of commands.entries()) {
+    const at = (issue: Issue): Issue => ({
+      ...issue,
+      path: `commands.${index}.${issue.path}`,
+      command: index,
+    });
+    const command = readCommand(raw);
+    if ("code" in command) return refused([at(command)]);
+    if ((command.type === "undo" || command.type === "redo") && commands.length > 1)
+      return refused([
+        at(failure("type", `${command.type} is not part of a batch.`, "Send it alone.")),
+      ]);
+    const issue = refuse(next.doc, command);
+    if (issue) return refused([at(issue)]);
+    try {
+      next = edit(next, command);
+    } catch (error) {
+      if (!(error instanceof DocumentError)) throw error;
+      // The document the command would leave is invalid: paths are the document's own.
+      return refused(error.issues.map((item) => ({ ...item, command: index })));
+    }
+    if (command.type === "select") selected = command.id;
+  }
+  const done = (editor: Editor): Applied => ({
+    ok: true,
+    editor,
+    revision: revisionOf(editor.doc),
+    changes: diff(state.doc, editor.doc),
+  });
+  const single = commands.length === 1 && isRecord(commands[0]) ? commands[0].type : undefined;
+  if (next.doc === state.doc || single === "undo" || single === "redo") return done(next);
+  // A person's selection stays where it was unless the batch says otherwise or removes it.
+  const keep = [selected, state.selected].find(
+    (id) => id !== undefined && next.doc.nodes.some((node) => node.id === id),
+  );
+  return done({
+    doc: next.doc,
+    selected: keep ?? next.doc.root,
+    past: [...state.past.slice(-79), { doc: state.doc, selected: state.selected }],
+    future: [],
+  });
+}
+
+/** The ids of `sequence` that are out of order against `order`: the fewest that explain it. */
+function displaced(sequence: readonly string[], order: ReadonlyMap<string, number>) {
+  const ranks = sequence.map((id) => order.get(id) ?? -1);
+  const length = ranks.map(() => 1);
+  const previous = ranks.map(() => -1);
+  let last = -1;
+  for (let i = 0; i < ranks.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if ((ranks[j] ?? 0) < (ranks[i] ?? 0) && (length[j] ?? 0) + 1 > (length[i] ?? 0)) {
+        length[i] = (length[j] ?? 0) + 1;
+        previous[i] = j;
+      }
+    }
+    if (last === -1 || (length[i] ?? 0) > (length[last] ?? 0)) last = i;
+  }
+  const kept = new Set<number>();
+  for (let i = last; i !== -1; i = previous[i] ?? -1) kept.add(i);
+  return sequence.filter((_, index) => !kept.has(index));
+}
+
+/** What changed between two documents, by node id. */
+export function diff(before: Document, after: Document): Change[] {
+  const changes: Change[] = [];
+  if (before === after) return changes;
+  for (const key of ["locale", "root"] as const) {
+    if (before[key] !== after[key])
+      changes.push({ type: "document", key, before: before[key], after: after[key] });
+  }
+  const old = new Map(before.nodes.map((node) => [node.id, node]));
+  const now = new Map(after.nodes.map((node) => [node.id, node]));
+  const same = (id: string) => old.get(id)?.component === now.get(id)?.component;
+  const oldParent = new Map<string, string>();
+  for (const node of before.nodes) for (const id of childrenOf(node)) oldParent.set(id, node.id);
+  for (const node of before.nodes) {
+    if (!same(node.id)) changes.push({ type: "removed", id: node.id, component: node.component });
+  }
+  const moved = new Set<string>();
+  for (const node of after.nodes) {
+    const children = childrenOf(node);
+    const stayed = children.filter((id) => same(id) && oldParent.get(id) === node.id);
+    const previous = old.get(node.id);
+    const order = new Map((previous ? childrenOf(previous) : []).map((id, index) => [id, index]));
+    for (const id of displaced(stayed, order)) moved.add(id);
+    for (const id of children) {
+      if (same(id) && oldParent.get(id) !== node.id) moved.add(id);
+    }
+  }
+  for (const node of after.nodes) {
+    const parent = parentOf(after, node.id);
+    const index = parent ? childrenOf(parent).indexOf(node.id) : undefined;
+    const previous = old.get(node.id);
+    if (!previous || !same(node.id)) {
+      changes.push({
+        type: "added",
+        id: node.id,
+        component: node.component,
+        ...(parent ? { parent: parent.id, index } : {}),
+      });
+      continue;
+    }
+    if (parent && index !== undefined && moved.has(node.id))
+      changes.push({
+        type: "moved",
+        id: node.id,
+        parent: parent.id,
+        index,
+        from: oldParent.get(node.id) ?? "",
+      });
+    for (const key of new Set([
+      ...Object.keys(previous.props ?? {}),
+      ...Object.keys(node.props ?? {}),
+    ])) {
+      const was = previous.props?.[key];
+      const is = node.props?.[key];
+      if (was !== is)
+        changes.push({
+          type: "prop",
+          id: node.id,
+          key,
+          ...(was === undefined ? {} : { before: was }),
+          ...(is === undefined ? {} : { after: is }),
+        });
+    }
+    if (typeof previous.children === "string" || typeof node.children === "string") {
+      const was = typeof previous.children === "string" ? previous.children : "";
+      const is = typeof node.children === "string" ? node.children : "";
+      if (was !== is) changes.push({ type: "text", id: node.id, before: was, after: is });
+    }
+  }
+  return changes;
+}
+
+export interface View {
+  readonly ok: true;
+  readonly revision: string;
+  /** The ancestors of the first node, outermost first. */
+  readonly path: readonly { id: string; component: Component }[];
+  /** The node and what is under it, depth first. */
+  readonly nodes: readonly DesignNode[];
+  /** Nodes whose children are named but not included: read them with their own id. */
+  readonly cut: readonly string[];
+}
+
+/** One node and `depth` levels under it, so a writer need not read the whole document. */
+export function inspect(doc: Document, id: string = doc.root, depth = Infinity): View | Refused {
+  const all = new Map(doc.nodes.map((node) => [node.id, node]));
+  const revision = revisionOf(doc);
+  if (!all.has(id))
+    return {
+      ok: false,
+      revision,
+      issues: [failure("id", `"${id}" is not a node.`, `Read from the root, "${doc.root}".`)],
+    };
+  const path: { id: string; component: Component }[] = [];
+  for (let parent = parentOf(doc, id); parent; parent = parentOf(doc, parent.id)) {
+    path.unshift({ id: parent.id, component: parent.component });
+  }
+  const nodes: DesignNode[] = [];
+  const cut: string[] = [];
+  const visit = (key: string, level: number) => {
+    const node = all.get(key);
+    if (!node) return;
+    nodes.push(node);
+    const children = childrenOf(node);
+    if (level >= depth && children.length) cut.push(key);
+    else for (const child of children) visit(child, level + 1);
+  };
+  visit(id, 0);
+  return { ok: true, revision, path, nodes, cut };
+}
+
+/** What may be written: each component's fields, what it holds and which children it accepts. */
+export function describe(names: readonly string[] = components) {
+  const unknown = names.find((name) => !isComponent(name));
+  if (unknown !== undefined)
+    return {
+      ok: false as const,
+      issues: [
+        failure("names", `"${unknown}" is not in the design catalog.`, "Ask for listed names.", {
+          allowed: components,
+        }),
+      ],
+    };
+  return {
+    ok: true as const,
+    components: Object.fromEntries(
+      names.filter(isComponent).map((name) => {
+        const { fields, children, accepts } = catalog[name];
+        return [name, { fields, children, accepts }];
+      }),
+    ),
+  };
+}

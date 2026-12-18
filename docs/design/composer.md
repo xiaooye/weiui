@@ -1,6 +1,24 @@
-# Composer · M1 纵向试点
+# Composer · 计划与进度
 
-`feat/composer` · 起点 `185434a1`。一份 GenUI 文档，一个私有 TypeScript 引擎，四个原生运行时。本文件是工作树内的计划和进度记录，路线图由主会话在合并时维护。
+`feat/composer` · 起点 `185434a1`。一份 GenUI 文档，一个私有 TypeScript 引擎，四个原生运行时。本文件是工作树内的计划和进度记录。`ROADMAP.md` 里有 Composer 一节（2026-12-18 按用户要求写入，只在本工作树），里程碑状态两处一起改；`SUBAGENT-PLAN.md` 不动，由主会话维护。
+
+## 路线（2026-12-18 调整：代理接口前置）
+
+用户定的第一目标是 AI 原生快速开发：人和代理编辑同一份文档、同一套命令、同一份约束、同一条历史。因此代理接口从原来的 M4 提到工作台铺开之前，之后每加一个组件或一项编辑能力，人和代理同时得到。
+
+- **M1 纵向试点**：已本地提交，收口项见下面"进度与验证范围"。
+- **M1.5 代理编辑协议**：都落在现有引擎上，不另起一个。
+  - 不开浏览器：创建、读取、修改、校验、导出全部在 `packages/composer-engine` 里完成。
+  - 原子批量：一组命令在临时状态上应用，全部通过校验才提交，占一格历史，失败时原稿不变。
+  - 修订号：文档每次提交递增；带旧修订号的提交被拒绝并返回当前修订号，不覆盖人的改动。
+  - 局部读取：按节点取子树、父级和所用组件的目录条目，不必取整份文档。
+  - 差异：两个修订之间增、删、移、改了哪些节点和属性。
+  - 结构化错误：节点、属性、原因、允许的取值；无障碍部分等 Core 的诊断合入后接上。
+  - MCP：`packages/mcp` 增加读目录、读文档、应用命令、校验、导出的工具。这是共享包，工具数量还写在 `ROADMAP.md` 和给代理的清单里，动之前先列改动。
+  - 测量：一次生成即合法的比例、一次局部修改的往返字节数，办法在这一步定，现在没有数字。
+- **M2 工作台与可移植目录**、**M3 文档与设计资产**、**M4 闭环（诊断、坐标场景驱动、与运行中工作台的交接）**、**M5 交付验证**：条目见 `ROADMAP.md`。
+
+不做：产品内调用模型或保存密钥、后端与账号、向量库、多人实时协作、另一套界面描述语言、执行任意脚本、每个框架各写一套生成器。
 
 ## 决定与范围
 
@@ -8,7 +26,7 @@
 - `packages/composer-engine` 不进发行包，不依赖框架。以 GenUI 扁平节点和稳定 ID 编辑，选择与有限历史不写入 JSON。使用场景是设计静态层级与控件初值，不执行任意代码；不能无损表达的文档拒绝导入，原稿保留。可供后续 MCP 查询和复用，不在 M1 增加代理接口。
 - 设计目录独立生成：Core 注册表核对四端，蓝图筛选原生字段及默认值，GenUI 目录约束标量取值和子项。`packages/genui/src/render-plan.ts` 负责共享映射，`packages/genui/src/react/adapters.tsx` 消费；不改公开入口、模型目录、校验器或安全排除项。构建检查漂移，客户端不打包蓝图或编译器。
 - 不改蓝图、生成运行时、规范或接口基线。若需改动，先列出蓝图、属性、取值，等用户指定负责人。诊断不在本次范围内；等用户通知后再合并 `refactor/core-behavior`，坐标场景驱动同批接入。
-- M1 交用户验收后再扩展。M2 工作台与可移植目录；M3 文档持久化、分享与主题；M4 MCP 与诊断；M5 完整验证。四端消费构建始终沿用 `fixtures/runtimes`、`check:fixtures` 和 tarball，不新建 examples。
+- M1 交用户验收后再扩展，顺序见上面"路线"。四端消费构建始终沿用 `fixtures/runtimes`、`check:fixtures` 和 tarball，不新建 examples。
 
 ## 进度与验证范围
 
@@ -22,3 +40,23 @@ M1 已有本地试点，未通过完整交付验收。开发期间仅查受影�
 - 最新增量验证：引擎构建、文档站类型检查、受影响文件 Biome、包边界、`check:fixtures`、两份已有 Vitest 文件 7 项、既有 Playwright 拖入用例三浏览器均通过。Chromium 键盘搭建后的设计页 axe 4.11.3 中英 × 明暗四组零违规，不代表完整 AA 认证。另修复窄屏页头搜索图标和溢出，320、390 px 视口实测无整页横向滚动，搜索按钮 44×44 px。调试时发现文档站开发模式自动加载 Vercel Analytics 调试脚本，随即为三个会话拦截外部 HTTPS；后续开发预览应在首次导航前拦截外部请求。
 - 未满足的交付条件：实操记录没有变成随仓的新引擎单测或完整 E2E。旧浏览器用例仍要求 Card、Pricing grid、CodeSandbox 等非试点内容，不能作为当前版本的通过依据。没有更改这些断言，也没有把 CLI 实操算成自动化套件。Vue/Svelte 模板完整类型检查仍缺相应工具，未联网补装。
 - 全仓检查曾通过一轮（构建 2m01.977s，双语路由 First Load JS 207 kB，API/体积/文件清单基线未改）。最新一轮构建、类型检查通过，文档站 `build-llms-txt`、`build-registry`、`docs-usage` 各超时 30s，退出 1，未调高限制、未重跑，原因尚未确定。
+
+## M1.5 进度（2026-12-18）
+
+引擎部分已写，未提交。都在 `packages/composer-engine`，没有动 Core、GenUI、蓝图和 `packages/mcp`。
+
+- `document.ts`：`checkDocument` 不抛错，收集全部问题；`readDocument` 抛 `DocumentError`（带 `issues`）。问题沿用 GenUI 的 `GenError` 形状，加 `allowed`（可写的取值）和 `command`（批量里第几条）。`revisionOf` 是规范化 JSON 的 64 位散列：内容相同修订号就相同，不需要保存计数，撤销回去修订号也回去。
+- `editor.ts`：`refuse` 说明一条命令为什么不生效，`canPlace` 与它共用同一个判断；`insert` 可带 `id`、`props`、`text`，`locale` 省略时取文档的语言。`edit` 对界面的行为不变。
+- `protocol.ts`：`apply(editor, commands, base?)`、`diff`、`inspect(doc, id?, depth?)`、`describe(names?)`。命令按未知输入检查形状。`undo`、`redo` 只能单独发。批量应用后保留人的选中，除非批量里有 `select` 或选中的节点被删。
+- 没有用 GenUI 自带的补丁操作（`applyOp`）：它面向流式生成，`child` 不会把节点从原父级摘下，表达不了重排和移动。代理和人用同一套 Composer 命令。
+- 验证：一次性脚本（不在仓库里）对 `dist` 实跑批量、过期修订、整批回滚、十四种错误输入、差异、撤销、局部读取、四端导出，全部符合预期。界面在三个浏览器里实操拖入、Alt+↑ 移动、Ctrl+Z / Ctrl+Y、Delete、撤销按钮、拖动重排，画布顺序、JSON、代码三者一致，无页面错误。引擎编译、文档站类型检查、Biome、包边界、已有的 `composer-server-content` 测试（3 项）通过。没有重跑 `check:fixtures`（导出器没改）和整仓 `verify`。
+- 实测（Node 26，一次）：405 个节点的文档，404 条命令的批量 111 ms，单条改属性 2.7 ms；该修改发 59 字节、回 101 字节，整份文档紧凑 JSON 24086 字节，读单个节点 213 字节。超过 GenUI 的 500 节点上限时整批拒绝，并指出是第几条。
+
+等用户确认的 `packages/mcp` 改动：
+
+1. `@wx-dev/ui-mcp` 是要发布的包，引擎和 GenUI 是私有的。建议用 tsup 把两者打进 MCP 的产物，不新增发布包；`package.json` 加两条 workspace 依赖。
+2. 新增一个文件 `src/tools/design.ts`，四个工具：`describe_design`（设计目录，可按组件名取）、`read_design`（文档文件，可按节点和深度取局部，返回修订号）、`edit_design`（文档文件 + 命令 + 修订号，全部通过才写回，返回新修订号和差异，否则返回问题）、`export_design`（react、vue、svelte、elements、json）。文档是使用者项目里的 JSON 文件，`check_usage` 已有读文件的先例。文件没有历史，一次撤销只在运行中的工作台里成立。
+3. `src/server.ts` 注册这四个工具（8 → 12）。
+4. 跟着要改的清单：根 `README.md` 与 `packages/mcp/README.md` 的工具数、文档站 `ai-guide` 中英两页、`ROADMAP.md` 第 28 行、`scripts/baselines/size.txt` 里 `@wx-dev/ui-mcp` 两行（现 30800 与 86800，新数字要构建后才知道）、接口基线、给代理的清单（`check:agents`）若列出工具也要改。
+
+M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定"有无 Markdown 副本""站点地图""预渲染检查"，`src/i18n/__tests__/config.test.ts` 第 34 行断言 `/composer` 不带语言前缀。要改就得拆出"有语言前缀的工具页"这一层并改这条断言，等用户对测试的答复。
