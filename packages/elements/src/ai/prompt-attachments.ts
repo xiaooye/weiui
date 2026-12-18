@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c6ba8a9242958d5b
+// @generated f7cb662482e3a066
 import {
   AI_STRINGS,
   createPromptAttachmentsController,
@@ -55,7 +55,7 @@ const family: Family = {
   root: {
     n: "PromptAttachments",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: {
       id: [2],
@@ -206,7 +206,7 @@ const family: Family = {
             w(x, node, x.c.getItemProgressProps?.((it(x, "attachment") as unknown as Dyn)?.id), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

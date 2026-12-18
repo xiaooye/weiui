@@ -62,11 +62,22 @@ export function stripLocale(pathname: string): string {
 }
 
 /**
- * The pages that exist in every language: the home page and the documentation. The tools
- * (Playground, Composer, Theme Builder) are English only and have no prefixed address.
+ * The documentation: the home page and everything under `/docs`. These pages exist in every
+ * language and have a Markdown twin.
+ */
+export function isLocalizedDocument(route: string): boolean {
+  return route === "/" || route === "/docs" || route.startsWith("/docs/");
+}
+
+/** The tools that have a prefixed address in every language. The others are English only. */
+export const LOCALIZED_TOOLS: readonly string[] = ["/themes"];
+
+/**
+ * The pages that exist in every language: the documentation and the registered tools
+ * (`LOCALIZED_TOOLS`). The other tools are English only and have no prefixed address.
  */
 export function isLocalizedRoute(route: string): boolean {
-  return route === "/" || route === "/docs" || route.startsWith("/docs/");
+  return isLocalizedDocument(route) || LOCALIZED_TOOLS.includes(route);
 }
 
 /**

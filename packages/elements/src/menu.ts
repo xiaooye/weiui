@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated fb315d3e0c516643
+// @generated ce787be20ca96f1c
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -47,7 +47,7 @@ const family: Family = {
   root: {
     n: "Menu",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: {
       id: [2],
@@ -71,7 +71,7 @@ const family: Family = {
             w(x, node, x.c.getTriggerProps?.(), ["wui-menu__trigger"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -91,7 +91,7 @@ const family: Family = {
             w(x, node, x.c.getContentProps?.(), ["wui-menu__content"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -151,7 +151,7 @@ const family: Family = {
                   w(x, node, undefined, ["wui-menu__label"]);
                 },
                 (pl: Place) => {
-                  slot(x, pl, "default");
+                  slot(x, pl, "default", undefined, 1);
                 },
               );
               if (x.p("shortcut") !== undefined) {
@@ -221,7 +221,7 @@ const family: Family = {
               } else {
               }
             } else {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             }
           },
         );
@@ -282,7 +282,7 @@ const family: Family = {
                   w(x, node, undefined, ["wui-menu__label"]);
                 },
                 (pl: Place) => {
-                  slot(x, pl, "default");
+                  slot(x, pl, "default", undefined, 1);
                 },
               );
               if (x.p("shortcut") !== undefined) {
@@ -352,7 +352,7 @@ const family: Family = {
               } else {
               }
             } else {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             }
           },
         );
@@ -408,7 +408,7 @@ const family: Family = {
                 w(x, node, undefined, ["wui-menu__label"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
             if (x.p("shortcut") !== undefined) {
@@ -497,7 +497,7 @@ const family: Family = {
             w(x, node, x.c.getGroupProps?.(x.n.v.has("key") ? x.n.v.get("key") : pid(x)), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -517,7 +517,7 @@ const family: Family = {
             w(x, node, x.c.getLabelProps?.(it(x, "key")), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

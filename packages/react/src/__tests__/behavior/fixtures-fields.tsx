@@ -6,7 +6,7 @@ import type { FieldsFixtureName } from "@weiui/scenarios";
 import { type ComponentType, useState } from "react";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from "../../components/Combobox";
 import { DatePicker } from "../../components/DatePicker";
-import { Field, FieldDescription, FieldLabel } from "../../components/Field";
+import { Field, FieldControl, FieldDescription, FieldLabel } from "../../components/Field";
 import { FileUpload } from "../../components/FileUpload";
 import { Form, FormErrorSummary } from "../../components/Form";
 import { Input } from "../../components/Input";
@@ -223,7 +223,19 @@ export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
   "field-entry": FieldEntryFixture,
   input: InputFixture,
   textarea: TextareaFixture,
+  "field-control": () => (
+    <Field error="Required">
+      <FieldLabel>Email</FieldLabel>
+      <FieldControl>
+        <input type="text" />
+      </FieldControl>
+      <FieldDescription>Your work address.</FieldDescription>
+    </Field>
+  ),
   "input-number": InputNumberFixture,
+  "input-number-affixes": () => (
+    <InputNumber aria-label="Price" locale="en" prefix="$" suffix="USD" />
+  ),
   "input-number-disabled": () => (
     <InputNumber aria-label="Guests" disabled min={1} max={10} defaultValue={3} />
   ),

@@ -110,7 +110,13 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
     ],
   },
   Switch: {
-    scenarios: ["named-with-state", "click-toggles", "space-toggles", "disabled-is-inert"],
+    scenarios: [
+      "named-with-state",
+      "click-toggles",
+      "space-toggles",
+      "disabled-is-inert",
+      "track-labels-are-not-its-name",
+    ],
   },
   Tabs: {
     scenarios: [
@@ -271,6 +277,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "label-names-composite-controls",
       "label-names-otp-group",
       "error-marks-combobox-invalid",
+      "error-follows-the-parts",
       "description-describes-control",
       "required-control-says-so",
       "error-marks-invalid-and-describes",
@@ -337,6 +344,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "form-value",
       "form-reset",
       "disabled-is-inert",
+      "affixes-beside-the-value",
     ],
   },
   InputOTP: {

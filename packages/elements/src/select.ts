@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 61dfc33021fb4090
+// @generated 1caab67d1aedf268
 import {
   announceFormValue,
   fieldValidityProps,
@@ -52,7 +52,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-select"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (x.p("name") !== undefined) {
             hidden(x, x.c.getHiddenInputProps?.(x.p("name"), x.p("required"), x.p("disabled")));
           } else {
@@ -136,7 +136,7 @@ const family: Family = {
             );
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -191,7 +191,7 @@ const family: Family = {
             );
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -216,7 +216,7 @@ const family: Family = {
             w(x, node, x.c.getItemProps?.(x.c.indexOf?.(x.p("value"))), ["wui-select__item"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

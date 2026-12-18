@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/avatar-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 0db43be43c07dd8b
+// @generated 38ca65f1059217b3
 import { avatarStrings, formatFor, semanticPart } from "@weiui/core";
 import {
   type Dyn,
@@ -35,7 +35,7 @@ const family: Family = {
           ]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if (
             math(
               ">",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cb8111e60f4be569
+// @generated cbd61db10b2f19af
 import {
   AI_STRINGS,
   createMessageController,
@@ -25,7 +25,7 @@ import { binding } from "../runtime/models.js";
 import { nest } from "../runtime/nest.js";
 import { discover } from "../runtime/parts.js";
 import { locale, reducedMotion } from "../runtime/provided.js";
-import { el, hide, list, slot, slotted, text } from "../runtime/render.js";
+import { el, hide, list, slot, slotted, text, unslot } from "../runtime/render.js";
 import { syncs } from "../runtime/syncs.js";
 
 /** The events `<wui-message>` and its parts dispatch. */
@@ -46,7 +46,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), [], { d: { role: "article" } });
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -94,6 +94,7 @@ const family: Family = {
             w(x, node, x.c.getAvatarProps?.(true), [], { a: { src: x.p("src") } });
           });
           hide(x, [["div", "avatar", 1]]);
+          unslot(x, ["default"]);
         } else {
           el(
             x,
@@ -104,7 +105,7 @@ const family: Family = {
               w(x, node, x.c.getAvatarProps?.(false), []);
             },
             (pl: Place) => {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             },
           );
           hide(x, [["img", "avatar", 1]]);
@@ -146,7 +147,7 @@ const family: Family = {
             w(x, node, x.c.getActionsProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -164,7 +165,7 @@ const family: Family = {
             w(x, node, x.c.getTimeProps?.(x.p("dateTime")), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

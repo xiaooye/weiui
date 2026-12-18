@@ -40,6 +40,12 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
     <Switch label="Wi-Fi" />
     <Switch label="Airplane mode" disabled />
   `),
+  "switch-track-labels": fixture(`
+    <Switch label="Dark mode">
+      <template #onLabel>on</template>
+      <template #offLabel>off</template>
+    </Switch>
+  `),
   dialog: fixture(`
     <Dialog>
       <DialogTrigger>Edit profile</DialogTrigger>

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/field.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a053f472cc179c6d
+// @generated d8f163dfd406c40e
 import { fieldStrings, formStrings, messageOf, type StandardSchemaV1 } from "@weiui/core";
 import { createFieldController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
@@ -36,7 +36,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-field"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
           if ((x.c.getStatus?.() as unknown as Dyn)?.hasError) {
             el(
               x,
@@ -122,7 +122,7 @@ const family: Family = {
             w(x, node, x.c.getLabelProps?.(), ["wui-label"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
             if ((x.c.getStatus?.() as unknown as Dyn)?.required) {
               el(
                 x,
@@ -157,7 +157,7 @@ const family: Family = {
             w(x, node, x.c.getDescriptionProps?.(), ["wui-field__description"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

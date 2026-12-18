@@ -19,9 +19,9 @@ svelte: Dialog + parts	22700
 svelte: Select	12600
 svelte: Select + parts	30000
 # floor: the shared element runtime (element, render, patch: 12 kB, a recorded decision) and core/live
-elements/button: defineButton	19000
-elements/dialog: defineDialog	31300
-elements/select: defineSelect	44400
+elements/button: defineButton	20100
+elements/dialog: defineDialog	32200
+elements/select: defineSelect	45300
 elements/card: defineCard	2800
 elements/heading: defineHeading	2600
-elements/spinner: defineSpinner	13300
+elements/spinner: defineSpinner	13700

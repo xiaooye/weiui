@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4ab214c45eee4709
+// @generated c98947920047b1ca
 import {
   announceFormValue,
   fieldValidityProps,
@@ -68,7 +68,7 @@ const family: Family = {
               el(x, pl, "3", { m: ["div", "range"] }, (node: Element) => {
                 w(x, node, x.c.getRangeProps?.(), ["wui-slider__fill"]);
               });
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
               if ((x.c.getValues?.() as unknown as Dyn)?.["0"] !== undefined) {
                 el(
                   x,
@@ -267,7 +267,7 @@ const family: Family = {
                   w(x, node, undefined, ["wui-slider__mark-label"]);
                 },
                 (pl: Place) => {
-                  slot(x, pl, "default");
+                  slot(x, pl, "default", undefined, 1);
                 },
               );
             } else {

@@ -23,7 +23,7 @@
 - [x] 改名与包形态：一个包多个子路径；`@weiui/*` 改为内部构建单元；接口命名统一，改名附 codemod（`weiui migrate`）。
 - [x] 原生优先：`<dialog>`、Popover API、CSS 锚点定位，带特性检测和回退；8 个 React 浮层组件使用（Dialog、Drawer、Menu、Popover、Tooltip、CommandPalette、Select、Combobox）。
 - [x] 动效三档（完整 / 减少 / 关闭）、强制颜色、更高对比度、减少透明度、安全区、动态视口单位、44px 目标尺寸（紧凑密度可选）。
-- [x] 主题生成：`createTheme`，对比度由构造保证（212 个对比对），DTCG 输出。
+- [x] 主题生成：`createTheme`，对比度由构造保证（212 个对比对），DTCG 输出。文档站的 `/themes`（中文 `/zh/themes`）是它的界面：状态在链接里，预览、对比度表、CSS / DTCG / 调用代码三种导出都来自 `createTheme`，有端到端与 axe 检查。
 - [x] AI 界面组件（React，预览）：对话、流式文本与 Markdown、输入框、工具调用、思考、引用、需要人确认的操作、任务清单、用量、反馈；读屏播报；不可信内容规则。
 - [x] 给代理的面：MCP（12 个工具）、CLI、`llms.txt`、`weiui init` 写入规则文件和技能包、使用规则 `WUI001`–`WUI009`、开发诊断 `WUI1xx` / `WUI2xx`、随包分发的文档。
 - [x] 代理评测任务集（48 个任务、四种条件、不用模型的评分器）和它的自测。

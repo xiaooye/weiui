@@ -1,10 +1,10 @@
 // Generated from packages/core/src/blueprint/components/skeleton.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 19832578ce36276c
+// @generated a79531ed9037216f
 import { cssLength } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { range } from "./runtime/expr.js";
 import { it } from "./runtime/item.js";
-import { el, list, slot } from "./runtime/render.js";
+import { el, list, slot, unslot } from "./runtime/render.js";
 
 /** The events `<wui-skeleton>` and its parts dispatch. */
 export interface WuiSkeletonEventMap extends HTMLElementEventMap {}
@@ -16,7 +16,7 @@ const family: Family = {
     n: "Skeleton",
     r: (x: X, pl: Place) => {
       if (!x.p("visible")) {
-        slot(x, pl, "default");
+        slot(x, pl, "default", undefined, 1);
       } else {
         const each1 = (x: X, pl: Place, k: string, of: unknown): void => {
           for (const v of list(of)) {
@@ -44,6 +44,7 @@ const family: Family = {
           }
         };
         each1(x, pl, "3", range(x.p("count")));
+        unslot(x, ["default"]);
       }
     },
     p: { variant: [2, "rect"], visible: [1, true], width: [6], height: [6], count: [4, 1] },

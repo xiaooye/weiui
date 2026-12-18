@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4652e0b9a9635fe8
+// @generated 2e82819497e960d3
 import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
 import { createTabsController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -29,7 +29,7 @@ const family: Family = {
           w(x, node, x.c.getRootProps?.(), ["wui-tabs"]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -55,7 +55,7 @@ const family: Family = {
             w(x, node, x.c.getListProps?.(), ["wui-tabs__list"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -73,7 +73,7 @@ const family: Family = {
             w(x, node, x.c.getTriggerProps?.(x.p("value"), x.p("disabled")), ["wui-tabs__trigger"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -96,7 +96,7 @@ const family: Family = {
             w(x, node, x.c.getContentProps?.(x.p("value")), ["wui-tabs__content"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

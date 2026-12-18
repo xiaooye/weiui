@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 33d54c49ead4760c
+// @generated 53614a71d6fddf49
 import { AI_STRINGS, createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import { checks } from "../runtime/checks.js";
@@ -86,7 +86,7 @@ const family: Family = {
             w(x, node, x.c.getHeaderProps?.(), []);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

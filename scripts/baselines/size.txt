@@ -128,7 +128,7 @@
 @wx-dev/ui/svelte	272800
 @wx-dev/ui/svelte/ai	50200
 @wx-dev/ui/tokens/tokens.css	1900
-@wx-dev/ui/tokens	14300
+@wx-dev/ui/tokens	15300
 @wx-dev/ui/vue	364400
 @wx-dev/ui/vue/ai	279600
 @wx-dev/ui-mcp (tarball)	116300

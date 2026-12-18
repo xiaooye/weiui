@@ -130,6 +130,26 @@
     inset-inline-end: var(--wui-spacing-1);
     color: var(--wui-color-muted-foreground);
   }
+  /*
+   * Where no control wrapper holds the input and its track labels (Elements upgrades the markup a
+   * consumer writes in place: the labels stand beside the input), the root positions them. The
+   * input stands first in it, so the track starts at its inline start; the off label spans the
+   * track and ends where the track ends, in either direction.
+   */
+  .wui-switch:has(> .wui-switch__track-label) {
+    position: relative;
+  }
+  .wui-switch > .wui-switch__track-label--off {
+    inset-inline: var(--wui-spacing-1) auto;
+    inline-size: calc(48px - 2 * var(--wui-spacing-1));
+    text-align: end;
+  }
+  .wui-switch--sm > .wui-switch__track-label--off {
+    inline-size: calc(38px - 2 * var(--wui-spacing-1));
+  }
+  .wui-switch--lg > .wui-switch__track-label--off {
+    inline-size: calc(56px - 2 * var(--wui-spacing-1));
+  }
   /* Require wider track when labels present */
   .wui-switch--with-track-labels .wui-switch__input {
     inline-size: 48px;

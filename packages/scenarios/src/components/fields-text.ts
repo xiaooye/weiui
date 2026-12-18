@@ -27,6 +27,36 @@ const errorMessageOf = (element: Element) => {
   return target === null ? null : (target.textContent ?? "").replace(/\s+/g, " ").trim();
 };
 
+/**
+ * Whether the field around `control` reads in page order: each text of `before`, the control,
+ * then each text of `after` (a label and a description before an error, as every runtime writes).
+ */
+function readsInOrder(control: Element, before: readonly string[], after: readonly string[]) {
+  const texts = [...before, ...after];
+  let box: Element | null = control.parentElement;
+  while (box && !texts.every((text) => (box?.textContent ?? "").includes(text)))
+    box = box.parentElement;
+  const nodes = new Map<string, Node>();
+  const walker = control.ownerDocument.createTreeWalker(box ?? control, 4 /* text */);
+  for (let at = walker.nextNode(); at; at = walker.nextNode()) {
+    const text = (at.nodeValue ?? "").trim();
+    if (texts.includes(text) && !nodes.has(text)) nodes.set(text, at);
+  }
+  const order = [
+    ...before.map((text) => nodes.get(text)),
+    control,
+    ...after.map((text) => nodes.get(text)),
+  ];
+  return order.every(
+    (node, at) =>
+      node !== undefined &&
+      (at === 0 ||
+        ((order[at - 1] as Node).compareDocumentPosition(node) &
+          node.DOCUMENT_POSITION_FOLLOWING) !==
+          0),
+  );
+}
+
 /** Whether Tab can reach `element` from anywhere on the page. */
 async function tabReaches(t: Driver, element: Element, stops: number) {
   for (let count = 0; count < stops; count += 1) {
@@ -111,6 +141,22 @@ export const fieldScenarios = defineScenarios("Field", [
     },
   },
   {
+    id: "error-follows-the-parts",
+    title:
+      "A field written of its parts alone (label, control part, description) shows its error after them, and the error describes the control",
+    fixture: "field-control",
+    async run(t) {
+      await t.mount("field-control");
+      const email = textbox(t, "Email");
+      expect.that(isInvalid(email), "the Email control reads invalid");
+      expect.description(email, "Your work address. Required");
+      expect.that(
+        readsInOrder(email, ["Email"], ["Your work address.", "Required"]),
+        "in page order: the label Email, its control, its description, then the error",
+      );
+    },
+  },
+  {
     id: "description-describes-control",
     title: "A field's description is its control's accessible description",
     fixture: "field",
@@ -141,6 +187,10 @@ export const fieldScenarios = defineScenarios("Field", [
       expect.that(isInvalid(email), "the Email control reads invalid");
       expect.description(email, "Enter a valid email.");
       expect.equal(errorMessageOf(email), "Enter a valid email.", "the error message of Email");
+      expect.that(
+        readsInOrder(email, ["Email"], ["Enter a valid email."]),
+        "in page order: the label Email, its control, then the error",
+      );
       expect.that(!isInvalid(textbox(t, "Username")), "the Username control reads valid");
     },
   },
@@ -161,6 +211,14 @@ export const fieldScenarios = defineScenarios("Field", [
       expect.that(
         t.spoken({ priority: "assertive" }).includes("Use at least 3 characters."),
         `the error was announced assertively; heard ${JSON.stringify(t.spoken())}`,
+      );
+      expect.that(
+        readsInOrder(
+          username,
+          ["Username"],
+          ["Letters and digits only.", "Use at least 3 characters."],
+        ),
+        "in page order: the label Username, its control, its description, then the error",
       );
     },
   },

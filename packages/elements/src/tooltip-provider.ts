@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip-provider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated dd8b91816d97f167
+// @generated 451befb9c8974bb6
 import { createTooltipGroupController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, type X } from "./runtime/element.js";
 import { binding } from "./runtime/models.js";
@@ -14,7 +14,7 @@ const family: Family = {
   root: {
     n: "TooltipProvider",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: { openDelay: [4, 700], skipDelayDuration: [4, 300] },
     sl: { default: [] },

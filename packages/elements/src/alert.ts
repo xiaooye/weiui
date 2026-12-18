@@ -1,12 +1,12 @@
 // Generated from packages/core/src/blueprint/components/alert.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 3b34a8a877dab1b3
+// @generated 2881a6a7aa18928c
 import { type AlertVariant, alertStrings } from "@weiui/core";
 import { createAlertController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { closeIcon } from "./runtime/glyphs.js";
 import { binding } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
-import { advance, cleared, el, hide, make, slot, slotted, text } from "./runtime/render.js";
+import { advance, cleared, el, hide, make, slot, slotted, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-alert>` and its parts dispatch. */
 export interface WuiAlertEventMap extends HTMLElementEventMap {
@@ -65,6 +65,7 @@ const family: Family = {
             );
           } else {
             hide(x, [["span", "icon"]]);
+            unslot(x, ["icon"]);
           }
           el(
             x,
@@ -75,7 +76,7 @@ const family: Family = {
               w(x, node, x.c.getBodyProps?.(), ["wui-alert__body"]);
             },
             (pl: Place) => {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             },
           );
           if (slotted(x, "action")) {
@@ -152,7 +153,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-alert__title"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -170,7 +171,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-alert__description"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

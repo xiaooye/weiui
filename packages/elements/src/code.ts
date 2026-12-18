@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/code.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2c21621e730690fe
+// @generated 03b81984c344728c
 import { semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, slot } from "./runtime/render.js";
@@ -23,7 +23,7 @@ const family: Family = {
             w(x, node, { attributes: semanticPart("code", "root", {} as never) }, ["wui-code"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       } else {
@@ -39,7 +39,7 @@ const family: Family = {
           },
           (pl: Place) => {
             el(x, pl, "5", { m: ["code"], sl: ["default"], r: "code" }, undefined, (pl: Place) => {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             });
           },
         );

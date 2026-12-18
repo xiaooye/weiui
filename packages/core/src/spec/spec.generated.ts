@@ -3671,6 +3671,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "label-names-composite-controls",
         "label-names-otp-group",
         "error-marks-combobox-invalid",
+        "error-follows-the-parts",
         "description-describes-control",
         "required-control-says-so",
         "error-marks-invalid-and-describes",
@@ -4521,6 +4522,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "form-value",
         "form-reset",
         "disabled-is-inert",
+        "affixes-beside-the-value",
       ],
     },
   },
@@ -9199,7 +9201,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     facts: {
-      scenarios: ["named-with-state", "click-toggles", "space-toggles", "disabled-is-inert"],
+      scenarios: [
+        "named-with-state",
+        "click-toggles",
+        "space-toggles",
+        "disabled-is-inert",
+        "track-labels-are-not-its-name",
+      ],
     },
   },
   {

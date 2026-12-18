@@ -1,113 +1,80 @@
-"use client";
 import {
-  Avatar,
-  AvatarFallback,
+  Alert,
+  AlertTitle,
   Badge,
   Button,
   Card,
   CardContent,
   CardFooter,
   CardHeader,
+  Checkbox,
+  Field,
+  FieldDescription,
+  FieldLabel,
   Heading,
   Input,
-  Stack,
+  Link,
+  Switch,
   Text,
 } from "@weiui/react";
-import type { ThemeResult } from "../lib/theme-generator";
+import type { Messages } from "../../../../i18n/index";
 
-interface Props {
-  theme: ThemeResult;
-}
-
-export function ThemePreview({ theme }: Props) {
-  const style = {
-    "--wui-color-primary": theme.colors.primary,
-    "--wui-color-primary-foreground": theme.colors.primaryForeground,
-    "--wui-color-ring": theme.colors.ring,
-  } as React.CSSProperties;
-
+/**
+ * What the preview shows: WeiUI's own components, unchanged, so the generated tokens are seen on
+ * the surfaces, fills, borders, rings, radii, spacing and fonts they drive.
+ */
+export function ThemePreview({ t, guideHref }: { t: Messages["themes"]; guideHref: string }) {
   return (
-    <div style={style}>
+    <>
       <Card>
         <CardHeader>
-          <Text as="span" size="sm" weight="semibold">
-            Preview
-          </Text>
+          <Heading level={3}>{t.sampleTitle}</Heading>
         </CardHeader>
         <CardContent>
-          <Stack direction="column" gap={6}>
-            <Stack direction="column" gap={3}>
-              <Heading level={3} className="wui-theme-preview__section-title">
-                Buttons
-              </Heading>
-              <Stack direction="row" gap={3} wrap>
-                <Button variant="solid">Solid</Button>
-                <Button variant="outline">Outline</Button>
-                <Button variant="ghost">Ghost</Button>
-                <Button variant="soft">Soft</Button>
-              </Stack>
-            </Stack>
-            <Stack direction="column" gap={3}>
-              <Heading level={3} className="wui-theme-preview__section-title">
-                Badges
-              </Heading>
-              <Stack direction="row" gap={2} wrap>
-                <Badge variant="solid">Solid</Badge>
-                <Badge variant="soft">Soft</Badge>
-                <Badge variant="outline">Outline</Badge>
-              </Stack>
-            </Stack>
-            <Stack direction="column" gap={3}>
-              <Heading level={3} className="wui-theme-preview__section-title">
-                Input
-              </Heading>
-              <Input
-                placeholder="Type something..."
-                aria-label="Sample input"
-                className="wui-theme-preview__input"
-              />
-            </Stack>
-            <Stack direction="column" gap={3}>
-              <Heading level={3} className="wui-theme-preview__section-title">
-                Card
-              </Heading>
-              <Card className="wui-theme-preview__card">
-                <CardHeader>
-                  <Text as="span" weight="semibold">
-                    Card Title
-                  </Text>
-                </CardHeader>
-                <CardContent>
-                  <Text size="sm" color="muted">
-                    Card content with custom theme.
-                  </Text>
-                </CardContent>
-                <CardFooter>
-                  <Button variant="solid" size="sm">
-                    Action
-                  </Button>
-                </CardFooter>
-              </Card>
-            </Stack>
-            <Stack direction="column" gap={3}>
-              <Heading level={3} className="wui-theme-preview__section-title">
-                Avatar
-              </Heading>
-              <Stack direction="row" gap={2}>
-                <Avatar size="sm">
-                  <AvatarFallback>S</AvatarFallback>
-                </Avatar>
-                <Avatar>
-                  <AvatarFallback>M</AvatarFallback>
-                </Avatar>
-                <Avatar size="lg">
-                  <AvatarFallback>L</AvatarFallback>
-                </Avatar>
-              </Stack>
-            </Stack>
-          </Stack>
+          <div className="wui-themes-preview__stack">
+            <Text>{t.sampleBody}</Text>
+            <div className="wui-themes-preview__row">
+              <Badge>{t.badgeNew}</Badge>
+              <Badge variant="soft" color="success">
+                {t.badgeActive}
+              </Badge>
+              <Badge variant="soft" color="warning">
+                {t.badgePending}
+              </Badge>
+              <Badge variant="outline" color="destructive">
+                {t.badgeOverdue}
+              </Badge>
+            </div>
+            <Field>
+              <FieldLabel>{t.sampleEmail}</FieldLabel>
+              <Input type="email" autoComplete="off" />
+              <FieldDescription>{t.sampleEmailHelp}</FieldDescription>
+            </Field>
+            <Checkbox label={t.sampleNotify} defaultChecked />
+            <Switch label={t.sampleSwitch} />
+            <Link href={guideHref}>{t.sampleLink}</Link>
+          </div>
         </CardContent>
+        <CardFooter>
+          <div className="wui-themes-preview__row">
+            <Button>{t.samplePrimary}</Button>
+            <Button variant="outline">{t.sampleSecondary}</Button>
+            <Button variant="ghost">{t.sampleGhost}</Button>
+            <Button color="destructive">{t.sampleDelete}</Button>
+          </div>
+        </CardFooter>
       </Card>
-    </div>
+      <div className="wui-themes-preview__stack">
+        <Alert color="success">
+          <AlertTitle>{t.sampleSuccess}</AlertTitle>
+        </Alert>
+        <Alert color="warning">
+          <AlertTitle>{t.sampleWarning}</AlertTitle>
+        </Alert>
+        <Alert color="destructive">
+          <AlertTitle>{t.sampleError}</AlertTitle>
+        </Alert>
+      </div>
+    </>
   );
 }

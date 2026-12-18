@@ -167,3 +167,4 @@ ZINDEX_TOAST	value
 ZINDEX_TOOLTIP	value
 createTheme	value
 themeToCss	value
+toDtcg	value

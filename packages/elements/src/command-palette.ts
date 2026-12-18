@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a6f620a9c33fb1aa
+// @generated 92fc06866f317e62
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -34,7 +34,7 @@ import { unanchoredLayer } from "./runtime/layer.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { outsidePress } from "./runtime/outside.js";
 import { locale, platform } from "./runtime/provided.js";
-import { el, hide, list, lit, slot, text, use } from "./runtime/render.js";
+import { el, hide, list, lit, slot, text, unslot, use } from "./runtime/render.js";
 
 /** The events `<wui-command-palette>` and its parts dispatch. */
 export interface WuiCommandPaletteEventMap extends HTMLElementEventMap {
@@ -452,6 +452,7 @@ const family: Family = {
             });
           } else {
             hide(x, [["div", "empty"]]);
+            unslot(x, ["emptyState"]);
           }
         },
       );

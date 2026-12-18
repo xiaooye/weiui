@@ -23,10 +23,23 @@ export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
       </Field>
     </FormHarness>
   `),
+  "field-control": fixture(`
+    <Field error="Required">
+      <FieldLabel>Email</FieldLabel>
+      <FieldControl><input type="text" /></FieldControl>
+      <FieldDescription>Your work address.</FieldDescription>
+    </Field>
+  `),
   "input-number": fixture(`
     <FormHarness>
       <InputNumber aria-label="Quantity" name="quantity" :min="1" :max="50" :step="1" :default-value="2" />
     </FormHarness>
+  `),
+  "input-number-affixes": fixture(`
+    <InputNumber aria-label="Price" locale="en">
+      <template #prefix>$</template>
+      <template #suffix>USD</template>
+    </InputNumber>
   `),
   "input-number-disabled": fixture(`
     <InputNumber aria-label="Guests" disabled :min="1" :max="10" :default-value="3" />

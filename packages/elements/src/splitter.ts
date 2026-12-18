@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/splitter.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a8bd3c0164ef87e3
+// @generated 9709c7a3d0bb786f
 import { measureElement, readDirection, type SplitterOrientation } from "@weiui/core";
 import { createSplitterController } from "@weiui/core/controllers";
 import { collect } from "./runtime/collect.js";
@@ -42,7 +42,7 @@ const family: Family = {
           ]);
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -66,7 +66,7 @@ const family: Family = {
             w(x, node, x.c.getPanelProps?.(x.n.i), ["wui-splitter__panel"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
         if (math("<", x.n.i, math("-", (x.c.getSizes?.() as unknown as Dyn)?.length, 1))) {

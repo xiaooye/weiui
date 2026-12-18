@@ -14,7 +14,7 @@ import {
 import {
   acceptLanguagePattern,
   DEFAULT_LOCALE,
-  isLocalizedRoute,
+  isLocalizedDocument,
   LOCALE_COOKIE,
   type Locale,
   PREFIXED_LOCALES,
@@ -95,7 +95,7 @@ export const MARKDOWN_ACCEPT =
  * `/docs`, in every language (`/zh`, `/zh/docs/…`).
  */
 export function hasMarkdownTwin(route: string): boolean {
-  return isLocalizedRoute(stripLocale(route));
+  return isLocalizedDocument(stripLocale(route));
 }
 
 /**

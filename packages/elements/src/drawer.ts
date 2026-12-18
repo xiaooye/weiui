@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2cb666892ee074e2
+// @generated 2c851b117cdb7bf9
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -37,7 +37,7 @@ const family: Family = {
   root: {
     n: "Drawer",
     r: (x: X, pl: Place) => {
-      slot(x, pl, "default");
+      slot(x, pl, "default", undefined, 1);
     },
     p: { side: [2, "right"], id: [2], defaultOpen: [1, false, undefined, "open"] },
     sl: { default: [] },
@@ -55,7 +55,7 @@ const family: Family = {
             w(x, node, x.c.getTriggerProps?.(), [], { d: { type: "button" } });
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -93,7 +93,7 @@ const family: Family = {
             );
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -136,7 +136,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-drawer__header"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },
@@ -154,7 +154,7 @@ const family: Family = {
             w(x, node, undefined, ["wui-drawer__footer"]);
           },
           (pl: Place) => {
-            slot(x, pl, "default");
+            slot(x, pl, "default", undefined, 1);
           },
         );
       },

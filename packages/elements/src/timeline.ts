@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/timeline.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 684fb0358f8f0450
+// @generated 6744518273786a9e
 import { semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { discover } from "./runtime/parts.js";
@@ -29,7 +29,7 @@ const family: Family = {
           );
         },
         (pl: Place) => {
-          slot(x, pl, "default");
+          slot(x, pl, "default", undefined, 1);
         },
       );
     },
@@ -147,7 +147,7 @@ const family: Family = {
                   );
                 } else {
                 }
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
           },

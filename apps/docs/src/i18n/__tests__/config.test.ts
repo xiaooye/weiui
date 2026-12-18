@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   acceptLanguagePattern,
   alternatesOf,
+  isLocalizedDocument,
+  isLocalizedRoute,
   LOCALES,
   localeOfPath,
   localizePath,
@@ -31,9 +33,29 @@ describe("a path and its language", () => {
   });
 
   it("leaves what has one language alone: the tools, files, other sites, anchors", () => {
-    for (const path of ["/playground", "/composer", "/themes", "/llms.txt", "/docsify", "#top"])
+    for (const path of ["/playground", "/composer", "/llms.txt", "/docsify", "#top"])
       expect(localizePath(path, "zh")).toBe(path);
     expect(localizePath("https://example.com/docs", "zh")).toBe("https://example.com/docs");
+  });
+
+  it("puts a registered tool under the prefix, and it is not a document", () => {
+    expect(localizePath("/themes", "zh")).toBe("/zh/themes");
+    expect(localizePath("/themes?x=1", "zh")).toBe("/zh/themes?x=1");
+    expect(switchLocalePath("/zh/themes", "en")).toBe("/themes");
+    expect(isLocalizedRoute("/themes")).toBe(true);
+    expect(isLocalizedDocument("/themes")).toBe(false);
+    expect(isLocalizedRoute("/themes/x")).toBe(false);
+  });
+
+  it("tells a document from a localized route", () => {
+    for (const route of ["/", "/docs", "/docs/tokens"]) {
+      expect(isLocalizedDocument(route)).toBe(true);
+      expect(isLocalizedRoute(route)).toBe(true);
+    }
+    for (const route of ["/composer", "/playground", "/docsify"]) {
+      expect(isLocalizedDocument(route)).toBe(false);
+      expect(isLocalizedRoute(route)).toBe(false);
+    }
   });
 
   it("finds the same page in the other language, both ways", () => {

@@ -229,7 +229,6 @@
       padding-inline: var(--wui-spacing-4);
     }
     .wui-tool-shell__layout--playground,
-    .wui-tool-shell__layout--themes,
     .wui-tool-shell__layout--composer {
       /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: minmax(0, 1fr) !important;
@@ -256,9 +255,6 @@
     overflow: auto;
     min-block-size: 60px;
     margin: 0;
-  }
-  .wui-tool-code__pre--xs {
-    font-size: var(--wui-font-size-xs);
   }
 
   .wui-tool-palette {
@@ -451,30 +447,6 @@
   }
   .wui-tool-canvas__node-divider {
     inline-size: 100px;
-  }
-
-  .wui-theme-swatch {
-    inline-size: 100%;
-    block-size: 60px;
-    border-radius: var(--wui-shape-radius-md);
-  }
-  .wui-theme-preview__section-title {
-    font-size: var(--wui-font-size-sm);
-    font-weight: var(--wui-font-weight-semibold);
-    margin: 0;
-  }
-  .wui-theme-preview__input {
-    max-inline-size: 300px;
-  }
-  .wui-theme-preview__card {
-    max-inline-size: 300px;
-  }
-  .wui-contrast-row {
-    justify-content: space-between;
-    align-items: center;
-  }
-  .wui-contrast-row__pair {
-    flex: 1;
   }
 
   .wui-docs-shell {

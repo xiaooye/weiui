@@ -41,6 +41,7 @@ export const displayFixtures: Partial<Record<FixtureName, Component>> = {
   `,
     () => ({ lines: "pnpm add @weiui/core\npnpm build" }),
   ),
+  "kbd-shortcut": fixture(`<Kbd shortcut="mod+s">Save</Kbd>`),
   typography: fixture(`
     <Heading :level="1">Release notes</Heading>
     <Text size="sm" color="muted">Version 2.0 is out.</Text>

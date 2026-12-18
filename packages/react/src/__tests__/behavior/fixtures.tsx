@@ -239,6 +239,7 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   "accordion-multiple": () => <AccordionFixture type="multiple" />,
   checkbox: CheckboxFixture,
   switch: SwitchFixture,
+  "switch-track-labels": () => <Switch label="Dark mode" onLabel="on" offLabel="off" />,
   dialog: DialogFixture,
   popover: PopoverFixture,
   menu: MenuFixture,

@@ -1,9 +1,9 @@
 // Generated from packages/core/src/blueprint/components/sidebar-submenu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 72b6cb490d49018e
+// @generated 08ee32f65c1a648c
 import { createSidebarSubmenuController } from "@weiui/core/controllers";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { binding, ch, ov } from "./runtime/models.js";
-import { el, hide, lit, slot, slotted, text } from "./runtime/render.js";
+import { el, hide, lit, slot, slotted, text, unslot } from "./runtime/render.js";
 
 /** The events `<wui-sidebar-sub-menu>` and its parts dispatch. */
 export interface WuiSidebarSubMenuEventMap extends HTMLElementEventMap {
@@ -95,11 +95,12 @@ const family: Family = {
                 w(x, node, x.c.getContentProps?.(), ["wui-sidebar__submenu-children"]);
               },
               (pl: Place) => {
-                slot(x, pl, "default");
+                slot(x, pl, "default", undefined, 1);
               },
             );
           } else {
             hide(x, [["div", "submenuContent"]]);
+            unslot(x, ["default"]);
           }
         },
       );

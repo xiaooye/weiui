@@ -476,6 +476,48 @@ function besideOwn(nodes: readonly PlanNode[], part: string): boolean {
 }
 
 /** Every element of a render tree, however deep, in order. */
+/**
+ * The slots a branch renders, by name: not inside an `each` (those are the element's own) nor a
+ * `use` (the used part renders those).
+ */
+function slotsOf(nodes: readonly PlanNode[], out = new Set<string>()): Set<string> {
+  for (const node of nodes) {
+    if (typeof node === "string") continue;
+    if (node.$ === "slot") {
+      out.add(String(node.name ?? "default"));
+      slotsOf((node.fallback ?? []) as readonly PlanNode[], out);
+    } else if (node.$ === "el") slotsOf((node.children ?? []) as readonly PlanNode[], out);
+    else if (node.$ === "when") {
+      slotsOf(node.show, out);
+      slotsOf(node.otherwise ?? [], out);
+    }
+  }
+  return out;
+}
+
+/** Whether `test` holds only where the slot `name` has content: `slotted(name)`, or `or` of it. */
+function testsSlotted(test: unknown, name: string): boolean {
+  const t = test as { $?: string; name?: string; cleared?: boolean; of?: readonly unknown[] };
+  if (t?.$ === "slotted") return t.cleared !== true && (t.name ?? "default") === name;
+  return t?.$ === "or" && (t.of ?? []).some((each) => testsSlotted(each, name));
+}
+
+/** How many times `nodes` render the slot `name`, as `slotsOf` looks. */
+function slotCount(nodes: readonly PlanNode[], name: string): number {
+  let count = 0;
+  for (const node of nodes) {
+    if (typeof node === "string") continue;
+    if (node.$ === "slot") {
+      if (String(node.name ?? "default") === name) count += 1;
+      count += slotCount((node.fallback ?? []) as readonly PlanNode[], name);
+    } else if (node.$ === "el")
+      count += slotCount((node.children ?? []) as readonly PlanNode[], name);
+    else if (node.$ === "when")
+      count += slotCount(node.show, name) + slotCount(node.otherwise ?? [], name);
+  }
+  return count;
+}
+
 function elementsOf(nodes: readonly PlanNode[]): PlanElement[] {
   const out: PlanElement[] = [];
   walk(nodes, (node) => {
@@ -1202,8 +1244,15 @@ class Compiler {
         // A slot inside an `each` (a calendar's day, an option, a rating's icon) is the
         // element's own: content written once in the light DOM cannot stand in each entry.
         if (c.kp !== undefined) return fallback;
+        // The default slot of a part that places none of its family's parts itself (`use`): the
+        // parts a consumer writes there stand in its place, and what follows goes after them.
+        let places = false;
+        walk(c.part.render, (each) => {
+          if (each.$ === "use") places = true;
+        });
+        const parts = (node.name ?? "default") === "default" && fallback.length === 0 && !places;
         return [
-          `${this.rt("render", "slot")}(${x}, pl, ${q(node.name ?? "default")}${fallback.length > 0 ? `, (pl: Place) => { ${fallback.join(" ")} }` : ""});`,
+          `${this.rt("render", "slot")}(${x}, pl, ${q(node.name ?? "default")}${fallback.length > 0 ? `, (pl: Place) => { ${fallback.join(" ")} }` : parts ? ", undefined, 1" : ""});`,
         ];
       }
       case "when": {
@@ -1217,6 +1266,24 @@ class Compiler {
           return found.length === 0
             ? ""
             : `${this.rt("render", "hide")}(${x}, [${found.map((element) => this.match(element)).join(", ")}]);`;
+        };
+        // The consumer's content for a slot only the branch not taken renders (a key's own text
+        // where a shortcut shows instead): kept out of sight, as the other runtimes drop it.
+        const unslot = (branch: readonly PlanNode[], taken: readonly PlanNode[], empty = false) => {
+          if (c.kp !== undefined) return "";
+          const shown = slotsOf(taken);
+          // A slot the part renders elsewhere too is that place's to show: hidden here and shown
+          // there, each render would undo the other's.
+          const names = [...slotsOf(branch)].filter(
+            (name) =>
+              !shown.has(name) &&
+              // A branch shown only with the slot's content (`slotted(name)`) leaves none to hide.
+              !(empty && testsSlotted(node.test, name)) &&
+              slotCount(c.part.render, name) === slotCount([...branch, ...taken], name),
+          );
+          return names.length === 0
+            ? ""
+            : `${this.rt("render", "unslot")}(${x}, [${names.map((name) => q(name)).join(", ")}]);`;
         };
         const show = this.nodes(node.show, c);
         const otherwise = this.nodes(node.otherwise ?? [], c);
@@ -1242,7 +1309,7 @@ class Compiler {
             ? `(${this.ex(node.test, c)} || ${this.rt("render", "wrote")}(${x}, ${q(this.family.markers[usedPart.part.name])}))`
             : this.ex(node.test, c);
         return [
-          `if (${condition}) { ${show.join(" ")} ${hide(node.otherwise ?? [])} } else { ${otherwise.join(" ")} ${hide(node.show)} }`,
+          `if (${condition}) { ${show.join(" ")} ${hide(node.otherwise ?? [])} ${unslot(node.otherwise ?? [], node.show)} } else { ${otherwise.join(" ")} ${hide(node.show)} ${unslot(node.show, node.otherwise ?? [], true)} }`,
         ];
       }
       case "each":
@@ -2185,6 +2252,12 @@ function partAttribute(prop: PropPlan): string {
   return `\`data-${kebab(prop.name)}\``;
 }
 
+/** The element a part sits on, as the README says it: a tag, or the consumer's own element. */
+function partElement(element: PlanElement | undefined): string {
+  if (element === undefined) return "a `<…>`";
+  return typeof element.tag === "string" ? `a \`<${element.tag}>\`` : "the consumer's own element";
+}
+
 /** Elements of a render tree the element writes itself: those with no consumer content in them. */
 function generatedIn(nodes: readonly PlanNode[], out: string[] = []): string[] {
   for (const node of nodes) {
@@ -2196,7 +2269,8 @@ function generatedIn(nodes: readonly PlanNode[], out: string[] = []): string[] {
         if (child.$ === "slot") slots = true;
       });
       const consumers = element.part !== undefined || MATCHED_BY_TAG.has(String(element.tag));
-      if (!slots && !element.own && element.ref === undefined)
+      // The consumer's own element (`{ child: true }`) has no tag the element could write.
+      if (!slots && !element.own && element.ref === undefined && typeof element.tag === "string")
         out.push(
           `\`<${element.tag}${element.part ? ` data-part="${element.part}"` : ""}${element.class?.length ? ` class="${element.class.filter((each) => typeof each === "string").join(" ")}"` : ""}>\``,
         );
@@ -2239,7 +2313,7 @@ function readme(
       const props = part.props.filter((prop) => prop.model === undefined);
       const within = Object.keys(part.uses.items)[0];
       out.push(
-        `- ${part.name}: \`data-part="${family.markers[part.name]}"\` on a \`<${outermost(part.render)[0]?.tag ?? "…"}>\`${within ? `, inside its ${within}` : ""}${props.length > 0 ? `; ${props.map((prop) => `${prop.name} ${partAttribute(prop)}`).join(", ")}` : ""}${
+        `- ${part.name}: \`data-part="${family.markers[part.name]}"\` on ${partElement(outermost(part.render)[0])}${within ? `, inside its ${within}` : ""}${props.length > 0 ? `; ${props.map((prop) => `${prop.name} ${partAttribute(prop)}`).join(", ")}` : ""}${
           part.models.some((m) => m.local)
             ? `; starts ${part.models
                 .filter((m) => m.local)

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/response-error.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 5687d008e139bf8f
+// @generated ef4f6747c6506bb4
 import { focusClosestOnRemoval } from "@weiui/core";
 import { AI_STRINGS, createResponseErrorController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
@@ -11,7 +11,7 @@ import { binding, ch, ov } from "../runtime/models.js";
 import { part } from "../runtime/nest.js";
 import { discover } from "../runtime/parts.js";
 import { locale, reducedMotion } from "../runtime/provided.js";
-import { el, hide, slot, text } from "../runtime/render.js";
+import { el, hide, slot, text, unslot } from "../runtime/render.js";
 import { syncs } from "../runtime/syncs.js";
 
 /** The events `<wui-response-error>` and its parts dispatch. */
@@ -158,11 +158,12 @@ const family: Family = {
               w(x, node, x.c.getDetailsProps?.(), []);
             },
             (pl: Place) => {
-              slot(x, pl, "default");
+              slot(x, pl, "default", undefined, 1);
             },
           );
         } else {
           hide(x, [["pre", "details"]]);
+          unslot(x, ["default"]);
         }
       },
       fr: 1,

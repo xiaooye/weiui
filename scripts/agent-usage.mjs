@@ -84,7 +84,8 @@ for (const file of files) {
     seen.add(key);
     add(agent, usage);
     add(totals, usage);
-    add((byModel[message.model] ??= { ...sum(), subagents: 0 }), usage);
+    byModel[message.model] ??= { ...sum(), subagents: 0 };
+    add(byModel[message.model], usage);
     agent.model = message.model;
     agent.start ??= row.timestamp;
     agent.end = row.timestamp;

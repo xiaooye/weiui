@@ -35,6 +35,25 @@ export interface El {
   readonly r?: string;
 }
 
+/**
+ * For a plan element that only holds a named slot (a switch's track label around its `onLabel`):
+ * the consumer's one element marked for that slot in the part's own element, of its tag. It is
+ * that element, so it takes what the plan writes on it (`wui-switch__track-label`), as the
+ * element the other runtimes render around the same content does.
+ */
+function holder(x: X, e: El): Element | null {
+  if (e.t !== undefined || e.q?.length || e.sl?.length !== 1) return null;
+  const name = e.sl[0] as string;
+  if (name === "default") return null;
+  const content = slotContent(x, name, true);
+  const only = content.length === 1 ? content[0] : undefined;
+  return only?.nodeType === 1 &&
+    (only as Element).localName === e.m[0] &&
+    !x.n.c.has(only as Element)
+    ? (only as Element)
+    : null;
+}
+
 /** The node an own element of the plan is: the element itself for a root's plain tag. */
 function own(x: X, m: Match): Element | null {
   if (x.n !== x.s.r) return x.n.e;
@@ -69,7 +88,7 @@ export function el(
     if (node && e.m[2]) n.o = node;
   } else if (!made) {
     if (e.m[2]) node = own(x, e.m);
-    else if (!e.ho) node = s.m(n, e.m, n.c) ?? beside(x, e.m);
+    else if (!e.ho) node = s.m(n, e.m, n.c) ?? beside(x, e.m) ?? holder(x, e);
     if (node) {
       if (e.m[2]) n.o = node;
     } else if (!e.m[2] && !e.ho)
@@ -194,28 +213,73 @@ export function lit(x: X, pl: Place, key: string, value: string): void {
   advance(pl, node);
 }
 
-/** A slot: the consumer's content where it wrote some (what follows goes after it), else `fallback`. */
-export function slot(x: X, pl: Place, name: string, fallback?: (pl: Place) => void): void {
+/**
+ * A slot: the consumer's content where it wrote some (what follows goes after it), else
+ * `fallback`. With `parts`, the default slot of a part that places none of its family's parts
+ * itself: the parts the consumer wrote there count as its content for where what follows goes.
+ */
+export function slot(
+  x: X,
+  pl: Place,
+  name: string,
+  fallback?: (pl: Place) => void,
+  parts?: 1,
+): void {
+  if (!pl.m) putBack(pl.c);
   if (!pl.m && slotted(x, name)) {
     const children = Array.from(pl.c.childNodes).filter((child) => !isGen(child));
-    const last = children[children.length - 1];
+    // In the part's own element the slot's content is what is marked for it: another slot's after
+    // it is not where what follows goes. Put after the last of them all, an input between a
+    // prefix and a suffix went after the suffix, and the suffix's cursor moved it back, endlessly.
+    const outer = pl.c === x.n.e || pl.c === x.n.o;
+    const mine = outer ? children.filter((child) => inSlot(child, name)) : children;
+    const last = mine[mine.length - 1] ?? children[children.length - 1];
     if (last) pl.k = last;
-  } else fallback?.(pl);
+  } else {
+    if (!pl.m && parts) afterParts(x, pl);
+    fallback?.(pl);
+  }
+}
+
+/**
+ * Where the default slot holds only parts the consumer wrote in the part's own element (a field's
+ * label, control and description), not slot content (`slotted`): what follows still goes after
+ * them, where the other runtimes render it after the children, not before the first of them.
+ */
+function afterParts(x: X, pl: Place): void {
+  if (pl.c !== x.n.e && pl.c !== x.n.o) return;
+  let last: Node | null = null;
+  for (const child of Array.from(pl.c.childNodes)) {
+    if (child.nodeType !== 1 || isGen(child) || (child as Element).getAttribute("slot") !== null)
+      continue;
+    const part = x.s.I.get(child as Element);
+    if (part && part.d !== x.n.d) last = child;
+  }
+  // Only forward: a cursor already past them stays where it is.
+  if (last && (pl.k === null || pl.k.compareDocumentPosition(last) & 4)) pl.k = last;
+}
+
+/** Whether a child of a part's own element is content of the slot `name` (as `slotted` reads it). */
+function inSlot(child: Node, name: string): boolean {
+  if (!hasContent(child)) return false;
+  const marked = child.nodeType === 1 ? (child as Element).getAttribute("slot") : null;
+  return name === "default" ? marked === null : marked === kebab(name);
 }
 
 const hasContent = (node: Node) =>
   node.nodeType === 1 || (node.nodeType === 3 && (node as Text).data.trim() !== "");
 
 /**
- * Whether the consumer gave content for the slot `name`: in the consumer's element the slot is
- * in, anything but the plan's own elements and what the element made; in the part's own element,
- * a child marked `slot="<name>"` for a named slot, and one marked with none for the default slot.
+ * The consumer's content for the slot `name`, the nodes as they stand in the consumer's element
+ * the slot is in: anything but the plan's own elements (their content looked into) and what the
+ * element made; in the part's own element, a child marked `slot="<name>"` for a named slot, and
+ * one marked with none for the default slot.
  */
-export function slotted(x: X, name: string): boolean {
+function slotContent(x: X, name: string, own = false): Node[] {
   const { s, n } = x;
   const d: Part = n.d;
   const path = d.sl?.[name];
-  if (!path) return false;
+  if (!path) return [];
   let box: Element | null = null;
   for (const m of path) {
     box = m[2] ? n.o : s.m(n, m);
@@ -224,17 +288,59 @@ export function slotted(x: X, name: string): boolean {
   box ??= n.e;
   const planned = new Set(d.pe?.map((m) => s.m(n, m)));
   const outer = box === n.e || box === n.o;
-  const look = (parent: Node): boolean =>
-    Array.from(parent.childNodes).some((child) => {
-      if (isGen(child) || !hasContent(child)) return false;
-      if (planned.has(child as Element)) return look(child);
+  const out: Node[] = [];
+  if (own && !outer) return out;
+  const look = (parent: Node): void => {
+    for (const child of Array.from(parent.childNodes)) {
+      if (isGen(child) || !hasContent(child)) continue;
+      if (planned.has(child as Element)) {
+        if (!own) look(child);
+      }
       // A part of the element the consumer wrote is the plan's to place, not slot content.
-      if (s.I.has(child as Element) && s.I.get(child as Element)?.d !== d) return false;
-      if (!outer) return true;
-      const marked = child.nodeType === 1 ? (child as Element).getAttribute("slot") : null;
-      return name === "default" ? marked === null : marked === kebab(name);
-    });
-  return look(box);
+      else if (s.I.has(child as Element) && s.I.get(child as Element)?.d !== d) continue;
+      else if (!outer || inSlot(child, name)) out.push(child);
+    }
+  };
+  look(box);
+  return out;
+}
+
+/** Whether the consumer gave content for the slot `name` (`slotContent`). */
+export const slotted = (x: X, name: string): boolean => slotContent(x, name).length > 0;
+
+/** The text of the consumer's that `unslot` keeps aside, by node, until its slot renders again. */
+const aside = new WeakMap<Text, string>();
+
+/**
+ * The slots only a branch not taken renders (a key's own text where its shortcut shows instead):
+ * the consumer's elements in them hidden, its text kept aside, as the other runtimes drop it.
+ * Only where the slot is in the part's own element, and only what stands right in it: a plan
+ * element that holds a slot is hidden itself on a branch not taken (a closed submenu's content),
+ * and what is inside the plan's elements (a trigger's label) is theirs to render.
+ */
+export function unslot(x: X, names: readonly string[]): void {
+  for (const name of names)
+    for (const node of slotContent(x, name, true)) {
+      // Another element (a skeleton in a skeleton) is its own to write on: left as it is.
+      if (node.nodeType === 1 && (node as Element).localName.includes("-")) continue;
+      if (node.nodeType === 1) {
+        x.n.c.add(node as Element);
+        w(x, node as Element, { attributes: { hidden: true } }, []);
+      } else {
+        aside.set(node as Text, (node as Text).data);
+        (node as Text).data = "";
+      }
+    }
+}
+
+/** The text `unslot` kept aside in `container`, put back as its slot renders. */
+function putBack(container: Node): void {
+  for (const child of Array.from(container.childNodes)) {
+    const kept = child.nodeType === 3 ? aside.get(child as Text) : undefined;
+    if (kept === undefined) continue;
+    aside.delete(child as Text);
+    if ((child as Text).data === "") (child as Text).data = kept;
+  }
 }
 
 /**
