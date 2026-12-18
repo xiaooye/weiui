@@ -18,7 +18,7 @@ import { buildDocs, type DocsFiles } from "../../../packages/mcp/src/docs-build"
 import { describeServer, type ServerDescription } from "../../../packages/mcp/src/http";
 import type { DiscoveryDocument } from "../src/lib/agent-readiness";
 import type { PageTool } from "../src/lib/webmcp";
-import { type DocPage, readDocs, specBlocks } from "./build-llms-txt";
+import { type DocPage, readDocs, readLocalizedDocs, specBlocks } from "./build-llms-txt";
 import { STATIC_ENDPOINTS } from "./build-static-endpoints";
 
 // `src` is CommonJS under tsx and this folder an ES-module scope: take the exports from either shape.
@@ -44,6 +44,13 @@ export interface AgentFacts {
   pages: readonly DocPage[];
   /** The site's llms.txt: the home page's Markdown. */
   llmsTxt: string;
+  /**
+   * Each other language, by its URL prefix (`zh`): its llms.txt (its home page's Markdown) and
+   * every documentation page as its addresses serve it, translated or not.
+   */
+  languages?: Readonly<
+    Record<string, { lang: string; llmsTxt: string; pages: readonly DocPage[] }>
+  >;
   /** The live MCP server's declaration. */
   server: ServerDescription;
   /** `packages/mcp/package.json`: description and repository. */
@@ -74,6 +81,10 @@ export function markdownTwin(page: DocPage, siteUrl: string): string {
       `title: ${yaml(page.title)}`,
       ...(page.description ? [`description: ${yaml(page.description)}`] : []),
       `url: ${siteUrl}${page.href}`,
+      ...(page.lang ? [`lang: ${page.lang}`] : []),
+      ...(page.untranslatedFrom
+        ? ["translated: false", `canonical: ${siteUrl}${page.untranslatedFrom}`]
+        : []),
       ...agentBlock(siteUrl),
       "---",
       "",
@@ -87,11 +98,12 @@ export function markdownTwin(page: DocPage, siteUrl: string): string {
 }
 
 /** The home page's Markdown: llms.txt, which is the site's overview in Markdown, with front matter. */
-export function homeMarkdown(llmsTxt: string, siteUrl: string): string {
+export function homeMarkdown(llmsTxt: string, siteUrl: string, prefix = "", lang?: string): string {
   return [
     "---",
     'title: "WeiUI"',
-    `url: ${siteUrl}/`,
+    `url: ${siteUrl}${prefix === "" ? "/" : prefix}`,
+    ...(lang === undefined ? [] : [`lang: ${lang}`]),
     ...agentBlock(siteUrl),
     "---",
     "",
@@ -108,6 +120,17 @@ export function markdownFiles(facts: AgentFacts): Map<string, string> {
   for (const page of facts.pages) {
     if (!hasMarkdownTwin(page.href)) throw new Error(`${page.href}: a docs page outside /docs`);
     files.set(markdownPathOf(page.href), markdownTwin(page, facts.siteUrl));
+  }
+  for (const [locale, language] of Object.entries(facts.languages ?? {})) {
+    const prefix = `/${locale}`;
+    files.set(
+      markdownPathOf(prefix),
+      homeMarkdown(language.llmsTxt, facts.siteUrl, prefix, language.lang),
+    );
+    for (const page of language.pages) {
+      if (!hasMarkdownTwin(page.href)) throw new Error(`${page.href}: a docs page outside /docs`);
+      files.set(markdownPathOf(page.href), markdownTwin(page, facts.siteUrl));
+    }
   }
   return files;
 }
@@ -183,6 +206,22 @@ export function entryPoints(facts: AgentFacts): Link[] {
       type: "text/markdown",
       title: `${page.title} (Markdown)`,
     })),
+    // Each other language: its llms.txt, its home page and the pages it has translated.
+    ...Object.entries(facts.languages ?? {}).flatMap(([locale, language]) => [
+      { href: `${site}/${locale}/llms.txt`, type: "text/plain", title: `llms.txt (${locale})` },
+      {
+        href: `${site}${markdownPathOf(`/${locale}`)}`,
+        type: "text/markdown",
+        title: `WeiUI (Markdown, ${locale})`,
+      },
+      ...language.pages
+        .filter((page) => page.untranslatedFrom === undefined)
+        .map((page) => ({
+          href: `${site}${markdownPathOf(page.href)}`,
+          type: "text/markdown",
+          title: `${page.title} (Markdown, ${locale})`,
+        })),
+    ]),
   ];
 }
 
@@ -526,6 +565,9 @@ export function writeAgentOutputs(
   writeFileSync(generatedFile, `${JSON.stringify(outputs.documents, null, 2)}\n`);
 }
 
+// `src` is CommonJS under tsx and this folder an ES-module scope: the export is taken from either shape.
+const i18n = await import("../src/i18n/config");
+
 const MCP_PACKAGE_JSON = join(
   dirname(fileURLToPath(import.meta.url)),
   "..",
@@ -552,12 +594,30 @@ export async function readFacts(publicDir: string, siteUrl: string): Promise<Age
   const mcpPackage = JSON.parse(readFileSync(MCP_PACKAGE_JSON, "utf8")) as AgentFacts["mcpPackage"];
   // The playground's own encoder, with a placeholder for the name.
   // `src` is CommonJS under tsx and this folder an ES-module scope: take the export from either shape.
-  const playground = await import("../src/app/playground/lib/playground-state");
+  const playground = await import("../src/app/(en)/playground/lib/playground-state");
   const { encodeState } = (playground as { default?: typeof playground }).default ?? playground;
   const query = encodeState({ component: "__NAME__", props: {}, theme: "auto", viewport: "full" });
+  const pages = readDocs();
+  const { PREFIXED_LOCALES, LOCALE_INFO } = (i18n as { default?: typeof i18n }).default ?? i18n;
+  const languages = Object.fromEntries(
+    PREFIXED_LOCALES.map((locale) => {
+      const file = join(publicDir, locale, "llms.txt");
+      if (!existsSync(file))
+        throw new Error(`public/${locale}/llms.txt is missing: run build-llms-txt first`);
+      return [
+        locale,
+        {
+          lang: LOCALE_INFO[locale].lang,
+          llmsTxt: readFileSync(file, "utf8"),
+          pages: readLocalizedDocs(locale, pages),
+        },
+      ];
+    }),
+  );
   return {
     siteUrl,
-    pages: readDocs(),
+    pages,
+    languages,
     llmsTxt: readFileSync(llms, "utf8"),
     server: await describeServer({ registryDir }),
     mcpPackage,

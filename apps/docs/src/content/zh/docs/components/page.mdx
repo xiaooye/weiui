@@ -1,0 +1,118 @@
+# 组件
+
+每个组件，以及它有哪些运行时可用。所有组件都有 React 版；目前 Vue 有 <RuntimeCoverage runtime="vue" /> 个，Svelte 有 <RuntimeCoverage runtime="svelte" /> 个，Elements 有 <RuntimeCoverage runtime="elements" /> 个（其余在[路线图](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md)上）。样式表不需要任何运行时，无样式的 React 层是 `@weiui/react/headless`。
+
+<RuntimeMatrix />
+
+下面的列表按你要做的东西把页面分了组。
+
+## 表单
+
+输入、选择和表单控件。
+
+- [Button](/docs/components/button) —— 操作与提交
+- [Input](/docs/components/input) —— 带附加元素的文本输入
+- [Textarea](/docs/components/input) —— 多行文本
+- [Checkbox](/docs/components/form) —— 三态，含不确定状态
+- [Switch](/docs/components/form) —— 开/关切换
+- [RadioGroup](/docs/components/form) —— 单选
+- [Select](/docs/components/form) —— 下拉列表框
+- [Field](/docs/components/form) —— 标签 + 说明 + 错误的关联
+- [Slider](/docs/components/advanced-inputs) —— 范围输入
+- [Rating](/docs/components/advanced-inputs) —— 星级评分
+- [InputNumber](/docs/components/advanced-inputs) —— 带本地化格式的数字步进框
+- [InputOTP](/docs/components/advanced-inputs) —— 一次性验证码输入格
+- [AutoComplete](/docs/components/advanced-inputs) —— 带筛选的组合框
+- [MultiSelect](/docs/components/advanced-inputs) —— 多值列表框
+- [FileUpload](/docs/components/advanced-inputs) —— 拖放文件输入
+- [ColorPicker](/docs/components/color-picker) —— HSV + hex/OKLCH 输入
+- [Editor](/docs/components/editor) —— 富文本编辑器
+
+## 覆盖层
+
+浮动界面——对话框、弹出层、Tooltip 和命令界面。
+
+- [Dialog](/docs/components/overlays) —— 带焦点陷阱的模态框
+- [Drawer](/docs/components/sidebar-drawer) —— 滑入面板
+- [Popover](/docs/components/overlays) —— 贴着锚点的可交互覆盖层
+- [Tooltip](/docs/components/overlays) —— 悬停 / 聚焦提示
+- [Menu](/docs/components/overlays) —— 带预输入的下拉菜单
+- [Toast](/docs/components/toast-chip-progress) —— 短暂的通知
+- [CommandPalette](/docs/components/command-palette) —— Cmd+K 模糊搜索
+
+## 数据展示
+
+呈现内容、表格和图表。
+
+- [Card](/docs/components/data-display) —— 承载成组内容的表面
+- [Badge](/docs/components/data-display) —— 状态标签
+- [Avatar](/docs/components/data-display) —— 用户或实体的图像
+- [Skeleton](/docs/components/data-display) —— 加载占位
+- [DataTable](/docs/components/data) —— 可排序 / 可筛选的表格
+- [Chart](/docs/components/data) —— 柱状、折线、面积、饼图、环形、雷达
+- [TreeView](/docs/components/data) —— 可递归展开的树
+- [Transfer](/docs/components/data) —— 双列表穿梭选择
+- [Code](/docs/components/code) —— 行内或块级代码片段
+- [Calendar](/docs/components/date-time) —— 月历网格
+- [DatePicker](/docs/components/date-time) —— 日历下拉
+
+## 导航
+
+寻路、结构和进度指示。
+
+- [Tabs](/docs/components/navigation) —— 用方向键游走的标签面板
+- [Breadcrumb](/docs/components/navigation) —— 层级路径
+- [Link](/docs/components/navigation) —— 带样式的链接，处理外部链接
+- [Sidebar](/docs/components/sidebar-drawer) —— 可折叠的导航栏
+- [Pagination](/docs/components/data) —— 带省略号的分页导航
+- [AppBar](/docs/components/navigation) —— 吸顶的顶部栏
+- [BottomNav](/docs/components/navigation) —— 移动端底部栏
+- [Stepper](/docs/components/stepper-timeline) —— 多步骤进度
+- [Timeline](/docs/components/stepper-timeline) —— 按时间排列的事件
+
+## 反馈
+
+状态、加载和空状态。
+
+- [Alert](/docs/components/feedback) —— 行内的信息 / 成功 / 警告 / 错误
+- [Spinner](/docs/components/feedback) —— 加载指示
+- [EmptyState](/docs/components/feedback) —— “这里什么都没有”的占位
+- [ProgressBar](/docs/components/toast-chip-progress) —— 进度条和不确定进度条
+- [Chip](/docs/components/toast-chip-progress) —— 可移除的标签
+
+## 布局
+
+用于组合的结构性基础组件。
+
+- [Container](/docs/components/layout) —— 居中的最大宽度容器
+- [Stack](/docs/components/layout) —— 纵向或横向的 flex 堆叠
+- [Grid](/docs/components/layout) —— 带列模板的 CSS 网格
+- [Divider](/docs/components/layout) —— 水平或垂直分隔线
+- [Spacer](/docs/components/layout) —— 弹性的间隙填充
+- [AspectRatio](/docs/components/layout) —— 固定宽高比的容器
+
+## 交互
+
+展开/收起、成组的切换按钮和操作入口。
+
+- [Accordion](/docs/components/accordion) —— 可折叠的分节
+- [Splitter](/docs/components/layout) —— 可调整大小的分栏
+- [SpeedDial](/docs/components/navigation) —— 浮动操作按钮
+- [ToggleGroup](/docs/components/form) —— 单选或多选的切换按钮组
+- [ButtonGroup](/docs/components/button) —— 连在一起的按钮组
+
+## 字体排印
+
+文字、标签和键盘按键。
+
+- [Heading](/docs/components/typography) —— 语义化的 h1–h6
+- [Text](/docs/components/typography) —— 正文文字，可设字号 / 颜色 / 字重
+- [Label](/docs/components/typography) —— 带必填标记的表单标签
+- [Kbd](/docs/components/kbd) —— 键盘快捷键标记
+
+## 工具
+
+其他组件用到的底层基础组件。
+
+- [Portal](/docs/components/portal) —— 把子内容渲染到 DOM 树之外
+- [VisuallyHidden](/docs/components/visually-hidden) —— 只给屏幕阅读器的文字

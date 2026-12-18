@@ -1,0 +1,282 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { SidebarDemo } from "../../../../../components/demos/SidebarDemo";
+import { SidebarGroupedDemo } from "../../../../../components/demos/SidebarGroupedDemo";
+
+# Sidebar & Drawer
+
+Navigation panels (**Sidebar**) are persistent app chrome — they sit beside your content and stay. Drawers (**Drawer**) are transient overlays that slide in on demand.
+
+---
+
+## Sidebar
+
+<Runtimes name="Sidebar" />
+
+<RuntimeTabs component="Sidebar" />
+
+A persistent navigation panel docked to the viewport's inline-start edge. Supports collapse to icon-only width, nested sub-menus, grouped sections, and a built-in trigger button.
+
+<Preview label="Flat sidebar">
+  <SidebarDemo />
+</Preview>
+
+```tsx
+import {
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarItem,
+} from "@weiui/react";
+
+<Sidebar aria-label="Main navigation">
+  <SidebarHeader>App Name</SidebarHeader>
+  <SidebarContent>
+    <SidebarItem active>Dashboard</SidebarItem>
+    <SidebarItem>Settings</SidebarItem>
+  </SidebarContent>
+  <SidebarFooter>v1.0.0</SidebarFooter>
+</Sidebar>
+```
+
+### Grouped sidebar with sub-menus
+
+Break up long item lists with `SidebarGroup` + `SidebarGroupLabel`. Use `SidebarSubMenu` to nest items one level deep with a collapsible parent.
+
+<Preview label="Grouped sidebar with a nested sub-menu">
+  <SidebarGroupedDemo />
+</Preview>
+
+```tsx
+import {
+  Sidebar, SidebarContent, SidebarHeader,
+  SidebarGroup, SidebarGroupLabel, SidebarSubMenu, SidebarItem,
+} from "@weiui/react";
+
+<Sidebar aria-label="Admin navigation">
+  <SidebarHeader>Admin</SidebarHeader>
+  <SidebarContent>
+    <SidebarGroup>
+      <SidebarGroupLabel>Overview</SidebarGroupLabel>
+      <SidebarItem active>Dashboard</SidebarItem>
+      <SidebarItem>Reports</SidebarItem>
+    </SidebarGroup>
+    <SidebarGroup>
+      <SidebarGroupLabel>People</SidebarGroupLabel>
+      <SidebarItem>Users</SidebarItem>
+      <SidebarSubMenu label="Teams">
+        <SidebarItem>Engineering</SidebarItem>
+        <SidebarItem>Design</SidebarItem>
+      </SidebarSubMenu>
+    </SidebarGroup>
+  </SidebarContent>
+</Sidebar>
+```
+
+### Collapsed (icon-only) mode with tooltips
+
+When collapsed, labels are visually hidden but remain in the DOM for screen readers. Pair items with `Tooltip` so hovering an icon shows its label to sighted users too:
+
+```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Home, Settings } from "@weiui/icons/react";
+
+<Sidebar defaultCollapsed={false} aria-label="App">
+  <SidebarContent>
+    <SidebarItem icon={<Home />} tooltip="Dashboard" active>Dashboard</SidebarItem>
+    <SidebarItem icon={<Settings />} tooltip="Settings">Settings</SidebarItem>
+  </SidebarContent>
+</Sidebar>
+```
+
+A collapsed item without `tooltip` is titled by its label's text. `SidebarItem` must sit inside a `Sidebar` (it throws WUI101 outside one). For a router link, use `asChild` (here a plain anchor; a router's `Link` works the same): the link keeps its own content, so put the icon and the label inside it yourself.
+
+```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Settings } from "@weiui/icons/react";
+
+<Sidebar aria-label="App">
+  <SidebarContent>
+    <SidebarItem asChild active>
+      <a href="/settings"><Settings /> Settings</a>
+    </SidebarItem>
+  </SidebarContent>
+</Sidebar>
+```
+
+### Mobile: turn the Sidebar into a sheet
+
+On narrow viewports, prefer rendering the Sidebar inside a Drawer from the left side so users can reveal it via a menu button:
+
+```tsx
+<Drawer side="left">
+  <DrawerTrigger aria-label="Open menu">
+    <Menu />
+  </DrawerTrigger>
+  <DrawerContent aria-label="Mobile navigation">
+    <Sidebar aria-label="Mobile navigation">
+      ...
+    </Sidebar>
+  </DrawerContent>
+</Drawer>
+```
+
+### Sidebar + Drawer: full dashboard template
+
+```tsx
+import {
+  AppBar, Drawer, DrawerTrigger, DrawerContent, DrawerHeader,
+  Sidebar, SidebarContent, SidebarItem,
+} from "@weiui/react";
+import { Menu as MenuIcon } from "@weiui/icons/react";
+
+<AppBar position="sticky">
+  <strong>Acme Dashboard</strong>
+  <Drawer side="right">
+    <DrawerTrigger aria-label="Notifications">
+      <MenuIcon />
+    </DrawerTrigger>
+    <DrawerContent aria-label="Notifications">
+      <DrawerHeader>Notifications</DrawerHeader>
+      <p>Latest activity</p>
+    </DrawerContent>
+  </Drawer>
+</AppBar>
+
+<div style={{ display: "grid", gridTemplateColumns: "240px 1fr" }}>
+  <Sidebar aria-label="Dashboard navigation">
+    <SidebarContent>
+      <SidebarItem active>Overview</SidebarItem>
+      <SidebarItem>Reports</SidebarItem>
+    </SidebarContent>
+  </Sidebar>
+  <main>Page content</main>
+</div>
+```
+
+### Sidebar props
+
+<ApiReference component="Sidebar" />
+
+### Sub-component props
+
+<ApiReference component="SidebarSubMenu" />
+
+### Sidebar accessibility
+
+- Root is a semantic `<aside>` — always pass `aria-label` so multiple asides are distinguishable.
+- Active item carries `aria-current="page"` per ARIA Authoring Practices.
+- Labels stay in the DOM even when collapsed (visually hidden via `wui-sr-only`).
+- Sub-menu toggles expose `aria-expanded` + `aria-controls`; Enter/Space expand and collapse.
+- Tab order follows DOM order.
+
+---
+
+## Drawer
+
+<Runtimes name="Drawer" />
+
+<RuntimeTabs component="Drawer" />
+
+A transient panel that slides in from any edge, is shown in the top layer (portaled where the browser has none), traps focus while open, and closes on Escape + overlay click. Six sides — the physical `left`, `right`, `top` and `bottom`, and the logical `start` and `end`, which follow the writing direction (the left and the right in left-to-right text, the right and the left in right-to-left) — and safe to nest.
+
+<Preview label="Right-side drawer">
+  <DrawerDemo />
+</Preview>
+
+```tsx
+import {
+  Drawer, DrawerTrigger, DrawerContent,
+  DrawerHeader, DrawerClose,
+} from "@weiui/react";
+
+<Drawer side="right">
+  <DrawerTrigger>Open Drawer</DrawerTrigger>
+  <DrawerContent aria-label="Settings">
+    <DrawerHeader>Settings</DrawerHeader>
+    <p>Your drawer content.</p>
+    <DrawerClose>Close</DrawerClose>
+  </DrawerContent>
+</Drawer>
+```
+
+### All sides
+
+```tsx
+import { Drawer, DrawerContent } from "@weiui/react";
+
+<Drawer side="left"><DrawerContent aria-label="Left">Left</DrawerContent></Drawer>
+<Drawer side="right"><DrawerContent aria-label="Right">Right (default)</DrawerContent></Drawer>
+<Drawer side="top"><DrawerContent aria-label="Top">Top</DrawerContent></Drawer>
+<Drawer side="bottom"><DrawerContent aria-label="Bottom">Bottom</DrawerContent></Drawer>
+<Drawer side="start"><DrawerContent aria-label="Start">Start (left in LTR, right in RTL)</DrawerContent></Drawer>
+<Drawer side="end"><DrawerContent aria-label="End">End (right in LTR, left in RTL)</DrawerContent></Drawer>
+```
+
+### Nested drawers
+
+Nested drawers stack — the outer one stays visible and shifts back slightly (CSS peek effect) when the inner opens. Close bubbles outward:
+
+```tsx
+import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react";
+
+<Drawer side="right">
+  <DrawerTrigger>Filters</DrawerTrigger>
+  <DrawerContent aria-label="Filters">
+    <DrawerHeader>Filters</DrawerHeader>
+    <Drawer side="right">
+      <DrawerTrigger>Advanced</DrawerTrigger>
+      <DrawerContent aria-label="Advanced filters">
+        <DrawerHeader>Advanced filters</DrawerHeader>
+        <p>Advanced options</p>
+      </DrawerContent>
+    </Drawer>
+  </DrawerContent>
+</Drawer>
+```
+
+### Intercepting close
+
+Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
+
+```tsx
+<DrawerContent
+  aria-label="Unsaved changes"
+  onEscapeKeyDown={(e) => {
+    if (dirty) e.preventDefault();
+  }}
+  onInteractOutside={(e) => {
+    if (dirty) e.preventDefault();
+  }}
+>
+  ...
+</DrawerContent>
+```
+
+### Drawer props
+
+<ApiReference component="Drawer" />
+
+### Drawer accessibility
+
+- `role="dialog"` + `aria-modal="true"` on content.
+- Focus trap while open; Escape closes (unless prevented).
+- Focus returns to the trigger on close.
+- Body scroll locked; inner scroll inside the drawer works freely.
+- Under `prefers-reduced-motion: reduce` the drawer does not slide: it fades in place.
+- Shown in the top layer (portaled where there is none), so the drawer is never clipped by a scrolling or `overflow: hidden` ancestor.
+
+---
+
+## Sidebar vs Drawer
+
+| Need                                              | Use                |
+|---------------------------------------------------|--------------------|
+| Persistent primary navigation                     | **Sidebar**        |
+| Transient panel triggered by a button             | **Drawer**         |
+| Mobile nav menu                                   | Sidebar inside Drawer |
+| Filter / settings tray that overlays the page     | **Drawer**         |
+| Detail view of a selected list item (replace, not overlay) | Panel / route — not Drawer |
+
+Rule of thumb: if the panel is present 95 % of the time, it's a Sidebar. If users summon it, it's a Drawer.

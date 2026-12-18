@@ -1,5 +1,27 @@
 "use client";
 import { Badge, Card, Container, Heading, Stack, Text } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
+import type { Messages } from "../../i18n/index";
+
+type CompareText = Messages["home"]["compare"];
+
+/** The words of the table in the page's language: the row names and the cells that are not yes or no. */
+const rowLabels = (t: CompareText): Record<(typeof ROWS)[number], string> => ({
+  "Contrast enforced at build": t.rowAaa,
+  "CSS-only tier": t.rowCssOnly,
+  "Headless tier": t.rowHeadless,
+  "Design tokens": t.rowTokens,
+  "Designer contribution path": t.rowDesigner,
+  "RTL support": t.rowRtl,
+  "Framework-agnostic CSS": t.rowAgnostic,
+  "Copy-paste ownership": t.rowOwnership,
+});
+const cellLabels = (t: CompareText): Record<string, string> => ({
+  "via Radix": t.viaRadix,
+  limited: t.limited,
+  partial: t.partial,
+  "via Themes": t.viaThemes,
+});
 
 interface Lib {
   name: string;
@@ -7,7 +29,7 @@ interface Lib {
 }
 
 const ROWS = [
-  "AAA enforced",
+  "Contrast enforced at build",
   "CSS-only tier",
   "Headless tier",
   "Design tokens",
@@ -21,7 +43,7 @@ const LIBS: Lib[] = [
   {
     name: "WeiUI",
     cells: {
-      "AAA enforced": true,
+      "Contrast enforced at build": true,
       "CSS-only tier": true,
       "Headless tier": true,
       "Design tokens": true,
@@ -34,7 +56,7 @@ const LIBS: Lib[] = [
   {
     name: "shadcn/ui",
     cells: {
-      "AAA enforced": false,
+      "Contrast enforced at build": false,
       "CSS-only tier": false,
       "Headless tier": "via Radix",
       "Design tokens": "limited",
@@ -47,7 +69,7 @@ const LIBS: Lib[] = [
   {
     name: "HeroUI",
     cells: {
-      "AAA enforced": false,
+      "Contrast enforced at build": false,
       "CSS-only tier": false,
       "Headless tier": false,
       "Design tokens": true,
@@ -60,7 +82,7 @@ const LIBS: Lib[] = [
   {
     name: "Headless UI",
     cells: {
-      "AAA enforced": false,
+      "Contrast enforced at build": false,
       "CSS-only tier": false,
       "Headless tier": true,
       "Design tokens": false,
@@ -73,7 +95,7 @@ const LIBS: Lib[] = [
   {
     name: "Radix UI",
     cells: {
-      "AAA enforced": false,
+      "Contrast enforced at build": false,
       "CSS-only tier": false,
       "Headless tier": true,
       "Design tokens": "via Themes",
@@ -85,39 +107,41 @@ const LIBS: Lib[] = [
   },
 ];
 
-function Cell({ value }: { value: boolean | string }) {
+function Cell({ value, t }: { value: boolean | string; t: CompareText }) {
   if (value === true)
     return (
-      <Badge variant="soft" color="success" size="sm" aria-label="Yes">
+      <Badge variant="soft" color="success" size="sm" role="img" aria-label={t.yes}>
         {"\u2713"}
       </Badge>
     );
   if (value === false)
     return (
-      <Badge variant="outline" size="sm" aria-label="No">
+      <Badge variant="outline" size="sm" role="img" aria-label={t.no}>
         {"\u2013"}
       </Badge>
     );
   return (
     <Badge variant="soft" color="warning" size="sm">
-      {value}
+      {cellLabels(t)[value] ?? value}
     </Badge>
   );
 }
 
 export function Comparison() {
+  const t = useMessages().home.compare;
+  const rows = rowLabels(t);
   return (
     <Container maxWidth="72rem" className="wui-home-section wui-home-compare">
       <Stack direction="column" gap={6}>
         <Stack direction="column" gap={3} className="wui-home-section__header">
           <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            Comparison
+            {t.eyebrow}
           </Badge>
           <Heading level={2} className="wui-home-section__title">
-            Where WeiUI fits.
+            {t.title}
           </Heading>
           <Text size="lg" color="muted" className="wui-home-section__sub">
-            Every library has tradeoffs. These are ours, plotted against the closest peers.
+            {t.sub}
           </Text>
         </Stack>
         <Card variant="outlined" className="wui-home-compare__wrap">
@@ -125,7 +149,7 @@ export function Comparison() {
             <thead>
               <tr>
                 <th scope="col">
-                  <span className="wui-sr-only">Feature</span>
+                  <span className="wui-sr-only">{t.feature}</span>
                 </th>
                 {LIBS.map((lib) => (
                   <th key={lib.name} scope="col">
@@ -137,10 +161,10 @@ export function Comparison() {
             <tbody>
               {ROWS.map((row) => (
                 <tr key={row}>
-                  <th scope="row">{row}</th>
+                  <th scope="row">{rows[row]}</th>
                   {LIBS.map((lib) => (
                     <td key={lib.name}>
-                      <Cell value={lib.cells[row] ?? false} />
+                      <Cell value={lib.cells[row] ?? false} t={t} />
                     </td>
                   ))}
                 </tr>

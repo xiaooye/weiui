@@ -15,7 +15,10 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
+import { isLocalizedRoute, LOCALE_INFO, stripLocale } from "../../i18n/config";
 import { siteConfig } from "../../lib/site-config";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileNav } from "./MobileNav";
 import { SearchTrigger } from "./SearchTrigger";
 import { ThemeToggle } from "./ThemeToggle";
@@ -32,13 +35,20 @@ function useScrolled(threshold: number) {
 }
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = stripLocale(usePathname() ?? "/");
   const scrolled = useScrolled(24);
+  const messages = useMessages();
+  const localized = useLocalizedHref();
 
   return (
-    <AppBar color="surface" className="wui-docs-app-bar" data-scrolled={scrolled || undefined}>
+    <AppBar
+      color="surface"
+      className="wui-docs-app-bar"
+      data-scrolled={scrolled || undefined}
+      aria-label={messages.landmarks.header}
+    >
       <AppBarBrand>
-        <Link href="/" className="wui-docs-app-bar__brand">
+        <Link href={localized("/")} className="wui-docs-app-bar__brand">
           <span aria-hidden="true" className="wui-docs-app-bar__logo">
             {"\u25D0"}
           </span>
@@ -48,13 +58,18 @@ export function Header() {
           </Badge>
         </Link>
       </AppBarBrand>
-      <AppBarNav aria-label="Primary">
+      <AppBarNav aria-label={messages.landmarks.primaryNav}>
         {siteConfig.primaryNav.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Button key={item.href} asChild variant={active ? "soft" : "ghost"} size="sm">
-              <Link href={item.href} aria-current={active ? "page" : undefined}>
-                {item.label}
+              <Link
+                href={localized(item.href)}
+                aria-current={active ? "page" : undefined}
+                // A tool has no translation: say so to a reader of another language.
+                hrefLang={isLocalizedRoute(item.href) ? undefined : LOCALE_INFO.en.hreflang}
+              >
+                {messages.primaryNav[item.href]}
               </Link>
             </Button>
           );
@@ -63,26 +78,27 @@ export function Header() {
       <AppBarActions>
         <SearchTrigger />
         <Divider orientation="vertical" className="wui-docs-app-bar__divider" />
+        <LanguageSwitcher />
         <ThemeToggle />
-        <Tooltip>
+        <Tooltip side="bottom">
           <TooltipTrigger>
             <Button
               asChild
               variant="ghost"
               size="sm"
               iconOnly
-              aria-label="GitHub"
+              aria-label={messages.header.github}
               className="wui-docs-app-bar__github"
             >
               <a href={siteConfig.githubUrl} target="_blank" rel="noreferrer">
                 <span aria-hidden="true" className="wui-docs-app-bar__github-glyph">
                   {"\u25EF"}
                 </span>
-                <span className="wui-docs-app-bar__github-label">GitHub</span>
+                <span className="wui-docs-app-bar__github-label">{messages.header.github}</span>
               </a>
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Open on GitHub</TooltipContent>
+          <TooltipContent>{messages.header.githubTooltip}</TooltipContent>
         </Tooltip>
         <MobileNav />
       </AppBarActions>

@@ -10,9 +10,9 @@ import {
   COMPOSER_DESCRIPTION,
   COMPOSER_TITLE,
   ComposerIntro,
-} from "../../app/composer/ComposerIntro";
+} from "../../app/(en)/composer/ComposerIntro";
 
-const dir = join(import.meta.dirname, "../../app/composer");
+const dir = join(import.meta.dirname, "../../app/(en)/composer");
 
 describe("Composer page without JavaScript", () => {
   it("the intro renders its title as the page's h1, with the description", () => {

@@ -12,7 +12,7 @@ import {
 } from "../../../../../packages/mcp/src/migration/renames";
 
 const page = readFileSync(
-  join(import.meta.dirname, "../../app/docs/migration/upgrading/page.mdx"),
+  join(import.meta.dirname, "../../app/(en)/docs/migration/upgrading/page.mdx"),
   "utf8",
 );
 const rows = page

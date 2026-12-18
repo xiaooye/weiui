@@ -1,0 +1,373 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { TabsDemo } from "../../../../../components/demos/TabsDemo";
+import { LinkDemo } from "../../../../../components/demos/LinkDemo";
+import { BreadcrumbDemo } from "../../../../../components/demos/BreadcrumbDemo";
+import { MenuDemo } from "../../../../../components/demos/MenuDemo";
+import { PaginationDemo } from "../../../../../components/demos/PaginationDemo";
+import { AppBarDemo } from "../../../../../components/demos/AppBarDemo";
+import { BottomNavDemo } from "../../../../../components/demos/BottomNavDemo";
+import { SpeedDialDemo } from "../../../../../components/demos/SpeedDialDemo";
+
+# 导航
+
+用来组织应用内移动的基础组件——页内标签页、层级面包屑、操作菜单、链接、分页、顶部应用栏、底部导航和浮动操作菜单。键盘导航都遵循 WAI-ARIA Authoring Practices。
+
+## Breadcrumb
+
+<Runtimes name="Breadcrumb" />
+
+<RuntimeTabs component="Breadcrumb" />
+
+表示“你在这里”的层级路径。根元素渲染为 `<nav aria-label="Breadcrumb">`。路径太深放不下时，支持通过 `<BreadcrumbEllipsis>` 折叠。
+
+<Preview label="Breadcrumb">
+  <BreadcrumbDemo />
+</Preview>
+
+```tsx
+import {
+  Breadcrumb, BreadcrumbItem, BreadcrumbSeparator, BreadcrumbEllipsis,
+} from "@weiui/react";
+
+<Breadcrumb>
+  <BreadcrumbItem><a href="/">Home</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem><a href="/products">Products</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem active>Detail</BreadcrumbItem>
+</Breadcrumb>
+```
+
+### 用省略号折叠中间部分
+
+对于很深的层级，把除了第一段和最后两段之外的部分都折叠起来：
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbItem><a href="/">Home</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbEllipsis />
+  <BreadcrumbSeparator />
+  <BreadcrumbItem><a href="/products/electronics/audio">Audio</a></BreadcrumbItem>
+  <BreadcrumbSeparator />
+  <BreadcrumbItem active>Pro Headphones</BreadcrumbItem>
+</Breadcrumb>
+```
+
+省略号接受 `onClick`，可以展开成一个 Menu，显示被折叠的各级。
+
+### Breadcrumb 无障碍
+
+- 包在 `<nav aria-label="Breadcrumb">` 里，便于屏幕阅读器发现。
+- 当前项带 `aria-current="page"`。
+- 分隔符是 `aria-hidden="true"`。
+- 省略号按钮的名称是“More items”。
+
+---
+
+<ApiReference component="Breadcrumb" />
+
+## Tabs
+
+<Runtimes name="Tabs" />
+
+<RuntimeTabs component="Tabs" />
+
+页内的内容切换器。支持水平 + 垂直方向、方向键游走焦点（可选循环），以及受控 / 非受控状态。
+
+<Preview label="Tabs">
+  <TabsDemo />
+</Preview>
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="overview">
+  <TabsList>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="features">Features</TabsTrigger>
+    <TabsTrigger value="pricing">Pricing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="overview">Overview content</TabsContent>
+  <TabsContent value="features">Features content</TabsContent>
+  <TabsContent value="pricing">Pricing content</TabsContent>
+</Tabs>
+```
+
+### 垂直方向
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
+
+<Tabs defaultValue="profile" orientation="vertical">
+  <TabsList>
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="security">Security</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">Profile settings</TabsContent>
+  <TabsContent value="security">Security settings</TabsContent>
+  <TabsContent value="billing">Billing settings</TabsContent>
+</Tabs>
+```
+
+方向键的轴跟随方向：水平用 Left/Right，垂直用 Up/Down。
+
+### Tabs 属性
+
+<ApiReference component="Tabs" />
+
+### Tabs 键盘与无障碍
+
+- Left/Right（垂直时是 Up/Down）：在标签页之间移动焦点。
+- Home / End：跳到第一个 / 最后一个。
+- Enter / Space：激活获得焦点的标签页。
+- `role="tablist"`、`role="tab"`、`role="tabpanel"`，并关联好 `aria-selected`、`aria-controls`、`aria-labelledby`。
+- 游走 `tabindex`——只有当前标签页在 Tab 序列里。
+
+---
+
+## Menu
+
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
+
+锚定在触发器上的浮动操作菜单。显示在顶层（没有顶层时用 portal），由 Core 定位。支持复选项和单选项、分隔线、标签和键盘快捷键。
+
+<Preview label="Menu">
+  <MenuDemo />
+</Preview>
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
+
+const edit = () => console.log("edit");
+const duplicate = () => console.log("duplicate");
+const remove = () => console.log("remove");
+
+<Menu>
+  <MenuTrigger className="wui-button wui-button--outline">Actions</MenuTrigger>
+  <MenuContent>
+    <MenuItem onSelect={() => edit()}>Edit</MenuItem>
+    <MenuItem onSelect={() => duplicate()}>Duplicate</MenuItem>
+    <MenuSeparator />
+    <MenuItem onSelect={() => remove()}>Delete</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+### 定位
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
+
+<Menu side="right" align="start" offset={8}>
+  <MenuTrigger>Open</MenuTrigger>
+  <MenuContent>
+    <MenuItem>Item</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+Menu 与视口碰撞时会退到另一侧——翻转和平移是内置的。
+
+### Menu 属性
+
+<ApiReference component="Menu" />
+
+### Menu 无障碍与键盘
+
+- `role="menu"` / `role="menuitem"`。
+- 方向键在各项之间导航；Home/End 跳到两端。
+- 预输入：按任意字母，跳到下一个标签以它开头的项。
+- 跳过禁用的项。
+- Escape 关闭。
+- 内容显示在顶层（没有顶层时用 portal），所以绝不会在滚动的祖先里被裁剪。
+
+---
+
+## Pagination
+
+<Runtimes name="Pagination" />
+
+<RuntimeTabs component="Pagination" />
+
+长列表的分页导航。支持受控的当前页、可配置的相邻页数和边界页数，以及紧凑 / 默认两种变体。
+
+<Preview label="Pagination">
+  <PaginationDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Pagination } from "@weiui/react";
+
+const [page, setPage] = useState(1);
+
+<Pagination page={page} totalPages={40} onPageChange={setPage} />
+```
+
+### Pagination 属性
+
+<ApiReference component="Pagination" />
+
+### Pagination 无障碍
+
+- 包在 `<nav aria-label="Pagination">` 里。
+- 当前页带 `aria-current="page"`。
+- 上一页 / 下一页按钮带 `aria-label`，在边界处禁用（不会困住焦点）。
+
+---
+
+## AppBar
+
+<Runtimes name="AppBar" />
+
+<RuntimeTabs component="AppBar" />
+
+页面顶部的外壳，带标题、可选的工具栏和吸顶行为。渲染一个 `<header>`，作为页面级 AppBar 时它就是页面的 banner 地标。
+
+<Preview label="AppBar">
+  <AppBarDemo />
+</Preview>
+
+```tsx
+import { AppBar, Button } from "@weiui/react";
+
+<AppBar position="sticky">
+  <strong>Acme</strong>
+  <nav>
+    <Button variant="ghost">Docs</Button>
+    <Button variant="ghost">Pricing</Button>
+  </nav>
+  <Button>Sign in</Button>
+</AppBar>
+```
+
+### AppBar 属性
+
+<ApiReference component="AppBar" />
+
+---
+
+## BottomNav
+
+<Runtimes name="BottomNav" />
+
+<RuntimeTabs component="BottomNav" />
+
+移动优先的底部导航。最多五个图标，同一时间只有一个处于激活状态，为拇指够得着而设计。
+
+<Preview label="底部导航">
+  <BottomNavDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { BottomNav, BottomNavItem } from "@weiui/react";
+import { Home, Search, User } from "@weiui/icons/react";
+
+const [tab, setTab] = useState("home");
+
+<BottomNav value={tab} onValueChange={setTab}>
+  <BottomNavItem value="home" icon={<Home />} label="Home" />
+  <BottomNavItem value="search" icon={<Search />} label="Search" />
+  <BottomNavItem value="profile" icon={<User />} label="Profile" />
+</BottomNav>
+```
+
+---
+
+<ApiReference component="BottomNav" />
+
+## SpeedDial
+
+<Runtimes name="SpeedDial" />
+
+<RuntimeTabs component="SpeedDial" />
+
+一个浮动操作按钮（FAB），展开成一组次要操作。适合移动端的“撰写”“新建”或快捷入口。
+
+<Preview label="SpeedDial">
+  <SpeedDialDemo />
+</Preview>
+
+```tsx
+import { SpeedDial, SpeedDialAction } from "@weiui/react";
+import { Plus, Edit, Share } from "@weiui/icons/react";
+
+<SpeedDial icon={<Plus />}>
+  <SpeedDialAction label="Edit" onClick={() => console.log("edit")}>
+    <Edit />
+  </SpeedDialAction>
+  <SpeedDialAction label="Share" onClick={() => console.log("share")}>
+    <Share />
+  </SpeedDialAction>
+</SpeedDial>
+
+// Controlled: open / onOpenChange; closeDelay (ms) sets how long a hover dial waits before closing
+```
+
+---
+
+<ApiReference component="SpeedDial" />
+
+## Link
+
+<Runtimes name="Link" />
+
+<RuntimeTabs component="Link" />
+
+带样式的链接，可选外部链接语义。
+
+<Preview label="Link——内部 + 外部">
+  <LinkDemo />
+</Preview>
+
+```tsx
+import { Link } from "@weiui/react";
+
+<Link href="/docs">Documentation</Link>
+<Link href="https://github.com/weiui" external>GitHub</Link>
+```
+
+### Link 属性
+
+<ApiReference component="Link" />
+
+---
+
+## 与 SPA 路由集成
+
+所有接受链接的组件底层用的都是原生 `<a>`。要换成 Next.js 的 `<Link>`、React Router 的 `<NavLink>` 或 TanStack Router 的 `<Link>`，请在可用的地方使用 `asChild` 模式，或者把路由链接作为 `Button variant="link"` / `Link` 的子元素渲染：
+
+```tsx
+import { Link as WuiLink } from "@weiui/react";
+import NextLink from "next/link";
+
+{/* Next.js — prefetch + client nav */}
+<WuiLink asChild>
+  <NextLink href="/docs">Documentation</NextLink>
+</WuiLink>
+
+{/* React Router */}
+import { NavLink } from "react-router-dom";
+
+<Button variant="link" asChild>
+  <NavLink to="/settings">Settings</NavLink>
+</Button>
+```
+
+路由负责导航（预取、滚动恢复、嵌套布局），WeiUI 负责视觉和无障碍约定。用 `asChild` 时，子元素保留自己的内容，不会加外部链接图标；是否外部链接只看 `Link` 自己的 `href`。
+
+---
+
+## 响应式模式
+
+- **窄视口下 Breadcrumb → Menu：** 把除最后一级之外的都折叠进 `<BreadcrumbEllipsis>`，它打开一个 Menu 显示其余各级。
+- **移动端 Tabs → Select：** 在 480 px 以下，把同一个状态机渲染成 `<Select>`——键盘语义完全相同，拇指操作舒服得多。
+- **移动端顶部导航 → Drawer：** 把 AppBar 的链接收进 Drawer（见 [Sidebar 与 Drawer](/docs/components/sidebar-drawer)）。
+- **移动端 Pagination →“加载更多”：** 换成一个 `<Button>`，把下一页追加到列表里；拇指更省力。
+
+用容器查询（每个 WeiUI 的 Card 都支持）在合适的*组件*宽度上切换模式，而不是视口宽度。

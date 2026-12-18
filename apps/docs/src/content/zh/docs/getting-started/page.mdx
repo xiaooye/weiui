@@ -1,0 +1,70 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# 快速上手
+
+WeiUI 只有一个包：React 用 `@weiui/react`，其他运行时用同一个包的其他子路径。行为、状态和无障碍只在与框架无关的核心里实现一次；每个运行时用自己的方式把它渲染出来，再由同一份样式表（`wui-` 类名加设计令牌）统一外观。先选你的运行时：
+
+| 运行时 | 导入路径 | 组件 | 指南 |
+|---------|-------------|------------|-------|
+| React 19 | `@weiui/react` | 全部 | [React 快速上手](/docs/getting-started/react) |
+| Vue 3.5 | `@weiui/vue` | 目前 <RuntimeCoverage runtime="vue" /> 个 | [Vue 快速上手](/docs/getting-started/vue) |
+| Svelte 5 | `@weiui/svelte` | 目前 <RuntimeCoverage runtime="svelte" /> 个 | [Svelte 快速上手](/docs/getting-started/svelte) |
+| Web Components | `@weiui/elements` | 目前 <RuntimeCoverage runtime="elements" /> 个 | [Elements 快速上手](/docs/getting-started/elements) |
+
+[组件总览](/docs/components)列出了每个组件在哪些运行时可用，这张表的数据来自注册表。Vue、Svelte 和 Elements 共同拥有 <RuntimeCoverage /> 个组件（<RuntimeList />）；其余组件目前只有 React 版。
+
+## 各运行时相同的步骤
+
+1. **安装这一个包**，以及你所用的框架。React、Vue 和 Svelte 都是可选的 peer 依赖：只装你用的那个。
+
+<PackageManagerTabs command="@weiui/react" />
+
+2. **加载一次令牌和样式。** 令牌是 CSS 自定义属性（`--wui-*`）；样式表包含所有组件的样式，按级联层组织，只使用逻辑属性。
+
+```ts
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+AI 组件有自己的样式表 `@weiui/css/ai.css`，没有对话界面的应用不必为它付出体积。不用打包工具时，直接链接本站提供的文件：`/tokens.css` 和 `/weiui.min.css`（见 [CSS 层](/docs/css)）。
+
+3. **深色模式就是一个类名。** 令牌在 `:root` 上声明浅色值、在 `.dark` 上声明深色值，并分别设置了 `color-scheme`，所以原生表单控件和滚动条也会跟着变。给 `<html>`（或任意子树）加上 `class="dark"` 即可切换；没有任何东西会自动跟随 `prefers-color-scheme`，想跟随系统的页面需要自己根据媒体查询设置这个类名。见[主题定制](/docs/theming)。
+
+4. **每个控件至少 44×44 CSS 像素**，对任何指针设备都如此；不需要任何配置。
+
+## 只用 CSS
+
+完全不用框架？这份 CSS 不需要 JavaScript：
+
+```html
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/weiui.min.css">
+<button class="wui-button wui-button--solid">Hello WeiUI</button>
+```
+
+不使用 Elements 或某个运行时的话，凡是需要行为的地方（打开的对话框、带游走焦点的标签列表）都要你自己写脚本；这些类名只负责样式。
+
+## 一次导入的体积
+
+这个包支持摇树：导入什么，就只带上它用到的部分。CI 会从打包后的发布包里各导入一样东西来构建应用（压缩后、不计框架、计入第三方依赖），并让每一项都不超过预算。预算以字节计，取自 `scripts/baselines/treeshake.txt`：
+
+| 导入 | 预算 |
+|--------|--------|
+| React `Button` | 15,900 |
+| React `Dialog` | 13,000 |
+| React `Select` | 13,500 |
+| React headless `useDialog` | 7,200 |
+| Core `createAccordionController` | 3,400 |
+| React 图标 `Check` | 900 |
+| Vue `Button` | 900 |
+| Elements `defineButton` | 1,200 |
+
+这些是构建强制执行的上限（当前体积加 5%），并不是对你的打包工具产物的承诺；共享的部分在每一项里都重复计算了，所以同时导入两样东西的体积小于两者之和。
+
+## 下一步
+
+- [组件](/docs/components)：每个组件的属性、键盘行为，以及它所在的运行时。
+- [主题定制](/docs/theming)：品牌色、密度、动效、深色模式。
+- [AI 组件](/docs/ai-components)：对话、提示词输入、工具调用与确认。
+- [与 AI 代理协作](/docs/ai-guide)：`weiui init`、MCP 服务器、`llms.txt`。
+- [无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。

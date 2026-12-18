@@ -1,11 +1,9 @@
 @layer wui-docs {
-  @keyframes wui-fade-in-up {
+  @keyframes wui-rise {
     from {
-      opacity: 0;
       transform: translateY(16px);
     }
     to {
-      opacity: 1;
       transform: translateY(0);
     }
   }
@@ -17,8 +15,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
+      /*
+       * Tied to the scroll position, not to time: a reader can stop anywhere along it. So it moves
+       * the section and does not fade it: text at part opacity is under 4.5:1 (WCAG 1.4.3).
+       */
       .wui-home-section {
-        animation: wui-fade-in-up 800ms var(--wui-motion-easing-decelerated) both;
+        animation: wui-rise 800ms var(--wui-motion-easing-decelerated) both;
         animation-timeline: view();
         animation-range: entry 10% cover 40%;
       }

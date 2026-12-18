@@ -78,6 +78,58 @@ describe("Markdown twins", () => {
     expect(text("/index.md")).toContain(facts.llmsTxt.trim());
   });
 
+  it("writes every page again under each other language, naming the language of its text", () => {
+    const english = [...outputs.publicFiles.keys()].filter((path) =>
+      /^\/docs(\/|\.md$)/.test(path),
+    );
+    for (const path of english) expect(outputs.publicFiles.has(`/zh${path}`), path).toBe(true);
+    expect(text("/zh/index.md")).toMatch(
+      /^---\ntitle: "WeiUI"\nurl: https:\/\/ui\.wei-dev\.com\/zh\nlang: zh-CN\nagent:\n/,
+    );
+    // A translated page: its own text and address, and links that stay in the language.
+    const button = text("/zh/docs/components/button.md");
+    expect(button).toMatch(
+      /\nurl: https:\/\/ui\.wei-dev\.com\/zh\/docs\/components\/button\nlang: zh-CN\n/,
+    );
+    expect(button).not.toContain("translated: false");
+    expect(button).not.toMatch(/\]\(\/docs[/)#]/);
+    const hrefs = entryPoints(facts).map((entry) => entry.href);
+    expect(hrefs).toContain("https://ui.wei-dev.com/zh/llms.txt");
+    expect(hrefs).toContain("https://ui.wei-dev.com/zh/docs/components/button.md");
+  });
+
+  it("says so on a page that has no translation yet, and keeps it out of the catalog", () => {
+    // Every page is translated today, so the case is made here: the same facts with one Chinese
+    // page given back its English text, as `build-llms-txt` describes a page with no translation.
+    const zh = facts.languages?.zh;
+    const english = facts.pages.find((page) => page.href === "/docs/tokens");
+    if (!zh || !english) throw new Error("the facts have no Chinese pages or no /docs/tokens");
+    const lacking: AgentFacts = {
+      ...facts,
+      languages: {
+        ...facts.languages,
+        zh: {
+          ...zh,
+          pages: zh.pages.map((page) =>
+            page.href === "/zh/docs/tokens"
+              ? { ...english, href: page.href, lang: "en", untranslatedFrom: english.href }
+              : page,
+          ),
+        },
+      },
+    };
+    const twin = buildAgentOutputs(
+      lacking,
+      readFileSync(join(import.meta.dirname, "..", "..", "src", "lib", "webmcp.ts"), "utf8"),
+    ).publicFiles.get("/zh/docs/tokens.md");
+    expect(twin).toContain("\nlang: en\ntranslated: false\n");
+    expect(twin).toContain("\ncanonical: https://ui.wei-dev.com/docs/tokens\n");
+    // The catalog lists a language's translated pages only: the others are the English entries.
+    const hrefs = entryPoints(lacking).map((entry) => entry.href);
+    expect(hrefs).toContain("https://ui.wei-dev.com/zh/docs/components/button.md");
+    expect(hrefs).not.toContain("https://ui.wei-dev.com/zh/docs/tokens.md");
+  });
+
   it("gives each front matter, a title, the specification and no MDX", () => {
     const button = text("/docs/components/button.md");
     expect(button).toMatch(

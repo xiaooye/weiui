@@ -1,0 +1,89 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ColorPickerDemo } from "../../../../../components/demos/ColorPickerDemo";
+
+# Color Picker
+
+<Runtimes name="ColorPicker" />
+
+<RuntimeTabs component="ColorPicker" />
+
+HSV 风格的颜色选择器，包含饱和度/明度区域、色相滑块、hex/OKLCH 文本输入，以及可选的预设色板。
+
+<Preview
+  label="ColorPicker"
+  code={`import { ColorPicker } from "@weiui/react";
+
+<ColorPicker
+  defaultValue="#2563eb"
+  swatches={["#2563eb", "#7c3aed", "#db2777", "#ea580c", "#16a34a", "#0891b2"]}
+  onValueChange={(color) => console.log(color)}
+/>`}
+>
+  <ColorPickerDemo />
+</Preview>
+
+---
+
+```tsx
+import { ColorPicker } from "@weiui/react";
+
+<ColorPicker defaultValue="#2563eb" />
+```
+
+### 带预设色板
+
+传入 `swatches` 数组，就有一键选用的预设。选中的色板会带上 `[data-selected]` 的环。
+
+```tsx
+<ColorPicker
+  defaultValue="#2563eb"
+  swatches={[
+    "#2563eb",
+    "#7c3aed",
+    "#db2777",
+    "#ea580c",
+    "#16a34a",
+    "#0891b2",
+  ]}
+/>
+```
+
+### 饱和度 / 明度区域
+
+那块大的渐变区域就是饱和度/明度面板。点击或拖动（按住鼠标）来设置 SV 坐标。面板的色相由它下面的色相滑块决定。标记滑钮使用逻辑属性（`inset-inline-start` / `inset-block-start`），所以在 RTL 下位置也正确。
+
+### OKLCH 输入
+
+文本输入框接受以下两种：
+
+- 输入中的 hex 值——例如 `#`、`#2`、`#2563eb`
+- 完整的 CSS `oklch()` 字符串——例如 `oklch(70% 0.2 260)`
+
+值是 hex 时，SV 面板和色相滑块保持同步。值是 `oklch()` 字符串时，面板停在中性位置，因为组件内部的 HSV 模型无法无损往返 OKLCH——这个字符串会通过 `onValueChange` 原样传出。
+
+```tsx
+<ColorPicker defaultValue="oklch(70% 0.2 260)" onValueChange={console.log} />
+```
+
+### 受控
+
+```tsx
+import { useState } from "react";
+import { ColorPicker } from "@weiui/react";
+
+const [color, setColor] = useState("#2563eb");
+
+<ColorPicker value={color} onValueChange={setColor} />
+```
+
+<ApiReference component="ColorPicker" />
+
+### 无障碍
+
+- 根元素是 `role="group"`，带 `aria-label`（可通过 `label` 属性覆盖）
+- SV 区域是 `role="slider"`，实时的 `aria-valuetext` 报告饱和度和明度的百分比
+- 色相滑块是原生的 `<input type="range">`，带 `aria-label="Hue"`
+- 文本输入框带 `aria-label="Hex color"`
+- 色板列表使用 `role="listbox"`，每个色块是 `role="option"`，带 `aria-selected`
+- 禁用状态通过 `aria-disabled` 和控件上原生的 `disabled` 属性传达
+- 标记的位置使用逻辑属性——不需要额外处理就支持 RTL

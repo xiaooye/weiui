@@ -5,12 +5,23 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import remarkPageMetadata from "./scripts/remark-page-metadata.mjs";
 import remarkPublicNames from "./scripts/remark-public-names.mjs";
-import { headerRules, markdownRewrites } from "./src/lib/agent-readiness";
+import { LOCALE_INFO, LOCALES } from "./src/i18n/config";
+import rehypeTranslatedIds from "./src/i18n/rehype-translated-ids";
+import { headerRules, localeRedirects, markdownRewrites } from "./src/lib/agent-readiness";
+
+/** Each language's `hreflang` and URL prefix, the default language first: what a page's alternates are built from. */
+const languages = LOCALES.map((locale, index) => ({
+  locale,
+  hreflang: LOCALE_INFO[locale].hreflang,
+  prefix: index === 0 ? "" : `/${locale}`,
+}));
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [remarkGfm, remarkPublicNames, remarkPageMetadata],
+    remarkPlugins: [remarkGfm, remarkPublicNames, [remarkPageMetadata, { languages }]],
     rehypePlugins: [
+      // Before rehype-slug, which leaves a heading that has an id alone.
+      rehypeTranslatedIds,
       rehypeSlug,
       [
         rehypePrettyCode,
@@ -36,6 +47,11 @@ const nextConfig = {
   // Agent readiness (docs/design/agent-readiness.md): a documentation page asked for with
   // `Accept: text/markdown` answers Markdown, and every page points agents at the site's
   // machine-readable entry points in its `Link` header.
+  // Languages (src/i18n/config.ts): `/en/…` is the unprefixed address, for good; `/` sends a
+  // first visit that prefers another language, or a reader who picked one, to that language.
+  async redirects() {
+    return localeRedirects();
+  },
   async rewrites() {
     return { beforeFiles: markdownRewrites(), afterFiles: [], fallback: [] };
   },

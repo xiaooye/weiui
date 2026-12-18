@@ -3,11 +3,14 @@
 import { Heading, Link } from "@weiui/react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useMessages } from "../../i18n/client";
 
 interface TocHeading {
   id: string;
   text: string;
   level: 2 | 3;
+  /** The heading's language, where it is not the page's: an untranslated page's English outline. */
+  lang?: string;
 }
 
 /** How far below the top of the window a heading counts as reached: under the sticky header. */
@@ -56,9 +59,12 @@ export function TableOfContents() {
         id: node.id,
         text: node.textContent ?? "",
         level: node.tagName === "H2" ? 2 : 3,
+        lang: main.querySelector<HTMLElement>("[data-fallback-content]")?.contains(node)
+          ? (node.closest("[lang]")?.getAttribute("lang") ?? undefined)
+          : undefined,
       }));
       // A demo changing under the page is no change to its outline: keep the list as it is.
-      const key = next.map((h) => `${h.level}:${h.id}:${h.text}`).join("\n");
+      const key = next.map((h) => `${h.level}:${h.id}:${h.text}:${h.lang ?? ""}`).join("\n");
       if (key !== seen) {
         seen = key;
         setHeadings(next);
@@ -87,12 +93,13 @@ export function TableOfContents() {
     };
   }, [pathname]);
 
+  const messages = useMessages();
   if (headings.length === 0) return null;
 
   return (
-    <nav className="wui-docs-toc" aria-label="On this page">
+    <nav className="wui-docs-toc" aria-label={messages.toc.title}>
       <Heading level={2} className="wui-docs-toc__title">
-        On this page
+        {messages.toc.title}
       </Heading>
       <ul className="wui-docs-toc__list">
         {headings.map((h) => (
@@ -102,6 +109,7 @@ export function TableOfContents() {
               underline="none"
               className="wui-docs-toc__link"
               data-level={h.level}
+              lang={h.lang}
               data-active={active === h.id || undefined}
               aria-current={active === h.id ? "location" : undefined}
             >

@@ -1,0 +1,282 @@
+import { DIAGNOSTIC_CODES } from "@weiui/core";
+
+# 诊断信息
+
+组件用错了的时候，WeiUI 会在开发环境的控制台里说出来，每个问题只说一次。消息的格式是 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`（AI 组件用 `WUI2xx`）。代码是稳定的：一个代码绝不会被挪给另一种错误。在生产环境里，所有诊断都不出声，并且会被移除；唯一的例外是渲染在根组件之外的部件（`WUI101`），它仍然会抛出错误，只带代码本身。`WUI101` 到 `WUI108` 目前只有 React 运行时会报：Vue、Svelte 和 Elements 还不会。
+
+下表和各节开头的说明文字来自库本身，是英文。
+
+<table>
+  <thead>
+    <tr>
+      <th>代码</th>
+      <th>含义</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(DIAGNOSTIC_CODES).map(([code, summary]) => (
+      <tr key={code}>
+        <td>
+          <a href={`#${code.toLowerCase()}`}>{code}</a>
+        </td>
+        <td lang="en">{summary}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## 关闭诊断
+
+可以在启动时关闭一个代码、几个代码，或者一次全部关闭。诊断从不改变渲染出来的内容，所以关闭它只是去掉那条消息。
+
+```ts
+import { configureDiagnostics } from "@weiui/react";
+
+configureDiagnostics({ silence: ["WUI104"] }); // one or more codes
+configureDiagnostics({ silence: true }); // all of them
+configureDiagnostics({ silence: false }); // back on
+```
+
+`DIAGNOSTIC_CODES`（`@weiui/react` 也导出它）就是上面那张表的对象形式，供需要渲染它的工具使用。
+
+<h2 id="wui101">WUI101</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI101}</span>。部件从它所在的根组件读取状态（`DialogContent` 读 `Dialog`，`TabsTrigger` 读 `Tabs`，……）；放在根组件之外就无从读取，于是抛出错误。
+
+```tsx
+// Bad: DialogContent is not inside a Dialog
+<DialogContent>Hello</DialogContent>
+```
+
+```tsx
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger>Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Hello</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+它没有什么可关闭的：这是一个错误。请检查是否只安装了一份 `@weiui/react`。
+
+<h2 id="wui102">WUI102</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI102}</span>。没有名称时，屏幕阅读器只会读出“对话框”。给内容加一个标题部件，或者 `aria-label` / `aria-labelledby`（抽屉没有标题部件，所以用属性；命令面板用 `label`）。
+
+```tsx
+// Bad: no title and no aria-label
+<Dialog open onOpenChange={setOpen}>
+  <DialogContent>Are you sure?</DialogContent>
+</Dialog>
+```
+
+```tsx
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogTitle>Are you sure?</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI102"] });
+```
+
+<h2 id="wui103">WUI103</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI103}</span>。只放了一个图标的按钮没有可读的内容。加上 `aria-label`，或者视觉隐藏的文字。
+
+```tsx
+// Bad: an icon and nothing else
+<Button><Copy aria-hidden="true" /></Button>
+```
+
+```tsx
+import { Button } from "@weiui/react";
+import { Copy } from "@weiui/icons/react";
+
+<Button aria-label="Copy link">
+  <Copy aria-hidden="true" />
+</Button>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI103"] });
+```
+
+<h2 id="wui104">WUI104</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI104}</span>。占位符不是标签。请使用带 `FieldLabel` 的 `Field`、`aria-label` 或 `aria-labelledby`，或者把控件包在 `<label>` 里。
+
+```tsx
+// Bad: only a placeholder
+<Input placeholder="Email" />
+```
+
+```tsx
+import { Field, FieldLabel, FieldControl, Input } from "@weiui/react";
+
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" />
+  </FieldControl>
+</Field>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI104"] });
+```
+
+<h2 id="wui105">WUI105</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI105}</span>。传入 `value`、`open` 或 `checked`，这个状态就归你持有：组件会通过 `onValueChange`、`onOpenChange` 或 `onCheckedChange` 请你来改它（原生的复选框或开关用 `onChange`），没有处理函数就永远不会变。要么加上处理函数，要么改用 `defaultValue` / `defaultOpen` / `defaultChecked`，让组件自己持有。`readOnly` 或 `disabled` 的组件不受此限。
+
+```tsx
+// Bad: value without onValueChange
+<Tabs value="a">…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [tab, setTab] = useState("a");
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI105"] });
+```
+
+<h2 id="wui106">WUI106</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI106}</span>。`value` 有定义时组件由你持有，为 `undefined` 时由组件自己持有；在它的生命周期里两者之间来回切换会丢失状态。请始终保持其中一种：由你持有的值要用一个真正的“空”（`""`、`[]`、`false`）。
+
+```tsx
+// Bad: value is undefined until the data loads
+<Tabs value={selected} onValueChange={setSelected}>…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [selected, setSelected] = useState<string | undefined>(undefined);
+
+<Tabs value={selected ?? ""} onValueChange={setSelected}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI106"] });
+```
+
+<h2 id="wui107">WUI107</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI107}</span>。标签页、手风琴项、选择项、单选、切换按钮和树节点靠它们的 value 来区分（树节点靠 `id`）；两个用了同一个值，就会一起被选中。请给每个不同的值。
+
+```tsx
+// Bad: two tabs named "a"
+<TabsTrigger value="a">One</TabsTrigger>
+<TabsTrigger value="a">Two</TabsTrigger>
+```
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+<Tabs defaultValue="a">
+  <TabsList>
+    <TabsTrigger value="a">One</TabsTrigger>
+    <TabsTrigger value="b">Two</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI107"] });
+```
+
+<h2 id="wui108">WUI108</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI108}</span>。Tooltip 在悬停和聚焦时打开；如果触发器是禁用的按钮，或者任何键盘到不了的元素，键盘用户就永远看不到它。`TooltipTrigger` 把它的 props 和 ref 放在唯一的子元素上，所以请让这个子元素是按钮或链接，或者给它 `tabIndex={0}`。不接受文本子节点：会抛出错误。
+
+```tsx
+// Bad: a text child throws, and text is not focusable
+<TooltipTrigger>Hover me</TooltipTrigger>
+```
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <button>Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI108"] });
+```
+
+## AI 组件
+
+从 WUI201 开始的代码属于 AI 界面组件（`@weiui/core/ai`、`@weiui/react/ai`）。
+
+<h2 id="wui201">WUI201</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI201}</span>。没有名称的 `log`，用户听不出它是什么。给消息列表设置 `label`（默认是 "Conversation"）或 `labelledBy`。
+
+<h2 id="wui202">WUI202</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI202}</span>。位置、焦点和渲染都按 id 来，所以两条消息共用一个 id 就会互相混淆。请给每条消息一个在列表内唯一的 id。
+
+<h2 id="wui203">WUI203</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI203}</span>。文本是在 `syncStreaming(false)` 关闭了所有块之后才到的，所以不会按流式内容显示。请开始一次新的流（`reset`，或用完整文本调用 `setText`），而不是继续追加。
+
+<h2 id="wui204">WUI204</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI204}</span>。`type` 没有渲染器处理的片段什么都不显示。它由 `@weiui/react/ai/headless` 的无样式 `MessageBody` 报告，因为它的 `render` 映射里没有这个类型的条目；带样式的 `MessageBody` 接受的是 `part` 属性，不会报告它。请在你的消息渲染器里把这个片段映射到一个组件，或者在渲染之前把它去掉。
+
+<h2 id="wui205">WUI205</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI205}</span>。无法撤销的批准，绝不能只隔着一次误按的 Enter，所以设置了 `destructive` 时会忽略 `initialFocus: "approve"`，焦点落在“拒绝”上。请让 `initialFocus` 保持默认值。
+
+<h2 id="wui206">WUI206</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI206}</span>。模型的输出是不可信的：图片 URL 是一种已知的数据泄露途径，而自定义渲染器要对它输出的一切负责。请让 `allowImage` 按允许列表检查 URL，绝不要写成 `() => true`。
+
+<h2 id="wui207">WUI207</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI207}</span>。指向不存在的来源的标记无法跳转，所以它会被渲染成文本。请给消息加上带这个 `sourceId` 的来源片段，或者去掉这条引用。
+
+<h2 id="wui208">WUI208</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI208}</span>。组件有话要说，却没有可以说话的渠道，所以屏幕阅读器什么也听不到。请把它渲染在 `AiProvider` 里面（上层没有时，`MessageList` 会自己渲染一个）。
+
+<h2 id="wui209">WUI209</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI209}</span>。计量条无法显示超出范围的值。请让 `used` 保持在 0 和 `max` 之间，并且 `max` 大于 0。
+
+<h2 id="wui210">WUI210</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI210}</span>。一个触发器由输入的一个字符打开，而每个字符只打开一个列表。请给每个触发器一个互不相同的单个 `char`。

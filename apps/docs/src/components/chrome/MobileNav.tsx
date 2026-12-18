@@ -12,21 +12,24 @@ import {
 } from "@weiui/react";
 import Link from "next/link";
 import { useState } from "react";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { siteConfig } from "../../lib/site-config";
 import { Sidebar } from "./Sidebar";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const messages = useMessages();
+  const localized = useLocalizedHref();
   return (
     <>
-      <Tooltip>
+      <Tooltip side="bottom">
         <TooltipTrigger>
           <Button
             variant="ghost"
             size="sm"
             iconOnly
-            aria-label="Open navigation"
+            aria-label={messages.header.openNav}
             aria-expanded={open}
             onClick={() => setOpen(true)}
             className="wui-docs-app-bar__menu"
@@ -34,19 +37,19 @@ export function MobileNav() {
             <span aria-hidden="true">{"\u2630"}</span>
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Menu</TooltipContent>
+        <TooltipContent>{messages.header.menu}</TooltipContent>
       </Tooltip>
       <Drawer open={open} onOpenChange={setOpen} side="end">
-        <DrawerContent aria-label="Navigation" className="wui-docs-mobile-nav">
+        <DrawerContent aria-label={messages.header.navigation} className="wui-docs-mobile-nav">
           <DrawerHeader>
             <Heading level={2} className="wui-docs-mobile-nav__title">
-              Navigation
+              {messages.header.navigation}
             </Heading>
             <Button
               variant="ghost"
               size="sm"
               iconOnly
-              aria-label="Close navigation"
+              aria-label={messages.header.closeNav}
               onClick={close}
             >
               <span aria-hidden="true">{"\u00D7"}</span>
@@ -63,7 +66,7 @@ export function MobileNav() {
             <Stack direction="column" gap={1} className="wui-docs-mobile-nav__primary">
               {siteConfig.primaryNav.map((item) => (
                 <Button key={item.href} asChild variant="ghost" size="sm">
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link href={localized(item.href)}>{messages.primaryNav[item.href]}</Link>
                 </Button>
               ))}
             </Stack>

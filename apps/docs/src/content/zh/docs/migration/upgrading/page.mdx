@@ -1,0 +1,217 @@
+# 升级到一致的 API
+
+WeiUI 以 `@wx-dev/ui` 发布的第一个版本，让公开的名称一次性地遵循同一套规则。没有别名，也没有弃用过渡期：旧名称已经不存在，一个 codemod 负责改写它们。（从 shadcn/ui、Material UI 或 Radix 迁移到 WeiUI，见[迁移到 WeiUI](/docs/migration)。）
+
+```bash
+npx weiui migrate src                          # dry run: lists every rewrite, and what it could not rewrite
+npx weiui migrate src --write                  # applies them
+npx weiui migrate src --write --package-names  # also moves the old package names to @wx-dev/ui/*
+```
+
+这个 codemod 用你项目自己的 TypeScript 编译器读取 `.ts`、`.tsx` 和 `.jsx` 文件（以及 `.md` 和 `.mdx` 页面里的代码块）。它改写从 WeiUI 导入的组件的 JSX 属性、传给 WeiUI 钩子和控制器工厂的选项对象，以及导入路径，文件里的其他内容一概不动。它无法安全改写的地方，会连同文件和行号打印出来，由你手动完成：通过展开运算符传入的属性、以变量传入的选项、以表达式给出的值、不只是换个名字的改动。同一张表也是 [MCP 服务器](/docs/ai-guide)的 `get_migration` 工具的答案来源。
+
+## 规则
+
+Core 的每个选项和 React 的每个属性，都在 CI 里按这些规则检查：
+
+- 使用者可以掌管的**状态**是 `x`、`defaultX` 和 `onXChange`：在 Core 和 React 里名称相同。
+- 值通过 **`onValueChange`** 报告。WeiUI 不声明自己的 `onChange`；原生输入框上平台自带的 `onChange` 会原样透传。
+- **回调**是 `on<Thing>`，第一个参数是值，第二个参数至多是一个详情对象。
+- **布尔值**是不带前缀的形容词（`disabled`、`readOnly`、`required`、`invalid`、`loop`、`modal`）或动词原形（`allowClear`、`showCount`），绝不用 `isX`、`hasX` 或 `allowsX`。
+- **`orientation`** 是 `"horizontal"` 或 `"vertical"`。
+- **位置**是 `side`（`top`、`bottom`、`start`、`end`；`start` 和 `end` 跟随书写方向）和 `align`（`start`、`center`、`end`）。
+- **尺寸**是 `sm`、`md`、`lg`，在刻度更长的地方还有 `xs` 和 `xl`。
+- **意图**是 `color`，取值为 `default`、`primary`、`success`、`warning`、`destructive`、`info`。
+- **时间**：等待是 `...Delay`，时长是 `...Duration`，单位都是毫秒。
+
+## 重命名的属性（React）
+
+| 组件 | 旧 | 新 |
+|-----------|-----|-----|
+| `Accordion` | `defaultExpanded` | `defaultValue` |
+| `Alert` | `variant` | `color` |
+| `AppBar`（CSS） | 在 48rem 及更窄时，样式表会隐藏导航（`.wui-app-bar__nav`） | 链接会留着，并沿着顶栏滚动；不再替你隐藏任何东西。在那个宽度下改用 Drawer 菜单的页面，自己把链接隐藏掉：`@media (max-width: 48rem) { .wui-app-bar__nav { display: none } }` |
+| `AutoComplete` | `onChange` | `onValueChange` |
+| `AutoComplete` | `onInputChange` | `onInputValueChange` |
+| `AutoComplete` | `allowsCustomValue` | `allowCustomValue` |
+| `Calendar` | `onChange` | `onValueChange` |
+| `Calendar` | `rangeValue` | `range` |
+| `ColorPicker` | `onChange` | `onValueChange` |
+| `DataTable` | `size` | `density` |
+| `DatePicker` | `onChange` | `onValueChange` |
+| `DatePicker` | `rangeValue` | `range` |
+| `Editor` | `onChange` | `onValueChange` |
+| `Editor` | `onChangeMarkdown` | `onMarkdownChange` |
+| `FileUpload` | `onChange` | `onFilesChange` |
+| `InputNumber` | `onChange` | `onValueChange` |
+| `InputOTP` | `onChange` | `onValueChange` |
+| `MultiSelect` | `onChange` | `onValueChange` |
+| `Rating` | `onChange` | `onValueChange` |
+| `Sidebar` | `defaultOpen` | `defaultCollapsed` |
+| `Sidebar` | `open` | `collapsed` |
+| `Sidebar` | `onOpenChange` | `onCollapsedChange` |
+| `Slider` | `onChange` | `onValueChange` |
+| `Slider` | `onRangeChange` | `onValueChange` |
+| `Stepper` | `onStepClick` | `onActiveStepChange` |
+| `ToggleGroup` | `onChange` | `onValueChange` |
+| `Tooltip` | `delay` | `openDelay` |
+| `TooltipProvider` | `delayDuration` | `openDelay` |
+
+说明。`Sidebar` 的 `open` 属性一直表示的就是折叠：取值没变，现在名称如实这么说了。给 `Slider` 一个列表值（`defaultValue={[20, 80]}`）时，它把 `[low, high]` 这一对传给 `onValueChange`；没有 `mode` 属性。`DataTable` 根元素上的 `data-size` 现在是 `data-density`，取值为 `"comfortable"` 和 `"dense"`。`Alert` 的根元素上保留 `data-variant`。`FileUpload` 的 `onChange` 和 `onFilesChange` 原本就是同一个回调。
+
+## 重命名的值和成员
+
+| 位置 | 旧 | 新 |
+|-------|-----|-----|
+| `TimelineItem` `color` | `"danger"` | `"destructive"` |
+| `toast` | `toast.error(...)` | `toast.destructive(...)` |
+
+`toast.promise({ error })` 不变：它说的是 promise 的结果。
+
+## 重命名的选项（钩子和控制器）
+
+`@weiui/react/headless` 的钩子以及 `@weiui/core` 的控制器工厂的选项：
+
+| 函数 | 旧 | 新 |
+|----------|-----|-----|
+| `useAlert`, `createAlertController` | `variant` | `color` |
+| `useAutoComplete`, `createAutocompleteController`, `createComboboxController` | `allowsCustomValue` | `allowCustomValue` |
+| `useCalendar`, `useDatePicker` | `onChange` | `onValueChange` |
+| `useCalendar`, `useDatePicker` | `rangeValue` | `range` |
+| `useColorPicker`, `createColorPickerController` | `onChange` | `onValueChange` |
+| `useFileUpload`, `createFileUploadController` | `onChange` | `onFilesChange` |
+| `useInputOTP`, `createInputOTPController` | `onChange` | `onValueChange` |
+| `useStepper` | `onStepClick` | `onActiveStepChange` |
+| `createStepperController` | `onStepSelect` | `onActiveStepChange` |
+| `useTreeView`, `createTreeViewController` | `onSelect` | `onSelectedChange` |
+| `useTooltip`, `createTooltipController` | `delay` | `openDelay` |
+
+## codemod 只报告、不代为修改的变化
+
+| 位置 | 旧 | 新 |
+|-------|-----|-----|
+| `Transfer`, `useTransfer`, `createTransferController` | `onChange(source, target)` | `onTargetValuesChange(values, { source, target })`：一个回调，两个列表在第二个参数里 |
+| `useFloatingMenu` | `placement: "bottom-start"` | `side: "bottom", align: "start"` |
+
+## 随生成式组件而来的变化
+
+各运行时的组件由 Core 的蓝图生成，这让每个运行时都对齐到同样的部件和属性。凡是 React 原来手写的 API 与众不同的地方，都让了步。这些不由 codemod 处理。除非第一列另有说明，表里说的都是 React；它列出的是使用者能观察到的变化。
+
+| 位置 | 旧 | 新 |
+| ----- | ----- | ----- |
+| `Alert` | 关闭按钮画的是“✕” | 画的是关闭图标（一个 SVG）。请把它当图标来写样式，而不是当文字 |
+| `AutoComplete` | `renderOption={(option) => …}` | `option={({ option }) => …}`：一个插槽，所以可以是节点，也可以是作用域的函数。`emptyState` 仍是节点属性，`emptyText` 仍是字符串。`openOnFocus`、`autoHighlight` 和 `loop` 是属性（默认值与以前相同） |
+| `AvatarGroup`, `Breadcrumb` | 服务端渲染的是折叠后的列表 | 服务端渲染每一个头像 / 条目；水合结果一致，然后列表才折叠。不需要改什么；服务端标记的快照现在会列出每一项 |
+| `Calendar` | `minDate`, `maxDate`, `showYearMonthDropdowns` | `min`, `max`, `monthChoice` |
+| `Calendar` | `renderDay={(date, info) => …}`；`CalendarDayInfo`（`isToday`, …） | `day` 插槽：`day={({ date, state }) => …}`，其中 `state` 有 `today`、`selected`、`outside`、`disabled`、`inRange`、`rangeStart`、`rangeEnd` |
+| `Calendar`, `DatePicker` | `value` / `defaultValue` 不接受 `null`；`onRangeChange` 拿到的是只读元组 | 两者都接受 `null`；`onRangeChange` 给你的是你自己的可变 `[Date, Date]`，所以 `onRangeChange={setRange}` 能通过类型检查。`yearRange` 是 `readonly [number, number]` |
+| `Checkbox` | `indeterminate` 由使用者掌管时，点击会清掉输入框的混合状态，而 `aria-checked` 仍是 `"mixed"` | 输入框会一直显示 `indeterminate`，直到你改变这个属性。如果你依赖旧行为，请在 `onCheckedChange` 里清掉它 |
+| `Chip` | 可按的 chip 是 `button.wui-chip`，移除按钮在它里面 | `span.wui-chip.wui-chip--clickable > button.wui-chip__action`，移除按钮在它旁边：你的 `onClick`、`ref` 和其他属性落在里面那个按钮上。原先针对 `button.wui-chip` / `.wui-chip[disabled]` 的 CSS，请改为针对 `.wui-chip__action`。移除按钮的名称在页面加载后从标签读取（服务端写的是“Remove ”） |
+| `CommandPalette` | `type CommandItem` | `CommandPaletteItem`（字段相同；`icon` 是 `ReactNode`） |
+| `CommandPalette` | `id` 会开启存在 `localStorage` 里的最近命令 | `recent={storedRecent("wui-cp-recent-<id>")}`，`storedRecent` 来自 `@weiui/core`（键相同） |
+| `CommandPalette` | 搜索由 match-sorter 排序 | Core 的 `commandContains` 收窄列表；要模糊排序请传 `filter`。回退的遮罩（没有顶层时）是对话框的兄弟节点，而不是它的包裹层，所以 `.wui-command-overlay > .wui-command` 不再匹配。没有 `label` 时不再报 WUI102：对话框由字符串表命名 |
+| `Confirmation` | `useConfirmation()` 返回 `{ controller, rootRef }`；`UseConfirmationResult` | 它返回控制器。页面上的工作（播报、焦点、陷阱）在组件里 |
+| `Confirmation` | 拒绝、编辑和批准共用 `ConfirmationButtonProps` | `ConfirmationDenyProps`、`ConfirmationEditProps`、`ConfirmationApproveProps`。`details={null}` 不渲染详情的包裹层 |
+| `DatePicker` | `minDate`, `maxDate`, `showYearMonthDropdowns`；弹出层被传送到 body | `min`, `max`, `monthChoice`；弹出层留在它写的位置（没有顶层时靠测量来定位），所以在对话框里它会留在对话框的焦点陷阱内。`form` 是一个属性 |
+| `DatePicker` | 表单值是 ISO 日期时间 | 表单值是 `YYYY-MM-DD` |
+| `Dialog` | `DialogOverlay` 可以单独渲染 | 它必须在 `Dialog` 里面，和每个对话框部件一样（否则报 WUI101） |
+| Elements | `<wui-badge>`, `<wui-card>`, `<wui-divider>`, `<wui-skeleton>`, `<wui-spinner>`, `<wui-container>`, `<wui-stack>`, `<wui-grid>`, `<wui-aspect-ratio>` | 带 WeiUI 类的普通 HTML（列在 Elements 的 README 里）：只有存在行为的地方才有元素 |
+| Elements：`<wui-accordion>` | 条目是 `<wui-accordion-item value="…" open disabled>` | 条目是 `<wui-accordion>` 里的普通元素：`<div data-part="item" data-value="…">`，带 `data-open` 和 `data-disabled`。触发器和面板保留 `data-part="trigger"` 和 `data-part="content"`。`<wui-accordion-item>` 不再注册 |
+| `FileUpload` | 拖放区的 id 是 `file-upload-…` | 普通的 `useId()` 值。必填时的表单锚点由 `wui-sr-only` 隐藏，而不是内联样式。新增 `onFilesAdd(accepted, { rejections })` |
+| `FileUpload` | 根元素带 button 角色 | 带这个角色的是拖放区部件（`getDropzoneProps`）；根元素是普通容器 |
+| 生成的 `asChild` 部件（`Button`、`AppBar`，`Dialog`、`Drawer` 和 `Popover` 的触发器，…） | 按钮自己的 `type="button"` 会被加到子链接上 | 不再加到子元素上：链接不会再得到 `type="button"` |
+| `Link` | 用 `asChild` 时，子元素的内容会被包一层并加上外部链接图标；是否外部链接也会从子元素的 `href` 判断 | 子元素保留自己的内容，不加图标，是否外部链接只看 `Link` 自己的 `href` |
+| `Menu`, `Popover` | `MenuContent` / `PopoverContent` 被放到 body（`PopoverContent` 总是如此），由 Floating UI 以 `position: absolute` 定位 | 浏览器有顶层时显示在顶层，否则传送到 `to`（默认 `body`；`inline` 让它们留在写的位置）；由 Core 以 `position: fixed` 定位。`MenuTrigger` 带类 `wui-menu__trigger`。`MenuGroup` 里的 `MenuLabel` 为它命名 |
+| `Message` | `MessageBody` `render={{ "tool-call": (part) => … }}` | `part={({ part, index }) => …}`：一个节点，或一个函数，用于每个非文本的片段。`MessagePartRenderers` 不再从 `@weiui/react/ai` 导出（仍从 `/ai/headless` 导出，那里的 `MessageBody` 保留 `render`）。带样式的 `MessageBody` 不再报 WUI204。在列表里实时到达的 `Message` 需要它的 `index` |
+| `MessageList` | `scrollerProps`, `jumpToLatestProps`；`useMessageList(options, leave)` | 跳转按钮的标签是 `jumpToLatest` 属性（一个节点）；用 `[data-part=scroller]` 给滚动容器写样式。钩子只接收 `options` |
+| `MultiSelect` | `useMultiSelect({ options })` | `useMultiSelect({ items })`。`MultiSelect` 组件保留它的 `options` 属性；`loop` 是属性。在它的搜索框里点击现在会冒泡 |
+| `Pagination` | `page` 必填；`showTotal` 是函数 `(total, range) => ReactNode` | `page` 可选（`defaultPage`、`defaultPageSize`）；`showTotal` 是布尔值，范围文字来自字符串表（`pagination.range`） |
+| `PromptInput` | `usePromptInput` 把 `attached` / `attachmentsPending` 默认为 false，且不接收控制器 | 它接收 `attachments` 和 `trigger` 控制器，`onSubmit` 收到 `{ attachments }`，`attached` / `attachmentsPending` 由 Core 推导。附加、发送、停止、重试和移除的图标来自 Core 的图标集 |
+| `PromptTrigger` | `PromptTriggerPopup` 用函数子元素 `(item, index) => …` | `item={({ item, index }) => …}`：一个节点，或一个函数，替换每一项的内容 |
+| `Select` | `placeholder` 默认是写死的“Select…” | 默认取字符串表的 `select.placeholder`（英文相同） |
+| `SidebarItem` | `SidebarItem asChild` 把图标和标签的包裹层放进你的子元素；`Sidebar` 之外的条目按未折叠渲染 | 子元素保留自己的内容（图标和标签请自己放进去）。没有 `tooltip` 的折叠条目，在页面加载后以它的标签作为 title。`Sidebar` 之外的 `SidebarItem` 和分组会抛出 WUI101 |
+| `Slider` | `mode="range"`, `formatTooltip`, `marks={[{ value, label }]}`, `data-mode` | 没有 `mode`：一个数字（或不给）是单值滑块，一个列表（`defaultValue={[20, 80]}`）则每个值一个滑块，`onValueChange` 报告同样的形状。`formatValueText`；`<SliderMark value={0}>Low</SliderMark>` 子元素；没有 `data-mode`。不给 `defaultValue` 的范围滑块不再从 `[min, max]` 开始：请给出这一对值。单值滑块从 `min` 开始（以前从 0 开始），并报告一个数字 |
+| `SpeedDial` | `actions={[{ id, icon, label, onClick }]}`；`SpeedDialAction` 数据类型 | `SpeedDialAction` 子元素：`<SpeedDialAction label onClick>{icon}</SpeedDialAction>`。操作的标签就是它的 `title`；不再渲染 `.wui-speed-dial__tooltip`。新增 `open` / `defaultOpen` / `onOpenChange` 和 `closeDelay`；`trigger` 是 Core 的 `SpeedDialTriggerMode` |
+| `Splitter` | 原始子元素、根上的 `minSize`、`SplitterSizes`；`id` 被忽略 | `SplitterPanel` 子元素，各有自己的 `minSize`（默认 10）；`sizes` 是 `number[]`；`id` 会被使用 |
+| `StreamingText` | `renderCitation`, `renderCode` | `citation` 和 `code` 属性：一个节点，或者 `{ citation }` / `{ code, language, streaming }` 的函数 |
+| 字符串 | `InputStrings.hidePassword`；`ChipStrings.remove` 是字符串 | 显示密码的按钮保持一个名称，用 `aria-pressed` 报告状态；`ChipStrings.remove(label)` 是函数 |
+| `Tabs` | `orientation`、`loop`、`activationMode` 在 `TabsList` 上 | 同样的属性在 `Tabs` 上 |
+| `TabsContent` | 未激活的面板会被卸载 | 未激活的面板带着 `hidden` 留在文档里；其中的状态得以保留 |
+| `Textarea` | 有 `showCount` 时，`className` 落在包裹层上，`style` 落在 textarea 上 | 两者都落在包裹层上。新增 `onValueChange(value)` |
+| `ToggleGroup` | `id` 被忽略 | `id` 是分组的 id。每个值的隐藏输入框带 `aria-hidden="true"` |
+| `ToolCall` | 输入和输出共用 `ToolCallSectionProps`；`approval={null}` 渲染一个空的包裹层 | `ToolCallInputProps`、`ToolCallOutputProps`；没有包裹层 |
+| `Tooltip` | `TooltipTrigger` 把文本子元素包进一个不可聚焦的 span | `TooltipTrigger` 把它的属性和 ref 放到唯一的元素子节点上（`<TooltipTrigger><button>…</button></TooltipTrigger>`），遇到文本子元素会抛出错误。`TooltipContent` 只在打开时渲染（顶层，或传送到 `to`；`inline` 让它留在原处）。`TooltipProvider` 有了自己的模块（根导出不变） |
+| `Transfer` | 根元素只接收 `className` | 根元素接收 div 的属性。`onTargetValuesChange(values, details)` 保留详情 |
+| `TreeView` | `onSelect`；`TreeNode` 的 `children` 可变 | `onSelectedChange`；`TreeNode` 是 Core 的 `TreeNode<ReactNode>`，`children` 为 `readonly`，并带 `icon`。根元素接收 `ul` 的属性 |
+| 触控目标（CSS） | 有几个控件的触控区域小于 44×44px：滑块的滑钮、chip 的移除按钮、树节点行的复选框、单独成行的链接、面包屑链接、日期选择器的预设、颜色选择器的格式按钮 | 每一个都有 44×44px 的目标。树节点行的复选框占满 44px，所以带复选框的行比以前宽；带按钮的 chip 高 44px |
+| `Slider`（Svelte、Elements） | 滑钮和填充的范围没有被定位：全都停在轨道的起点 | 它们按各自的值定位。在 Core 里，`getRangeProps` / `getThumbProps` / `getMarkProps` 的 `style` 用 CSS 的写法命名 CSS 属性（`inset-inline-start`、`inline-size`、`inset-block-end`、`block-size`），而不是驼峰式；读取这些键的代码请读新名称 |
+| `Slider`（CSS） | 在从右到左的页面里，滑钮、刻度和 tooltip 偏了一个滑钮的宽度；垂直滑块的根元素会撑满容器 | 它们在两个方向上都居中；垂直滑块只占它需要的宽度（至少 44px），轨道居中 |
+| `Calendar`（CSS） | 固定 320px 宽 | 七个目标的宽度加内边距（默认 332px），绝不超过容器宽度；在窄容器里各列平分宽度（一天至少 24px），月份和年份的选择移到导航按钮下方 |
+| `InputOTP`、`ButtonGroup`、`ToggleGroup`、`RadioGroup`、`Breadcrumb`、水平的 `Stepper`、`Sidebar`、`Toaster`（CSS） | 比窄容器或窄视口更宽：页面在 320px 时会横向滚动 | 它们能放得下：OTP 的格子变窄（至少 24px），分组和面包屑换行，侧边栏和 toaster 绝不超过所在的宽度 |
+| `Transfer`（CSS） | 任何宽度下两个列表都并排 | 在窄于 28rem 的容器里，两个列表上下堆叠，移动按钮排成一行。根元素是一个尺寸容器：放在由内容决定大小的父元素里时，请给它一个宽度。长列表在每个浏览器里都能滚动（以前在 Chromium 之外会被截断） |
+| 强制颜色（CSS） | 在 Windows 高对比度主题下，有些控件没有自己的边界或焦点指示：分组里的输入框、`InputNumber`、可按的 `Chip`、`FileUpload` 的拖放区、可点击的步骤、`ColorPicker` 的滑块 | 每一个在那里都有轮廓或边框；`ColorPicker` 保留它真实的颜色 |
+
+### 修法不那么明显的例子
+
+```diff
+ // SpeedDial: actions are children
+-<SpeedDial icon={<Plus />} actions={[{ id: "edit", label: "Edit", icon: <Edit />, onClick: edit }]} />
++<SpeedDial icon={<Plus />}>
++  <SpeedDialAction label="Edit" onClick={edit}><Edit /></SpeedDialAction>
++</SpeedDial>
+
+ // Splitter: every pane is a SplitterPanel; minSize moves onto it
+-<Splitter minSize={15}><Nav /><Editor /></Splitter>
++<Splitter><SplitterPanel minSize={15}><Nav /></SplitterPanel><SplitterPanel><Editor /></SplitterPanel></Splitter>
+
+ // Slider: the value's shape is the mode; marks are children
+-<Slider mode="range" defaultValue={[20, 80]} marks={[{ value: 0, label: "Low" }]} formatTooltip={(v) => `$${v}`} />
++<Slider defaultValue={[20, 80]} formatValueText={(v) => `$${v}`}><SliderMark value={0}>Low</SliderMark></Slider>
+
+ // Calendar: renderDay becomes the day slot
+-<Calendar minDate={min} renderDay={(date, info) => (info.isToday ? <b>{date.getDate()}</b> : date.getDate())} />
++<Calendar min={min} day={({ date, state }) => (state.today ? <b>{date.getDate()}</b> : date.getDate())} />
+
+ // MessageBody: render map becomes the part prop
+-<MessageBody parts={parts} render={{ "tool-call": (part) => <ToolCall … /> }} />
++<MessageBody parts={parts} part={({ part }) => (part.type === "tool-call" ? <ToolCall … /> : null)} />
+
+ // CommandPalette: recents and ranking are props
+-<CommandPalette id="main" items={items} />
++<CommandPalette items={items} recent={storedRecent("wui-cp-recent-main")} filter={fuzzyRank} />
+```
+
+### 生成式组件带来的新增内容
+
+不需要改什么；这些都是新增的。
+
+- **部件**：许多部件新增了 `asChild`（`DialogContent`、`DialogClose`、`PopoverContent`、`PopoverClose`、`DrawerContent`、`DrawerTrigger`、`DrawerClose`、`TooltipContent`、`ToggleGroupItem`、`Splitter`、`SidebarItem`、`Reasoning`）。`DialogContent`、`PopoverContent`、`MenuContent`、`TooltipContent`、`DrawerContent` 接收 `to` / `inline`（浏览器没有顶层时内容放到哪里）。每个 AI 部件都转发 ref。
+- **属性**：`Accordion` 的条目接收 `open`；`CommandPalette` 接收 `loadingLabel`；`BottomNav` 接收 `defaultValue`；`Rating` 的 `icon` 也可以是函数 `({ star, filled, half, hovered }) => …`；`Stepper` 的 `activeStep` 可选，配有 `defaultActiveStep`，`Step` 的 `label` 可以是节点；`TimelineItem` 的 `title` 可选；`MenuCheckboxItem` 的 `checked` 可选，配有 `defaultChecked`；`Combobox` 有 `open` / `onOpenChange` 和 `filter`（被筛选掉的项不渲染；文本以 `defaultValue` 的标签开始）；`Transfer` 有 `defaultTargetValues` 和 `filter`；`Toaster` 接收 div 的属性。
+- **导出**：`Toast`、`SliderMark`、`SpeedDialMenu`，以及各部件的 `…Props` 类型（`AlertTitleProps`、`DrawerHeaderProps`、…）；`Spacer` / `VisuallyHidden` 的属性类型；大多数组件的属性类型现在继承元素自己的属性，原先必填的 `children` 变为可选。
+- **值**：`ColorPicker` 的 `value` / `defaultValue` 也接受 `rgb()`、`rgba()`、`hsl()` 和 `hsla()`，所以报告出来的 `rgba()` 可以原样传回去。
+- **`@weiui/react/headless` 的钩子**：`useAutoComplete({ items })` 接收 `openOnFocus`、`autoHighlight`、`loop`；`useCalendar` / `useDatePicker` 接收 `min` / `max`；`useSpeedDial` 接收 `open`、`closeDelay`。
+
+## 新增而非重命名
+
+- `Menu`、`Popover` 和 `Tooltip`：`side` 也接受 `start` 和 `end`，它们跟随书写方向。
+- `Checkbox` 和 `Switch`：在平台的 `onChange(event)` 之外，新增 `onCheckedChange(checked)`。
+- `SelectItem` 和 `ComboboxItem`（无样式层）：`disabled`。
+- 无样式的 `Accordion`：在 `defaultValue` 之外，新增 `value` 和 `onValueChange`。
+- 无样式的 `Select` 在列表打开时把焦点留在触发器上；触发器用 `aria-activedescendant` 指向高亮的选项，与 combobox 模式一致。
+
+## 包名
+
+这一个包把每个运行时都作为 `@wx-dev/ui` 的子路径发布。`--package-names` 会改写每一个 <code>{"@weiui/<package>"}</code> 的导入、导出、动态 `import()`、`require()` 和 `vi.mock()` 路径：
+
+| 旧 | 新 |
+|-----|-----|
+| <code>{"@weiui/react"}</code> | `@wx-dev/ui/react` |
+| <code>{"@weiui/react/headless"}</code> | `@wx-dev/ui/react/headless` |
+| <code>{"@weiui/react/editor"}</code>, <code>{"/data-table"}</code>, <code>{"/chart"}</code> | `@wx-dev/ui/react/editor`, `/data-table`, `/chart` |
+| <code>{"@weiui/core"}</code> 及其子路径 | `@wx-dev/ui/core` 及同样的子路径 |
+| <code>{"@weiui/css"}</code> | `@wx-dev/ui/css` |
+| <code>{"@weiui/tokens"}</code> | `@wx-dev/ui/tokens` |
+| <code>{"@weiui/icons"}</code> | `@wx-dev/ui/icons` |
+| <code>{"@weiui/vue"}</code>, <code>{"@weiui/svelte"}</code>, <code>{"@weiui/elements"}</code> | `@wx-dev/ui/vue`, `@wx-dev/ui/svelte`, `@wx-dev/ui/elements` |
+
+在你依赖的是 `@wx-dev/ui` 而不是分开的 <code>{"@weiui/*"}</code> 包之前，请不要加这个标志。

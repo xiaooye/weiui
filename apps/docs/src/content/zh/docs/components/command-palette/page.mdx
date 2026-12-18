@@ -1,0 +1,76 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CommandPaletteDemo } from "../../../../../components/demos/CommandPaletteDemo";
+
+# Command Palette
+
+`Cmd+K` 模糊搜索对话框，用于快速导航和执行操作。
+
+<Preview label="CommandPalette">
+  <CommandPaletteDemo />
+</Preview>
+
+---
+
+## CommandPalette
+
+<Runtimes name="CommandPalette" />
+
+<RuntimeTabs component="CommandPalette" />
+
+```tsx
+import { useState } from "react";
+import { CommandPalette, type CommandPaletteItem } from "@weiui/react";
+
+const router = { push: (path: string) => window.location.assign(path) };
+const toggleTheme = () => document.documentElement.classList.toggle("dark");
+const signOut = () => fetch("/api/sign-out", { method: "POST" });
+const [isOpen, setIsOpen] = useState(false);
+
+const items: CommandPaletteItem[] = [
+  { id: "home", label: "Go to Home", group: "Navigation", shortcut: "Ctrl+H", icon: "🏠", onSelect: () => router.push("/") },
+  { id: "settings", label: "Open Settings", group: "Navigation", shortcut: "Ctrl+,", icon: "⚙", onSelect: () => router.push("/settings") },
+  { id: "theme", label: "Toggle Dark Mode", group: "Actions", icon: "🌓", onSelect: () => toggleTheme() },
+  { id: "logout", label: "Sign Out", group: "Actions", icon: "↪", onSelect: () => signOut() },
+];
+
+// Uncontrolled — opens/closes with Cmd+K automatically
+<CommandPalette items={items} />
+
+// Controlled
+<CommandPalette items={items} open={isOpen} onOpenChange={setIsOpen} />
+```
+
+### 每项的图标
+
+每个 `CommandPaletteItem` 接受可选的 `icon`（`ReactNode`），渲染在标签之前。用它给用户在浏览长列表时提供一个视觉锚点。
+
+<ApiReference component="CommandPalette" />
+
+### CommandPaletteItem
+
+<ApiReference component="CommandPaletteItem" />
+
+### 无障碍
+
+- `role="dialog"`，带 `aria-modal="true"`
+- 输入框使用 `role="combobox"`，带 `aria-activedescendant`
+- 结果使用 `role="listbox"`，各项是 `role="option"`
+- 键盘：ArrowDown/Up 导航，Enter 选择，Escape 关闭
+- 全局 `Cmd+K` / `Ctrl+K` 快捷键
+- 各项用 `role="group"` 和 `aria-label` 分组
+- 键盘导航时跳过禁用的项
+- 打开时焦点被限制在面板内——Tab/Shift+Tab 留在对话框里，关闭时焦点回到之前获得焦点的元素
+- 显示在顶层，所以不管 DOM 嵌套如何，对话框都盖在页面的所有外壳之上
+
+### CSS 类
+
+| 类 | 说明 |
+|-------|-------------|
+| `.wui-command-overlay` | 全屏遮罩 |
+| `.wui-command` | 对话框容器 |
+| `.wui-command__input` | 搜索输入框 |
+| `.wui-command__list` | 可滚动的结果列表 |
+| `.wui-command__item` | 单个结果项 |
+| `.wui-command__item[data-highlighted]` | 键盘聚焦的项 |
+| `.wui-command__group-label` | 分组标题 |
+| `.wui-command__item-shortcut` | 快捷键标记 |

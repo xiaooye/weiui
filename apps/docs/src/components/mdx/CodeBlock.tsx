@@ -1,10 +1,14 @@
 "use client";
 
 import { type HTMLAttributes, useRef, useState } from "react";
+import { useMessages } from "../../i18n/client";
+import { useScrollFocus } from "../../lib/use-scroll-focus";
 
 export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>) {
   const ref = useRef<HTMLPreElement>(null);
   const [copied, setCopied] = useState(false);
+  const messages = useMessages();
+  const tabIndex = useScrollFocus(ref);
 
   const onCopy = async () => {
     const text = ref.current?.textContent ?? "";
@@ -21,11 +25,11 @@ export function CodeBlock({ children, ...props }: HTMLAttributes<HTMLPreElement>
         type="button"
         className="wui-code-block__copy"
         onClick={onCopy}
-        aria-label={copied ? "Copied" : "Copy code"}
+        aria-label={copied ? messages.code.copied : messages.code.copy}
       >
         {copied ? "✓" : "⧉"}
       </button>
-      <pre ref={ref} {...props}>
+      <pre ref={ref} tabIndex={tabIndex} {...props}>
         {children}
       </pre>
     </div>

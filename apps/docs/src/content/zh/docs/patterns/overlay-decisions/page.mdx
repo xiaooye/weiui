@@ -1,0 +1,201 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { TooltipDemo } from "../../../../../components/demos/TooltipDemo";
+import { PopoverDemo } from "../../../../../components/demos/PopoverDemo";
+import { MenuDemo } from "../../../../../components/demos/MenuDemo";
+import { DialogDemo } from "../../../../../components/demos/DialogDemo";
+import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+
+# 覆盖层的选择
+
+Tooltip、Popover、Menu、Dialog、Drawer、CommandPalette——六种覆盖层，各有各的用处。选错了，应用就像坏了一样：用户丢了上下文、丢了焦点，或者逃不出这块界面。
+
+## 简短的答案
+
+| 情形                                                         | 使用               |
+|--------------------------------------------------------------------|-------------------|
+| 简短的、*说明性*的悬停提示（≤ 10 个词）                     | **Tooltip**       |
+| 带表单、按钮或富内容的浮动内容                | **Popover**       |
+| 附在触发器上的操作列表                              | **Menu**          |
+| 聚焦于任务的模态框——用户必须处理（确认、撰写、专注）       | **Dialog**        |
+| 侧边面板：设置、筛选、购物车、详情                       | **Drawer**        |
+| 键盘驱动的搜索 / 导航 / 命令                        | **CommandPalette**|
+| 打断式的重要提醒（“确定要删除吗？”）     | **模态 Dialog**  |
+| 不阻塞的确认                                          | Toast             |
+
+## Tooltip
+
+<Preview label="Tooltip">
+  <TooltipDemo />
+</Preview>
+
+**适合……** 你需要在悬停/聚焦时给出简短的标签或提示——图标按钮、被截断的文字、键盘快捷键提示。
+
+**避免……**
+- 内容里有可交互元素——Tooltip 在鼠标移开时就消失，用户够不到里面的按钮。
+- 内容是完成任务所必需的——Tooltip 是次要的，不是主要的。
+- 触发器是文字链接，而它的文字已经说明了自己。
+
+```tsx
+import { Copy } from "@weiui/icons/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <Button iconOnly aria-label="Copy link"><Copy size={16} /></Button>
+  </TooltipTrigger>
+  <TooltipContent>Copy link</TooltipContent>
+</Tooltip>
+```
+
+无障碍：内容通过 `aria-describedby` 播报。支持可用键盘聚焦的触发器；悬停*和*聚焦都会显示 tooltip，指针移开*和*失焦都会关闭它。
+
+## Popover
+
+<Preview label="Popover">
+  <PopoverDemo />
+</Preview>
+
+**适合……** 你想要一个带可交互内容的浮动面板——小表单、颜色选择器、预览卡片、富信息。
+
+**避免……**
+- 内容是操作项的列表——用 **Menu**，它有标准的 ARIA 语义。
+- 交互需要完全专注（破坏性操作的确认、向导）——用 **Dialog**。
+
+```tsx
+<Popover>
+  <PopoverTrigger>Invite</PopoverTrigger>
+  <PopoverContent>
+    <form>
+      <Input name="email" />
+      <Button type="submit">Invite</Button>
+    </form>
+  </PopoverContent>
+</Popover>
+```
+
+无障碍：内容显示在顶层（浏览器没有顶层时用 portal），并带焦点管理——焦点可以进入弹出层内容，Escape 关闭，点击外部关闭（可通过 `onInteractOutside` 覆盖）。
+
+## Menu
+
+<Preview label="Menu">
+  <MenuDemo />
+</Preview>
+
+**适合……** 覆盖层是操作列表，或者是可勾选 / 单选项的列表。Menu 的键盘语义（方向键导航、预输入、Home/End）就是为这种模式调校的。
+
+**避免……** 内容不是操作列表——用 Popover。
+
+```tsx
+const edit = () => console.log("edit");
+const duplicate = () => console.log("duplicate");
+const remove = () => console.log("remove");
+
+<Menu>
+  <MenuTrigger>Actions</MenuTrigger>
+  <MenuContent>
+    <MenuItem onSelect={edit}>Edit</MenuItem>
+    <MenuItem onSelect={duplicate}>Duplicate</MenuItem>
+    <MenuSeparator />
+    <MenuItem onSelect={remove}>Delete</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+无障碍：`role="menu"` / `role="menuitem"`。预输入（字母键跳到匹配的项）。跳过禁用的项。
+
+## Dialog
+
+<Preview label="Dialog">
+  <DialogDemo />
+</Preview>
+
+**适合……** 用户必须专注于一件事——撰写消息、确认破坏性操作、审阅条款。默认是模态的——背景变暗、inert，焦点被限制在内。
+
+**避免……**
+- 内容是只读的或是一条公告——优先用 Alert 或 Toast。
+- 覆盖层是侧面板（筛选、购物车）——用 Drawer。
+- 触发的事情不需要立即关注——不要打断用户。
+
+```tsx
+<Dialog>
+  <DialogTrigger>Delete project</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete this project?</DialogTitle>
+    <DialogDescription>This cannot be undone.</DialogDescription>
+    <Stack direction="row" gap={2} style={{ justifyContent: "flex-end" }}>
+      <DialogClose>Cancel</DialogClose>
+      <Button color="destructive">Delete</Button>
+    </Stack>
+  </DialogContent>
+</Dialog>
+```
+
+无障碍：`role="dialog"` + `aria-modal="true"`。焦点陷阱、body 滚动锁定、Escape 关闭，关闭时焦点回到触发器。
+
+## Drawer
+
+<Preview label="Drawer">
+  <DrawerDemo />
+</Preview>
+
+**适合……** 内容比较多，而且可以待在一侧——筛选面板、设置面板、购物车、移动端导航、详情展示。
+
+**避免……**
+- 内容是单个决定——用 Dialog。
+- 内容只有几个词——用 Popover 或 Toast。
+
+```tsx
+<Drawer side="right">
+  <DrawerTrigger>Open filters</DrawerTrigger>
+  <DrawerContent>
+    <DrawerHeader>Filters</DrawerHeader>
+    {/* nested form */}
+  </DrawerContent>
+</Drawer>
+```
+
+无障碍：模态对话框语义、焦点陷阱、Escape 关闭。可嵌套。
+
+## CommandPalette
+
+**适合……** 重度用户需要纯键盘地在应用的命令、文件、人员、文档之间导航——搜索加执行合二为一。
+
+**避免……** 这个列表只是一个表单项；用 Select 或 AutoComplete。
+
+```tsx
+const go = (path: string) => console.log("navigate", path);
+
+<CommandPalette
+  placeholder="Search docs…"
+  emptyText="No results"
+  items={[
+    { id: "docs", label: "Docs", group: "Pages", onSelect: () => go("/docs") },
+    { id: "components", label: "Components", group: "Pages", onSelect: () => go("/docs/components") },
+  ]}
+/>
+```
+
+## 并排比较
+
+| 特性                      | Tooltip | Popover   | Menu     | Dialog   | Drawer   | CommandPalette |
+|----------------------------|---------|-----------|----------|----------|----------|----------------|
+| 顶层（或 portal）      | 是     | 是       | 是      | 是      | 是      | 是            |
+| 模态（限制焦点）         | 否      | 可选  | 否       | 是      | 是      | 是            |
+| 变暗的遮罩            | 否      | 否        | 否       | 是      | 是      | 是            |
+| body 滚动锁定           | 否      | 否        | 否       | 是      | 是      | 是            |
+| 需要触发器           | 是     | 是       | 是      | 可选 | 是      | 可选       |
+| 最大内容尺寸           | ≤ 280px | 中    | 小    | 大    | 特大       | 特大             |
+| 键盘                   | 焦点   | 焦点+esc | 方向键   | Tab 陷阱 | Tab 陷阱 | 输入 + 方向键  |
+| 典型角色               | 描述| 分组   | menu     | dialog   | dialog   | listbox        |
+
+## 升级阶梯
+
+内容越来越大时，就一级一级往上换：
+
+1. **Tooltip** → 只有标签
+2. **Popover** → 小表单 / 预览卡片
+3. **Menu** → 3-10 个操作的列表
+4. **Dialog** → 需要专注的单个任务
+5. **Drawer** → 可以待在一侧的更宽的内容
+6. **整页路由** → 页面大小的、嵌套的子流程
+
+绝不要降级——如果内容显得挤，就往上升一级。

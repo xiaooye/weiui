@@ -8,9 +8,11 @@ interface PreviewFrameProps {
   theme: "light" | "dark" | "system";
   dir: "ltr" | "rtl";
   width: number | "100%";
+  /** The frame's accessible name. */
+  title: string;
 }
 
-export function PreviewFrame({ children, theme, dir, width }: PreviewFrameProps) {
+export function PreviewFrame({ children, theme, dir, width, title }: PreviewFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [container, setContainer] = useState<HTMLElement | null>(null);
 
@@ -40,7 +42,7 @@ export function PreviewFrame({ children, theme, dir, width }: PreviewFrameProps)
 
     doc.open();
     doc.write(`<!DOCTYPE html>
-<html dir="${dir}" data-theme="${resolved}" class="${resolved === "dark" ? "dark" : ""}">
+<html lang="${document.documentElement.lang}" dir="${dir}" data-theme="${resolved}" class="${resolved === "dark" ? "dark" : ""}">
   <head>
     ${sheets}
     <style>
@@ -64,7 +66,7 @@ export function PreviewFrame({ children, theme, dir, width }: PreviewFrameProps)
         ref={iframeRef}
         className="wui-preview__frame"
         style={{ inlineSize, blockSize: 320, border: 0 }}
-        title="Component preview"
+        title={title}
       />
       {container && createPortal(children, container)}
     </>

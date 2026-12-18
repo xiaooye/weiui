@@ -1,0 +1,145 @@
+# 无障碍
+
+WeiUI 把无障碍当作头等大事。它自身的部件以 WCAG 2.2 AA 为准，并为键盘导航、屏幕阅读器和动效偏好提供了默认处理。具体保证什么、不保证什么，见[无障碍声明](/docs/accessibility-statement)；这一页讲的是用这些组件构建时如何守住它。
+
+## 对比度标准
+
+| 配对的类别 | 比值 |
+|--------------|-------|
+| 文字：各前景色和每种强调色的文字色阶，在每种表面上 | ≥ 7:1 |
+| 强调色：填充色在各表面上，以及填充上的前景文字 | ≥ 4.5:1 |
+| 非文字：控件边框和焦点环 | ≥ 3:1 |
+| 装饰性边框、禁用状态 | 无 |
+
+令牌构建会在明暗两套下实测每一组这样的配对，任何一组低于比值就失败（见[主题定制](/docs/theming#contrast-by-construction)）。覆盖令牌时要小心——手动设置的 `--wui-color-primary` 不会被检查；`createTheme` 生成的会。
+
+## 触控目标
+
+对任何指针，每个可交互元素都至少是 44×44 CSS 像素（`--wui-size-target`），满足 WCAG 2.5.5（AAA），因而也满足 2.5.8。页面可以用 `data-wui-density="compact"` 让某个子树采用 2.5.8 的 24 px 下限，而且只在没有触摸输入的地方生效。见[主题定制](/docs/theming#density-and-the-44-px-target)。保证了什么、如何测试，见[无障碍声明](/docs/accessibility-statement)。
+
+```css
+/* Built into every interactive component */
+.wui-button {
+  min-block-size: var(--wui-size-target); /* 44px */
+  min-inline-size: var(--wui-size-target);
+}
+```
+
+## 焦点指示
+
+可聚焦的元素有焦点环：`3px` 的轮廓，使用焦点环颜色，与元素相距 `2px`。焦点环令牌在每种表面上都保证 3:1。
+
+```css
+/* Applied globally, in the wui-base layer */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--wui-color-ring);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+```
+
+这里用的是 `:focus-visible` 伪类而不是 `:focus`，所以焦点环只在键盘导航时出现，鼠标点击时不出现。
+
+## 键盘导航
+
+WeiUI 组件遵循 [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) 的键盘模式：
+
+| 组件 | 按键 |
+|-----------|------|
+| Button | `Enter`、`Space` 触发 |
+| Tabs | `Arrow Left/Right` 切换，`Home/End` 到第一个/最后一个 |
+| Dialog | `Escape` 关闭，打开时焦点被限制在内部 |
+| Menu | `Arrow Up/Down` 移动，`Enter` 选择，`Escape` 关闭 |
+| Select | `Arrow Up/Down` 在选项间移动 |
+| Checkbox | `Space` 切换 |
+| Radio group | `Arrow Up/Down/Left/Right` 改变选中项 |
+
+## 屏幕阅读器支持
+
+组件自带合适的 ARIA 角色、状态和属性。常规用法下不需要手动添加 `role` 或 `aria-*` 属性。
+
+```html
+<!-- Role and state managed automatically -->
+<button class="wui-button wui-button--solid" aria-busy="true">
+  <span class="wui-spinner" aria-hidden="true"></span>
+  Loading...
+</button>
+
+<!-- Required field announced correctly -->
+<label for="email">Email <span aria-hidden="true">*</span></label>
+<input id="email" class="wui-input" type="email"
+       aria-required="true" aria-describedby="email-error" />
+<span id="email-error" class="wui-field__error" role="alert">
+  Please enter a valid email address.
+</span>
+```
+
+### 实时区域播报
+
+对于命令式的播报——复制到剪贴板成功、异步保存的确认、表单提交——请使用 `@weiui/react/headless` 的 `announce` 辅助函数。它会创建（只创建一次）一个视觉隐藏的实时区域，并把你的消息写进去，这样辅助技术会把它读出来，而不移动焦点。
+
+```tsx
+import { announce } from "@weiui/react/headless";
+
+async function onCopy(value: string) {
+  await navigator.clipboard.writeText(value);
+  announce("Copied to clipboard");
+}
+
+// Use "assertive" for urgent errors that should interrupt the current read-out.
+announce("Save failed — try again", "assertive");
+```
+
+第一次调用会在 `document.body` 上挂载一个 `<div role="status" aria-live="polite">`（或 `role="alert" aria-live="assertive"`）。之后的调用复用同一个节点，所以多次更新时屏幕阅读器能保持同步。
+
+## 动效偏好
+
+所有动画和过渡都遵循 `prefers-reduced-motion`。用户要求减弱动效时，没有任何东西移动或缩放：只有不透明度和颜色变化，而且是短暂的淡入淡出；关键帧动画停止，除非组件指定了不产生位移的替代动画（Spinner 在原地脉动）。在任意祖先上设置 `data-wui-motion="off"` 会去掉所有过渡和动画。见[主题定制](/docs/theming#motion-full-reduced-off)。
+
+```css
+/* Built into the wui-base layer */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke !important;
+    animation-name: var(--wui-motion-reduced-animation, none) !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+## 语义化 HTML
+
+CSS 层是用来增强语义化 HTML 的——而不是取代它。请用对的元素，再加上 WeiUI 的类来提供样式：
+
+```html
+<!-- Good: semantic element + WeiUI class -->
+<button class="wui-button wui-button--solid">Submit</button>
+<nav aria-label="Main navigation">...</nav>
+<main>...</main>
+
+<!-- Avoid: non-semantic element -->
+<div class="wui-button" onclick="...">Submit</div>
+```
+
+## 测试清单
+
+在发布组件或页面之前，请确认：
+
+- 所有文字都满足对比度要求（用浏览器开发者工具或 [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)）
+- 所有可交互元素只用键盘就能到达并操作
+- 键盘导航过程中焦点始终可见
+- 屏幕阅读器对每个可交互元素读出正确的角色、状态和名称
+- 在 `prefers-reduced-motion: reduce` 下动画被抑制
+- 触控目标至少 44×44px（只有在选择启用的紧凑区域内才是 24×24px）
+- 表单字段有关联的标签，错误消息通过 `aria-describedby` 关联
+
+## 逐组件测试清单
+
+下面的内容不是手写的。它按组件列出 WeiUI 在每个拥有该组件的运行时上运行的行为场景（仓库里的 `packages/scenarios`），所以这里的每一行都是一项实际在跑的检查。请把它当作需要在你自己的页面里再确认一遍的行为清单——在那里，你的标签、你的内容和周围的布局都是结果的一部分。场景检查的是按键、焦点、名称、角色和状态；它不检查屏幕阅读器实际读出什么（见[无障碍声明](/docs/accessibility-statement#what-is-not-verified)）。场景的标题来自测试本身，是英文。
+
+<ScenarioChecklists />

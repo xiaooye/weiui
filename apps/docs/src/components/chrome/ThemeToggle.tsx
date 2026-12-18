@@ -2,6 +2,8 @@
 
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
+import { useMessages } from "../../i18n/client";
+import { format } from "../../i18n/index";
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 
 export function ThemeToggle() {
@@ -40,24 +42,25 @@ export function ThemeToggle() {
 
   const cycle = () => setTheme((t) => (t === "light" ? "dark" : t === "dark" ? "system" : "light"));
 
-  const label = theme === "light" ? "Light" : theme === "dark" ? "Dark" : "System";
+  const messages = useMessages();
+  const label = messages.theme[theme];
   const icon = theme === "light" ? "\u2600" : theme === "dark" ? "\u263E" : "\u2318";
 
   return (
-    <Tooltip>
+    <Tooltip side="bottom">
       <TooltipTrigger>
         <Button
           variant="ghost"
           size="sm"
           iconOnly
           onClick={cycle}
-          aria-label={`Theme: ${label}. Click to change.`}
+          aria-label={format(messages.theme.button, { theme: label })}
           suppressHydrationWarning
         >
           <span aria-hidden="true">{icon}</span>
         </Button>
       </TooltipTrigger>
-      <TooltipContent>Theme: {label}</TooltipContent>
+      <TooltipContent>{format(messages.theme.tooltip, { theme: label })}</TooltipContent>
     </Tooltip>
   );
 }

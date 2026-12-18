@@ -1,6 +1,10 @@
 import { Fragment, type ReactNode } from "react";
+import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from "../../i18n/config";
+import { format, type Messages, messagesOf } from "../../i18n/index";
+import { renderLocale } from "../../i18n/server";
 import { apiComponent } from "../../lib/api-reference";
 import type { ApiPart, ApiProp } from "../../lib/api-reference-types";
+import { ScrollTable } from "../mdx/ScrollTable";
 
 const RUNTIME_LABEL = {
   react: "React",
@@ -26,20 +30,42 @@ function inline(text: string): ReactNode {
 
 const isCallback = (prop: ApiProp) => /^on[A-Z]/.test(prop.name);
 
-function PropRows({ props, group }: { props: ApiProp[]; group: string }) {
+type ApiText = Messages["api"];
+
+/**
+ * The specification's prose (a prop's description, a key's effect, a scenario's title) is English:
+ * it comes from `packages/core/src/spec`, which has no other language yet. On a page in another
+ * language it is shown as it is and marked `lang="en"`, so a screen reader reads it as English.
+ */
+const specLang = (locale: Locale) =>
+  locale === DEFAULT_LOCALE ? undefined : LOCALE_INFO[DEFAULT_LOCALE].lang;
+
+function PropRows({
+  props,
+  group,
+  t,
+  locale,
+}: {
+  props: ApiProp[];
+  group: string;
+  t: ApiText;
+  locale: Locale;
+}) {
   return (
     <>
       {props.map((prop) => (
         <tr key={prop.name} data-api-prop={prop.name} data-api-group={group}>
           <td>
             <code>{prop.name}</code>
-            {prop.optional ? null : <span className="wui-api__required"> required</span>}
+            {prop.optional ? null : <span className="wui-api__required"> {t.required}</span>}
           </td>
           <td>
             <code>{prop.type}</code>
           </td>
           <td>{prop.default === undefined ? "—" : <code>{prop.default}</code>}</td>
-          <td data-generated={prop.fallback ? "true" : undefined}>{inline(prop.description)}</td>
+          <td data-generated={prop.fallback ? "true" : undefined} lang={specLang(locale)}>
+            {inline(prop.description)}
+          </td>
         </tr>
       ))}
     </>
@@ -51,29 +77,33 @@ function PropTable({
   props,
   group,
   first,
+  t,
+  locale,
 }: {
   title: string;
   props: ApiProp[];
   group: string;
   first: string;
+  t: ApiText;
+  locale: Locale;
 }) {
   if (props.length === 0) return null;
   return (
     <>
       <h4>{title}</h4>
-      <table>
+      <ScrollTable>
         <thead>
           <tr>
             <th>{first}</th>
-            <th>Type</th>
-            <th>Default</th>
-            <th>Description</th>
+            <th>{t.type}</th>
+            <th>{t.default}</th>
+            <th>{t.description}</th>
           </tr>
         </thead>
         <tbody>
-          <PropRows props={props} group={group} />
+          <PropRows props={props} group={group} t={t} locale={locale} />
         </tbody>
-      </table>
+      </ScrollTable>
     </>
   );
 }
@@ -95,7 +125,14 @@ const KEY_TITLE =
  * map; what every runtime guarantees; which runtimes ship it; stability. Nothing here is written
  * by hand: a page keeps its prose and its examples around it.
  */
-export function ApiReference({ component }: { component: string }) {
+export function ApiReference({
+  component,
+  locale = renderLocale().content,
+}: {
+  component: string;
+  locale?: Locale;
+}) {
+  const t = messagesOf(locale).api;
   const data = apiComponent(component);
   if (!data)
     throw new Error(
@@ -111,49 +148,69 @@ export function ApiReference({ component }: { component: string }) {
   const id = `${slug(component)}-api`;
   const facts: string[] = [];
   if (data.status)
-    facts.push(data.status === "ecosystem" ? "Ecosystem integration" : `Stability: ${data.status}`);
-  if (data.portability) facts.push(`Class ${data.portability}`);
+    facts.push(
+      data.status === "ecosystem" ? t.ecosystem : format(t.stability, { status: data.status }),
+    );
+  if (data.portability) facts.push(format(t.class, { portability: data.portability }));
 
   return (
     <section className="wui-api" data-component={component} aria-labelledby={id}>
-      <h3 id={id}>{component} API</h3>
+      <h3 id={id}>{format(t.title, { component })}</h3>
       <p className="wui-api__summary">
         {facts.length > 0 ? <>{facts.join(" · ")}. </> : null}
         {data.registered ? (
           <>
-            Runtimes:{" "}
-            {data.runtimes.length > 0
-              ? data.runtimes.map((runtime) => RUNTIME_LABEL[runtime]).join(", ")
-              : "none yet"}
-            .{" "}
+            {format(t.runtimes, {
+              list:
+                data.runtimes.length > 0
+                  ? data.runtimes.map((runtime) => RUNTIME_LABEL[runtime]).join(", ")
+                  : t.runtimesNone,
+            })}{" "}
           </>
         ) : null}
-        Import: <code>{`import { ${component} } from "${data.importPath}"`}</code>.
+        {t.import} <code>{`import { ${component} } from "${data.importPath}"`}</code>.
       </p>
+      {locale === DEFAULT_LOCALE ? null : <p className="wui-api__note">{t.sourceNote}</p>}
 
-      <PropTable title="Props" props={options} group="props" first="Prop" />
-      <PropTable title="Events and callbacks" props={callbacks} group="events" first="Callback" />
+      <PropTable
+        title={t.props}
+        props={options}
+        group="props"
+        first={t.prop}
+        t={t}
+        locale={locale}
+      />
+      <PropTable
+        title={t.events}
+        props={callbacks}
+        group="events"
+        first={t.callback}
+        t={t}
+        locale={locale}
+      />
 
       {data.members.map((member) => (
         <PropTable
           key={member.name}
-          title={`${member.name} props`}
+          title={format(t.memberProps, { name: member.name })}
           props={member.props}
           group={`member:${member.name}`}
-          first="Prop"
+          first={t.prop}
+          t={t}
+          locale={locale}
         />
       ))}
 
       {data.parts.length > 1 ? (
         <>
-          <h4>Parts</h4>
-          <table>
+          <h4>{t.parts}</h4>
+          <ScrollTable>
             <thead>
               <tr>
-                <th>Part</th>
+                <th>{t.part}</th>
                 <th>React</th>
-                <th>Role</th>
-                <th>Listens to</th>
+                <th>{t.role}</th>
+                <th>{t.listensTo}</th>
               </tr>
             </thead>
             <tbody>
@@ -170,29 +227,31 @@ export function ApiReference({ component }: { component: string }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ScrollTable>
         </>
       ) : null}
 
       {data.parts.map((part) => (
         <PropTable
           key={part.name}
-          title={`${part.jsx} props`}
+          title={format(t.memberProps, { name: part.jsx })}
           props={part.props}
           group={`part:${part.name}`}
-          first="Prop"
+          first={t.prop}
+          t={t}
+          locale={locale}
         />
       ))}
 
       {states.length > 0 ? (
         <>
-          <h4>State attributes</h4>
-          <table>
+          <h4>{t.stateAttributes}</h4>
+          <ScrollTable>
             <thead>
               <tr>
-                <th>Part</th>
-                <th>Attribute</th>
-                <th>Values</th>
+                <th>{t.part}</th>
+                <th>{t.attribute}</th>
+                <th>{t.values}</th>
               </tr>
             </thead>
             <tbody>
@@ -208,27 +267,27 @@ export function ApiReference({ component }: { component: string }) {
                     {attribute.values?.map((value, index) => (
                       <Fragment key={value}>
                         {index > 0 ? ", " : null}
-                        {value === "" ? <em>present</em> : <code>{value}</code>}
+                        {value === "" ? <em>{t.present}</em> : <code>{value}</code>}
                       </Fragment>
                     ))}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </ScrollTable>
         </>
       ) : null}
 
       {data.keyboard.length > 0 || keyScenarios.length > 0 ? (
         <>
-          <h4>Keyboard</h4>
+          <h4>{t.keyboard}</h4>
           {data.keyboard.length > 0 ? (
-            <table>
+            <ScrollTable>
               <thead>
                 <tr>
-                  <th>Part</th>
-                  <th>Keys</th>
-                  <th>Effect</th>
+                  <th>{t.part}</th>
+                  <th>{t.keys}</th>
+                  <th>{t.effect}</th>
                 </tr>
               </thead>
               <tbody>
@@ -245,14 +304,14 @@ export function ApiReference({ component }: { component: string }) {
                         </Fragment>
                       ))}
                     </td>
-                    <td>{key.effect}</td>
+                    <td lang={specLang(locale)}>{key.effect}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </ScrollTable>
           ) : null}
           {keyScenarios.length > 0 ? (
-            <ul>
+            <ul lang={specLang(locale)}>
               {keyScenarios.map((scenario) => (
                 <li key={scenario.id}>{scenario.title}</li>
               ))}
@@ -263,8 +322,8 @@ export function ApiReference({ component }: { component: string }) {
 
       {otherScenarios.length > 0 ? (
         <>
-          <h4>What every runtime guarantees</h4>
-          <ul>
+          <h4>{t.guarantees}</h4>
+          <ul lang={specLang(locale)}>
             {otherScenarios.map((scenario) => (
               <li key={scenario.id}>{scenario.title}</li>
             ))}

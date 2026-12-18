@@ -1,0 +1,245 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ContainerDemo } from "../../../../../components/demos/ContainerDemo";
+import { StackDemo } from "../../../../../components/demos/StackDemo";
+import { GridDemo } from "../../../../../components/demos/GridDemo";
+
+# 布局基础组件的选择
+
+Container、Stack、Grid、Divider、Spacer、AspectRatio、Splitter——七个布局基础组件。按意图来选，而不是按外观。
+
+## 简短的答案
+
+| 情形                                                      | 使用              |
+|----------------------------------------------------------------|------------------|
+| 限制内容宽度（文章、表单列）                   | **Container**    |
+| 以一致的间距纵向或横向堆叠条目     | **Stack**        |
+| 有明确列的二维布局                          | **Grid**         |
+| 细的视觉分隔线                                          | **Divider**      |
+| 填满 flex 容器里剩余的空间                       | **Spacer**       |
+| 把媒体约束在固定比例内（视频、卡片缩略图）       | **AspectRatio**  |
+| 两个可拖动调整大小的分栏                                  | **Splitter**     |
+
+## Container
+
+<Preview label="Container——默认、窄、阅读宽度">
+  <ContainerDemo />
+</Preview>
+
+**适合……** 你想要一个限制最大宽度的容器，把内容居中，并加上一致的行内内边距。也就是标准的“页面列”。
+
+**避免……** 内容应该撑满父元素 100% 时——Container 会同时带来最大宽度*和*内边距。
+
+```tsx
+<Container>
+  <h1>Page heading</h1>
+  <p>Content capped at a reading width.</p>
+</Container>
+```
+
+Container 接收 `maxWidth` 属性（任意 CSS 长度，例如 `maxWidth="80ch"` 或 `"1200px"`），所以可以按页面类型调整宽度。
+
+## Stack
+
+<Preview label="Stack——纵向 + 横向">
+  <StackDemo />
+</Preview>
+
+**适合……** 子元素应该纵向（列）或横向（行）排列，间距取令牌提供的某个值。
+
+**避免……** 你既要行*又*要列时——用 Grid。不要用 `space-between` 这类只靠 flexbox 的技巧，改为在中间放一个 Spacer。
+
+```tsx
+<Stack direction="column" gap={4}>
+  <h2>Title</h2>
+  <p>Description</p>
+  <Button>Action</Button>
+</Stack>
+
+<Stack direction="row" gap={2} style={{ alignItems: "center" }}>
+  <Avatar name="Jane" />
+  <span>Jane Doe</span>
+</Stack>
+```
+
+Stack 接收 `direction`、`gap`（间距级别 0–8）和 `wrap`；需要在窄视口下折行的横排用 `wrap`。
+
+## Grid
+
+<Preview label="Grid">
+  <GridDemo />
+</Preview>
+
+**适合……** 你需要响应式的多列布局——卡片网格、仪表盘指标、表单行布局。
+
+**避免……** 内容只是单列的条目时——Stack 更简单。
+
+```tsx
+const items = [
+  { id: 1, label: "Active" },
+  { id: 2, label: "Today" },
+  { id: 3, label: "Revenue" },
+];
+
+<Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
+  {items.map((i) => <Card key={i.id}>{i.label}</Card>)}
+</Grid>
+```
+
+Grid 接收 `columns`（等宽列的数量，或任意 `grid-template-columns` 字符串，比如上面的 `auto-fit` 模板，它不需要断点就能重排）和 `gap`（间距级别 0–8）。
+
+## Divider
+
+**适合……** 你需要一条细的、由令牌定义的分隔线——Card 的各部分之间、列表项之间、纵向的列之间。
+
+**避免……** 分隔纯粹靠留白时——用 Spacer。
+
+```tsx
+<Stack gap={3}>
+  <span>Dashboard</span>
+  <Divider />
+  <span>Settings</span>
+</Stack>
+```
+
+- `orientation="horizontal"`（默认）或 `"vertical"`。
+- 它是一个 `<hr>`，所以有 `separator` 角色。要让一条纯视觉的线不进入无障碍树，请传 `role="presentation"`。
+
+## Spacer
+
+**适合……** 在 flex 容器里，你想要一个吸收剩余空间的间隙——把一组推到左边，另一组推到右边。
+
+**避免……** 间隙是可预知的时——改用 Stack 的 `gap` 属性。
+
+```tsx
+<Stack direction="row">
+  <Button>Back</Button>
+  <Spacer />
+  <Button>Next</Button>
+</Stack>
+```
+
+## AspectRatio
+
+**适合……** 你需要把一个盒子约束在固定比例内，不管内容是什么——视频嵌入、卡片缩略图、主视觉图片。
+
+**避免……** 内容自己决定大小时（例如一段文字、有固有尺寸的 SVG）。
+
+```tsx
+<AspectRatio ratio={16 / 9}>
+  <img src="/hero.jpg" alt="Product hero" />
+</AspectRatio>
+
+<AspectRatio ratio={1}>
+  <Avatar src="/avatar.jpg" />
+</AspectRatio>
+```
+
+使用原生的 `aspect-ratio` CSS 属性——在任何缩放下都清晰，没有 padding 技巧。
+
+## Splitter
+
+**适合……** 两个分栏应该能由用户调整大小——编辑器里停靠的侧面板、带可拖动侧栏的仪表盘。
+
+**避免……** 比例固定时——Grid 或 Stack 更省事，也更可预期。
+
+```tsx
+function Nav() {
+  return <nav aria-label="Files">Files</nav>;
+}
+
+function Editor() {
+  return <div>Editor</div>;
+}
+
+<Splitter defaultSizes={[30, 70]}>
+  <SplitterPanel minSize={15}>
+    <Nav />
+  </SplitterPanel>
+  <SplitterPanel>
+    <Editor />
+  </SplitterPanel>
+</Splitter>
+```
+
+可以用键盘调整大小（ArrowLeft/Right 或 ArrowUp/Down，每步 5%）。
+
+## 并排对照
+
+| 特性              | Container | Stack   | Grid    | Divider | Spacer | AspectRatio | Splitter |
+|--------------------|-----------|---------|---------|---------|--------|-------------|----------|
+| 轴               | 行内    | 一维     | 二维     | 一维     | 一维    | 固定       | 一维      |
+| 受控的尺寸   | —         | —       | —       | —       | —      | 固定比例 | 是      |
+| 令牌——间距       | —         | 是     | 是     | —       | —      | —           | —        |
+| 令牌——内边距   | 是       | —       | —       | —       | —      | —           | —        |
+| 主要属性   | `maxWidth` | `direction/gap` | `columns/gap` | `orientation` | — | `ratio` | `sizes` |
+| 支持 RTL          | 是       | 是     | 是     | 是     | 是    | —           | 是      |
+
+## 组合配方
+
+### 侧边栏 + 主区域
+
+```tsx
+<Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
+  <Sidebar aria-label="Main navigation">
+    <SidebarContent>
+      <SidebarItem active>Dashboard</SidebarItem>
+      <SidebarItem>Settings</SidebarItem>
+    </SidebarContent>
+  </Sidebar>
+  <main><Container>Page content</Container></main>
+</Grid>
+```
+
+### 仪表盘主视觉 + 指标行
+
+```tsx
+function HeroSection() {
+  return <Heading level={1}>Overview</Heading>;
+}
+
+function MetricCard({ title }: { title: string }) {
+  return (
+    <Card variant="outlined">
+      <CardContent>{title}</CardContent>
+    </Card>
+  );
+}
+
+<Stack gap={6}>
+  <HeroSection />
+  <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
+    <MetricCard title="Active" />
+    <MetricCard title="Today" />
+    <MetricCard title="MRR" />
+    <MetricCard title="Churn" />
+  </Grid>
+</Stack>
+```
+
+### 圣杯布局
+
+```tsx
+<Stack gap={0} style={{ minHeight: "100vh" }}>
+  <AppBar position="sticky">
+    <strong>Acme</strong>
+  </AppBar>
+  <Grid columns="240px 1fr 320px" gap={0} style={{ flex: 1 }}>
+    <Sidebar aria-label="Primary">
+      <SidebarContent>
+        <SidebarItem active>Dashboard</SidebarItem>
+      </SidebarContent>
+    </Sidebar>
+    <main><Container>Page content</Container></main>
+    <aside aria-label="Contextual">Rail</aside>
+  </Grid>
+  <footer>Footer</footer>
+</Stack>
+```
+
+## 经验法则
+
+- 先用 **Stack**；只有需要两个维度时才换 **Grid**。
+- 页面或分节需要阅读宽度时，用 **Container**。
+- **Divider** 和 **Spacer** 很便宜——用它们，而不是自定义 margin。
+- 任何媒体都用 **AspectRatio**；它经得起重排、缩放和 RTL。
+- 该由用户而不是设计师来决定时，用 **Splitter**。

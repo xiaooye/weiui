@@ -1,0 +1,66 @@
+# CLI
+
+`weiui` 命令行用来初始化项目、离线回答关于组件的问题、按用法规则检查你的代码，以及运行重命名 codemod。它以 `@wx-dev/ui-cli` 发布；[MCP 服务器](/docs/ai-guide)背后用的是同一份数据。
+
+## 安装
+
+```bash
+pnpm add -D @weiui/cli
+# or run ad hoc
+pnpm dlx @weiui/cli --help
+```
+
+## 命令
+
+### `init`
+
+检测你的运行时（React、Vue、Svelte，或用于纯 HTML 的 Elements），写入 `weiui.config.json` 以及编码代理会读取的文件（`AGENTS.md`、`CLAUDE.md`、Cursor 规则、Copilot 指令、一个 Claude skill）。可以放心重复运行。
+
+```bash
+pnpm dlx @weiui/cli init
+pnpm dlx @weiui/cli init --framework vue --agents agents,claude --dry-run
+```
+
+`--no-agent-kit` 只写配置；`weiui agent-kit` 只写这套代理文件。见[与 AI 代理一起构建](/docs/ai-guide)。
+
+### `list`、`describe`、`docs`、`examples`
+
+离线回答，数据随 CLI 一起打包。
+
+```bash
+pnpm dlx @weiui/cli list --category overlay   # the components, with runtimes
+pnpm dlx @weiui/cli describe Dialog           # import, parts, options, accessibility notes, example
+pnpm dlx @weiui/cli docs Dialog               # the component's Markdown page; `docs` alone is the index
+pnpm dlx @weiui/cli examples Dialog           # a canonical code sample
+```
+
+`docs` 还提供 `migration`、`diagnostics` 和 `tokens`。
+
+### `add`
+
+打印在当前项目里怎么使用某个组件：导入语句、样式表导入和一个最小示例。它**不写任何文件**，也不会把源码复制进你的项目：带样式的组件只是薄薄一层，底下是库里不公开的辅助函数，复制一份就等于把一个私有版本冻结下来，以后再也收不到修复。想改变组件的外观，请覆盖[令牌](/docs/theming)或 `wui-*` 类；想做一个不一样的组件，请从无样式层开始。
+
+```bash
+pnpm dlx @weiui/cli add Dialog --framework svelte
+```
+
+### `check-usage`
+
+按用法规则（`WUI001` 到 `WUI009`）检查 `.tsx` 文件，发现任何问题就以退出码 1 结束，所以可以放进 CI。
+
+```bash
+pnpm dlx @weiui/cli check-usage src/app/page.tsx
+```
+
+### `migrate`
+
+重命名 codemod。默认只是试运行；`--write` 才会真正修改，`--package-names` 还会把 `@weiui/*` 的导入改成已发布的包名。见[升级](/docs/migration/upgrading)。
+
+### `tokens build` 和 `tokens validate`
+
+```bash
+pnpm dlx @weiui/cli tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json
+pnpm dlx @weiui/cli tokens validate
+```
+
+带上 `--brand` 时，`tokens build` 会生成一套对比度有保证的主题（[主题定制](/docs/theming)）。这两个命令都是通过 `pnpm --filter` 运行 WeiUI 自己的 tokens 包里的脚本，所以目前它们只能在 WeiUI 仓库内使用，在只安装了这个包的项目里不行；在你自己的项目里，请直接调用 `@weiui/tokens` 的 `createTheme`。

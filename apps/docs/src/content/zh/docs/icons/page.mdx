@@ -1,0 +1,27 @@
+# 图标
+
+`@weiui/icons` 是这个包自带的图标集：与框架无关的数据，加上为 React（`@weiui/icons/react`）、Vue 和 Svelte 生成的渲染器，以及原始 SVG（`@weiui/icons/svg`）。它数量不多，你可以搭配任何喜欢的图标库。
+
+## 推荐搭配
+
+- **Lucide** —— 简洁、圆润，与 Inter 很搭。`pnpm add lucide-react`
+- **Tabler** —— 数量多，带多种变体。`pnpm add @tabler/icons-react`
+- **Phosphor** —— 多种粗细。`pnpm add @phosphor-icons/react`
+
+这些图标库都遵循 `currentColor` 和以 `em` 为单位的尺寸，所以会自动沿用 WeiUI 的颜色和字体排印令牌。
+
+## 示例
+
+```tsx
+import { Button } from "@weiui/react";
+import { Download } from "lucide-react";
+
+<Button>
+  <Download size="1em" />
+  Download
+</Button>
+```
+
+## 之后
+
+可搜索的图标浏览器还没有做；图标名称由包导出。

@@ -1,0 +1,49 @@
+import { ColorSwatch } from "../../../../components/docs/ColorSwatch";
+
+# Colors
+
+All colors in WeiUI use the OKLCH color space. Semantic tokens are derived from primitive neutrals and hues. Click any swatch to copy its CSS variable.
+
+## Semantic
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Primary" cssVar="--wui-color-primary" />
+  <ColorSwatch name="Primary foreground" cssVar="--wui-color-primary-foreground" />
+  <ColorSwatch name="Background" cssVar="--wui-color-background" />
+  <ColorSwatch name="Foreground" cssVar="--wui-color-foreground" />
+  <ColorSwatch name="Card" cssVar="--wui-color-card" />
+  <ColorSwatch name="Card foreground" cssVar="--wui-color-card-foreground" />
+  <ColorSwatch name="Muted" cssVar="--wui-color-muted" />
+  <ColorSwatch name="Muted foreground" cssVar="--wui-color-muted-foreground" />
+  <ColorSwatch name="Border" cssVar="--wui-color-border" />
+  <ColorSwatch name="Ring" cssVar="--wui-color-ring" />
+  <ColorSwatch name="Ring soft" cssVar="--wui-color-ring-soft" />
+</div>
+
+## Status
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Destructive" cssVar="--wui-color-destructive" />
+  <ColorSwatch name="Success" cssVar="--wui-color-success" />
+  <ColorSwatch name="Warning" cssVar="--wui-color-warning" />
+</div>
+
+## Surfaces
+
+<div className="wui-color-grid">
+  <ColorSwatch name="Raised" cssVar="--wui-surface-raised" />
+  <ColorSwatch name="Overlay" cssVar="--wui-surface-overlay" />
+  <ColorSwatch name="Sunken" cssVar="--wui-surface-sunken" />
+</div>
+
+## Contrast
+
+Every pair below is measured on the built stylesheet, in light and dark, and the build fails on any under its target. Run `pnpm --filter @weiui/tokens validate` in the repository to see each pair with its measured ratio.
+
+| Kind | Tokens | Target |
+|------|--------|--------|
+| Text | Foreground, Card foreground, Muted foreground and each accent's `-text` step, on every surface | 7:1 |
+| Accent | Primary, Destructive, Success and Warning fills on the surfaces, and each `-foreground` on its fill | 4.5:1 |
+| Non-text | Border control and Ring on the surfaces | 3:1 |
+
+How the pairs are chosen is in [Theming](/docs/theming#contrast-by-construction).

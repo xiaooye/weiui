@@ -1,0 +1,53 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { VisuallyHiddenDemo } from "../../../../../components/demos/VisuallyHiddenDemo";
+
+# VisuallyHidden
+
+<Runtimes name="VisuallyHidden" />
+
+<RuntimeTabs component="VisuallyHidden" />
+
+在视觉上隐藏内容，同时把它留在无障碍树里——这是只给屏幕阅读器、看得见的用户不该看到的文字的标准做法。
+
+<Preview label="VisuallyHidden（只有图标的按钮）">
+  <VisuallyHiddenDemo />
+</Preview>
+
+---
+
+```tsx
+import { VisuallyHidden } from "@weiui/react";
+import { Trash } from "@weiui/icons/react";
+
+<button type="button">
+  <Trash aria-hidden="true" />
+  <VisuallyHidden>Delete item</VisuallyHidden>
+</button>
+```
+
+在上面的例子里，看得见的用户只看到图标；屏幕阅读器读出“Delete item”。
+
+### 属性
+
+接受所有原生 `<span>` 的 HTML 属性。
+
+<ApiReference component="VisuallyHidden" />
+
+### 工作原理
+
+应用 CSS 层的 `wui-sr-only` 工具类，它使用通行的 `clip`/`clip-path` + `width: 1px` + `height: 1px` 写法，让元素仍渲染在 DOM 里（所以屏幕阅读器看得到），同时把它从视觉布局里拿掉。
+
+### 什么时候用
+
+- 只有图标的按钮——隐藏的标签配上 `aria-hidden` 的图标。
+- 视觉上多余、但对屏幕阅读器用户有帮助的补充文字（例如外部链接上的“在新标签页打开”）。
+- 不应该占用布局空间的实时区域播报。
+
+**不要**用它来隐藏你真正想去掉的内容——那种情况请用条件渲染或 `display: none`。
+
+### 无障碍
+
+- 内容留在无障碍树里——屏幕阅读器会读出它，看得见的用户什么都看不到。
+- 适用于所有辅助技术，因为它用的是成熟的 `clip`/`clip-path` + 1×1px 写法（而不是 `display: none`，那样对辅助技术也会隐藏）。
+- 请在旁边的装饰性图标上配 `aria-hidden="true"`，让视觉隐藏的标签成为唯一被读出的文字。
+- 可以放心放在实时区域里，用于不该占用视觉空间的播报。

@@ -1,0 +1,280 @@
+import { DIAGNOSTIC_CODES } from "@weiui/core";
+
+# Diagnostics
+
+When a component is used wrongly, WeiUI says so in the console, once, in development. A message reads `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx` (`WUI2xx` for the AI components). The codes are stable: a code is never reused for another mistake. In production every diagnostic is silent and stripped; the one exception is a part rendered outside its root (`WUI101`), which still throws, with the code alone. `WUI101` to `WUI108` are raised by the React runtime only: Vue, Svelte and Elements do not raise them yet.
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>What it means</th>
+    </tr>
+  </thead>
+  <tbody>
+    {Object.entries(DIAGNOSTIC_CODES).map(([code, summary]) => (
+      <tr key={code}>
+        <td>
+          <a href={`#${code.toLowerCase()}`}>{code}</a>
+        </td>
+        <td>{summary}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## Silencing
+
+Silence one code, several, or all of them once, at start-up. A diagnostic never changes what is rendered, so silencing one only removes the message.
+
+```ts
+import { configureDiagnostics } from "@weiui/react";
+
+configureDiagnostics({ silence: ["WUI104"] }); // one or more codes
+configureDiagnostics({ silence: true }); // all of them
+configureDiagnostics({ silence: false }); // back on
+```
+
+`DIAGNOSTIC_CODES` (exported from `@weiui/react` too) is the table above as an object, for tools that render it.
+
+<h2 id="wui101">WUI101</h2>
+
+{DIAGNOSTIC_CODES.WUI101}. A part reads its state from the root it sits in (`DialogContent` from `Dialog`, `TabsTrigger` from `Tabs`, …); outside it there is nothing to read, and it throws.
+
+```tsx
+// Bad: DialogContent is not inside a Dialog
+<DialogContent>Hello</DialogContent>
+```
+
+```tsx
+import { Dialog, DialogTrigger, DialogContent, DialogTitle } from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger>Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Hello</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+To silence it, there is nothing to silence: it is an error. Check that only one copy of `@weiui/react` is installed.
+
+<h2 id="wui102">WUI102</h2>
+
+{DIAGNOSTIC_CODES.WUI102}. Without a name, a screen reader announces only "dialog". Give the content a title part, or `aria-label` / `aria-labelledby` (a drawer has no title part, so it takes the attribute; a command palette takes `label`).
+
+```tsx
+// Bad: no title and no aria-label
+<Dialog open onOpenChange={setOpen}>
+  <DialogContent>Are you sure?</DialogContent>
+</Dialog>
+```
+
+```tsx
+import { useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogTitle>Are you sure?</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI102"] });
+```
+
+<h2 id="wui103">WUI103</h2>
+
+{DIAGNOSTIC_CODES.WUI103}. A button that holds only an icon has nothing to read. Add `aria-label`, or visually hidden text.
+
+```tsx
+// Bad: an icon and nothing else
+<Button><Copy aria-hidden="true" /></Button>
+```
+
+```tsx
+import { Button } from "@weiui/react";
+import { Copy } from "@weiui/icons/react";
+
+<Button aria-label="Copy link">
+  <Copy aria-hidden="true" />
+</Button>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI103"] });
+```
+
+<h2 id="wui104">WUI104</h2>
+
+{DIAGNOSTIC_CODES.WUI104}. A placeholder is not a label. Use a `Field` with a `FieldLabel`, an `aria-label` or `aria-labelledby`, or wrap the control in a `<label>`.
+
+```tsx
+// Bad: only a placeholder
+<Input placeholder="Email" />
+```
+
+```tsx
+import { Field, FieldLabel, FieldControl, Input } from "@weiui/react";
+
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" />
+  </FieldControl>
+</Field>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI104"] });
+```
+
+<h2 id="wui105">WUI105</h2>
+
+{DIAGNOSTIC_CODES.WUI105}. Passing `value`, `open` or `checked` makes you the owner of that state: the component asks you to change it through `onValueChange`, `onOpenChange` or `onCheckedChange` (for a native checkbox or switch, `onChange` does), and without the handler nothing ever changes. Either add the handler, or use `defaultValue` / `defaultOpen` / `defaultChecked` and let the component hold it. A `readOnly` or `disabled` component is exempt.
+
+```tsx
+// Bad: value without onValueChange
+<Tabs value="a">…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [tab, setTab] = useState("a");
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+    <TabsTrigger value="b">B</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI105"] });
+```
+
+<h2 id="wui106">WUI106</h2>
+
+{DIAGNOSTIC_CODES.WUI106}. A component is owner-held while `value` is defined and self-held while it is `undefined`; changing between the two during its life loses state. Keep it one or the other: give an owner-held value a real "nothing" (`""`, `[]`, `false`).
+
+```tsx
+// Bad: value is undefined until the data loads
+<Tabs value={selected} onValueChange={setSelected}>…</Tabs>
+```
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+const [selected, setSelected] = useState<string | undefined>(undefined);
+
+<Tabs value={selected ?? ""} onValueChange={setSelected}>
+  <TabsList>
+    <TabsTrigger value="a">A</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI106"] });
+```
+
+<h2 id="wui107">WUI107</h2>
+
+{DIAGNOSTIC_CODES.WUI107}. Tabs, accordion items, select options, radios, toggles and tree nodes are told apart by their value (a tree node, by its `id`); two with one value select together. Give each its own.
+
+```tsx
+// Bad: two tabs named "a"
+<TabsTrigger value="a">One</TabsTrigger>
+<TabsTrigger value="a">Two</TabsTrigger>
+```
+
+```tsx
+import { Tabs, TabsList, TabsTrigger } from "@weiui/react";
+
+<Tabs defaultValue="a">
+  <TabsList>
+    <TabsTrigger value="a">One</TabsTrigger>
+    <TabsTrigger value="b">Two</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI107"] });
+```
+
+<h2 id="wui108">WUI108</h2>
+
+{DIAGNOSTIC_CODES.WUI108}. A tooltip opens on hover and on focus; if the trigger is a disabled button or any element the keyboard cannot reach, a keyboard user never sees it. `TooltipTrigger` puts its props and ref on its single element child, so make that child a button or link, or give it `tabIndex={0}`. A text child is not accepted: it throws.
+
+```tsx
+// Bad: a text child throws, and text is not focusable
+<TooltipTrigger>Hover me</TooltipTrigger>
+```
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <button>Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+```
+
+```ts
+configureDiagnostics({ silence: ["WUI108"] });
+```
+
+## AI components
+
+The codes from WUI201 on belong to the AI interface components (`@weiui/core/ai`, `@weiui/react/ai`).
+
+<h2 id="wui201">WUI201</h2>
+
+{DIAGNOSTIC_CODES.WUI201}. A `log` with no name is announced as nothing a user can tell apart. Give the message list `label` (default "Conversation") or `labelledBy`.
+
+<h2 id="wui202">WUI202</h2>
+
+{DIAGNOSTIC_CODES.WUI202}. Positions, focus and rendering go by id, so two messages with one id are confused with each other. Give every message an id unique in its list.
+
+<h2 id="wui203">WUI203</h2>
+
+{DIAGNOSTIC_CODES.WUI203}. Text arrived after `syncStreaming(false)` closed every block, so it is not shown as streamed. Start a new stream (`reset`, or `setText` with the full text) instead of appending.
+
+<h2 id="wui204">WUI204</h2>
+
+{DIAGNOSTIC_CODES.WUI204}. A part whose `type` no renderer handles shows nothing. Reported by the unstyled `MessageBody` of `@weiui/react/ai/headless`, whose `render` map has no entry for the type; the styled `MessageBody` takes a `part` prop and does not report it. Map the part to a component in your message renderer, or drop it before rendering.
+
+<h2 id="wui205">WUI205</h2>
+
+{DIAGNOSTIC_CODES.WUI205}. An approval that cannot be undone must never be one stray Enter away, so `initialFocus: "approve"` is ignored when `destructive` is set and Deny takes focus. Leave `initialFocus` at its default.
+
+<h2 id="wui206">WUI206</h2>
+
+{DIAGNOSTIC_CODES.WUI206}. A model's output is untrusted: an image URL is a known way to leak data, and a custom renderer owns everything it outputs. Give `allowImage` a check of the URL against an allow-list, never `() => true`.
+
+<h2 id="wui207">WUI207</h2>
+
+{DIAGNOSTIC_CODES.WUI207}. A marker that points at no source cannot be followed, so it renders as text. Add a source part with that `sourceId` to the message, or drop the citation.
+
+<h2 id="wui208">WUI208</h2>
+
+{DIAGNOSTIC_CODES.WUI208}. The component had something to say and nobody to say it through, so a screen reader hears nothing. Render it inside an `AiProvider` (a `MessageList` renders one when none is above it).
+
+<h2 id="wui209">WUI209</h2>
+
+{DIAGNOSTIC_CODES.WUI209}. A meter cannot show a value outside its range. Keep `used` between 0 and `max`, and `max` above 0.
+
+<h2 id="wui210">WUI210</h2>
+
+{DIAGNOSTIC_CODES.WUI210}. A trigger opens on one typed character, and each character opens one list. Give every trigger a single, distinct `char`.

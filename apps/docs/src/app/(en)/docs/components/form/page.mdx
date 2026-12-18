@@ -1,0 +1,322 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CheckboxDemo } from "../../../../../components/demos/CheckboxDemo";
+import { SwitchDemo } from "../../../../../components/demos/SwitchDemo";
+import { RadioGroupDemo } from "../../../../../components/demos/RadioGroupDemo";
+import { FieldDemo } from "../../../../../components/demos/FieldDemo";
+import { SelectDemo } from "../../../../../components/demos/SelectDemo";
+import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
+import { ButtonGroupDemo } from "../../../../../components/demos/ButtonGroupDemo";
+
+# Form Selection
+
+Checkbox, Switch, RadioGroup, Select, ToggleGroup, ButtonGroup, and Field — accessible form-selection and grouping controls.
+
+## Checkbox
+
+<Runtimes name="Checkbox" />
+
+<RuntimeTabs component="Checkbox" />
+
+<Preview label="Checkbox states">
+  <CheckboxDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Checkbox } from "@weiui/react";
+
+const [checked, setChecked] = useState(false);
+
+<Checkbox label="Accept terms and conditions" defaultChecked />
+<Checkbox label="Remember me" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+<Checkbox label="Disabled" disabled />
+```
+
+### Indeterminate
+
+A tri-state "some children selected" mode commonly used in select-all lists. Set `indeterminate` and the checkbox renders a dash glyph and exposes `aria-checked="mixed"`.
+
+```tsx
+import { Checkbox } from "@weiui/react";
+
+interface SelectAllProps {
+  items: string[];
+  selected: string[];
+  setSelected: (next: string[]) => void;
+}
+
+function SelectAll({ items, selected, setSelected }: SelectAllProps) {
+  const allChecked = selected.length === items.length;
+  const someChecked = selected.length > 0 && !allChecked;
+
+  return (
+    <Checkbox
+      label="Select all"
+      checked={allChecked}
+      indeterminate={someChecked}
+      onChange={(e) => setSelected(e.target.checked ? items : [])}
+    />
+  );
+}
+```
+
+<ApiReference component="Checkbox" />
+
+### Accessibility
+
+- Label is linked to the input via `htmlFor` / `id`
+- Keyboard: Space to toggle
+- `indeterminate` exposes `aria-checked="mixed"` to assistive tech
+- Supports `aria-label`, `aria-describedby`
+
+---
+
+## Switch
+
+<Runtimes name="Switch" />
+
+<RuntimeTabs component="Switch" />
+
+<Preview label="Switch states">
+  <SwitchDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Switch } from "@weiui/react";
+
+// Uncontrolled
+<Switch label="Dark mode" defaultChecked />
+
+// Controlled
+const [enabled, setEnabled] = useState(false);
+
+<Switch
+  label="Notifications"
+  checked={enabled}
+  onChange={(e) => setEnabled(e.target.checked)}
+/>
+```
+
+Switch is a native checkbox under the hood with `role="switch"`, so React's usual controlled/uncontrolled rules apply: pass `checked` + `onChange` (or `onCheckedChange`, which gets the boolean) for controlled, or `defaultChecked` for uncontrolled.
+
+<ApiReference component="Switch" />
+
+### Accessibility
+
+- Uses `role="switch"` so screen readers announce it correctly
+- `aria-checked` is set automatically from the checked state
+- Keyboard: Space to toggle
+
+---
+
+## RadioGroup
+
+<Runtimes name="RadioGroup" />
+
+<RuntimeTabs component="RadioGroup" />
+
+<Preview label="Radio group">
+  <RadioGroupDemo />
+</Preview>
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@weiui/react";
+
+<RadioGroup defaultValue="a" aria-label="Fruit">
+  <RadioGroupItem value="a" label="Apple" />
+  <RadioGroupItem value="b" label="Banana" />
+  <RadioGroupItem value="c" label="Cherry" />
+</RadioGroup>
+```
+
+<ApiReference component="RadioGroup" />
+
+### Keyboard
+
+- ArrowUp / ArrowDown (and ArrowLeft / ArrowRight) move focus between items
+- Home / End jump to the first / last item
+- Focus follows selection: moving focus selects the target and fires `onValueChange`
+- Only the selected item (or the first item if none is selected) is tabbable — this is a roving tabindex
+- Disabled items are skipped
+
+### Accessibility
+
+- Container has `role="radiogroup"`
+- Items use native `<input type="radio">` with shared `name`, exposing `aria-checked` automatically
+- Arrow-key roving with focus-follows-selection, matching WAI-ARIA Authoring Practices
+
+---
+
+## Select
+
+<Runtimes name="Select" />
+
+<RuntimeTabs component="Select" />
+
+<Preview label="Select">
+  <SelectDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@weiui/react";
+
+const [lang, setLang] = useState("en");
+
+<Select value={lang} onValueChange={setLang}>
+  <SelectTrigger aria-label="Language">
+    <SelectValue placeholder="Pick a language" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="en">English</SelectItem>
+    <SelectItem value="fr">French</SelectItem>
+    <SelectItem value="de">German</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+<ApiReference component="Select" />
+
+(`disabled` is set on `<SelectTrigger>` / items, not on `<Select>` itself.)
+
+### Accessibility
+
+- The trigger is a `combobox` that controls a `listbox` of `option`s (the select-only combobox pattern)
+- Keyboard: Space/Enter to open; Arrow keys to navigate; Escape to close
+- `aria-expanded`, `aria-haspopup`, `aria-selected` managed automatically
+
+---
+
+## Field
+
+<Runtimes name="Field" />
+
+<RuntimeTabs component="Field" />
+
+`Field` wires a label, description, error message, and input together — it auto-generates an `id`, sets `htmlFor` on the label, builds `aria-describedby` from the description + error, and toggles `aria-invalid` when an error is present. Consumers don't need to manage any of that themselves.
+
+<Preview label="Field with description + error">
+  <FieldDemo />
+</Preview>
+
+```tsx
+import {
+  Field,
+  FieldLabel,
+  FieldDescription,
+  Input,
+} from "@weiui/react";
+
+// All ARIA wiring happens automatically
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" placeholder="you@example.com" />
+  <FieldDescription>We'll only use this to send receipts.</FieldDescription>
+</Field>
+
+// With an error — aria-invalid + aria-describedby update automatically
+<Field error="Please enter a valid email address">
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" defaultValue="not-an-email" />
+</Field>
+```
+
+The child input can be any component that reads the `FieldContext` — `Input`, `Textarea`, `Select`, and the other form controls in `@weiui/react` all support it out of the box.
+
+<ApiReference component="Field" />
+
+### Accessibility
+
+- `id` auto-generated via `useId()` and applied to the child input
+- `FieldLabel` gets a matching `htmlFor`
+- `FieldDescription` gets an id which is combined into `aria-describedby`
+- `error` renders an inline error region and sets `aria-invalid="true"` on the input
+- Works with screen readers out of the box — no manual ARIA plumbing required
+
+---
+
+## ToggleGroup
+
+<Runtimes name="ToggleGroup" />
+
+<RuntimeTabs component="ToggleGroup" />
+
+Grouped toggle buttons — single or multi-select — with full roving-tabindex keyboard support. Use for segmented controls (view modes, text alignment, toolbar toggles).
+
+<Preview label="ToggleGroup single and multi">
+  <ToggleGroupDemo />
+</Preview>
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+
+{/* One active at a time */}
+<ToggleGroup type="single" defaultValue="left">
+  <ToggleGroupItem value="left">Left</ToggleGroupItem>
+  <ToggleGroupItem value="center">Center</ToggleGroupItem>
+  <ToggleGroupItem value="right">Right</ToggleGroupItem>
+</ToggleGroup>
+
+{/* Any combination active */}
+<ToggleGroup type="multiple" defaultValue={["bold"]}>
+  <ToggleGroupItem value="bold">B</ToggleGroupItem>
+  <ToggleGroupItem value="italic">I</ToggleGroupItem>
+  <ToggleGroupItem value="underline">U</ToggleGroupItem>
+</ToggleGroup>
+```
+
+### ToggleGroup props
+
+<ApiReference component="ToggleGroup" />
+
+### ToggleGroup keyboard + a11y
+
+- ArrowLeft / ArrowRight (or ArrowUp / ArrowDown) rove focus; Home / End jump to extremes.
+- Enter / Space toggle the focused item.
+- `type="single"`: `role="radiogroup"` + `role="radio"` with `aria-checked`.
+- `type="multiple"`: `role="group"` + `role="button"` with `aria-pressed`.
+- Roving `tabindex` — only the focused (or first) item is in the Tab sequence.
+- Disabled items are skipped during arrow-key navigation.
+
+---
+
+## ButtonGroup
+
+<Runtimes name="ButtonGroup" />
+
+<RuntimeTabs component="ButtonGroup" />
+
+Group related buttons with shared borders — visually communicates "these actions belong together" without mandating selection semantics.
+
+<Preview label="ButtonGroup">
+  <ButtonGroupDemo />
+</Preview>
+
+```tsx
+import { ButtonGroup, Button } from "@weiui/react";
+
+<ButtonGroup>
+  <Button variant="outline">Copy</Button>
+  <Button variant="outline">Cut</Button>
+  <Button variant="outline">Paste</Button>
+</ButtonGroup>
+```
+
+### ButtonGroup accessibility
+
+- Renders `<div role="group">` so assistive tech announces the buttons as a related set.
+- Pair with `aria-label` when the purpose isn't clear from children (e.g. `aria-label="Clipboard actions"`).
+- Unlike `ToggleGroup`, ButtonGroup doesn't manage selection — every child button keeps its own semantics and tab stop.
+
+### ToggleGroup vs ButtonGroup vs RadioGroup
+
+| Need                                                 | Use             |
+|------------------------------------------------------|-----------------|
+| Pick one option from 2-5 (view mode, theme, size)    | **ToggleGroup type="single"** or RadioGroup |
+| Toggle multiple independent options (B I U)          | **ToggleGroup type="multiple"** |
+| Pick one option from many (≥ 6) or in a narrow space | Select          |
+| Group of related independent actions (Copy/Cut/Paste)| **ButtonGroup** |
+| Single boolean toggle                                | Switch          |
+
+<ApiReference component="ButtonGroup" />

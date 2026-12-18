@@ -1,0 +1,317 @@
+import { Preview } from "../../../../../components/preview/Preview";
+
+# 布局配方
+
+五种典型的应用布局，完全用 WeiUI 的基础组件拼成。复制源码，换上你的内容，发布。
+
+## 1. 侧边栏 + 主区域
+
+默认的应用外壳——起始侧是常驻导航，末尾侧是内容。在窄视口下，把侧边栏移进 Drawer（见下文）。
+
+```tsx
+import type { ReactNode } from "react";
+import { Sidebar, SidebarContent, SidebarItem, Grid, Container } from "@weiui/react";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
+      <Sidebar aria-label="Main navigation">
+        <SidebarContent>
+          <SidebarItem active>Dashboard</SidebarItem>
+          <SidebarItem>Projects</SidebarItem>
+          <SidebarItem>Settings</SidebarItem>
+        </SidebarContent>
+      </Sidebar>
+      <main>
+        <Container>{children}</Container>
+      </main>
+    </Grid>
+  );
+}
+```
+
+### 让侧边栏吸顶
+
+给 Sidebar 加上 `position: sticky; top: 0; block-size: 100vh;`，主列滚动时它就留在屏幕上。在 WeiUI 里，Sidebar 已经通过 CSS 层在 `.wui-sidebar` 里做了这件事——不需要你手动写样式。
+
+### 在窄视口下折叠
+
+在移动端把 Sidebar 包进 Drawer（见 [Sidebar 与 Drawer](/docs/components/sidebar-drawer#mobile-turn-the-sidebar-into-a-sheet)），并通过 AppBar 里的菜单按钮来开关。
+
+---
+
+## 2. 圣杯布局
+
+页眉、页脚、两个侧栏——这个经典布局在 flexbox 时代很难做，用 CSS Grid 则轻而易举。
+
+```tsx
+import type { ReactNode } from "react";
+import { AppBar, Sidebar, Container, Stack, Grid } from "@weiui/react";
+
+interface HolyGrailProps {
+  leftNav: ReactNode;
+  rightRail: ReactNode;
+  footer: ReactNode;
+  children: ReactNode;
+}
+
+export function HolyGrail({ leftNav, rightRail, footer, children }: HolyGrailProps) {
+  return (
+    <Stack gap={0} style={{ minHeight: "100vh" }}>
+      <AppBar position="sticky">
+        <strong>Acme</strong>
+      </AppBar>
+
+      <Grid columns="220px 1fr 300px" gap={0} style={{ flex: 1 }}>
+        <Sidebar aria-label="Primary">{leftNav}</Sidebar>
+        <main>
+          <Container>{children}</Container>
+        </main>
+        <aside aria-label="Contextual">{rightRail}</aside>
+      </Grid>
+
+      <footer>
+        <Container>{footer}</Container>
+      </footer>
+    </Stack>
+  );
+}
+```
+
+这个 Grid 用的是固定的列轨道；在窄视口下，用媒体查询换掉 `columns` 模板，或者把两侧的栏移进 Drawer。
+
+---
+
+## 3. 主视觉 + 卡片网格
+
+营销页 / 仪表盘落地页。主视觉撑满整个宽度；下面的网格按能放下的列数重排。
+
+```tsx
+import { Stack, Container, Grid, Card, CardHeader, CardContent, Heading, Text, Button } from "@weiui/react";
+import { Zap } from "@weiui/icons/react";
+
+const features = [
+  { id: "fast", icon: <Zap />, title: "Fast", description: "Zero runtime styling cost." },
+  { id: "a11y", icon: <Zap />, title: "Accessible", description: "Checked contrast, full keyboard support." },
+  { id: "tokens", icon: <Zap />, title: "Token-driven", description: "One source of truth for every style." },
+];
+
+export function HomeLanding() {
+  return (
+    <Stack gap={10}>
+      {/* Hero */}
+      <section style={{ paddingBlock: "var(--wui-spacing-16)" }}>
+        <Container>
+          <Stack gap={4} style={{ alignItems: "center", textAlign: "center" }}>
+            <Heading level={1}>Build faster with WeiUI</Heading>
+            <Text size="lg" color="muted">
+              One package. Zero dependency headaches. Contrast checked at build time.
+            </Text>
+            <Stack direction="row" gap={3}>
+              <Button size="lg">Get started</Button>
+              <Button size="lg" variant="outline">View on GitHub</Button>
+            </Stack>
+          </Stack>
+        </Container>
+      </section>
+
+      {/* Cards */}
+      <Container>
+        <Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
+          {features.map((f) => (
+            <Card key={f.id} variant="outlined">
+              <CardHeader>{f.icon}</CardHeader>
+              <CardContent>
+                <Heading level={3}>{f.title}</Heading>
+                <Text color="muted">{f.description}</Text>
+              </CardContent>
+            </Card>
+          ))}
+        </Grid>
+      </Container>
+    </Stack>
+  );
+}
+```
+
+### 响应式的列
+
+Grid 的 `columns` 接受任意 `grid-template-columns` 字符串，所以 `repeat(auto-fit, minmax(16rem, 1fr))` 不需要断点，就能从桌面的三列重排成平板的两列、手机的一列。
+
+### 卡片的容器查询
+
+每个 `<Card>` 都有 `container-type: inline-size`。在卡片内部，你可以用 `@container (inline-size > 340px) { ... }` 根据卡片的宽度——而不是视口——重新排布子元素。这样同一个 Card 在狭窄的侧栏里和在全宽的主视觉位置上可以呈现得不一样。
+
+---
+
+## 4. 仪表盘
+
+顶部一行指标，中间是图表，侧边是最近活动流，底部是表格。
+
+```tsx
+import {
+  Stack, Grid, Card, CardHeader, CardContent,
+  Heading, Text, Timeline, TimelineItem,
+} from "@weiui/react";
+import { BarChart } from "@weiui/react/chart";
+import { DataTable, type ColumnDef } from "@weiui/react/data-table";
+
+type Metric = { id: string; label: string; value: string; delta: number };
+type ChartRow = { name: string; revenue: number; expenses: number };
+type ActivityEvent = {
+  id: string;
+  title: string;
+  time: string;
+  color: "default" | "primary" | "success" | "warning" | "destructive" | "info";
+};
+type OrderRow = { id: string; customer: string; total: number };
+
+interface DashboardProps {
+  metrics: Metric[];
+  chartData: ChartRow[];
+  events: ActivityEvent[];
+  tableRows: OrderRow[];
+  tableCols: ColumnDef<OrderRow, unknown>[];
+}
+
+export function Dashboard({ metrics, chartData, events, tableRows, tableCols }: DashboardProps) {
+  return (
+    <Stack gap={6}>
+      {/* Metric row */}
+      <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
+        {metrics.map((m) => (
+          <Card key={m.id} variant="outlined">
+            <CardHeader>
+              <Text size="sm" color="muted">{m.label}</Text>
+            </CardHeader>
+            <CardContent>
+              <Heading level={2}>{m.value}</Heading>
+              <Text size="sm" color={m.delta >= 0 ? "success" : "destructive"}>
+                {m.delta >= 0 ? "+" : ""}{m.delta}%
+              </Text>
+            </CardContent>
+          </Card>
+        ))}
+      </Grid>
+
+      {/* Chart + feed */}
+      <Grid columns="1fr 320px" gap={4}>
+        <Card>
+          <CardHeader><Heading level={3}>Revenue</Heading></CardHeader>
+          <CardContent>
+            <BarChart data={chartData} dataKeys={["revenue", "expenses"]} height={280} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><Heading level={3}>Activity</Heading></CardHeader>
+          <CardContent>
+            <Timeline>
+              {events.map((e) => (
+                <TimelineItem key={e.id} title={e.title} time={e.time} color={e.color} />
+              ))}
+            </Timeline>
+          </CardContent>
+        </Card>
+      </Grid>
+
+      {/* Table */}
+      <Card>
+        <CardHeader><Heading level={3}>Recent orders</Heading></CardHeader>
+        <CardContent>
+          <DataTable data={tableRows} columns={tableCols} searchable pageSize={10} />
+        </CardContent>
+      </Card>
+    </Stack>
+  );
+}
+```
+
+### 仪表盘提示
+
+- 指标卡片只放**一个数字 + 一个变化量 + 一个标签**。再多，这一行就成了文字的坟场。
+- 把图表和表格放进带明确 Header 的 Card——屏幕阅读器用户可以按标题跳转。
+- 把 DataTable 放在最底下，这样它可以占用纵向空间，而不会把摘要内容挤出屏幕。
+
+---
+
+## 5. 认证流程（居中）
+
+单一用途的页面——登录、注册、重置。内容居中，logo 在上，表单宽度限制在约 360 px。
+
+```tsx
+import type { ReactNode } from "react";
+import { Container, Stack, Card, Heading, Text, Field, FieldLabel, Input, Button, Link, Avatar } from "@weiui/react";
+
+interface AuthShellProps {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+  footer: ReactNode;
+}
+
+export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
+  return (
+    <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", paddingBlock: "var(--wui-spacing-12)" }}>
+      <Container maxWidth="24rem">
+        <Stack gap={6} style={{ alignItems: "center" }}>
+          <Avatar name="Acme" size="lg" />
+          <Card variant="outlined" style={{ inlineSize: "100%" }}>
+            <Stack gap={4} style={{ padding: "var(--wui-spacing-6)" }}>
+              <Stack gap={2}>
+                <Heading level={2}>{title}</Heading>
+                <Text color="muted">{subtitle}</Text>
+              </Stack>
+              {children}
+            </Stack>
+          </Card>
+          <Text color="muted" size="sm">{footer}</Text>
+        </Stack>
+      </Container>
+    </div>
+  );
+}
+
+export function LoginPage() {
+  return (
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to your account to continue."
+      footer={<>Don&apos;t have an account? <Link href="/signup">Sign up</Link></>}
+    >
+      <form>
+        <Stack gap={4}>
+          <Field>
+            <FieldLabel>Email</FieldLabel>
+            <Input type="email" autoComplete="email" />
+          </Field>
+          <Field>
+            <FieldLabel>Password</FieldLabel>
+            <Input type="password" autoComplete="current-password" />
+          </Field>
+          <Button type="submit">Sign in</Button>
+        </Stack>
+      </form>
+    </AuthShell>
+  );
+}
+```
+
+### 认证提示
+
+- 表单只放*现在*需要的字段。地址、账单、电话可以等到首次使用之后。
+- `autoComplete="current-password"`（登录）与 `autoComplete="new-password"`（注册）的区别很重要——浏览器 / 密码管理器对它们用的是不同的启发式规则。
+- 错误消息要*内联*显示，而不是放在上方的提示横幅里。用户从上往下读；底部的错误更容易被漏掉。
+- 认证页面是最值得给 `<main>` 地标配上清楚的 `aria-label` 的地方——屏幕阅读器用户经常落在这里。
+
+---
+
+## 组合你自己的布局
+
+1. 决定哪个区域随滚动移动，哪个吸顶。
+2. 需要两个维度时选 Grid；一个维度用 Stack。
+3. 用 Container 在主列里确立阅读宽度。
+4. 让各个 Card 用它们自己的容器查询，而不是给网格一个唯一的断点。
+5. 优先用逻辑属性（`padding-inline-*`、`margin-block-*`），这样 RTL 支持是白送的。
+6. 每个新布局在做任何视觉打磨之前，都应该先通过纯键盘导航——Tab、Shift+Tab、Escape。
+
+如果一个布局总在跟你较劲，多半是你选的基础组件不对。用[布局基础组件的选择](/docs/patterns/layout-decisions)那一页再核对一下。

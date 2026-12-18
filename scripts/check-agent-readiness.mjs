@@ -122,8 +122,27 @@ const noteLink = (href, from) => {
   if (!links.has(url)) links.set(url, from);
 };
 
-const isDocsPage = (route) => route === "/" || route === "/docs" || route.startsWith("/docs/");
-const markdownPathOf = (route) => (route === "/" ? "/index.md" : `${route}.md`);
+// The site's languages (apps/docs/src/i18n/config.ts): the default one has the unprefixed
+// addresses, every other one its own prefix (`/zh`, `/zh/docs/…`), with the same pages under it.
+const localeConfig = readFileSync(join(docs, "src", "i18n", "config.ts"), "utf8");
+const locales = [
+  ...(/export const LOCALES = \[([^\]]*)\]/.exec(localeConfig)?.[1] ?? "").matchAll(/"([^"]+)"/g),
+].map((match) => match[1]);
+const defaultLocale = /export const DEFAULT_LOCALE[^=]*= "([^"]+)"/.exec(localeConfig)?.[1];
+const prefixes = locales.filter((locale) => locale !== defaultLocale).map((locale) => `/${locale}`);
+/** A route's language prefix ("" for the default language) and the route without it. */
+const splitLocale = (route) => {
+  const prefix = prefixes.find((each) => route === each || route.startsWith(`${each}/`)) ?? "";
+  return { prefix, rest: route.slice(prefix.length) || "/" };
+};
+const isDocsPage = (route) => {
+  const { rest } = splitLocale(route);
+  return rest === "/" || rest === "/docs" || rest.startsWith("/docs/");
+};
+const markdownPathOf = (route) => {
+  const { prefix, rest } = splitLocale(route);
+  return rest === "/" ? `${prefix}/index.md` : `${route}.md`;
+};
 /** The lines of a Markdown text outside its fenced code blocks. */
 const prose = (markdown) => markdown.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, "");
 
@@ -148,6 +167,11 @@ await item("sitemap", async (problem) => {
     const page = await get(route);
     if (page.status !== 200) problem(`${route} (in the sitemap) answered ${page.status}`);
   }
+  if (locales.length === 0 || defaultLocale === undefined)
+    problem("the site's languages could not be read from apps/docs/src/i18n/config.ts");
+  for (const prefix of prefixes)
+    if (!routes.includes(prefix))
+      problem(`the sitemap does not list ${prefix}, a language's home page`);
 });
 
 await item("robots.txt, AI crawler rules, Content Signals", async (problem) => {
@@ -198,6 +222,9 @@ await item("Markdown negotiation", async (problem) => {
       problem(`${path} is ${twin.response.headers.get("content-type")}`);
     if (!/^---\ntitle: .+\n[\s\S]*?\n---\n\n# .+/.test(twin.body))
       problem(`${path} does not start with front matter and a title`);
+    // A page under a language's prefix says which language its text is in.
+    if (splitLocale(route).prefix !== "" && !/^lang: \S+$/m.test(twin.body.split("\n---\n")[0]))
+      problem(`${path} does not name its language`);
     const outside = prose(twin.body);
     if (/^import\s.+\sfrom\s/m.test(outside) || /<(Preview|ComponentPreview)\b/.test(outside))
       problem(`${path} still holds MDX`);
@@ -231,7 +258,12 @@ await item("Markdown negotiation", async (problem) => {
   // Next keeps the page's own Vary under `next start`; on Cloudflare, OpenNext lets these
   // configured headers replace it, so the HTML a Worker sends varies on Accept as well.
   const manifest = JSON.parse(readFileSync(join(docs, ".next", "routes-manifest.json"), "utf8"));
-  for (const source of ["/", "/docs", "/docs/:path+"]) {
+  const sources = ["", ...prefixes].flatMap((prefix) => [
+    prefix === "" ? "/" : prefix,
+    `${prefix}/docs`,
+    `${prefix}/docs/:path+`,
+  ]);
+  for (const source of sources) {
     const rule = manifest.headers.find((entry) => entry.source === source);
     const vary = rule?.headers.find((header) => header.key.toLowerCase() === "vary")?.value ?? "";
     if (!/\bAccept\b/.test(vary) || !/\brsc\b/.test(vary))
@@ -617,7 +649,13 @@ await item("WebMCP", async (problem) => {
 });
 
 await item("internal links resolve", async (problem) => {
-  for (const path of ["/llms.txt"]) {
+  // Each other language has its own index, and the default one points at it.
+  const indexes = ["/llms.txt", ...prefixes.map((prefix) => `${prefix}/llms.txt`)];
+  const main = (await text("/llms.txt")).body;
+  for (const path of indexes.slice(1))
+    if (!main.includes(`](${site}${path})`) && !main.includes(`](${path})`))
+      problem(`/llms.txt does not point at ${path}`);
+  for (const path of indexes) {
     const { body } = await text(path);
     for (const match of body.matchAll(/\]\(([^)\s]+)\)/g)) noteLink(match[1], path);
   }

@@ -1,0 +1,24 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# 安装
+
+WeiUI 是一个包。每个运行时、样式和设计令牌都是它的子路径，不需要再装别的。
+
+<PackageManagerTabs command="@weiui/react" />
+
+## 包里有什么
+
+| 导入路径 | 内容 |
+|--------|------|
+| `@weiui/react` | 带样式的 React 组件；`@weiui/react/headless` 是无样式层，`@weiui/react/ai` 和 `/ai/headless` 是 AI 组件 |
+| `@weiui/vue`、`@weiui/svelte`、`@weiui/elements` | 同一批组件的 Vue、Svelte 5 和纯 HTML 版本（目前有 <RuntimeCoverage /> 个组件，见[总览](/docs/components)） |
+| `@weiui/css` | 样式表，不依赖任何运行时即可使用；AI 组件用 `@weiui/css/ai.css` |
+| `@weiui/tokens` | 设计令牌（`tokens.css`、DTCG 文件和 `createTheme`） |
+| `@weiui/icons` | 图标，与框架无关，带 React、Vue 和 Svelte 渲染器 |
+| `@weiui/core` | 与框架无关的行为层，用来编写你自己的绑定 |
+
+你用的框架是对等依赖，由你自己安装：React 19、Vue 3.5 或 Svelte 5.29；只用 Elements 或 CSS 时不需要框架。编辑器、图表和数据表格组件在各自的子路径上（`/react/editor`、`/react/chart`、`/react/data-table`），它们的对等库（Tiptap、Recharts、TanStack Table）是可选的，只有导入对应组件时才需要安装。工具链需要 Node 20.19 或更高版本。
+
+## 接下来
+
+[快速上手指南](/docs/getting-started)演示了每个运行时里的第一个组件。样式和暗色主题见[主题定制](/docs/theming)。

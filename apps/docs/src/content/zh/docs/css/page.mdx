@@ -1,0 +1,191 @@
+# CSS 层
+
+CSS 层是 WeiUI 的基础。它把每个组件都做成一组普通的 CSS 类——不需要 JavaScript。因此它可以用在任何框架、服务端渲染的 HTML 或静态站点里。
+
+## 安装
+
+```bash
+pnpm add @weiui/tokens @weiui/css
+```
+
+在根样式表或布局里导入这两个包：
+
+```css
+/* In your global CSS */
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+```
+
+或者在 Next.js / React 的根布局里：
+
+```tsx
+// app/layout.tsx
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+```
+
+## 级联层
+
+WeiUI 的 CSS 包在具名的 `@layer` 里，所以它的优先级是可预期的。你自己的样式不需要 `!important` 就能覆盖 WeiUI。
+
+```css
+/* WeiUI ships wrapped like this */
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities;
+
+/* Your overrides automatically win */
+.wui-button {
+  border-radius: 9999px; /* pill-shaped buttons */
+}
+```
+
+各层的优先级从低到高：
+
+1. `wui-reset` —— 最小化的 CSS 重置
+2. `wui-tokens` —— CSS 自定义属性的定义
+3. `wui-theme` —— 留空，给你自己的令牌覆盖用（见[主题定制](/docs/theming)）
+4. `wui-base` —— 基础元素样式（body、标题、焦点环、动效）
+5. `wui-elements` —— 组件类
+6. `wui-utilities` —— 工具类
+
+## 命名约定
+
+WeiUI 使用带 `wui-` 前缀的 BEM（Block、Element、Modifier）：
+
+```
+wui-{block}               Block
+wui-{block}__{element}    Element
+wui-{block}--{modifier}   Modifier
+```
+
+示例：
+
+```html
+<!-- Block -->
+<div class="wui-card">
+
+  <!-- Element -->
+  <div class="wui-card__header">Card Title</div>
+  <div class="wui-card__content">Body</div>
+  <div class="wui-card__footer">Footer</div>
+</div>
+
+<!-- Block + Modifier -->
+<button class="wui-button wui-button--solid">Primary</button>
+<button class="wui-button wui-button--outline">Secondary</button>
+<button class="wui-button wui-button--ghost">Tertiary</button>
+```
+
+## 不用 JavaScript
+
+CSS 层里的每个组件都能在静态 HTML 里正确渲染。没有水合步骤，没有运行时代码包，也不依赖任何框架。
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/weiui.css" />
+</head>
+<body>
+  <!-- Fully functional with zero JavaScript -->
+  <button class="wui-button wui-button--solid">Click me</button>
+
+  <div class="wui-card">
+    <div class="wui-card__header">
+      <h2>Hello World</h2>
+      <span class="wui-badge wui-badge--success">Live</span>
+    </div>
+    <div class="wui-card__content">
+      <p>This page has no JavaScript.</p>
+      <input class="wui-input" placeholder="Still works" />
+    </div>
+  </div>
+</body>
+</html>
+```
+
+## 组件参考
+
+### Button
+
+```html
+<button class="wui-button wui-button--solid">Solid</button>
+<button class="wui-button wui-button--outline">Outline</button>
+<button class="wui-button wui-button--ghost">Ghost</button>
+<button class="wui-button wui-button--soft">Soft</button>
+
+<!-- Size modifiers -->
+<button class="wui-button wui-button--solid wui-button--sm">Small</button>
+<button class="wui-button wui-button--solid wui-button--lg">Large</button>
+
+<!-- Disabled state -->
+<button class="wui-button wui-button--solid" disabled>Disabled</button>
+```
+
+### Input
+
+```html
+<input class="wui-input" type="text" placeholder="Default" />
+<input class="wui-input" type="text" value="Invalid value" data-invalid />
+<textarea class="wui-input" rows="4" placeholder="Multiline"></textarea>
+```
+
+### Badge
+
+```html
+<span class="wui-badge wui-badge--solid">Default</span>
+<span class="wui-badge wui-badge--outline">Outline</span>
+<span class="wui-badge wui-badge--success">Success</span>
+<span class="wui-badge wui-badge--warning">Warning</span>
+<span class="wui-badge wui-badge--destructive">Error</span>
+```
+
+### Avatar
+
+```html
+<!-- With image -->
+<span class="wui-avatar">
+  <img src="/avatar.jpg" alt="Jane Doe" class="wui-avatar__image" />
+</span>
+
+<!-- Fallback initials -->
+<span class="wui-avatar">
+  <span class="wui-avatar__fallback">JD</span>
+</span>
+
+<!-- Size modifiers -->
+<span class="wui-avatar wui-avatar--sm">...</span>
+<span class="wui-avatar wui-avatar--lg">...</span>
+```
+
+### Card
+
+```html
+<div class="wui-card">
+  <div class="wui-card__header">
+    <h3>Title</h3>
+    <p>Optional subtitle</p>
+  </div>
+  <div class="wui-card__content">
+    <!-- Main content here -->
+  </div>
+  <div class="wui-card__footer">
+    <button class="wui-button wui-button--solid">Action</button>
+  </div>
+</div>
+```
+
+## 定制令牌
+
+在导入 WeiUI 之后覆盖任意 CSS 自定义属性，就能全局改变组件的主题：
+
+```css
+@import "@weiui/tokens/tokens.css";
+@import "@weiui/css";
+
+/* Custom theme */
+:root {
+  --wui-color-primary: oklch(55% 0.20 160); /* green primary */
+  --wui-shape-radius-md: 0.75rem;           /* rounder corners */
+}
+```

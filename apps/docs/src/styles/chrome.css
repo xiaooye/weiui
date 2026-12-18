@@ -736,7 +736,8 @@
   }
 
   /* Tables */
-  .wui-prose table {
+  /* The page's own tables: not a table inside a live example, which keeps its component's styles. */
+  .wui-prose table:not(.wui-preview table) {
     inline-size: 100%;
     margin-block: var(--wui-spacing-4);
     border-collapse: collapse;
@@ -952,5 +953,71 @@
   .wui-runtime-tabs__origin {
     color: var(--wui-color-muted-foreground);
     font-size: var(--wui-font-size-sm);
+  }
+}
+
+/* Languages and the page's own accessibility (src/i18n, SUBAGENT-PLAN.md I-3). */
+@layer wui-docs {
+  /* The skip link: the first stop of the Tab key, shown only while it has the focus. */
+  .wui-skip-link {
+    position: fixed;
+    inset-block-start: var(--wui-spacing-2);
+    inset-inline-start: var(--wui-spacing-2);
+    z-index: 1000;
+    padding: var(--wui-spacing-3) var(--wui-spacing-4);
+    min-block-size: 44px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--wui-shape-radius-md, 0.5rem);
+    background-color: var(--wui-color-background);
+    color: var(--wui-color-foreground);
+    border: 1px solid var(--wui-color-border);
+    font-weight: var(--wui-font-weight-medium);
+    text-decoration: underline;
+    transform: translateY(-200%);
+  }
+  .wui-skip-link:focus,
+  .wui-skip-link:focus-visible {
+    transform: none;
+    outline: 2px solid var(--wui-color-ring, currentColor);
+    outline-offset: 2px;
+  }
+  /* The skip link's target takes the focus so the next Tab starts in the page; it is not a control. */
+  #main-content:focus {
+    outline: none;
+  }
+  /* The page reached from the skip link is not hidden under the sticky header. */
+  #main-content {
+    scroll-margin-block-start: 5rem;
+  }
+
+  .wui-docs-language__glyph {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-weight: var(--wui-font-weight-medium);
+  }
+  .wui-docs-language__glyph-latin {
+    font-size: 0.8em;
+  }
+
+  .wui-docs-fallback {
+    margin-block-end: var(--wui-spacing-6);
+  }
+  .wui-api__note {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
+  }
+}
+
+/* Chinese has no italics and no use for the display serif's Latin fallbacks: headings take the
+   text face, upright, without Latin tracking. */
+@layer wui-base {
+  :lang(zh) {
+    --wui-font-family-display: var(--wui-font-family-sans);
+  }
+  :lang(zh) :is(h1, h2, h3, em, i, .wui-display) {
+    font-style: normal;
+    letter-spacing: normal;
   }
 }

@@ -1,0 +1,104 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Getting started with React
+
+WeiUI for React 19: styled components that take their behavior from the framework-neutral core. This page takes you from an empty app to a working dialog.
+
+## 1. Install
+
+React and React DOM are peers; the editor's, charts' and data table's libraries are optional peers you add only if you import them.
+
+<PackageManagerTabs command="@weiui/react react react-dom" />
+
+## 2. Import the tokens and the styles
+
+Once, at the root of the app: Next.js `app/layout.tsx`, Vite `main.tsx`.
+
+```tsx
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+
+import type { ReactNode } from "react";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+## 3. Your first component
+
+```tsx
+import { Button } from "@weiui/react";
+
+<Button variant="solid">Save</Button>
+```
+
+The Button's `variant` is `solid`, `outline`, `ghost`, `soft` or `link`, its `size` `sm`, `md`, `lg`, `xl` or `icon`, its `color` `primary`, `secondary`, `destructive`, `success`, `warning` or `neutral`. Across the library the same idea has the same name: intent is `color`, scale is `size`, emphasis is `variant`.
+
+## 4. Compound components
+
+Interactive components are a root and its parts. A part outside its root throws (diagnostic [WUI101](/docs/diagnostics#wui101)), so the structure is checked as you write it.
+
+```tsx
+import { Button, Dialog, DialogContent, DialogTitle, DialogTrigger } from "@weiui/react";
+
+const onDelete = () => console.log("deleted");
+
+<Dialog>
+  <DialogTrigger>Delete…</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete this file?</DialogTitle>
+    <Button variant="solid" onClick={onDelete}>
+      Delete
+    </Button>
+  </DialogContent>
+</Dialog>
+```
+
+Where the browser has it, the dialog is a native `<dialog>` opened with `showModal()` in the top layer: focus stays inside, the page behind it is inert, Escape closes it and focus returns to the trigger. Where it does not, the dialog stays where React rendered it and is placed by measuring; see [browser support](/docs/browser-support).
+
+## 5. State you hold, state it holds
+
+Any state you may own is `x` / `defaultX` / `onXChange`: give `value` to hold it, `defaultValue` to let the component hold it, listen with `onValueChange` either way. A value always reports through `onValueChange`; WeiUI declares no `onChange` of its own.
+
+```tsx
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
+
+const [tab, setTab] = useState("profile");
+
+<Tabs value={tab} onValueChange={setTab}>
+  <TabsList aria-label="Account">
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">Your profile.</TabsContent>
+  <TabsContent value="billing">Your invoices.</TabsContent>
+</Tabs>
+```
+
+Pass `value` without `onValueChange` and development mode says so ([WUI105](/docs/diagnostics#wui105)).
+
+## 6. Where the other things live
+
+| Import | What |
+|--------|------|
+| `@weiui/react` | every styled component |
+| `@weiui/react/headless` | the same behavior with no styles: hooks and compound components |
+| `@weiui/react/ai` | the [AI components](/docs/ai-components) (styled with `@weiui/css/ai.css`); `@weiui/react/ai/headless` is their unstyled layer |
+| `@weiui/react/editor`, `/chart`, `/data-table` | Editor (Tiptap), the charts (Recharts), DataTable (TanStack Table); never in the main barrel |
+| `@weiui/icons/react` | icons as React components |
+
+## Server rendering
+
+Every subpath is safe to import on the server: nothing reads `window` or `document` at import, and IDs are deterministic, so the markup hydrates without a mismatch. Components that need the page (focus, measuring, the top layer) do that in effects.
+
+## Next
+
+- [Components](/docs/components) and the [patterns](/docs/patterns/form-decisions) for forms, overlays and layouts.
+- [Theming](/docs/theming) for your brand.
+- [Diagnostics](/docs/diagnostics): what the development warnings mean.

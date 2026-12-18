@@ -10,6 +10,7 @@ import {
   Stack,
   Text,
 } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 interface Prop {
   title: string;
@@ -17,53 +18,28 @@ interface Prop {
   glyph: string;
 }
 
-const PROPS: Prop[] = [
-  {
-    title: "Three Layers",
-    glyph: "\u25CE",
-    body: "CSS-only primitives, accessible headless hooks, or fully styled React components. Pick your integration depth.",
-  },
-  {
-    title: "WCAG AAA",
-    glyph: "\u2713",
-    body: "7:1 contrast for content text. 44\u00D744 touch targets. Keyboard patterns validated at build time, not in review.",
-  },
-  {
-    title: "OKLCH Tokens",
-    glyph: "\u25D0",
-    body: "W3C Design Tokens in JSON. Perceptually-uniform color space. Automatic light/dark via relative color functions.",
-  },
-  {
-    title: "Designer-Friendly",
-    glyph: "\u270E",
-    body: "Tokens live in JSON, Figma variables, and CSS vars — one source of truth. Designers edit without touching component code.",
-  },
-  {
-    title: "Zero-JS tier",
-    glyph: "\u2205",
-    body: "Drop the CSS package into any framework — Vue, Svelte, plain HTML — and get accessible primitives without a bundler.",
-  },
-  {
-    title: "Ownership, not lock-in",
-    glyph: "\u2398",
-    body: "shadcn-style CLI copy-paste for components. Own the code, modify anything, no version-bump fear.",
-  },
-];
-
 export function ValueProps() {
+  const t = useMessages().home.values;
+  const PROPS: Prop[] = [
+    { title: t.layersTitle, glyph: "\u25CE", body: t.layersBody },
+    { title: t.aaaTitle, glyph: "\u2713", body: t.aaaBody },
+    { title: t.tokensTitle, glyph: "\u25D0", body: t.tokensBody },
+    { title: t.designerTitle, glyph: "\u270E", body: t.designerBody },
+    { title: t.zeroJsTitle, glyph: "\u2205", body: t.zeroJsBody },
+    { title: t.ownershipTitle, glyph: "\u2398", body: t.ownershipBody },
+  ];
   return (
     <Container maxWidth="72rem" className="wui-home-section wui-home-values">
       <Stack direction="column" gap={8}>
         <Stack direction="column" gap={3} className="wui-home-section__header">
           <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            Why WeiUI
+            {t.eyebrow}
           </Badge>
           <Heading level={2} className="wui-home-section__title">
-            Built for teams that ship serious UI.
+            {t.title}
           </Heading>
           <Text size="lg" color="muted" className="wui-home-section__sub">
-            Every decision is graded against real production pain: drift, accessibility debt,
-            designer{"\u2013"}developer friction.
+            {t.sub}
           </Text>
         </Stack>
         <Grid columns="repeat(auto-fit, minmax(260px, 1fr))" gap={4}>

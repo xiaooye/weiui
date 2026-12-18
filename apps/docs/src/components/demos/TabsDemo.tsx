@@ -20,7 +20,7 @@ export function TabsDemo() {
         <TabsContent value="features">
           <ul style={{ margin: 0, paddingInlineStart: "var(--wui-spacing-5)" }}>
             <li>66 components</li>
-            <li>WCAG AAA contrast</li>
+            <li>WCAG 2.2 AA</li>
             <li>Full keyboard support</li>
           </ul>
         </TabsContent>

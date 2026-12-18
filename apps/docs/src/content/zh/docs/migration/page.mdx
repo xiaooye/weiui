@@ -1,0 +1,685 @@
+# 迁移指南
+
+这一页讲的是**从其他流行的组件库迁移过来**：常见的重命名、约定上的差异，以及你会碰到的无障碍方面的意外。在 WeiUI 自己的新旧名称之间升级，见[升级](/docs/migration/upgrading)。
+
+## 从 shadcn/ui 到 WeiUI
+
+理念上最接近的近亲，分发方式却不同。shadcn/ui 把组件源码复制进你的项目；WeiUI 不这么做。带样式的 WeiUI 组件只是薄薄一层，底下是库里不公开的辅助函数，所以复制出来的源码无法编译；`weiui add <component>` 只打印导入语句、样式表导入和一段可以直接粘贴的示例，什么都不写入。你从包里导入组件，用令牌和 `wui-*` 类来改变它们的外观。主要差异：
+
+- WeiUI 自带一个真正的 CSS 层（`@weiui/css`），有级联层、OKLCH 和构建时验证的对比度——shadcn 用的是 Tailwind 工具类。
+- WeiUI 的 headless 层（`@weiui/react/headless`）是它自己的；shadcn 依赖 Radix Primitives。
+- WeiUI 把令牌作为一等的包（`@weiui/tokens`），并在构建时验证对比度。
+
+### 组件名称对照
+
+| shadcn/ui       | WeiUI              | 说明 |
+|-----------------|--------------------|-------------------------------------------------------------|
+| `Button`        | `Button`           | 同样的变体（`solid/outline/ghost/link`），外加 `soft`。 |
+| `Input`         | `Input`            | WeiUI 增加了 `clearable`、`prefix/suffix`、`showCount`。 |
+| `Label`         | `Label`            | WeiUI 的 `Label` 可以单独用，也可以放在 `<Field>` 里。 |
+| `Dialog`        | `Dialog`           | 同样的复合模式。 |
+| `DropdownMenu`  | `Menu`             | 角色相同；菜单项是 `<MenuItem>` 而不是 `<DropdownMenuItem>`。 |
+| `Popover`       | `Popover`          | WeiUI 增加了 `PopoverArrow`、模态和 `onInteractOutside`。 |
+| `Tooltip`       | `Tooltip`          | WeiUI 增加了用于共享延迟的 `TooltipProvider`。 |
+| `Sheet`         | `Drawer`           | 改了名；支持四个方向。 |
+| `Command`       | `CommandPalette`   | WeiUI 增加了最近使用项和快捷键。 |
+| `Toast` (sonner)| `toast()` + `<Toaster>` | 自带 Promise 辅助；同样的悬停暂停体验。 |
+| `DropdownMenuCheckboxItem` | `MenuCheckboxItem` | 语义相同。 |
+| `ToggleGroup`   | `ToggleGroup`      | 同样的单选/多选 API。 |
+| `Tabs`          | `Tabs`             | 同样的 `value`/`onValueChange`；支持垂直方向。 |
+| `Select`        | `Select`           | 同样的复合模式。 |
+| `Switch`        | `Switch`           | 原生 `<input>` 事件：`onChange` + `e.target.checked`；`onCheckedChange` 拿到的是布尔值。 |
+
+### 之前 / 之后
+
+shadcn 的按钮 + 对话框变成：
+
+```tsx
+// Before (shadcn)
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button variant="destructive">Delete</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Delete project?</DialogTitle>
+    </DialogHeader>
+  </DialogContent>
+</Dialog>
+```
+
+```tsx
+// After (WeiUI)
+import { Button, Dialog, DialogTrigger, DialogContent, DialogTitle } from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button color="destructive">Delete</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Delete project?</DialogTitle>
+  </DialogContent>
+</Dialog>
+```
+
+### 行为差异
+
+- **破坏性按钮：** shadcn 用 `variant="destructive"`。WeiUI 让 variant 只管视觉样式，另加 `color="destructive"`，所以*颜色与 variant 相互独立*。
+- **主题定制：** shadcn 用由 Tailwind 配置驱动的 CSS 变量。WeiUI 用由令牌 JSON 驱动的 CSS 变量。不用 Tailwind 也可以导入 `@weiui/css`。
+- **RTL：** WeiUI 从头到尾使用逻辑属性。shadcn 依靠 Tailwind 的逻辑工具类，那是需要主动选用的。
+- **减弱动效：** 在 `prefers-reduced-motion: reduce` 下，WeiUI 的样式表把所有过渡限制为不透明度和颜色，并停止关键帧动画。shadcn 则是使用者写了什么就是什么。
+
+### 常见的坑
+
+- shadcn 的 `cn()` 辅助函数 WeiUI 也自带（`@weiui/react` 导出了它）。不需要把它复制过来。
+- `DialogDescription` 是提供的，但不是必需的——只有它存在时 Dialog 才会设置 `aria-describedby`。
+
+### 代码片段对照（shadcn/ui 到 WeiUI）
+
+#### Button
+
+```tsx
+// shadcn/ui
+import { Button } from "@/components/ui/button";
+
+<Button variant="default" size="sm">Save</Button>
+<Button variant="destructive">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">Close</Button>
+```
+
+```tsx
+// @weiui/react
+import { Button } from "@weiui/react";
+
+<Button variant="solid" size="sm">Save</Button>
+<Button variant="solid" color="destructive">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">Close</Button>
+```
+
+主要差异：`variant="default"` 变成 `variant="solid"`；`variant="destructive"` 变成 `variant="solid" color="destructive"`（在 WeiUI 里颜色是单独的一个维度）。
+
+#### Dialog
+
+```tsx
+// shadcn/ui
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Confirm</DialogTitle>
+      <DialogDescription>Are you sure?</DialogDescription>
+    </DialogHeader>
+    <DialogFooter>
+      <Button>Yes</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+```tsx
+// @weiui/react
+import {
+  Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+  Stack, Button,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm</DialogTitle>
+    <DialogDescription>Are you sure?</DialogDescription>
+    <Stack direction="row" gap={2} style={{ justifyContent: "flex-end" }}>
+      <Button>Yes</Button>
+    </Stack>
+  </DialogContent>
+</Dialog>
+```
+
+WeiUI 没有 `DialogHeader` / `DialogFooter`——布局用 `<Stack>`。
+
+#### 表单字段
+
+```tsx
+// shadcn/ui (with react-hook-form)
+import { FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from "@/components/ui/form";
+
+<FormField
+  control={form.control}
+  name="email"
+  render={({ field }) => (
+    <FormItem>
+      <FormLabel>Email</FormLabel>
+      <FormControl><Input {...field} /></FormControl>
+      <FormDescription>We'll never share it.</FormDescription>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+```
+
+```tsx
+// @weiui/react
+import { Field, FieldLabel, FieldDescription, Input } from "@weiui/react";
+
+const errors: { email?: { message?: string } } = {}; // from your form library
+
+<Field error={errors.email?.message}>
+  <FieldLabel>Email</FieldLabel>
+  <Input name="email" />
+  <FieldDescription>We&apos;ll never share it.</FieldDescription>
+</Field>
+```
+
+WeiUI 把 shadcn 的七个元素的写法收成一个 `<Field>`（带 `<FieldLabel>` 和 `<FieldDescription>` 子元素），它会自动在子元素上关联 `id`、`aria-describedby`、`aria-invalid`。
+
+#### Menu
+
+```tsx
+// shadcn/ui
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuShortcut, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button>Options</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem>Edit <DropdownMenuShortcut>⌘E</DropdownMenuShortcut></DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+```tsx
+// @weiui/react
+import { Button, Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
+
+<Menu>
+  <MenuTrigger asChild>
+    <Button>Options</Button>
+  </MenuTrigger>
+  <MenuContent>
+    <MenuItem shortcut="⌘E">Edit</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+重命名：`DropdownMenu*` 变成 `Menu*`。`DropdownMenuShortcut` 由 `MenuItem` 上的 `shortcut` 属性取代。
+
+---
+
+## 从 MUI（v5/v6）到 WeiUI
+
+MUI 更重，对 Material Design 有很强的主张，并规定用 `sx` 来写样式。WeiUI 在组件层面以基础组件优先，在样式层面由令牌驱动。
+
+### 组件名称对照
+
+| MUI                    | WeiUI                         | 说明 |
+|------------------------|-------------------------------|------------------------------------------------------|
+| `Button`               | `Button`                      | WeiUI 用 `variant` + `color`；MUI 也用 `variant` + `color`，但语义不同。 |
+| `TextField`            | `Field` + `Input`             | WeiUI 把标签和输入框分开；Field 自动关联无障碍属性。 |
+| `Select` / `MenuItem`  | `Select` + `SelectItem`       | 复合模式，而不是由属性驱动。 |
+| `Checkbox`             | `Checkbox`                    | 直接支持 `label` 属性。 |
+| `Switch`               | `Switch`                      | 相同。 |
+| `Radio` / `RadioGroup` | `RadioGroup` + `RadioGroupItem` | —                                                |
+| `Autocomplete`         | `AutoComplete`                | 服务端驱动或内存内筛选。 |
+| `Dialog`               | `Dialog`                      | 复合模式。 |
+| `Drawer`               | `Drawer`                      | 四个方向；同样的模态语义。 |
+| `Tooltip`              | `Tooltip`                     | —                                                   |
+| `Tabs` / `Tab`         | `Tabs` + `TabsTrigger`        | —                                                   |
+| `AppBar`               | `AppBar`                      | —                                                   |
+| `BottomNavigation`     | `BottomNav`                   | —                                                   |
+| `SpeedDial`            | `SpeedDial`                   | —                                                   |
+| `DataGrid` (pro)       | `DataTable`                   | 底层是 TanStack Table；免费，MIT 许可。 |
+| `Card` / `CardContent` | `Card` + `CardContent`        | 插槽名称相同。 |
+| `Chip`                 | `Chip`                        | 用 `onRemove` 而不是 `onDelete`。 |
+| `Alert`                | `Alert`                       | WeiUI 自带默认图标、可关闭和操作。 |
+| `Snackbar`             | `toast()` + `<Toaster>`       | 队列更简单；不需要 provider 包裹。 |
+| `CircularProgress`     | `Spinner`                     | —                                                   |
+| `LinearProgress`       | `ProgressBar`                 | —                                                   |
+| `Skeleton`             | `Skeleton`                    | —                                                   |
+| `Stepper` / `Step`     | `Stepper` + `Step`            | 根据子元素顺序自动推断序号。 |
+| `Grid`                 | `Grid`                        | 用 CSS Grid，而不是 flex 的 12 列。 |
+| `Stack`                | `Stack`                       | 相同。 |
+| `Container`            | `Container`                   | —                                                   |
+| `Divider`              | `Divider`                     | —                                                   |
+
+### 样式
+
+把 `sx={{ mt: 2, color: "primary.main" }}` 整个去掉，换成令牌：
+
+```tsx
+// Before (MUI)
+import { Box } from "@mui/material";
+
+<Box sx={{ mt: 2, p: 3, bgcolor: "background.paper", borderRadius: 2 }}>Content</Box>
+```
+
+```tsx
+// After (WeiUI)
+<div style={{
+  marginBlockStart: "var(--wui-spacing-4)",
+  padding: "var(--wui-spacing-6)",
+  backgroundColor: "var(--wui-color-background)",
+  borderRadius: "var(--wui-shape-radius-md)",
+}}>Content</div>
+```
+
+更好的做法：用基础组件（`Stack`、`Card`、`Container`）代替内联样式。
+
+### 主题定制
+
+```ts
+// Before (MUI theme object)
+const theme = createTheme({
+  palette: { primary: { main: "#1976d2" } },
+  typography: { fontFamily: "Inter" },
+});
+
+// After (WeiUI tokens JSON)
+// packages/tokens/tokens/color.json
+{
+  "color": {
+    "primary": { "500": { "$value": "oklch(0.62 0.19 250)", "$type": "color" } }
+  }
+}
+```
+
+令牌 JSON 在构建时编译成 CSS 自定义属性。运行时换主题只需要一次 JS 导入。
+
+### 常见的坑
+
+- MUI 许多控件的 `onChange` 返回 `(event, value)`——WeiUI 对 Select（`onValueChange`）、Tabs（`onValueChange`）这类控件只返回 `value`。基于原生 `<input>` 的控件（Input、Checkbox、Switch、Textarea）仍然带着事件触发，所以你读取的是 `e.target.value` / `e.target.checked`。
+- MUI 的 `<FormControl>` / `<InputLabel>` / `<FormHelperText>` 对应 WeiUI 的一个 `<Field>`，配上 `<FieldLabel>` 和 `<FieldDescription>`。不需要 provider。
+- MUI 的 `Grid xs={6} md={4}` 变成 WeiUI 的 `<Grid columns={3}>`（或者用 `columns="repeat(auto-fit, minmax(12rem, 1fr))"` 随视口重排）——子元素会自动撑满。
+
+### 代码片段对照（MUI 到 WeiUI）
+
+#### Button
+
+```tsx
+// MUI
+import Button from "@mui/material/Button";
+
+<Button variant="contained" size="small">Save</Button>
+<Button variant="contained" color="error">Delete</Button>
+<Button variant="outlined">Cancel</Button>
+<Button variant="text">Close</Button>
+```
+
+```tsx
+// @weiui/react
+import { Button } from "@weiui/react";
+
+<Button variant="solid" size="sm">Save</Button>
+<Button variant="solid" color="destructive">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">Close</Button>
+```
+
+主要差异：`variant="contained"` 变成 `variant="solid"`；`variant="text"` 变成 `variant="ghost"`；`color="error"` 变成 `color="destructive"`。尺寸：`small/medium/large` 变成 `sm/md/lg`。
+
+#### Dialog
+
+```tsx
+// MUI
+import {
+  Dialog, DialogActions, DialogContent, DialogContentText,
+  DialogTitle, Button,
+} from "@mui/material";
+
+<Dialog open={open} onClose={handleClose}>
+  <DialogTitle>Confirm</DialogTitle>
+  <DialogContent>
+    <DialogContentText>Are you sure?</DialogContentText>
+  </DialogContent>
+  <DialogActions>
+    <Button onClick={handleClose}>Cancel</Button>
+    <Button onClick={handleConfirm}>Yes</Button>
+  </DialogActions>
+</Dialog>
+```
+
+```tsx
+// @weiui/react
+import { useState } from "react";
+import {
+  Dialog, DialogContent, DialogDescription, DialogTitle,
+  Stack, Button,
+} from "@weiui/react";
+
+const [open, setOpen] = useState(false);
+const handleConfirm = () => setOpen(false);
+
+<Dialog open={open} onOpenChange={setOpen}>
+  <DialogContent>
+    <DialogTitle>Confirm</DialogTitle>
+    <DialogDescription>Are you sure?</DialogDescription>
+    <Stack direction="row" gap={2} style={{ justifyContent: "flex-end" }}>
+      <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+      <Button onClick={handleConfirm}>Yes</Button>
+    </Stack>
+  </DialogContent>
+</Dialog>
+```
+
+MUI 的 `open`/`onClose` 这一对变成统一的 `open`/`onOpenChange` 约定。`DialogContentText` 变成 `DialogDescription`；`DialogActions` 变成普通的 `<Stack>`。
+
+#### 表单字段
+
+```tsx
+// MUI
+import { FormControl, InputLabel, Input, FormHelperText } from "@mui/material";
+
+<FormControl error={!!errors.email}>
+  <InputLabel htmlFor="email">Email</InputLabel>
+  <Input id="email" {...register("email")} aria-describedby="email-help" />
+  <FormHelperText id="email-help">
+    {errors.email?.message ?? "We'll never share it."}
+  </FormHelperText>
+</FormControl>
+```
+
+```tsx
+// @weiui/react
+import { Field, FieldLabel, FieldDescription, Input } from "@weiui/react";
+
+const errors: { email?: { message?: string } } = {}; // from your form library
+
+<Field error={errors.email?.message}>
+  <FieldLabel>Email</FieldLabel>
+  <Input name="email" />
+  <FieldDescription>We&apos;ll never share it.</FieldDescription>
+</Field>
+```
+
+MUI 的四个元素 `<FormControl>` + `<InputLabel>` + 输入框 + `<FormHelperText>` 收成一个 `<Field>`，带 `<FieldLabel>` 和 `<FieldDescription>` 子元素。`id`、`htmlFor`、`aria-describedby` 和 `aria-invalid` 自动关联。
+
+#### Menu
+
+```tsx
+// MUI
+import { Menu, MenuItem, Button } from "@mui/material";
+
+const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+<Button onClick={(e) => setAnchorEl(e.currentTarget)}>Options</Button>
+<Menu anchorEl={anchorEl} open={!!anchorEl} onClose={() => setAnchorEl(null)}>
+  <MenuItem onClick={handleEdit}>
+    Edit
+    <span style={{ marginInlineStart: "auto" }}>⌘E</span>
+  </MenuItem>
+</Menu>
+```
+
+```tsx
+// @weiui/react
+import { Menu, MenuTrigger, MenuContent, MenuItem, Button } from "@weiui/react";
+
+const handleEdit = () => console.log("edit");
+
+<Menu>
+  <MenuTrigger asChild>
+    <Button>Options</Button>
+  </MenuTrigger>
+  <MenuContent>
+    <MenuItem shortcut="⌘E" onSelect={handleEdit}>Edit</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+不需要自己传锚点元素。`MenuTrigger` 负责定位；`shortcut` 是一等属性。MUI 的 `onClick` 变成 `onSelect`（键盘和指针都会触发）。
+
+---
+
+## 从 Radix Primitives 到 WeiUI
+
+WeiUI 的 headless 层与 Radix 的复合组件模式非常接近。你是从无样式的基础组件换到带样式的组件。
+
+### 组件名称对照
+
+| Radix                        | WeiUI                                   | 说明 |
+|------------------------------|------------------------------------------|--------------------------------------------------------|
+| `@radix-ui/react-dialog`     | `@weiui/react` `Dialog`                  | 同样的复合 API。 |
+| `@radix-ui/react-dropdown-menu` | `@weiui/react` `Menu`                 | —                                                      |
+| `@radix-ui/react-popover`    | `@weiui/react` `Popover`                 | —                                                      |
+| `@radix-ui/react-tooltip`    | `@weiui/react` `Tooltip`                 | —                                                      |
+| `@radix-ui/react-tabs`       | `@weiui/react` `Tabs`                    | —                                                      |
+| `@radix-ui/react-accordion`  | `@weiui/react` `Accordion`               | —                                                      |
+| `@radix-ui/react-toggle-group`| `@weiui/react` `ToggleGroup`            | —                                                      |
+| `@radix-ui/react-select`     | `@weiui/react` `Select`                  | —                                                      |
+| `@radix-ui/react-hover-card` | 无 | WeiUI 不提供 HoverCard：`Popover` 在按下时打开，`Tooltip` 在悬停和聚焦时显示简单的提示。 |
+| `@radix-ui/react-navigation-menu` | `@weiui/react` `Menu`                | —                                                      |
+| `@radix-ui/react-context-menu`| 无 | WeiUI 还不提供 ContextMenu 基础组件。 |
+| `@radix-ui/react-portal`     | `@weiui/react` `Portal`                  | —                                                      |
+
+### Slot / asChild
+
+Radix 让 `asChild` 这种组合方式流行了起来。在合适的地方，WeiUI 支持同样的模式：
+
+```tsx
+// Before (Radix)
+import * as Dialog from "@radix-ui/react-dialog";
+
+<Dialog.Trigger asChild>
+  <a href="/profile">Open profile</a>
+</Dialog.Trigger>
+```
+
+```tsx
+// After (WeiUI) — identical
+import { Dialog, DialogTrigger, Link } from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Link href="/profile">Open profile</Link>
+  </DialogTrigger>
+</Dialog>
+```
+
+### 导入
+
+使用体验上最大的变化——Radix 按组件分包；WeiUI 是一个统一入口：
+
+```tsx
+// Before (Radix)
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+```
+
+```tsx
+// After (WeiUI)
+import {
+  Dialog, DialogTrigger, DialogContent,
+  Menu, MenuTrigger, MenuContent, MenuItem,
+} from "@weiui/react";
+```
+
+### 样式
+
+Radix 的基础组件没有样式，CSS 由你自己带。WeiUI 自带样式。如果你想要纯 headless，就只从 `@weiui/react/headless` 导入——同样的复合模式，不含样式：
+
+```ts
+import { useDisclosure, useFocusTrap } from "@weiui/react/headless";
+```
+
+然后用你自己的 CSS 或 Tailwind 来写样式。
+
+### 行为差异
+
+- Radix 的 `onOpenChange` 在每次开合变化时触发，包括键盘引起的关闭。WeiUI 遵循同样的约定。
+- Radix 的 Dialog 上的 `modal` 属性控制 `aria-modal` 和 body 滚动锁定。WeiUI 的 Dialog 默认是模态的，Drawer 也一样。
+- Radix 的 `onEscapeKeyDown` / `onInteractOutside` 这种可阻止的事件模式在 WeiUI 里保留了下来——调用 `e.preventDefault()` 就能阻止关闭。
+
+### 常见的坑
+
+- Radix 的 Dialog 里 `Root` / `Trigger` / `Portal` / `Overlay` / `Content` 这套写法，在 WeiUI 里名称略短：`Dialog`、`DialogTrigger`、`DialogContent`、`DialogTitle`、`DialogDescription`、`DialogClose`。不需要显式写 `Portal` 或 `Overlay`——它们在 `DialogContent` 里面。
+- Radix 的 Select 有显式的 `Value` 和 `Content > Viewport` 结构。WeiUI 把它压平成 `SelectTrigger > SelectValue` 和 `SelectContent > SelectItem`。
+- 开合状态放在根上（`<Dialog open onOpenChange>`）。Trigger 和 Content 是兄弟节点，从 context 里读取。
+
+### 代码片段对照（Radix 到 WeiUI）
+
+#### Button
+
+Radix 不提供 `Button` 基础组件——你得自己给 `<button>` 写样式，或者用第三方的。WeiUI 直接给你一个：
+
+```tsx
+// Radix (no primitive — typical hand-rolled)
+<button
+  type="button"
+  className="my-button my-button--solid my-button--sm"
+>
+  Save
+</button>
+```
+
+```tsx
+// @weiui/react
+import { Button } from "@weiui/react";
+
+<Button variant="solid" size="sm">Save</Button>
+<Button variant="solid" color="destructive">Delete</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="ghost">Close</Button>
+```
+
+如果你是在 Radix 之上用 shadcn，Button 的迁移与上面 shadcn 一节相同。
+
+#### Dialog
+
+```tsx
+// Radix
+import * as Dialog from "@radix-ui/react-dialog";
+
+<Dialog.Root>
+  <Dialog.Trigger asChild>
+    <button>Open</button>
+  </Dialog.Trigger>
+  <Dialog.Portal>
+    <Dialog.Overlay className="overlay" />
+    <Dialog.Content className="content">
+      <Dialog.Title>Confirm</Dialog.Title>
+      <Dialog.Description>Are you sure?</Dialog.Description>
+      <Dialog.Close asChild><button>Cancel</button></Dialog.Close>
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
+```
+
+```tsx
+// @weiui/react
+import {
+  Dialog, DialogTrigger, DialogContent, DialogTitle,
+  DialogDescription, DialogClose, Button,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm</DialogTitle>
+    <DialogDescription>Are you sure?</DialogDescription>
+    <DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+`Dialog.Root` 就是 `Dialog`。不需要显式写 `Portal` 或 `Overlay`——它们已经包含在 `DialogContent` 里。样式是自带的，所以不需要自定义类名。
+
+#### 表单字段
+
+Radix 不提供 `Field` 包装——你得用 `@radix-ui/react-label` 手动关联标签：
+
+```tsx
+// Radix
+import * as Label from "@radix-ui/react-label";
+
+<div>
+  <Label.Root htmlFor="email">Email</Label.Root>
+  <input id="email" aria-describedby="email-desc" aria-invalid={!!error} />
+  <span id="email-desc">
+    {error ?? "We'll never share it."}
+  </span>
+</div>
+```
+
+```tsx
+// @weiui/react
+import { Field, FieldLabel, FieldDescription, Input } from "@weiui/react";
+
+const error: string | undefined = undefined; // your validation message
+
+<Field error={error}>
+  <FieldLabel>Email</FieldLabel>
+  <Input />
+  <FieldDescription>We&apos;ll never share it.</FieldDescription>
+</Field>
+```
+
+WeiUI 的 `<Field>` 会生成 `id`，在标签上关联 `htmlFor`，在子输入框上设置 `aria-describedby` / `aria-invalid`，并带有配套的样式。
+
+#### Menu
+
+```tsx
+// Radix
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+
+<DropdownMenu.Root>
+  <DropdownMenu.Trigger asChild>
+    <button>Options</button>
+  </DropdownMenu.Trigger>
+  <DropdownMenu.Portal>
+    <DropdownMenu.Content>
+      <DropdownMenu.Item onSelect={handleEdit}>
+        Edit
+        <div style={{ marginInlineStart: "auto" }}>⌘E</div>
+      </DropdownMenu.Item>
+    </DropdownMenu.Content>
+  </DropdownMenu.Portal>
+</DropdownMenu.Root>
+```
+
+```tsx
+// @weiui/react
+import { Menu, MenuTrigger, MenuContent, MenuItem, Button } from "@weiui/react";
+
+const handleEdit = () => console.log("edit");
+
+<Menu>
+  <MenuTrigger asChild>
+    <Button>Options</Button>
+  </MenuTrigger>
+  <MenuContent>
+    <MenuItem shortcut="⌘E" onSelect={handleEdit}>Edit</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+`DropdownMenu.*` 变成 `Menu*`。`Portal` 是隐含的。`shortcut` 是 `MenuItem` 上的一等属性——不需要手动布局。
+
+---
+
+## Codemod
+
+没有从其他库到 WeiUI 的 codemod。唯一的 codemod 是用来在 WeiUI 自己的新旧名称之间升级的 `weiui migrate`：见[升级](/docs/migration/upgrading)。
+
+## 还是卡住了？
+
+- API 方面的问题，请开一个 [GitHub issue](https://github.com/xiaooye/weiui/issues)。
+- 迁移过程中的无障碍回归，用[无障碍页面](/docs/accessibility)上的清单来确认没有退步是最快的。

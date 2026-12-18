@@ -11,6 +11,15 @@ import {
   NEXT_ROUTER_STATE_TREE_HEADER,
   RSC_HEADER,
 } from "next/dist/client/components/app-router-headers";
+import {
+  acceptLanguagePattern,
+  DEFAULT_LOCALE,
+  isLocalizedRoute,
+  LOCALE_COOKIE,
+  type Locale,
+  PREFIXED_LOCALES,
+  stripLocale,
+} from "../i18n/config";
 
 export const AGENT_PATHS = {
   /** RFC 9727 API catalog (https://www.rfc-editor.org/rfc/rfc9727). */
@@ -81,14 +90,22 @@ export const MEDIA_TYPES = {
 export const MARKDOWN_ACCEPT =
   "(?!.*text/markdown\\s*;\\s*q\\s*=\\s*0(?:\\.0*)?\\s*(?:[,;].*)?$).*text/markdown.*";
 
-/** The documentation pages, the ones with a Markdown twin: the home page and everything under `/docs`. */
+/**
+ * The documentation pages, the ones with a Markdown twin: the home page and everything under
+ * `/docs`, in every language (`/zh`, `/zh/docs/…`).
+ */
 export function hasMarkdownTwin(route: string): boolean {
-  return route === "/" || route === "/docs" || route.startsWith("/docs/");
+  return isLocalizedRoute(stripLocale(route));
 }
 
-/** The Markdown twin of a page: `/` is `/index.md`, `/docs/tokens` is `/docs/tokens.md`. */
+/**
+ * The Markdown twin of a page: `/` is `/index.md`, `/docs/tokens` is `/docs/tokens.md`; a
+ * language's pages keep its prefix (`/zh` is `/zh/index.md`, `/zh/docs/tokens` is
+ * `/zh/docs/tokens.md`).
+ */
 export function markdownPathOf(route: string): string {
-  return route === "/" ? "/index.md" : `${route}.md`;
+  if (stripLocale(route) === "/") return `${route === "/" ? "" : route}/index.md`;
+  return `${route}.md`;
 }
 
 /**
@@ -114,13 +131,64 @@ interface HeaderRule {
   source: string;
   headers: Array<{ key: string; value: string }>;
 }
+type Condition = { type: "header" | "cookie"; key: string; value?: string };
 interface RewriteRule {
   source: string;
   destination: string;
-  has: Array<{ type: "header"; key: string; value: string }>;
+  has: Condition[];
+}
+interface RedirectRule {
+  source: string;
+  destination: string;
+  permanent: boolean;
+  has?: Condition[];
+  missing?: Condition[];
 }
 
 const DOCS_PAGES = "/docs/:path+";
+
+/** The three shapes a documentation page's address has, under a prefix (`""`, `"/zh"`), with its twin. */
+const pageSources = (prefix: string): Array<{ source: string; twin: string }> => [
+  { source: prefix === "" ? "/" : prefix, twin: `${prefix}/index.md` },
+  { source: `${prefix}/docs`, twin: `${prefix}/docs.md` },
+  { source: `${prefix}${DOCS_PAGES}`, twin: `${prefix}${DOCS_PAGES}.md` },
+];
+/** Every language's prefix, the default language's (none) first. */
+const PREFIXES = ["", ...PREFIXED_LOCALES.map((locale) => `/${locale}`)];
+
+/**
+ * The `Vary` of `/`, the one address whose answer depends on the reader's language: a first
+ * visit is redirected by `Accept-Language`, a later one by the cookie that holds a language picked
+ * by hand (`localeRedirects`). A shared cache must not hand one reader's redirect to another.
+ */
+export const ROOT_VARY_EXTRA = "Accept-Language, Cookie";
+
+/**
+ * The `redirects` of `next.config`, for the languages (`src/i18n/config.ts`):
+ *
+ * - `/en` and `/en/…` are the unprefixed addresses, permanently: English has one address per page.
+ * - `/` is negotiated, and only `/`: a reader who picked a language by hand (the cookie) goes to
+ *   that language's home page; a reader without the cookie whose `Accept-Language` prefers a
+ *   language over English goes to its home page. Temporary (307), since it depends on the reader.
+ *   Every other address means the same for everyone, so old links and caches stay right.
+ */
+export function localeRedirects(): RedirectRule[] {
+  const cookie = (value?: string): Condition => ({ type: "cookie", key: LOCALE_COOKIE, value });
+  return [
+    { source: `/${DEFAULT_LOCALE}`, destination: "/", permanent: true },
+    { source: `/${DEFAULT_LOCALE}/:path*`, destination: "/:path*", permanent: true },
+    ...PREFIXED_LOCALES.flatMap((locale: Locale): RedirectRule[] => [
+      { source: "/", destination: `/${locale}`, permanent: false, has: [cookie(locale)] },
+      {
+        source: "/",
+        destination: `/${locale}`,
+        permanent: false,
+        has: [{ type: "header", key: "accept-language", value: acceptLanguagePattern(locale) }],
+        missing: [cookie()],
+      },
+    ]),
+  ];
+}
 
 /**
  * The `Vary` of a documentation page: the request headers Next's app router varies a page on,
@@ -148,14 +216,15 @@ export function headerRules(): HeaderRule[] {
     source,
     headers: [
       { key: "Link", value: linkHeaderOf(twin) },
-      { key: "Vary", value: PAGE_VARY },
+      // `/` alone also depends on the reader's language (`localeRedirects`).
+      { key: "Vary", value: source === "/" ? `${PAGE_VARY}, ${ROOT_VARY_EXTRA}` : PAGE_VARY },
     ],
   });
   return [
     { source: "/:path((?!_next/).*)", headers: [{ key: "Link", value: linkHeaderOf() }] },
-    page("/", markdownPathOf("/")),
-    page("/docs", markdownPathOf("/docs")),
-    page(DOCS_PAGES, `${DOCS_PAGES}.md`),
+    ...PREFIXES.flatMap((prefix) =>
+      pageSources(prefix).map((each) => page(each.source, each.twin)),
+    ),
   ];
 }
 
@@ -165,11 +234,13 @@ export function headerRules(): HeaderRule[] {
  */
 export function markdownRewrites(): RewriteRule[] {
   const has = [{ type: "header" as const, key: "accept", value: MARKDOWN_ACCEPT }];
-  return [
-    { source: "/", destination: AGENT_PATHS.markdown, has },
-    { source: "/docs", destination: `${AGENT_PATHS.markdown}/docs`, has },
-    { source: DOCS_PAGES, destination: `${AGENT_PATHS.markdown}${DOCS_PAGES}`, has },
-  ];
+  return PREFIXES.flatMap((prefix) =>
+    pageSources(prefix).map(({ source }) => ({
+      source,
+      destination: `${AGENT_PATHS.markdown}${source === "/" ? "" : source}`,
+      has,
+    })),
+  );
 }
 
 /** A discovery document as the build wrote it: the body, its media type and its entity tag. */

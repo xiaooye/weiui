@@ -37,7 +37,7 @@ import { createElement } from "react";
 import ts from "typescript";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
-const DOCS_ROOT = join(process.cwd(), "src", "app", "docs");
+const DOCS_ROOT = join(process.cwd(), "src", "app", "(en)", "docs");
 const APP_ROOT = process.cwd();
 
 /** Known failures: `"<page>#<n>"` (n = index among that page's blocks, any language) -> reason. */

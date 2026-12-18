@@ -1,0 +1,322 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CheckboxDemo } from "../../../../../components/demos/CheckboxDemo";
+import { SwitchDemo } from "../../../../../components/demos/SwitchDemo";
+import { RadioGroupDemo } from "../../../../../components/demos/RadioGroupDemo";
+import { FieldDemo } from "../../../../../components/demos/FieldDemo";
+import { SelectDemo } from "../../../../../components/demos/SelectDemo";
+import { ToggleGroupDemo } from "../../../../../components/demos/ToggleGroupDemo";
+import { ButtonGroupDemo } from "../../../../../components/demos/ButtonGroupDemo";
+
+# 表单选择
+
+Checkbox、Switch、RadioGroup、Select、ToggleGroup、ButtonGroup 和 Field——无障碍的表单选择与分组控件。
+
+## Checkbox
+
+<Runtimes name="Checkbox" />
+
+<RuntimeTabs component="Checkbox" />
+
+<Preview label="Checkbox 状态">
+  <CheckboxDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Checkbox } from "@weiui/react";
+
+const [checked, setChecked] = useState(false);
+
+<Checkbox label="Accept terms and conditions" defaultChecked />
+<Checkbox label="Remember me" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+<Checkbox label="Disabled" disabled />
+```
+
+### 不确定状态
+
+三态里的“部分子项已选”模式，常用于全选列表。设置 `indeterminate`，复选框会画一条横线，并暴露 `aria-checked="mixed"`。
+
+```tsx
+import { Checkbox } from "@weiui/react";
+
+interface SelectAllProps {
+  items: string[];
+  selected: string[];
+  setSelected: (next: string[]) => void;
+}
+
+function SelectAll({ items, selected, setSelected }: SelectAllProps) {
+  const allChecked = selected.length === items.length;
+  const someChecked = selected.length > 0 && !allChecked;
+
+  return (
+    <Checkbox
+      label="Select all"
+      checked={allChecked}
+      indeterminate={someChecked}
+      onChange={(e) => setSelected(e.target.checked ? items : [])}
+    />
+  );
+}
+```
+
+<ApiReference component="Checkbox" />
+
+### 无障碍
+
+- 标签通过 `htmlFor` / `id` 关联到输入框
+- 键盘：Space 切换
+- `indeterminate` 向辅助技术暴露 `aria-checked="mixed"`
+- 支持 `aria-label`、`aria-describedby`
+
+---
+
+## Switch
+
+<Runtimes name="Switch" />
+
+<RuntimeTabs component="Switch" />
+
+<Preview label="Switch 状态">
+  <SwitchDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Switch } from "@weiui/react";
+
+// Uncontrolled
+<Switch label="Dark mode" defaultChecked />
+
+// Controlled
+const [enabled, setEnabled] = useState(false);
+
+<Switch
+  label="Notifications"
+  checked={enabled}
+  onChange={(e) => setEnabled(e.target.checked)}
+/>
+```
+
+Switch 底层是带 `role="switch"` 的原生复选框，所以 React 通常的受控/非受控规则都适用：受控时传 `checked` + `onChange`（或者 `onCheckedChange`，它拿到的是布尔值），非受控时传 `defaultChecked`。
+
+<ApiReference component="Switch" />
+
+### 无障碍
+
+- 使用 `role="switch"`，所以屏幕阅读器会正确地播报它
+- `aria-checked` 根据选中状态自动设置
+- 键盘：Space 切换
+
+---
+
+## RadioGroup
+
+<Runtimes name="RadioGroup" />
+
+<RuntimeTabs component="RadioGroup" />
+
+<Preview label="单选组">
+  <RadioGroupDemo />
+</Preview>
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@weiui/react";
+
+<RadioGroup defaultValue="a" aria-label="Fruit">
+  <RadioGroupItem value="a" label="Apple" />
+  <RadioGroupItem value="b" label="Banana" />
+  <RadioGroupItem value="c" label="Cherry" />
+</RadioGroup>
+```
+
+<ApiReference component="RadioGroup" />
+
+### 键盘
+
+- ArrowUp / ArrowDown（以及 ArrowLeft / ArrowRight）在各项之间移动焦点
+- Home / End 跳到第一项 / 最后一项
+- 选中跟随焦点：移动焦点会选中目标并触发 `onValueChange`
+- 只有选中的项（没有选中项时是第一项）可以用 Tab 到达——这就是游走 tabindex
+- 跳过禁用的项
+
+### 无障碍
+
+- 容器带 `role="radiogroup"`
+- 各项使用原生的 `<input type="radio">`，共用 `name`，自动暴露 `aria-checked`
+- 方向键游走，选中跟随焦点，符合 WAI-ARIA Authoring Practices
+
+---
+
+## Select
+
+<Runtimes name="Select" />
+
+<RuntimeTabs component="Select" />
+
+<Preview label="Select">
+  <SelectDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@weiui/react";
+
+const [lang, setLang] = useState("en");
+
+<Select value={lang} onValueChange={setLang}>
+  <SelectTrigger aria-label="Language">
+    <SelectValue placeholder="Pick a language" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="en">English</SelectItem>
+    <SelectItem value="fr">French</SelectItem>
+    <SelectItem value="de">German</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+<ApiReference component="Select" />
+
+（`disabled` 设置在 `<SelectTrigger>` / 各项上，而不是 `<Select>` 本身。）
+
+### 无障碍
+
+- 触发器是一个 `combobox`，控制着由 `option` 组成的 `listbox`（只选不输的 combobox 模式）
+- 键盘：Space/Enter 打开；方向键导航；Escape 关闭
+- `aria-expanded`、`aria-haspopup`、`aria-selected` 自动管理
+
+---
+
+## Field
+
+<Runtimes name="Field" />
+
+<RuntimeTabs component="Field" />
+
+`Field` 把标签、说明、错误消息和输入框关联在一起——它自动生成 `id`，在标签上设置 `htmlFor`，用说明 + 错误拼出 `aria-describedby`，并在有错误时切换 `aria-invalid`。使用者不需要自己管理这些。
+
+<Preview label="带说明 + 错误的 Field">
+  <FieldDemo />
+</Preview>
+
+```tsx
+import {
+  Field,
+  FieldLabel,
+  FieldDescription,
+  Input,
+} from "@weiui/react";
+
+// All ARIA wiring happens automatically
+<Field>
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" placeholder="you@example.com" />
+  <FieldDescription>We'll only use this to send receipts.</FieldDescription>
+</Field>
+
+// With an error — aria-invalid + aria-describedby update automatically
+<Field error="Please enter a valid email address">
+  <FieldLabel>Email</FieldLabel>
+  <Input type="email" defaultValue="not-an-email" />
+</Field>
+```
+
+子输入框可以是任何读取 `FieldContext` 的组件——`Input`、`Textarea`、`Select`，以及 `@weiui/react` 里的其他表单控件，都直接支持。
+
+<ApiReference component="Field" />
+
+### 无障碍
+
+- `id` 通过 `useId()` 自动生成，并应用到子输入框上
+- `FieldLabel` 得到匹配的 `htmlFor`
+- `FieldDescription` 得到一个 id，并被合并进 `aria-describedby`
+- `error` 渲染一个内联的错误区域，并在输入框上设置 `aria-invalid="true"`
+- 直接就能配合屏幕阅读器——不需要手动接 ARIA
+
+---
+
+## ToggleGroup
+
+<Runtimes name="ToggleGroup" />
+
+<RuntimeTabs component="ToggleGroup" />
+
+成组的切换按钮——单选或多选——完整支持游走 tabindex 的键盘操作。用于分段控件（视图模式、文字对齐、工具栏开关）。
+
+<Preview label="ToggleGroup 单选和多选">
+  <ToggleGroupDemo />
+</Preview>
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from "@weiui/react";
+
+{/* One active at a time */}
+<ToggleGroup type="single" defaultValue="left">
+  <ToggleGroupItem value="left">Left</ToggleGroupItem>
+  <ToggleGroupItem value="center">Center</ToggleGroupItem>
+  <ToggleGroupItem value="right">Right</ToggleGroupItem>
+</ToggleGroup>
+
+{/* Any combination active */}
+<ToggleGroup type="multiple" defaultValue={["bold"]}>
+  <ToggleGroupItem value="bold">B</ToggleGroupItem>
+  <ToggleGroupItem value="italic">I</ToggleGroupItem>
+  <ToggleGroupItem value="underline">U</ToggleGroupItem>
+</ToggleGroup>
+```
+
+### ToggleGroup 属性
+
+<ApiReference component="ToggleGroup" />
+
+### ToggleGroup 键盘与无障碍
+
+- ArrowLeft / ArrowRight（或 ArrowUp / ArrowDown）游走焦点；Home / End 跳到两端。
+- Enter / Space 切换获得焦点的项。
+- `type="single"`：`role="radiogroup"` + `role="radio"`，带 `aria-checked`。
+- `type="multiple"`：`role="group"` + `role="button"`，带 `aria-pressed`。
+- 游走 `tabindex`——只有获得焦点的（或第一个）项在 Tab 序列里。
+- 方向键导航时跳过禁用的项。
+
+---
+
+## ButtonGroup
+
+<Runtimes name="ButtonGroup" />
+
+<RuntimeTabs component="ButtonGroup" />
+
+用共享的边框把相关的按钮归成一组——在视觉上表达“这些操作是一起的”，而不强加选择语义。
+
+<Preview label="ButtonGroup">
+  <ButtonGroupDemo />
+</Preview>
+
+```tsx
+import { ButtonGroup, Button } from "@weiui/react";
+
+<ButtonGroup>
+  <Button variant="outline">Copy</Button>
+  <Button variant="outline">Cut</Button>
+  <Button variant="outline">Paste</Button>
+</ButtonGroup>
+```
+
+### ButtonGroup 无障碍
+
+- 渲染 `<div role="group">`，所以辅助技术会把这些按钮当作相关的一组来播报。
+- 从子元素看不出用途时，请配上 `aria-label`（例如 `aria-label="Clipboard actions"`）。
+- 与 `ToggleGroup` 不同，ButtonGroup 不管理选择——每个子按钮保留自己的语义和 Tab 停靠点。
+
+### ToggleGroup、ButtonGroup 与 RadioGroup
+
+| 需求                                                 | 使用             |
+|------------------------------------------------------|-----------------|
+| 从 2-5 个里选一个（视图模式、主题、尺寸）    | **ToggleGroup type="single"** 或 RadioGroup |
+| 切换多个相互独立的选项（B I U）          | **ToggleGroup type="multiple"** |
+| 从很多个（≥ 6）里选一个，或空间很窄 | Select          |
+| 一组相关而独立的操作（复制/剪切/粘贴）| **ButtonGroup** |
+| 单个布尔开关                                | Switch          |
+
+<ApiReference component="ButtonGroup" />

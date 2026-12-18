@@ -1,0 +1,186 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { InputDemo } from "../../../../../components/demos/InputDemo";
+import { InputSizesDemo } from "../../../../../components/demos/InputSizesDemo";
+import { InputAddonsDemo } from "../../../../../components/demos/InputAddonsDemo";
+import { InputStatesDemo } from "../../../../../components/demos/InputStatesDemo";
+import { InputClearableDemo } from "../../../../../components/demos/InputClearableDemo";
+import { TextareaDemo } from "../../../../../components/demos/TextareaDemo";
+import { TextareaSizesDemo } from "../../../../../components/demos/TextareaSizesDemo";
+
+# Input 与 Textarea
+
+单行（`<Input>`）和多行（`<Textarea>`）文本框，尺寸一致，带校验状态、附加元素，以及可选的清除、字符计数和 prefix / suffix 插槽。
+
+## 默认
+
+<Preview label="默认输入框">
+  <InputDemo />
+</Preview>
+
+```tsx
+<Input aria-label="Email" placeholder="Email" />
+<Input aria-label="Invalid email" invalid placeholder="Invalid email" />
+```
+
+## 尺寸
+
+`size` 属性改变字号和内边距。`sm` 和 `md` 与 WeiUI 的 44 px 目标一样高（`sm` 只有在选择启用的紧凑密度下才降到 36 px）；`lg` 是 48 px。
+
+<Preview label="Input 尺寸">
+  <InputSizesDemo />
+</Preview>
+
+```tsx
+<Input aria-label="Small" size="sm" placeholder="Small" />
+<Input aria-label="Medium" size="md" placeholder="Medium" />
+<Input aria-label="Large" size="lg" placeholder="Large" />
+```
+
+输入框在紧凑的表格或侧面板里时，用 `size="sm"`。对于主要操作（登录、结账），优先用 `size="lg"`，让它读起来像紧挨着主按钮的一个字段。
+
+## 状态
+
+输入框有四种视觉状态，由属性或原生伪类驱动：正常、无效、只读和禁用。无效状态会设置 `aria-invalid="true"`，并把焦点环染成破坏性颜色。
+
+<Preview label="Input 状态">
+  <InputStatesDemo />
+</Preview>
+
+```tsx
+<Input aria-label="Invalid" invalid placeholder="Invalid" />
+<Input aria-label="Input" readOnly value="Read-only value" />
+<Input aria-label="Disabled" disabled placeholder="Disabled" />
+```
+
+配合 `<Field>` 可以自动关联标签和错误文案——见[表单基础组件](/docs/components/form)。
+
+## 附加元素
+
+`startAddon` 和 `endAddon` 把视觉上连在一起的外壳附在两端（货币、单位、协议、静态图标）。输入框渲染在 `wui-input-group` 里。
+
+<Preview label="带附加元素的 Input">
+  <InputAddonsDemo />
+</Preview>
+
+```tsx
+import { Input } from "@weiui/react";
+import { Search } from "@weiui/icons/react";
+
+<Input aria-label="0.00" startAddon="$" endAddon="USD" placeholder="0.00" />
+<Input aria-label="example.com" startAddon="https://" placeholder="example.com" />
+<Input aria-label="Input" endAddon={<Search size={16} aria-hidden />} placeholder="Search" />
+```
+
+附加元素在视觉上贴着输入框——它们不浮在输入框里面。要把内容放进输入框内部（图标、标记），请用 `prefix` / `suffix`。
+
+## 前缀、后缀、可清除、字符计数
+
+`prefix` / `suffix` 渲染在输入框的边框之内。`clearable` 在值非空时显示一个关闭按钮。`showCount` + `maxLength` 在后缀插槽里加一个字符计数器。
+
+<Preview label="可清除、字符计数、显示密码">
+  <InputClearableDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Input } from "@weiui/react";
+
+const [name, setName] = useState("");
+const [msg, setMsg] = useState("");
+
+{/* Clearable */}
+<Input aria-label="Name" clearable value={name} onChange={e => setName(e.target.value)} />
+
+{/* Character count */}
+<Input aria-label="Message" maxLength={60} showCount value={msg} onChange={e => setMsg(e.target.value)} />
+```
+
+## 密码和搜索变体
+
+`<Input revealable type="password">` 渲染一个内置的睁眼 / 闭眼切换按钮，在 `password` 和 `text` 之间切换。按钮保持同一个名称，用 `aria-pressed` 报告状态；它有 44 × 44 px 的触控目标。
+
+```tsx
+import { Input, SearchInput } from "@weiui/react";
+
+<Input aria-label="Password" revealable type="password" placeholder="Password" />
+```
+
+`<SearchInput>` 是一个很薄的预设，把放大镜图标接成 `startAddon` 并强制 `clearable`，这样用户点一下就能清空查询。用它，而不是手工拼出同样的外壳。
+
+```tsx
+import { useState } from "react";
+import { SearchInput } from "@weiui/react";
+
+const [q, setQ] = useState("");
+
+<SearchInput aria-label="Search components" placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
+```
+
+<ApiReference component="SearchInput" />
+
+两个变体都能与 `<Field>` 组合，标签 / 提示 / 错误的关联方式与基础的 `Input` 完全相同。
+
+## Textarea
+
+<Runtimes name="Textarea" />
+
+<RuntimeTabs component="Textarea" />
+
+多行文本框，`size` 变体和状态属性与 `Input` 相同。
+
+<Preview label="Textarea 默认">
+  <TextareaDemo />
+</Preview>
+
+<Preview label="Textarea 尺寸">
+  <TextareaSizesDemo />
+</Preview>
+
+```tsx
+<Textarea aria-label="Small" size="sm" placeholder="Small" />
+<Textarea aria-label="Medium" size="md" placeholder="Medium" />
+<Textarea aria-label="Large" size="lg" placeholder="Large" />
+<Textarea aria-label="Invalid" invalid placeholder="Invalid" />
+<Textarea aria-label="Multi-line" rows={6} placeholder="Multi-line" />
+```
+
+## 用 Field 自动关联
+
+包在 `<Field>` 里，标签、提示和错误消息就会自动关联。见[表单基础组件](/docs/components/form#field)。
+
+```tsx
+import { Field, FieldLabel, FieldControl, FieldDescription, Input } from "@weiui/react";
+
+const errors: { email?: string } = {};
+
+<Field error={errors.email}>
+  <FieldLabel>Email</FieldLabel>
+  <FieldControl>
+    <Input type="email" placeholder="you@example.com" />
+  </FieldControl>
+  <FieldDescription>We'll never share your email</FieldDescription>
+</Field>
+```
+
+`<Field>` 通过 `useId()` 生成稳定的 `id`，在标签上设置 `htmlFor`，为提示和错误关联 `aria-describedby`，并在 `error` 为真值时把输入框标记为 `aria-invalid`。
+
+## Input 属性
+
+<ApiReference component="Input" />
+
+所有标准的 `<input>` 属性（`type`、`placeholder`、`value`、`defaultValue`、`onChange`、`disabled`、`readOnly`、`required` 等）都支持。
+
+## Textarea 属性
+
+<ApiReference component="Textarea" />
+
+所有标准的 `<textarea>` 属性都支持。
+
+## 无障碍
+
+- 每种尺寸都保持 44 px 的目标高度（WCAG 2.5.5）；只有选择启用的紧凑密度会把 `sm` 降到 36 px。
+- `invalid` 会设置 `aria-invalid="true"`；请配上可见的错误消息，并通过 `<Field>` 关联 `aria-describedby`。
+- 清除按钮带 `aria-label="Clear"`，可以用键盘到达——在输入组里按 Tab 就会跳到它。
+- 附加元素渲染为普通的 span——请让它们的内容保持静态、不可交互。需要可交互的尾部元素时（例如显示密码的切换、单位切换器），请用 `suffix` 配一个真正的 `<button>`。
+- `showCount` 使用 `aria-live="polite"`，所以用户输入时计数会被礼貌地播报，不会打断。
+- 焦点环是 3 px 的轮廓加焦点环颜色的边框，用 `focus-within` 画在组上，所以焦点进入输入框时整个外壳都会亮起来。

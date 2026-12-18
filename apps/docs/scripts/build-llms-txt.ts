@@ -12,9 +12,10 @@ import { buildRegistryRecords } from "./build-registry";
 import { STATIC_ENDPOINTS } from "./build-static-endpoints";
 
 // `src` is CommonJS under tsx and this folder an ES-module scope: take the exports from either shape.
-const agentReadiness = await import("../src/lib/agent-readiness");
-const { AGENT_PATHS } =
-  (agentReadiness as { default?: typeof agentReadiness }).default ?? agentReadiness;
+const from = <T>(mod: T): T => (mod as unknown as { default?: T }).default ?? mod;
+const { AGENT_PATHS } = from(await import("../src/lib/agent-readiness"));
+const { LOCALE_INFO, PREFIXED_LOCALES, DEFAULT_LOCALE } = from(await import("../src/i18n/config"));
+type Locale = import("../src/i18n/config").Locale;
 
 /**
  * Build `llms.txt` (short index) and `llms-full.txt` (inlined docs) per
@@ -39,9 +40,13 @@ export interface DocPage {
   kind: "component" | "foundation" | "guide";
   /** The components whose docs this page holds, by registry name. */
   covers: string[];
+  /** The BCP 47 tag of the text, on a page under a language's prefix. English pages leave it out. */
+  lang?: string;
+  /** On a page under a language's prefix that has no translation: the English page whose text this is. */
+  untranslatedFrom?: string;
 }
 
-const DOCS_ROOT = join(process.cwd(), "src", "app", "docs");
+const DOCS_ROOT = join(process.cwd(), "src", "app", "(en)", "docs");
 
 /** Foundation-style guide slugs we want to surface explicitly. */
 const FOUNDATION_SLUGS = new Set([
@@ -152,13 +157,16 @@ function coveredComponents(raw: string, segments: string[]): string[] {
     );
 }
 
-/** Every documentation page, read from its MDX source, sorted by URL. */
-export function readDocs(): DocPage[] {
-  const files = walk(DOCS_ROOT);
+/**
+ * Every documentation page, read from its MDX source, sorted by URL: the English pages, or with
+ * `root` another tree of the same shape (a language's translations, `src/content/<locale>/docs`).
+ */
+export function readDocs(root = DOCS_ROOT): DocPage[] {
+  const files = walk(root);
   const pages: DocPage[] = [];
   for (const file of files) {
     const raw = readFileSync(file, "utf-8");
-    const rel = relative(DOCS_ROOT, file)
+    const rel = relative(root, file)
       .replace(/\\/g, "/")
       .replace(/(^|\/)page\.mdx$/, "");
     const href = rel === "" ? "/docs" : `/docs/${rel}`;
@@ -172,6 +180,98 @@ export function readDocs(): DocPage[] {
     pages.push({ title, description, body, href, kind, covers: coveredComponents(raw, segments) });
   }
   return pages.sort((a, b) => a.href.localeCompare(b.href));
+}
+
+/**
+ * The documentation as a language's addresses serve it: every English page under the prefix
+ * (`/zh/docs/tokens`), with the translation's text where `src/content/<locale>` has one, and
+ * the English text, marked as such, where it has none.
+ */
+export function readLocalizedDocs(locale: Locale, english = readDocs()): DocPage[] {
+  const translated = new Map(
+    readDocs(join(process.cwd(), "src", "content", locale, "docs")).map((page) => [
+      page.href,
+      page,
+    ]),
+  );
+  // A link to a documentation page stays inside the language, as it does on the HTML page.
+  const inLanguage = (body: string) => {
+    const links = (text: string) => text.replace(/\]\(\/docs(?=[/)#])/g, `](/${locale}/docs`);
+    let out = "";
+    let last = 0;
+    for (const fence of body.matchAll(FENCE)) {
+      out += links(body.slice(last, fence.index)) + fence[0];
+      last = fence.index + fence[0].length;
+    }
+    return out + links(body.slice(last));
+  };
+  return english.map((page) => {
+    const own = translated.get(page.href);
+    const href = `/${locale}${page.href}`;
+    return own
+      ? {
+          ...own,
+          href,
+          kind: page.kind,
+          covers: page.covers,
+          body: inLanguage(own.body),
+          lang: LOCALE_INFO[locale].lang,
+        }
+      : {
+          ...page,
+          href,
+          body: inLanguage(page.body),
+          lang: LOCALE_INFO[DEFAULT_LOCALE].lang,
+          untranslatedFrom: page.href,
+        };
+  });
+}
+
+/** What a language's own llms.txt says around its list of pages. Chinese, for Chinese-reading agents. */
+const LOCALIZED_INDEX: Record<string, { summary: string; translated: string; rest: string }> = {
+  zh: {
+    summary:
+      "WeiUI 是一套无障碍优先的设计系统：同一个与框架无关的核心之上，提供 React、Vue、Svelte 和 Web Components 四种运行时的组件、CSS 与设计令牌，以及给编码代理用的机器可读元数据。本文件列出已有简体中文版的文档页；完整的索引、组件规范和机器可读入口见英文版 llms.txt。",
+    translated: "已翻译的页面",
+    rest: "其余页面尚未翻译：在 /zh 下访问时显示英文原文并注明，Markdown 版的 front matter 里是 `lang: en`。完整索引：",
+  },
+};
+
+/** A language's llms.txt: its translated pages, and where the complete (English) index is. */
+export function renderLocalizedIndex(locale: Locale, pages: DocPage[], siteUrl: string): string {
+  const text = LOCALIZED_INDEX[locale];
+  if (!text) throw new Error(`No llms.txt text for ${locale}: add it to LOCALIZED_INDEX`);
+  const own = pages.filter((page) => page.untranslatedFrom === undefined);
+  return [
+    `# WeiUI（${LOCALE_INFO[locale].name}）`,
+    "",
+    `> ${text.summary}`,
+    "",
+    `## ${text.translated}（${own.length} / ${pages.length}）`,
+    "",
+    ...own.map(
+      (page) =>
+        `- [${page.title}](${siteUrl}${page.href}.md)${page.description ? ` — ${page.description}` : ""}`,
+    ),
+    "",
+    `${text.rest}[llms.txt](${siteUrl}/llms.txt)、[llms-full.txt](${siteUrl}/llms-full.txt)。`,
+    "",
+  ].join("\n");
+}
+
+/** The lines of the English llms.txt that say which other languages the site has. */
+function otherLanguages(pages: DocPage[], siteUrl: string): string[] {
+  if (PREFIXED_LOCALES.length === 0) return [];
+  const out = ["## Other languages", ""];
+  for (const locale of PREFIXED_LOCALES) {
+    const localized = readLocalizedDocs(locale, pages);
+    const own = localized.filter((page) => page.untranslatedFrom === undefined).length;
+    out.push(
+      `- ${LOCALE_INFO[locale].name} (\`${LOCALE_INFO[locale].lang}\`): ${siteUrl}/${locale} — the same pages under \`/${locale}\`, ${own} of ${localized.length} translated so far (the rest show the English text and say so); its index: [${locale}/llms.txt](${siteUrl}/${locale}/llms.txt); a page's Markdown: \`/${locale}/docs/<page>.md\``,
+    );
+  }
+  out.push("");
+  return out;
 }
 
 /** What each bundled offline file is, for the index the CLI's `docs` command and the MCP resources serve. */
@@ -273,6 +373,7 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
     `- [API catalog](${siteUrl}${AGENT_PATHS.apiCatalog}) — every machine-readable entry point above (RFC 9727); [agent skills](${siteUrl}${AGENT_PATHS.skillsIndex})`,
   );
   out.push("");
+  out.push(...otherLanguages(pages, siteUrl));
   out.push(...offlineDocsSection());
   return out.join("\n");
 }
@@ -347,6 +448,14 @@ export function buildLlmsTxt(opts: BuildLlmsTxtOptions): void {
     "utf-8",
   );
   writeFileSync(join(outDir, "llms-full.txt"), publicText(renderFull(pages, siteUrl)), "utf-8");
+  for (const locale of PREFIXED_LOCALES) {
+    mkdirSync(join(outDir, locale), { recursive: true });
+    writeFileSync(
+      join(outDir, locale, "llms.txt"),
+      publicText(renderLocalizedIndex(locale, readLocalizedDocs(locale, pages), siteUrl)),
+      "utf-8",
+    );
+  }
 }
 
 // CLI entry point — invoked by the docs build pipeline.

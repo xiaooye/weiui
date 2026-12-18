@@ -1,0 +1,112 @@
+# 与 AI 代理一起构建
+
+WeiUI 既是给人用的，也是给编码代理用的。凭记忆猜属性名的代理，写出来的代码看着对、其实不对；WeiUI 给它的是事实：每个组件的机器可读描述、一个可以询问的服务器、一份按它自己的格式写的规则文件、一个检查它所写代码的工具，以及直接说出修法的诊断信息。这里的一切都出自同一个来源，也就是组件测试所依据的那份注册表和规范，所以代理读到的东西不会与代码的实际行为脱节。
+
+（在找用来构建 AI 界面的组件，比如流式聊天或工具调用审批？那是 [AI 组件](/docs/ai-components)。）
+
+## 开始：`weiui init`
+
+在你的项目里，装好包之后：
+
+```bash
+npx weiui init
+```
+
+它从 `package.json` 检测你的运行时（React、Vue、Svelte，或者用于纯 HTML 的 Elements；也可以传 `--framework`），并写入：
+
+| 文件 | 用途 |
+|------|-----|
+| `weiui.config.json` | 运行时，以及生成的令牌文件放在哪里；它的 `$schema` 是 [`/schema.json`](/schema.json) |
+| `AGENTS.md` | 给任何代理的规则（一个带标记的区块：你自己写在它周围的文字会保留） |
+| `CLAUDE.md` | 给 Claude Code 的简短版本 |
+| `.cursor/rules/weiui.mdc` | 给 Cursor 的规则文件，作用范围限定为你的运行时对应的文件类型 |
+| `.github/copilot-instructions.md` | 给 GitHub Copilot 的指令 |
+| `.claude/skills/weiui/` | 一个 Claude skill：规则、逐组件参考、AI 组件，以及如何验证 |
+
+重复运行是安全的：它只替换自己带标记的区块和自己的文件，其余一概不动，并打印出做了什么。`--dry-run` 只打印不写入；`--agents agents,claude` 只写其中几个；`--no-agent-kit` 只写配置；`weiui agent-kit` 只写这套代理文件。
+
+这些文件写的是最要紧的规则：从这一个包及其子路径导入；通过组件的属性和 `--wui-*` 令牌来设置样式，绝不在组件上用工具类；给每样东西加标签（只有图标的按钮需要名称；对话框需要标题）；受控的值需要它的变更处理函数；使用组件之前先查它真实的属性。它们告诉代理去问下面的工具，而不是靠记忆。
+
+## MCP 服务器
+
+Model Context Protocol 服务器让代理可以边干边问。把它加到你的代理配置里（Claude Desktop、Claude Code、Cursor、Windsurf、Copilot 等）：
+
+```json
+{
+  "mcpServers": {
+    "weiui": {
+      "command": "npx",
+      "args": ["-y", "@weiui/mcp"]
+    }
+  }
+}
+```
+
+八个工具：
+
+| 工具 | 代理在什么时候调用 |
+|------|-------------------------|
+| `list_components` | 需要组件名称时；可按 `category`、`runtime` 或 `stability` 筛选 |
+| `search_components` | 知道需求、不知道名称时 |
+| `get_component` | 使用组件之前：导入路径、部件、选项、无障碍说明、一个示例 |
+| `get_example` | 想要一段规范的代码示例时 |
+| `check_usage` | 写完代码之后：一个 `code` 字符串或多个 `files`；结果带行号和修法 |
+| `get_diagnostic` | 出现了某个 `WUI` 代码（用法规则或开发期诊断）时：它的含义和修法 |
+| `get_migration` | 旧的名称或属性不再通过类型检查时：现在的写法 |
+| `get_tokens` | 需要颜色、间距、圆角或阴影时：对应的 `--wui-*` 变量 |
+
+同样的文档也作为资源提供（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`），下面的 CLI 则可以离线提供。
+
+## `llms.txt` 与 Markdown
+
+给那些读网页而不是调用服务器的代理：
+
+- [`/llms.txt`](/llms.txt)：索引。WeiUI 是什么、导入规则、每个页面，以及机器可读的端点；它列出了 CLI 打包的逐组件 Markdown。
+- [`/llms-full.txt`](/llms-full.txt)：所有文档页合在一个文件里。
+- [`/schema.json`](/schema.json)、[`/custom-elements.json`](/custom-elements.json)、[`/tokens.dtcg.json`](/tokens.dtcg.json)、`/registry/<Name>.json`：每个组件的注册表条目和规范、Elements 清单和设计令牌，都是各自的标准格式。
+
+## 命令行
+
+CLI 离线回答与这些工具相同的问题，数据是它构建时带上的：
+
+```bash
+npx weiui list                       # the components, with their runtimes
+npx weiui describe Dialog            # props, parts, accessibility, an example: what get_component returns
+npx weiui docs Dialog                # the component's Markdown page; `weiui docs` lists them
+npx weiui examples Dialog            # a canonical code sample
+npx weiui check-usage src/**/*.tsx   # the usage rules below, with line numbers
+npx weiui migrate src                # the rename codemod (see "Upgrading")
+```
+
+`check-usage` 发现问题时以非零码退出，所以适合放进 pre-commit 钩子或 CI 步骤。
+
+## 用法规则
+
+`check_usage` 和 `weiui check-usage` 会报告稳定的代码、行号和修法：
+
+| 代码 | 检查什么 |
+|------|--------|
+| `WUI001` | 不是 WeiUI 组件或部件的 JSX 标签，或者把名称写错了 |
+| `WUI002` | 组件没有的属性，并给出最接近的真实名称 |
+| `WUI003` | 部件渲染在了必须包含它的部件之外 |
+| `WUI004` | 只有图标的按钮或触发器，没有 `aria-label`、`aria-labelledby` 或文字 |
+| `WUI005` | Dialog 或 Drawer 的内容没有标题部件，也没有 `aria-label` 或 `aria-labelledby` |
+| `WUI006` | 受控属性（`value`、`open`、`checked`）没有对应的 `on...Change` 处理函数 |
+| `WUI007` | 内联样式里的原始颜色值或物理方向属性 |
+| `WUI008` | `className` 里的 Tailwind 工具类 |
+| `WUI009` | 从主入口导入了重型组件，而不是从它的子路径 |
+
+## 运行时的诊断
+
+在开发环境里，组件会报告它们自己修不了的问题：缺少可访问名称、受控的值没有处理函数、两条消息共用一个 id、确认组件没有播报器。每条消息都有代码、问题是什么、怎么修，以及指向[对应条目](/docs/diagnostics)的链接（核心和组件是 `WUI101` 到 `WUI108`，AI 组件是 `WUI201` 到 `WUI210`）。在生产环境里它们不出声并被移除（一个例外：渲染在根组件之外的部件，`WUI101`，仍然会抛出错误）；在开发环境里，任何代码都可以用 `configureDiagnostics` 关闭。运行你的测试或开发服务器的代理能看到它们，`get_diagnostic` 可以解释它遇到的任何代码。
+
+## 这套东西管用吗？评估集
+
+`evals/` 里有 48 个可以交给代理的任务（“加一个删除前确认的对话框”“做一个带校验的设置表单”），以及一个不需要模型的评分器：它对答案做类型检查（React 和 Vue），运行 `check-usage`（React），查找原始颜色值、物理方向属性和非公开导入，在 jsdom 里按角色走一遍任务的场景步骤，出现任何开发期诊断就判失败，最后按通过的检查所占比例打分。任务在四种条件下运行：`bare`、`kit`（代理文件）、`mcp`（服务器）和 `kit+mcp`。任务集和评分器已经有了，也经过测试；**但还没有用模型实际跑过**，所以仓库对这套东西到底有多大帮助不作任何声明。实际运行它在[路线图](https://github.com/xiaooye/weiui/blob/main/ROADMAP.md)上。
+
+## 延伸阅读
+
+- [组件](/docs/components)：目录，以及每个组件有哪些运行时。
+- [诊断信息](/docs/diagnostics)：每一个 `WUI` 代码。
+- [升级到一致的 API](/docs/migration/upgrading)：重命名和 codemod。
+- [CLI 参考](/docs/cli)。

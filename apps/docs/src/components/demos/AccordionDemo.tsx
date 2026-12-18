@@ -14,7 +14,7 @@ export function AccordionDemo() {
       <AccordionItem value="faq-2">
         <AccordionTrigger>Is it accessible?</AccordionTrigger>
         <AccordionContent>
-          Yes — WCAG AAA contrast with full keyboard and screen-reader support.
+          Yes — WCAG 2.2 AA, with full keyboard and screen-reader support.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="faq-3">

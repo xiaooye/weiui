@@ -1,0 +1,94 @@
+import { ComponentPreview } from "../../../../../components/ComponentPreview";
+import { AccordionDemo } from "../../../../../components/demos/AccordionDemo";
+
+# Accordion
+
+<Runtimes name="Accordion" />
+
+<RuntimeTabs component="Accordion" />
+
+可折叠的内容分节——单个展开或多个展开两种模式。
+
+<ComponentPreview label="Accordion">
+  <AccordionDemo />
+</ComponentPreview>
+
+---
+
+```tsx
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
+
+<Accordion type="single">
+  <AccordionItem value="faq-1">
+    <AccordionTrigger>What is WeiUI?</AccordionTrigger>
+    <AccordionContent>
+      A business-level design system with CSS, headless, and styled React layers.
+    </AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="faq-2">
+    <AccordionTrigger>Is it accessible?</AccordionTrigger>
+    <AccordionContent>
+      Yes — WCAG 2.2 AA, with full keyboard and screen-reader support.
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+
+// Multiple expand
+<Accordion type="multiple" defaultValue={["item-1"]}>
+  ...
+</Accordion>
+```
+
+### 受控的展开状态
+
+`single` 和 `multiple` 两种模式都接受受控的 `value` 加 `onValueChange`。`value` 始终是 `string[]`——在 `single` 模式下它最多只有一项（用空数组表示全部收起）。
+
+```tsx
+import { useState } from "react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
+
+// single — controlled
+const [open, setOpen] = useState<string[]>(["faq-1"]);
+
+<Accordion type="single" value={open} onValueChange={setOpen}>
+  <AccordionItem value="faq-1">
+    <AccordionTrigger>First</AccordionTrigger>
+    <AccordionContent>One open at a time.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
+```tsx
+import { useState } from "react";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@weiui/react";
+
+// multiple — controlled
+const [open, setOpen] = useState<string[]>(["faq-1", "faq-2"]);
+
+<Accordion type="multiple" value={open} onValueChange={setOpen}>
+  <AccordionItem value="faq-1">
+    <AccordionTrigger>First</AccordionTrigger>
+    <AccordionContent>Any number can be open.</AccordionContent>
+  </AccordionItem>
+  <AccordionItem value="faq-2">
+    <AccordionTrigger>Second</AccordionTrigger>
+    <AccordionContent>Also open.</AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
+### 键盘
+
+- ArrowDown / ArrowUp 在触发器之间移动焦点（到边界时循环）
+- Home / End 跳到第一个 / 最后一个触发器
+- Enter / Space 切换获得焦点的条目
+- 导航时跳过禁用的条目
+
+<ApiReference component="Accordion" />
+
+### 无障碍
+
+- 触发器使用 `aria-expanded` 和 `aria-controls`
+- 内容使用 `role="region"`
+- 方向键在触发器之间游走，Home/End 跳转，到边缘时循环
+- 展开时箭头图标旋转（遵循 `prefers-reduced-motion`）

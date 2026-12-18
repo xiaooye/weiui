@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import remarkPageMetadata, { summarize } from "../remark-page-metadata.mjs";
 
-const PAGES = join(process.cwd(), "src", "app");
+const PAGES = join(process.cwd(), "src", "app", "(en)");
 
 /** MDX's compiler, which the app only reaches through its loader. */
 async function compiler(): Promise<(source: string) => Promise<string>> {

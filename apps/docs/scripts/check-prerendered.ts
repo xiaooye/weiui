@@ -49,6 +49,10 @@ export interface BuildCheck {
   nextDir: string;
   publicDir: string;
   routes: readonly string[];
+  /** The pages the sitemap must list, when not all of `routes`: a page shown untranslated under a language's address is prerendered but not listed. */
+  sitemapRoutes?: readonly string[];
+  /** What `<html lang>` must say for a route; routes it leaves out are not checked. */
+  langOf?: (route: string) => string | undefined;
   siteUrl: string;
   /** The minimum minimum, for a made-up build in a test. */
   endpointMinimum?: Readonly<Record<string, number>>;
@@ -83,6 +87,9 @@ export function checkBuild(options: BuildCheck): BuildReport {
     }
     if (/Expected component/.test(html))
       problems.push(`${route}: an unresolved MDX component is in the HTML`);
+    const lang = options.langOf?.(route);
+    if (lang !== undefined && !new RegExp(`<html[^>]*\\slang="${lang}"`).test(html))
+      problems.push(`${route}: <html> does not say lang="${lang}"`);
     if (!/<title>[^<]{3,}<\/title>/.test(html)) problems.push(`${route}: no <title>`);
     if (!/<meta name="description" content="[^"]{20,}"/.test(html))
       problems.push(`${route}: no meta description`);
@@ -92,7 +99,7 @@ export function checkBuild(options: BuildCheck): BuildReport {
   if (!existsSync(sitemap)) problems.push("/sitemap.xml: not built");
   else {
     const xml = readFileSync(sitemap, "utf8");
-    for (const route of options.routes)
+    for (const route of options.sitemapRoutes ?? options.routes)
       if (!xml.includes(`<loc>${options.siteUrl}${route}</loc>`))
         problems.push(`/sitemap.xml: lacks ${route}`);
   }
@@ -121,12 +128,26 @@ if (isMain) {
   // `src/lib` is CommonJS under tsx and this folder an ES-module scope (see package.json here): take each export from either shape.
   const from = <T>(mod: T): T => (mod as unknown as { default?: T }).default ?? mod;
   const { listRoutes } = from(await import("../src/lib/routes"));
+  const { localizedRoutes } = from(await import("../src/lib/routes"));
   const { siteConfig } = from(await import("../src/lib/site-config"));
+  const { LOCALE_INFO, PREFIXED_LOCALES, localeOfPath, stripLocale } = from(
+    await import("../src/i18n/config"),
+  );
+  const { isTranslated } = from(await import("../src/i18n/content"));
   const root = process.cwd();
+  const english = listRoutes(join(root, "src", "app"));
+  // Every language's pages are prerendered; the sitemap lists the ones a language has translated.
+  const routes = [
+    ...english,
+    ...PREFIXED_LOCALES.flatMap((locale) => localizedRoutes(english, locale)),
+  ];
   const report = checkBuild({
-    nextDir: join(root, ".next"),
+    // The same folder `next.config.ts` builds into.
+    nextDir: join(root, process.env.NEXT_DIST_DIR ?? ".next"),
     publicDir: join(root, "public"),
-    routes: listRoutes(join(root, "src", "app")),
+    routes,
+    sitemapRoutes: routes.filter((route) => isTranslated(stripLocale(route), localeOfPath(route))),
+    langOf: (route) => LOCALE_INFO[localeOfPath(route)].lang,
     siteUrl: siteConfig.url,
   });
   if (report.problems.length > 0) {

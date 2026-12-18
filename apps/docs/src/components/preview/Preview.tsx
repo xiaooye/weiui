@@ -17,7 +17,9 @@ import {
 } from "@weiui/react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { PALETTE_ITEMS } from "../../app/composer/lib/component-tree";
+import { PALETTE_ITEMS } from "../../app/(en)/composer/lib/component-tree";
+import { useMessages } from "../../i18n/client";
+import { format } from "../../i18n/index";
 import { PreviewFrame } from "./PreviewFrame";
 
 export interface PreviewProps {
@@ -36,6 +38,8 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   const [theme, setTheme] = useState<"inherit" | "light" | "dark">("inherit");
   const [dir, setDir] = useState<"ltr" | "rtl">("ltr");
   const [viewport, setViewport] = useState<ViewportPreset>("100%");
+  const messages = useMessages();
+  const t = messages.preview;
 
   const isComposable = component !== undefined && PALETTE_ITEMS.some((p) => p.type === component);
 
@@ -62,9 +66,9 @@ export function Preview({ children, code, label, component }: PreviewProps) {
             </Text>
           )}
           {code ? (
-            <TabsList aria-label={label ? `${label} view` : "Preview view"}>
-              <TabsTrigger value="preview">Preview</TabsTrigger>
-              <TabsTrigger value="code">Code</TabsTrigger>
+            <TabsList aria-label={label ? format(t.view, { label }) : t.defaultView}>
+              <TabsTrigger value="preview">{t.tabPreview}</TabsTrigger>
+              <TabsTrigger value="code">{t.tabCode}</TabsTrigger>
             </TabsList>
           ) : null}
           <Stack direction="row" gap={2} wrap className="wui-preview__actions">
@@ -77,11 +81,11 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setTheme(next as "inherit" | "light" | "dark");
                   }}
-                  label="Theme"
+                  label={t.theme}
                 >
-                  <ToggleGroupItem value="inherit">Auto</ToggleGroupItem>
-                  <ToggleGroupItem value="light">Light</ToggleGroupItem>
-                  <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
+                  <ToggleGroupItem value="inherit">{t.themeAuto}</ToggleGroupItem>
+                  <ToggleGroupItem value="light">{t.themeLight}</ToggleGroupItem>
+                  <ToggleGroupItem value="dark">{t.themeDark}</ToggleGroupItem>
                 </ToggleGroup>
                 <ToggleGroup
                   type="single"
@@ -90,7 +94,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setDir(next as "ltr" | "rtl");
                   }}
-                  label="Direction"
+                  label={t.direction}
                 >
                   <ToggleGroupItem value="ltr">LTR</ToggleGroupItem>
                   <ToggleGroupItem value="rtl">RTL</ToggleGroupItem>
@@ -102,9 +106,9 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                     const next = Array.isArray(v) ? v[0] : v;
                     if (next) setViewport(next as ViewportPreset);
                   }}
-                  label="Viewport"
+                  label={t.viewport}
                 >
-                  <ToggleGroupItem value="100%">Full</ToggleGroupItem>
+                  <ToggleGroupItem value="100%">{t.viewportFull}</ToggleGroupItem>
                   <ToggleGroupItem value="768">768</ToggleGroupItem>
                   <ToggleGroupItem value="375">375</ToggleGroupItem>
                 </ToggleGroup>
@@ -118,12 +122,14 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                     size="sm"
                     iconOnly
                     onClick={onCopy}
-                    aria-label={copied ? "Copied" : "Copy code"}
+                    aria-label={copied ? messages.code.copied : messages.code.copy}
                   >
                     <span aria-hidden="true">{copied ? "\u2713" : "\u29C9"}</span>
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>{copied ? "Copied" : "Copy code"}</TooltipContent>
+                <TooltipContent>
+                  {copied ? messages.code.copied : messages.code.copy}
+                </TooltipContent>
               </Tooltip>
             )}
             {isComposable ? (
@@ -134,7 +140,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 }`}
                 className="wui-preview__edit-link"
               >
-                Edit in Composer <span aria-hidden="true">→</span>
+                {t.editInComposer} <span aria-hidden="true">→</span>
               </Link>
             ) : null}
           </Stack>
@@ -145,6 +151,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
               <PreviewFrame
                 theme={theme === "inherit" ? "system" : theme}
                 dir={dir}
+                title={label ? `${t.frameTitle}: ${label}` : t.frameTitle}
                 width={viewport === "100%" ? "100%" : Number(viewport)}
               >
                 {children}

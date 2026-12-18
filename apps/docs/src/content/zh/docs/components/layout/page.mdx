@@ -1,0 +1,276 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ContainerDemo } from "../../../../../components/demos/ContainerDemo";
+import { StackDemo } from "../../../../../components/demos/StackDemo";
+import { GridDemo } from "../../../../../components/demos/GridDemo";
+import { DividerDemo } from "../../../../../components/demos/DividerDemo";
+import { SpacerDemo } from "../../../../../components/demos/SpacerDemo";
+import { AspectRatioDemo } from "../../../../../components/demos/AspectRatioDemo";
+import { SplitterDemo } from "../../../../../components/demos/SplitterDemo";
+
+# 布局
+
+Container、Stack、Grid、Divider、Spacer、AspectRatio 和 Splitter——七个用来搭建页面结构的布局基础组件。
+
+---
+
+## Container
+
+<Runtimes name="Container" />
+
+<RuntimeTabs component="Container" />
+
+用最大宽度和水平内边距把内容水平居中。
+
+<Preview label="Container——默认、窄、阅读宽度">
+  <ContainerDemo />
+</Preview>
+
+```tsx
+import { Container } from "@weiui/react";
+
+<Container>
+  <p>Centered content with max-width</p>
+</Container>
+
+// Override max-width
+<Container maxWidth="600px">
+  <p>Narrower container</p>
+</Container>
+```
+
+<ApiReference component="Container" />
+
+---
+
+## Stack
+
+<Runtimes name="Stack" />
+
+<RuntimeTabs component="Stack" />
+
+一个 flex 容器，把子元素纵向（默认）或横向堆叠。
+
+<Preview label="Stack——纵向、横向、换行">
+  <StackDemo />
+</Preview>
+
+```tsx
+import { Stack } from "@weiui/react";
+
+// Vertical stack (default)
+<Stack gap={4}>
+  <div>Item 1</div>
+  <div>Item 2</div>
+  <div>Item 3</div>
+</Stack>
+
+// Horizontal row
+<Stack direction="row" gap={2}>
+  <div>Left</div>
+  <div>Right</div>
+</Stack>
+
+// Wrapping row
+<Stack direction="row" wrap gap={2}>
+  <div>Tag 1</div>
+  <div>Tag 2</div>
+  <div>Tag 3</div>
+</Stack>
+```
+
+<ApiReference component="Stack" />
+
+---
+
+## Grid
+
+<Runtimes name="Grid" />
+
+<RuntimeTabs component="Grid" />
+
+一个 CSS 网格容器，列数和间距可配置。
+
+<Preview label="Grid——等宽列 + 自定义模板">
+  <GridDemo />
+</Preview>
+
+```tsx
+import { Grid } from "@weiui/react";
+
+// 3-column equal grid
+<Grid columns={3} gap={4}>
+  <div>Cell 1</div>
+  <div>Cell 2</div>
+  <div>Cell 3</div>
+</Grid>
+
+// Custom column template
+<Grid columns="1fr 2fr" gap={4}>
+  <div>Narrow</div>
+  <div>Wide</div>
+</Grid>
+```
+
+<ApiReference component="Grid" />
+
+---
+
+## Divider
+
+<Runtimes name="Divider" />
+
+<RuntimeTabs component="Divider" />
+
+水平或垂直的分隔线。
+
+<Preview label="Divider——水平 + 垂直">
+  <DividerDemo />
+</Preview>
+
+```tsx
+import { Divider } from "@weiui/react";
+
+// Horizontal (default)
+<Divider />
+
+// Vertical
+<Stack direction="row">
+  <div>Left</div>
+  <Divider orientation="vertical" />
+  <div>Right</div>
+</Stack>
+```
+
+<ApiReference component="Divider" />
+
+---
+
+## Spacer
+
+<Runtimes name="Spacer" />
+
+<RuntimeTabs component="Spacer" />
+
+一个弹性的空白元素，填满可用的 flex 空间。
+
+<Preview label="Spacer——在条目之间弹性填充">
+  <SpacerDemo />
+</Preview>
+
+```tsx
+import { Stack, Spacer } from "@weiui/react";
+
+<Stack direction="row">
+  <div>Logo</div>
+  <Spacer />
+  <div>Actions</div>
+</Stack>
+```
+
+### 属性
+
+Spacer 不接收属性——它渲染一个带 `flex: 1 1 auto` 的 `<div>`，吸收剩余的空间。
+
+---
+
+<ApiReference component="Spacer" />
+
+## AspectRatio
+
+<Runtimes name="AspectRatio" />
+
+<RuntimeTabs component="AspectRatio" />
+
+把子元素约束在给定的宽高比内。
+
+<Preview label="AspectRatio——16:9、4:3、1:1">
+  <AspectRatioDemo />
+</Preview>
+
+```tsx
+import { AspectRatio } from "@weiui/react";
+
+// 16:9 (default)
+<AspectRatio>
+  <img src="/hero.jpg" alt="Hero" />
+</AspectRatio>
+
+// 4:3
+<AspectRatio ratio={4 / 3}>
+  <img src="/photo.jpg" alt="Photo" />
+</AspectRatio>
+
+// Square
+<AspectRatio ratio={1}>
+  <img src="/avatar.jpg" alt="Avatar" />
+</AspectRatio>
+```
+
+<ApiReference component="AspectRatio" />
+
+---
+
+## Splitter
+
+<Runtimes name="Splitter" />
+
+<RuntimeTabs component="Splitter" />
+
+可调整大小的分栏，水平或垂直。每一栏是一个 `SplitterPanel`；除最后一栏外，每一栏后面都有一个可拖动、也支持方向键的手柄。用于代码编辑器、带有希望用户能拉宽的侧栏的仪表盘，或者与源码并排的预览。
+
+<Preview label="Splitter——水平分栏">
+  <SplitterDemo />
+</Preview>
+
+```tsx
+import { Splitter, SplitterPanel } from "@weiui/react";
+
+<div style={{ height: 400 }}>
+  <Splitter defaultSizes={[60, 40]}>
+    <SplitterPanel>Left panel</SplitterPanel>
+    <SplitterPanel>Right panel</SplitterPanel>
+  </Splitter>
+</div>
+
+<Splitter orientation="vertical">
+  <SplitterPanel minSize={20}>Top</SplitterPanel>
+  <SplitterPanel>Bottom</SplitterPanel>
+</Splitter>
+```
+
+### 受控的尺寸
+
+两栏都可以通过 `sizes` + `onSizesChange` 从外部控制。尺寸是一个百分比数组，总和必须是 100。
+
+```tsx
+import { useState } from "react";
+import { Splitter, SplitterPanel } from "@weiui/react";
+
+const [sizes, setSizes] = useState<number[]>([30, 70]);
+
+<Splitter sizes={sizes} onSizesChange={setSizes}>
+  <SplitterPanel>Navigation</SplitterPanel>
+  <SplitterPanel>Editor</SplitterPanel>
+</Splitter>
+```
+
+### Splitter 属性
+
+<ApiReference component="Splitter" />
+
+### Splitter 无障碍
+
+- 手柄带 `role="separator"`，以及 `aria-orientation`、`aria-valuenow`、`aria-valuemin`、`aria-valuemax`。
+- 方向键以 5% 为一步调整大小（水平用 Left/Right；垂直用 Up/Down）。
+- 每个 `SplitterPanel` 的 `minSize`（默认 10）和 `maxSize` 限定它的尺寸——分隔条会停在允许的范围内。
+- 手柄上会画出焦点环，所以键盘用户能看到拖动的目标。
+
+---
+
+## 无障碍
+
+- 七个基础组件都渲染语义化的 HTML 并透传 `...props`，所以可以直接传入 `role`、`aria-*` 和 `data-*` 属性。
+- `Divider` 是一个 `<hr>`：它有 `separator` 角色，`aria-orientation` 跟随 `orientation`。要让一条纯视觉的线不进入无障碍树，请传 `role="presentation"`（属性会透传到元素上）。
+- 布局基础组件使用 CSS 逻辑属性（`padding-inline-*`、`margin-block-*`），所以 RTL 文档不需要额外配置就能正确镜像。
+- `AspectRatio` 使用原生的 `aspect-ratio` CSS 属性，而不是 padding 的技巧，所以里面的媒体在任何缩放级别下都保持清晰。
+- `Splitter` 可以用键盘调整大小；不用鼠标的用户不会被困在默认的分栏比例上。

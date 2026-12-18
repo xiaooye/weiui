@@ -14,6 +14,8 @@
 /public/webmcp.js
 /public/offline-docs.json
 /public/agent-skills/
+# Each other language's llms.txt, search index and Markdown twins (build-llms-txt, build-search-index, build-agent-readiness)
+/public/zh/
 
 # The API reference data (scripts/build-api-reference.ts): read from the specification, the React types and the runtimes' fixtures
 /src/generated/

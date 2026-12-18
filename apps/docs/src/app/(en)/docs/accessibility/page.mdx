@@ -1,0 +1,150 @@
+# Accessibility
+
+WeiUI is built with accessibility as a first-class concern. Its own parts are held to WCAG 2.2 AA, and ship defaults for keyboard navigation, screen readers, and motion preferences. What exactly is guaranteed, and what is not, is in the [accessibility statement](/docs/accessibility-statement); this page is how to keep it when you build with the components.
+
+## Contrast Standards
+
+| Kind of pair | Ratio |
+|--------------|-------|
+| Text: the foregrounds and each accent's text step, on every surface | ≥ 7:1 |
+| Accent: fills on the surfaces, and the on-color text on a fill | ≥ 4.5:1 |
+| Non-text: control borders and the focus ring | ≥ 3:1 |
+| Decorative borders, disabled states | none |
+
+The token build measures every such pair in light and dark and fails on any below its ratio (see [Theming](/docs/theming#contrast-by-construction)). Override tokens carefully — a custom `--wui-color-primary` set by hand is not checked; `createTheme` is.
+
+## Touch Targets
+
+Every interactive element is at least 44×44 CSS pixels on every pointer (`--wui-size-target`), which meets WCAG 2.5.5 (AAA) and so 2.5.8. A page can opt a subtree into the 24 px minimum of 2.5.8 with `data-wui-density="compact"`, and only where no touch input exists. See [Theming](/docs/theming#density-and-the-44-px-target). What is guaranteed and how it is tested is in the [accessibility statement](/docs/accessibility-statement).
+
+```css
+/* Built into every interactive component */
+.wui-button {
+  min-block-size: var(--wui-size-target); /* 44px */
+  min-inline-size: var(--wui-size-target);
+}
+```
+
+## Focus Indicators
+
+Focusable elements get a focus ring: a `3px` outline in the ring color, `2px` away from the element. The ring token is held to 3:1 against every surface.
+
+```css
+/* Applied globally, in the wui-base layer */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--wui-color-ring);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+```
+
+The `:focus-visible` pseudo-class is used rather than `:focus` so the ring only appears during keyboard navigation, not on mouse click.
+
+## Keyboard Navigation
+
+WeiUI components follow the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) keyboard patterns:
+
+| Component | Keys |
+|-----------|------|
+| Button | `Enter`, `Space` to activate |
+| Tabs | `Arrow Left/Right` to switch, `Home/End` for first/last |
+| Dialog | `Escape` to close, focus trapped inside while open |
+| Menu | `Arrow Up/Down` to navigate, `Enter` to select, `Escape` to close |
+| Select | `Arrow Up/Down` to navigate options |
+| Checkbox | `Space` to toggle |
+| Radio group | `Arrow Up/Down/Left/Right` to change selection |
+
+## Screen Reader Support
+
+Components ship with the appropriate ARIA roles, states, and properties. You do not need to add `role` or `aria-*` attributes manually for standard usage.
+
+```html
+<!-- Role and state managed automatically -->
+<button class="wui-button wui-button--solid" aria-busy="true">
+  <span class="wui-spinner" aria-hidden="true"></span>
+  Loading...
+</button>
+
+<!-- Required field announced correctly -->
+<label for="email">Email <span aria-hidden="true">*</span></label>
+<input id="email" class="wui-input" type="email"
+       aria-required="true" aria-describedby="email-error" />
+<span id="email-error" class="wui-field__error" role="alert">
+  Please enter a valid email address.
+</span>
+```
+
+### Live-region announcer
+
+For imperative announcements — copy-to-clipboard success, async save confirmations, form submissions — use the `announce` helper from `@weiui/react/headless`. It creates (once) a visually-hidden live region and writes your message into it, so assistive technology reads it aloud without moving focus.
+
+```tsx
+import { announce } from "@weiui/react/headless";
+
+async function onCopy(value: string) {
+  await navigator.clipboard.writeText(value);
+  announce("Copied to clipboard");
+}
+
+// Use "assertive" for urgent errors that should interrupt the current read-out.
+announce("Save failed — try again", "assertive");
+```
+
+The first call mounts a `<div role="status" aria-live="polite">` (or `role="alert" aria-live="assertive"`) on `document.body`. Subsequent calls reuse the same node so screen readers stay in sync with repeated updates.
+
+## Motion Preferences
+
+All animations and transitions respect `prefers-reduced-motion`. When the user has asked for reduced motion, nothing moves or scales: only opacity and colors change, in a short fade, and keyframe animations stop unless a component names a non-moving replacement (the spinner pulses in place). `data-wui-motion="off"` on any ancestor removes every transition and animation. See [Theming](/docs/theming#motion-full-reduced-off).
+
+```css
+/* Built into the wui-base layer */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    transition-property:
+      opacity, color, background-color, border-color, outline-color, text-decoration-color, fill,
+      stroke !important;
+    animation-name: var(--wui-motion-reduced-animation, none) !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+## Semantic HTML
+
+The CSS layer is designed to augment semantic HTML — not replace it. Use the right element for the job and add a WeiUI class for styling:
+
+```html
+<!-- Good: semantic element + WeiUI class -->
+<button class="wui-button wui-button--solid">Submit</button>
+<nav aria-label="Main navigation">...</nav>
+<main>...</main>
+
+<!-- Avoid: non-semantic element -->
+<div class="wui-button" onclick="...">Submit</div>
+```
+
+## Testing Checklist
+
+Before shipping a component or page, verify:
+
+- All text meets contrast requirements (use browser DevTools or [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/))
+- All interactive elements are reachable and operable by keyboard alone
+- Focus is visible at all times during keyboard navigation
+- Screen reader announces correct role, state, and name for each interactive element
+- Animations are suppressed under `prefers-reduced-motion: reduce`
+- Touch targets are at least 44×44px (24×24px only inside an opted-in compact area)
+- Form fields have associated labels and error messages linked via `aria-describedby`
+
+## Per-component testing checklist
+
+What follows is not written by hand. For each component it lists the behavior scenarios WeiUI
+runs against every runtime that has the component (`packages/scenarios` in the repository), so a
+line here is a check that runs. Use it as the list of behaviors to confirm again in your own page,
+where your labels, your content and your surrounding layout are part of the result. A scenario
+checks keys, focus, names, roles and states; it does not check what a screen reader says (see the
+[accessibility statement](/docs/accessibility-statement#what-is-not-verified)).
+
+<ScenarioChecklists />

@@ -1,6 +1,7 @@
 "use client";
 import { Container, Divider, Heading, Link, Stack, Text } from "@weiui/react";
 import NextLink from "next/link";
+import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { siteConfig } from "../../lib/site-config";
 
 interface FooterLink {
@@ -9,29 +10,11 @@ interface FooterLink {
   external?: boolean;
 }
 
-const DOCS_LINKS: FooterLink[] = [
-  { href: "/docs/getting-started", label: "Installation" },
-  { href: "/docs/components", label: "Components" },
-  { href: "/docs/typography", label: "Typography" },
-  { href: "/docs/colors", label: "Colors" },
-];
-
-const TOOL_LINKS: FooterLink[] = [
-  { href: "/playground", label: "Playground" },
-  { href: "/composer", label: "Composer" },
-  { href: "/themes", label: "Theme Builder" },
-];
-
-const PROJECT_LINKS: FooterLink[] = [
-  { href: siteConfig.githubUrl, label: "GitHub", external: true },
-  { href: "/docs/changelog", label: "Changelog" },
-  { href: "/docs/migration", label: "Migration" },
-];
-
 function LinkColumn({ title, links, id }: { title: string; links: FooterLink[]; id: string }) {
+  const localized = useLocalizedHref();
   return (
     <Stack direction="column" gap={3} aria-labelledby={id}>
-      <Heading level={4} id={id} className="wui-home-footer__col-title">
+      <Heading level={3} id={id} className="wui-home-footer__col-title">
         {title}
       </Heading>
       <Stack direction="column" gap={2}>
@@ -42,7 +25,7 @@ function LinkColumn({ title, links, id }: { title: string; links: FooterLink[]; 
             </Link>
           ) : (
             <Link key={link.href} asChild underline="hover">
-              <NextLink href={link.href}>{link.label}</NextLink>
+              <NextLink href={localized(link.href)}>{link.label}</NextLink>
             </Link>
           ),
         )}
@@ -52,6 +35,24 @@ function LinkColumn({ title, links, id }: { title: string; links: FooterLink[]; 
 }
 
 export function Footer() {
+  const messages = useMessages();
+  const t = messages.home.footer;
+  const DOCS_LINKS: FooterLink[] = [
+    { href: "/docs/getting-started", label: t.installation },
+    { href: "/docs/components", label: t.components },
+    { href: "/docs/typography", label: t.typography },
+    { href: "/docs/colors", label: t.colors },
+  ];
+  const TOOL_LINKS: FooterLink[] = [
+    { href: "/playground", label: t.playground },
+    { href: "/composer", label: t.composer },
+    { href: "/themes", label: t.themeBuilder },
+  ];
+  const PROJECT_LINKS: FooterLink[] = [
+    { href: siteConfig.githubUrl, label: t.github, external: true },
+    { href: "/docs/changelog", label: t.changelog },
+    { href: "/docs/migration", label: t.migration },
+  ];
   return (
     <footer className="wui-home-footer">
       <Container maxWidth="72rem" className="wui-home-footer__inner">
@@ -70,20 +71,20 @@ export function Footer() {
                 </Text>
               </Stack>
               <Text size="sm" color="muted">
-                {siteConfig.description}
+                {messages.site.description}
               </Text>
             </Stack>
-            <LinkColumn title="Docs" links={DOCS_LINKS} id="wui-footer-docs-heading" />
-            <LinkColumn title="Tools" links={TOOL_LINKS} id="wui-footer-tools-heading" />
-            <LinkColumn title="Project" links={PROJECT_LINKS} id="wui-footer-project-heading" />
+            <LinkColumn title={t.docs} links={DOCS_LINKS} id="wui-footer-docs-heading" />
+            <LinkColumn title={t.tools} links={TOOL_LINKS} id="wui-footer-tools-heading" />
+            <LinkColumn title={t.project} links={PROJECT_LINKS} id="wui-footer-project-heading" />
           </Stack>
           <Divider />
           <Stack direction="row" gap={4} wrap className="wui-home-footer__bottom">
             <Text size="sm" color="muted">
-              {"\u00A9"} 2026 WeiUI. MIT License.
+              {t.copyright}
             </Text>
             <Text size="sm" color="muted">
-              Made with WeiUI.
+              {t.madeWith}
             </Text>
           </Stack>
         </Stack>

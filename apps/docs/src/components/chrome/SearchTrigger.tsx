@@ -3,6 +3,7 @@
 import { Button, Kbd, Text } from "@weiui/react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useMessages } from "../../i18n/client";
 
 const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.CommandPalette), {
   ssr: false,
@@ -10,6 +11,7 @@ const CommandPalette = dynamic(() => import("./CommandPalette").then((m) => m.Co
 
 export function SearchTrigger() {
   const [open, setOpen] = useState(false);
+  const messages = useMessages();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -28,12 +30,12 @@ export function SearchTrigger() {
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        aria-label="Search docs (Cmd+K)"
+        aria-label={messages.search.triggerLabel}
         className="wui-docs-search-trigger"
         endIcon={<Kbd>{"\u2318K"}</Kbd>}
       >
         <Text as="span" size="sm" color="muted">
-          Search
+          {messages.search.trigger}
         </Text>
       </Button>
       <CommandPalette open={open} onClose={() => setOpen(false)} />

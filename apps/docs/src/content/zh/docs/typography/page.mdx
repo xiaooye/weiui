@@ -1,0 +1,61 @@
+# 字体排印
+
+WeiUI 提供三组字体栈，以 CSS 变量的形式给出：
+
+- `--wui-font-family-sans` —— **Inter**（正文、界面、长文）
+- `--wui-font-family-display` —— 默认是 **Inter**（首屏和展示性标题）；本站把它设成了 **Instrument Serif**
+- `--wui-font-family-mono` —— **JetBrains Mono**（代码）
+
+令牌只写出字体族的名字，不负责加载字体文件。请自行加载，或者把这些变量改成你使用的字体。
+
+## 字号
+
+| 令牌 | 值 | 示例 |
+|-------|-------|---------|
+| `--wui-font-size-xs` | 12px | <span style={{ fontSize: "var(--wui-font-size-xs)" }}>The quick brown fox</span> |
+| `--wui-font-size-sm` | 14px | <span style={{ fontSize: "var(--wui-font-size-sm)" }}>The quick brown fox</span> |
+| `--wui-font-size-base` | 16px | <span style={{ fontSize: "var(--wui-font-size-base)" }}>The quick brown fox</span> |
+| `--wui-font-size-lg` | 18px | <span style={{ fontSize: "var(--wui-font-size-lg)" }}>The quick brown fox</span> |
+| `--wui-font-size-xl` | 20px | <span style={{ fontSize: "var(--wui-font-size-xl)" }}>The quick brown fox</span> |
+| `--wui-font-size-2xl` | 24px | <span style={{ fontSize: "var(--wui-font-size-2xl)" }}>The quick brown fox</span> |
+| `--wui-font-size-3xl` | 30px | <span style={{ fontSize: "var(--wui-font-size-3xl)" }}>The quick brown fox</span> |
+| `--wui-font-size-4xl` | 36px | <span style={{ fontSize: "var(--wui-font-size-4xl)" }}>The quick brown fox</span> |
+| `--wui-font-size-5xl` | 48px | <span style={{ fontSize: "var(--wui-font-size-5xl)" }}>The quick brown fox</span> |
+| `--wui-font-size-6xl` | 60px | <span style={{ fontSize: "var(--wui-font-size-6xl)" }}>The quick brown fox</span> |
+
+## 展示性字体
+
+本站首页的首屏使用展示字体栈。`wui-display` 是本站自己的类，不属于 `@weiui/css`：在你的项目里，给需要它的标题设置 `font-family: var(--wui-font-family-display)` 即可。
+
+<div style={{ padding: "2rem", border: "1px solid var(--wui-color-border)", borderRadius: "var(--wui-shape-radius-lg)" }}>
+  <h2 className="wui-display" lang="en" style={{ fontSize: "var(--wui-font-size-5xl)", lineHeight: 1.05, letterSpacing: "-0.02em" }}>
+    A design system that earns its place.
+  </h2>
+</div>
+
+## 字重
+
+| 令牌 | 值 | 预览 |
+|-------|-------|---------|
+| `--wui-font-weight-regular` | 400 | <span style={{ fontWeight: 400 }}>The quick brown fox jumps over the lazy dog</span> |
+| `--wui-font-weight-medium` | 500 | <span style={{ fontWeight: 500 }}>The quick brown fox jumps over the lazy dog</span> |
+| `--wui-font-weight-semibold` | 600 | <span style={{ fontWeight: 600 }}>The quick brown fox jumps over the lazy dog</span> |
+| `--wui-font-weight-bold` | 700 | <span style={{ fontWeight: 700 }}>The quick brown fox jumps over the lazy dog</span> |
+
+## 行高
+
+| 令牌 | 值 | 说明 |
+|-------|-------|-------------|
+| `--wui-font-lineHeight-tight` | 1.25 | 标题和展示性文字 |
+| `--wui-font-lineHeight-snug` | 1.375 | 界面文字、标签、按钮 |
+| `--wui-font-lineHeight-normal` | 1.5 | 正文——阅读舒适 |
+| `--wui-font-lineHeight-relaxed` | 1.625 | 长篇文章 |
+| `--wui-font-lineHeight-loose` | 2 | 行距宽松的纵向节奏（例如间隔较大的列表项） |
+
+## 等宽字体
+
+代码块和行内代码使用 `--wui-font-family-mono`。
+
+<pre style={{ fontFamily: "var(--wui-font-family-mono)", fontSize: "var(--wui-font-size-sm)", background: "var(--wui-color-muted)", padding: "var(--wui-spacing-3)", borderRadius: "var(--wui-shape-radius-md)", margin: 0 }}>
+{`const greet = (name: string) => \`Hello, \${name}!\`;`}
+</pre>

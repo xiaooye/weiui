@@ -5,10 +5,12 @@ import {
   discoveryResponse,
   hasMarkdownTwin,
   headerRules,
+  localeRedirects,
   MARKDOWN_ACCEPT,
   markdownPathOf,
   markdownRewrites,
   PAGE_VARY,
+  ROOT_VARY_EXTRA,
   WEBMCP_LOADER,
 } from "../agent-readiness";
 
@@ -38,6 +40,9 @@ describe("Markdown negotiation", () => {
       ["/", "/markdown"],
       ["/docs", "/markdown/docs"],
       ["/docs/:path+", "/markdown/docs/:path+"],
+      ["/zh", "/markdown/zh"],
+      ["/zh/docs", "/markdown/zh/docs"],
+      ["/zh/docs/:path+", "/markdown/zh/docs/:path+"],
     ]);
     for (const rule of rules)
       expect(rule.has).toEqual([{ type: "header", key: "accept", value: MARKDOWN_ACCEPT }]);
@@ -46,7 +51,12 @@ describe("Markdown negotiation", () => {
   it("names the twin of each page", () => {
     expect(markdownPathOf("/")).toBe("/index.md");
     expect(markdownPathOf("/docs/components/button")).toBe("/docs/components/button.md");
-    expect(["/", "/docs", "/docs/tokens"].every(hasMarkdownTwin)).toBe(true);
+    expect(markdownPathOf("/zh")).toBe("/zh/index.md");
+    expect(markdownPathOf("/zh/docs/components/button")).toBe("/zh/docs/components/button.md");
+    expect(["/", "/docs", "/docs/tokens", "/zh", "/zh/docs/tokens"].every(hasMarkdownTwin)).toBe(
+      true,
+    );
+    expect(["/zh/playground", "/zhongwen"].some(hasMarkdownTwin)).toBe(false);
     expect(["/playground", "/themes", "/documents"].some(hasMarkdownTwin)).toBe(false);
   });
 });
@@ -69,8 +79,13 @@ describe("headers", () => {
     expect(header("/", "Link")).toContain('</index.md>; rel="alternate"; type="text/markdown"');
     expect(header("/docs", "Link")).toContain('</docs.md>; rel="alternate"');
     expect(header("/docs/:path+", "Link")).toContain('</docs/:path+.md>; rel="alternate"');
-    for (const source of ["/", "/docs", "/docs/:path+"])
+    expect(header("/zh", "Link")).toContain('</zh/index.md>; rel="alternate"');
+    expect(header("/zh/docs/:path+", "Link")).toContain('</zh/docs/:path+.md>; rel="alternate"');
+    for (const source of ["/docs", "/docs/:path+", "/zh", "/zh/docs", "/zh/docs/:path+"])
       expect(header(source, "Vary")).toBe(PAGE_VARY);
+    // `/` alone also answers by the reader's language: a redirect a shared cache must not reuse.
+    expect(header("/", "Vary")).toBe(`${PAGE_VARY}, ${ROOT_VARY_EXTRA}`);
+    expect(rules.filter((rule) => rule.source === "/")).toHaveLength(1);
     expect(PAGE_VARY.split(", ")).toEqual([
       "rsc",
       "next-router-state-tree",
@@ -140,5 +155,29 @@ describe("WEBMCP_LOADER", () => {
     expect(run({ document: { modelContext: host } })).toEqual([AGENT_PATHS.webmcp]);
     expect(run({ window: { toolManager: host } })).toEqual([AGENT_PATHS.webmcp]);
     expect(run({ navigator: { modelContext: host } })).toEqual([AGENT_PATHS.webmcp]);
+  });
+});
+
+describe("language redirects", () => {
+  const rules = localeRedirects();
+
+  it("keeps English at the addresses it always had: /en is the unprefixed address, for good", () => {
+    expect(rules.filter((rule) => rule.permanent)).toEqual([
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
+    ]);
+  });
+
+  it("negotiates the home page and nothing else, the picked language before the browser's", () => {
+    const negotiated = rules.filter((rule) => !rule.permanent);
+    expect(negotiated.map((rule) => [rule.source, rule.destination])).toEqual([
+      ["/", "/zh"],
+      ["/", "/zh"],
+    ]);
+    const [picked, preferred] = negotiated;
+    expect(picked?.has).toEqual([{ type: "cookie", key: "wui-locale", value: "zh" }]);
+    expect(preferred?.has?.[0]).toMatchObject({ type: "header", key: "accept-language" });
+    // With any picked language (English too) the browser's preference no longer redirects.
+    expect(preferred?.missing).toEqual([{ type: "cookie", key: "wui-locale", value: undefined }]);
   });
 });

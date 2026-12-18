@@ -1,0 +1,411 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { AutoCompleteDemo } from "../../../../../components/demos/AutoCompleteDemo";
+import { MultiSelectDemo } from "../../../../../components/demos/MultiSelectDemo";
+import { FileUploadDemo } from "../../../../../components/demos/FileUploadDemo";
+import { SliderDemo } from "../../../../../components/demos/SliderDemo";
+import { SliderRangeDemo } from "../../../../../components/demos/SliderRangeDemo";
+import { RatingDemo } from "../../../../../components/demos/RatingDemo";
+import { InputNumberDemo } from "../../../../../components/demos/InputNumberDemo";
+import { InputNumberDisabledDemo } from "../../../../../components/demos/InputNumberDisabledDemo";
+import { InputNumberCurrencyDemo } from "../../../../../components/demos/InputNumberCurrencyDemo";
+import { InputOTPDemo } from "../../../../../components/demos/InputOTPDemo";
+import { InputOTP4Demo } from "../../../../../components/demos/InputOTP4Demo";
+
+# 高级输入
+
+Slider、Rating、InputNumber 和 InputOTP——用于范围、评分、数值和一次性密码的专用输入控件。
+
+---
+
+## Slider
+
+<Runtimes name="Slider" />
+
+<RuntimeTabs component="Slider" />
+
+范围滑块，支持 min/max/step 和完整的键盘导航。
+
+<Preview label="Slider">
+  <SliderDemo />
+</Preview>
+
+```tsx
+import { Slider } from "@weiui/react";
+
+<Slider defaultValue={40} />
+<Slider min={0} max={200} step={10} defaultValue={100} onValueChange={(v) => console.log(v)} />
+<Slider disabled defaultValue={60} />
+```
+
+### 范围模式
+
+把 `[low, high]` 数组作为值传入，滑块就成了范围滑块：`onValueChange` 拿到的是这一对值。每个滑钮都可以单独聚焦、单独用键盘控制。配合 `showTooltip` 可以在拖动时显示实时的值。
+
+<Preview label="Slider 范围 + tooltip">
+  <SliderRangeDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Slider } from "@weiui/react";
+
+const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
+
+<Slider
+  min={0}
+  max={200}
+  step={5}
+  value={priceRange}
+  onValueChange={setPriceRange}
+  showTooltip
+  formatValueText={(v) => `$${v}`}
+/>
+```
+
+<ApiReference component="Slider" />
+
+### 无障碍
+
+- `role="slider"`，带 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`
+- 键盘：ArrowRight/Up 增加，ArrowLeft/Down 减少，Home/End 跳到最小值/最大值
+- 范围模式下，每个滑钮都可以单独聚焦，标签分别是 `"{label} minimum"` / `"{label} maximum"`
+- 触控目标高度至少 44px
+
+---
+
+## Rating
+
+<Runtimes name="Rating" />
+
+<RuntimeTabs component="Rating" />
+
+星级评分组件，支持键盘和指针。
+
+<Preview label="Rating">
+  <RatingDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { Rating } from "@weiui/react";
+
+const [rating, setRating] = useState(3);
+const [halfRating, setHalfRating] = useState(2.5);
+
+<Rating defaultValue={3} />
+<Rating value={rating} onValueChange={setRating} />
+<Rating allowHalf value={halfRating} onValueChange={setHalfRating} />
+<Rating readOnly defaultValue={4} />
+<Rating disabled defaultValue={2} />
+```
+
+<ApiReference component="Rating" />
+
+### 无障碍
+
+- `role="radiogroup"`，每颗星是 `role="radio"`
+- `aria-checked` 反映选中的星
+- 每颗星的触控目标高度至少 44px
+- 组内使用游走 tabIndex
+
+---
+
+## InputNumber
+
+<Runtimes name="InputNumber" />
+
+<RuntimeTabs component="InputNumber" />
+
+带增减按钮和键盘步进控制的数字输入。
+
+<Preview label="InputNumber 默认">
+  <InputNumberDemo />
+</Preview>
+
+<Preview label="InputNumber 禁用">
+  <InputNumberDisabledDemo />
+</Preview>
+
+```tsx
+import { InputNumber } from "@weiui/react";
+
+<InputNumber defaultValue={5} />
+<InputNumber min={0} max={100} step={5} defaultValue={50} onValueChange={(v) => console.log(v)} />
+<InputNumber disabled defaultValue={10} />
+```
+
+### 区域与货币格式
+
+通过 `formatOptions` 属性传入任意 `Intl.NumberFormatOptions`，即可把显示本地化。输入框存的仍然是普通数字——格式只在渲染时应用，`aria-valuetext` 会给屏幕阅读器提供同样的格式化字符串。
+
+<Preview label="带 formatOptions 的 InputNumber">
+  <InputNumberCurrencyDemo />
+</Preview>
+
+```tsx
+import { InputNumber } from "@weiui/react";
+
+<InputNumber
+  defaultValue={1234}
+  formatOptions={{ style: "currency", currency: "USD" }}
+/>
+
+<InputNumber
+  defaultValue={0.75}
+  step={0.01}
+  formatOptions={{ style: "percent", minimumFractionDigits: 2 }}
+/>
+```
+
+<ApiReference component="InputNumber" />
+
+### 无障碍
+
+- 输入框以 `role="spinbutton"` 暴露，带 `aria-valuenow`、`aria-valuemin`、`aria-valuemax`
+- 设置了 `formatOptions` 时，`aria-valuetext` 播报格式化后的值
+- 增加/减少按钮带 `aria-label`
+- 输入框支持 ArrowUp/ArrowDown
+- 到达 min/max 边界时按钮自动禁用
+- 触控目标高度至少 44px
+
+---
+
+## InputOTP
+
+<Runtimes name="InputOTP" />
+
+<RuntimeTabs component="InputOTP" />
+
+一次性密码输入，每位数字一个格子，自动前进。
+
+<Preview label="InputOTP 6 位">
+  <InputOTPDemo />
+</Preview>
+
+<Preview label="InputOTP 4 位">
+  <InputOTP4Demo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { InputOTP } from "@weiui/react";
+
+const [otp, setOtp] = useState("");
+
+<InputOTP onValueChange={(value) => console.log(value)} />
+<InputOTP length={4} onValueChange={(value) => console.log(value)} />
+<InputOTP value={otp} onValueChange={setOtp} />
+```
+
+<ApiReference component="InputOTP" />
+
+### 无障碍
+
+- `role="group"`，带 `aria-label="One-time password"`
+- 每一格带 `aria-label="Digit N"`
+- `inputMode="numeric"`，在移动端调出数字键盘
+- 第一格设置 `autoComplete="one-time-code"`，这样 iOS/Android 可以提示短信验证码
+- ArrowLeft / ArrowRight 在各格之间移动焦点，不清除值
+- 输入后焦点自动前进到下一格
+- Backspace 清除当前格并把焦点移回上一格
+- 粘贴时字符会分配到各格
+
+---
+
+## AutoComplete
+
+<Runtimes name="AutoComplete" />
+
+<RuntimeTabs component="AutoComplete" />
+
+带可筛选建议下拉列表的文本输入。浏览器有顶层时，列表显示在顶层，所以不会被 overflow 裁剪；它支持异步的 `loading` 状态。
+
+<Preview
+  label="AutoComplete"
+  code={`import { useState } from "react";
+import { AutoComplete } from "@weiui/react";
+
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+  { value: "py", label: "Python" },
+];
+const [value, setValue] = useState("");
+
+<AutoComplete options={options} onValueChange={setValue} />`}
+>
+  <AutoCompleteDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { AutoComplete } from "@weiui/react";
+
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+  { value: "py", label: "Python" },
+];
+const [value, setValue] = useState("");
+const [results, setResults] = useState(options);
+const [isFetching, setIsFetching] = useState(false);
+
+<AutoComplete options={options} onValueChange={setValue} />
+
+{/* Async loading state: swap `results` and `isFetching` as your request resolves */}
+<AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
+```
+
+`option` 和 `emptyState` 是插槽：`option` 是一个节点，或者 `{ option }` 的函数，用来替换每一行显示的内容；`emptyState` 是没有匹配项时显示的节点（`emptyText` 则只改那句普通文字）。`openOnFocus`、`autoHighlight` 和 `loop` 用来调整列表，`open` / `onOpenChange` 让你自己掌管它是否打开。
+
+```tsx
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+];
+
+<AutoComplete
+  options={options}
+  option={({ option }) => <strong>{option.label}</strong>}
+  emptyState={<em>No language found</em>}
+/>
+```
+
+<ApiReference component="AutoComplete" />
+
+### 无障碍
+
+- 输入框以 `role="combobox"` 暴露，带 `aria-expanded`、`aria-controls`、`aria-activedescendant`
+- 键盘：ArrowDown 打开列表，方向键导航，Enter 选择，Escape 关闭
+- 下拉列表由 Core 定位——会翻转和平移，以保持在屏幕内
+
+---
+
+## Combobox
+
+<Runtimes name="Combobox" />
+
+<RuntimeTabs component="Combobox" />
+
+可编辑的组合框：一个文本框，它的选项列表随着你输入而收窄。`AutoComplete` 替你做筛选，`Combobox` 则不同，它是无样式的积木：它负责角色、当前选项和键盘，显示哪些选项由你决定，所以任何匹配规则或远程搜索都能用。在 React 里它位于无样式层 `@weiui/react/headless`。
+
+```tsx
+import { useState } from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@weiui/react/headless";
+
+const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
+
+function FruitCombobox() {
+  const [query, setQuery] = useState("");
+  const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <Combobox>
+      <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
+      <ComboboxContent>
+        {shown.map((fruit) => (
+          <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>
+            {fruit}
+          </ComboboxItem>
+        ))}
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+<ApiReference component="Combobox" />
+
+---
+
+## MultiSelect
+
+<Runtimes name="MultiSelect" />
+
+<RuntimeTabs component="MultiSelect" />
+
+从列表里选多个值。触发器显示已选的 chip，下拉层自带一个预输入搜索框。
+
+<Preview
+  label="MultiSelect"
+  code={`import { useState } from "react";
+import { MultiSelect } from "@weiui/react";
+
+const options = [
+  { value: "frontend", label: "Frontend" },
+  { value: "backend", label: "Backend" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "Design" },
+];
+const [values, setValues] = useState<string[]>([]);
+
+<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />`}
+>
+  <MultiSelectDemo />
+</Preview>
+
+```tsx
+import { useState } from "react";
+import { MultiSelect } from "@weiui/react";
+
+const options = [
+  { value: "frontend", label: "Frontend" },
+  { value: "backend", label: "Backend" },
+  { value: "devops", label: "DevOps" },
+  { value: "design", label: "Design" },
+];
+const [values, setValues] = useState<string[]>([]);
+
+<MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />
+```
+
+<ApiReference component="MultiSelect" />
+
+### 无障碍
+
+- 下拉层使用 `role="listbox"`，带 `aria-multiselectable="true"`
+- 下拉层顶部自带的搜索框会随着输入筛选选项
+- 浏览器有顶层时显示在顶层，所以滚动容器不会裁剪它
+
+---
+
+## FileUpload
+
+<Runtimes name="FileUpload" />
+
+<RuntimeTabs component="FileUpload" />
+
+拖放或点击浏览的文件输入，带校验钩子。
+
+<Preview label="FileUpload">
+  <FileUploadDemo />
+</Preview>
+
+```tsx
+import { FileUpload } from "@weiui/react";
+
+<FileUpload
+  accept="image/*"
+  maxSize={5 * 1024 * 1024}
+  onFilesChange={(files) => console.log(files)}
+  onError={({ reason, file, message }) => {
+    toast.destructive(`${file.name}: ${message}`);
+  }}
+/>
+```
+
+### 错误处理
+
+拖放或选择被拒绝时会触发 `onError`——例如 `accept` 的 MIME 类型不对（`reason: "type"`）、超过 `maxSize`（`"size"`）或超过 `maxFiles`（`"count"`）。处理函数收到 `{ reason, file, message }`，所以你可以决定是弹 toast、内联显示，还是只悄悄记日志。拖放区内也会自动渲染一条内联错误。
+
+<ApiReference component="FileUpload" />
+
+### 无障碍
+
+- 拖放区的行为像按钮：`role="button"`，按 Enter/Space 会激活隐藏的文件输入框
+- 提示文字渲染在拖放区内部，所以屏幕阅读器能通过 `aria-label` 读到它
+- 内联错误区域使用 `role="alert"`，会立即播报

@@ -1,0 +1,37 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { CodeDemo } from "../../../../../components/demos/CodeDemo";
+
+# Code
+
+<Runtimes name="Code" />
+
+<RuntimeTabs component="Code" />
+
+行内或块级的代码片段。配合 CSS 层的 `wui-code` 样式，并使用字体排印令牌里的 JetBrains Mono。
+
+<Preview label="Code——行内与块级">
+  <CodeDemo />
+</Preview>
+
+---
+
+```tsx
+import { Code } from "@weiui/react";
+
+<p>Install with <Code>pnpm add @weiui/react</Code>.</p>
+
+<Code inline={false}>
+  {`const x = 1;
+const y = 2;`}
+</Code>
+```
+
+<ApiReference component="Code" />
+
+其他所有原生 `<code>` / `<pre>` 属性都通过 `...props` 透传。
+
+### 无障碍
+
+- 渲染的是原生 `<code>`（块级模式下还有 `<pre>`），所以辅助技术会把它当作代码读出来。
+- 字号用相对单位，遵循操作系统的文字缩放。
+- 块级变体使用 `overflow-x-auto`，所以长行会滚动而不是重排。

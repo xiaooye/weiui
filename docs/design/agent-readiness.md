@@ -134,3 +134,7 @@ The remote MCP endpoint is `packages/mcp`'s own server, so it has the same tools
   - Search: `site-search.test.ts`.
   - Robots: `robots.test.ts`.
   - The HTTP endpoint: `packages/mcp/src/__tests__/http.test.ts`.
+
+## Two languages
+
+English keeps the unprefixed addresses (canonical and `x-default`); Chinese is under `/zh`; `/en/*` redirects permanently to the unprefixed address. Only `/` negotiates (cookie `wui-locale`, then `Accept-Language`) and adds `Accept-Language, Cookie` to its `Vary`. `/locale?to=&from=` sets the cookie on the server and returns to the same page. Every agent entry point keeps its address; `/zh/llms.txt` and the `/zh` Markdown twins are the Chinese ones, each marked with its language. `check:agents` covers both.

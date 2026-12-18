@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const root = join(import.meta.dirname, "../../app/docs");
+const root = join(import.meta.dirname, "../../app/(en)/docs");
 
 function pages(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

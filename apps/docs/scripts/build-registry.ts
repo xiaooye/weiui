@@ -40,7 +40,7 @@ const REACT_COMPONENTS_DIR = join(
   "src",
   "components",
 );
-const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "docs", "components");
+const DOCS_COMPONENTS_DIR = join(process.cwd(), "src", "app", "(en)", "docs", "components");
 
 /**
  * Component -> category bucket. Keeps registry consumers (CLI `list --category`,

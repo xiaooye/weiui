@@ -1,0 +1,121 @@
+# 主题定制
+
+把 WeiUI 变成你自己的样子，同时不丢掉它的保证：你的品牌色、圆角、密度和字体，明暗两套，以及与之配套的对比度、目标尺寸和动效规则。一共三种方式，从小到大：覆盖几个令牌、生成一整套主题，或者在某个子树上切换环境级别。
+
+## 覆盖几个令牌
+
+规范的级联顺序只注册一次，其中给你留了一个位置 `wui-theme`，在生成的令牌和组件之间：
+
+```css
+@layer wui-reset, wui-tokens, wui-theme, wui-base, wui-elements, wui-utilities;
+```
+
+把你产品的个性放进 `wui-theme`；组件结构、触控尺寸、焦点处理和动效安全留给 WeiUI。
+
+```css
+@layer wui-theme {
+  :root {
+    --wui-color-primary: oklch(0.62 0.16 332);
+    --wui-color-ring: var(--wui-color-primary);
+  }
+
+  .dark {
+    --wui-color-primary: oklch(0.74 0.13 332);
+  }
+}
+```
+
+手动覆盖意味着对比度要你自己检查：主色太浅，实心按钮上的文字就看不清了。生成器就是为此而设的。
+
+## 生成主题：`createTheme`
+
+`createTheme` 根据一个品牌色和少量选项，构建出完整的令牌集，明暗两套。
+
+```ts
+import { createTheme, themeToCss } from "@weiui/tokens";
+
+const theme = createTheme({
+  brand: "#155dfc", // any CSS color syntax: hex, rgb(), hsl(), oklch()
+  neutral: "oklch(0.551 0.018 240)", // tints the gray ramp; its lightness is ignored
+  radius: 1, // 0 squares every corner, 1 is the default, up to 4
+  density: "comfortable", // "compact" | "comfortable" | "spacious"
+  fonts: { sans: "'Inter', system-ui, sans-serif" },
+});
+
+const css = themeToCss(theme); // :root and .dark, in @layer wui-theme
+```
+
+`theme.light` 和 `theme.dark` 是这个包输出的每一个令牌及其值；`theme.pairs` 是它强制保证的对比度配对，附带在输出值上实测的比值；`theme.adjustments` 说明输出的颜色在哪里与你要求的不同以及原因（例如，当输入所隐含的前景色在填充色上达不到比值时，实心按钮的前景色会被换掉）。输入有误时抛出 `ThemeInputError`。
+
+在仓库内，也可以用命令行：`weiui tokens build --brand "#155dfc" --density compact --out theme.css --dtcg theme.dtcg.json`。这个命令运行的是工作区里 tokens 包的生成器，所以在仓库之外的项目里，请像上面那样在你自己的脚本里调用 `createTheme`。
+
+随包发布的令牌本身就是用默认输入调用 `createTheme` 的结果，所以默认主题和你的主题由同一份代码产出，接受同样的检查。
+
+### 对比度由构造保证
+
+生成器不是事后检查对比度：每个前景色的明度都是针对它所在的表面解出来的。它强制保证的每一组配对，在两套配色下都达到目标：
+
+| 配对 | 目标 | 覆盖范围 |
+|-------|--------|----------------|
+| 正文文字 | 7:1（WCAG 1.4.6，AAA） | 三种前景色在六种表面上；每种强调色的文字色阶在每种表面上，以及在该强调色 20% 的浅色底上 |
+| 强调色填充 | 4.5:1 | 每种强调色填充在各表面上，以及填充上的前景文字（实心按钮、徽标） |
+| 控件边界和焦点环 | 3:1（WCAG 1.4.11、2.4.13） | 控件边框和焦点环在各表面上 |
+
+每套配色 106 组，明暗合计 212 组：132 组为 7:1，56 组为 4.5:1，24 组为 3:1。只有第一组属于 AAA 对比度；其余是 WeiUI 为填充色和非文字内容设定的阈值，这里如实说明。`color.border` 是卡片和分隔线的装饰性边框，没有目标：它不是用来识别控件的。
+
+有两类令牌正是因此而存在：
+
+- **`--wui-color-border-control`** 是用户可操作的东西（输入框、复选框、按钮）的边框；它在每种表面上都达到 3:1。你自己做的控件请用它，`--wui-color-border` 只用于装饰。
+- **`--wui-color-primary-text`**、`-destructive-text`、`-success-text` 和 `-warning-text` 是把强调色用作正文大小的文字（链接、状态文字）：按 7:1 求解；而填充色本身（`--wui-color-primary`）只达到 4.5:1，是给填充用的。
+
+在仓库里运行 `pnpm --filter @weiui/tokens validate`，会在构建出的样式表上实测每一组配对，任何一组低于目标就失败。
+
+## 密度与 44 px 目标
+
+有两件不同的事都被叫作密度，它们互不相干。
+
+- **间距密度**是主题的输入：`compact` 把间距刻度乘以 0.75，`comfortable` 乘以 1，`spacious` 乘以 1.25（取整到半个像素）。
+- **目标尺寸**是一条规则：每个控件的点击区域至少是 `--wui-size-target`，即 44×44 CSS 像素（WCAG 2.5.5 AAA），对任何指针都如此。复选框、单选和开关的标签是 44 px 高的行；小的图形按钮（关闭、移除、清除）用伪元素扩大点击区域。`size="sm"` 的变体只有在选择启用的紧凑密度下才保持紧凑的外观。
+
+```html
+<section data-wui-density="compact">…</section>
+```
+
+在任意祖先上设置 `data-wui-density="compact"`，会把目标降到 `--wui-size-target-compact`（24 px，WCAG 2.5.8 AA），而且只在所有指针都是精确指针时生效：带触摸屏的设备仍然是 44。把它用在密集的、以鼠标操作的工具上，比如数据表格；绝不要作为默认值。
+
+## 动效：完整、减弱、关闭
+
+| 级别 | 如何启用 | 效果 |
+|-------|-----|--------------|
+| 完整 | 默认 | 组件按动效令牌播放动画，每一处都写在 `@media (prefers-reduced-motion: no-preference)` 里 |
+| 减弱 | `prefers-reduced-motion: reduce`，或任意祖先上的 `data-wui-motion="reduced"` | 没有任何东西移动或缩放；颜色和不透明度的淡入不超过 `--wui-motion-duration-fast`；关键帧动画停止，只有进度提示（Spinner 和不确定进度条）除外，它们在原地脉动 |
+| 关闭 | 任意祖先上的 `data-wui-motion="off"` | 完全没有过渡和动画 |
+
+你自己的组件如果要在减弱动效下保留必要的提示，可以在 `--wui-motion-reduced-animation` 里指定一个不产生位移的动画（`wui-motion-pulse`，只改变不透明度）。时长和缓动都是令牌（`--wui-motion-duration-*`、`--wui-motion-easing-*`），所以改一处就能重新调整全部节奏。
+
+## 暗色模式与 `color-scheme`
+
+令牌在 `:root` 上声明亮色，在 `.dark` 上声明暗色，并且各自声明 `color-scheme`（`light`、`dark`），所以原生表单控件、滚动条和画布都会跟随主题。暗色是一个类，放在 `<html>` 上作用于整页，或者放在任意子树上（亮色页面里的一块暗色面板也行）：
+
+```html
+<html class="dark">
+```
+
+没有任何东西会自行跟随 `prefers-color-scheme`。要跟随系统设置，请像本站一样，用一段在首次绘制之前运行的脚本来设置这个类：
+
+```js
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.classList.toggle("dark", dark);
+```
+
+字体令牌以 `rem` 为单位，所以浏览器的文字大小设置会缩放它们。`prefers-contrast: more` 会加强每一条边框并把焦点环变成实线，`prefers-reduced-transparency: reduce` 会让半透明的表面（Toast、颜色选择器）变成不透明，而在强制颜色模式下，每个控件都保留边框或轮廓，用填充表示的状态改用系统的 `Highlight` 和 `HighlightText`。
+
+## DTCG 输出
+
+令牌以 Design Tokens Community Group 格式发布，供设计工具和其他平台读取：`@weiui/tokens/tokens.dtcg.json`（亮色）和 `@weiui/tokens/tokens.dtcg.dark.json`（暗色），本站的 [`/tokens.dtcg.json`](/tokens.dtcg.json) 是同一个文件。没有对应 DTCG 类型的值（CSS 阴影、相对颜色、`em` 长度）保留其 CSS 文本，并在 `$extensions` 里标记；名称里的 `.` 变成 `_`（`spacing.0_5`）。主题生成器会为生成的主题写出这一对文件：带上 `--dtcg theme.dtcg.json` 时，它为亮色配色写这个文件，为暗色配色写 `theme.dtcg.dark.json`，都放在样式表旁边。（`createTheme` 本身以数据形式返回令牌，即 `theme.light` 和 `theme.dark`；DTCG 转换器不是这个包的公开导出。）
+
+本站的[主题构建器](/themes)可以实时查看生成的主题。
+
+## 相关内容
+
+[设计令牌](/docs/tokens)、[颜色](/docs/colors)、[CSS 层](/docs/css)和[无障碍声明](/docs/accessibility-statement)。

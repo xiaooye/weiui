@@ -1,0 +1,36 @@
+# 浏览器支持与渐进增强
+
+平台有的能力，WeiUI 就用平台的；平台没有，它也照常工作。这一页列出检测了哪些特性，以及缺少时会怎样。这里不写浏览器版本号：支持与否按特性来定，库问的是浏览器能不能做，而不是它叫什么。
+
+## 规则
+
+组件在任何地方渲染的标记都一样。下面这些平台特性在覆盖层打开时检查一次（`@weiui/core` 的 `layerSupport`），结果只决定走哪条路径，绝不决定行为：焦点、键盘、ARIA 以及打开和关闭，在两条路径上都由核心负责。测试时，`<html data-wui-overlay="fallback">` 可以在任何浏览器里强制走回退路径；页面也可以用它让所有覆盖层都不进入顶层。
+
+## 检测哪些特性，缺少时怎样
+
+| 特性 | 用途 | 缺少时 |
+|---------|----------|------------|
+| `HTMLDialogElement.showModal()` | Dialog、Drawer、命令面板：顶层里的原生模态 `<dialog>`，外部 `inert`，Escape 由浏览器处理 | 内容留在运行时渲染它的位置，配一个遮罩元素、核心的焦点陷阱、`aria-modal`、滚动锁定和 Escape；焦点照常回到触发器 |
+| Popover API（`showPopover()`） | Menu、Popover、Tooltip、Select、Combobox 的列表：顶层里的 `manual` 弹出层，不会被祖先的 overflow 或层叠上下文裁剪 | 内容留在渲染的位置，由库来定位，可能被带 `overflow: hidden` 的容器裁剪 |
+| CSS 锚点定位（`anchor-name`、`position-area`、`position-try-fallbacks`） | 把覆盖层贴着触发器放置，快要超出视口时翻转 | 用 JavaScript 测量触发器和视口来放置覆盖层（`placement: "measured"`），滚动和缩放时重新测量 |
+| `ElementInternals` 与表单关联 | Elements 运行时里 Select 和 Combobox 的表单值、校验和重置 | 加上 Elements 指南里给出的隐藏 input；表单通过它拿到值 |
+| `ResizeObserver` | AI 消息列表的“贴住最新一条”滚动 | 不会自动贴到末尾；列表像普通列表一样滚动，“跳到最新”按钮仍然在 |
+| `prefers-reduced-motion`、`prefers-contrast`、`forced-colors`、`prefers-reduced-transparency` | 无障碍适配 | 都不生效：显示默认状态（完整动效、普通对比度） |
+
+检测用的是特性本身（`typeof el.showPopover === "function"`、`CSS.supports(...)`），从不看用户代理字符串。
+
+## 没有 JavaScript 时
+
+- **React、Vue、Svelte** 会在服务端渲染每个组件。交互要等框架水合之后才开始：在那之前按钮没有反应，链接、原生输入框和表单按 HTML 本来的方式工作。标记里没有任何东西依赖浏览器全局对象，id 在服务端和客户端之间是稳定的。
+- **Elements** 就是为此设计的：HTML 由你来写，每个元素再去增强它。没有脚本时，内容就在页面里，按文档顺序排列，具体情况见 [Elements 指南](/docs/getting-started/elements)里逐个元素的说明（面板可见、原生复选框、combobox 退化为文本输入框）。
+- **只用 CSS。** 对于以样式为主的组件（Button、Badge、Card、Divider、Skeleton、Spinner、布局），`@weiui/css` 不需要任何运行时。
+
+## 必需的条件
+
+- **现代的常青浏览器**，支持 CSS 级联层（`@layer`）、自定义属性、`:focus-visible`、逻辑属性和 `dvh` 单位。级联层是样式表里唯一无法降级的特性：不支持它的浏览器不会应用层里的规则。WeiUI 不会为旧浏览器把它们展平。
+- **JavaScript**，用于交互，如上所述。
+- **Node 20.19 或更高版本**，用于工具链和服务端渲染；各绑定需要 React 19、Vue 3.5 和 Svelte 5.29 或更高版本（见包里的对等依赖范围）。
+
+## 测试了什么
+
+浏览器测试在 Chromium 里跑完整个矩阵（主题、文字方向、强制颜色、减弱动效、触控、重排），一遍用原生覆盖层，一遍强制走回退路径（`data-wui-overlay="fallback"`），所以上表的两条路径都测到了。场景和 axe 审计也在 Firefox 和 WebKit 里运行，使用原生覆盖层；矩阵的其余部分只在 Chromium 里模拟。不在测试范围内的浏览器，其行为如上所述是设计使然，而不是经过测试。见[无障碍声明](/docs/accessibility-statement#what-is-not-verified)。

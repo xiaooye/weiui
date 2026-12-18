@@ -29,7 +29,7 @@ import { ReactProps, readDocumentedProps } from "../docs-props";
  * - no page still carries a props table written by hand.
  */
 
-const PAGES = join(process.cwd(), "src", "app");
+const PAGES = join(process.cwd(), "src", "app", "(en)");
 const INTERNAL = new Set(["id", "component"]);
 
 /** The names a rendered reference lists, by the table they are in. */

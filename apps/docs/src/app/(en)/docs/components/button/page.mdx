@@ -1,0 +1,90 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { ButtonVariantsDemo } from "../../../../../components/demos/ButtonVariantsDemo";
+import { ButtonSizesDemo } from "../../../../../components/demos/ButtonSizesDemo";
+import { ButtonDestructiveDemo } from "../../../../../components/demos/ButtonDestructiveDemo";
+import { ButtonStatesDemo } from "../../../../../components/demos/ButtonStatesDemo";
+import { ButtonLoadingDemo } from "../../../../../components/demos/ButtonLoadingDemo";
+
+# Button
+
+<Runtimes name="Button" />
+
+<RuntimeTabs component="Button" />
+
+Triggers an action or event. Minimum 44×44px touch target for WCAG AAA compliance.
+
+## Variants
+
+<Preview label="Button variants">
+  <ButtonVariantsDemo />
+</Preview>
+
+```tsx
+<Button variant="solid">Solid</Button>
+<Button variant="outline">Outline</Button>
+<Button variant="ghost">Ghost</Button>
+<Button variant="soft">Soft</Button>
+<Button variant="link">Link</Button>
+```
+
+## Sizes
+
+<Preview label="Button sizes">
+  <ButtonSizesDemo />
+</Preview>
+
+## Destructive
+
+<Preview label="Destructive buttons">
+  <ButtonDestructiveDemo />
+</Preview>
+
+## States
+
+<Preview label="Button states">
+  <ButtonStatesDemo />
+</Preview>
+
+<Preview label="Button loading">
+  <ButtonLoadingDemo />
+</Preview>
+
+## Usage
+
+```tsx
+import { Button } from "@weiui/react";
+
+<Button variant="solid" size="md" color="primary">Click me</Button>
+```
+
+CSS-only (no JavaScript):
+
+```html
+<button class="wui-button wui-button--solid">Click me</button>
+```
+
+<ApiReference component="Button" />
+
+### Loading spinner
+
+When `loading` is true, Button renders the `Spinner` component inline alongside the children and sets `aria-busy="true"`. The button becomes non-interactive until `loading` flips back to false.
+
+```tsx
+<Button loading>Saving…</Button>
+```
+
+### Default type
+
+Button defaults `type="button"`. If you want a form submit, set it explicitly:
+
+```tsx
+<Button type="submit">Create account</Button>
+```
+
+## Accessibility
+
+- Minimum 44×44px touch target (WCAG AAA)
+- `aria-busy` when loading, with an inline `<Spinner>`
+- `aria-disabled` when disabled
+- Keyboard: Enter and Space to activate
+- Focus ring: 3px solid, 2px offset

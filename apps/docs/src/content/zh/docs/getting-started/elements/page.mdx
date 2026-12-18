@@ -1,0 +1,93 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Elements 快速上手
+
+在纯 HTML 上使用 WeiUI 的行为。标记由你来写（真实的按钮、标题、输入框、面板），每个 `wui-*` 元素在原地把它升级：加上核心的状态、键盘处理和 ARIA，并由同一份 CSS 提供样式。这里没有 Shadow DOM，也不会重新渲染任何东西：元素通过 `data-part` 找到自己的部件，把核心的属性和事件监听写到这些节点本身上，绝不创建、替换或移动你写的节点。正因如此，这个包适合服务端渲染的页面、静态站点和 CMS 模板：HTML 在任何 JavaScript 运行之前就已可读，JavaScript 运行时也不需要水合这一步。
+
+目前已有 <RuntimeCoverage runtime="elements" /> 个元素：<RuntimeList runtime="elements" />。[组件总览](/docs/components)里没有标明 Elements 的组件，就还没有对应的元素。
+
+## 1. 安装，或直接链接
+
+<PackageManagerTabs command="@weiui/elements" />
+
+不用打包工具？本站提供两份样式表（`/tokens.css`、`/weiui.min.css`）；元素本身是一个 ES 模块，需要你从安装好的包里自行托管。
+
+## 2. 加载样式，并注册你要用的元素
+
+导入时不会注册任何东西，也不会触碰页面的全局对象，所以在服务端导入是安全的。每一族元素都有一个 `define…()`；`defineAll()` 会注册全部，而且每个注册函数都可以重复调用。
+
+```js
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+import { defineAccordion, defineDialog } from "@weiui/elements";
+
+defineAccordion();
+defineDialog();
+```
+
+只用到一个元素的页面可以只带上那一个：`import { defineTabs } from "@weiui/elements/tabs"`。
+
+## 3. 第一个元素
+
+```html
+<wui-button variant="solid" size="lg"><button type="button">Save</button></wui-button>
+```
+
+`wui-button` 为你写在它里面的按钮或链接提供样式。再来一个带有真实子内容的：
+
+```html
+<wui-tabs value="profile">
+  <div data-part="list" aria-label="Account">
+    <button type="button" data-part="trigger" data-value="profile">Profile</button>
+    <button type="button" data-part="trigger" data-value="billing">Billing</button>
+  </div>
+  <div data-part="content" data-value="profile">Profile panel</div>
+  <div data-part="content" data-value="billing">Billing panel</div>
+</wui-tabs>
+```
+
+部件就是带有 `data-part="…"` 标记的后代元素。之后才加入的部件（流式输出的页面；`MutationObserver` 会看到它们）也会被识别。你写的属性（类名、`data-*`、`aria-label`）保持原样；核心自己的属性（`role`、`aria-expanded`、把各部件关联起来的 id、关闭面板上的 `hidden`、`data-state`）由元素写入并保持最新。
+
+## 4. 没有 JavaScript 时页面是什么样
+
+只要 HTML 允许，每个元素都被设计成在升级之前、甚至永远不升级时也能使用：
+
+| 元素 | 没有 JavaScript 时 |
+|---------|--------------------|
+| Accordion、Tabs | 所有面板依次全部显示；标题不起作用 |
+| Dialog（内容是一个 `<div>`） | 作为页面里的普通一节就地显示；其中的表单仍然可用；触发器不起作用 |
+| Popover、Tooltip | 内容就地显示在触发器之后 |
+| Menu | 菜单项以一组按钮的形式显示在菜单按钮之后（链接仍然是链接） |
+| Select、Combobox | 一个不起作用的按钮，选项显示为列表；combobox 则是一个普通的文本框；除非 input 自己有 `name`，否则不会提交任何值 |
+| Checkbox、Switch | 原生的复选框，和往常一样参与表单 |
+| Button 和纯展示类元素 | 原生的按钮，以及文字 |
+
+为了避免关闭的面板在脚本运行前闪现，可以在元素完成定义之前先把它们隐藏——但只在对没有 JavaScript 的访问者来说隐藏也合适的地方这样做：
+
+```css
+wui-accordion:not(:defined) [data-part="content"],
+wui-dialog:not(:defined) [data-part="content"] {
+  display: none;
+}
+```
+
+## 5. 状态、事件与表单
+
+- **标量选项是 attribute**，同时反映为 property，命名与核心的规范一致：`open`、`value`、`modal`、`orientation`、`activation-mode`、`open-delay`。复杂的值（combobox 的 `filter`、accordion 的展开值列表）只有 property。
+- **展开与否的状态就是它的 attribute**，并始终保持同步：对话框、popover、菜单、tooltip、select 或 combobox 列表上的 `open`，tabs 上的 `value`。设置它会改变状态，但不会派发任何事件，和 `<details open>` 一样。
+- **事件**会冒泡，在 `detail` 里带着新值，命名与其他运行时的回调对应：`value-change`、`open-change`、`input-value-change`、`checked-change`、`select`。凡是核心允许持有者拒绝的地方，事件都是可取消的：调用 `preventDefault()` 会让状态保持不变。
+- **表单。** `wui-select` 和 `wui-combobox` 通过 `ElementInternals` 与表单关联（表单值、必填校验、重置、恢复）。在不支持它的浏览器上，在元素内加一个 `<input type="hidden" data-part="hiddenInput">`，由它来携带值。`wui-checkbox` 和 `wui-switch` 升级的是原生复选框，它本身就参与表单。
+
+```js
+document.querySelector("wui-tabs").addEventListener("value-change", (event) => {
+  console.log(event.detail); // the tab value the user chose
+});
+```
+
+## 参考
+
+`/custom-elements.json` 是 Custom Elements Manifest：每个标签的 attribute、property 和事件，供编辑器和代理使用。包自带的 README 描述了每个元素的标记写法。
+
+## 接下来
+
+[主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。

@@ -1,0 +1,346 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { SignupFormDemo } from "../../../../../components/demos/SignupFormDemo";
+
+# 完整表单示例
+
+一个真实的注册表单，把表单会遇到的每件事都放在一处：用 `<Field>` 自动关联标签 + 提示 + 错误、内联的同步校验、失焦时异步检查邮箱是否可用、混合的控件类型（Input、Textarea、Select、Checkbox）、带 `toast.promise` 状态指示的表单级提交，以及重置操作。
+
+<Preview label="带校验 + 异步检查 + 提交时 toast 的注册表单">
+  <SignupFormDemo />
+</Preview>
+
+试试 `taken@example.com`，看异步校验触发；留空提交，看焦点跳到第一个无效的输入框。
+
+## 源码
+
+```tsx
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import {
+  Field, FieldLabel, FieldDescription, Input, Textarea, Button, Checkbox,
+  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+  Stack, toast,
+} from "@weiui/react";
+
+type Values = {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+  bio: string;
+  terms: boolean;
+};
+type Errors = Partial<Record<keyof Values, string>>;
+
+async function isEmailAvailable(email: string): Promise<boolean> {
+  await new Promise((r) => setTimeout(r, 600));
+  return email.toLowerCase() !== "taken@example.com";
+}
+
+async function createAccount(values: Values): Promise<{ name: string }> {
+  await new Promise((r) => setTimeout(r, 900)); // stand-in for your API call
+  return { name: values.name };
+}
+
+function validate(values: Values): Errors {
+  const errors: Errors = {};
+  if (!values.name.trim()) errors.name = "Name is required.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "Please enter a valid email.";
+  if (values.password.length < 8) errors.password = "Password must be at least 8 characters.";
+  if (!values.role) errors.role = "Pick a role so we can tailor the dashboard.";
+  if (!values.terms) errors.terms = "You must agree to continue.";
+  return errors;
+}
+
+export function SignupForm() {
+  const [values, setValues] = useState<Values>({
+    name: "", email: "", password: "", role: "", bio: "", terms: false,
+  });
+  const [errors, setErrors] = useState<Errors>({});
+  const [checking, setChecking] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  function setField<K extends keyof Values>(key: K, value: Values[K]) {
+    setValues((v) => ({ ...v, [key]: value }));
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
+  async function handleEmailBlur() {
+    if (!values.email) return;
+    setChecking(true);
+    try {
+      const ok = await isEmailAvailable(values.email);
+      if (!ok) setErrors((e) => ({ ...e, email: "That email is already in use." }));
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const v = validate(values);
+    if (Object.values(v).some(Boolean)) {
+      setErrors(v);
+      const firstKey = (Object.keys(v) as (keyof Values)[]).find((k) => v[k]);
+      if (firstKey) (e.currentTarget.elements.namedItem(firstKey) as HTMLElement | null)?.focus();
+      return;
+    }
+    startTransition(async () => {
+      await toast.promise(
+        createAccount(values),
+        {
+          loading: "Creating your account…",
+          success: (data) => `Welcome, ${data.name}!`,
+          error: "Something went wrong. Please retry.",
+        },
+      );
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <Stack gap={4}>
+        <Field required error={errors.name}>
+          <FieldLabel>Full name</FieldLabel>
+          <Input name="name" autoComplete="name"
+            value={values.name} onChange={(e) => setField("name", e.target.value)} />
+        </Field>
+
+        <Field required error={errors.email} validating={checking}>
+          <FieldLabel>Work email</FieldLabel>
+          <Input name="email" type="email" autoComplete="email"
+            value={values.email}
+            onChange={(e) => setField("email", e.target.value)}
+            onBlur={handleEmailBlur}
+            clearable
+          />
+        </Field>
+
+        <Field required error={errors.password}>
+          <FieldLabel>Password</FieldLabel>
+          <Input name="password" type="password"
+            autoComplete="new-password"
+            value={values.password}
+            onChange={(e) => setField("password", e.target.value)} />
+          <FieldDescription>At least 8 characters.</FieldDescription>
+        </Field>
+
+        <Field required error={errors.role}>
+          <FieldLabel>Role</FieldLabel>
+          <Select value={values.role} onValueChange={(v) => setField("role", v)}>
+            <SelectTrigger aria-label="Role"><SelectValue placeholder="Pick one…" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="designer">Designer</SelectItem>
+              <SelectItem value="developer">Developer</SelectItem>
+              <SelectItem value="pm">Product manager</SelectItem>
+              <SelectItem value="founder">Founder</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field>
+          <FieldLabel>Bio</FieldLabel>
+          <Textarea name="bio" rows={3}
+            value={values.bio}
+            onChange={(e) => setField("bio", e.target.value)}
+            maxLength={240} showCount
+          />
+        </Field>
+
+        <Checkbox
+          name="terms"
+          label="I agree to the terms."
+          checked={values.terms}
+          onChange={(e) => setField("terms", e.target.checked)}
+        />
+        {errors.terms && <div role="alert">{errors.terms}</div>}
+
+        <Button type="submit" disabled={pending || checking}>
+          {pending ? "Creating…" : "Create account"}
+        </Button>
+      </Stack>
+    </form>
+  );
+}
+```
+
+## 为什么用 `<Field>`？
+
+每个包着 `@weiui/react` 表单控件的 `<Field>` 都会自动关联：
+
+1. 通过 `useId()` 生成的 `id`——在服务端和客户端渲染之间保持稳定。
+2. `FieldLabel` 上与控件匹配的 `htmlFor`。
+3. 指向提示和错误节点的 `aria-describedby`，所以屏幕阅读器两者都会读。
+4. `error` 为真值时的 `aria-invalid="true"`。
+5. 设置了 `required` 时标签里的必填标记（控件自己也请加上 `required`）。
+
+这意味着你的表单在无障碍上保持正确，而*不需要*你手动在 `<label>`、`<input>` 和错误节点之间传 ID。
+
+## 失焦时的异步校验
+
+```tsx
+import { useState } from "react";
+import { Field, FieldLabel, Input } from "@weiui/react";
+
+async function isEmailAvailable(email: string): Promise<boolean> {
+  await new Promise((r) => setTimeout(r, 600));
+  return email.toLowerCase() !== "taken@example.com";
+}
+
+const [values, setValues] = useState({ email: "" });
+const [errors, setErrors] = useState<{ email?: string }>({});
+const [checking, setChecking] = useState(false);
+
+async function handleEmailBlur() {
+  if (!values.email) return;
+  setChecking(true);
+  try {
+    const ok = await isEmailAvailable(values.email);
+    if (!ok) setErrors((e) => ({ ...e, email: "Already in use." }));
+  } finally {
+    setChecking(false);
+  }
+}
+
+<Field error={errors.email} validating={checking}>
+  <FieldLabel>Email</FieldLabel>
+  <Input
+    type="email"
+    value={values.email}
+    onChange={(e) => setValues({ email: e.target.value })}
+    onBlur={handleEmailBlur}
+  />
+</Field>
+```
+
+- 在失焦时触发，而不是每次按键——避免狂轰服务器。
+- 显示一条临时提示（“正在检查是否可用……”），这样键盘用户不用瞎猜。
+- 提示上的 `aria-live="polite"` 保证播报在用户停止输入之后才到。
+
+## 表单级提交
+
+```tsx
+import { useState, useTransition, type FormEvent } from "react";
+import { Button, toast } from "@weiui/react";
+
+type Values = { name: string; email: string };
+
+const api = {
+  create: async (values: Values) => ({ ...values }), // stand-in for your API client
+};
+
+function validate(values: Values) {
+  const errors: Partial<Record<keyof Values, string>> = {};
+  if (!values.name) errors.name = "Name is required.";
+  if (!values.email) errors.email = "Email is required.";
+  return errors;
+}
+
+const [values] = useState<Values>({ name: "", email: "" });
+const [, setErrors] = useState<Partial<Record<keyof Values, string>>>({});
+const [pending, startTransition] = useTransition();
+
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  const v = validate(values);
+  if (Object.values(v).some(Boolean)) {
+    setErrors(v);
+    // Focus first invalid field — keyboard + screen-reader friendly
+    const firstKey = (Object.keys(v) as (keyof Values)[]).find((k) => v[k]);
+    if (firstKey) (e.currentTarget.elements.namedItem(firstKey) as HTMLElement | null)?.focus();
+    return;
+  }
+  startTransition(async () => {
+    await toast.promise(api.create(values), {
+      loading: "Creating…",
+      success: () => "Account created",
+      error: "Try again",
+    });
+  });
+}
+
+<form onSubmit={handleSubmit} noValidate>
+  <Button type="submit" disabled={pending}>Create</Button>
+</form>
+```
+
+- `<form>` 上的 `noValidate` 关掉浏览器的气泡提示界面，由我们自己负责显示错误。
+- `startTransition` 让按钮保持禁用，而不阻塞输入。
+- `toast.promise` 给出一条 toast，依次经过三种状态。
+
+## react-hook-form 的写法
+
+如果你已经在用 `react-hook-form`，`<Field>` 通过 `register` 就能轻松组合：
+
+```tsx
+import { useForm } from "react-hook-form";
+import { Field, FieldLabel, Input, Button, Stack } from "@weiui/react";
+
+type FormValues = { name: string; email: string };
+
+function save(values: FormValues) {
+  console.log(values);
+}
+
+function Profile() {
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormValues>();
+
+  return (
+    <form onSubmit={handleSubmit(save)}>
+      <Stack gap={4}>
+        <Field required error={errors.name?.message}>
+          <FieldLabel>Name</FieldLabel>
+          <Input {...register("name", { required: "Name is required." })} />
+        </Field>
+
+        <Field required error={errors.email?.message}>
+          <FieldLabel>Email</FieldLabel>
+          <Input
+            type="email"
+            {...register("email", {
+              required: "Email is required.",
+              pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email." },
+            })}
+          />
+        </Field>
+
+        <Button type="submit" disabled={isSubmitting}>Save</Button>
+      </Stack>
+    </form>
+  );
+}
+```
+
+## Zod + react-hook-form（schema 优先）
+
+```tsx
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const schema = z.object({
+  name: z.string().min(1, "Name is required."),
+  email: z.string().email("Enter a valid email."),
+  password: z.string().min(8, "Password must be at least 8 characters."),
+});
+
+const { register, handleSubmit, formState: { errors } } =
+  useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema) });
+```
+
+schema 是唯一的事实来源——`<Field>` 渲染的错误总是与后端会接受的内容一致。对于 Next.js 的 server action，请在服务端用同一个 schema 在写入之前校验。
+
+## 无障碍清单
+
+在发布表单之前，请确认：
+
+- 每个输入框都在 `<Field>` 里（或者手动关联了标签）。
+- 必填字段在视觉上写明“必填”，*并且*带 `aria-required="true"`。
+- 错误是内联显示的，而不是只出现在远处的汇总里，这样低视力用户在字段旁边就能遇到它。
+- 提交失败时，第一个无效字段获得焦点。
+- 异步校验做了防抖 / 在失焦时触发，而不是每次按键。
+- 提交按钮在等待期间被禁用，但仍可聚焦，这样屏幕阅读器会播报状态。
+- 填好了 `autocomplete` 提示：`email`、`new-password`、`current-password`、`name`、`tel`。
+- 用 `inputmode` 提示收窄移动端的软键盘：`numeric`、`tel`、`email`、`url`、`search`。
+
+WeiUI 的表单基础组件已经内置了这些默认行为；你只需要记住最后两条。

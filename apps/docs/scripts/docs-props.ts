@@ -11,7 +11,7 @@ import ts from "typescript";
  * (there should be none: `<ApiReference>` renders them); `specNames` reads the specification's options.
  */
 
-const DOCS_COMPONENTS = join(process.cwd(), "src", "app", "docs", "components");
+const DOCS_COMPONENTS = join(process.cwd(), "src", "app", "(en)", "docs", "components");
 const APP_ROOT = process.cwd();
 
 /** The entry points of the React runtime; a documented component is exported from one of them. */

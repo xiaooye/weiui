@@ -1,0 +1,106 @@
+import { PackageManagerTabs } from "../../../../../components/docs/PackageManagerTabs";
+
+# Svelte 快速上手
+
+面向 Svelte 5 的 WeiUI。与框架无关的核心负责行为（状态、键盘、ARIA），CSS 包负责外观；这个包用 runes 把核心绑定到 Svelte，并用同一套类名渲染出来。它通过的行为场景与 React 完全相同。目前 Svelte 有 <RuntimeCoverage runtime="svelte" /> 个组件（具体哪些见[组件总览](/docs/components)）；其余组件暂时只有 React 版。AI 组件在 `@weiui/svelte/ai`。
+
+## 1. 安装
+
+需要 Svelte 5.29 或更高版本（runes、snippet、`$props.id()`、attachment）。
+
+<PackageManagerTabs command="@weiui/svelte svelte" />
+
+和其他 Svelte 库一样，这个包以 `.svelte` 源码的形式发布组件（`<script lang="ts">` 里是 TypeScript），放在 `svelte` 导出条件之下：由你项目里的 Svelte 把它们和应用的其余部分一起编译。SvelteKit 和 `@sveltejs/vite-plugin-svelte` 会自动识别这个条件。
+
+## 2. 导入令牌和样式
+
+在根布局里导入一次：
+
+```svelte
+<script lang="ts">
+  import "@weiui/tokens/tokens.css";
+  import "@weiui/css";
+</script>
+```
+
+## 3. 第一个组件
+
+```svelte
+<script lang="ts">
+  import { Button } from "@weiui/svelte";
+</script>
+
+<Button variant="solid">Save</Button>
+```
+
+## 4. 由你持有的状态：`bind:`
+
+可以由你持有的状态是 `x` / `defaultX` / `onXChange` 这一组，与核心一致：绑定 `x` 表示由你持有，传 `defaultX` 表示交给组件持有，两种情况都可以用 `onXChange` 监听。
+
+```svelte
+<script lang="ts">
+  import { Checkbox, Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/svelte";
+
+  let tab = $state("profile");
+  let agreed = $state(false);
+</script>
+
+<Tabs bind:value={tab} onValueChange={(value) => console.log(value)}>
+  <TabsList aria-label="Account">
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+  <TabsContent value="profile">…</TabsContent>
+  <TabsContent value="billing">…</TabsContent>
+</Tabs>
+
+<Checkbox bind:checked={agreed} label="Accept the terms" />
+```
+
+`bind:value` 可用于 Accordion（`string[]`）、Tabs、Select 和 Combobox（后者还有 `bind:inputValue`，即输入框里的文字）；`bind:open` 可用于 Dialog 和 Popover；`bind:checked` 可用于 Checkbox、Switch 和 MenuCheckboxItem；`bind:indeterminate` 可用于 Checkbox。
+
+## 5. 复合部件与 snippet
+
+和 React 一样，每个部件都是一个独立的组件；根通过 Svelte 的 context 把控制器共享给它的部件。内容就是 snippet：写在标签之间的子内容。
+
+```svelte
+<script lang="ts">
+  import {
+    Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+  } from "@weiui/svelte";
+
+  let open = $state(false);
+</script>
+
+<Dialog bind:open>
+  <DialogTrigger>Edit profile</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Edit profile</DialogTitle>
+    <DialogDescription>Change your name, then save.</DialogDescription>
+    <label>Name <input type="text" /></label>
+    <DialogClose>Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+触发器会渲染它自己的 `<button>`。想换成别的元素，就传一个 `child` snippet，并把它收到的 props 展开到那个元素上：
+
+```svelte
+<TooltipTrigger>
+  {#snippet child({ props })}
+    <a href="/help" {...props}>Help</a>
+  {/snippet}
+</TooltipTrigger>
+```
+
+每个部件都会把你给它的属性和事件处理函数传到它的元素上。你的优先于核心的，但值为 `undefined` 的那一项保留核心的；对同一个事件，你的处理函数先执行，在其中调用 `event.preventDefault()` 会让核心的处理函数不再执行。
+
+## 服务端渲染
+
+每个组件都能用 `svelte/server` 的 `render` 渲染，渲染过程中不读取任何浏览器全局对象：ID 来自 `$props.id()`（服务端和水合后的页面上相同），所有需要页面环境的事情（焦点、外部按压、按页面顺序读取 select 的选项）都在 effect 里执行。Dialog、Popover 和 Tooltip 的内容只在打开时渲染；关闭状态的 Select、Combobox 或 Menu 列表以 `hidden` 渲染。与浏览器里有一处不同：在服务端，`SelectValue` 排在它要读取文字的选项之前，所以带有已选值的 select 在水合之前显示的是占位文字（它的选项和提交的值从一开始就是对的）。
+
+## 接下来
+
+- [主题定制](/docs/theming)、[无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。
+- 在核心的控制器之上编写自己的部件：`@weiui/svelte` 导出了 `bindController` 和 `partProps`。
+- 仓库自己的类型检查还没有运行 `svelte-check`：这些组件在 CI 里会被编译并做行为测试，但它们的属性类型没有经过 Svelte 语言工具的检查。如果在编辑器里发现某个属性类型不对，请反馈。

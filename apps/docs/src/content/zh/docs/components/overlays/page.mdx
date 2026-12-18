@@ -1,0 +1,234 @@
+import { Preview } from "../../../../../components/preview/Preview";
+import { DialogDemo } from "../../../../../components/demos/DialogDemo";
+import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
+import { PopoverDemo } from "../../../../../components/demos/PopoverDemo";
+import { TooltipDemo } from "../../../../../components/demos/TooltipDemo";
+import { MenuDemo } from "../../../../../components/demos/MenuDemo";
+
+# 浮层组件
+
+模态对话框、提示和弹出层，无障碍一应俱全。在浏览器支持顶层（top layer）的地方，浮层显示在顶层里，因此不受任何带 `overflow: hidden` 的祖先元素限制；不支持的地方，它们被传送（portal）到 `document.body`（用 `to` 指定其他目标，或用 `inline` 让它们留在书写的位置）。
+
+## Dialog
+
+<Runtimes name="Dialog" />
+
+<RuntimeTabs component="Dialog" />
+
+一种模态浮层：把焦点限制在内部，并阻止与背后页面的交互。内容显示在顶层里（没有顶层时传送到 `to`，默认是 `body`），`<DialogContent>` 会自动带上自己的遮罩。
+
+<Preview
+  label="Dialog"
+  code={`import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--solid">Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm Action</DialogTitle>
+    <p>Are you sure you want to proceed?</p>
+    <DialogClose className="wui-button wui-button--outline">Cancel</DialogClose>
+  </DialogContent>
+</Dialog>`}
+>
+  <DialogDemo />
+</Preview>
+
+```tsx
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogClose,
+} from "@weiui/react";
+
+<Dialog>
+  <DialogTrigger className="wui-button wui-button--solid">Open</DialogTrigger>
+  <DialogContent>
+    <DialogTitle>Confirm Action</DialogTitle>
+    <p>Are you sure you want to proceed?</p>
+    <DialogClose className="wui-button wui-button--outline">Cancel</DialogClose>
+  </DialogContent>
+</Dialog>
+```
+
+`<DialogContent>` 自带遮罩，所以不需要自己再组合 `<DialogOverlay>`。`DialogOverlay` 仍然导出，供想通过 `className` 改写遮罩样式的使用者使用；和其他对话框部件一样，它必须放在 `<Dialog>` 内部。
+
+### 属性
+
+与打开状态有关的属性都在 `<Dialog>` 根上。
+
+<ApiReference component="Dialog" />
+
+### 无障碍
+- 焦点被限制在对话框内
+- 按 Escape 关闭对话框
+- 关闭后焦点回到触发器
+- `aria-modal="true"`、`role="dialog"`
+- 打开时锁定 body 的滚动
+- 显示在顶层里——不必再和父容器争 `z-index`
+
+## Tooltip
+
+<Runtimes name="Tooltip" />
+
+<RuntimeTabs component="Tooltip" />
+
+在悬停或键盘聚焦时显示与上下文相关的信息。触发器的 `aria-describedby` 会自动关联到 tooltip 的 id，内容显示在顶层里（没有顶层时传送到 `body`），因此可以超出带 overflow 的容器。
+
+<Preview label="Tooltip">
+  <TooltipDemo />
+</Preview>
+
+```tsx
+import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
+
+<Tooltip>
+  <TooltipTrigger>
+    <button className="wui-button wui-button--ghost">Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+
+// Delay open + close for less "hover flicker"
+<Tooltip openDelay={300} closeDelay={100}>
+  <TooltipTrigger>
+    <button className="wui-button wui-button--ghost">Hover me</button>
+  </TooltipTrigger>
+  <TooltipContent>Helpful information</TooltipContent>
+</Tooltip>
+```
+
+Tooltip 在指针悬停和键盘聚焦时都会打开，所以用键盘浏览的用户能看到同样的提示。
+
+<ApiReference component="Tooltip" />
+
+### 无障碍
+- 内容带有 `role="tooltip"`
+- `aria-describedby` 自动把触发器关联到 tooltip 的 id
+- 悬停和聚焦时都会显示——键盘用户同样能看到提示
+- 按 Escape 以及失去焦点 / 指针移开时隐藏
+- 显示在顶层里，没有顶层时采用传送
+
+## Popover
+
+<Runtimes name="Popover" />
+
+<RuntimeTabs component="Popover" />
+
+相对于触发器定位的可交互浮层。Popover 完全可以受控，并接受 `side` / `align` 属性来调整位置。
+
+<Preview
+  label="Popover"
+  code={`import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
+
+<Popover side="bottom" align="end">
+  <PopoverTrigger className="wui-button wui-button--outline">Settings</PopoverTrigger>
+  <PopoverContent>
+    <p>Popover content here</p>
+    <PopoverClose className="wui-button wui-button--ghost">Close</PopoverClose>
+  </PopoverContent>
+</Popover>`}
+>
+  <PopoverDemo />
+</Preview>
+
+```tsx
+import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from "@weiui/react";
+
+import { useState } from "react";
+
+const [isOpen, setIsOpen] = useState(false);
+
+// Uncontrolled
+<Popover side="bottom" align="end">
+  <PopoverTrigger className="wui-button wui-button--outline">Settings</PopoverTrigger>
+  <PopoverContent>
+    <p>Popover content here</p>
+    <PopoverClose className="wui-button wui-button--ghost">Close</PopoverClose>
+  </PopoverContent>
+</Popover>
+
+// Controlled
+<Popover open={isOpen} onOpenChange={setIsOpen}>
+  <PopoverTrigger>Open</PopoverTrigger>
+  <PopoverContent>Controlled content</PopoverContent>
+</Popover>
+```
+
+### 属性
+
+位置（`side`、`align`）和打开状态相关的属性都在 `<Popover>` 根上。
+
+<ApiReference component="Popover" />
+
+### 无障碍
+- 焦点被限制在 popover 内
+- 按 Escape 关闭
+- 点击外部关闭
+- 触发器带有 `aria-haspopup`、`aria-expanded`
+- 显示在顶层里，没有顶层时采用传送；由 Core 定位（`position: fixed`）
+
+## Menu
+
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
+
+下拉菜单，键盘支持完备，包括键入查找。
+
+<Preview label="Menu">
+  <MenuDemo />
+</Preview>
+
+```tsx
+import { Menu, MenuTrigger, MenuContent, MenuItem, MenuSeparator } from "@weiui/react";
+
+const newFile = () => console.log("new");
+const open = () => console.log("open");
+const save = () => console.log("save");
+const exit = () => console.log("exit");
+
+<Menu>
+  <MenuTrigger className="wui-button wui-button--outline">File</MenuTrigger>
+  <MenuContent>
+    <MenuItem onSelect={() => newFile()}>New file</MenuItem>
+    <MenuItem onSelect={() => open()}>Open…</MenuItem>
+    <MenuSeparator />
+    <MenuItem disabled onSelect={() => save()}>Save (disabled)</MenuItem>
+    <MenuItem onSelect={() => exit()}>Exit</MenuItem>
+  </MenuContent>
+</Menu>
+```
+
+### 键盘
+- ArrowUp / ArrowDown 在菜单项之间移动焦点
+- 键入查找：输入任意字母，焦点跳到下一个以该字符串开头的菜单项
+- 导航时跳过禁用的菜单项
+- Enter / Space 触发当前聚焦的菜单项
+- 按 Escape 关闭
+
+### 位置
+菜单内容锚定在触发器上，由 Core 定位（`position: fixed`）——将要溢出视口时会翻转；它显示在顶层里（没有顶层时采用传送），因此不会被滚动容器裁剪。
+
+<ApiReference component="Menu" />
+
+## Toast
+
+<Runtimes name="Toast" />
+
+<RuntimeTabs component="Toast" />
+
+Toast 的文档在 [Toast、Chip 与 ProgressBar](/docs/components/toast-chip-progress) 页。Wave 5b 的要点：
+
+- 每条 toast 都可以传入 `action={{ label, onClick }}`，渲染一个内联的操作按钮
+- Toaster 的位置可配置（`top-left`、`top-center`、`top-right`、`bottom-left`、`bottom-center`、`bottom-right`）
+- Toast 通过 Portal 渲染
+
+<ApiReference component="Toast" />

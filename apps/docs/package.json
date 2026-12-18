@@ -3,8 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "tsx scripts/build-api-reference.ts && next dev",
-    "build": "tsx scripts/build-api-reference.ts && tsx scripts/build-llms-txt.ts && tsx scripts/build-search-index.ts && tsx scripts/build-registry.ts && tsx scripts/build-static-endpoints.ts && tsx scripts/build-agent-readiness.ts && next build",
+    "dev": "tsx scripts/build-api-reference.ts && tsx scripts/build-locale-routes.ts && next dev",
+    "build": "tsx scripts/build-api-reference.ts && tsx scripts/build-locale-routes.ts && tsx scripts/build-llms-txt.ts && tsx scripts/build-search-index.ts && tsx scripts/build-registry.ts && tsx scripts/build-static-endpoints.ts && tsx scripts/build-agent-readiness.ts && next build",
     "postbuild": "tsx scripts/check-prerendered.ts",
     "cf:build": "pnpm --filter \"@weiui/docs...\" run build && opennextjs-cloudflare build",
     "cf:deploy": "opennextjs-cloudflare deploy",
@@ -12,6 +12,7 @@
     "start": "next start",
     "test": "tsx scripts/build-api-reference.ts && node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit",
+    "i18n:status": "tsx scripts/check-i18n.ts",
     "test:e2e": "playwright test",
     "test:visual": "playwright test e2e/visual",
     "test:a11y": "playwright test e2e/a11y"
