@@ -1,33 +1,22 @@
+<!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated e99dd497dc8ee900 -->
+<!--
+@component
+The list of tabs: name it with `aria-label` or `aria-labelledby`.
+-->
 <script lang="ts">
-import { tabsContext, tabsListContext } from "./context.ts";
-import type { TabsListProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { TabsContext } from "./context.ts";
+import { type TabsListProps } from "./types.ts";
 
-let {
-  orientation = "horizontal",
-  loop = true,
-  activationMode = "automatic",
-  class: className,
-  children,
-  ...rest
-}: TabsListProps = $props();
-
-const tabs = tabsContext.get("TabsList");
-const options = {
-  get orientation() {
-    return orientation;
-  },
-  get loop() {
-    return loop;
-  },
-  get activationMode() {
-    return activationMode;
-  },
-};
-tabsListContext.set(options);
-
-const list = $derived(tabs.part((c) => c.getListProps(options), rest));
+let { children, child, class: className, ...rest }: TabsListProps = $props();
+const root = TabsContext.get("TabsList");
 </script>
 
-<div {...list} class={["wui-tabs__list", className]}>
-  {@render children?.()}
-</div>
+{#if child}
+  {@render child({ props: { ...partProps(root.controller.getListProps(), rest), class: ["wui-tabs__list", className] } })}
+{:else}
+  <div {...partProps(root.controller.getListProps(), rest)} class={["wui-tabs__list", className]}>
+    {@render children?.()}
+  </div>
+{/if}

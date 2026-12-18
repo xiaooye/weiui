@@ -1,0 +1,41 @@
+# Accessibility statement
+
+What WeiUI guarantees, how each guarantee is tested, and what has not been tested. The aim is WCAG 2.2 level AA throughout, with AAA where it costs the design nothing (body-text contrast, target size). This page is the claim; the [Accessibility guide](/docs/accessibility) is how to keep it when you build with the components.
+
+WeiUI can only guarantee its own parts. A page built from accessible parts can still be inaccessible: a missing label, a heading order, a color you chose, content you wrote. [`check_usage`](/docs/ai-guide) catches the common ones in your source; nothing replaces testing your own pages.
+
+## What WeiUI guarantees
+
+| Guarantee | Where it comes from |
+|-----------|---------------------|
+| Keyboard operation of every component, following the WAI-ARIA Authoring Practices pattern for its role | one implementation of the behavior in the framework-neutral core; the runtimes bind it, they do not re-implement it |
+| Names, roles, states and relationships exposed as ARIA from the core's attributes, identical in every runtime | the same anatomy and the same accessibility attributes, tested by the same scenarios in every runtime |
+| Focus is visible, never removed, and is moved, trapped and restored where the pattern needs it (dialogs, menus, popovers, confirmations) | core focus management and the stylesheet's focus ring |
+| Text contrast of 7:1 for body text and 4.5:1 for fills and their on-colors; 3:1 for control boundaries and the focus ring, in light and dark | the token generator solves each color against its surfaces; see [Theming](/docs/theming#contrast-by-construction) |
+| Targets are at least 44×44 CSS pixels on every pointer | the `--wui-size-target` token; the compact density opt-in lowers it to 24 px only where no touch input exists |
+| Motion respects the user: `prefers-reduced-motion` and `data-wui-motion` | the motion tokens and the stylesheet |
+| Forced-colors, more-contrast and reduced-transparency modes keep every boundary, state and focus outline visible | the stylesheet |
+| Text scales: type in `rem`, content reflows at 320 CSS px and at 200% root size | the tokens and the stylesheet |
+| Right-to-left and logical properties | the stylesheet uses logical properties only; `start` and `end` placement follow the writing direction |
+| Without JavaScript or without a platform feature, the content is still there, readable and, where HTML allows, operable | see [Browser support](/docs/browser-support) |
+| Developer warnings when a component is used so that it would fail a person (no accessible name, a form field without a label) | [diagnostics](/docs/diagnostics), in development builds |
+
+## How it is tested
+
+1. **Behavior scenarios, by role.** `packages/scenarios` holds, per component, the scenarios a user of a keyboard or a screen reader would go through ("arrow keys move between tabs", "Escape closes and focus returns to the trigger"). A scenario finds things by role and accessible name, as a user of assistive technology would, never by class or test id. The same scenario file runs against React, Vue, Svelte and Elements. A component that passes in one and fails in another is a bug in the binding.
+2. **A real browser.** `packages/browser-tests` runs every scenario with real input (key presses and mouse or touch events through Playwright) and audits every state the scenarios reach with axe at WCAG 2.2 A and AA plus AAA rules. Before each action, the role queries the scenario made are asked again of the browser's own accessibility tree (in Chromium); a disagreement fails the scenario. The matrix covers light, dark, right-to-left, forced colors, reduced motion, more contrast, touch (a phone viewport with a coarse pointer) and reflow (320 px wide with the root font at 200%). Every target is measured at 44×44 CSS px or more. It runs in its own CI job, not in `pnpm verify`.
+3. **Contrast validation.** The token build measures the 212 contrast pairs the theme generator enforces (106 per scheme) on the built stylesheet and fails on any below its target. The text pairs are 7:1; the fills and their text are 4.5:1; control boundaries and the focus ring are 3:1. Only the first group is AAA.
+4. **Findings are recorded, not hidden.** Where the browser run found something, it is recorded in the browser-tests package (`known/failures.ts`, `known/findings.json`) and runs as an expected failure; when it starts passing, the run fails until the entry is removed.
+
+## What is not verified
+
+- **Firefox and WebKit.** The scenarios and audits run in those engines only where the engine is installed; the matrix of forced colors, dark, right-to-left, touch and reflow runs in Chromium only. Locally, only Chromium has been run. Other engines' results are not claimed.
+- **Real screen readers.** No pass with NVDA, JAWS, VoiceOver, TalkBack or Narrator has been done. The scenarios and axe check names, roles and states and the browser's accessibility tree; they cannot tell what a screen reader says or how it reads a live region. The announcements of the [AI components](/docs/ai-components) are the part most in need of it.
+- **Components that are in React only.** Vue, Svelte and Elements have <RuntimeCoverage form="of-total" /> components; the rest are React only (see the [component overview](/docs/components)). The guarantees above are tested for the components that exist in each runtime.
+- **Visual regression.** There are no screenshot baselines yet: a color or spacing change that keeps the contrast rules is not detected automatically.
+- **Four React popups are not yet on the platform's top layer** (AutoComplete, ColorPicker, DatePicker, MultiSelect). They are positioned and focus-managed by the library, and are covered by the same scenarios, but they can be clipped by an ancestor with `overflow: hidden` that the overlay components cannot.
+- **Your content.** Headings, link text, alternative text, language, color choices outside the tokens, and the order of your page.
+
+## Reporting a problem
+
+An accessibility barrier in WeiUI is a bug, whatever its level. Report it with the component, the runtime, the browser and the assistive technology on [the issue tracker](https://github.com/xiaooye/weiui/issues).

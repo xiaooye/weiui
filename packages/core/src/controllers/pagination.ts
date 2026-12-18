@@ -1,4 +1,10 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
+import {
+  type LocalizedOptions,
+  localized,
+  type PaginationStrings,
+  paginationStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { baseController, type Controller, fieldValue, keyIs, live, updateStore } from "./shared";
@@ -16,18 +22,7 @@ export interface PaginationState {
 export type PaginationItem =
   { type: "page"; page: number } | { type: "ellipsis"; side: "start" | "end" };
 
-/** The accessible names of the parts. */
-export interface PaginationLabels {
-  root: string;
-  first: string;
-  previous: string;
-  next: string;
-  last: string;
-  pageSize: string;
-  jumpInput: string;
-}
-
-export interface PaginationOptions {
+export interface PaginationOptions extends LocalizedOptions<PaginationStrings> {
   id: string;
   /** Give an accessor when the owner can change it. */
   totalPages: number | (() => number);
@@ -50,7 +45,6 @@ export interface PaginationOptions {
   total?: number | (() => number | undefined);
   /** The size variant, as `data-size` on the root. */
   size?: string | (() => string | undefined);
-  labels?: Partial<PaginationLabels>;
 }
 
 export interface PaginationController extends Controller<PaginationState> {
@@ -68,6 +62,8 @@ export interface PaginationController extends Controller<PaginationState> {
   getPageItems(): PaginationItem[];
   /** The first and last record of the page shown, 1-based; known once `total` and the page size are. */
   getShownRange(): [number, number] | undefined;
+  /** The records shown against the total, as text ("1–10 of 95"); known as `getShownRange` is. */
+  getRangeText(): string | undefined;
   getRootProps(): WeiDOMProps;
   getFirstProps(): WeiDOMProps;
   getPreviousProps(): WeiDOMProps;
@@ -78,16 +74,6 @@ export interface PaginationController extends Controller<PaginationState> {
   getPageSizeSelectProps(): WeiDOMProps;
   getJumpInputProps(): WeiDOMProps;
 }
-
-const DEFAULT_LABELS: PaginationLabels = {
-  root: "Pagination",
-  first: "First page",
-  previous: "Previous page",
-  next: "Next page",
-  last: "Last page",
-  pageSize: "Rows per page",
-  jumpInput: "Jump to page",
-};
 
 /**
  * Every page while there are few enough to show; past that, the first and the last, the current
@@ -114,7 +100,7 @@ function pageItems(page: number, totalPages: number, siblings: number): Paginati
 
 export function createPaginationController(options: PaginationOptions): PaginationController {
   const ids = createIds("pagination", options.id);
-  const labels = { ...DEFAULT_LABELS, ...options.labels };
+  const text = localized(paginationStrings, options);
   const totalPages = () => live(options.totalPages);
   const store = createStore<PaginationState>({
     page: options.defaultPage ?? 1,
@@ -135,6 +121,13 @@ export function createPaginationController(options: PaginationOptions): Paginati
     options.onPageSizeChange?.(pageSize);
   };
   const setJumpValue = (jumpValue: string) => update({ jumpValue });
+  const getShownRange = (): [number, number] | undefined => {
+    const total = live(options.total);
+    const pageSize = getPageSize();
+    if (total === undefined || pageSize === undefined) return undefined;
+    const page = getPage();
+    return [(page - 1) * pageSize + 1, Math.min(page * pageSize, total)];
+  };
   const submitJump = () => {
     const page = Number.parseInt(store.getState().jumpValue, 10);
     if (!isPage(page)) return;
@@ -153,7 +146,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
       disabled,
       // Matched by presence; `true` keeps the value the React component has always rendered.
       "data-disabled": disabled ? "" : undefined,
-      "aria-label": labels[part],
+      "aria-label": text.strings()[part],
     },
     listeners: {
       click: () => {
@@ -170,18 +163,18 @@ export function createPaginationController(options: PaginationOptions): Paginati
     setJumpValue,
     submitJump,
     getPageItems: () => pageItems(getPage(), totalPages(), live(options.siblingCount ?? 1)),
-    getShownRange: () => {
+    getShownRange,
+    getRangeText: () => {
+      const range = getShownRange();
       const total = live(options.total);
-      const pageSize = getPageSize();
-      if (total === undefined || pageSize === undefined) return undefined;
-      const page = getPage();
-      return [(page - 1) * pageSize + 1, Math.min(page * pageSize, total)];
+      if (range === undefined || total === undefined) return undefined;
+      return text.strings().range(range[0], range[1], total, text.format());
     },
     getRootProps: () => ({
       attributes: {
         ...semanticPart("pagination", "root", { size: live(options.size) }),
         id: ids.root,
-        "aria-label": labels.root,
+        "aria-label": text.strings().label,
       },
     }),
     getFirstProps: () => moveProps("first", 1, getPage() <= 1),
@@ -197,6 +190,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
           // Matched by presence, as `data-disabled` above.
           "data-active": current ? "" : undefined,
           "aria-current": current ? "page" : undefined,
+          "aria-label": text.strings().page(page, text.format()),
         },
         listeners: { click: () => goTo(page) },
       };
@@ -208,7 +202,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
       attributes: {
         ...semanticPart("pagination", "pageSizeSelect"),
         value: getPageSize(),
-        "aria-label": labels.pageSize,
+        "aria-label": text.strings().pageSize,
       },
       listeners: {
         change: (event) => {
@@ -224,7 +218,7 @@ export function createPaginationController(options: PaginationOptions): Paginati
         min: 1,
         max: totalPages(),
         value: store.getState().jumpValue,
-        "aria-label": labels.jumpInput,
+        "aria-label": text.strings().jumpInput,
       },
       listeners: {
         input: (event) => {

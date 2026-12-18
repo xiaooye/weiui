@@ -9,6 +9,10 @@ Three short-lived surfaces for status and progress. Toast is transient and globa
 
 ## Toast
 
+<Runtimes name="Toast" />
+
+<RuntimeTabs component="Toast" />
+
 A notification system driven by an external store, rendered through a single `<Toaster />` mount. Supports four variants, six corner positions, auto-dismiss with pause-on-hover, stacking with hover-to-expand, inline actions, and a `toast.promise()` helper for async flows.
 
 <Preview
@@ -113,13 +117,7 @@ Six corners: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-cente
 
 ### `toast()` options
 
-| Option          | Type                                                               | Default     | Description                                             |
-|-----------------|--------------------------------------------------------------------|-------------|---------------------------------------------------------|
-| `description`   | `string`                                                           | —           | Secondary line under the title                          |
-| `variant`       | `"default" \| "success" \| "destructive" \| "warning"`             | `"default"` | Tone + icon                                             |
-| `duration`      | `number`                                                           | `5000`      | Auto-dismiss delay in ms; `0` pins the toast            |
-| `action`        | `{ label: string; onClick: () => void }`                           | —           | Inline action button                                    |
-| `id`            | `string`                                                           | auto        | Pass your own id to reuse / update a toast              |
+<ApiReference component="toast" />
 
 Variant helpers: `toast.success(...)`, `toast.destructive(...)`, `toast.warning(...)`. All accept the same options.
 
@@ -140,11 +138,7 @@ Returns the original promise so you can `await` or chain it. Throws if the promi
 
 ### Toaster props
 
-| Prop       | Type                                                                                         | Default          | Description                       |
-|------------|----------------------------------------------------------------------------------------------|------------------|-----------------------------------|
-| `position` | `"top-left" \| "top-center" \| "top-right" \| "bottom-left" \| "bottom-center" \| "bottom-right"` | `"bottom-right"` | Stack anchor corner               |
-| `gap`      | `number`                                                                                     | `14`             | px between stacked toasts         |
-| `max`      | `number`                                                                                     | `3`              | Visible toasts before queueing    |
+<ApiReference component="Toaster" />
 
 ### Toast accessibility
 
@@ -157,7 +151,13 @@ Returns the original promise so you can `await` or chain it. Throws if the promi
 
 ---
 
+<ApiReference component="Toast" />
+
 ## Chip
+
+<Runtimes name="Chip" />
+
+<RuntimeTabs component="Chip" />
 
 Like Badge but interactive — can be selected, removed, or carry an icon. Use for filter tags, selected values, and removable items in a list.
 
@@ -170,12 +170,16 @@ import { Chip } from "@weiui/react";
 import { Zap } from "@weiui/icons/react";
 
 const handleRemove = (tag: string) => console.log("remove", tag);
+const toggleFilter = (tag: string) => console.log("toggle", tag);
 
 {/* Static */}
 <Chip>Default</Chip>
 <Chip color="primary">Primary</Chip>
 <Chip color="success">Active</Chip>
 <Chip color="destructive">Error</Chip>
+
+{/* Pressable: onClick, ref and the rest go to the inner button */}
+<Chip onClick={() => toggleFilter("typescript")}>TypeScript</Chip>
 
 {/* Dismissible */}
 <Chip onRemove={() => handleRemove("typescript")}>TypeScript</Chip>
@@ -203,16 +207,12 @@ const [filters, setFilters] = useState<string[]>(["typescript", "react"]);
 
 ### Chip props
 
-| Prop        | Type                                                    | Default     | Description                                    |
-|-------------|---------------------------------------------------------|-------------|------------------------------------------------|
-| `color`     | `"default" \| "primary" \| "success" \| "destructive" \| "warning"` | `"default"` | Tone                                  |
-| `icon`      | `ReactNode`                                             | —           | Leading icon                                   |
-| `onRemove`  | `() => void`                                            | —           | Render a remove (×) button when provided        |
-| `disabled`  | `boolean`                                               | `false`     | Non-interactive state                          |
+<ApiReference component="Chip" />
 
 ### Chip accessibility
 
 - Static chips are `<span>`s — purely visual.
+- With `onClick`, the chip is still a `<span class="wui-chip wui-chip--clickable">`, and its content is a `<button class="wui-chip__action">`: your `onClick`, `ref` and other props go to that button, and the remove button is its sibling (a button never sits inside a button).
 - When `onRemove` is set, the remove button is an internal `<button aria-label="Remove ${label}">`.
 - Pair removable chips with an `aria-live="polite"` region announcing `"${label} removed"` when state updates.
 - Color is never the sole differentiator — always pair with visible label text.
@@ -220,6 +220,10 @@ const [filters, setFilters] = useState<string[]>(["typescript", "react"]);
 ---
 
 ## ProgressBar
+
+<Runtimes name="ProgressBar" />
+
+<RuntimeTabs component="ProgressBar" />
 
 Bounded (0-100) or indeterminate progress indicator with optional in-bar label.
 
@@ -244,15 +248,7 @@ import { ProgressBar } from "@weiui/react";
 
 ### ProgressBar props
 
-| Prop            | Type                                                       | Default       | Description                                          |
-|-----------------|------------------------------------------------------------|---------------|------------------------------------------------------|
-| `value`         | `number`                                                   | `0`           | Current value (0 ≤ value ≤ max)                      |
-| `max`           | `number`                                                   | `100`         | Upper bound                                          |
-| `size`          | `"sm" \| "md" \| "lg"`                                     | `"md"`        | Track height                                         |
-| `color`         | `"primary" \| "success" \| "destructive" \| "warning"`     | `"primary"`   | Bar color                                            |
-| `indeterminate` | `boolean`                                                  | `false`       | Hide the value; animate as a moving bar              |
-| `label`         | `string`                                                   | `"Progress"`  | Screen-reader label                                  |
-| `showLabel`     | `boolean`                                                  | `false`       | Render the label (and percentage) visually overlaid  |
+<ApiReference component="ProgressBar" />
 
 ### ProgressBar accessibility
 

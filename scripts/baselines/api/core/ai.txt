@@ -84,6 +84,7 @@ PromptInputController	type
 PromptInputOptions	type
 PromptInputState	type
 PromptSelection	type
+PromptSubmitDetails	type
 PromptSubmitState	type
 PromptSuggestionAction	type
 PromptSuggestionsController	type
@@ -171,6 +172,7 @@ createUsageMeterController	value
 createWorkingStatusController	value
 cutText	value
 editText	value
+fenceCode	value
 filesOf	value
 findTriggerToken	value
 formatFileSize	value
@@ -184,3 +186,7 @@ pairToolResults	value
 parseMarkdown	value
 scrollMetricsOf	value
 summarizeInput	value
+supportsFieldSizing	value
+tableCellAlign	value
+tightItemInlines	value
+writeEdit	value

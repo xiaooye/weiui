@@ -64,6 +64,28 @@ for (const file of await files(join(root, "packages/react/src/headless"))) {
   if (/\bcontroller\.store\b/.test(source))
     errors.push(`React headless bypasses Core semantic controller API: ${file}`);
 }
+// @weiui/genui: its root is framework-neutral like Core; only its `react` subpath renders, with
+// React alone, and runtimes are never its dependencies (React is an optional peer).
+{
+  const pkg = JSON.parse(await readFile(join(root, "packages/genui/package.json"), "utf8"));
+  const deps = { ...pkg.dependencies, ...pkg.optionalDependencies };
+  for (const name of bannedCore)
+    if (deps[name]) errors.push(`@weiui/genui depends on runtime ${name}`);
+  const reactDir = join(root, "packages/genui/src/react");
+  for (const file of await files(join(root, "packages/genui/src"))) {
+    if (/[\\/]__tests__[\\/]/.test(file)) continue;
+    const allowed = file.startsWith(reactDir) ? ["react", "react-dom", "@weiui/react"] : [];
+    const source = await readFile(file, "utf8");
+    for (const specifier of imports(source))
+      if (
+        bannedCore.some(
+          (name) =>
+            !allowed.includes(name) && (specifier === name || specifier.startsWith(`${name}/`)),
+        )
+      )
+        errors.push(`genui imports banned runtime ${specifier}: ${file}`);
+  }
+}
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);

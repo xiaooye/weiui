@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { storedRecent } from "@weiui/core";
 import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CommandPalette } from "../CommandPalette";
@@ -190,7 +191,14 @@ describe("CommandPalette P1 additions", () => {
       { id: "go-home", label: "Home", onSelect: vi.fn() },
       { id: "go-settings", label: "Settings", onSelect: vi.fn() },
     ];
-    render(<CommandPalette id="demo" open items={recentItems} onOpenChange={vi.fn()} />);
+    render(
+      <CommandPalette
+        open
+        items={recentItems}
+        onOpenChange={vi.fn()}
+        recent={storedRecent("wui-cp-recent-demo")}
+      />,
+    );
     // Recent section header "Recent"
     expect(await screen.findByText("Recent")).toBeInTheDocument();
   });
@@ -219,16 +227,13 @@ describe("CommandPalette P1 additions", () => {
 });
 
 describe("CommandPalette async loading (P1)", () => {
-  it("shows Spinner and announces loading via aria-live when loading=true", () => {
-    const { container } = render(
-      <CommandPalette id="loading-demo" open items={[]} onOpenChange={vi.fn()} loading />,
-    );
-    // Spinner has role=status with the loading label.
-    const spinner = screen.getByRole("status", { name: /loading/i });
-    expect(spinner).toBeInTheDocument();
-    // Loading container has aria-live polite
-    const wrapper = container.ownerDocument.querySelector(".wui-command-palette__loading");
-    expect(wrapper).toHaveAttribute("aria-live", "polite");
+  it("shows a spinner and says it is loading through a status added empty with the list", async () => {
+    render(<CommandPalette id="loading-demo" open items={[]} onOpenChange={vi.fn()} loading />);
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    // Its words come once it is on the page, so that they are read.
+    expect(status).toHaveTextContent("");
+    await waitFor(() => expect(status).toHaveTextContent("Loading…"));
     // aria-busy on the listbox
     expect(screen.getByRole("listbox")).toHaveAttribute("aria-busy", "true");
   });
@@ -239,7 +244,7 @@ describe("CommandPalette async loading (P1)", () => {
     expect(input).not.toBeDisabled();
   });
 
-  it("uses custom loadingLabel", () => {
+  it("uses custom loadingLabel", async () => {
     render(
       <CommandPalette
         id="loading-demo3"
@@ -250,8 +255,8 @@ describe("CommandPalette async loading (P1)", () => {
         loadingLabel="Fetching commands…"
       />,
     );
-    // Spinner announces via its aria-label, visible label shows beside it.
-    expect(screen.getByRole("status", { name: "Fetching commands…" })).toBeInTheDocument();
+    // The status says it, and the visible label shows it beside the spinner.
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fetching commands…"));
     expect(screen.getAllByText("Fetching commands…").length).toBeGreaterThan(0);
   });
 });

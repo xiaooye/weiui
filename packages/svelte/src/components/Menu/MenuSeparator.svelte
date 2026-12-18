@@ -1,10 +1,15 @@
+<!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 23ce081853791058 -->
 <script lang="ts">
-import { menuContext } from "./context.ts";
-import type { MenuSeparatorProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { MenuContext } from "./context.ts";
+import { type MenuSeparatorProps } from "./types.ts";
 
 let { class: className, ...rest }: MenuSeparatorProps = $props();
-
-const menu = menuContext.get("MenuSeparator");
+const root = MenuContext.get("MenuSeparator");
 </script>
 
-<div {...menu.part((c) => c.getSeparatorProps(), rest)} class={["wui-menu__separator", className]}></div>
+<div
+  {...partProps(root.controller.getSeparatorProps(), rest)}
+  class={["wui-menu__separator", className]}
+></div>

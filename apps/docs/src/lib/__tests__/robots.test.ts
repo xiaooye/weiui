@@ -24,4 +24,15 @@ describe("renderRobots", () => {
     expect(text).toContain("Content-Signal: search=yes\n");
     expect(text).not.toContain("ai-");
   });
+
+  it("names each AI crawler in the same group, so the signals and rules apply to it", () => {
+    const text = renderRobots(SITE, { search: "yes" }, ["GPTBot", "ClaudeBot"]);
+    expect(text.split("\n").slice(0, 5)).toEqual([
+      "User-agent: *",
+      "User-agent: GPTBot",
+      "User-agent: ClaudeBot",
+      "Content-Signal: search=yes",
+      "Allow: /",
+    ]);
+  });
 });

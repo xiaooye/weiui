@@ -7,6 +7,10 @@ import { ButtonLoadingDemo } from "../../../../components/demos/ButtonLoadingDem
 
 # Button
 
+<Runtimes name="Button" />
+
+<RuntimeTabs component="Button" />
+
 Triggers an action or event. Minimum 44×44px touch target for WCAG AAA compliance.
 
 ## Variants
@@ -59,18 +63,7 @@ CSS-only (no JavaScript):
 <button class="wui-button wui-button--solid">Click me</button>
 ```
 
-## Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| variant | `"solid" \| "outline" \| "ghost" \| "soft" \| "link"` | `"solid"` | Visual style |
-| size | `"sm" \| "md" \| "lg" \| "xl" \| "icon"` | `"md"` | Button size |
-| color | `"primary" \| "secondary" \| "destructive" \| "success" \| "warning" \| "neutral"` | `"primary"` | Color scheme |
-| loading | `boolean` | `false` | Shows a spinner and sets `aria-busy` |
-| disabled | `boolean` | `false` | Disables interaction |
-| startIcon | `ReactNode` | — | Icon before text |
-| endIcon | `ReactNode` | — | Icon after text |
-| type | `"button" \| "submit" \| "reset"` | `"button"` | HTML button type. Defaults to `"button"` so stray buttons don't accidentally submit forms. |
+<ApiReference component="Button" />
 
 ### Loading spinner
 

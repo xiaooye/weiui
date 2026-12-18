@@ -51,8 +51,9 @@ describe("Tabs (React re-export)", () => {
         <TabsContent value="b">content-b</TabsContent>
       </Tabs>,
     );
-    expect(screen.getByText("content-a")).toBeInTheDocument();
-    expect(screen.queryByText("content-b")).not.toBeInTheDocument();
+    // Every panel is rendered (its blueprint has no `when`); Core hides the inactive ones.
+    expect(screen.getByText("content-a")).toBeVisible();
+    expect(screen.getByText("content-b")).not.toBeVisible();
   });
 
   it("switches panels when a trigger is clicked (uncontrolled)", () => {
@@ -67,8 +68,8 @@ describe("Tabs (React re-export)", () => {
       </Tabs>,
     );
     fireEvent.click(screen.getByRole("tab", { name: "B" }));
-    expect(screen.queryByText("content-a")).not.toBeInTheDocument();
-    expect(screen.getByText("content-b")).toBeInTheDocument();
+    expect(screen.getByText("content-a")).not.toBeVisible();
+    expect(screen.getByText("content-b")).toBeVisible();
   });
 
   it("calls onValueChange when a trigger is clicked", () => {

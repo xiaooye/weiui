@@ -1,0 +1,129 @@
+/*
+ * The catalog as plain text for a system prompt: the format in a few lines, every component with
+ * its props, children and events, the actions, the rules. Shorter than the schema; the schema
+ * still decides.
+ */
+
+import type { Catalog } from "./catalog/catalog";
+import type { CatalogComponent, PropType } from "./catalog/types";
+import { describeOps } from "./expr";
+import { GENUI_FORMAT } from "./format";
+import type { ParamsSchema } from "./params";
+
+function typeText(type: PropType): string {
+  switch (type.type) {
+    case "string":
+      if (type.enum !== undefined) return type.enum.join("|");
+      if (type.format === "url") return "url";
+      if (type.format === "image") return "https image url";
+      if (type.format === "date") return "date YYYY-MM-DD";
+      return "text";
+    case "number":
+    case "integer": {
+      const name = type.type === "integer" ? "int" : "number";
+      if (type.enum !== undefined) return type.enum.join("|");
+      return type.minimum !== undefined && type.maximum !== undefined
+        ? `${name} ${type.minimum}-${type.maximum}`
+        : name;
+    }
+    case "boolean":
+      return "bool";
+    case "array":
+      return `${typeText(type.items)}[]`;
+    case "dateOrRange":
+      return "date, or {start,end} in range mode";
+  }
+}
+
+function paramsText(schema: ParamsSchema | undefined): string {
+  if (schema === undefined) return "no params";
+  if (schema.type !== "object" || schema.properties === undefined) return schema.type ?? "any";
+  const required = new Set(schema.required ?? []);
+  const fields = Object.entries(schema.properties).map(([name, property]) => {
+    const type =
+      property.enum !== undefined
+        ? property.enum.map((item) => JSON.stringify(item)).join("|")
+        : (property.type ?? "any");
+    return `${name}${required.has(name) ? "" : "?"}: ${type}`;
+  });
+  return `params { ${fields.join(", ")} }`;
+}
+
+function childrenText(entry: CatalogComponent, flow: ReadonlySet<string>): string {
+  switch (entry.children) {
+    case "none":
+      return "no children";
+    case "text":
+      return "children: text";
+    default: {
+      const own = [...entry.accepts].filter((name) => !flow.has(name));
+      const all = [...flow].every((name) => entry.accepts.has(name));
+      const names = all ? [...own, "any component"] : [...entry.accepts];
+      const ids = names.length > 0 ? `ids of ${names.join(", ")}` : "ids";
+      return entry.children === "text-or-nodes" ? `children: text, or ${ids}` : `children: ${ids}`;
+    }
+  }
+}
+
+/** The catalog, described for a model. */
+export function describeCatalog(catalog: Catalog): string {
+  const entries = [...catalog.components.values()];
+  const flow = new Set(
+    entries
+      .filter((entry) => entry.part === undefined && entry.kind !== "part")
+      .map((entry) => entry.name),
+  );
+  const lines: string[] = [
+    `Write the interface as JSON: {"version":"${GENUI_FORMAT}","locale"?:"en","root":id,"nodes":[…],"data":{…}}.`,
+    'A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node\'s text, or the ids of its child nodes in order.',
+    'Write root first and parents before their children. Values the user edits go in data; bind a prop to them with a reference: "bind":{"value":"/form/email"}. A (state) prop binds only to a reference.',
+    'Events name a declared action: "on":{"press":{"action":"save","params":{…}}}; a param may be an expression. A node with on.submit is a form: its handler gets the values of the controls inside. Nothing else runs.',
+    'Repeat a node per item of a list: "each":{"in":"/items","key":"/id","as":"item","empty":"no-items"}. Inside it, "0/name" (or "$item/name") reads the item, "0#" its index, "1/…" the item of the repeat around it. key: a pointer into each item that stays the same; empty: a node shown instead when there are no items.',
+    'Compute with expressions, never code: {"ref":"/path"} reads data, {"op":name,"args":[…],"options":{…}} computes, {"literal":…} is a value as written; a string in args is text. Use them in bind, in when (shown while true), loading (a placeholder while true), error (text shown instead, or true), and in params.',
+    '"live":"polite"|"assertive" reads a node\'s changes aloud.',
+    "No HTML, no scripts, no styles: text is shown as text. Links: absolute " +
+      catalog.links.allowedProtocols.map((protocol) => protocol.replace(/:$/, "")).join("/") +
+      " URLs only." +
+      (catalog.allowImage === undefined
+        ? " Images are not shown."
+        : " Images: https URLs the host allows."),
+    `At most ${catalog.limits.maxNodes} nodes, ${catalog.limits.maxDepth} levels, ${catalog.limits.maxStringLength} characters per string, ${catalog.limits.maxItems} items per repeat, ${catalog.limits.maxRenderedNodes} nodes shown in all.`,
+    "",
+    "Components:",
+  ];
+  for (const entry of entries) {
+    const props = Object.entries(entry.props).map(([name, def]) => {
+      const mark = def.required === true ? "" : "?";
+      const state = name === entry.state ? " (state)" : "";
+      return `${name}${mark}: ${typeText(def.type)}${state}`;
+    });
+    const parts = [
+      `${entry.name}${entry.parent === undefined ? "" : ` (in ${entry.parent})`}: ${entry.description.replace(/\.$/, "")}`,
+      props.length > 0 ? `props ${props.join(", ")}` : "",
+      childrenText(entry, flow),
+      Object.keys(entry.slots).length > 0
+        ? `slots ${Object.entries(entry.slots)
+            .map(([slot, names]) => `${slot}: ${[...names].join("|")}`)
+            .join(", ")}`
+        : "",
+      entry.events.length > 0 ? `events ${entry.events.join(", ")}` : "",
+    ].filter((part) => part !== "");
+    lines.push(`- ${parts.join(". ")}.`);
+  }
+  lines.push("", "Operators:", ...describeOps().map((line) => `- ${line}`));
+  if (catalog.actions.size > 0) {
+    lines.push("", "Actions:");
+    for (const [name, action] of catalog.actions) {
+      const confirm = action.destructive === true ? " The user is asked to confirm first." : "";
+      lines.push(
+        `- ${name}: ${action.description ?? ""} ${paramsText(action.params)}.${confirm}`.replace(
+          /\s+\./,
+          ".",
+        ),
+      );
+    }
+  } else {
+    lines.push("", 'No actions are declared: give no node an "on".');
+  }
+  return lines.join("\n");
+}

@@ -4,13 +4,19 @@
  */
 
 import { accordionScenarios } from "./components/accordion";
+import { actionsScenarios } from "./components/actions";
 import { aiActivityScenarios } from "./components/ai-activity";
 import { aiConversationScenarios } from "./components/ai-conversation";
 import { aiPromptScenarios } from "./components/ai-prompt";
 import { checkboxScenarios, switchScenarios } from "./components/choice";
+import { collectionsScenarios } from "./components/collections";
+import { fieldsScenarios } from "./components/fields";
 import { comboboxScenarios, selectScenarios } from "./components/listbox";
 import { menuScenarios } from "./components/menu";
+import { navigationScenarios } from "./components/navigation";
 import { dialogScenarios, popoverScenarios, tooltipScenarios } from "./components/overlays";
+import { pickersScenarios } from "./components/pickers";
+import { rangesScenarios } from "./components/ranges";
 import { tabsScenarios } from "./components/tabs";
 import { type FixtureName, fixtureContracts } from "./fixtures";
 import type { ComponentScenarios, Scenario } from "./scenario";
@@ -21,14 +27,25 @@ export {
   type AnnouncePriority,
   type ComposeOptions,
   createDomDriver,
+  type DomDriverOptions,
   type Driver,
   type KeyOptions,
+  type MountOptions,
+  type PressFocus,
+  platformKeys,
   type RuntimeAdapter,
 } from "./driver";
 export { type FixtureName, fixtureContracts } from "./fixtures";
+export type { ActionsFixtureName } from "./fixtures/actions";
 export type { AiActivityFixtureName } from "./fixtures/ai-activity";
 export type { AiConversationFixtureName } from "./fixtures/ai-conversation";
 export type { AiPromptFixtureName } from "./fixtures/ai-prompt";
+export type { CollectionsFixtureName } from "./fixtures/collections";
+export type { FieldsFixtureName } from "./fixtures/fields";
+export type { NavigationFixtureName } from "./fixtures/navigation";
+export type { PickersFixtureName } from "./fixtures/pickers";
+export type { RangesFixtureName } from "./fixtures/ranges";
+export { FORM_HARNESS, resetForm, submitted } from "./harness";
 export {
   type ComponentScenarios,
   defineScenarios,
@@ -42,16 +59,24 @@ export {
  * components' by group.
  */
 export const behaviorScenarios: readonly ComponentScenarios[] = [
-  accordionScenarios,
-  checkboxScenarios,
-  comboboxScenarios,
-  dialogScenarios,
-  menuScenarios,
-  popoverScenarios,
-  selectScenarios,
-  switchScenarios,
-  tabsScenarios,
-  tooltipScenarios,
+  ...[
+    accordionScenarios,
+    checkboxScenarios,
+    comboboxScenarios,
+    dialogScenarios,
+    menuScenarios,
+    popoverScenarios,
+    selectScenarios,
+    switchScenarios,
+    tabsScenarios,
+    tooltipScenarios,
+    ...pickersScenarios,
+    ...collectionsScenarios,
+    ...fieldsScenarios,
+    ...rangesScenarios,
+    ...navigationScenarios,
+    ...actionsScenarios,
+  ].sort((left, right) => left.component.localeCompare(right.component, "en")),
   ...aiConversationScenarios,
   ...aiPromptScenarios,
   ...aiActivityScenarios,

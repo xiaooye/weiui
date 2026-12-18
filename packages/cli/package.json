@@ -39,7 +39,7 @@
   ],
   "scripts": {
     "build": "node scripts/build-docs.mjs && tsup src/index.ts --format esm --dts --shims",
-    "test": "vitest run",
+    "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

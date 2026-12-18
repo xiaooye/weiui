@@ -1,4 +1,4 @@
-@layer wui-base {
+@layer wui-docs {
   /* Component selector — Card with sticky search + accordion-grouped list. */
   .wui-playground-selector {
     height: fit-content;
@@ -201,7 +201,7 @@
  * standalone-widget chrome so the Accordion reads as a lightweight
  * collapsible-category list inside the selector Card.
  */
-@layer wui-elements {
+@layer wui-docs {
   .wui-playground-selector__accordion.wui-accordion {
     border: 0;
     border-radius: 0;
@@ -232,7 +232,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   /* Props panel sections — mirrors Composer's Appearance/Behavior/Advanced
      grouping so dense prop lists get visual hierarchy. */
   .wui-playground__props-section {

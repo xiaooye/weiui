@@ -4,6 +4,8 @@
     "paths": {
       "@weiui/core": ["../core/src/index.ts"],
       "@weiui/core/spec": ["../core/src/spec/index.ts"],
+      "@weiui/core/ai": ["../core/src/ai/index.ts"],
+      "@weiui/core/environment": ["../core/src/environment.ts"],
       "@weiui/scenarios": ["../scenarios/src/index.ts"]
     }
   },

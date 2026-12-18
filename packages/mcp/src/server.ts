@@ -5,6 +5,8 @@ import { componentFacts, unknownComponentMessage } from "./component-facts.js";
 import { type DocsFiles, findDoc, loadDocs } from "./docs-build.js";
 import { mcpPackageName, publicText } from "./package-name.js";
 import { defaultLoadComponent, defaultLoadIndex } from "./registry-loader.js";
+import type { RegistryComponentSchema, RegistryIndex } from "./registry-types.js";
+import type { TokenTable } from "./tokens.js";
 import { checkUsageFiles, renderUsage } from "./tools/check-usage.js";
 import { getComponent } from "./tools/get-component.js";
 import { getDiagnostic } from "./tools/get-diagnostic.js";
@@ -21,6 +23,17 @@ export interface CreateServerOptions {
   registryDir?: string;
   /** A built docs bundle; without one the server generates it from Core and the registry. */
   docsDir?: string;
+  /**
+   * Where the data comes from when there is no file system to read it from (a server on a
+   * platform such as Cloudflare Workers): each replaces the file reading the option names, and
+   * the tools and resources stay the same code. Without them the server reads its files.
+   */
+  loadIndex?: () => Promise<RegistryIndex>;
+  loadComponent?: (name: string) => Promise<RegistryComponentSchema>;
+  /** The docs bundle: files by path (`components/Button.md`), as `buildDocs` makes them. */
+  loadDocs?: () => Promise<DocsFiles>;
+  /** The flat token table `get_tokens` answers from. */
+  loadTokens?: () => Promise<TokenTable>;
 }
 
 /** What the server says about itself when a client connects: where to start and what not to do. */
@@ -35,8 +48,8 @@ export const SERVER_INSTRUCTIONS = [
 const text = (value: string) => ({ content: [{ type: "text" as const, text: publicText(value) }] });
 
 export function createServer(options: CreateServerOptions = {}): McpServer {
-  const loadIndex = defaultLoadIndex(options.registryDir);
-  const loadComponent = defaultLoadComponent(options.registryDir);
+  const loadIndex = options.loadIndex ?? defaultLoadIndex(options.registryDir);
+  const loadComponent = options.loadComponent ?? defaultLoadComponent(options.registryDir);
   const server = new McpServer(
     { name: mcpPackageName, version: "0.1.0" },
     { capabilities: { tools: {}, resources: {} }, instructions: SERVER_INSTRUCTIONS },
@@ -216,20 +229,28 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       },
       annotations: readOnly,
     },
-    async ({ group }) => text(getTokens(group === undefined ? {} : { group })),
+    async ({ group }) =>
+      text(
+        getTokens(
+          group === undefined ? {} : { group },
+          options.loadTokens ? await options.loadTokens() : undefined,
+        ),
+      ),
   );
 
   // Resources: the bundled offline docs, the same files `weiui docs <Name>` prints.
   let docs: DocsFiles | undefined;
-  const files = (): DocsFiles => {
-    docs ??= loadDocs({
-      ...(options.registryDir ? { registryDir: options.registryDir } : {}),
-      ...(options.docsDir ? { docsDir: options.docsDir } : {}),
-    });
+  const files = async (): Promise<DocsFiles> => {
+    docs ??= options.loadDocs
+      ? await options.loadDocs()
+      : loadDocs({
+          ...(options.registryDir ? { registryDir: options.registryDir } : {}),
+          ...(options.docsDir ? { docsDir: options.docsDir } : {}),
+        });
     return docs;
   };
-  const read = (uri: URL, name: string) => {
-    const found = findDoc(files(), name);
+  const read = async (uri: URL, name: string) => {
+    const found = findDoc(await files(), name);
     if (!found) throw new Error(`No documentation for "${name}". Read weiui://docs/index.`);
     return { contents: [{ uri: uri.href, mimeType: "text/markdown", text: found.text }] };
   };
@@ -244,7 +265,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "docs-component",
     new ResourceTemplate("weiui://docs/components/{name}", {
       list: async () => ({
-        resources: [...files().keys()]
+        resources: [...(await files()).keys()]
           .filter((path) => path.startsWith("components/"))
           .map((path) => {
             const name = path.slice("components/".length, -".md".length);

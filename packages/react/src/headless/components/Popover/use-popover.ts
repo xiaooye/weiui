@@ -1,5 +1,6 @@
-import { createPopoverController, type PopoverController } from "@weiui/core";
+import { createPopoverController, focusOrigin, type PopoverController } from "@weiui/core";
 import { type RefObject, useEffect, useRef } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -28,8 +29,10 @@ export function usePopover(options: UsePopoverOptions = {}): PopoverController {
   const generatedId = useId("popover");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Popover", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("popover");
   const [controller] = useCoreController(() =>
     createPopoverController({
+      ...text,
       id: options.id ?? generatedId,
       defaultOpen: options.defaultOpen,
       open: () => latest.current.open,
@@ -84,9 +87,7 @@ export function usePopoverFocus(
   const previousFocusRef = useRef<HTMLElement | SVGElement | null>(null);
   useEffect(() => {
     if (open) {
-      const active = document.activeElement;
-      previousFocusRef.current =
-        active instanceof HTMLElement || active instanceof SVGElement ? active : null;
+      previousFocusRef.current = focusOrigin(contentRef.current);
       const opened = new Event("openautofocus", { cancelable: true });
       ask.current.onOpenAutoFocus?.(opened);
       if (opened.defaultPrevented) return;

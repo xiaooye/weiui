@@ -4,7 +4,7 @@ export const siteConfig = {
   url: "https://ui.wei-dev.com",
   description: "An accessibility-first, layered design system with WCAG AAA enforcement",
   githubUrl: "https://github.com/xiaooye/weiui",
-  version: "0.0.1",
+  version: "0.1.0",
   primaryNav: [
     { href: "/docs/getting-started", label: "Docs" },
     { href: "/docs/components", label: "Components" },
@@ -16,11 +16,18 @@ export const siteConfig = {
     {
       title: "Getting Started",
       items: [
-        { href: "/docs/getting-started", label: "Installation" },
+        { href: "/docs/getting-started", label: "Choose a runtime" },
+        { href: "/docs/getting-started/react", label: "React" },
+        { href: "/docs/getting-started/vue", label: "Vue" },
+        { href: "/docs/getting-started/svelte", label: "Svelte" },
+        { href: "/docs/getting-started/elements", label: "Elements (HTML)" },
         { href: "/docs/installation", label: "Package Install" },
+        { href: "/docs/theming", label: "Theming" },
         { href: "/docs/tokens", label: "Design Tokens" },
         { href: "/docs/css", label: "CSS Layer" },
         { href: "/docs/accessibility", label: "Accessibility" },
+        { href: "/docs/accessibility-statement", label: "Accessibility Statement" },
+        { href: "/docs/browser-support", label: "Browser Support" },
         { href: "/docs/diagnostics", label: "Diagnostics" },
       ],
     },
@@ -75,9 +82,11 @@ export const siteConfig = {
       title: "Resources",
       items: [
         { href: "/docs/cli", label: "CLI" },
-        { href: "/docs/ai-guide", label: "AI Guide" },
+        { href: "/docs/ai-components", label: "AI Components" },
+        { href: "/docs/ai-guide", label: "Building with AI Agents" },
         { href: "/docs/changelog", label: "Changelog" },
-        { href: "/docs/migration", label: "Migration" },
+        { href: "/docs/migration", label: "Migrating to WeiUI" },
+        { href: "/docs/migration/upgrading", label: "Upgrading (renames)" },
       ],
     },
     {

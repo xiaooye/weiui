@@ -1,0 +1,28 @@
+import { FORM_HARNESS } from "../harness";
+
+/**
+ * The fixtures the fields group's scenarios mount — Field, Input, Textarea, InputNumber, InputOTP,
+ * FileUpload and FormValidation — by name, and exactly what each must render. Messages and the
+ * names of a component's own buttons ("Clear input", "Show password", "Increment", "Digit 1",
+ * "Remove photo.png", "Fill in this field.", "Enter an email address.", "There are 2 problems") are Core's English strings,
+ * which every runtime renders by default.
+ */
+export const fieldsFixtureContracts = {
+  field:
+    'Three fields, each a label, its control and what the field adds. (1) A required field "Username": its label "Username" (the required mark is hidden from assistive technology), a text input, and the description "Letters and digits only."; after it, a button "Check" that, when the input holds fewer than 3 characters, gives the field the error "Use at least 3 characters.", and otherwise removes its error. (2) A field "Email" whose owner gives it the error "Enter a valid email." from the start, with a text input holding "me@". (3) A disabled field "Plan" with a text input. Each control is named by its label.',
+  input: `Inside ${FORM_HARNESS}. Five text inputs, each named by its label: "Search" (clearable, \`name="q"\`, empty); "Password" (\`type="password"\`, with a reveal toggle, \`name="password"\`, empty); "Headline" (\`maxlength\` 20, showing its character count, \`name="headline"\`, empty); "Account" (read-only, clearable, \`name="account"\`, holding "ada-42"); and "Coupon" (disabled, \`name="coupon"\`, holding "SAVE10").`,
+  textarea: `Inside ${FORM_HARNESS}. Three textareas, each named by its label: "Comment" (\`maxlength\` 140, showing its character count, \`name="comment"\`, empty); "Notes" (read-only, \`name="notes"\`, holding "Fixed"); "Archive" (disabled, \`name="archive"\`, empty).`,
+  "input-number": `Inside ${FORM_HARNESS}. One number input named "Quantity" (by \`aria-label\`): minimum 1, maximum 50, step 1, starting at 2, \`name="quantity"\`, with its increment and decrement buttons.`,
+  "input-number-disabled":
+    'One disabled number input named "Guests" (by `aria-label`), holding 3, minimum 1, maximum 10, with its increment and decrement buttons.',
+  "input-otp": `Inside ${FORM_HARNESS}. One numeric one-time code of six slots, named "Verification code" (by \`aria-label\`), empty, \`name="code"\`.`,
+  "input-otp-disabled":
+    'One disabled numeric one-time code of four slots, named "PIN" (by `aria-label`), holding "12".',
+  "file-upload": `Inside ${FORM_HARNESS}. A file upload whose drop zone is named "Attachments" (its label), with the hint "Images or PDF, up to 1 MB": it takes several files (\`multiple\`), accepts \`image/*,.pdf\`, at most 1 MB (1048576 bytes) a file and 2 files in all, \`name="attachments"\`, none chosen at first.`,
+  "file-upload-disabled":
+    'A disabled file upload whose drop zone is named "Attachments" (its label), accepting any file, none chosen.',
+  "form-validation":
+    'A form that validates itself, named "Sign up" (by `aria-label`), checking fields first on submit, with its error summary at the top (hidden until a submit fails) and its status region. Inside it, two fields, each named by its label and showing the error the form finds for it: "Name" (`name="name"`, `required`) and "Email" (`name="email"`, `type="email"`, `required`), both empty; then a submit button "Sign up" and a reset button "Clear" (`type="reset"`). The messages are the platform constraints\' own, worded by Core\'s strings. After the form, a status (role "status") named "Result" (by `aria-label`), reading "Not sent" until a submit passes, then "Sent: " and each value the form submitted as `name=value`, in the form\'s order, joined with ", ".',
+} as const satisfies Record<string, string>;
+
+export type FieldsFixtureName = keyof typeof fieldsFixtureContracts;

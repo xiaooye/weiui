@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AutoComplete } from "../AutoComplete";
@@ -113,16 +113,20 @@ describe("AutoComplete", () => {
     await user.click(screen.getByRole("combobox"));
     const status = screen.getByRole("status");
     expect(status).toBeInTheDocument();
-    expect(status).toHaveTextContent(/loading/i);
+    // Written a frame after the region is on the page, so that it is announced.
+    await waitFor(() => expect(status).toHaveTextContent(/loading/i));
   });
 
-  it("applies floating placement styles to dropdown", async () => {
+  it("shows the list as an overlay, measured by Core where the browser has no top layer", async () => {
     const user = userEvent.setup();
     render(<AutoComplete options={[{ value: "a", label: "A" }]} />);
     const input = screen.getByRole("combobox");
     await user.click(input);
-    const listbox = screen.getByRole("listbox");
-    expect(listbox.style.position).toBe("absolute");
+    // The overlay is the popup that holds the listbox (and its status, or what it says when empty).
+    const popup = screen.getByRole("listbox").parentElement as HTMLElement;
+    expect(popup).toHaveAttribute("data-wui-layer", "fallback");
+    expect(popup).toHaveAttribute("data-wui-position", "measured");
+    expect(popup.style.position).toBe("fixed");
   });
 
   describe("P1 features", () => {
@@ -156,12 +160,12 @@ describe("AutoComplete", () => {
       expect(screen.queryByText("React")).not.toBeInTheDocument();
     });
 
-    it("renderOption customizes item rendering", async () => {
+    it("the option slot customizes item rendering", async () => {
       const user = userEvent.setup();
       render(
         <AutoComplete
           options={options}
-          renderOption={(opt) => <span data-testid={`opt-${opt.value}`}>{opt.label}!</span>}
+          option={({ option: opt }) => <span data-testid={`opt-${opt.value}`}>{opt.label}!</span>}
         />,
       );
       await user.click(screen.getByRole("combobox"));

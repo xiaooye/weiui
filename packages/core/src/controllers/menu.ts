@@ -30,6 +30,14 @@ export interface MenuState extends DisclosureState {
 export interface MenuOptions {
   id: string;
   loop?: boolean;
+  /**
+   * The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a
+   * value, the menu shows exactly that: an ask to open or close only reports the state it asks
+   * for, through `onOpenChange`.
+   */
+  open?: () => boolean | undefined;
+  /** Whether it starts open, while no owner holds its state. @default false */
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /**
    * What opening the menu highlights. `"none"` (the default): nothing, until a key or the pointer
@@ -136,9 +144,13 @@ function shownLabels(event: WeiUIEvent): (string | undefined)[] | undefined {
 export function createMenuController(options: MenuOptions): MenuController {
   const ids = createIds("menu", options.id);
   const collection = createCollection();
-  const store = createStore<MenuState>({ open: false, highlightedIndex: -1 });
+  const store = createStore<MenuState>({
+    open: options.defaultOpen ?? false,
+    highlightedIndex: -1,
+  });
   const closedContent = options.closedContent ?? "hidden";
-  const isOpen = () => store.getState().open;
+  const ownsOpen = () => options.open?.() !== undefined;
+  const isOpen = () => options.open?.() ?? store.getState().open;
   const state = () => (isOpen() ? "open" : "closed");
   /** The first or the last item that can be chosen, or -1. */
   const edge = (which: "first" | "last") =>
@@ -150,7 +162,8 @@ export function createMenuController(options: MenuOptions): MenuController {
     if (open === isOpen()) return;
     const onOpen = from ?? (options.highlightOnOpen === "first" ? "first" : undefined);
     store.setState({
-      open,
+      // What the owner holds stays as the owner has it.
+      open: ownsOpen() ? store.getState().open : open,
       highlightedIndex: !open ? -1 : onOpen ? edge(onOpen) : store.getState().highlightedIndex,
     });
     options.onOpenChange?.(open);
@@ -292,7 +305,9 @@ export function createMenuController(options: MenuOptions): MenuController {
           }),
           id: ids.part("item", index),
           role: ITEM_ROLES[type],
-          tabindex: highlighted ? 0 : -1,
+          // The menu's one Tab stop while it is open; closing (still on the page as it fades),
+          // none: Tab goes on past it.
+          tabindex: highlighted && isOpen() ? 0 : -1,
           "aria-disabled": disabled || undefined,
           ...(checkable
             ? { "aria-checked": checked, "data-checked": checked ? "" : undefined }

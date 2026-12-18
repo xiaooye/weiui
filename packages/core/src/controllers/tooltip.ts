@@ -29,10 +29,20 @@ export interface TooltipGroup {
   closed(): void;
   /** Whether a tooltip asking to open now does so without waiting. */
   skipsDelay(): boolean;
+  /**
+   * The open delay of a tooltip of the group that gives none of its own, if the group sets one
+   * (added 2026-12-17).
+   */
+  openDelay?(): number | undefined;
 }
 export interface TooltipGroupOptions {
   /** Milliseconds after the last tooltip closed in which the next opens at once. @default 300 */
   skipDelayDuration?: Live<number>;
+  /**
+   * Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own
+   * (added 2026-12-17). Absent: such a tooltip opens at once.
+   */
+  openDelay?: Live<number | undefined>;
   /** The time, in milliseconds. @default the page's `Date.now` */
   now?: () => number;
 }
@@ -50,16 +60,74 @@ export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGr
     },
     skipsDelay: () =>
       openCount > 0 || now() - closedAt < Math.max(0, live(options.skipDelayDuration ?? 300)),
+    openDelay: () => live(options.openDelay),
+  };
+}
+
+/** How many of the group's tooltips show now. */
+export interface TooltipGroupState {
+  showing: number;
+}
+export interface TooltipGroupControllerOptions {
+  /** Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own. @default 700 */
+  openDelay?: Live<number>;
+  /** Milliseconds after the last tooltip closed in which the next opens at once. @default 300 */
+  skipDelayDuration?: Live<number>;
+  /** The time, in milliseconds. @default the page's `Date.now` */
+  now?: () => number;
+}
+/**
+ * Tooltips that share an open delay and a warm-up (added 2026-12-17): a runtime's tooltip
+ * provider holds one, and every tooltip under it is given it as its `group`. Once one has shown,
+ * the next opens without its delay for as long as one is open, and for `skipDelayDuration` after
+ * the last one closed.
+ */
+export interface TooltipGroupController
+  extends Controller<TooltipGroupState>,
+    Required<TooltipGroup> {}
+
+export function createTooltipGroupController(
+  options: TooltipGroupControllerOptions = {},
+): TooltipGroupController {
+  const store = createStore<TooltipGroupState>({ showing: 0 });
+  const group = createTooltipGroup({
+    skipDelayDuration: () => live(options.skipDelayDuration ?? 300),
+    openDelay: () => live(options.openDelay ?? 700),
+    ...(options.now === undefined ? {} : { now: options.now }),
+  });
+  return {
+    ...baseController(store),
+    opened: () => {
+      group.opened();
+      store.setState({ showing: store.getState().showing + 1 });
+    },
+    closed: () => {
+      group.closed();
+      store.setState({ showing: Math.max(0, store.getState().showing - 1) });
+    },
+    skipsDelay: () => group.skipsDelay(),
+    openDelay: () => live(options.openDelay ?? 700),
   };
 }
 
 export interface TooltipState extends DisclosureState {}
 export interface TooltipOptions {
   id: string;
-  /** Milliseconds between the ask to open (hover, focus) and the opening. @default 0 */
-  openDelay?: Live<number>;
+  /**
+   * Milliseconds between the ask to open (hover, focus) and the opening. While it is nothing, the
+   * group's (`group.openDelay()`), else none. @default 0
+   */
+  openDelay?: Live<number | undefined>;
   /** Milliseconds between the ask to close (leave, blur) and the closing. @default 0 */
   closeDelay?: Live<number>;
+  /**
+   * The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a
+   * value, the tooltip shows exactly that: an ask to open or close only reports the state it asks
+   * for, through `onOpenChange`, once its delay is waited out.
+   */
+  open?: () => boolean | undefined;
+  /** Whether it starts open, while no owner holds its state. @default false */
+  defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** The group of tooltips it belongs to: while one shows, or just after, the opening needs no delay. */
   group?: TooltipGroup;
@@ -98,7 +166,7 @@ export interface TooltipController extends Controller<TooltipState> {
 
 export function createTooltipController(options: TooltipOptions): TooltipController {
   const ids = createIds("tooltip", options.id);
-  const store = createStore<TooltipState>({ open: false });
+  const store = createStore<TooltipState>({ open: options.defaultOpen ?? false });
   const schedule = options.scheduler ?? pageTimers;
   /** The opening or closing that waits out its delay, and which one it is. */
   let pending: { open: boolean; cancel: () => void } | undefined;
@@ -106,7 +174,8 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
     pending?.cancel();
     pending = undefined;
   };
-  const isOpen = () => store.getState().open;
+  const ownsOpen = () => options.open?.() !== undefined;
+  const isOpen = () => options.open?.() ?? store.getState().open;
   const syncOpen = (open: boolean) => {
     if (store.getState().open === open) return;
     store.setState({ open });
@@ -115,7 +184,11 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
   };
   const setOpen = (open: boolean) => {
     if (isOpen() === open) return;
-    syncOpen(open);
+    // What the owner holds stays as the owner has it; the group still hears of the change.
+    if (ownsOpen()) {
+      if (open) options.group?.opened();
+      else options.group?.closed();
+    } else syncOpen(open);
     options.onOpenChange?.(open);
   };
   /** Moves to `open` after `ms`, or at once; a wait already on its way there is not restarted. */
@@ -133,7 +206,13 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
     }, ms);
     pending = { open, cancel };
   };
-  const open = () => ask(true, options.group?.skipsDelay() ? 0 : live(options.openDelay ?? 0));
+  const open = () =>
+    ask(
+      true,
+      options.group?.skipsDelay()
+        ? 0
+        : (live(options.openDelay) ?? options.group?.openDelay?.() ?? 0),
+    );
   const close = () => ask(false, live(options.closeDelay ?? 0));
   const dismiss = () => {
     cancelPending();

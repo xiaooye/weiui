@@ -1,0 +1,29 @@
+<!-- Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 415c32bce392dc0d -->
+<!--
+@component
+The button that narrows and widens the sidebar: named "Toggle sidebar".
+-->
+<script lang="ts">
+import { partProps } from "../../binding/core.svelte.ts";
+import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { SidebarContext } from "./context.ts";
+import { type SidebarTriggerProps } from "./types.ts";
+
+let { children, class: className, ...rest }: SidebarTriggerProps = $props();
+const env = useWeiUI();
+const root = SidebarContext.get("SidebarTrigger");
+</script>
+
+<button
+  {...partProps(root.controller.getTriggerProps(), { "aria-label": env.strings("sidebar")?.toggle, ...rest })}
+  class={["wui-sidebar__trigger", className]}
+>
+  {#if children}
+    {@render children()}
+  {:else}
+    <span aria-hidden="true" class="wui-sidebar__trigger-icon">
+      {root.controller.isCollapsed() ? "☰" : "←"}
+    </span>
+  {/if}
+</button>

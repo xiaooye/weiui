@@ -1,12 +1,13 @@
+// Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 744c98e0b3dd624a
 import type { AccordionController } from "@weiui/core";
-import { type CoreBinding, defineContext } from "../../binding.svelte.ts";
+import { type CoreBinding, defineContext } from "../../binding/core.svelte.ts";
 
-export const accordionContext = defineContext<CoreBinding<AccordionController>>("Accordion");
+/** What Accordion shares with its parts. */
+export const AccordionContext = defineContext<CoreBinding<AccordionController>>("Accordion");
 
-/** The item a part sits in; getters, so that a part follows the item's props. */
-export interface AccordionItemContext {
+/** What AccordionItem gives the parts inside it. */
+export const AccordionItemContext = defineContext<{
   readonly value: string;
   readonly disabled: boolean;
-}
-
-export const accordionItemContext = defineContext<AccordionItemContext>("AccordionItem");
+}>("AccordionItem");

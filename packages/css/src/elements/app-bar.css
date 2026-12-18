@@ -111,10 +111,22 @@
     margin-inline-start: auto;
   }
 
-  /* Responsive: hide primary nav under small breakpoint so consumer can render a Drawer-based menu. */
+  /* Responsive: on a narrow screen the links stay (a navigation that vanishes leaves the page
+     without one) and scroll along the bar when they do not fit, instead of widening the page. A
+     page that prefers a Drawer menu there hides the links itself. */
   @media (max-width: 48rem) {
     .wui-app-bar__nav {
-      display: none;
+      min-inline-size: 0;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .wui-app-bar__link {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .wui-app-bar__brand {
+      flex-shrink: 0;
+      margin-inline-end: var(--wui-spacing-3);
     }
   }
 

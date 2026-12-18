@@ -265,7 +265,7 @@ const confirmationScenarios = defineScenarios("Confirmation", [
       await t.click(t.getByRole("button", { name: "Ask" }));
       await settleAnnouncer(t);
       expect.that(said(t, "Approval needed: Send the email"), "the request was announced");
-      expect.focusedOn(t, "button", "Ask", "after it appeared");
+      expect.focusedByPress(t, t.getByRole("button", { name: "Ask" }), "after it appeared");
     },
   },
   {
@@ -660,7 +660,7 @@ const responseErrorScenarios = defineScenarios("ResponseError", [
       await t.click(t.getByRole("button", { name: "Retry" }));
       const retrying = t.getByRole("button", { name: "Retrying" });
       expect.disabled(retrying, true);
-      expect.focused(t, retrying, "while retrying");
+      expect.focusedByPress(t, retrying, "while retrying");
       await t.advance(1000);
       expect.absent(t, "button", "Retrying");
       expect.text("Recovered answer.", true);

@@ -6,6 +6,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type LocalizedOptions, localized, type TreeViewStrings, treeViewStrings } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -32,6 +33,15 @@ export interface TreeViewNode {
   disabled?: boolean;
 }
 
+/**
+ * A node as a runtime's tree view takes it: Core's node with an `icon` the runtime renders before
+ * its label (`Icon`: React's `ReactNode`), and children of the same kind. (Added 2026-12-17.)
+ */
+export interface TreeNode<Icon = unknown> extends TreeViewNode {
+  icon?: Icon;
+  children?: readonly TreeNode<Icon>[];
+}
+
 /** A tri-state checkbox: a branch is checked when it and all below it are. */
 export type TreeViewCheckState = "checked" | "unchecked" | "indeterminate";
 
@@ -46,7 +56,8 @@ export interface TreeViewState<Node extends TreeViewNode = TreeViewNode> {
   loaded: ReadonlyMap<string, readonly Node[]>;
 }
 
-export interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode> {
+export interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode>
+  extends LocalizedOptions<TreeViewStrings> {
   id: string;
   /** The tree's top-level nodes. Give an accessor when the owner can change them. */
   nodes: Live<readonly Node[]>;
@@ -63,7 +74,7 @@ export interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode> {
   /** The chosen node of a single selection. Only the owner holds it. */
   selected?: () => string | undefined;
   /** Called with the node a click, Enter or Space chooses, in either selection mode. */
-  onSelect?: (id: string) => void;
+  onSelectedChange?: (id: string) => void;
   /** The nodes chosen at first in a multiple selection, when the tree holds them itself. */
   defaultSelectedIds?: readonly string[];
   /** The owner's multiple selection: as `expanded`, the tree then only reports what it asks for. */
@@ -76,7 +87,7 @@ export interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode> {
    * Returning nothing loads nothing.
    */
   loadChildren?: (node: Node) => Promise<readonly Node[]> | undefined;
-  /** The tree's accessible name. @default "Tree view" */
+  /** The tree's accessible name. @default the strings table's `treeView.label` */
   label?: Live<string | undefined>;
 }
 
@@ -99,8 +110,17 @@ export interface TreeViewController<Node extends TreeViewNode = TreeViewNode>
   /** Checks a node and everything below it, or unchecks them all when all were checked. */
   toggleCheck(id: string): void;
   getRootProps(): WeiDOMProps;
+  /**
+   * One treeitem: it holds its row and, open, its children's group. It is what takes focus (one
+   * tab stop for the tree, moved by the arrow keys), and it takes the keys.
+   */
   getItemProps(node: Node): WeiDOMProps;
-  getTriggerProps(node: Node, depth: number): WeiDOMProps;
+  /**
+   * The row a treeitem shows. It takes neither focus nor a press of its own — its treeitem takes
+   * both —: render it as a plain element, not a button.
+   */
+  /** `depth`: how deep the node sits, 0 at the top; found in the tree when not given. */
+  getTriggerProps(node: Node, depth?: number): WeiDOMProps;
   getIndicatorProps(node: Node): WeiDOMProps;
   getCheckboxProps(node: Node): WeiDOMProps;
   getBranchProps(node: Node): WeiDOMProps;
@@ -119,6 +139,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
   options: TreeViewOptions<Node>,
 ): TreeViewController<Node> {
   const ids = createIds("tree-view", options.id);
+  const text = localized(treeViewStrings, options);
   const store = createStore<TreeViewState<Node>>({
     expanded: new Set(options.defaultExpanded ?? []),
     selected: new Set(options.defaultSelectedIds ?? []),
@@ -141,6 +162,15 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
       if (node.id === id) return node;
       const found = find(id, childrenOf(node));
       if (found) return found;
+    }
+    return undefined;
+  };
+  /** How deep a node sits: 0 for a top-level one; `undefined` for one not in the tree. */
+  const depthOf = (id: string, among: readonly Node[] = nodes(), depth = 0): number | undefined => {
+    for (const node of among) {
+      if (node.id === id) return depth;
+      const found = depthOf(id, childrenOf(node), depth + 1);
+      if (found !== undefined) return found;
     }
     return undefined;
   };
@@ -205,7 +235,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
       if (!next.delete(id)) next.add(id);
       setChosen(next);
     }
-    options.onSelect?.(id);
+    options.onSelectedChange?.(id);
   };
 
   const toggleCheck = (id: string) => {
@@ -248,23 +278,32 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
   let search = "";
   let typedAt = Number.NEGATIVE_INFINITY;
 
-  /** Focus row `index`: the page's triggers are the rows, in the same order. */
-  const focusRow = (trigger: unknown, index: number, count: number) => {
-    if (!isPartElement(trigger)) return;
-    const root = trigger.closest(partSelector("tree-view", "root"));
+  /** Focus row `index`: the page's treeitems are the rows, in the same order. */
+  const focusRow = (item: unknown, index: number, count: number) => {
+    if (!isPartElement(item)) return;
+    const root = item.closest(partSelector("tree-view", "root"));
     if (!isPartElement(root)) return;
-    const triggers = ownParts(root, "tree-view", "trigger");
+    const items = ownParts(root, "tree-view", "item");
     // A page that does not show the rows the controller expects is left alone.
-    if (triggers.length === count) triggers[index]?.focus();
+    if (items.length === count) items[index]?.focus();
   };
 
   const keydown = (nodeId: string) => (event: WeiUIEvent) => {
+    // A treeitem holds its children's treeitems: a key from one of them, or from a part inside the
+    // row (its checkbox), is not this row's.
+    if (event.target !== event.currentTarget) return;
     const list = rows();
     const index = list.findIndex((row) => row.node.id === nodeId);
     const current = list[index];
     if (current === undefined) return;
     const focus = (target: number) => {
       if (target >= 0 && target < list.length) focusRow(event.currentTarget, target, list.length);
+    };
+    /** The nearest row from `from` on, in `step`'s direction, that can take focus; -1 for none. */
+    const enabled = (from: number, step: 1 | -1) => {
+      for (let at = from; at >= 0 && at < list.length; at += step)
+        if (!list[at]?.node.disabled) return at;
+      return -1;
     };
     const key = event.key ?? "";
 
@@ -285,19 +324,23 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
     const branch = isBranch(current.node);
     const open = isExpanded(nodeId);
     switch (key) {
+      // The arrows, Home and End pass over a disabled row: it cannot take focus.
       case "ArrowDown":
         prevent(event);
-        focus(index + 1);
+        focus(enabled(index + 1, 1));
         break;
       case "ArrowUp":
         prevent(event);
-        focus(index - 1);
+        focus(enabled(index - 1, -1));
         break;
       case "ArrowRight":
         prevent(event);
-        // A closed branch opens; an open one hands focus to its first child.
+        // A closed branch opens; an open one hands focus to its first child that can take it.
         if (branch && !open) toggle(nodeId);
-        else if (branch) focus(index + 1);
+        else if (branch) {
+          const child = enabled(index + 1, 1);
+          if (list[child]?.parentId === nodeId) focus(child);
+        }
         break;
       case "ArrowLeft": {
         prevent(event);
@@ -311,11 +354,11 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
       }
       case "Home":
         prevent(event);
-        focus(0);
+        focus(enabled(0, 1));
         break;
       case "End":
         prevent(event);
-        focus(list.length - 1);
+        focus(enabled(list.length - 1, -1));
         break;
       case "Enter":
       case " ":
@@ -325,6 +368,14 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
         else select(nodeId);
         break;
     }
+  };
+
+  /** A press on a row: a branch opens or closes, and the row is chosen, or checked. */
+  const press = (node: Node) => {
+    if (node.disabled) return;
+    if (isBranch(node)) toggle(node.id);
+    if (live(options.checkboxes ?? false)) toggleCheck(node.id);
+    else select(node.id);
   };
 
   return {
@@ -344,7 +395,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
         ...semanticPart("tree-view", "root"),
         id: ids.root,
         role: "tree",
-        "aria-label": live(options.label) || "Tree view",
+        "aria-label": live(options.label) || text.strings().label,
         "aria-multiselectable": mode() === "multiple" ? true : undefined,
       },
     }),
@@ -364,27 +415,33 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
           "aria-expanded": branch ? open : undefined,
           "aria-selected": selected,
           "aria-disabled": node.disabled || undefined,
+          // The treeitem itself takes focus (one tab stop, moved by the arrows), so that its
+          // states are read with it. A disabled one takes none.
+          tabindex: node.disabled ? undefined : tabStop() === node.id ? 0 : -1,
+        },
+        listeners: {
+          keydown: keydown(node.id),
+          // A press on the treeitem — its row — chooses it (and opens or closes a branch); a press
+          // in a child's treeitem is the child's.
+          click: (event) => {
+            const target = event.target;
+            if (isPartElement(target)) {
+              const owner = target.closest(partSelector("tree-view", "item"));
+              if (owner !== null && owner !== event.currentTarget) return;
+            }
+            press(node);
+          },
         },
       };
     },
-    getTriggerProps: (node, depth) => ({
+    getTriggerProps: (node, depth = depthOf(node.id) ?? 0) => ({
       attributes: {
         ...semanticPart("tree-view", "trigger", {
           selected: isSelected(node.id),
           disabled: Boolean(node.disabled),
         }),
-        type: "button",
-        disabled: Boolean(node.disabled),
+        // The row takes no focus of its own, nor a press: its treeitem takes both.
         "data-depth": depth,
-        tabindex: tabStop() === node.id ? 0 : -1,
-      },
-      listeners: {
-        click: () => {
-          if (isBranch(node)) toggle(node.id);
-          if (live(options.checkboxes ?? false)) toggleCheck(node.id);
-          else select(node.id);
-        },
-        keydown: keydown(node.id),
       },
       style: { "--wui-tree-depth": String(depth) },
     }),
@@ -403,7 +460,7 @@ export function createTreeViewController<Node extends TreeViewNode = TreeViewNod
           ...semanticPart("tree-view", "checkbox", { state }),
           type: "checkbox",
           checked: state === "checked",
-          "aria-label": `Check ${node.label}`,
+          "aria-label": text.strings().check(node.label),
           tabindex: -1,
         },
         listeners: {

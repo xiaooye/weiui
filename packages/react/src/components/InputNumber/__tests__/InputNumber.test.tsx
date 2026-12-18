@@ -5,6 +5,21 @@ import { describe, expect, it, vi } from "vitest";
 import { InputNumber } from "../InputNumber";
 
 describe("InputNumber", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<InputNumber aria-label="Own" defaultValue={3} />);
+      render(<InputNumber aria-label="Held" value={7} onValueChange={() => {}} />);
+      expect(screen.getByLabelText("Own")).toHaveValue("3");
+      expect(screen.getByLabelText("Held")).toHaveValue("7");
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("renders increment and decrement buttons", () => {
     render(<InputNumber />);
     expect(screen.getByLabelText("Increment")).toBeInTheDocument();

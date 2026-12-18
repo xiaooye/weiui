@@ -13,7 +13,34 @@ type Overrides = Partial<Record<Runtime, Record<string, string | null>>>;
 
 const chromium: Failures = {};
 
-const byProject: Record<string, Overrides> = {};
+/**
+ * WebKit enters a group of native radios with none checked on its last radio when Shift+Tab comes
+ * into it from after (Chromium and Firefox take the first, as the WAI-ARIA APG radio group
+ * pattern says); seen on a plain page of `<input type="radio">`, no WeiUI in it.
+ */
+const webkitRadio =
+  "WebKit: Shift+Tab into native radios, none checked, lands on the last radio, not the first";
+
+/**
+ * WebKit's Tab passes over links: Safari's own setting ("Press Tab to highlight each item on a
+ * webpage", off by default; Option+Tab reaches them on a Mac), which Playwright's WebKit has no
+ * switch for, and whose Alt+Tab passes over them too. Seen on a plain page, no WeiUI in it —
+ * `<input><a href="#x">link</a><input>`: Tab from the first field lands on the second, with and
+ * without Alt. A link takes focus from script and follows Enter as in the other engines.
+ */
+const webkitLinks = "WebKit: Tab does not stop at a link (Safari's setting, off by default)";
+
+const webkit: Record<string, string> = {
+  "RadioGroup/tab-enters-on-the-checked-radio": webkitRadio,
+  "Link/enter-follows": webkitLinks,
+  "Citations/focus-shows-preview-as-description": webkitLinks,
+  "Citations/escape-hides-preview-and-keeps-focus": webkitLinks,
+  "Citations/enter-moves-focus-to-source": webkitLinks,
+};
+
+const byProject: Record<string, Overrides> = {
+  webkit: { react: webkit, vue: webkit, svelte: webkit, elements: webkit },
+};
 
 /** The known failures of `runtime` in `project`. */
 export function knownFailuresOf(project: string, runtime: Runtime): Record<string, string> {

@@ -42,16 +42,23 @@ const TEXT = /\.(?:m?js|d\.ts|svelte|css|json|md|txt|html)$/;
 /** Text that can only be a template or prose, never a module specifier (`@weiui/${framework}`). */
 const NOT_A_SPECIFIER = /[\s${},[\]]/;
 
+/** Whether `offset` of `code` is on a comment line (`// … from "x"`, ` * import … from "x"`). */
+function inComment(code, offset) {
+  const line = code.slice(code.lastIndexOf("\n", offset - 1) + 1, offset);
+  return /^\s*(?:\/\/(?!\/)|\/?\*)/.test(line);
+}
+
 export function specifiersOf(code) {
   return [...code.matchAll(SPECIFIER)]
+    .filter((match) => !inComment(code, match.index))
     .map((match) => match[3])
     .filter((specifier) => !NOT_A_SPECIFIER.test(specifier));
 }
 
 /** `code` with each specifier replaced by `map(specifier)` (unchanged where it returns undefined). */
 export function rewriteSpecifiers(code, map) {
-  return code.replace(SPECIFIER, (whole, lead, quote, specifier) => {
-    if (NOT_A_SPECIFIER.test(specifier)) return whole;
+  return code.replace(SPECIFIER, (whole, lead, quote, specifier, offset) => {
+    if (NOT_A_SPECIFIER.test(specifier) || inComment(code, offset)) return whole;
     const next = map(specifier);
     return next === undefined ? whole : `${lead}${quote}${next}${quote}`;
   });

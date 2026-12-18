@@ -1,6 +1,6 @@
 "use client";
 
-import { type CommandItem, CommandPalette as WeiUICommandPalette } from "@weiui/react";
+import { type CommandPaletteItem, CommandPalette as WeiUICommandPalette } from "@weiui/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { SearchEntry } from "../../lib/search-index";
@@ -24,7 +24,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       });
   }, [open]);
 
-  const items: CommandItem[] = useMemo(
+  const items: CommandPaletteItem[] = useMemo(
     () =>
       entries.map((entry) => ({
         id: entry.href,
@@ -47,7 +47,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       }}
       items={items}
       label="Search docs"
-      placeholder="Search components, guides, tokens\u2026"
+      placeholder="Search components, guides, tokens…"
       emptyText="No results found."
     />
   );

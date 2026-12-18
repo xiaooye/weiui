@@ -1,38 +1,51 @@
+<!-- Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated da9fc7f81e633724 -->
 <script lang="ts">
 import { createAccordionController } from "@weiui/core";
-import { bindController } from "../../binding.svelte.ts";
-import { accordionContext } from "./context.ts";
-import type { AccordionProps } from "./types.ts";
+import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { AccordionContext } from "./context.ts";
+import { type AccordionProps } from "./types.ts";
 
 let {
-  type = "single",
-  defaultValue,
-  value = $bindable(),
-  onValueChange,
   id,
-  class: className,
+  type = "single",
+  value = $bindable(),
+  defaultValue,
+  onValueChange,
   children,
+  child,
+  class: className,
   ...rest
 }: AccordionProps = $props();
-
-const uid = $props.id();
-const accordion = bindController(() =>
+const generatedId = $props.id();
+const valueModel = ownerModel(
+  () => value,
+  (next) => (value = next),
+);
+const binding = bindController(() =>
   createAccordionController({
-    id: id ?? `accordion-${uid}`,
+    id: id ?? generatedId,
     type: () => type,
-    defaultValue,
-    value: () => value,
+    value: () => valueModel.current,
+    defaultValue: defaultValue,
     onValueChange: (next) => {
-      value = [...next];
-      onValueChange?.([...next]);
+      const value = [...next];
+      valueModel.set(value);
+      onValueChange?.(value);
     },
+    closedContent: "inert",
   }),
 );
-accordionContext.set(accordion);
-
-const root = $derived(accordion.part((c) => c.getRootProps(), rest));
+AccordionContext.set(binding);
 </script>
 
-<div {...root} class={["wui-accordion", className]}>
-  {@render children?.()}
-</div>
+{#if child}
+  {@render child({ props: { ...partProps(binding.controller.getRootProps(), rest), class: ["wui-accordion", className] } })}
+{:else}
+  <div
+    {...partProps(binding.controller.getRootProps(), rest)}
+    class={["wui-accordion", className]}
+  >
+    {@render children?.({ value: (valueModel.current ?? [...binding.state.expanded]) })}
+  </div>
+{/if}

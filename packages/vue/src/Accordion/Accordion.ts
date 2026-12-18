@@ -1,11 +1,21 @@
-import { type AccordionController, createAccordionController } from "@weiui/core";
+// Generated from packages/core/src/blueprint/components/accordion.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 76257ac7712e5556
+import {
+  type AccordionController,
+  type AccordionType,
+  createAccordionController,
+} from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
+import { glyph } from "../binding/glyphs";
+import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
-import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
+import { asChild } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-const AccordionContext = createContext<CoreBinding<AccordionController>>("Accordion");
-const ItemContext = createContext<{ readonly value: string; readonly disabled: boolean }>(
+export const AccordionContext = createContext<BindingOf<AccordionController>>("Accordion");
+
+const AccordionItemContext = createContext<{ readonly value: string; readonly disabled: boolean }>(
   "AccordionItem",
 );
 
@@ -13,39 +23,56 @@ export const Accordion = defineComponent({
   name: "WuiAccordion",
   inheritAttrs: false,
   props: {
-    /** One item open at a time, or many. */
-    type: { type: String as PropType<"single" | "multiple">, default: "single" },
-    /** The open items (`v-model`), when the owner holds them. */
-    modelValue: { type: Array as PropType<string[]>, default: undefined },
-    /** The items open at first, when the accordion holds its own state. */
-    defaultValue: { type: Array as PropType<string[]>, default: () => [] },
-    /** The root's ID; the parts' IDs are derived from it. Generated when absent. */
+    /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
+    /** How many items may be open at once. */
+    type: { type: String as PropType<AccordionType>, default: "single" },
+    /**
+     * The owner's value, while it holds one: shown as given, and changes are only reported.
+     * `v-model`.
+     */
+    modelValue: { type: Array as PropType<readonly string[]> },
+    /** The value at first, while it holds its own state. */
+    defaultValue: { type: Array as PropType<readonly string[]> },
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
   },
-  emits: { "update:modelValue": (_value: string[]) => true },
-  slots: Object as SlotsType<{ default?: (state: { value: string[] }) => VNode[] }>,
+  emits: { "update:modelValue": (_value: readonly string[]) => true },
+  slots: Object as SlotsType<{ default?: (scope: { value: readonly string[] }) => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const generatedId = useId();
-    const binding = useCoreController(() =>
+    const binding = bindController(() =>
       createAccordionController({
         id: props.id ?? generatedId,
         type: () => props.type,
-        defaultValue: props.defaultValue,
         value: () => props.modelValue,
+        defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", [...value]),
-        // Closed panels stay rendered and inert: the stylesheet collapses them, animated.
         closedContent: "inert",
       }),
     );
     AccordionContext.provide(binding);
     return () => {
       const controller = binding.read();
-      const value = props.modelValue ?? [...binding.state.value.expanded];
-      return h(
-        "div",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-accordion", attrs.class] },
-        slots.default?.({ value }),
-      );
+      return props.asChild
+        ? asChild(
+            slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
+            {
+              ...partProps(controller.getRootProps(), attrs),
+              class: ["wui-accordion", attrs.class],
+            },
+          )
+        : h(
+            "div",
+            {
+              ...partProps(controller.getRootProps(), attrs),
+              class: ["wui-accordion", attrs.class],
+            },
+            slots.default?.({ value: props.modelValue ?? [...binding.state.value.expanded] }),
+          );
     };
   },
 });
@@ -58,21 +85,40 @@ export const AccordionItem = defineComponent({
     value: { type: String, required: true },
     /** Out of reach: its header is disabled, and the arrow keys pass over it. */
     disabled: Boolean,
+    /**
+     * Opens or closes the item as it is given or changes, as a press on its header would: the
+     * accordion's value follows, and its owner hears of it.
+     */
+    open: { type: Boolean, default: undefined },
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
   },
-  slots: Object as SlotsType<{ default?: (state: { open: boolean }) => VNode[] }>,
+  slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const { read } = AccordionContext.use("AccordionItem");
-    ItemContext.provide(props);
+    const root = AccordionContext.use("AccordionItem");
+    AccordionItemContext.provide(props);
+    useSync(
+      () => [props.value, props.open] as const,
+      (value) => root.controller.setItemOpen(...value),
+    );
     return () => {
-      const controller = read();
-      return h(
-        "div",
-        {
-          ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
-          class: ["wui-accordion__item", attrs.class],
-        },
-        slots.default?.({ open: controller.isExpanded(props.value) }),
-      );
+      const controller = root.read();
+      return props.asChild
+        ? asChild(slots.default?.({ open: controller.isExpanded(props.value) }), {
+            ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
+            class: ["wui-accordion__item", attrs.class],
+          })
+        : h(
+            "div",
+            {
+              ...partProps(controller.getItemProps(props.value, props.disabled), attrs),
+              class: ["wui-accordion__item", attrs.class],
+            },
+            slots.default?.({ open: controller.isExpanded(props.value) }),
+          );
     };
   },
 });
@@ -86,17 +132,37 @@ export const AccordionTrigger = defineComponent({
     /** The level of the heading around the header's button. */
     headingLevel: { type: Number as PropType<1 | 2 | 3 | 4 | 5 | 6>, default: 3 },
   },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const { read } = AccordionContext.use("AccordionTrigger");
-    const item = ItemContext.use("AccordionTrigger");
+    const root = AccordionContext.use("AccordionTrigger");
+    const accordionItem = AccordionItemContext.use("AccordionTrigger");
     return () => {
-      const dom = read().getTriggerProps(item.value, props.disabled ?? item.disabled);
-      return h(`h${props.headingLevel}`, null, [
-        h("button", { ...partProps(dom, attrs), class: ["wui-accordion__trigger", attrs.class] }, [
-          slots.default?.(),
-          h("span", { class: "wui-accordion__icon", "aria-hidden": "true" }, "▾"),
-        ]),
-      ]);
+      const controller = root.read();
+      return h(
+        `h${props.headingLevel}`,
+        null,
+        h(
+          "button",
+          {
+            ...partProps(
+              controller.getTriggerProps(
+                accordionItem.value,
+                props.disabled ?? accordionItem.disabled,
+              ),
+              attrs,
+            ),
+            class: ["wui-accordion__trigger", attrs.class],
+          },
+          [
+            slots.default?.(),
+            h(
+              "span",
+              { "aria-hidden": "true", class: "wui-accordion__icon" },
+              glyph("chevron-down"),
+            ),
+          ],
+        ),
+      );
     };
   },
 });
@@ -104,17 +170,20 @@ export const AccordionTrigger = defineComponent({
 export const AccordionContent = defineComponent({
   name: "WuiAccordionContent",
   inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(_props, { attrs, slots }) {
-    const { read } = AccordionContext.use("AccordionContent");
-    const item = ItemContext.use("AccordionContent");
-    return () =>
-      h(
+    const root = AccordionContext.use("AccordionContent");
+    const accordionItem = AccordionItemContext.use("AccordionContent");
+    return () => {
+      const controller = root.read();
+      return h(
         "div",
         {
-          ...partProps(read().getContentProps(item.value), attrs),
+          ...partProps(controller.getContentProps(accordionItem.value), attrs),
           class: ["wui-accordion__content", attrs.class],
         },
         h("div", { class: "wui-accordion__content-inner" }, slots.default?.()),
       );
+    };
   },
 });

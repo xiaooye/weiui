@@ -1,0 +1,3 @@
+WuiStreamingTextElement	value
+WuiStreamingTextEventMap	type
+defineStreamingText	value

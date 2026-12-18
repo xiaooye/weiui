@@ -19,7 +19,7 @@
 
 - `npx @weiui/cli list`
 - `npx @weiui/cli init --framework vue`
-- `npx @weiui/cli add Button --framework svelte`
+- `npx @weiui/cli add Button --framework svelte` (prints the import, the CSS import and an example; writes nothing)
 - `npx @weiui/cli describe Button`
 - MCP: `@weiui/mcp` exposes component metadata and runtime-aware examples.
 

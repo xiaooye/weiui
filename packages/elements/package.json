@@ -31,33 +31,217 @@
       "types": "./dist/accordion.d.ts",
       "import": "./dist/accordion.js"
     },
+    "./ai/citations": {
+      "types": "./dist/ai/citations.d.ts",
+      "import": "./dist/ai/citations.js"
+    },
+    "./ai/code-block": {
+      "types": "./dist/ai/code-block.d.ts",
+      "import": "./dist/ai/code-block.js"
+    },
+    "./ai/confirmation": {
+      "types": "./dist/ai/confirmation.d.ts",
+      "import": "./dist/ai/confirmation.js"
+    },
+    "./ai/message": {
+      "types": "./dist/ai/message.d.ts",
+      "import": "./dist/ai/message.js"
+    },
+    "./ai/message-feedback": {
+      "types": "./dist/ai/message-feedback.d.ts",
+      "import": "./dist/ai/message-feedback.js"
+    },
+    "./ai/message-list": {
+      "types": "./dist/ai/message-list.d.ts",
+      "import": "./dist/ai/message-list.js"
+    },
+    "./ai/prompt-attachments": {
+      "types": "./dist/ai/prompt-attachments.d.ts",
+      "import": "./dist/ai/prompt-attachments.js"
+    },
+    "./ai/prompt-input": {
+      "types": "./dist/ai/prompt-input.d.ts",
+      "import": "./dist/ai/prompt-input.js"
+    },
+    "./ai/prompt-suggestions": {
+      "types": "./dist/ai/prompt-suggestions.d.ts",
+      "import": "./dist/ai/prompt-suggestions.js"
+    },
+    "./ai/prompt-trigger": {
+      "types": "./dist/ai/prompt-trigger.d.ts",
+      "import": "./dist/ai/prompt-trigger.js"
+    },
+    "./ai/reasoning": {
+      "types": "./dist/ai/reasoning.d.ts",
+      "import": "./dist/ai/reasoning.js"
+    },
+    "./ai/response-error": {
+      "types": "./dist/ai/response-error.d.ts",
+      "import": "./dist/ai/response-error.js"
+    },
+    "./ai/source-card": {
+      "types": "./dist/ai/source-card.d.ts",
+      "import": "./dist/ai/source-card.js"
+    },
+    "./ai/streaming-text": {
+      "types": "./dist/ai/streaming-text.d.ts",
+      "import": "./dist/ai/streaming-text.js"
+    },
+    "./ai/task-list": {
+      "types": "./dist/ai/task-list.d.ts",
+      "import": "./dist/ai/task-list.js"
+    },
+    "./ai/tool-call": {
+      "types": "./dist/ai/tool-call.d.ts",
+      "import": "./dist/ai/tool-call.js"
+    },
+    "./ai/usage-meter": {
+      "types": "./dist/ai/usage-meter.d.ts",
+      "import": "./dist/ai/usage-meter.js"
+    },
+    "./ai/working-status": {
+      "types": "./dist/ai/working-status.d.ts",
+      "import": "./dist/ai/working-status.js"
+    },
+    "./alert": {
+      "types": "./dist/alert.d.ts",
+      "import": "./dist/alert.js"
+    },
+    "./autocomplete": {
+      "types": "./dist/autocomplete.d.ts",
+      "import": "./dist/autocomplete.js"
+    },
+    "./avatar": {
+      "types": "./dist/avatar.d.ts",
+      "import": "./dist/avatar.js"
+    },
+    "./avatar-group": {
+      "types": "./dist/avatar-group.d.ts",
+      "import": "./dist/avatar-group.js"
+    },
+    "./bottom-nav": {
+      "types": "./dist/bottom-nav.d.ts",
+      "import": "./dist/bottom-nav.js"
+    },
+    "./breadcrumb": {
+      "types": "./dist/breadcrumb.d.ts",
+      "import": "./dist/breadcrumb.js"
+    },
     "./button": {
       "types": "./dist/button.d.ts",
       "import": "./dist/button.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js"
     },
     "./checkbox": {
       "types": "./dist/checkbox.d.ts",
       "import": "./dist/checkbox.js"
     },
+    "./chip": {
+      "types": "./dist/chip.d.ts",
+      "import": "./dist/chip.js"
+    },
+    "./color-picker": {
+      "types": "./dist/color-picker.d.ts",
+      "import": "./dist/color-picker.js"
+    },
     "./combobox": {
       "types": "./dist/combobox.d.ts",
       "import": "./dist/combobox.js"
+    },
+    "./command-palette": {
+      "types": "./dist/command-palette.d.ts",
+      "import": "./dist/command-palette.js"
+    },
+    "./date-picker": {
+      "types": "./dist/date-picker.d.ts",
+      "import": "./dist/date-picker.js"
     },
     "./dialog": {
       "types": "./dist/dialog.d.ts",
       "import": "./dist/dialog.js"
     },
+    "./drawer": {
+      "types": "./dist/drawer.d.ts",
+      "import": "./dist/drawer.js"
+    },
+    "./field": {
+      "types": "./dist/field.d.ts",
+      "import": "./dist/field.js"
+    },
+    "./file-upload": {
+      "types": "./dist/file-upload.d.ts",
+      "import": "./dist/file-upload.js"
+    },
+    "./form": {
+      "types": "./dist/form.d.ts",
+      "import": "./dist/form.js"
+    },
+    "./input": {
+      "types": "./dist/input.d.ts",
+      "import": "./dist/input.js"
+    },
+    "./input-number": {
+      "types": "./dist/input-number.d.ts",
+      "import": "./dist/input-number.js"
+    },
+    "./input-otp": {
+      "types": "./dist/input-otp.d.ts",
+      "import": "./dist/input-otp.js"
+    },
     "./menu": {
       "types": "./dist/menu.d.ts",
       "import": "./dist/menu.js"
+    },
+    "./multi-select": {
+      "types": "./dist/multi-select.d.ts",
+      "import": "./dist/multi-select.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "import": "./dist/pagination.js"
     },
     "./popover": {
       "types": "./dist/popover.d.ts",
       "import": "./dist/popover.js"
     },
+    "./radio-group": {
+      "types": "./dist/radio-group.d.ts",
+      "import": "./dist/radio-group.js"
+    },
+    "./rating": {
+      "types": "./dist/rating.d.ts",
+      "import": "./dist/rating.js"
+    },
     "./select": {
       "types": "./dist/select.d.ts",
       "import": "./dist/select.js"
+    },
+    "./sidebar": {
+      "types": "./dist/sidebar.d.ts",
+      "import": "./dist/sidebar.js"
+    },
+    "./sidebar-submenu": {
+      "types": "./dist/sidebar-submenu.d.ts",
+      "import": "./dist/sidebar-submenu.js"
+    },
+    "./slider": {
+      "types": "./dist/slider.d.ts",
+      "import": "./dist/slider.js"
+    },
+    "./speed-dial": {
+      "types": "./dist/speed-dial.d.ts",
+      "import": "./dist/speed-dial.js"
+    },
+    "./splitter": {
+      "types": "./dist/splitter.d.ts",
+      "import": "./dist/splitter.js"
+    },
+    "./stepper": {
+      "types": "./dist/stepper.d.ts",
+      "import": "./dist/stepper.js"
     },
     "./switch": {
       "types": "./dist/switch.d.ts",
@@ -67,9 +251,41 @@
       "types": "./dist/tabs.d.ts",
       "import": "./dist/tabs.js"
     },
+    "./textarea": {
+      "types": "./dist/textarea.d.ts",
+      "import": "./dist/textarea.js"
+    },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.js"
+    },
+    "./toaster": {
+      "types": "./dist/toaster.d.ts",
+      "import": "./dist/toaster.js"
+    },
+    "./toggle-group": {
+      "types": "./dist/toggle-group.d.ts",
+      "import": "./dist/toggle-group.js"
+    },
     "./tooltip": {
       "types": "./dist/tooltip.d.ts",
       "import": "./dist/tooltip.js"
+    },
+    "./tooltip-provider": {
+      "types": "./dist/tooltip-provider.d.ts",
+      "import": "./dist/tooltip-provider.js"
+    },
+    "./transfer": {
+      "types": "./dist/transfer.d.ts",
+      "import": "./dist/transfer.js"
+    },
+    "./tree-view": {
+      "types": "./dist/tree-view.d.ts",
+      "import": "./dist/tree-view.js"
+    },
+    "./ai": {
+      "types": "./dist/ai/index.d.ts",
+      "import": "./dist/ai/index.js"
     },
     "./custom-elements.json": "./dist/custom-elements.json"
   },
@@ -79,7 +295,10 @@
   ],
   "scripts": {
     "build": "node ./scripts/build.mjs",
-    "test": "vitest run && node ./scripts/contract-test.mjs",
+    "generate": "tsx scripts/generate.ts",
+    "check:generated": "tsx scripts/generate.ts --check",
+    "example": "tsx scripts/example.ts",
+    "test": "node ../../scripts/vitest-guard.mjs && node ./scripts/contract-test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

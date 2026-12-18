@@ -49,6 +49,11 @@ export function installScenarioClock(): void {
     });
   });
   afterEach(() => {
+    // jsdom runs animation frames on an interval it starts with the first frame asked for, and
+    // starts again only once none is waiting. Started under fake timers, that interval would be
+    // dropped with them, a frame left waiting, and no frame would come again for the rest of the
+    // file: run what is waiting first, so that frames start afresh.
+    for (let round = 0; round < 10 && vi.getTimerCount() > 0; round += 1) vi.runOnlyPendingTimers();
     vi.useRealTimers();
   });
 }

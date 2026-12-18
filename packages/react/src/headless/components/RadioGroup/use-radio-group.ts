@@ -2,6 +2,7 @@ import { createRadioGroupController, type RadioGroupController } from "@weiui/co
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
+import { readDirection } from "../../utils/page";
 
 export interface UseRadioGroupOptions {
   /** The group's ID; the items' IDs are derived from it. Generated when absent. */
@@ -41,6 +42,7 @@ export function useRadioGroup(options: UseRadioGroupOptions): RadioGroupControll
       disabled: () => latest.current.disabled ?? false,
       required: () => latest.current.required ?? false,
       invalid: () => latest.current.invalid ?? false,
+      direction: readDirection,
     }),
   );
   return controller;

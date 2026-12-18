@@ -137,13 +137,10 @@ describe("WUI102: an overlay with no name", () => {
     expectFix("WUI102", "Popover", "aria-label");
   });
 
-  it("warns for a command palette with no label", () => {
+  it("does not warn for a command palette, which Core names when it has no label", () => {
     render(<CommandPalette items={[]} open onOpenChange={() => {}} />);
-    expectFix("WUI102", "CommandPalette", "aria-label");
-    warn.mockClear();
-    resetDiagnostics();
-    render(<CommandPalette items={[]} open onOpenChange={() => {}} label="Commands" />);
     expect(warned("WUI102")).toEqual([]);
+    expect(document.querySelector("dialog")).toHaveAttribute("aria-label", "Command palette");
   });
 });
 
@@ -456,10 +453,12 @@ describe("WUI107: two items with one value", () => {
 });
 
 describe("WUI108: a tooltip trigger that cannot be focused", () => {
-  it("warns for text, which is wrapped in a span, and for a disabled button", () => {
+  it("warns for an element the keyboard cannot reach, and for a disabled button", () => {
     render(
       <Tooltip>
-        <TooltipTrigger>just text</TooltipTrigger>
+        <TooltipTrigger>
+          <span>just text</span>
+        </TooltipTrigger>
         <TooltipContent>Tip</TooltipContent>
       </Tooltip>,
     );

@@ -1,0 +1,8 @@
+EnvironmentFact	type
+EnvironmentFacts	type
+EnvironmentPlatform	type
+EnvironmentView	type
+readEnvironment	value
+readEnvironmentFacts	value
+serverEnvironment	value
+subscribeEnvironment	value

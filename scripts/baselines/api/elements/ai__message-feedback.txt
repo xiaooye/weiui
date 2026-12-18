@@ -1,0 +1,3 @@
+WuiMessageFeedbackElement	value
+WuiMessageFeedbackEventMap	type
+defineMessageFeedback	value

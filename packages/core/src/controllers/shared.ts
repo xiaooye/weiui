@@ -20,6 +20,19 @@ export function baseController<State>(store: WeiStore<State>): Controller<State>
 export function prevent(event: WeiUIEvent): void {
   event.preventDefault?.();
 }
+/**
+ * Gives the pressed element (`event.currentTarget`) focus where the browser's press gave it none:
+ * Safari focuses no button a pointer presses. For a trigger whose open popup takes its keys from
+ * it — the arrows, Escape — and has none to hear while focus is on the page.
+ */
+export function focusPressed(event: WeiUIEvent): void {
+  const pressed = event.currentTarget as {
+    focus?: () => void;
+    ownerDocument?: { activeElement?: unknown };
+  } | null;
+  const page = pressed?.ownerDocument;
+  if (page !== undefined && page !== null && page.activeElement !== pressed) pressed?.focus?.();
+}
 export function keyIs(event: WeiUIEvent, ...keys: readonly string[]): boolean {
   return event.key !== undefined && keys.includes(event.key);
 }
@@ -107,6 +120,14 @@ export function pointOf(event: WeiUIEvent): Point | undefined {
     ? { x: clientX, y: clientY }
     : undefined;
 }
+
+/**
+ * A press on something that can be dragged away (a drawer, a toast) becomes a drag, and takes the
+ * pointer, once it has moved this far, in pixels. A press that does not move stays a press: its
+ * click reaches the button it was on, where a pointer taken at once would send the click to the
+ * element that took it.
+ */
+export const DRAG_START_DISTANCE = 3;
 
 /** Keeps the pointer's moves coming to the element it pressed, wherever the pointer goes. */
 export function capturePointer(event: WeiUIEvent): void {

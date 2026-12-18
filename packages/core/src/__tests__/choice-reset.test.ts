@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createCheckboxController, createSwitchController } from "../index";
+import { createCheckboxController, createSwitchController, watchChoiceReset } from "../index";
 
 /** A change event from a native checkbox input, as far as the controller reads it. */
 const changed = (checked: boolean) => ({ currentTarget: { checked } });
@@ -89,5 +89,44 @@ describe("choice: reset", () => {
     controller.reset();
     expect(listener).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledWith({ checked: true, indeterminate: false });
+  });
+});
+
+describe("watchChoiceReset", () => {
+  /** A native checkbox in a form, as far as a reset touches them. */
+  function inForm() {
+    const listeners = new Set<(event: { defaultPrevented: boolean }) => void>();
+    const form = {
+      addEventListener: (_: string, listener: (event: { defaultPrevented: boolean }) => void) =>
+        listeners.add(listener),
+      removeEventListener: (_: string, listener: (event: { defaultPrevented: boolean }) => void) =>
+        listeners.delete(listener),
+    };
+    const input = {
+      form,
+      checked: true,
+      defaultChecked: false,
+      indeterminate: true,
+      ownerDocument: { getElementById: () => null },
+      closest: () => null,
+    };
+    const reset = (defaultPrevented = false) => {
+      for (const listener of [...listeners]) listener({ defaultPrevented });
+    };
+    return { input, reset, listeners };
+  }
+
+  it("puts the choice and its input back as the form resets, unless the reset was cancelled", () => {
+    const controller = createCheckboxController({ id: "c", defaultChecked: true });
+    controller.toggle();
+    const { input, reset, listeners } = inForm();
+    const stop = watchChoiceReset(controller, input as never);
+    reset(true);
+    expect(controller.isChecked()).toBe(false);
+    reset();
+    expect(controller.isChecked()).toBe(true);
+    expect(input).toMatchObject({ checked: true, defaultChecked: true, indeterminate: false });
+    stop();
+    expect(listeners.size).toBe(0);
   });
 });

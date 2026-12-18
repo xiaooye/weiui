@@ -8,9 +8,19 @@ import {
   type WeiUIEvent,
 } from "../dom";
 import { nextFocusIndex } from "../focus";
+import { type LocalizedOptions, localized, type SpeedDialStrings, speedDialStrings } from "../i18n";
 import { createIds } from "../ids";
+import type { FloatingSide } from "../positioning";
 import { createDisclosureController, type DisclosureState } from "./disclosure";
-import { type Controller, keyIs, type Live, live, pageTimers, prevent } from "./shared";
+import {
+  type Controller,
+  focusPressed,
+  keyIs,
+  type Live,
+  live,
+  pageTimers,
+  prevent,
+} from "./shared";
 import type { TooltipScheduler } from "./tooltip";
 
 /** The side the actions fly out to. */
@@ -19,7 +29,7 @@ export type SpeedDialDirection = "up" | "down" | "left" | "right";
 export type SpeedDialTriggerMode = "click" | "hover";
 
 export interface SpeedDialState extends DisclosureState {}
-export interface SpeedDialOptions {
+export interface SpeedDialOptions extends LocalizedOptions<SpeedDialStrings> {
   id: string;
   defaultOpen?: boolean;
   /**
@@ -29,8 +39,11 @@ export interface SpeedDialOptions {
    */
   open?: () => boolean | undefined;
   onOpenChange?: (open: boolean) => void;
-  /** The accessible name of the dial and of its menu of actions. @default "Speed dial" */
-  label?: Live<string>;
+  /**
+   * The accessible name of the dial and of its menu of actions. @default the strings table's
+   * `speedDial.label`
+   */
+  label?: Live<string | undefined>;
   /** @default "up" */
   direction?: Live<SpeedDialDirection>;
   /** @default "click" */
@@ -65,6 +78,11 @@ export interface SpeedDialController extends Controller<SpeedDialState> {
   getMenuProps(): WeiDOMProps;
   /** One action of the menu: `index` is its place in the menu, `label` its accessible name. */
   getActionProps(index: number, label: string): WeiDOMProps;
+}
+
+/** The side of its trigger a dial's menu opens on: the one its actions fly out to. */
+export function speedDialMenuSide(direction: SpeedDialDirection): FloatingSide {
+  return direction === "up" ? "top" : direction === "down" ? "bottom" : direction;
 }
 
 const COMPONENT = "speed-dial";
@@ -118,13 +136,17 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
     onOpenChange: options.onOpenChange,
   });
   const schedule = options.scheduler ?? pageTimers;
-  const label = () => live(options.label ?? "Speed dial");
+  const text = localized(speedDialStrings, options);
+  const label = () => live(options.label) || text.strings().label;
   const opensOnHover = () => live(options.trigger ?? "click") === "hover";
   const isOpen = base.isOpen;
   /** The hover close that waits out its grace period. */
   let pendingClose: (() => void) | undefined;
-  /** Whether the keyboard opened the dial, so that focus is to enter the menu once it shows. */
-  let enterMenu = false;
+  /**
+   * Where focus enters the menu once it shows, when the keyboard opened the dial: the first action,
+   * or the last (ArrowUp, as a menu button has it); `undefined` when it is not to enter.
+   */
+  let enterMenu: "first" | "last" | undefined;
   const cancelPending = () => {
     pendingClose?.();
     pendingClose = undefined;
@@ -134,7 +156,7 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
   const setOpen = (open: boolean) => {
     cancelPending();
     if (!open) {
-      enterMenu = false;
+      enterMenu = undefined;
       active = 0;
     }
     base.setOpen(open);
@@ -153,9 +175,11 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
     },
     cancelPending,
     menuShown: (menu) => {
-      if (!enterMenu) return;
-      enterMenu = false;
-      actionsFrom(menu)[0]?.focus();
+      if (enterMenu === undefined) return;
+      const actions = actionsFrom(menu);
+      const target = enterMenu === "last" ? actions[actions.length - 1] : actions[0];
+      enterMenu = undefined;
+      target?.focus();
     },
     getRootProps: () => ({
       attributes: {
@@ -194,24 +218,29 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
         "aria-expanded": isOpen(),
         // Named only while open: a closed menu need not be on the page at all.
         "aria-controls": isOpen() ? ids.part("menu") : undefined,
-        "aria-label": isOpen() ? "Close actions" : "Open actions",
+        "aria-label": isOpen() ? text.strings().close : text.strings().open,
         // The open trigger turns into a close button: the stylesheet rotates its icon.
         "data-open": isOpen() ? "" : undefined,
       },
       listeners: {
         // A dial that opens on hover is open while the pointer is on it: a click changes nothing.
-        click: () => {
-          if (!opensOnHover()) setOpen(!isOpen());
+        click: (event) => {
+          if (opensOnHover()) return;
+          // The open menu is the keyboard's from its trigger: the arrows enter it, Escape closes it.
+          focusPressed(event);
+          setOpen(!isOpen());
         },
         keydown: (event) => {
           if (keyIs(event, "Enter", " ", "ArrowDown", "ArrowUp")) {
             // Also keeps Enter and Space from clicking the trigger, which would close it again.
             prevent(event);
+            const last = keyIs(event, "ArrowUp");
             if (isOpen()) {
-              actionsFrom(event.currentTarget)[0]?.focus();
+              const actions = actionsFrom(event.currentTarget);
+              (last ? actions[actions.length - 1] : actions[0])?.focus();
               return;
             }
-            enterMenu = true;
+            enterMenu = last ? "last" : "first";
             setOpen(true);
           } else if (keyIs(event, "Escape") && isOpen()) {
             prevent(event);

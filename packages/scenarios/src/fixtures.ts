@@ -1,6 +1,12 @@
+import { actionsFixtureContracts } from "./fixtures/actions";
 import { aiActivityFixtureContracts } from "./fixtures/ai-activity";
 import { aiConversationFixtureContracts } from "./fixtures/ai-conversation";
 import { aiPromptFixtureContracts } from "./fixtures/ai-prompt";
+import { collectionsFixtureContracts } from "./fixtures/collections";
+import { fieldsFixtureContracts } from "./fixtures/fields";
+import { navigationFixtureContracts } from "./fixtures/navigation";
+import { pickersFixtureContracts } from "./fixtures/pickers";
+import { rangesFixtureContracts } from "./fixtures/ranges";
 
 /**
  * The fixtures the scenarios mount, by name, and what each must render. A runtime builds every
@@ -28,6 +34,12 @@ export const fixtureContracts = {
   tabs: 'Horizontal tabs with automatic activation: a tab list named "Account" with tabs "Profile" (selected), "Password", "Billing" (disabled), "Notifications"; each panel holds only the text "<Tab> panel" (e.g. "Profile panel").',
   tooltip:
     'A button "Save" with the tooltip "Save changes", shown with no delay, then a button "Other".',
+  ...pickersFixtureContracts,
+  ...collectionsFixtureContracts,
+  ...fieldsFixtureContracts,
+  ...rangesFixtureContracts,
+  ...navigationFixtureContracts,
+  ...actionsFixtureContracts,
   ...aiConversationFixtureContracts,
   ...aiPromptFixtureContracts,
   ...aiActivityFixtureContracts,

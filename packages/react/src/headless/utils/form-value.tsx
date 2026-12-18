@@ -1,4 +1,5 @@
-import { type CSSProperties, useRef } from "react";
+import { announceFormValue, FORM_CONTROL_ATTRIBUTE, FORM_NAME_ATTRIBUTE } from "@weiui/core";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { useFormReset } from "../hooks/use-form-reset";
 import { keepTyped } from "./keep-typed";
 
@@ -32,13 +33,24 @@ export interface FormValueProps {
   empty?: boolean;
   /** Called when the form is reset: the component puts its own state back. */
   onReset?: () => void;
+  /**
+   * The ID of the element a person uses — the trigger, the field, the group — which a failed
+   * submit focuses and an error summary links to, instead of these hidden inputs.
+   */
+  control?: string;
+  /**
+   * Whether these inputs submit the value. Off for a component whose own native inputs submit it
+   * (radios, a file input): the value is then only checked and announced here. @default true
+   */
+  submitted?: boolean;
 }
 
 /**
  * How a component that is not a native control puts its value in a form: hidden inputs that carry
  * it (one entry for each value of a list), a visually hidden native input that makes the form
  * invalid while a required value is missing (a hidden input is never validated), and the form's
- * reset heard.
+ * reset heard. That input also tells the form, and a field, of each change of the value — as a
+ * native control's own `input` event would — so that an error leaves as soon as it is fixed.
  */
 export function FormValue({
   component,
@@ -49,16 +61,26 @@ export function FormValue({
   disabled,
   empty,
   onReset,
+  control,
+  submitted = true,
 }: FormValueProps) {
   const anchor = useRef<HTMLInputElement>(null);
   useFormReset(anchor, () => onReset?.(), form);
-  if (name === undefined && !required) return null;
-
   const values = typeof value === "string" ? [value] : value;
+  const written = empty ? "" : values.join(",");
+  // Each change after the first rendering, once the inputs hold it.
+  const announced = useRef(written);
+  useEffect(() => {
+    if (announced.current === written) return;
+    announced.current = written;
+    announceFormValue(anchor.current);
+  }, [written]);
+
   const mark = { "data-wui-component": component, "data-part": "hiddenInput" } as const;
   return (
     <>
       {name !== undefined &&
+        submitted &&
         values.map((entry) => (
           <input
             key={entry}
@@ -74,6 +96,7 @@ export function FormValue({
       <input
         ref={anchor}
         {...mark}
+        {...{ [FORM_NAME_ATTRIBUTE]: name, [FORM_CONTROL_ATTRIBUTE]: control }}
         data-required={required ? "" : undefined}
         type={required ? "text" : "hidden"}
         form={form}
@@ -82,7 +105,7 @@ export function FormValue({
         autoComplete="off"
         required={required}
         disabled={disabled}
-        value={empty ? "" : typeof value === "string" ? value : value.join(",")}
+        value={written}
         onChange={keepTyped}
         style={required ? VISUALLY_HIDDEN : undefined}
       />

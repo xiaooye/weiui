@@ -1,8 +1,5 @@
-#!/usr/bin/env node
-import { mcpPackageName } from "./package-name.js";
-import { run } from "./server.js";
-
-run().catch((err) => {
-  console.error(`[${mcpPackageName}] fatal:`, err);
-  process.exit(1);
-});
+/**
+ * The MCP server as a library: `createServer()` for a transport of your own, `run()` for stdio.
+ * The `weiui-mcp` command (`./bin.ts`) is `run()`; importing this module starts nothing.
+ */
+export { type CreateServerOptions, createServer, run, SERVER_INSTRUCTIONS } from "./server.js";

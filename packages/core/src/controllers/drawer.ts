@@ -2,7 +2,14 @@ import { mergeDOMProps, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createStore } from "../store";
 import { createDialogController, type DialogController, type DialogOptions } from "./dialog";
 import type { DisclosureState } from "./disclosure";
-import { baseController, type Controller, capturePointer, live, releasePointer } from "./shared";
+import {
+  baseController,
+  type Controller,
+  capturePointer,
+  DRAG_START_DISTANCE,
+  live,
+  releasePointer,
+} from "./shared";
 
 /**
  * The edge of the page a drawer slides in from. `start` and `end` follow the writing direction:
@@ -81,6 +88,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
     x: number;
     y: number;
     time: number;
+    captured: boolean;
   } | null = null;
   const travel = (current: NonNullable<typeof drag>) =>
     towardEdge(
@@ -93,7 +101,7 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
     if (current === null || event.pointerId !== current.pointerId) return;
     drag = null;
     store.setState({ offset: 0 });
-    releasePointer(current.element, current.pointerId);
+    if (current.captured) releasePointer(current.element, current.pointerId);
     const distance = Math.abs(travel(current));
     const speed = distance / Math.max(1, current.time - current.startTime);
     if (distance >= DISMISS_DISTANCE || (speed >= FLICK_SPEED && distance >= FLICK_DISTANCE))
@@ -121,14 +129,21 @@ export function createSwipeDismissController(options: SwipeDismissOptions): Swip
             x: clientX,
             y: clientY,
             time,
+            captured: false,
           };
-          capturePointer(event);
         },
         pointermove: (event: SwipePointerEvent) => {
           if (drag === null || event.pointerId !== drag.pointerId) return;
           drag.x = event.clientX ?? drag.x;
           drag.y = event.clientY ?? drag.y;
           drag.time = event.timeStamp ?? drag.time;
+          if (
+            !drag.captured &&
+            Math.hypot(drag.x - drag.startX, drag.y - drag.startY) >= DRAG_START_DISTANCE
+          ) {
+            drag.captured = true;
+            capturePointer(event);
+          }
           store.setState({ offset: travel(drag) });
         },
         pointerup: end,

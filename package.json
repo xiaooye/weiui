@@ -4,9 +4,9 @@
   "packageManager": "pnpm@10.33.0",
   "scripts": {
     "build": "turbo run build",
-    "test": "turbo run test",
+    "test": "turbo run test --concurrency=2",
     "evals:grade": "tsx evals/src/grade.ts",
-    "evals:test": "vitest run --root evals",
+    "evals:test": "node scripts/vitest-guard.mjs --root evals",
     "test:browser": "pnpm --filter @weiui/browser-tests test:browser",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
@@ -19,8 +19,10 @@
     "check-jsdoc": "tsx scripts/check-jsdoc-coverage.ts",
     "check:boundaries": "node scripts/check-package-boundaries.mjs",
     "check:parity": "node scripts/check-runtime-parity.mjs",
+    "parity:update": "node scripts/check-runtime-parity.mjs --write",
     "check:ssr": "node scripts/check-ssr-imports.mjs",
     "check:fixtures": "node scripts/check-runtime-fixtures.mjs",
+    "check:agents": "node scripts/check-agent-readiness.mjs",
     "check:package": "node scripts/check-package.mjs",
     "package:sync": "node scripts/check-package.mjs --sync",
     "check:exemptions": "node scripts/check-exemptions.mjs",
@@ -29,10 +31,12 @@
     "check:consistency": "node scripts/check-api-consistency.mjs",
     "api:update": "node scripts/check-public-api.mjs --write",
     "check:size": "node scripts/check-size.mjs",
-    "size:update": "node scripts/check-size.mjs --write",
+    "check:treeshake": "node scripts/check-treeshake.mjs",
+    "size:update": "node scripts/check-size.mjs --write && node scripts/check-treeshake.mjs --write",
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
+    "check:generated": "tsx packages/vue/scripts/generate.ts --check && tsx packages/svelte/scripts/generate.ts --check && tsx packages/react/scripts/generate.ts --check && tsx packages/elements/scripts/generate.ts --check",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm typecheck && pnpm test && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm --filter @weiui/tokens validate"
+    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

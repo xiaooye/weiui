@@ -36,11 +36,18 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@weiui\/core$/, replacement: source("../core/src/index.ts") },
+      { find: /^@weiui\/core\/ai$/, replacement: source("../core/src/ai/index.ts") },
+      { find: /^@weiui\/core\/environment$/, replacement: source("../core/src/environment.ts") },
       { find: /^@weiui\/core\/spec$/, replacement: source("../core/src/spec/index.ts") },
       { find: /^@weiui\/scenarios$/, replacement: source("../scenarios/src/index.ts") },
     ],
   },
   test: {
+    // The first test of a file pays for compiling the components it mounts (the plugin above
+    // compiles on demand, with no cache between files). On a machine that is also running other
+    // packages' tests that alone can take more than the default 5 seconds; the run as a whole is
+    // still bounded from outside by scripts/vitest-guard.mjs.
+    testTimeout: 20_000,
     projects: [
       {
         extends: true,

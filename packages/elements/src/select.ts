@@ -1,104 +1,279 @@
-import { labelOf } from "@weiui/core";
-import { createSelectController, type SelectController } from "@weiui/core/controllers";
-import { define, textOf } from "./internal/element.js";
-import { ListboxElement, type WuiListboxEventMap } from "./internal/listbox.js";
+// Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated 6eaafba2aac9a75f
+import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  labelOf,
+  selectStrings,
+} from "@weiui/core";
+import { createSelectController } from "@weiui/core/controllers";
+import { collect } from "./runtime/collect.js";
+import { ctx } from "./runtime/context.js";
+import { effects } from "./runtime/effects.js";
+import {
+  type Dyn,
+  define,
+  type Family,
+  type Place,
+  type State,
+  w,
+  type X,
+} from "./runtime/element.js";
+import { hidden, sync, WuiFormElement } from "./runtime/form.js";
+import { formReset } from "./runtime/hooks.js";
+import { layer } from "./runtime/layer.js";
+import { binding, ch, mv, ov } from "./runtime/models.js";
+import { outsidePress } from "./runtime/outside.js";
+import { discover } from "./runtime/parts.js";
+import { el, hide, slot, text } from "./runtime/render.js";
 
-/** The events `<wui-select>` dispatches. */
-export type WuiSelectEventMap = WuiListboxEventMap;
+/** The events `<wui-select>` and its parts dispatch. */
+export interface WuiSelectEventMap extends HTMLElementEventMap {
+  /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
+  "value-change": CustomEvent<string>;
+  /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
+  "open-change": CustomEvent<boolean>;
+}
+
+/** Select's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "select",
+  root: {
+    n: "Select",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["div", "root", 1] },
+        (node: Element) => {
+          w(x, node, x.c.getRootProps?.(), ["wui-select"]);
+        },
+        (pl: Place) => {
+          slot(x, pl, "default");
+          if (x.p("name") !== undefined) {
+            hidden(x, x.c.getHiddenInputProps?.(x.p("name"), x.p("required"), x.p("disabled")));
+          } else {
+            hide(x, [["input", "hiddenInput"]]);
+          }
+          el(x, pl, "5", { m: ["input", "hiddenInput"], r: "formAnchor" }, (node: Element) => {
+            w(x, node, undefined, [x.p("required") ? "wui-sr-only" : undefined], {
+              a: {
+                "data-wui-component": "select",
+                "data-part": "hiddenInput",
+                "data-wui-name": x.p("name"),
+                "data-wui-control": (
+                  (x.c.getTriggerProps?.() as unknown as Dyn)?.attributes as unknown as Dyn
+                )?.id,
+                "data-required": x.p("required") ? "" : undefined,
+                type: x.p("required") ? "text" : "hidden",
+                form: x.p("form"),
+                tabindex: "-1",
+                "aria-hidden": "true",
+                autocomplete: "off",
+                required: x.p("required"),
+                disabled: x.p("disabled"),
+                value: mv(x.s, "value") ?? "",
+              },
+            });
+            formReset(x, node, "5", () => x.c.syncValue?.(x.p("defaultValue") ?? ""));
+          });
+        },
+      );
+    },
+    p: {
+      id: [2],
+      defaultValue: [2, undefined, undefined, "value"],
+      loop: [1, true],
+      name: [2],
+      required: [1, false],
+      form: [2],
+      disabled: [1, false],
+    },
+    rf: [["formAnchor", ["input", "hiddenInput"]]],
+    b: [
+      [
+        effects,
+        [
+          {
+            f: (x: X) => mv(x.s, "value") ?? "",
+            run: (x: X) => announceFormValue(x.ref("formAnchor") as never),
+          },
+        ],
+      ],
+    ],
+    sl: { default: [["div", "root", 1]] },
+    pe: [
+      ["input", "hiddenInput"],
+      ["input", "hiddenInput"],
+    ],
+  },
+  parts: {
+    trigger: {
+      n: "SelectTrigger",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "6",
+          { m: ["button", "trigger", 1] },
+          (node: Element) => {
+            w(
+              x,
+              node,
+              fieldValidityProps(
+                (x.c.getTriggerProps?.() ?? {}) as never,
+                ctx(x, "wui-field") as never,
+                formFieldInvalid(
+                  ctx(x, "wui-form") as never,
+                  x.s.p(x.s.r, "name") as never,
+                ) as never,
+              ),
+              ["wui-select__trigger"],
+              { d: { disabled: x.s.p(x.s.r, "disabled") } },
+            );
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      rf: [["trigger", 0]],
+      sl: { default: [["button", "trigger", 1]] },
+    },
+    value: {
+      n: "SelectValue",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "8",
+          { m: ["span", undefined, 1] },
+          (node: Element) => {
+            w(x, node, undefined, [
+              "wui-select__value",
+              !(x.c.getSelectedItem?.() as unknown as Dyn)?.label
+                ? "wui-select__value--placeholder"
+                : undefined,
+            ]);
+          },
+          (pl: Place) => {
+            text(
+              x,
+              pl,
+              "9",
+              (x.c.getSelectedItem?.() as unknown as Dyn)?.label ||
+                (x.p("placeholder") ?? (selectStrings as unknown as Dyn)?.placeholder),
+            );
+          },
+        );
+      },
+      p: { placeholder: [2] },
+    },
+    content: {
+      n: "SelectContent",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "10",
+          { m: ["div", "content", 1] },
+          (node: Element) => {
+            w(
+              x,
+              node,
+              x.c.getContentProps?.(labelOf(x.ref("trigger") as never)),
+              ["wui-select__content"],
+              { on: { mousedown: (v: Event) => v?.preventDefault() } },
+            );
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      rf: [["content", 0]],
+      b: [
+        [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
+        [outsidePress, { i: (x: X) => [x.ref("trigger")] }],
+      ],
+      when: (x: X) => x.c.isOpen?.(),
+      sl: { default: [["div", "content", 1]] },
+    },
+    item: {
+      n: "SelectItem",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "12",
+          { m: ["div", "item", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getItemProps?.(x.c.indexOf?.(x.p("value"))), ["wui-select__item"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      p: { value: [2], disabled: [1, false] },
+      sl: { default: [["div", "item", 1]] },
+    },
+  },
+  k: ["content", "hiddenInput", "item", "root", "trigger", "value"],
+  models: {
+    value: [2, "value-change", (x: X) => x.c.getState?.().value, "defaultValue"],
+    open: [1, "open-change", (x: X) => x.c.isOpen?.()],
+  },
+  ctl: (x: X) =>
+    createSelectController({
+      id: x.s.id(),
+      value: () => ov(x.s, "value"),
+      defaultValue: x.p("defaultValue"),
+      onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
+      open: () => ov(x.s, "open"),
+      onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
+      closedContent: "unmounted",
+      loop: () => x.p("loop"),
+    } as never),
+  pre: (s: State) => {
+    collect(s, "Select", { p: ["SelectItem"], i: "syncItems", b: "declared" });
+  },
+  pd: discover,
+  cb: binding,
+  post: sync,
+};
 
 /**
- * `<wui-select>`: a button (`data-part="trigger"`, named by its own label) that shows the chosen
- * option in `data-part="value"` and opens a listbox (`data-part="content"`) of options
- * (`data-part="item"`, each with a `data-value`). Its value takes part in forms under `name`.
- * Without JavaScript the button does nothing and the options show as a list after it.
+ * `<wui-select>`: Select, upgraded in place from the HTML a consumer writes (see the README's
+ * reference).
  */
-export class WuiSelectElement extends ListboxElement {
-  static override readonly observedAttributes = [
-    ...ListboxElement.observedAttributes,
-    "placeholder",
-  ];
-  protected readonly component = "select";
-  #controller: SelectController | undefined;
-  #trigger: HTMLElement | null = null;
-  #content: HTMLElement | null = null;
-  #valueNode: HTMLElement | null = null;
-  /** The text `data-part="value"` was written with: the placeholder, unless one is given. */
-  #written: string | undefined;
+export class WuiSelectElement extends WuiFormElement<WuiSelectEventMap> {
+  static override readonly family: Family = family;
 
-  /** What the button reads until a choice: the `placeholder` attribute, or what it first said. */
-  get placeholder(): string {
-    return this.getAttribute("placeholder") ?? this.#written ?? "";
-  }
-  set placeholder(placeholder: string) {
-    this.setAttribute("placeholder", placeholder);
-  }
+  /** Whether the arrow keys wrap from the last item to the first and back. */
+  declare loop: boolean;
 
-  protected override connect(): void {
-    super.connect();
-    this.#controller ??= createSelectController({
-      id: this.baseId,
-      value: () => this.value,
-      onValueChange: (value) => this.requestValue(value),
-      open: () => this.open,
-      onOpenChange: (open) => this.requestOpen(open),
-    });
-    this.onCleanup(this.#controller.subscribe(() => this.update()));
-  }
+  /** The name the value is submitted under with a form: a hidden input carries it. */
+  declare name: string | undefined;
 
-  protected get listContent(): HTMLElement | null {
-    return this.#content;
-  }
+  /** The form is invalid while no value is chosen. */
+  declare required: boolean;
 
-  protected override scan(): void {
-    this.#trigger = this.partOf("trigger");
-    this.#content = this.partOf("content");
-    this.#valueNode = this.partOf("value");
-    if (this.#written === undefined && this.#valueNode !== null)
-      this.#written = textOf(this.#valueNode);
-    this.options = this.findOptions(this.#content);
-    this.#controller?.syncItems(this.options.map((option) => option.item));
-  }
+  declare disabled: boolean;
 
-  protected interactOutside(event: Event): void {
-    this.#controller?.interactOutside(event);
-  }
+  /**
+   * The value now: setting it changes it without an event. Its attribute `value` is where it
+   * starts (the value at first, while it holds its own state).
+   */
+  declare value: string;
 
-  protected focusTarget(): HTMLElement | null {
-    return this.#trigger;
-  }
-
-  protected render(): void {
-    const c = this.#controller;
-    if (c === undefined) return;
-    this.patch(this, "root", c.getRootProps());
-    this.patch(this.#trigger, "trigger", c.getTriggerProps(), {
-      attributes: {
-        disabled: this.disabled,
-        "aria-required": this.required ? true : undefined,
-      },
-    });
-    // Named as the trigger is named, never by the trigger's value.
-    const label = labelOf(this.#trigger);
-    this.patch(this.#content, "content", c.getContentProps(label), this.keepFocus);
-    this.options.forEach(({ node }, index) => {
-      this.patch(node, "item", c.getItemProps(index));
-    });
-    const chosen = c.getSelectedItem();
-    const shown = this.#valueNode;
-    if (shown !== null) {
-      this.patch(shown, "value");
-      const text = chosen?.label ?? this.placeholder;
-      if (shown.textContent !== text) shown.textContent = text;
-      shown.classList.toggle("wui-select__value--placeholder", chosen === undefined);
-    }
-    if (this.needsHiddenInput)
-      this.patch(
-        this.partOf("hiddenInput"),
-        "hiddenInput",
-        c.getHiddenInputProps(this.name || undefined, this.required, this.disabled),
-      );
-    this.syncForm();
-  }
+  /**
+   * The open now: setting it changes it without an event. Its attribute `open` is where it
+   * starts.
+   */
+  declare open: boolean;
 }
 
 /** Registers `<wui-select>`; safe to call more than once. */

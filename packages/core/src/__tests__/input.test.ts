@@ -54,7 +54,7 @@ describe("input: value, count and clear", () => {
 });
 
 describe("input: revealing a password", () => {
-  it("toggles between password and text, and says so", () => {
+  it("toggles between password and text, and says so by its state, never by its name", () => {
     const input = createInputController({ type: "password", revealable: true });
     expect(input.hasRevealToggle()).toBe(true);
     expect(input.getInputProps().attributes?.type).toBe("password");
@@ -64,8 +64,9 @@ describe("input: revealing a password", () => {
     });
     input.getRevealProps().listeners?.click?.({});
     expect(input.getInputProps().attributes?.type).toBe("text");
+    // A toggle's name stays as it is pressed (WAI-ARIA button pattern): its state says the rest.
     expect(input.getRevealProps().attributes).toMatchObject({
-      "aria-label": "Hide password",
+      "aria-label": "Show password",
       "aria-pressed": true,
     });
   });

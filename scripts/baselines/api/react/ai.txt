@@ -25,13 +25,15 @@ Confirmation	value
 ConfirmationActions	value
 ConfirmationActionsProps	type
 ConfirmationApprove	value
-ConfirmationButtonProps	type
+ConfirmationApproveProps	type
 ConfirmationDeny	value
+ConfirmationDenyProps	type
 ConfirmationDescription	value
 ConfirmationDescriptionProps	type
 ConfirmationDetails	value
 ConfirmationDetailsProps	type
 ConfirmationEdit	value
+ConfirmationEditProps	type
 ConfirmationEditor	value
 ConfirmationEditorProps	type
 ConfirmationProps	type
@@ -54,7 +56,6 @@ MessageFeedbackReasons	value
 MessageFeedbackReasonsProps	type
 MessageList	value
 MessageListProps	type
-MessagePartRenderers	type
 MessageProps	type
 MessageStatus	value
 MessageStatusProps	type
@@ -134,9 +135,10 @@ ToolCallApprovalProps	type
 ToolCallContent	value
 ToolCallContentProps	type
 ToolCallInput	value
+ToolCallInputProps	type
 ToolCallOutput	value
+ToolCallOutputProps	type
 ToolCallProps	type
-ToolCallSectionProps	type
 ToolCallStatus	value
 ToolCallStatusProps	type
 ToolCallTrigger	value

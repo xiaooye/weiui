@@ -42,3 +42,33 @@ export function useCoreController<CoreController extends Controller<unknown>>(
     },
   };
 }
+
+/** A controller with no state of its own to subscribe to (a field): read it as it is. */
+export interface PlainBinding<CoreController> {
+  readonly controller: CoreController;
+  read(): CoreController;
+}
+
+/** The binding `bindController` gives: `CoreBinding` for an observable controller. */
+export type BindingOf<CoreController> =
+  CoreController extends Controller<unknown>
+    ? CoreBinding<CoreController>
+    : PlainBinding<CoreController>;
+
+/**
+ * Binds any Core controller: an observable one through `useCoreController`, one without state of
+ * its own (whose every answer follows from the accessors it was given, which Vue tracks) as it is.
+ */
+export function bindController<CoreController extends object>(
+  create: () => CoreController,
+  dispose?: (controller: CoreController) => void,
+): BindingOf<CoreController> {
+  const probe = create();
+  if (typeof (probe as Partial<Controller<unknown>>).subscribe === "function")
+    return useCoreController(
+      () => probe as unknown as Controller<unknown>,
+      dispose as ((controller: Controller<unknown>) => void) | undefined,
+    ) as unknown as BindingOf<CoreController>;
+  if (dispose) onScopeDispose(() => dispose(probe));
+  return { controller: probe, read: () => probe } as unknown as BindingOf<CoreController>;
+}

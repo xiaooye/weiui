@@ -1,0 +1,93 @@
+import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTabs";
+
+# Getting started with Elements
+
+WeiUI's behavior on plain HTML. You write the markup (real buttons, headings, inputs, panels) and each `wui-*` element upgrades it in place with the core's state, keyboard handling and ARIA, styled by the same CSS. There is no Shadow DOM and nothing is re-rendered: the elements find their parts by `data-part`, write the core's attributes and listeners onto those very nodes, and never create, replace or move one of yours. That is why the package fits server-rendered pages, static sites and CMS templates: the HTML is readable before any JavaScript runs, and needs no hydration step when it does.
+
+<RuntimeCoverage runtime="elements" /> elements exist so far: <RuntimeList runtime="elements" />. A component the [overview](/docs/components) does not list for Elements is not an element yet.
+
+## 1. Install, or link
+
+<PackageManagerTabs command="@weiui/elements" />
+
+No bundler? The site serves the two stylesheets (`/tokens.css`, `/weiui.min.css`); the elements are an ES module you host yourself from the installed package.
+
+## 2. Load the styles and register the elements you use
+
+Importing registers nothing and touches no page global, so it is safe on a server. Each element family has a `define…()`; `defineAll()` registers every one, and each is duplicate-safe.
+
+```js
+import "@weiui/tokens/tokens.css";
+import "@weiui/css";
+import { defineAccordion, defineDialog } from "@weiui/elements";
+
+defineAccordion();
+defineDialog();
+```
+
+A page that uses one element can ship just that one: `import { defineTabs } from "@weiui/elements/tabs"`.
+
+## 3. Your first element
+
+```html
+<wui-button variant="solid" size="lg"><button type="button">Save</button></wui-button>
+```
+
+`wui-button` styles the button or link you wrote inside it. Now one with real children:
+
+```html
+<wui-tabs value="profile">
+  <div data-part="list" aria-label="Account">
+    <button type="button" data-part="trigger" data-value="profile">Profile</button>
+    <button type="button" data-part="trigger" data-value="billing">Billing</button>
+  </div>
+  <div data-part="content" data-value="profile">Profile panel</div>
+  <div data-part="content" data-value="billing">Billing panel</div>
+</wui-tabs>
+```
+
+A part is a descendant marked `data-part="…"`. Parts added later (a streamed page, a `MutationObserver` sees them) are picked up. Attributes you write (classes, `data-*`, `aria-label`) stay as written; the core's own (`role`, `aria-expanded`, the ids that link parts, `hidden` on a closed panel, `data-state`) are written and kept up to date.
+
+## 4. What the page is without JavaScript
+
+Each element is designed to be usable, where HTML allows, before it is upgraded or if it never is:
+
+| Element | Without JavaScript |
+|---------|--------------------|
+| Accordion, Tabs | every panel shows, one after another; the headers do nothing |
+| Dialog (a `<div>` content) | shows in place as an ordinary section of the page; its form still works; the trigger does nothing |
+| Popover, Tooltip | the content shows in place after the trigger |
+| Menu | the items show as a list of buttons after the menu button (links work as links) |
+| Select, Combobox | a button that does nothing and the options as a list; for a combobox, the plain text field; nothing is submitted unless the input has its own `name` |
+| Checkbox, Switch | the native checkbox, in its form as ever |
+| Button and the visual elements | the native button, and the text |
+
+To keep closed panels from flashing before the script runs, hide them until the element is defined, only where hiding is right for a visitor without JavaScript too:
+
+```css
+wui-accordion:not(:defined) [data-part="content"],
+wui-dialog:not(:defined) [data-part="content"] {
+  display: none;
+}
+```
+
+## 5. State, events and forms
+
+- **Scalar options are attributes**, reflected to properties, named as in the core's specification: `open`, `value`, `modal`, `orientation`, `activation-mode`, `open-delay`. Complex values (a combobox's `filter`, an accordion's list of open values) are properties only.
+- **Disclosure state is its attribute**, kept in step: `open` on a dialog, popover, menu, tooltip, select or combobox list, `value` on tabs. Setting it changes the state and dispatches nothing, as with `<details open>`.
+- **Events** bubble, carry the new value in `detail`, and are named after the callbacks of the other runtimes: `value-change`, `open-change`, `input-value-change`, `checked-change`, `select`. Where the core lets the owner say no, the event is cancelable: `preventDefault()` keeps the state as it was.
+- **Forms.** `wui-select` and `wui-combobox` are form-associated through `ElementInternals` (form value, required validity, reset, restore). On a browser without it, add `<input type="hidden" data-part="hiddenInput">` inside and it carries the value. `wui-checkbox` and `wui-switch` upgrade a native checkbox, which takes part in forms itself.
+
+```js
+document.querySelector("wui-tabs").addEventListener("value-change", (event) => {
+  console.log(event.detail); // the tab value the user chose
+});
+```
+
+## Reference
+
+`/custom-elements.json` is the Custom Elements Manifest: every tag's attributes, properties and events, for editors and agents. The package's own README describes each element's markup.
+
+## Next
+
+[Theming](/docs/theming), [Accessibility statement](/docs/accessibility-statement) and [Browser support](/docs/browser-support).

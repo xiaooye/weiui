@@ -18,6 +18,7 @@ import {
   createDrawerController,
   createFieldController,
   createFileUploadController,
+  createFormValidationController,
   createInputController,
   createInputNumberController,
   createInputOTPController,
@@ -42,6 +43,7 @@ import {
   createToasterController,
   createToggleGroupController,
   createTooltipController,
+  createTooltipGroupController,
   createTransferController,
   createTreeViewController,
 } from "../controllers";
@@ -221,7 +223,29 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
       error: () => createFieldController({ id: "f", error: "Required", required: true }),
       success: () => createFieldController({ id: "f", success: "Saved", disabled: true }),
       validating: () => createFieldController({ id: "f", validating: true }),
+      inForm: () => createFieldController({ id: "f", error: "Required", announceError: false }),
     },
+  }),
+  FormValidation: sample({
+    create: () => createFormValidationController({ id: "signup" }),
+    states: {
+      // A failed submit: the field's own check reports, the summary and the status speak.
+      submitFailed: (c) => {
+        c.registerField("email", {
+          controlId: "email",
+          schema: {
+            "~standard": {
+              version: 1,
+              vendor: "sample",
+              validate: () => ({ issues: [{ message: "Enter an email address." }] }),
+            },
+          },
+        });
+        void c.validate({ elements: [] });
+        c.checkField("email", "submit");
+      },
+    },
+    args: { getSummaryLinkProps: [["email"]] },
   }),
   FileUpload: sample({
     create: () => createFileUploadController({ files: () => FILES, progress: { "a.txt": 50 } }),
@@ -459,6 +483,10 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
   Tooltip: sample({
     create: () => createTooltipController({ id: "tt", scheduler: still }),
     states: { open: (c) => c.syncOpen(true) },
+  }),
+  TooltipGroup: sample({
+    create: () => createTooltipGroupController({ now: () => 0 }),
+    states: { showing: (c) => c.opened() },
   }),
   Transfer: sample({
     create: () =>

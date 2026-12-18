@@ -7,7 +7,7 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { domProps } from "../../../../headless/utils/dom-props";
 import { useIsomorphicLayoutEffect } from "../shared";
 import {
@@ -30,6 +30,11 @@ export interface PromptAttachmentsProps extends UsePromptAttachmentsOptions {
  */
 export function PromptAttachments({ children, ...options }: PromptAttachmentsProps) {
   const controller = usePromptAttachments(options);
+  // The owner's attachments, told to Core as they change.
+  const held = options.attachments;
+  useEffect(() => {
+    if (held !== undefined) controller.syncAttachments(held);
+  }, [controller, held]);
   const waiting = useRef<{ goneId: string; targetId: string } | undefined>(undefined);
 
   useIsomorphicLayoutEffect(() => {

@@ -1,27 +1,27 @@
+<!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 8e1b147830a79dc3 -->
 <script lang="ts">
-import { createAttachmentKey } from "svelte/attachments";
-import { menuContext } from "./context.ts";
-import type { MenuTriggerProps } from "./types.ts";
+import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { MenuContext } from "./context.ts";
+import { type MenuTriggerProps } from "./types.ts";
 
-let { child, children, ...rest }: MenuTriggerProps = $props();
-
-const menu = menuContext.get("MenuTrigger");
-const attach = createAttachmentKey();
-// One function for the life of the part: a new one would detach and attach again on every change.
-const register = (element: HTMLElement) => {
-  menu.setTrigger(element);
-  return () => menu.setTrigger(undefined);
-};
-
-// The menu is told which element its trigger is, for focus to return to.
-const props = $derived({
-  ...menu.part((c) => c.getTriggerProps(), rest),
-  [attach]: register,
-});
+let { children, child, class: className, ...rest }: MenuTriggerProps = $props();
+const root = MenuContext.get("MenuTrigger");
 </script>
 
 {#if child}
-  {@render child({ props })}
+  {@render child({ props: { ...partProps(root.controller.getTriggerProps(), rest), ...attachment((element) => {
+  root.triggerElement = element as HTMLElement;
+  return () => {
+  root.triggerElement = null;
+  };
+  }), class: ["wui-menu__trigger", className] } })}
 {:else}
-  <button {...props}>{@render children?.()}</button>
+  <button
+    {...partProps(root.controller.getTriggerProps(), rest)}
+    bind:this={root.triggerElement}
+    class={["wui-menu__trigger", className]}
+  >
+    {@render children?.()}
+  </button>
 {/if}

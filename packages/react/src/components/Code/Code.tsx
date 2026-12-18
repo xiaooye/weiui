@@ -1,21 +1,42 @@
-import { forwardRef, type HTMLAttributes } from "react";
+// Generated from packages/core/src/blueprint/components/code.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated b0a8ff59142bc35e
+"use client";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode, useMemo, useRef } from "react";
+import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
 
-export interface CodeProps extends HTMLAttributes<HTMLElement> {
-  /** When false, renders as a block `<pre><code>`. @default true */
+/** Code: inline, or as a block of its own. */
+export interface CodeProps extends Omit<ComponentPropsWithoutRef<"code">, "children" | "inline"> {
+  /** Inline in the text; off, a block (`pre`) of its own. */
   inline?: boolean;
+  children?: ReactNode;
 }
 
-export const Code = forwardRef<HTMLElement, CodeProps>(
-  ({ inline = true, className, ...props }, ref) => {
-    if (inline) {
-      return <code ref={ref} className={cn("wui-code", className)} {...props} />;
-    }
-    return (
-      <pre className={cn("wui-code-block", className)}>
-        <code ref={ref} {...props} />
+/** Code: inline, or as a block of its own. */
+export const Code = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, CodeProps>(function Code(
+    { inline = true, children, className, ...rest },
+    ref,
+  ) {
+    const codeRef = useRef<HTMLElement>(null);
+    const setRef = useMemo(() => mergeRefs<HTMLElement>(ref, codeRef), [ref]);
+    return inline ? (
+      <code
+        ref={setRef}
+        {...semanticPart("code", "root")}
+        {...rest}
+        className={cn("wui-code", className)}
+      >
+        {children}
+      </code>
+    ) : (
+      <pre {...semanticPart("code", "root")} className={cn("wui-code-block", className)}>
+        <code ref={setRef} {...rest}>
+          {children}
+        </code>
       </pre>
     );
-  },
+  }),
+  { displayName: "Code" },
 );
-Code.displayName = "Code";

@@ -15,8 +15,10 @@ import {
   describe,
   isFocusable,
   isInaccessible,
+  nameOf,
   type RoleQuery,
-  tabbables,
+  roleOf,
+  tabOrder,
 } from "./a11y";
 
 /** What a runtime gives the driver. */
@@ -53,18 +55,60 @@ export interface ComposeOptions {
   endBeforeKeydown?: boolean;
 }
 
+/** How a fixture is mounted. */
+export interface MountOptions {
+  /**
+   * The writing direction the fixture is laid out in: the element it mounts into carries
+   * `dir="rtl"` (or `"ltr"`), so every part inside reads it as a browser does — its computed
+   * `direction`, or the nearest `dir`. @default the document's (left to right)
+   */
+  direction?: "ltr" | "rtl";
+}
+
 export interface KeyOptions {
   shift?: boolean;
   alt?: boolean;
   ctrl?: boolean;
   meta?: boolean;
+  /**
+   * The platform's own modifier for a shortcut, as Core's `mod` reads it: ⌘ (`meta`) on an Apple
+   * platform — what Safari says it runs on — and Ctrl elsewhere.
+   */
+  mod?: boolean;
+}
+
+/** `options` with `mod` said as the modifier this page's platform has for it (`meta` or `ctrl`). */
+export function platformKeys(options: KeyOptions): KeyOptions {
+  const { mod, ...rest } = options;
+  if (mod !== true) return rest;
+  const navigator = globalThis.navigator as
+    | (Navigator & { userAgentData?: { platform?: string } })
+    | undefined;
+  const platform = navigator?.userAgentData?.platform || navigator?.platform || "";
+  return /mac|iphone|ipad|ipod|ios/i.test(platform)
+    ? { ...rest, meta: true }
+    : { ...rest, ctrl: true };
+}
+
+/**
+ * What a pointer press gives focus to. `"any"`: the nearest focusable element it lands in, as
+ * Chromium and Firefox do. `"safari"`: as WebKit does, where a press gives no focus to a button,
+ * a checkbox, a radio, a range or a link unless it has a `tabindex` attribute — only to a text
+ * field, a `select`, and what has a `tabindex` or is editable; focus is on the page itself
+ * otherwise.
+ */
+export type PressFocus = "any" | "safari";
+
+export interface DomDriverOptions {
+  /** @default "any" */
+  pressFocus?: PressFocus;
 }
 
 /** What a scenario can do and see. Everything is found by role and name; nothing by markup. */
 export interface Driver {
   readonly runtime: string;
   /** Mounts a fixture by name; any earlier one is unmounted first. */
-  mount(fixture: string): Promise<void>;
+  mount(fixture: string, options?: MountOptions): Promise<void>;
   /** Presses a key (a `KeyboardEvent.key`: `"Enter"`, `" "`, `"ArrowDown"`, `"a"`) on the focused element. */
   press(key: string, options?: KeyOptions): Promise<void>;
   /** Presses `Tab` (or `Shift+Tab`) `times` times. */
@@ -73,6 +117,13 @@ export interface Driver {
   type(text: string): Promise<void>;
   /** A primary-button press and release on `target`. */
   click(target: Element): Promise<void>;
+  /**
+   * The element a pointer press on `target` leaves focus on, or `null` for the page itself: the
+   * nearest focusable element it lands in — but in Safari no button, checkbox, radio, range or
+   * link without a `tabindex` (`PressFocus`). A scenario that goes on by keyboard from what it pressed, or says
+   * where focus is after a press, asks here rather than taking the pressed element to have it.
+   */
+  pressFocus(target: Element): Element | null;
   /** Moves the pointer onto `target`. */
   hover(target: Element): Promise<void>;
   /** Moves the pointer off whatever it is on, onto the page body. */
@@ -120,6 +171,28 @@ export interface Driver {
    * `priority`.
    */
   announcements(options?: { priority?: AnnouncePriority }): string[];
+  /**
+   * What every live region of the page said since the fixture was mounted, in order, each text
+   * once each time it was written: an element with `aria-live` polite or assertive, or with the
+   * role `status`, `alert` or `log` (live by their role) — the component's own, or one it shares
+   * with the page. As with a screen reader, a region is heard when its text changes, not when it
+   * is added to the page already holding text — except an `alert`, heard as it arrives. Only polite regions (`status`, `log`, `aria-live="polite"`) or assertive ones
+   * (`alert`, `aria-live="assertive"`) with `priority`.
+   */
+  spoken(options?: { priority?: AnnouncePriority }): string[];
+  /**
+   * Runs `open` — the user's action that opens the browser's file chooser (a click on a "Browse"
+   * button, Enter on a drop zone) — and chooses `files` in it: the `input type="file"` that the
+   * action clicked receives them, then `input` and `change`, as a browser does when the chooser
+   * closes. Throws when the action opened no file chooser.
+   */
+  chooseFiles(files: readonly File[], open: () => Promise<void>): Promise<void>;
+  /**
+   * Chooses the option named `option` of a native `select` through the browser's own picker: a
+   * press on the select (which focuses it), then the option chosen — the select's value changes,
+   * then `input` and `change`. Throws for an option that is not there or is disabled.
+   */
+  selectOption(target: Element, option: string): Promise<void>;
   /** Moves the clock `ms` forward through the runtime's `RuntimeAdapter.advance`, and settles. */
   advance(ms: number): Promise<void>;
   /** Unmounts whatever is mounted. */
@@ -131,8 +204,23 @@ type EventInit = MouseEventInit &
 /** Any event constructor: `MouseEvent`, `KeyboardEvent`… */
 type EventKind = new (type: string, init?: EventInit) => Event;
 
+/** The elements a screen reader reads out when their text changes. */
+const LIVE_REGIONS = '[aria-live], [role~="status"], [role~="alert"], [role~="log"]';
+
+/** A live region's politeness: its `aria-live`, else its role's; `undefined` for `off`. */
+function livePriority(region: Element): AnnouncePriority | undefined {
+  const live = region.getAttribute("aria-live");
+  if (live === "polite" || live === "assertive") return live;
+  if (live !== null) return undefined;
+  const role = region.getAttribute("role")?.trim().split(/\s+/)[0];
+  if (role === "alert") return "assertive";
+  if (role === "status" || role === "log") return "polite";
+  return undefined;
+}
+
 /** A driver for `adapter`, on the current document. */
-export function createDomDriver(adapter: RuntimeAdapter): Driver {
+export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptions = {}): Driver {
+  const pressFocusKind = options.pressFocus ?? "any";
   const document = globalThis.document;
   const view = (document.defaultView ?? globalThis) as Window & typeof globalThis;
   let container: HTMLElement | undefined;
@@ -142,6 +230,11 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
   let listening: MutationObserver | undefined;
   /** What each announcer region held when last looked at. */
   const lastHeld = new WeakMap<Element, string>();
+  let spokenHeard: { text: string; priority: AnnouncePriority }[] = [];
+  /** What each live region held when last looked at. */
+  const lastSpoken = new WeakMap<Element, string>();
+  /** Undoes the direction a test DOM was taught for the mounted fixture. */
+  let undoDirection: (() => void) | undefined;
 
   const fire = (target: EventTarget, type: string, Kind: EventKind, init: EventInit = {}) =>
     target.dispatchEvent(
@@ -187,13 +280,17 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
     if (setter) setter.call(field, value);
     else field.value = value;
-    field.setSelectionRange?.(value.length, value.length);
+    try {
+      field.setSelectionRange?.(value.length, value.length);
+    } catch {
+      // A field with no text selection (`email`, `number`): the caret is the browser's own.
+    }
   };
 
   const moveFocusByTab = (backward: boolean) => {
-    const order = tabbables(document.body);
-    if (order.length === 0) return;
     const current = document.activeElement;
+    const order = tabOrder(document.body, { from: current });
+    if (order.length === 0) return;
     let index = current === null ? -1 : order.indexOf(current as HTMLElement);
     if (index < 0 && current !== null && current !== document.body) {
       // Focus is on something outside the tab order (an item, a list): continue from where it is.
@@ -232,9 +329,94 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     metaKey: options.meta ?? false,
   });
 
+  /** Whether a pointer press gives `element` focus (`PressFocus`). */
+  const takesPressFocus = (element: Element) => {
+    if (!isFocusable(element)) return false;
+    if (pressFocusKind === "any" || element.hasAttribute("tabindex")) return true;
+    if (element.localName === "input") return isTextField(element);
+    return !["button", "a", "area"].includes(element.localName);
+  };
+  const pressFocus = (target: Element) => {
+    let focusable: Element | null = target;
+    while (focusable !== null && !takesPressFocus(focusable)) focusable = focusable.parentElement;
+    return focusable;
+  };
+
   /** One step of a user action: its events, then whatever the runtime does about them. */
   const step = (action: () => void) => adapter.settle(action);
   const focusedOrBody = () => document.activeElement ?? document.body;
+
+  /** How many more characters a field takes before its `maxlength`; `Infinity` without one. */
+  const room = (field: HTMLInputElement | HTMLTextAreaElement) =>
+    field.maxLength >= 0
+      ? Math.max(0, field.maxLength - field.value.length)
+      : Number.POSITIVE_INFINITY;
+
+  /** Text fields the user edited since their last `change`. */
+  const edited = new WeakSet<Element>();
+  /** A browser's `change` for a text field: once the user's edit is committed (Enter, or leaving it). */
+  const commit = (field: Element) => {
+    if (!edited.has(field)) return;
+    edited.delete(field);
+    fire(field, "change", view.Event);
+  };
+  const onFocusOut = (event: Event) => {
+    if (event.target instanceof view.Element) commit(event.target);
+  };
+
+  /** Enter in a form's field: the form's default button is pressed, or a lone field submits it. */
+  const submitImplicitly = (field: HTMLInputElement | HTMLTextAreaElement) => {
+    const form = field.form;
+    if (form === null) return;
+    const controls = Array.from(form.elements);
+    const submitter = controls.find(
+      (control) =>
+        (control.localName === "button" && (control as HTMLButtonElement).type === "submit") ||
+        (control.localName === "input" &&
+          ["submit", "image"].includes((control as HTMLInputElement).type)),
+    );
+    if (submitter !== undefined) {
+      activate(submitter);
+      return;
+    }
+    if (
+      controls.filter((control) => control.localName === "input" && isTextField(control)).length ===
+      1
+    )
+      form.requestSubmit();
+  };
+
+  const isRange = (element: Element): element is HTMLInputElement =>
+    element.localName === "input" && (element as HTMLInputElement).type === "range";
+  /**
+   * A native range input's keys: an arrow moves it a step (Left and Right swapped right to left),
+   * Home and End to its ends; then `input` and `change`, as a browser does.
+   */
+  const stepRange = (range: HTMLInputElement, key: string) => {
+    const min = Number.parseFloat(range.min) || 0;
+    const max = range.max === "" ? 100 : Number.parseFloat(range.max);
+    const step = range.step === "any" ? 1 : Number.parseFloat(range.step) || 1;
+    const rtl = view.getComputedStyle(range).direction === "rtl";
+    const by: Record<string, number> = {
+      ArrowUp: step,
+      ArrowRight: rtl ? -step : step,
+      ArrowDown: -step,
+      ArrowLeft: rtl ? step : -step,
+    };
+    const value = Number.parseFloat(range.value);
+    const next =
+      key === "Home"
+        ? min
+        : key === "End"
+          ? max
+          : by[key] === undefined
+            ? undefined
+            : Math.min(max, Math.max(min, value + (by[key] as number)));
+    if (next === undefined || next === value) return;
+    setValue(range, String(next));
+    fire(range, "input", view.Event);
+    fire(range, "change", view.Event);
+  };
 
   /** What the browser does when a key's keydown was not prevented. */
   const keyDefault = (key: string, options: KeyOptions, target: Element, now: Element) => {
@@ -244,16 +426,27 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       if (isButtonLike(now) || (now.localName === "a" && now.hasAttribute("href"))) activate(now);
       else if (now.localName === "textarea" && !(now as HTMLTextAreaElement).readOnly) {
         // A textarea's Enter, with or without Shift, inserts a line break.
+        if (room(now as HTMLTextAreaElement) === 0) return;
         setValue(now as HTMLTextAreaElement, `${(now as HTMLTextAreaElement).value}\n`);
+        edited.add(now);
         fire(now, "input", view.InputEvent, { inputType: "insertLineBreak" } as EventInit);
+      } else if (isTextField(now)) {
+        // An input's Enter commits what was typed, then submits its form.
+        commit(now);
+        submitImplicitly(now);
       }
     } else if (key.length === 1 && !shortcut && isTextField(now) && !now.readOnly) {
+      // A field at its `maxlength` takes no more.
+      if (room(now) === 0) return;
       setValue(now, now.value + key);
+      edited.add(now);
       fire(now, "input", view.InputEvent, { data: key, inputType: "insertText" } as EventInit);
     } else if (key === "Backspace" && isTextField(now) && !now.readOnly) {
+      if (now.value === "") return;
       setValue(now, now.value.slice(0, -1));
+      edited.add(now);
       fire(now, "input", view.InputEvent, { inputType: "deleteContentBackward" } as EventInit);
-    }
+    } else if (isRange(now) && !disabled(now) && !shortcut) stepRange(now, key);
   };
 
   /*
@@ -303,9 +496,9 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     });
     if (proceed)
       await step(() => {
-        // A press focuses the nearest focusable element it lands in, or leaves focus on the page.
-        let focusable: Element | null = target;
-        while (focusable !== null && !isFocusable(focusable)) focusable = focusable.parentElement;
+        // A press focuses the nearest element it lands in that takes focus from one, or leaves
+        // focus on the page.
+        const focusable = pressFocus(target);
         if (focusable !== document.activeElement) focusOn(focusable);
       });
     await step(() => {
@@ -365,13 +558,38 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       lastHeld.set(region, text);
       if (text !== "") heard.push({ text, priority: part });
     }
+    for (const region of document.querySelectorAll(LIVE_REGIONS)) {
+      const priority = livePriority(region);
+      if (priority === undefined) continue;
+      const text = (region.textContent ?? "").replace(/\s+/g, " ").trim();
+      const before = lastSpoken.get(region);
+      if (text === before) continue;
+      lastSpoken.set(region, text);
+      // A region is read out when what it holds changes, not when it arrives already holding it
+      // (as a screen reader does): it must be on the page before its text. An alert is the
+      // exception: one is read out as it arrives.
+      const arrivingAlert = before === undefined && roleOf(region) === "alert";
+      if ((before !== undefined || arrivingAlert) && text !== "")
+        spokenHeard.push({ text, priority });
+    }
   };
   const startListening = () => {
     heard = [];
+    spokenHeard = [];
+    // A region already on the page (one a runtime shares across mounts) is heard from what it
+    // says next, not from what it said for the fixture before.
+    for (const region of document.querySelectorAll(LIVE_REGIONS))
+      lastSpoken.set(region, (region.textContent ?? "").replace(/\s+/g, " ").trim());
     listening?.disconnect();
     if (typeof view.MutationObserver !== "function") return;
     listening = new view.MutationObserver(listen);
-    listening.observe(document.body, { subtree: true, childList: true, characterData: true });
+    listening.observe(document.body, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["aria-live", "role"],
+    });
   };
   const stopListening = () => {
     if (listening !== undefined) listen();
@@ -459,6 +677,56 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     return target.dispatchEvent(event);
   };
 
+  /*
+   * A test DOM such as jsdom has no style sheet that turns `dir` into the `direction` property:
+   * where the engine does not, the driver makes `getComputedStyle` read an element's `direction`
+   * from its nearest `dir`, as a browser's would, for as long as the fixture is mounted.
+   */
+  const teachDirection = (): (() => void) | undefined => {
+    const probe = document.createElement("div");
+    probe.setAttribute("dir", "rtl");
+    const inner = document.createElement("span");
+    probe.append(inner);
+    document.body.append(probe);
+    const derived = view.getComputedStyle(inner).direction === "rtl";
+    probe.remove();
+    if (derived) return undefined;
+    const original = view.getComputedStyle;
+    const taught = function (this: unknown, element: Element, pseudo?: string | null) {
+      const style = original.call(view, element, pseudo);
+      if (style.direction === "") {
+        const nearest = element.closest?.("[dir]")?.getAttribute("dir")?.toLowerCase();
+        const direction = nearest === "rtl" ? "rtl" : "ltr";
+        Object.defineProperty(style, "direction", { value: direction, configurable: true });
+        const read = style.getPropertyValue.bind(style);
+        Object.defineProperty(style, "getPropertyValue", {
+          configurable: true,
+          value: (property: string) => (property === "direction" ? direction : read(property)),
+        });
+      }
+      return style;
+    } as typeof view.getComputedStyle;
+    view.getComputedStyle = taught;
+    return () => {
+      if (view.getComputedStyle === taught) view.getComputedStyle = original;
+    };
+  };
+
+  /** Gives a file input `files`, as the chooser does when it closes, and says so. */
+  const choose = (input: HTMLInputElement, files: readonly File[]) => {
+    const list = transferOf(files).files;
+    try {
+      input.files = list;
+    } catch {
+      // Not a real FileList (a test DOM): the input holds the stand-in itself.
+    }
+    const held = Array.from(input.files ?? []);
+    if (held.length !== files.length || held.some((file, index) => file !== files[index]))
+      Object.defineProperty(input, "files", { configurable: true, get: () => list });
+    fire(input, "input", view.Event);
+    fire(input, "change", view.Event);
+  };
+
   const nextFrame = () =>
     new Promise<void>((resolve) => {
       if (typeof view.requestAnimationFrame === "function")
@@ -482,11 +750,16 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
 
   const driver: Driver = {
     runtime: adapter.name,
-    async mount(fixture) {
+    async mount(fixture, options = {}) {
       await driver.cleanup();
       container = document.createElement("div");
+      if (options.direction !== undefined) {
+        container.setAttribute("dir", options.direction);
+        undoDirection = teachDirection();
+      }
       document.body.append(container);
       startListening();
+      document.addEventListener("focusout", onFocusOut, true);
       const host = container;
       let done: (() => void | Promise<void>) | undefined;
       await adapter.settle(async () => {
@@ -496,7 +769,7 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       await driver.frame();
     },
     async press(key, options = {}) {
-      await pressKey(key, options);
+      await pressKey(key, platformKeys(options));
     },
     async tab(options = {}) {
       for (let count = 0; count < (options.times ?? 1); count += 1)
@@ -509,6 +782,7 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       assertAlive(target);
       await pressPointer(target);
     },
+    pressFocus,
     async hover(target) {
       assertAlive(target);
       await adapter.settle(() => hoverNow(target));
@@ -559,7 +833,10 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
         } as EventInit);
       });
       await step(() => {
-        if (field !== undefined) setValue(field, field.value + text);
+        if (field !== undefined) {
+          setValue(field, field.value + text);
+          edited.add(field);
+        }
         fire(target, "input", view.InputEvent ?? view.Event, {
           data: text,
           inputType: "insertCompositionText",
@@ -598,9 +875,13 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
       });
       if (proceed && text !== undefined && isTextField(target) && !target.readOnly)
         await step(() => {
-          setValue(target, target.value + text);
+          // A field at its `maxlength` takes only what fits.
+          const fits = text.slice(0, room(target));
+          if (fits === "") return;
+          setValue(target, target.value + fits);
+          edited.add(target);
           fire(target, "input", view.InputEvent ?? view.Event, {
-            data: text,
+            data: fits,
             inputType: "insertFromPaste",
           } as EventInit);
         });
@@ -652,6 +933,53 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
         .filter((entry) => options.priority === undefined || entry.priority === options.priority)
         .map((entry) => entry.text);
     },
+    spoken(options = {}) {
+      if (listening !== undefined) {
+        listening.takeRecords();
+        listen();
+      }
+      return spokenHeard
+        .filter((entry) => options.priority === undefined || entry.priority === options.priority)
+        .map((entry) => entry.text);
+    },
+    async chooseFiles(files, open) {
+      let opened: HTMLInputElement | undefined;
+      // The chooser opens on the file input's activation: a click a user's action sets off, the
+      // input's own or one sent to it (a label's, or a script's `input.click()`).
+      const onClick = (event: Event) => {
+        const target = event.target as Element | null;
+        if (target?.localName !== "input" || (target as HTMLInputElement).type !== "file") return;
+        if ((target as HTMLInputElement).disabled) return;
+        opened = target as HTMLInputElement;
+        event.preventDefault();
+      };
+      document.addEventListener("click", onClick, true);
+      try {
+        await open();
+      } finally {
+        document.removeEventListener("click", onClick, true);
+      }
+      const input = opened;
+      if (input === undefined)
+        throw new Error("The action opened no file chooser: no file input was activated");
+      await step(() => choose(input, files));
+    },
+    async selectOption(target, option) {
+      assertAlive(target);
+      if (target.localName !== "select")
+        throw new Error(`${describe(target)} is not a native select`);
+      const select = target as HTMLSelectElement;
+      const chosen = Array.from(select.options).find((each) => nameOf(each) === option);
+      if (chosen === undefined || chosen.disabled || disabled(select))
+        throw new Error(`${describe(target)} offers no enabled option "${option}"`);
+      await pressPointer(select);
+      if (chosen.selected) return;
+      await step(() => {
+        chosen.selected = true;
+        fire(select, "input", view.Event);
+        fire(select, "change", view.Event);
+      });
+    },
     async advance(ms) {
       const clock = adapter.advance;
       if (clock === undefined)
@@ -662,12 +990,15 @@ export function createDomDriver(adapter: RuntimeAdapter): Driver {
     },
     async cleanup() {
       stopListening();
+      document.removeEventListener("focusout", onFocusOut, true);
       const done = unmount;
       unmount = undefined;
       hovered = undefined;
       if (done) await adapter.settle(done);
       container?.remove();
       container = undefined;
+      undoDirection?.();
+      undoDirection = undefined;
       // Whatever the runtime left focused goes back to the page.
       if (document.activeElement && document.activeElement !== document.body)
         (document.activeElement as HTMLElement).blur?.();

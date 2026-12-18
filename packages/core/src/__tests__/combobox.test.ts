@@ -125,6 +125,13 @@ describe("combobox: keyboard", () => {
     expect(controller.isOpen()).toBe(false);
   });
 
+  it("closes as Tab takes focus away, leaving the move to the browser", () => {
+    const { controller, press } = combobox();
+    controller.open();
+    expect(press("Tab").preventDefault).not.toHaveBeenCalled();
+    expect(controller.isOpen()).toBe(false);
+  });
+
   it("answers no key, and no press, while disabled", () => {
     const { controller, press } = combobox({ disabled: () => true, openOnFocus: true });
     expect(press("ArrowDown").preventDefault).not.toHaveBeenCalled();
@@ -286,5 +293,48 @@ describe("combobox: items the runtime learns from its rendering", () => {
     controller.syncItems(cities);
     controller.select("nwk");
     expect(controller.getState().inputValue).toBe("Newark");
+  });
+});
+
+describe("combobox: a press on an option", () => {
+  it("takes no focus from the field, and chooses on the click", () => {
+    const { controller } = combobox();
+    const press = { preventDefault: vi.fn() };
+    controller.getItemProps(1).listeners?.mousedown?.(press);
+    expect(press.preventDefault).toHaveBeenCalled();
+    controller.getItemProps(1).listeners?.click?.({});
+    expect(controller.getState().value).toBe(cities[1]?.value);
+  });
+});
+
+describe("syncItems seeds the text", () => {
+  it("with the label of the value chosen at first, once the items are known", () => {
+    const combobox = createComboboxController({ id: "c", defaultValue: "nwk" });
+    expect(combobox.getState().inputValue).toBe("");
+    combobox.syncItems([]);
+    expect(combobox.getState().inputValue).toBe("");
+    combobox.syncItems(cities);
+    expect(combobox.getState().inputValue).toBe("Newark");
+  });
+
+  it("once only: text cleared afterwards stays cleared as the items change", () => {
+    const combobox = createComboboxController({ id: "c", defaultValue: "nwk" });
+    combobox.syncItems(cities);
+    combobox.syncInputValue("");
+    combobox.syncItems(cities.slice(0, 1));
+    expect(combobox.getState().inputValue).toBe("");
+  });
+
+  it("not over text the owner holds or gave at first", () => {
+    const held = createComboboxController({ id: "c", defaultValue: "nwk", inputValue: () => "" });
+    held.syncItems(cities);
+    expect(held.getState().inputValue).toBe("");
+    const given = createComboboxController({
+      id: "c",
+      defaultValue: "nwk",
+      defaultInputValue: "N",
+    });
+    given.syncItems(cities);
+    expect(given.getState().inputValue).toBe("N");
   });
 });

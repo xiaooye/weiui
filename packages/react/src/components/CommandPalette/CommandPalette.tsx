@@ -1,240 +1,316 @@
+// Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 3d3eefedb456cbd3
 "use client";
-import type { CommandPaletteRecent } from "@weiui/core";
-import { matchSorter } from "match-sorter";
-import { forwardRef, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { useFocusTrap } from "../../headless";
+import {
+  type CommandPaletteController,
+  type CommandPaletteFilter,
+  type CommandPaletteItem,
+  type CommandPaletteRecent,
+  formatShortcut,
+  isShortcutDefinition,
+  sayInRegion,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useCommandPalette } from "../../headless/components/CommandPalette/use-command-palette";
-import { useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
+import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useEnvironment } from "../../headless/hooks/use-environment";
+import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
 import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
-import { warnUnnamedOverlay } from "../../headless/utils/diagnostics";
+import { useFocusMoves } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { PopupPortal } from "../../headless/utils/popup-portal";
+import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
-import { Portal } from "../Portal";
-import { Spinner } from "../Spinner";
+import { Spinner } from "../Spinner/Spinner";
 
-export interface CommandItem {
-  id: string;
-  label: string;
-  group?: string;
-  shortcut?: string;
-  disabled?: boolean;
-  icon?: ReactNode;
-  onSelect?: () => void;
-}
+/** What CommandPalette gives its parts: a new object each render, so that each reads the controller afresh. */
+const CommandPaletteContext = /* @__PURE__ */ createContext<{
+  readonly controller: CommandPaletteController<CommandPaletteItem>;
+} | null>(null);
 
-export interface CommandPaletteProps {
-  /** Commands shown in the palette. Items may include `group`, `shortcut`, and `onSelect`. */
-  items: CommandItem[];
-  /** Controlled open state. Pair with `onOpenChange`. */
+/**
+ * The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and
+ * closes.
+ */
+export interface CommandPaletteProps
+  extends Omit<
+    ComponentPropsWithoutRef<"dialog">,
+    | "children"
+    | "emptyState"
+    | "emptyText"
+    | "filter"
+    | "inline"
+    | "items"
+    | "label"
+    | "loading"
+    | "loadingLabel"
+    | "onOpenChange"
+    | "onSelect"
+    | "open"
+    | "placeholder"
+    | "recent"
+    | "to"
+  > {
+  items: readonly CommandPaletteItem<ReactNode>[];
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
   open?: boolean;
-  /** Called when the palette is opened or closed. */
-  onOpenChange?: (open: boolean) => void;
-  /** Placeholder text for the search input. */
-  placeholder?: string;
-  /** Text shown when the query yields no matches. */
-  emptyText?: string;
-  /** Custom node to render in place of `emptyText`. */
-  emptyState?: ReactNode;
-  /** Additional CSS classes merged onto the palette root. */
-  className?: string;
-  /** Accessible name for the dialog. */
-  label?: string;
-  /** Persistent identifier for recent-items storage. */
-  id?: string;
-  /** When true, show a spinner inside the list and announce "Loading…". */
+  /** A command was chosen: by a press, Enter, or its shortcut. */
+  onSelect?: (item: CommandPaletteItem<ReactNode>) => void;
+  /**
+   * The search, read each time it is needed (Core imports no library: a fuzzy ranking comes in
+   * here). While there is none, `commandContains` narrows the list without reordering it.
+   */
+  filter?: CommandPaletteFilter<CommandPaletteItem<ReactNode>>;
+  /** Where recent commands are kept. While there is none, no command is remembered. */
+  recent?: CommandPaletteRecent;
+  /** While true, the list shows its loading status (`getLoadingProps`) and no command. */
   loading?: boolean;
-  /** Label announced to screen readers while `loading` is true. @default "Loading…" */
+  /** The dialog's accessible name. */
+  label?: string;
+  /** What the empty search field reads. Default: the strings table's. */
+  placeholder?: string;
+  /** What the list reads when no command matches. Default: the strings table's. */
+  emptyText?: string;
+  /** What it says while `loading`. Default: the strings table's. */
   loadingLabel?: string;
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
+   * In the top layer it is rendered where it is written.
+   */
+  to?: string;
+  /** Render the open content where it is written instead of moving it to `to`. */
+  inline?: boolean;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** The content of its `emptyState` slot. */
+  emptyState?: ReactNode;
+  children?: ReactNode;
 }
 
-function readRecent(storageKey: string): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeRecent(storageKey: string, ids: readonly string[]) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(ids.slice(0, 5)));
-  } catch {
-    // no-op
-  }
-}
-
-/** Where the palette of `id` keeps its recent commands: this browser's storage. */
-function recentStorage(id: string | undefined): CommandPaletteRecent | undefined {
-  if (!id) return undefined;
-  const storageKey = `wui-cp-recent-${id}`;
-  return { read: () => readRecent(storageKey), write: (ids) => writeRecent(storageKey, ids) };
-}
-
-/** Fuzzy search: ranked by match-sorter over `label` (first) and `group`. */
-function rankCommands(items: readonly CommandItem[], query: string): CommandItem[] {
-  return matchSorter(items, query, {
-    keys: ["label", "group"],
-    threshold: matchSorter.rankings.CONTAINS,
-  });
-}
-
-export const CommandPalette = forwardRef<HTMLDialogElement, CommandPaletteProps>(
-  (
+/**
+ * The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and
+ * closes.
+ */
+export const CommandPalette = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDialogElement, CommandPaletteProps>(function CommandPalette(
     {
       items,
-      open: controlledOpen,
-      onOpenChange,
-      placeholder = "Type a command or search...",
-      emptyText = "No results found.",
-      emptyState,
-      className,
-      label,
-      id: paletteId,
+      open,
+      onSelect,
+      filter,
+      recent,
       loading = false,
-      loadingLabel = "Loading…",
+      label,
+      placeholder,
+      emptyText,
+      loadingLabel,
+      to = "body",
+      inline = false,
+      onOpenChange,
+      emptyState,
+      children,
+      className,
+      ...rest
     },
     ref,
-  ) => {
-    const controller = useCommandPalette<CommandItem>({
+  ) {
+    const { strings: commandPaletteStrings } = useStrings("commandPalette");
+    const platform = useEnvironment("platform");
+    const { strings: kbdStrings } = useStrings("kbd");
+    const weiui = useWeiUI();
+    const elementRef = useRef<HTMLDialogElement>(null);
+    const statusRef = useRef<HTMLSpanElement>(null);
+    const controller = useCommandPalette({
+      id: rest.id,
       items,
-      open: controlledOpen,
+      open,
       onOpenChange,
-      onSelect: (item) => item.onSelect?.(),
-      filter: rankCommands,
-      recent: recentStorage(paletteId),
+      onSelect,
+      filter,
+      recent,
       loading,
       label,
     });
-    const isOpen = controller.isOpen();
-    const inputRef = useRef<HTMLInputElement>(null);
-    const dialogRef = useRef<HTMLDialogElement>(null);
-    // The forwarded ref reaches the dialog itself.
-    const setDialogRef = useMemo(() => mergeRefs<HTMLDialogElement>(dialogRef, ref), [ref]);
-    // Without a `label`, Core names the dialog "Command palette", which says nothing of this one.
-    const checkedRef = useDiagnosticRef<HTMLDialogElement>(() => {
-      if (label === undefined || label === "") warnUnnamedOverlay("CommandPalette");
-    }, setDialogRef);
-    const previousFocusRef = useRef<HTMLElement | null>(null);
-
-    // Focus trap keeps Tab inside the dialog
-    useFocusTrap(dialogRef, isOpen);
-
-    // Where focus was, before the palette opens and `showModal()` moves it in.
-    useLayoutEffect(() => {
-      if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
-    }, [isOpen]);
-    // A modal `<dialog>` in the top layer where the browser has it, under its own ::backdrop;
-    // otherwise through a portal, inside the overlay. The page does not scroll.
-    const { native } = useOverlayLayer(dialogRef, isOpen, {
+    useOutsidePress([elementRef], controller, controller.isOpen());
+    useFocusMoves(controller.isOpen(), elementRef);
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const { native } = useOverlayLayer(elementRef, controller.isOpen(), {
       modal: true,
       lockScroll: true,
       onDismiss: () => controller.close(),
+      backdrop: overlayRef,
     });
-    // In the top layer, a press on the backdrop around it closes it, as one on the overlay does.
-    const backdrop = useMemo(() => ({ interactOutside: () => controller.close() }), [controller]);
-    useOutsidePress(dialogRef, backdrop, isOpen && native);
-
+    useFocusTrap(elementRef, controller.isOpen() && true);
+    const effect0 = controller.isOpen();
     useEffect(() => {
-      if (isOpen) {
-        controller.opened();
-        requestAnimationFrame(() => inputRef.current?.focus());
-      } else if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
-        previousFocusRef.current = null;
-      }
-    }, [isOpen, controller]);
-
-    if (!isOpen) return null;
-
-    const groups = controller.getGroups();
-
-    function renderItem(item: CommandItem, index: number) {
-      return (
-        // The input keeps focus and points at the highlighted command: an item takes no focus.
-        <div
-          key={item.id}
-          {...domProps(controller.getItemProps(index))}
-          className="wui-command__item"
-        >
-          {item.icon && (
-            <span className="wui-command__item-icon" aria-hidden="true">
-              {item.icon}
-            </span>
-          )}
-          <span className="wui-command__item-label">{item.label}</span>
-          {item.shortcut && <span className="wui-command__item-shortcut">{item.shortcut}</span>}
-        </div>
-      );
-    }
-
-    const palette = (
-      <dialog
-        ref={checkedRef}
-        {...domProps(controller.getContentProps())}
-        className={cn("wui-command", className)}
-      >
-        <div className="wui-command__input-wrapper">
-          <span className="wui-command__icon" aria-hidden="true">
-            &#x2315;
-          </span>
-          <input
-            ref={inputRef}
-            {...domProps(controller.getInputProps(), { placeholder })}
-            className="wui-command__input"
-            // React names the event of each keystroke `onChange`; Core keeps what was typed.
-            onChange={(event) => controller.setQuery(event.currentTarget.value)}
-          />
-        </div>
-        <div {...domProps(controller.getListProps())} className="wui-command__list">
-          {loading ? (
-            <div
-              {...domProps(controller.getLoadingProps())}
-              className="wui-command-palette__loading"
-            >
-              <Spinner size="sm" label={loadingLabel} />
-              <span className="wui-command-palette__loading-label" aria-hidden="true">
-                {loadingLabel}
-              </span>
-            </div>
-          ) : groups.length > 0 ? (
-            groups.map((group) => (
-              <div key={group.key} {...domProps(controller.getGroupProps(group))}>
-                {group.label && (
-                  <div
-                    {...domProps(controller.getGroupLabelProps(group))}
-                    className="wui-command__group-label"
-                  >
-                    {group.label}
-                  </div>
-                )}
-                {group.entries.map(({ item, index }) => renderItem(item, index))}
-              </div>
-            ))
-          ) : emptyState ? (
-            emptyState
-          ) : (
-            <div {...domProps(controller.getEmptyProps())} className="wui-command__empty">
-              {emptyText}
-            </div>
-          )}
-        </div>
-      </dialog>
-    );
-    if (native) return palette;
+      if (!effect0) return undefined;
+      const release: unknown = controller.opened();
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller, effect0]);
+    const effect1 = controller.isOpen() && loading;
+    const effect1Arg0 = loadingLabel ?? commandPaletteStrings.loading;
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = sayInRegion(statusRef.current, effect1Arg0);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1, effect1Arg0]);
+    const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, elementRef), [ref]);
+    const nameRef = useOverlayNameRef<HTMLDialogElement>("CommandPalette", undefined, setRef);
+    if (!controller.isOpen()) return null;
     return (
-      <Portal>
-        <div {...domProps(controller.getOverlayProps())} className="wui-command-overlay">
-          {palette}
-        </div>
-      </Portal>
+      <CommandPaletteContext.Provider value={{ controller }}>
+        <PopupPortal layer={{ native, container: null }}>
+          {native ? null : (
+            <div
+              ref={overlayRef}
+              {...domProps(controller.getOverlayProps())}
+              className="wui-command-overlay"
+            />
+          )}
+          <dialog
+            ref={nameRef}
+            {...domProps<ComponentPropsWithoutRef<"dialog">>(controller.getContentProps(), rest)}
+            className={cn("wui-command", className)}
+          >
+            <div className="wui-command__input-wrapper">
+              <span aria-hidden="true" className="wui-command__icon">
+                {"⌕"}
+              </span>
+              <input
+                {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
+                  placeholder: placeholder ?? commandPaletteStrings.placeholder,
+                  onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                    controller.setQuery(
+                      (
+                        event.currentTarget as
+                          | HTMLInputElement
+                          | HTMLTextAreaElement
+                          | HTMLSelectElement
+                      ).value,
+                    );
+                  },
+                })}
+                className="wui-command__input"
+              />
+            </div>
+            <div
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps())}
+              className="wui-command__list"
+            >
+              {!loading && !(controller.getGroups().length === 0)
+                ? controller.getGroups().map((group) => (
+                    <Fragment key={group.key}>
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getGroupProps(group),
+                        )}
+                      >
+                        {group.label ? (
+                          <div
+                            {...domProps<ComponentPropsWithoutRef<"div">>(
+                              controller.getGroupLabelProps(group),
+                            )}
+                            className="wui-command__group-label"
+                          >
+                            {group.label}
+                          </div>
+                        ) : null}
+                        {group.entries.map((entry) => (
+                          <Fragment key={entry.item?.id}>
+                            <div
+                              {...domProps<ComponentPropsWithoutRef<"div">>(
+                                controller.getItemProps(entry.index),
+                              )}
+                              className="wui-command__item"
+                            >
+                              {entry.item?.icon ? (
+                                <span aria-hidden="true" className="wui-command__item-icon">
+                                  {entry.item?.icon}
+                                </span>
+                              ) : null}
+                              <span className="wui-command__item-label">{entry.item?.label}</span>
+                              {entry.item?.shortcut != null ? (
+                                <span className="wui-command__item-shortcut">
+                                  {isShortcutDefinition(entry.item?.shortcut) ? (
+                                    <>
+                                      <span aria-hidden="true">
+                                        {
+                                          formatShortcut(
+                                            entry.item?.shortcut,
+                                            platform,
+                                            kbdStrings,
+                                            weiui.format,
+                                          )?.text
+                                        }
+                                      </span>
+                                      <span className="wui-sr-only">
+                                        {
+                                          formatShortcut(
+                                            entry.item?.shortcut,
+                                            platform,
+                                            kbdStrings,
+                                            weiui.format,
+                                          )?.label
+                                        }
+                                      </span>
+                                    </>
+                                  ) : (
+                                    entry.item?.shortcut
+                                  )}
+                                </span>
+                              ) : null}
+                            </div>
+                          </Fragment>
+                        ))}
+                      </div>
+                    </Fragment>
+                  ))
+                : null}
+            </div>
+            {loading ? (
+              <div className="wui-command-palette__loading">
+                <span aria-hidden="true">
+                  <Spinner size="sm" label="" />
+                </span>
+                <span aria-hidden="true" className="wui-command-palette__loading-label">
+                  {loadingLabel ?? commandPaletteStrings.loading}
+                </span>
+                <span
+                  ref={statusRef}
+                  {...domProps<ComponentPropsWithoutRef<"span">>(controller.getLoadingProps())}
+                  className="wui-sr-only"
+                />
+              </div>
+            ) : null}
+            {!loading && controller.getGroups().length === 0
+              ? (emptyState ?? (
+                  <div
+                    {...domProps<ComponentPropsWithoutRef<"div">>(controller.getEmptyProps())}
+                    className="wui-command__empty"
+                  >
+                    {emptyText ?? commandPaletteStrings.empty}
+                  </div>
+                ))
+              : null}
+          </dialog>
+        </PopupPortal>
+      </CommandPaletteContext.Provider>
     );
-  },
+  }),
+  { displayName: "CommandPalette" },
 );
-CommandPalette.displayName = "CommandPalette";

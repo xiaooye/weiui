@@ -6,6 +6,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type LocalizedOptions, localized, type RatingStrings, ratingStrings } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { baseController, type Controller, type Live, live, prevent, type Rect } from "./shared";
@@ -20,7 +21,7 @@ export interface RatingState {
 /** A box on the page: what `getBoundingClientRect()` gives. */
 export type RatingRect = Pick<Rect, "left" | "width">;
 
-export interface RatingOptions {
+export interface RatingOptions extends LocalizedOptions<RatingStrings> {
   id: string;
   /** How many stars. @default 5 */
   max?: Live<number>;
@@ -40,7 +41,7 @@ export interface RatingOptions {
   allowHalf?: Live<boolean>;
   /** Picking the current rating again clears it to 0. */
   allowClear?: Live<boolean>;
-  /** @default "Rating" */
+  /** @default the strings table's `rating.label` */
   label?: Live<string | undefined>;
   /**
    * Measures an element: its box on the page. Core does not measure the page itself; it asks for
@@ -97,6 +98,7 @@ function focusItem(event: WeiUIEvent, index: number): void {
 
 export function createRatingController(options: RatingOptions): RatingController {
   const ids = createIds("rating", options.id);
+  const text = localized(ratingStrings, options);
   const max = () => live(options.max ?? 5);
   const disabled = () => live(options.disabled ?? false);
   const readOnly = () => live(options.readOnly ?? false);
@@ -174,7 +176,9 @@ export function createRatingController(options: RatingOptions): RatingController
         ...semanticPart("rating", "root"),
         id: ids.root,
         role: "radiogroup",
-        "aria-label": live(options.label) || "Rating",
+        "aria-label": live(options.label) || text.strings().label,
+        // A radiogroup that can be focused and read but not changed says so.
+        "aria-readonly": readOnly() || undefined,
         // "true", not semanticPart's empty value: the attributes' values are part of the contract.
         "data-disabled": disabled() ? "" : undefined,
         "data-readonly": readOnly() ? "" : undefined,
@@ -194,7 +198,7 @@ export function createRatingController(options: RatingOptions): RatingController
           type: "button",
           role: "radio",
           "aria-checked": state.checked,
-          "aria-label": state.half ? `${value} stars` : `${star} star${star === 1 ? "" : "s"}`,
+          "aria-label": text.strings().value(state.half ? value : star, text.format()),
           tabindex: star === focusable ? 0 : -1,
           disabled: disabled(),
           "data-filled": state.filled ? "" : undefined,

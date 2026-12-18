@@ -33,6 +33,12 @@ export interface SplitterPanelConstraints {
   collapsible?: boolean;
   /** Its size collapsed. @default 0 */
   collapsedSize?: number;
+  /**
+   * The panel's name, which the separator after it takes (the window splitter pattern names a
+   * separator after the panel it resizes). Without one, the separator is named by the panel's
+   * own content.
+   */
+  label?: string;
 }
 
 /** A point on the page, in the coordinates a pointer event gives (`clientX`, `clientY`). */
@@ -270,18 +276,27 @@ export function createSplitterController(options: SplitterOptions): SplitterCont
       return {
         attributes: {
           ...semanticPart("splitter", "panel", { orientation: orientation() }),
+          // What the separator after it names itself by, and controls.
+          id: ids.part(`panel-${index}`),
           "data-panel-index": index,
           "data-collapsible": options.panels()[index]?.collapsible ? "" : undefined,
+          // Closed to nothing, it is out of sight: what is in it is out of reach too, by keyboard and
+          // to assistive technology. The separator still reads its name from it.
+          inert: size === 0 || undefined,
         },
         style: orientation() === "vertical" ? { height: `${size}%` } : { width: `${size}%` },
       };
     },
     getHandleProps: (boundary) => {
       const panel = options.panels()[boundary];
+      // The separator resizes the panel before it: it is named after that panel and controls it.
+      const resized = ids.part(`panel-${boundary}`);
       return {
         attributes: {
           ...semanticPart("splitter", "handle", { orientation: orientation() }),
           role: "separator",
+          "aria-controls": resized,
+          ...(panel?.label ? { "aria-label": panel.label } : { "aria-labelledby": resized }),
           // The separator runs across the splitter's axis: side-by-side panels have a vertical one.
           "aria-orientation": orientation() === "horizontal" ? "vertical" : "horizontal",
           "aria-valuenow": Math.round(getSizes()[boundary] ?? 0),

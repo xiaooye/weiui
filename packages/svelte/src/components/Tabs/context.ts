@@ -1,7 +1,7 @@
-import type { TabsController, TabsListOptions } from "@weiui/core";
-import { type CoreBinding, defineContext } from "../../binding.svelte.ts";
+// Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 746e1c49db04ba35
+import type { TabsController } from "@weiui/core";
+import { type CoreBinding, defineContext } from "../../binding/core.svelte.ts";
 
-export const tabsContext = defineContext<CoreBinding<TabsController>>("Tabs");
-
-/** The options of the list a tab sits in: the list, not the root, is where they are given. */
-export const tabsListContext = defineContext<TabsListOptions>("TabsList");
+/** What Tabs shares with its parts. */
+export const TabsContext = defineContext<CoreBinding<TabsController>>("Tabs");

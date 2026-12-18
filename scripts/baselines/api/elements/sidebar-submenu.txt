@@ -1,0 +1,3 @@
+WuiSidebarSubMenuElement	value
+WuiSidebarSubMenuEventMap	type
+defineSidebarSubMenu	value

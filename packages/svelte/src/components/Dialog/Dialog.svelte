@@ -1,37 +1,43 @@
+<!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 2b7c29721f041f2e -->
 <script lang="ts">
 import { createDialogController } from "@weiui/core";
-import { bindController } from "../../binding.svelte.ts";
-import { dialogContext } from "./context.ts";
-import type { DialogProps } from "./types.ts";
+import { bindController, ownerModel } from "../../binding/core.svelte.ts";
+import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { DialogContext } from "./context.ts";
+import { type DialogProps } from "./types.ts";
 
 let {
-  id,
-  defaultOpen,
-  open = $bindable(),
-  onOpenChange,
   modal = true,
+  id,
+  open = $bindable(),
+  defaultOpen = false,
+  onOpenChange,
   children,
 }: DialogProps = $props();
-
-const uid = $props.id();
-const dialog = bindController(() =>
+const env = useWeiUI();
+const generatedId = $props.id();
+const openModel = ownerModel(
+  () => open,
+  (next) => (open = next),
+);
+const binding = bindController(() =>
   createDialogController({
-    id: id ?? `dialog-${uid}`,
-    defaultOpen,
-    open: () => open,
-    onOpenChange: (next) => {
-      open = next;
-      onOpenChange?.(next);
-    },
     modal: () => modal,
-    // The content is rendered only while open.
+    id: id ?? generatedId,
+    open: () => openModel.current,
+    defaultOpen: defaultOpen,
+    onOpenChange: (next) => {
+      const value = next;
+      openModel.set(value);
+      onOpenChange?.(value);
+    },
     closedContent: "unmounted",
-    // A nested dialog's keys reach this one's content too: an Escape the inner one closed on is
-    // already handled.
-    ignoreHandledEscape: true,
+    locale: () => env.locale(),
+    strings: () => env.strings("dialog"),
   }),
 );
-dialogContext.set(dialog);
+DialogContext.set(binding);
 </script>
 
-{@render children?.()}
+{@render children?.({ open: binding.controller.isOpen(), close: binding.controller.close })}

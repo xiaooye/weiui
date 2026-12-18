@@ -11,12 +11,13 @@
   }
   /*
    * The palette is a `<dialog>`. In the top layer it is placed by itself, under its own ::backdrop;
-   * on the fallback path the overlay around it dims the page and places it.
+   * on the fallback path the overlay beside it dims the page, and it is placed as in the top layer.
    */
   .wui-command::backdrop {
     background-color: oklch(0 0 0 / 0.5);
   }
-  .wui-command[data-wui-layer="modal"] {
+  .wui-command[data-wui-layer="modal"],
+  .wui-command[data-wui-layer="fallback"] {
     position: fixed;
     inset-block: 15vh auto;
     inset-inline: 0;
@@ -75,6 +76,10 @@
     max-block-size: 320px;
     overflow-block: auto;
     padding-block: var(--wui-spacing-2);
+  }
+  /* Loading, or nothing matching: the message beside it says so, and the empty list takes no room. */
+  .wui-command__list:not(:has(*)) {
+    padding-block: 0;
   }
   .wui-command__group-label {
     padding-block: var(--wui-spacing-1);

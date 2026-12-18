@@ -1,9 +1,10 @@
 /*
  * PromptAttachments (docs/design/ai-components.md §7.2): files added to the prompt by paste, drop
- * or picker, each with its progress, its error, a retry and a remove. The limits (type, size,
- * count) are the file-upload controller's, composed here as the gatekeeper; what is said about a
- * file turned away is this component's own, in the AI strings. Uploading is the owner's: it is
- * told of each file accepted (`onFilesAccepted`) and reports back through `status`/`progress`.
+ * or picker, each with its progress, its error, a retry and a remove. The file-upload controller
+ * does the checking and the dropping: it holds the prompt's attachments, checks what is added
+ * against the limits (type, size, count) in the AI strings' words, and is the drop target. Uploading
+ * is the owner's: it is told of each file accepted (`onFilesAccepted`) and reports back through
+ * `status`/`progress`.
  */
 
 import {
@@ -15,13 +16,13 @@ import {
   baseController,
   type Controller,
   clamp,
-  holdsFocus,
   type Live,
   live,
   prevent,
   updateStore,
 } from "../../controllers/shared";
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../../dom";
+import type { FileUploadStrings } from "../../i18n";
 import { createIds } from "../../ids";
 import { createStore } from "../../store";
 import { announceThrough } from "../announcer";
@@ -87,6 +88,8 @@ export interface PromptAttachmentsController extends Controller<PromptAttachment
   removeButtonId(id: string): string;
   /** Whether an upload is still running: the prompt waits for it before sending. */
   isPending(): boolean;
+  /** Why the latest files were turned away, each reason once, in order. */
+  getRejectionMessages(): readonly string[];
   /** The text a progress bar reads, for `id`. */
   getProgressText(id: string): string;
   /** Why the upload of `id` failed, as its error part shows it. */
@@ -117,8 +120,6 @@ interface TransferLike {
 }
 interface TransferFields {
   clipboardData?: TransferLike | null;
-  dataTransfer?: TransferLike | null;
-  relatedTarget?: unknown;
 }
 
 function isFileInfo(value: unknown): value is FileInfo {
@@ -156,11 +157,6 @@ function typesOf(transfer: TransferLike | null | undefined): string[] {
         (type): type is string => typeof type === "string",
       )
     : [];
-}
-
-/** Whether a drag carries files (and not only text or a link). */
-function carriesFiles(transfer: TransferLike | null | undefined): boolean {
-  return typesOf(transfer).includes("Files") || filesOf(transfer).length > 0;
 }
 
 /**
@@ -248,45 +244,19 @@ export function createPromptAttachmentsController(
     options.onAttachmentsChange?.(attachments);
   };
 
-  // The gatekeeper: Core's file upload, holding nothing, with room for what the prompt has left.
-  let passed: FileInfo[] = [];
-  let turnedAway: FileRejection[] = [];
-  const gate = createFileUploadController<FileInfo>({
-    accept: () => live(options.accept),
-    maxSize: () => live(options.maxSize),
-    multiple: true,
-    maxFiles: () => {
-      const max = limit();
-      return max === undefined ? undefined : Math.max(0, max - getAttachments().length);
-    },
-    files: () => [],
-    onFilesChange: (files) => {
-      passed = files;
-    },
-    onError: (rejection) => turnedAway.push(rejection),
-  });
-
-  const rejectionText = (rejection: FileRejection) => {
-    const name = rejection.file.name;
-    if (rejection.reason === "size")
-      return text("attachments.rejected.size", {
-        name,
-        max: formatFileSize(live(options.maxSize) ?? 0, locale()),
-      });
-    if (rejection.reason === "type") return text("attachments.rejected.type", { name });
-    return text("attachments.rejected.count", { count: limit() ?? 0 });
+  /** What is said about a file turned away: the file upload's reasons, in the AI strings. */
+  const rejectionStrings: Partial<FileUploadStrings> = {
+    tooLarge: (name, maxBytes) =>
+      text("attachments.rejected.size", { name, max: formatFileSize(maxBytes, locale()) }),
+    wrongType: (name) => text("attachments.rejected.type", { name }),
+    tooMany: (_name, maxFiles) => text("attachments.rejected.count", { count: maxFiles }),
+    onlyOne: () => text("attachments.rejected.count", { count: 1 }),
   };
 
-  const addFiles = (files: readonly FileInfo[]) => {
-    if (disabled() || files.length === 0) return;
-    passed = [];
-    turnedAway = [];
-    gate.addFiles(files);
-    const rejections = turnedAway.map((rejection) => ({
-      ...rejection,
-      message: rejectionText(rejection),
-    }));
-    const added: PromptAttachment[] = passed.map((file) => {
+  /** Attaches what the file upload took, and says what happened. */
+  const attach = (accepted: readonly FileInfo[], turnedAway: readonly FileRejection[]) => {
+    const rejections = [...turnedAway];
+    const added: PromptAttachment[] = accepted.map((file) => {
       counter += 1;
       return {
         id: `${options.id}-attachment-${counter}`,
@@ -315,6 +285,26 @@ export function createPromptAttachmentsController(
       said.push(rejection.message);
     }
     for (const message of said) say(message);
+  };
+
+  const upload = createFileUploadController<FileInfo>({
+    strings: rejectionStrings,
+    accept: () => live(options.accept),
+    maxSize: () => live(options.maxSize),
+    // The prompt adds to the files it holds; `limit` holds it to one where it takes one.
+    multiple: true,
+    maxFiles: limit,
+    disabled,
+    files: () =>
+      getAttachments().map((each) => ({ name: each.name, size: each.size, type: each.mediaType })),
+    onFilesAdd: (accepted, { rejections }) => attach(accepted, rejections),
+  });
+  // The file upload is the drop target: whether a drag of files is over it is its to say.
+  upload.subscribe(() => updateStore(store, { dragOver: upload.getState().dragOver }));
+
+  const addFiles = (files: readonly FileInfo[]) => {
+    if (disabled() || files.length === 0) return;
+    upload.addFiles(files);
   };
 
   const remove = (id: string) => {
@@ -350,6 +340,32 @@ export function createPromptAttachmentsController(
   };
 
   const removeButtonId = (id: string) => ids.part("remove", id);
+
+  /** The element with `id` on the page `from` (an element) is on. */
+  const byId = (from: unknown, id: string) =>
+    (
+      from as { ownerDocument?: { getElementById(id: string): unknown } } | null
+    )?.ownerDocument?.getElementById(id) as { focus?: () => void } | null | undefined;
+
+  /**
+   * Once the page has rendered what a press caused: when `element`, focused, has left the page and
+   * focus with it, focus goes to `id`.
+   */
+  const focusWhenGone = (element: unknown, id: string) => {
+    const button = element as {
+      isConnected?: boolean;
+      ownerDocument?: { activeElement?: unknown; body?: unknown };
+    } | null;
+    const document = button?.ownerDocument;
+    if (document === undefined || document.activeElement !== button) return;
+    // The runtime renders the change before this microtask, which was queued after its own.
+    queueMicrotask(() => {
+      if (button?.isConnected !== false) return;
+      const active = document.activeElement;
+      if (active === null || active === undefined || active === document.body)
+        byId(button, id)?.focus?.();
+    });
+  };
 
   const focusAfterRemove = (id: string) => {
     const list = getAttachments();
@@ -387,11 +403,7 @@ export function createPromptAttachmentsController(
     return snapshot;
   };
 
-  const setDragOver = (dragOver: boolean) => updateStore(store, { dragOver });
-  const transfer = (event: WeiUIEvent, field: "clipboardData" | "dataTransfer") =>
-    (event as WeiUIEvent & TransferFields)[field];
-  const accepting = (event: WeiUIEvent) =>
-    !disabled() && carriesFiles(transfer(event, "dataTransfer"));
+  const clipboardOf = (event: WeiUIEvent) => (event as WeiUIEvent & TransferFields).clipboardData;
 
   return {
     ...baseController(store),
@@ -412,42 +424,20 @@ export function createPromptAttachmentsController(
     removeButtonId,
     isPending: () =>
       getAttachments().some((each) => each.status === "pending" || each.status === "uploading"),
+    getRejectionMessages: () => [
+      ...new Set(store.getState().rejections.map((rejection) => rejection.message)),
+    ],
     getProgressText,
     getErrorText,
     getDropText: () => text("attachments.drop"),
     getDropTargetProps: () => ({
       attributes: { "data-drag-over": store.getState().dragOver ? "" : undefined },
-      listeners: {
-        dragenter: (event) => {
-          if (!accepting(event)) return;
-          prevent(event);
-          setDragOver(true);
-        },
-        // A prevented dragover is what makes the browser drop here at all.
-        dragover: (event) => {
-          if (!accepting(event)) return;
-          prevent(event);
-          setDragOver(true);
-        },
-        dragleave: (event) => {
-          // Moving onto a child of the target is still over it.
-          if (holdsFocus(event.currentTarget, (event as WeiUIEvent & TransferFields).relatedTarget))
-            return;
-          setDragOver(false);
-        },
-        drop: (event) => {
-          setDragOver(false);
-          const files = filesOf(transfer(event, "dataTransfer"));
-          if (disabled() || files.length === 0) return;
-          prevent(event);
-          addFiles(files);
-        },
-      },
+      listeners: upload.getDropTargetProps().listeners,
     }),
     getPasteTargetProps: () => ({
       listeners: {
         paste: (event) => {
-          const data = transfer(event, "clipboardData");
+          const data = clipboardOf(event);
           // Text — and text that comes with a picture of itself — is the browser's to paste.
           if (disabled() || isTextWithImages(data)) return;
           prevent(event);
@@ -559,7 +549,14 @@ export function createPromptAttachmentsController(
         "aria-label": text("attachments.retry", { name: find(id)?.name ?? "" }),
         "aria-disabled": disabled() ? "true" : undefined,
       },
-      listeners: { click: () => retry(id) },
+      listeners: {
+        click: (event) => {
+          const button = event.currentTarget;
+          retry(id);
+          // Retry goes once the upload starts again: focus goes to the item's Remove.
+          focusWhenGone(button, removeButtonId(id));
+        },
+      },
     }),
     getItemRemoveProps: (id) => ({
       attributes: {
@@ -568,7 +565,14 @@ export function createPromptAttachmentsController(
         type: "button",
         "aria-label": text("attachments.remove", { name: find(id)?.name ?? "" }),
       },
-      listeners: { click: () => remove(id) },
+      listeners: {
+        click: (event) => {
+          // The neighbour is on the page still: focus moves before the item goes.
+          const next = focusAfterRemove(id);
+          if (next !== undefined) byId(event.currentTarget, next)?.focus?.();
+          remove(id);
+        },
+      },
     }),
     getDropOverlayProps: () => ({
       attributes: {

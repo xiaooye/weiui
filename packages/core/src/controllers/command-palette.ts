@@ -1,20 +1,48 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  type CommandPaletteStrings,
+  commandPaletteStrings,
+  type LocalizedOptions,
+  localized,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
-import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
+import { inputPurposeAttributes } from "./input-purpose";
+import {
+  baseController,
+  type Controller,
+  keyIs,
+  type Live,
+  live,
+  ownerPrevented,
+  prevent,
+} from "./shared";
+import { ariaKeyShortcuts, matchesShortcut, type ShortcutPlatform } from "./shortcut";
 
 const component = "command-palette";
 /** How many recent commands are remembered. */
 const RECENT_LIMIT = 5;
 
-export interface CommandPaletteItem {
+/**
+ * A command. `Icon` is what the runtime renders before its label (React's `ReactNode`, Vue's
+ * `VNodeChild`; text where the runtime renders strings): hidden from assistive technology, the
+ * label names the command. (`icon` added 2026-12-17.)
+ */
+export interface CommandPaletteItem<Icon = unknown> {
   id: string;
   label: string;
+  /** Shown before its label, hidden from assistive technology. */
+  icon?: Icon;
   /** The heading the command is listed under while nothing is searched for. */
   group?: string;
-  /** A key combination such as "Cmd+S" or "Ctrl+Shift+P" that runs it while the palette is open. */
+  /**
+   * A key combination that runs it while the palette is open, as `parseShortcut` reads it:
+   * `"mod+s"` (⌘ on Apple platforms, Ctrl elsewhere), `"ctrl+shift+p"`, `"cmd+s"`.
+   */
   shortcut?: string;
   disabled?: boolean;
+  /** What running it does: called as it is chosen, before the palette's own `onSelect`. */
+  onSelect?: () => void;
 }
 
 /**
@@ -53,7 +81,8 @@ export interface CommandPaletteGroup<Item extends CommandPaletteItem = CommandPa
   entries: readonly { item: Item; index: number }[];
 }
 
-export interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem> {
+export interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem>
+  extends LocalizedOptions<CommandPaletteStrings> {
   /** The palette's ID; its parts' IDs are derived from it. */
   id: string;
   items: Live<readonly Item[]>;
@@ -71,8 +100,13 @@ export interface CommandPaletteOptions<Item extends CommandPaletteItem = Command
   recent?: Live<CommandPaletteRecent | undefined>;
   /** While true, the list shows its loading status (`getLoadingProps`) and no command. */
   loading?: Live<boolean>;
-  /** The dialog's accessible name. @default "Command palette" */
+  /** The dialog's accessible name. @default the strings table's `commandPalette.label` */
   label?: Live<string | undefined>;
+  /**
+   * The platform shortcuts are matched for (`readEnvironment("platform")`): `mod` is ⌘ on
+   * `"apple"`, Ctrl on `"other"`, and either while `"unknown"`. @default "unknown"
+   */
+  platform?: Live<ShortcutPlatform | undefined>;
 }
 
 export interface CommandPaletteController<Item extends CommandPaletteItem = CommandPaletteItem>
@@ -102,6 +136,11 @@ export interface CommandPaletteController<Item extends CommandPaletteItem = Comm
    * Cmd/Ctrl+K opens or closes the palette; while it is open, a command's own shortcut runs it.
    */
   shortcutKeydown(event: WeiUIEvent): void;
+  /**
+   * A press outside the palette, as the runtime detects it (a press on the backdrop of a palette
+   * in the top layer). `onInteractOutside` is asked first; unless it prevents `event`, it closes.
+   */
+  interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void;
   /** The backdrop: a press on it, and not on the dialog, closes. */
   getOverlayProps(): WeiDOMProps;
   /** The dialog. */
@@ -114,8 +153,45 @@ export interface CommandPaletteController<Item extends CommandPaletteItem = Comm
   getItemProps(index: number): WeiDOMProps;
   /** What the list shows when nothing matches. */
   getEmptyProps(): WeiDOMProps;
-  /** The loading status, announced as it appears; see `loading`. */
+  /**
+   * The loading status, a polite live region; see `loading`. Render it with no content of its
+   * own, and write its words with `createLiveText`: added with the list, it says them a frame later.
+   */
   getLoadingProps(): WeiDOMProps;
+}
+
+/**
+ * Recent commands kept in this browser's `localStorage` under `key` (the last five): what a
+ * palette's `recent` takes. Read and written only when called, and nothing where there is no
+ * storage (a server, a blocked one). (Added 2026-12-17.)
+ */
+export function storedRecent(key: string): CommandPaletteRecent {
+  const storage = (): Storage | undefined => {
+    try {
+      return typeof localStorage === "undefined" ? undefined : localStorage;
+    } catch {
+      return undefined;
+    }
+  };
+  return {
+    read() {
+      try {
+        const parsed: unknown = JSON.parse(storage()?.getItem(key) ?? "[]");
+        return Array.isArray(parsed)
+          ? parsed.filter((id): id is string => typeof id === "string")
+          : [];
+      } catch {
+        return [];
+      }
+    },
+    write(ids) {
+      try {
+        storage()?.setItem(key, JSON.stringify(ids.slice(0, 5)));
+      } catch {
+        // A full or blocked storage keeps nothing.
+      }
+    },
+  };
 }
 
 /** The plain search: the command's label or heading contains the text, case aside. */
@@ -129,41 +205,6 @@ export function commandContains<Item extends CommandPaletteItem>(
       item.label.toLocaleLowerCase().includes(needle) ||
       (item.group?.toLocaleLowerCase().includes(needle) ?? false),
   );
-}
-
-/** What Core reads of a key event's modifiers, structurally: it names no DOM type. */
-interface ModifierFields {
-  metaKey?: unknown;
-  ctrlKey?: unknown;
-  shiftKey?: unknown;
-  altKey?: unknown;
-}
-
-function held(event: WeiUIEvent, modifier: keyof ModifierFields): boolean {
-  return (event as WeiUIEvent & ModifierFields)[modifier] === true;
-}
-
-/**
- * Whether `event` is the key combination `shortcut` names, as "Cmd+K" or "Ctrl+Shift+P" write it
- * (⌘, ⇧ and ⌥ are understood too). Without Cmd or Ctrl in the shortcut, a key pressed with either
- * is another shortcut, not this one.
- */
-export function matchesShortcut(shortcut: string, event: WeiUIEvent): boolean {
-  let meta = false;
-  let ctrl = false;
-  let shift = false;
-  let alt = false;
-  let key = "";
-  for (const part of shortcut.split("+").map((piece) => piece.trim().toLowerCase())) {
-    if (part === "cmd" || part === "meta" || part === "⌘") meta = true;
-    else if (part === "ctrl" || part === "control") ctrl = true;
-    else if (part === "shift" || part === "⇧") shift = true;
-    else if (part === "alt" || part === "option" || part === "⌥") alt = true;
-    else key = part;
-  }
-  if (meta !== held(event, "metaKey") || ctrl !== held(event, "ctrlKey")) return false;
-  if ((shift && !held(event, "shiftKey")) || (alt && !held(event, "altKey"))) return false;
-  return event.key?.toLowerCase() === key;
 }
 
 /** The next command from `from` that can be chosen, in `direction`; where it was when there is none. */
@@ -186,6 +227,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
   options: CommandPaletteOptions<Item>,
 ): CommandPaletteController<Item> {
   const ids = createIds(component, options.id);
+  const text = localized(commandPaletteStrings, options);
   const store = createStore<CommandPaletteState>({
     open: false,
     query: "",
@@ -204,6 +246,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         filter: CommandPaletteFilter<Item> | undefined;
         recent: readonly string[];
         loading: boolean;
+        recentLabel: string;
         view: View<Item>;
       }
     | undefined;
@@ -212,16 +255,20 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     const { query, recent } = store.getState();
     const filter = options.filter?.();
     const isLoading = loading();
+    const recentLabel = text.strings().recent;
     if (
       last?.items === items &&
       last.query === query &&
       last.filter === filter &&
       last.recent === recent &&
-      last.loading === isLoading
+      last.loading === isLoading &&
+      last.recentLabel === recentLabel
     )
       return last.view;
-    const next = isLoading ? { items: [], groups: [] } : arrange(items, query, filter, recent);
-    last = { items, query, filter, recent, loading: isLoading, view: next };
+    const next = isLoading
+      ? { items: [], groups: [] }
+      : arrange(items, query, filter, recent, recentLabel);
+    last = { items, query, filter, recent, loading: isLoading, recentLabel, view: next };
     return next;
   };
 
@@ -234,6 +281,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     store.setState({ ...store.getState(), highlightedIndex });
   const select = (item: Item) => {
     if (item.disabled) return;
+    item.onSelect?.();
     options.onSelect?.(item);
     const keeper = live(options.recent);
     if (keeper !== undefined) {
@@ -288,7 +336,8 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     getItems: () => view().items,
     getGroups: () => view().groups,
     shortcutKeydown: (event) => {
-      if ((held(event, "metaKey") || held(event, "ctrlKey")) && event.key?.toLowerCase() === "k") {
+      const platform = live(options.platform) ?? "unknown";
+      if (matchesShortcut("mod+k", event, platform)) {
         prevent(event);
         setOpen(!isOpen());
         return;
@@ -298,11 +347,17 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
       if (!isOpen()) return;
       const item = live(options.items).find(
         (entry) =>
-          entry.shortcut !== undefined && !entry.disabled && matchesShortcut(entry.shortcut, event),
+          entry.shortcut !== undefined &&
+          !entry.disabled &&
+          matchesShortcut(entry.shortcut, event, platform),
       );
       if (item === undefined) return;
       prevent(event);
       select(item);
+    },
+    interactOutside: (event = {}, onInteractOutside) => {
+      if (!isOpen() || ownerPrevented(event, onInteractOutside)) return;
+      setOpen(false);
     },
     getOverlayProps: () => ({
       attributes: {
@@ -320,12 +375,13 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         ...semanticPart(component, "root", { state: state() }),
         id: ids.root,
         role: "dialog",
-        "aria-label": live(options.label) || "Command palette",
+        "aria-label": live(options.label) || text.strings().label,
         "aria-modal": "true",
       },
     }),
     getInputProps: () => ({
       attributes: {
+        ...inputPurposeAttributes("suggestions"),
         ...semanticPart(component, "input"),
         id: ids.part("input"),
         role: "combobox",
@@ -364,11 +420,21 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
           "data-highlighted": highlighted ? "" : undefined,
           id: item === undefined ? undefined : ids.part("item", item.id),
           role: "option",
+          // Named by its label alone: a shortcut shown beside it is not part of its name, and is
+          // said as its key shortcut instead.
+          "aria-label": item?.label,
+          "aria-keyshortcuts":
+            item?.shortcut === undefined
+              ? undefined
+              : ariaKeyShortcuts(item.shortcut, live(options.platform) ?? "unknown"),
           // The highlighted command is the one Enter would run: that is what is announced as chosen.
           "aria-selected": highlighted,
           "aria-disabled": disabled || undefined,
         },
         listeners: {
+          // A press on a command takes no focus from the search field, as the combobox pattern has
+          // it: the field keeps focus and its keys (Escape among them), a disabled command's too.
+          mousedown: prevent,
           click: () => {
             if (item !== undefined) select(item);
           },
@@ -377,7 +443,12 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
     },
     getEmptyProps: () => ({ attributes: semanticPart(component, "empty") }),
     getLoadingProps: () => ({
-      attributes: { ...semanticPart(component, "loading"), "aria-live": "polite" },
+      attributes: {
+        ...semanticPart(component, "loading"),
+        role: "status",
+        "aria-live": "polite",
+        "aria-atomic": "true",
+      },
     }),
   };
 }
@@ -393,6 +464,7 @@ function arrange<Item extends CommandPaletteItem>(
   query: string,
   filter: CommandPaletteFilter<Item> | undefined,
   recentIds: readonly string[],
+  recentLabel: string,
 ): View<Item> {
   const blank = query.trim() === "";
   const matched = blank ? items : (filter ?? commandContains)(items, query);
@@ -412,7 +484,7 @@ function arrange<Item extends CommandPaletteItem>(
   }
   const lists: { key: string; label: string | undefined; recent: boolean; items: Item[] }[] = [];
   if (recent.length > 0)
-    lists.push({ key: "recent", label: "Recent", recent: true, items: recent });
+    lists.push({ key: "recent", label: recentLabel, recent: true, items: recent });
   for (const [heading, bucket] of buckets)
     lists.push({
       key: `group:${heading}`,

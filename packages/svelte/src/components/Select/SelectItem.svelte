@@ -1,27 +1,30 @@
+<!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated dd309207c4204e60 -->
 <script lang="ts">
-import { selectContext } from "./context.ts";
-import type { SelectItemProps } from "./types.ts";
+import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { SelectContext, SelectItems } from "./context.ts";
+import { type SelectItemProps } from "./types.ts";
 
-let { value, label, disabled, class: className, children, ...rest }: SelectItemProps = $props();
-
-const select = selectContext.get("SelectItem");
-const option = {
-  get value() {
-    return value;
-  },
-  get label() {
-    return label;
-  },
-  get disabled() {
-    return disabled;
-  },
-};
-select.options.declare(option);
-
-// An option takes no focus: the trigger keeps it and points at the highlighted option.
-const item = $derived(select.part((c) => c.getItemProps(c.indexOf(value)), rest));
+let {
+  value,
+  disabled = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: SelectItemProps = $props();
+const root = SelectContext.get("SelectItem");
+const item = SelectItems.get("SelectItem").register(() => ({ value, disabled }));
 </script>
 
-<div {...item} {@attach select.options.attach(option)} class={["wui-select__item", className]}>
-  {@render children?.()}
-</div>
+{#if child}
+  {@render child({ props: { ...partProps(root.controller.getItemProps(root.controller.indexOf(value)), rest), class: ["wui-select__item", className], ...attachment(item.attach) } })}
+{:else}
+  <div
+    {...partProps(root.controller.getItemProps(root.controller.indexOf(value)), rest)}
+    class={["wui-select__item", className]}
+    {@attach item.attach}
+  >
+    {@render children?.()}
+  </div>
+{/if}

@@ -1,0 +1,224 @@
+/* Pieces more than one blueprint is built from: written once, as any other constant. */
+import {
+  attr,
+  call,
+  context,
+  core,
+  defined,
+  type Expr,
+  el,
+  element,
+  from,
+  get,
+  icon,
+  ifElse,
+  method,
+  type Node,
+  none,
+  or,
+  type PartSpec,
+  prop,
+  provided,
+  rootProp,
+  slot,
+  slotted,
+  text,
+  when,
+} from "../format";
+
+/** A close button: content of its own names it; an empty one is named "Close" by Core. */
+export const closeButton = (component: string): PartSpec => ({
+  tag: "button",
+  part: "close",
+  class: [`wui-${component}__close`],
+  args: [{ label: ifElse(slotted(), null, none) }],
+  asChild: true,
+  children: [slot({ fallback: [icon("close")] })],
+});
+
+/** What an overlay's root gives its slot: whether it is open, and how to close it. */
+export const openScope = { open: call("isOpen"), close: method("close") };
+
+/** The `label` prop of a control the default slot can label instead. */
+export const labelProp = {
+  label: {
+    type: "string",
+    description: "The visible label; the default slot can stand in for it.",
+  },
+} as const;
+
+/**
+ * A choice's native checkbox input (Checkbox, Switch): Core's `getInputProps`, kept in step with
+ * the controller as the browser toggles it, and put back as its form resets.
+ */
+export const choiceInput = (component: string, parts: Readonly<Record<string, Expr>> = {}): Node =>
+  el("input", {
+    part: "control",
+    method: "getInputProps",
+    // The IDs the consumer gave first (`aria-describedby`); the field's follow, from Core.
+    args: [{ ...parts, describedBy: { before: attr("aria-describedby") } }],
+    ref: "input",
+    class: [`wui-${component}__input`],
+    children: [],
+    properties: {
+      checked: call("isChecked"),
+      // The mixed state is a property of the input, not an attribute.
+      indeterminate: call("isIndeterminate"),
+      defaultChecked: prop("defaultChecked"),
+    },
+    // The browser's own reset would put the input back to the first state: Core sets it to the
+    // choice's after the controller's reset (an owner-held state stays).
+    formReset: core(
+      "resetChoiceInput",
+      method("reset"),
+      method("isChecked"),
+      method("isIndeterminate"),
+      element("input"),
+    ),
+  });
+
+/** The field a choice sits in (Checkbox, Switch): its control ID, state and describing IDs. */
+export const choiceField = from(context("Field"));
+
+/** A choice's label, while there is one: the default slot, or the `label` prop. */
+export const choiceLabel = (component: string, scope: Readonly<Record<string, Expr>>): Node =>
+  when(or(slotted(), defined(prop("label"))), [
+    el("label", {
+      part: "label",
+      class: [`wui-${component}__label`],
+      children: [slot({ scope, fallback: [text(prop("label"))] })],
+    }),
+  ]);
+
+/** A listbox's item (Select, Combobox): its props come from its place among the declared items. */
+export const listboxItem = (component: string): PartSpec => ({
+  tag: "div",
+  part: "item",
+  class: [`wui-${component}__item`],
+  args: [call("indexOf", prop("value"))],
+  props: {
+    value: { type: "string", required: true, description: "The option's value." },
+    disabled: {
+      type: "boolean",
+      description: "Out of reach: the arrows pass over it, and a click chooses nothing.",
+    },
+  },
+});
+
+/** A hidden input that carries a listbox's value in a form, while it has a `name`. */
+export const hiddenInput: Node = when(defined(prop("name")), [
+  el("input", {
+    part: "hiddenInput",
+    args: [prop("name"), prop("required"), prop("disabled")],
+    attrs: { form: prop("form") },
+    children: [],
+  }),
+]);
+
+/** The props of a listbox's root that its form needs. */
+export const formProps = {
+  name: {
+    type: "string",
+    description: "The name the value is submitted under with a form: a hidden input carries it.",
+  },
+  required: { type: "boolean", description: "The form is invalid while no value is chosen." },
+  form: {
+    type: "string",
+    description: "The ID of the form the value is submitted with, when not the one it is in.",
+  },
+} as const;
+
+/**
+ * The props of an anchored overlay's root that place it (Popover, Tooltip, Menu): the side of its
+ * trigger it opens on, where it lines up along that side, and its gap to the trigger.
+ */
+export const placementProps = (defaults: {
+  readonly side: string;
+  readonly align: string;
+  readonly offset: number;
+}) =>
+  ({
+    side: {
+      type: { oneOf: ["top", "bottom", "start", "end", "left", "right"] },
+      default: defaults.side,
+      description:
+        "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
+    },
+    align: {
+      type: { oneOf: ["start", "center", "end"] },
+      default: defaults.align,
+      description: "Where it lines up along that side.",
+    },
+    offset: {
+      type: "number",
+      default: defaults.offset,
+      description: "The gap between the trigger and it, in pixels.",
+    },
+  }) as const;
+
+/** The layer options that follow the root's placement props. */
+export const placedBy = {
+  sideFrom: rootProp("side"),
+  alignFrom: rootProp("align"),
+  offsetFrom: rootProp("offset"),
+};
+
+/** An overlay's arrow: a square the layer turns and places on the edge facing the trigger. */
+export const arrowPart = (component: string): PartSpec => ({
+  description: "An arrow on the edge that faces the trigger, pointing at its middle.",
+  tag: "span",
+  part: "arrow",
+  class: [`wui-${component}__arrow`],
+  props: { size: { type: "number", default: 8, description: "Its size, in pixels." } },
+  attrs: { "data-arrow-size": prop("size") },
+  children: [],
+});
+
+/** A shortcut (`"mod+k"`) as this platform writes it, in the locale's key names: `text` or `label`. */
+export const shortcutShown = (shortcut: Expr, key: "text" | "label") =>
+  get(
+    core(
+      "formatShortcut",
+      shortcut,
+      provided("platform"),
+      provided("strings", "kbd"),
+      provided("format"),
+    ),
+    key,
+  );
+
+/**
+ * A shortcut hint at the end of an item (a menu's, a command's): a definition (`"mod+k"`) shown for the
+ * platform, with every key named for a reader; any other text as it is.
+ */
+export const shortcutHint = (className: string, shortcut: Expr = prop("shortcut")): Node =>
+  when(defined(shortcut), [
+    el("span", {
+      class: [className],
+      children: [
+        when(
+          core("isShortcutDefinition", shortcut),
+          [
+            el("span", {
+              attrs: { "aria-hidden": "true" },
+              children: [text(shortcutShown(shortcut, "text"))],
+            }),
+            el("span", {
+              class: ["wui-sr-only"],
+              children: [text(shortcutShown(shortcut, "label"))],
+            }),
+          ],
+          [text(shortcut)],
+        ),
+      ],
+    }),
+  ]);
+
+/** The `shortcut` prop of an item that shows a hint. */
+export const shortcutProp = {
+  shortcut: {
+    type: "string",
+    description:
+      'A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as it is.',
+  },
+} as const;

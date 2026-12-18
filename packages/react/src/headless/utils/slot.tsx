@@ -10,12 +10,15 @@ export interface SlotProps {
 }
 
 const HANDLER = /^on[A-Z]/;
+/** ID lists the part and the child each add to: both are kept, the child's first. */
+const ID_LISTS = new Set(["aria-describedby", "aria-labelledby"]);
 
 /**
  * What a part with `asChild` renders in place of its own element: its single child element, with
  * the part's props merged on. The child's own props win, except that handlers for the same event
  * are composed (the child's first, and its `preventDefault` stops the part's), `style` objects are
- * merged, `className`s are joined and refs are both kept.
+ * merged, `className`s are joined, the IDs of `aria-describedby` and `aria-labelledby` are both
+ * kept, and refs are both kept.
  */
 export const Slot = forwardRef<HTMLElement, SlotProps>(({ children, ...slotProps }, ref) => {
   const child = isValidElement<Record<string, unknown>>(children) ? children : null;
@@ -35,6 +38,8 @@ export const Slot = forwardRef<HTMLElement, SlotProps>(({ children, ...slotProps
       merged[name] = { ...(own as object), ...(value as object) };
     } else if (name === "className" && typeof own === "string" && typeof value === "string") {
       merged[name] = `${own} ${value}`;
+    } else if (ID_LISTS.has(name) && typeof own === "string" && typeof value === "string") {
+      merged[name] = [...new Set(`${value} ${own}`.split(/\s+/).filter(Boolean))].join(" ");
     } else {
       merged[name] = value;
     }

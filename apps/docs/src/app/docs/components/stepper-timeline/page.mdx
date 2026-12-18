@@ -12,6 +12,10 @@ Two related progress surfaces — **Stepper** for a user's path through a multi-
 
 ## Stepper
 
+<Runtimes name="Stepper" />
+
+<RuntimeTabs component="Stepper" />
+
 Orients the user within a linear sequence of steps. Supports horizontal and vertical orientation, completed + active + pending states, an error state per step, and click-to-jump navigation.
 
 <Preview label="Stepper — click Next to advance">
@@ -92,23 +96,13 @@ import { Stepper, Step, Button } from "@weiui/react";
 
 ### Stepper props
 
-| Prop             | Type                              | Default         | Description                                              |
-|------------------|-----------------------------------|-----------------|----------------------------------------------------------|
-| `activeStep`     | `number`                          | —               | Index of the step the user is on                         |
-| `orientation`    | `"horizontal" \| "vertical"`      | `"horizontal"`  | Layout direction                                         |
-| `onActiveStepChange` | `(index: number) => void`     | —               | Enable step indicators as buttons                        |
+<ApiReference component="Stepper" />
 
 ### Step / StepSeparator props
 
-| Prop            | Type              | Default  | Description                                                   |
-|-----------------|-------------------|----------|---------------------------------------------------------------|
-| `index`         | `number`          | auto     | Explicit index. Omit to let Stepper infer from child order.   |
-| `label`         | `ReactNode`       | —        | Step title                                                    |
-| `description`   | `ReactNode`       | —        | Supporting text                                               |
-| `error`         | `boolean`         | `false`  | Render the step in an error state                             |
-| `icon`          | `ReactNode`       | —        | Custom indicator content                                      |
-| `completedIcon` | `ReactNode`       | ✓        | Custom completed indicator                                    |
-| `errorIcon`     | `ReactNode`       | `!`      | Custom error indicator                                        |
+<ApiReference component="Step" />
+
+<ApiReference component="StepSeparator" />
 
 ### Stepper accessibility
 
@@ -121,6 +115,10 @@ import { Stepper, Step, Button } from "@weiui/react";
 ---
 
 ## Timeline
+
+<Runtimes name="Timeline" />
+
+<RuntimeTabs component="Timeline" />
 
 A chronological record of events — notifications, activity feeds, audit logs, version histories. Items can stack all on one side (default / left / right) or alternate side-to-side.
 
@@ -184,19 +182,7 @@ const [expanded, setExpanded] = useState(false);
 
 ### Timeline props
 
-| Prop         | Type                                                  | Default     | Description                                |
-|--------------|-------------------------------------------------------|-------------|--------------------------------------------|
-| `mode`       | `"default" \| "alternate" \| "left" \| "right"`       | `"default"` | Layout (all one side, alternating, etc.)   |
-
-### TimelineItem props
-
-| Prop           | Type                                                           | Default     | Description                              |
-|----------------|----------------------------------------------------------------|-------------|------------------------------------------|
-| `title`        | `ReactNode`                                                    | —           | Event heading                            |
-| `description`  | `ReactNode`                                                    | —           | Supporting text                          |
-| `time`         | `ReactNode`                                                    | —           | Timestamp (prefer a `<time>` element)    |
-| `color`        | `"default" \| "primary" \| "success" \| "warning" \| "destructive" \| "info"` | `"default"` | Dot color                |
-| `dot`          | `ReactNode`                                                    | —           | Custom dot (e.g. an icon)                |
+<ApiReference component="Timeline" />
 
 ### Timeline accessibility
 

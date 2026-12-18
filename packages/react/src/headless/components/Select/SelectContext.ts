@@ -20,6 +20,8 @@ export interface SelectContextValue {
   declaredLabels: ReadonlyMap<string, string>;
   /** The value that is chosen now. */
   value: string;
+  /** The name the value is submitted under, which the form's errors are keyed by. */
+  name?: string;
 }
 
 export const SelectContext = createContext<SelectContextValue | null>(null);

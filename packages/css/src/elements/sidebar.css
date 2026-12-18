@@ -57,9 +57,23 @@
     padding-inline: var(--wui-spacing-2);
     gap: 0;
   }
-  .wui-sidebar[data-collapsed] .wui-sidebar__item > :not(.wui-sidebar__icon):not(svg),
-  .wui-sidebar[data-collapsed] .wui-sidebar__label {
+  .wui-sidebar[data-collapsed]
+    .wui-sidebar__item
+    > :not(.wui-sidebar__icon):not(svg):not(.wui-sidebar__label) {
     display: none;
+  }
+  /* The label goes from sight, not from the item: it stays the item's name (a submenu's button has
+     no other). */
+  .wui-sidebar[data-collapsed] .wui-sidebar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
   }
   .wui-sidebar[data-collapsed] .wui-sidebar__header,
   .wui-sidebar[data-collapsed] .wui-sidebar__footer {

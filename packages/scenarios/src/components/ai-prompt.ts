@@ -129,8 +129,8 @@ const promptInputScenarios = defineScenarios("PromptInput", [
       const button = t.getByRole("button", { name: "Send message" });
       await t.click(button);
       expect.equal(sent(t).join("|"), "Hello", "what was sent");
-      expect.focusedOn(t, "button", "Stop response", "after sending");
-      expect.focused(t, button, "the same element");
+      expect.name(button, "Stop response");
+      expect.focusedByPress(t, button, "after sending");
       await t.click(t.getByRole("button", { name: "Finish response" }));
       expect.name(button, "Send message");
     },
@@ -145,7 +145,7 @@ const promptInputScenarios = defineScenarios("PromptInput", [
       await t.press("Enter");
       await t.click(t.getByRole("button", { name: "Stop response" }));
       expect.text("Stopped", true);
-      expect.focusedOn(t, "button", "Send message", "after stopping");
+      expect.focusedByPress(t, t.getByRole("button", { name: "Send message" }), "after stopping");
     },
   },
   {
@@ -296,10 +296,14 @@ const attachmentsScenarios = defineScenarios("PromptAttachments", [
       expect.that(item !== undefined, "expected the attachment still listed");
       if (item !== undefined) expect.description(item, "Network lost");
       expect.absent(t, "progressbar");
-      await t.click(t.getByRole("button", { name: "Retry photo.png" }));
+      const retry = t.getByRole("button", { name: "Retry photo.png" });
+      // Focus is kept from going with Retry: a browser whose press focuses no button (Safari)
+      // never put it there.
+      const pressed = t.pressFocus(retry) === retry;
+      await t.click(retry);
       t.getByRole("progressbar", { name: "photo.png" });
       expect.absent(t, "button", "Retry photo.png");
-      expect.focusedOn(t, "button", "Remove photo.png", "after Retry went");
+      if (pressed) expect.focusedOn(t, "button", "Remove photo.png", "after Retry went");
     },
   },
   {

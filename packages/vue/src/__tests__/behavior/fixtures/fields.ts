@@ -1,0 +1,83 @@
+/*
+ * Vue's fixtures for the scenarios of the text, number and file fields, and of a form that
+ * validates them (`field` and `input` are the pilot's).
+ */
+import type { FixtureName } from "@weiui/scenarios";
+import { type Component, ref } from "vue";
+import { fixture } from "./shared";
+
+export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
+  textarea: fixture(`
+    <FormHarness>
+      <Field>
+        <FieldLabel>Comment</FieldLabel>
+        <Textarea name="comment" :max-length="140" show-count />
+      </Field>
+      <Field>
+        <FieldLabel>Notes</FieldLabel>
+        <Textarea name="notes" readonly default-value="Fixed" />
+      </Field>
+      <Field>
+        <FieldLabel>Archive</FieldLabel>
+        <Textarea name="archive" disabled />
+      </Field>
+    </FormHarness>
+  `),
+  "input-number": fixture(`
+    <FormHarness>
+      <InputNumber aria-label="Quantity" name="quantity" :min="1" :max="50" :step="1" :default-value="2" />
+    </FormHarness>
+  `),
+  "input-number-disabled": fixture(`
+    <InputNumber aria-label="Guests" disabled :min="1" :max="10" :default-value="3" />
+  `),
+  "input-otp": fixture(`
+    <FormHarness>
+      <InputOTP aria-label="Verification code" name="code" :length="6" pattern="numeric" />
+    </FormHarness>
+  `),
+  "input-otp-disabled": fixture(`
+    <InputOTP aria-label="PIN" :length="4" pattern="numeric" default-value="12" disabled />
+  `),
+  "file-upload": fixture(`
+    <FormHarness>
+      <FileUpload
+        label="Attachments"
+        hint="Images or PDF, up to 1 MB"
+        multiple
+        accept="image/*,.pdf"
+        :max-size="1048576"
+        :max-files="2"
+        name="attachments"
+      />
+    </FormHarness>
+  `),
+  "file-upload-disabled": fixture(`<FileUpload label="Attachments" disabled />`),
+  "form-validation": fixture(
+    `
+    <Form aria-label="Sign up" @valid-submit="send">
+      <FormErrorSummary />
+      <Field name="name">
+        <FieldLabel>Name</FieldLabel>
+        <Input name="name" required />
+      </Field>
+      <Field name="email">
+        <FieldLabel>Email</FieldLabel>
+        <Input name="email" type="email" required />
+      </Field>
+      <button type="submit">Sign up</button>
+      <button type="reset">Clear</button>
+    </Form>
+    <p role="status" aria-label="Result">{{ result }}</p>
+  `,
+    () => {
+      const result = ref("Not sent");
+      const send = (values: Record<string, unknown>) => {
+        result.value = `Sent: ${Object.entries(values)
+          .map(([name, value]) => `${name}=${String(value)}`)
+          .join(", ")}`;
+      };
+      return { result, send };
+    },
+  ),
+};

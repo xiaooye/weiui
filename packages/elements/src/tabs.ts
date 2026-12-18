@@ -1,85 +1,139 @@
-import {
-  createTabsController,
-  type TabsActivationMode,
-  type TabsController,
-  type TabsOrientation,
-} from "@weiui/core/controllers";
-import { define, isMarkedDisabled, WuiElement } from "./internal/element.js";
+// Generated from packages/core/src/blueprint/components/tabs.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated c8ef3a6702c84d2b
+import type { TabsActivationMode, TabsOrientation } from "@weiui/core";
+import { createTabsController } from "@weiui/core/controllers";
+import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { binding, ch, ov } from "./runtime/models.js";
+import { discover } from "./runtime/parts.js";
+import { el, slot } from "./runtime/render.js";
 
-/** The events `<wui-tabs>` dispatches. */
+/** The events `<wui-tabs>` and its parts dispatch. */
 export interface WuiTabsEventMap extends HTMLElementEventMap {
-  /** The value of the tab a user selected. Cancelable. */
+  /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<string>;
 }
 
+/** Tabs's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "tabs",
+  root: {
+    n: "Tabs",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["div", "root", 1] },
+        (node: Element) => {
+          w(x, node, x.c.getRootProps?.(), ["wui-tabs"]);
+        },
+        (pl: Place) => {
+          slot(x, pl, "default");
+        },
+      );
+    },
+    p: {
+      id: [2],
+      defaultValue: [2, undefined, undefined, "value"],
+      orientation: [2, "horizontal"],
+      loop: [1, true],
+      activationMode: [2, "automatic"],
+    },
+    sl: { default: [["div", "root", 1]] },
+  },
+  parts: {
+    list: {
+      n: "TabsList",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "3",
+          { m: ["div", "list", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getListProps?.(), ["wui-tabs__list"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      sl: { default: [["div", "list", 1]] },
+    },
+    trigger: {
+      n: "TabsTrigger",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "5",
+          { m: ["button", "trigger", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getTriggerProps?.(x.p("value"), x.p("disabled")), ["wui-tabs__trigger"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      p: { value: [2], disabled: [1, false] },
+      sl: { default: [["button", "trigger", 1]] },
+    },
+    content: {
+      n: "TabsContent",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "7",
+          { m: ["div", "content", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getContentProps?.(x.p("value")), ["wui-tabs__content"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      p: { value: [2] },
+      sl: { default: [["div", "content", 1]] },
+    },
+  },
+  k: ["content", "list", "root", "trigger"],
+  models: { value: [2, "value-change", (x: X) => x.c.getState?.().value, "defaultValue"] },
+  ctl: (x: X) =>
+    createTabsController({
+      id: x.s.id(),
+      value: () => ov(x.s, "value"),
+      defaultValue: x.p("defaultValue"),
+      onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
+      orientation: () => x.p("orientation"),
+      loop: () => x.p("loop"),
+      activationMode: () => x.p("activationMode"),
+    } as never),
+  pd: discover,
+  cb: binding,
+};
+
 /**
- * `<wui-tabs>`: a tab list (`data-part="list"`) of tabs (`data-part="trigger"`), each showing the
- * panel (`data-part="content"`) of the same `data-value`. Without JavaScript every panel shows,
- * one after another, and the tabs are plain buttons. `value` is the selected tab, kept in step.
+ * `<wui-tabs>`: Tabs, upgraded in place from the HTML a consumer writes (see the README's
+ * reference).
  */
 export class WuiTabsElement extends WuiElement<WuiTabsEventMap> {
-  static readonly observedAttributes = ["value", "orientation", "activation-mode"];
-  protected readonly component = "tabs";
-  #controller: TabsController | undefined;
-  #triggers: HTMLElement[] = [];
+  static override readonly family: Family = family;
 
-  /** The selected tab's value; the first tab that can be used, until one is chosen. */
-  get value(): string {
-    return (
-      this.getAttribute("value") ??
-      this.#triggers.find((tab) => !isMarkedDisabled(tab))?.dataset.value ??
-      ""
-    );
-  }
-  set value(value: string) {
-    this.setAttribute("value", value);
-  }
-  /** Which arrow keys walk the tabs. */
-  get orientation(): TabsOrientation {
-    return this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal";
-  }
-  set orientation(orientation: TabsOrientation) {
-    this.setAttribute("orientation", orientation);
-  }
-  /** `automatic`: a tab the arrows reach is selected; `manual`: Enter or Space selects it. */
-  get activationMode(): TabsActivationMode {
-    return this.getAttribute("activation-mode") === "manual" ? "manual" : "automatic";
-  }
-  set activationMode(mode: TabsActivationMode) {
-    this.setAttribute("activation-mode", mode);
-  }
+  declare orientation: TabsOrientation;
 
-  protected override connect(): void {
-    this.upgradeProperty("value");
-    this.#controller ??= createTabsController({
-      id: this.baseId,
-      value: () => this.value,
-      orientation: () => this.orientation,
-      activationMode: () => this.activationMode,
-      onValueChange: (value) => {
-        if (this.emit("value-change", value, true)) this.value = value;
-      },
-    });
-  }
+  /** Whether the arrow keys wrap from the last tab to the first and back. */
+  declare loop: boolean;
 
-  protected override scan(): void {
-    this.#triggers = this.partsOf("trigger");
-  }
+  declare activationMode: TabsActivationMode;
 
-  protected render(): void {
-    const controller = this.#controller;
-    if (controller === undefined) return;
-    this.patch(this, "root", controller.getRootProps());
-    for (const list of this.partsOf("list")) this.patch(list, "list", controller.getListProps());
-    for (const tab of this.#triggers)
-      this.patch(
-        tab,
-        "trigger",
-        controller.getTriggerProps(tab.dataset.value ?? "", isMarkedDisabled(tab)),
-      );
-    for (const panel of this.partsOf("content"))
-      this.patch(panel, "content", controller.getContentProps(panel.dataset.value ?? ""));
-  }
+  /**
+   * The value now: setting it changes it without an event. Its attribute `value` is where it
+   * starts (the value at first, while it holds its own state).
+   */
+  declare value: string;
 }
 
 /** Registers `<wui-tabs>`; safe to call more than once. */

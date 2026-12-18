@@ -296,7 +296,10 @@
   .wui-data-table__subrow td {
     background-color: color-mix(in oklch, var(--wui-color-primary) 3%, transparent);
   }
+  /* An `<hr>` (a separator): the rule's own margin and border are not the handle's. */
   .wui-data-table__resizer {
+    margin: 0;
+    border: 0;
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;

@@ -1,4 +1,5 @@
 import type { WeiAttributeValue, WeiDOMProps, WeiEventHandler } from "@weiui/core";
+import { getCurrentInstance } from "vue";
 
 /** A Vue listener prop's value: one handler, or several when listeners were merged. */
 type Listener = ((event: Event) => void) | readonly ((event: Event) => void)[];
@@ -66,4 +67,56 @@ export function withListener(
 ): Record<string, unknown> {
   const existing = own[prop] as Listener | undefined;
   return { ...own, [prop]: existing === undefined ? handler : [existing, handler].flat() };
+}
+
+/** `own` without the attributes `names`: those the component hands to Core or puts elsewhere. */
+export function without(
+  own: Readonly<Record<string, unknown>>,
+  names: readonly string[],
+): Record<string, unknown> {
+  const rest: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(own)) if (!names.includes(name)) rest[name] = value;
+  return rest;
+}
+
+/** `props` with `style` added after its own: an element's inline style over Core's and the consumer's. */
+export function addStyle(
+  props: Record<string, unknown>,
+  style: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  return { ...props, style: [props.style, style] };
+}
+
+/**
+ * `props` with the listener for `prop` (`onClick`) refused while `refused()` holds: neither the
+ * consumer's listener nor Core's runs, and the browser's default action is prevented.
+ */
+export function refuse(
+  props: Record<string, unknown>,
+  prop: string,
+  refused: () => unknown,
+): Record<string, unknown> {
+  const listeners = props[prop] as Listener | undefined;
+  return {
+    ...props,
+    [prop]: (event: Event) => {
+      if (refused()) {
+        event.preventDefault();
+        return;
+      }
+      for (const handler of listeners === undefined ? [] : [listeners].flat()) handler(event);
+    },
+  };
+}
+
+/**
+ * Whether the consumer of the component being set up listens to an event (`@remove`), declared
+ * or not, as its element is rendered now.
+ */
+export function useListens(): (event: string) => boolean {
+  const instance = getCurrentInstance();
+  return (event) => {
+    const given = instance?.vnode.props?.[`on${event[0]?.toUpperCase() ?? ""}${event.slice(1)}`];
+    return typeof given === "function" || (Array.isArray(given) && given.length > 0);
+  };
 }

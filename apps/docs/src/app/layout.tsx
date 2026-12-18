@@ -4,6 +4,8 @@ import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { AppToaster } from "../components/chrome/AppToaster";
 import { RouteToastReset } from "../components/chrome/RouteToastReset";
+import { searchAdvert, WEBMCP_LOADER } from "../lib/agent-readiness";
+import { siteConfig } from "../lib/site-config";
 import "@weiui/tokens/tokens.css";
 import "@weiui/css";
 import "../styles/fonts.css";
@@ -35,6 +37,10 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "WeiUI — Design System",
   description: "An accessibility-first, layered design system with WCAG AAA enforcement",
+  // The site search for agents, as `<meta name="agent:…">` (see `searchAdvert`).
+  other: Object.fromEntries(
+    Object.entries(searchAdvert(siteConfig.url)).map(([key, value]) => [`agent:${key}`, value]),
+  ),
 };
 
 export const viewport: Viewport = {
@@ -57,6 +63,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppToaster />
         <RouteToastReset />
         <Analytics />
+        <Script id="webmcp" strategy="lazyOnload">
+          {WEBMCP_LOADER}
+        </Script>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
+import { type AlertStrings, alertStrings, type LocalizedOptions, localized } from "../i18n";
 import { createStore } from "../store";
 import { baseController, type Controller, type Live, live } from "./shared";
 
@@ -8,7 +9,7 @@ export interface AlertState {
   /** Set once the reader has closed the alert; it stays closed. */
   dismissed: boolean;
 }
-export interface AlertOptions {
+export interface AlertOptions extends LocalizedOptions<AlertStrings> {
   /**
    * How severe the message is: its intent, as `color` names it on every component. Shown as the
    * root's `data-variant`. Give an accessor when the owner can change it.
@@ -30,6 +31,7 @@ export interface AlertController extends Controller<AlertState> {
 
 export function createAlertController(options: AlertOptions = {}): AlertController {
   const store = createStore<AlertState>({ dismissed: false });
+  const text = localized(alertStrings, options);
   const variant = () => live(options.color ?? "info");
   const dismiss = () => {
     if (store.getState().dismissed) return;
@@ -57,7 +59,7 @@ export function createAlertController(options: AlertOptions = {}): AlertControll
       attributes: {
         ...semanticPart("alert", "close"),
         type: "button",
-        "aria-label": "Dismiss",
+        "aria-label": text.strings().dismiss,
       },
       listeners: {
         click: () => dismiss(),

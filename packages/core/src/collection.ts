@@ -49,3 +49,55 @@ export function createCollection(initial: readonly CollectionItem[] = []): Colle
     },
   };
 }
+
+/**
+ * Which of a trail's children to show, in order, when it shows at most `maxItems` of its items (a
+ * breadcrumb): given each child's kind, `"item"` or `"separator"`, the indices to render and
+ * `"ellipsis"` where the items left out go — the first item and the separator after it, the
+ * ellipsis, then the last `maxItems - 1` items with the separator before them. `undefined` when
+ * every item fits, or `maxItems` asks for none.
+ */
+export function collapseTrail(
+  kinds: readonly string[],
+  maxItems: number | undefined,
+): (number | "ellipsis")[] | undefined {
+  const items = kinds.flatMap((kind, index) => (kind === "separator" ? [] : [index]));
+  if (maxItems === undefined || maxItems <= 0 || items.length <= maxItems) return undefined;
+  const first = items[0];
+  const firstKept = items[items.length - (maxItems - 1)];
+  if (first === undefined || firstKept === undefined) return undefined;
+  const shown: (number | "ellipsis")[] = [first];
+  const firstSeparator = kinds[first + 1] === "separator" ? first + 1 : undefined;
+  if (firstSeparator !== undefined) shown.push(firstSeparator);
+  shown.push("ellipsis");
+  const before = firstKept - 1;
+  if (kinds[before] === "separator" && before !== firstSeparator) shown.push(before);
+  for (let index = firstKept; index < kinds.length; index += 1) shown.push(index);
+  return shown;
+}
+
+/**
+ * Whether the child at `at` of a trail shows (see `collapseTrail`): every child does while the
+ * trail is not known yet (`at` -1, on the server) or all its items fit.
+ */
+export function trailShows(
+  kinds: readonly string[],
+  at: number,
+  maxItems: number | undefined,
+): boolean {
+  if (at < 0) return true;
+  return collapseTrail(kinds, maxItems)?.includes(at) ?? true;
+}
+
+/** Whether the item that stands for those left out of a trail comes right after the child at `at`. */
+export function trailEllipsisAfter(
+  kinds: readonly string[],
+  at: number,
+  maxItems: number | undefined,
+): boolean {
+  if (at < 0) return false;
+  const shown = collapseTrail(kinds, maxItems);
+  if (shown === undefined) return false;
+  const place = shown.indexOf(at);
+  return place >= 0 && shown[place + 1] === "ellipsis";
+}

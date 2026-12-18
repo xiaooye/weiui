@@ -3,7 +3,7 @@ import { HeadingDemo } from "../../../../components/demos/HeadingDemo";
 import { TextDemo } from "../../../../components/demos/TextDemo";
 import { LabelDemo } from "../../../../components/demos/LabelDemo";
 
-# Typography
+# Text primitives
 
 Text components for headings, body copy, labels, and accessible utilities.
 
@@ -14,6 +14,10 @@ import { Heading, Text, Label } from "@weiui/react";
 ```
 
 ## Heading
+
+<Runtimes name="Heading" />
+
+<RuntimeTabs component="Heading" />
 
 Renders semantic heading elements (h1–h6) with consistent size styles.
 
@@ -43,16 +47,15 @@ import { Heading } from "@weiui/react";
 | 5 | `<h5>` | `text-lg font-semibold` |
 | 6 | `<h6>` | `text-base font-semibold` |
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| level | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `2` | HTML heading level |
-| children | `ReactNode` | — | Content |
+<ApiReference component="Heading" />
 
 ---
 
 ## Text
+
+<Runtimes name="Text" />
+
+<RuntimeTabs component="Text" />
 
 Renders body text as `<p>`, `<span>`, or `<div>` with size, color, and weight variants.
 
@@ -70,18 +73,15 @@ import { Text } from "@weiui/react";
 <Text color="success">Success message</Text>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| size | `"xs" \| "sm" \| "base" \| "lg" \| "xl"` | `"base"` | Font size |
-| color | `"foreground" \| "muted" \| "primary" \| "destructive" \| "success"` | `"foreground"` | Text color |
-| weight | `"regular" \| "medium" \| "semibold" \| "bold"` | — | Font weight |
-| as | `"p" \| "span" \| "div"` | `"p"` | Rendered element |
+<ApiReference component="Text" />
 
 ---
 
 ## Label
+
+<Runtimes name="Label" />
+
+<RuntimeTabs component="Label" />
 
 A styled `<label>` element with an optional required indicator.
 
@@ -99,12 +99,7 @@ import { Label } from "@weiui/react";
 The required `*` asterisk is rendered with `aria-hidden="true"` so screen readers
 rely on `aria-required` on the associated input rather than announcing the symbol.
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| required | `boolean` | `false` | Shows `*` indicator |
-| htmlFor | `string` | — | Associates label with input |
+<ApiReference component="Label" />
 
 ---
 

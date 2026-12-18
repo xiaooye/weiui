@@ -9,11 +9,9 @@ boot(
     async mount(fixture, container) {
       const found = svelteFixtures[fixture as keyof typeof svelteFixtures];
       if (found === undefined) throw new Error(`Svelte has no fixture "${fixture}"`);
-      const [Fixture, props = {}] = found;
-      const app = mount(Fixture as Component<Record<string, unknown>>, {
-        target: container,
-        props,
-      });
+      const [load, props = {}] = found;
+      const Fixture = (await load()).default as Component<Record<string, unknown>>;
+      const app = mount(Fixture, { target: container, props });
       flushSync();
       return () => unmount(app);
     },

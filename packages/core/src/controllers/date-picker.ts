@@ -1,4 +1,11 @@
-import { semanticPart, type WeiDOMProps } from "../dom";
+import { isPartElement, ownParts, partSelector, semanticPart, type WeiDOMProps } from "../dom";
+import {
+  type DatePickerStrings,
+  datePickerStrings,
+  type LocalizedOptions,
+  localized,
+} from "../i18n";
+import { createIds } from "../ids";
 import { createStore } from "../store";
 import type { CalendarMode, CalendarRange } from "./calendar";
 import {
@@ -40,9 +47,15 @@ export interface DatePickerState extends DisclosureState {
    * runtime moves focus there each time this changes.
    */
   calendarEntry: number;
+  /**
+   * Where focus is to go once the page has rendered what this change caused: into the calendar
+   * (ArrowDown from the field), or back to the picker's own control (the popup closed). A runtime
+   * that keeps no count of `calendarEntry` calls `applyFocus` while this is set.
+   */
+  focusPending: "calendar" | "control" | null;
 }
 
-export interface DatePickerOptions {
+export interface DatePickerOptions extends LocalizedOptions<DatePickerStrings> {
   id: string;
   /** @default "single" */
   mode?: Live<CalendarMode>;
@@ -58,13 +71,11 @@ export interface DatePickerOptions {
   onValueChange?: (value: Date | null) => void;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: () => CalendarRange | undefined;
-  /** Called with a span once both of its ends are chosen, first to last. */
-  onRangeChange?: (range: readonly [Date, Date]) => void;
+  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
+  onRangeChange?: (range: [Date, Date]) => void;
   disabled?: Live<boolean>;
   /** Names the trigger, or the field. */
   label?: Live<string | undefined>;
-  /** The BCP 47 locale the date is shown in. @default "en-US" */
-  locale?: Live<string | undefined>;
   /** Offers a button that clears the date. @default false */
   clearable?: Live<boolean>;
   /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
@@ -78,6 +89,12 @@ export interface DatePickerOptions {
 /** What a preset sets: a date, or a span by its first and last day. */
 export type DatePickerPresetValue = Date | readonly [Date, Date];
 
+/** A preset the popup offers above the calendar: its button's text, and what it sets. */
+export interface DatePickerPreset {
+  label: string;
+  value: DatePickerPresetValue;
+}
+
 export interface DatePickerController
   extends Controller<DatePickerState>,
     Omit<DisclosureController, keyof Controller<DisclosureState>> {
@@ -85,20 +102,32 @@ export interface DatePickerController
   getValue(): Date | null;
   /** The chosen span: the owner's while it holds it. */
   getRange(): CalendarRange;
-  /** What the field shows: the text being typed, or the date formatted; nothing for no date. */
+  /**
+   * What the field shows: the text being typed, or the date formatted; in range mode the span, as
+   * the locale writes one ("Jan 10 – 14, 2025"), or its start while it has no end. Nothing for no
+   * date.
+   */
   getText(): string;
   /** A date as the picker shows it, in its locale: "Jan 15, 2025". */
   format(date: Date): string;
   /** Whether the clear button is offered: it is wanted, and there is something to clear. */
   canClear(): boolean;
-  /** A day is picked in the calendar: it becomes the date, shown, and the popup closes. */
-  choose(date: Date): void;
+  /**
+   * A day is picked in the calendar: it becomes the date, shown, and the popup closes. `null`, a
+   * calendar's model reporting no day, changes nothing.
+   */
+  choose(date: Date | null): void;
   /** A span is picked in the calendar: it becomes the span, and the popup closes. */
   chooseRange(range: readonly [Date, Date]): void;
   /** A preset is picked: a date or a span, as it holds, and the popup closes. */
   choosePreset(value: DatePickerPresetValue): void;
   /** Clears the date and the text. */
   clear(): void;
+  /**
+   * Its form was reset: the date and the span go back to where they started, the text with them,
+   * and the popup closes. What the owner holds stays as the owner has it.
+   */
+  reset(): void;
   /** Text typed into the field. It stays on screen as typed, and is read as a date on `commitText`. */
   input(text: string): void;
   /**
@@ -107,6 +136,14 @@ export interface DatePickerController
    * a day the month has, one that is not ruled out — sets it. Other text is left as typed.
    */
   commitText(): void;
+  /**
+   * Moves focus where `focusPending` asks, once the page has rendered it; `element` is the
+   * picker's root, or any element in it. Into the calendar: to its day with the tab stop. Back to
+   * the control (the field, or the trigger): only when focus went with the popup — to the page
+   * itself — and not when a press took it elsewhere; the field taking it back does not open the
+   * popup again.
+   */
+  applyFocus(element: unknown): void;
   getRootProps(): WeiDOMProps;
   /** The button that opens and closes the popup. */
   getTriggerProps(): WeiDOMProps;
@@ -117,7 +154,10 @@ export interface DatePickerController
   getContentProps(options?: DisclosureContentOptions): WeiDOMProps;
   getPresetsProps(): WeiDOMProps;
   getPresetProps(value: DatePickerPresetValue): WeiDOMProps;
-  /** A hidden input that carries the date to a form, as an ISO string; a span as two, comma-separated. */
+  /**
+   * A hidden input that carries the date to a form as an HTML date string (`YYYY-MM-DD`, the day
+   * as the picker shows it); a span as two, comma-separated.
+   */
   getHiddenInputProps(name?: string): WeiDOMProps;
 }
 
@@ -188,13 +228,17 @@ function parseDate(text: string, locale: string): Date | null {
 }
 
 export function createDatePickerController(options: DatePickerOptions): DatePickerController {
+  const text = localized(datePickerStrings, options);
   const store = createStore<DatePickerState>({
     open: false,
     value: options.defaultValue ?? null,
     range: [null, null],
     draft: null,
     calendarEntry: 0,
+    focusPending: null,
   });
+  // While Core gives focus back to the field, its taking focus is no ask to open the popup.
+  let refocusing = false;
   const disabled = () => live(options.disabled ?? false);
   const update = (patch: Partial<DatePickerState>) => updateStore(store, patch);
   // Opening and closing, Escape, and a press outside are a disclosure's; its state is kept here.
@@ -206,7 +250,8 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     // An Escape something in the popup has handled already is not the popup's to act on.
     ignoreHandledEscape: true,
     open: () => store.getState().open,
-    onOpenChange: (open) => update({ open }),
+    // Closed, focus goes back to the picker's control if it went with the popup.
+    onOpenChange: (open) => update({ open, focusPending: open ? null : "control" }),
   });
 
   const getValue = () => {
@@ -216,13 +261,17 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
   const getRange = () => options.range?.() ?? store.getState().range;
 
   const format = (date: Date) =>
-    date.toLocaleDateString(live(options.locale) ?? "en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
+    text.format().date(date, { month: "short", day: "numeric", year: "numeric" });
 
   const getText = () => {
+    if (live(options.mode ?? "single") === "range") {
+      const [start, end] = getRange();
+      if (start === null) return "";
+      if (end === null || isSameDay(start, end)) return format(start);
+      return text
+        .format()
+        .dateRange(start, end, { month: "short", day: "numeric", year: "numeric" });
+    }
     const value = getValue();
     const draft = store.getState().draft;
     if (draft !== null && isSameDay(draft.base, value)) return draft.text;
@@ -235,14 +284,15 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     options.onValueChange?.(value);
   };
 
-  const choose = (date: Date) => {
+  const choose = (date: Date | null) => {
+    if (date === null) return;
     commit(date, null);
     disclosure.close();
   };
 
   const chooseRange = (range: readonly [Date, Date]) => {
     if (options.range?.() === undefined) update({ range });
-    options.onRangeChange?.(range);
+    options.onRangeChange?.([range[0], range[1]]);
     disclosure.close();
   };
 
@@ -263,18 +313,72 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
 
   const commitText = () => {
     const draft = store.getState().draft;
-    const date = draft === null ? null : parseDate(draft.text, live(options.locale) ?? "en-US");
+    const date = draft === null ? null : parseDate(draft.text, text.locale());
     // A date ruled out is no more taken from the keyboard than from the calendar.
     if (draft !== null && date !== null && !isRuledOut(date))
       // What was typed stays on screen as typed, now over the date it set.
       commit(date, { text: draft.text, base: date });
   };
 
-  const isoString = (date: Date | null) => (date === null ? "" : date.toISOString());
+  const triggerName = () => {
+    const label = live(options.label);
+    if (label === undefined) return undefined;
+    const shown = getText();
+    return shown === "" ? label : `${label}, ${shown}`;
+  };
+
+  /** The day as an HTML date string, in the calendar it is shown in: no time, no time zone. */
+  const dateString = (date: Date | null) => {
+    if (date === null) return "";
+    const pad = (value: number, size: number) => String(value).padStart(size, "0");
+    return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
+  };
+
+  /** Focus to the picker's own control — its button, or its field — found from inside it. */
+  const focusControl = (from: unknown) => {
+    if (!isPartElement(from)) return;
+    const root = from.closest(partSelector("date-picker", "root"));
+    if (!isPartElement(root)) return;
+    const [control] = [
+      ...ownParts(root, "date-picker", "trigger"),
+      ...ownParts(root, "date-picker", "input"),
+    ];
+    control?.focus();
+  };
+
+  const applyFocus = (element: unknown) => {
+    const pending = store.getState().focusPending;
+    if (pending === null) return;
+    update({ focusPending: null });
+    if (!isPartElement(element)) return;
+    const root = element.closest(partSelector("date-picker", "root"));
+    if (!isPartElement(root)) return;
+    if (pending === "calendar") {
+      const [content] = ownParts(root, "date-picker", "content");
+      const day = content?.querySelectorAll(`${partSelector("calendar", "day")}[tabindex="0"]`)[0];
+      if (isPartElement(day)) day.focus();
+      return;
+    }
+    // Focus went with the popup when it is on the page itself now, or still in the popup.
+    const page = (root as { ownerDocument?: { activeElement: unknown; body: unknown } })
+      .ownerDocument;
+    const [content] = ownParts(root, "date-picker", "content");
+    const focused = page?.activeElement;
+    const lost =
+      focused === null ||
+      focused === page?.body ||
+      (content !== undefined &&
+        (content as unknown as { contains(node: unknown): boolean }).contains(focused));
+    if (!lost) return;
+    refocusing = true;
+    focusControl(root);
+    refocusing = false;
+  };
 
   return {
     ...disclosure,
     ...baseController(store),
+    applyFocus,
     syncOpen: (open) => update({ open }),
     getValue,
     getRange,
@@ -285,6 +389,14 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     chooseRange,
     choosePreset,
     clear,
+    reset: () => {
+      update({
+        open: false,
+        draft: null,
+        ...(options.value?.() === undefined ? { value: options.defaultValue ?? null } : {}),
+        ...(options.range?.() === undefined ? { range: [null, null] } : {}),
+      });
+    },
     input: (text) => {
       if (!disabled()) update({ draft: { text, base: getValue() } });
     },
@@ -301,7 +413,8 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         type: "button",
         disabled: disabled(),
         "aria-haspopup": "dialog",
-        "aria-label": live(options.label),
+        // Its label, then the date it shows: a name that replaced what it shows would hide the date.
+        "aria-label": triggerName(),
       },
       listeners: {
         click: () => {
@@ -312,14 +425,21 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
     getInputProps: () => ({
       attributes: {
         ...semanticPart("date-picker", "input", { disabled: disabled() }),
+        // Named, as the trigger is, for a label and for a form to send a person back to.
+        id: createIds("date-picker", options.id).part("input"),
         type: "text",
+        // A field that pops up the calendar's dialog: the APG's date picker combobox.
+        role: "combobox",
+        "aria-haspopup": "dialog",
+        "aria-expanded": disclosure.isOpen(),
+        "aria-controls": disclosure.getTriggerProps().attributes?.["aria-controls"],
         value: getText(),
         disabled: disabled(),
         "aria-label": live(options.label),
       },
       listeners: {
         focus: () => {
-          if (!disabled()) disclosure.open();
+          if (!disabled() && !refocusing) disclosure.open();
         },
         blur: commitText,
         keydown: (event) => {
@@ -328,7 +448,10 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
           if (event.key === "ArrowDown" && !disabled()) {
             prevent(event);
             disclosure.open();
-            update({ calendarEntry: store.getState().calendarEntry + 1 });
+            update({
+              calendarEntry: store.getState().calendarEntry + 1,
+              focusPending: "calendar",
+            });
           }
           // Focus stays in the field while the popup is open: Escape closes it from here.
           if (event.key === "Escape" && disclosure.isOpen()) {
@@ -342,22 +465,28 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
       attributes: {
         ...semanticPart("date-picker", "clear"),
         type: "button",
-        "aria-label": "Clear date",
+        "aria-label": text.strings().clear,
       },
-      listeners: { click: clear },
+      listeners: {
+        // The button goes as it clears: focus goes to the picker's own control, not the page.
+        click: (event) => {
+          clear();
+          focusControl(event.currentTarget);
+        },
+      },
     }),
     getContentProps: (content) => {
       const props = disclosure.getContentProps(content);
       return {
         ...props,
-        attributes: { ...props.attributes, role: "dialog", "aria-label": "Choose date" },
+        attributes: { ...props.attributes, role: "dialog", "aria-label": text.strings().dialog },
       };
     },
     getPresetsProps: () => ({
       attributes: {
         ...semanticPart("date-picker", "presets"),
         role: "group",
-        "aria-label": "Presets",
+        "aria-label": text.strings().presets,
       },
     }),
     getPresetProps: (value) => ({
@@ -373,8 +502,8 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
           name,
           value:
             live(options.mode ?? "single") === "range"
-              ? `${isoString(start)},${isoString(end)}`
-              : isoString(getValue()),
+              ? `${dateString(start)},${dateString(end)}`
+              : dateString(getValue()),
           readonly: true,
         },
       };

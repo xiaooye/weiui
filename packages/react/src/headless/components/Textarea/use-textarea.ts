@@ -3,6 +3,7 @@ import {
   type FieldController,
   type TextareaController,
 } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseTextareaOptions {
@@ -29,8 +30,10 @@ export interface UseTextareaOptions {
  */
 export function useTextarea(options: UseTextareaOptions): TextareaController {
   const latest = useLatest(options);
+  const text = useLocalizedOptions("textarea");
   const [controller] = useCoreController(() =>
     createTextareaController({
+      ...text,
       defaultValue: options.defaultValue,
       value: () => latest.current.value,
       maxLength: () => latest.current.maxLength,

@@ -95,9 +95,9 @@ Grid takes `columns` (a number of equal columns, or any `grid-template-columns` 
 
 ```tsx
 <Stack gap={3}>
-  <SidebarItem>Dashboard</SidebarItem>
+  <span>Dashboard</span>
   <Divider />
-  <SidebarItem>Settings</SidebarItem>
+  <span>Settings</span>
 </Stack>
 ```
 
@@ -151,9 +151,13 @@ function Editor() {
   return <div>Editor</div>;
 }
 
-<Splitter defaultSizes={[30, 70]} minSize={15}>
-  <Nav />
-  <Editor />
+<Splitter defaultSizes={[30, 70]}>
+  <SplitterPanel minSize={15}>
+    <Nav />
+  </SplitterPanel>
+  <SplitterPanel>
+    <Editor />
+  </SplitterPanel>
 </Splitter>
 ```
 

@@ -1,4 +1,5 @@
 import {
+  type CaretMeasure,
   createPromptTriggerController,
   type PromptEdit,
   type PromptTriggerController,
@@ -20,8 +21,13 @@ export interface UsePromptTriggerOptions {
   onSelect?: (kind: string, item: PromptTriggerItem) => unknown;
   /** The arrow keys wrap around the list. @default true */
   loop?: boolean;
-  /** How a chosen item is written into the textarea; the prompt sets this. */
+  /**
+   * How a chosen item is written into the textarea. @default into the textarea the trigger last
+   * heard from, as the user's own edit (Core's `writeEdit`)
+   */
   write?: (edit: PromptEdit) => void;
+  /** Where the caret is drawn, for the popup's place. @default Core's `caretRect` */
+  measureCaret?: CaretMeasure;
 }
 
 /** Core's prompt trigger, bound to the calling component, speaking through the nearest `AiProvider`. */
@@ -37,7 +43,13 @@ export function usePromptTrigger(options: UsePromptTriggerOptions): PromptTrigge
       onQueryChange: (kind, query) => latest.current.onQueryChange?.(kind, query),
       onSelect: (kind, item) => latest.current.onSelect?.(kind, item),
       loop: () => latest.current.loop ?? true,
-      write: (edit) => latest.current.write?.(edit),
+      write: options.write === undefined ? undefined : (edit) => latest.current.write?.(edit),
+      measureCaret:
+        options.measureCaret === undefined
+          ? undefined
+          : (textarea) => latest.current.measureCaret?.(textarea),
+      // The popup is rendered only while open.
+      closedContent: "unmounted",
     }),
   );
   return controller;

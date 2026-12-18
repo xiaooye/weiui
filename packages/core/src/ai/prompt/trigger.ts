@@ -31,7 +31,8 @@ import { computeFloatingPosition, type FloatingPosition, type SizeLike } from ".
 import { createStore } from "../../store";
 import { announceThrough } from "../announcer";
 import { type AiControllerOptions, aiTextFor } from "../options";
-import { editText, isComposingKey, type PromptEdit } from "./prompt-input";
+import { type CaretMeasure, caretRect } from "./caret";
+import { editText, isComposingKey, type PromptEdit, writeEdit } from "./prompt-input";
 
 export interface PromptTriggerItem extends CollectionItem {
   description?: string;
@@ -81,10 +82,12 @@ export interface PromptTriggerOptions extends AiControllerOptions {
   /** `"unmounted"`: a closed popup is not rendered; `"hidden"`: rendered `hidden`. @default "unmounted" */
   closedContent?: "unmounted" | "hidden";
   /**
-   * How the runtime writes an item chosen by key or by pointer into the textarea (`PromptEdit`):
-   * as a user's edit where it can, so that undo takes it back in one step.
+   * How an item chosen by key or by pointer is written into the textarea (`PromptEdit`).
+   * @default into the textarea the trigger last heard from, as the user's own edit (`writeEdit`)
    */
   write?: (edit: PromptEdit) => void;
+  /** Where the caret is drawn, for `placeAt`. @default caretRect */
+  measureCaret?: CaretMeasure;
 }
 
 export interface PromptTriggerController extends Controller<PromptTriggerState> {
@@ -99,6 +102,13 @@ export interface PromptTriggerController extends Controller<PromptTriggerState> 
   choose(index: number): PromptEdit | undefined;
   /** Places the popup from the caret's box, the popup's size and the viewport's. */
   place(caret: Rect, popup: SizeLike, viewport: SizeLike): void;
+  /**
+   * Places `popup` (its element) at the caret of the textarea the trigger last heard from,
+   * measured with `measureCaret`, in the viewport of its page. Nothing while closed or unmeasured.
+   */
+  placeAt(popup: unknown): void;
+  /** The item at `index` of the shown items. */
+  getItem(index: number): PromptTriggerItem | undefined;
   /**
    * Tells the controller the items may have changed (an owner's list that arrives later): the
    * result count is said again when it changed.
@@ -223,6 +233,8 @@ export function createPromptTriggerController(
   let composing = false;
   let cancelAnnounce: (() => void) | undefined;
   let lastSaid: string | undefined;
+  /** The textarea the trigger last heard from: where a chosen item is written by default. */
+  let field: unknown;
 
   const definitions = () => usable(live(options.triggers));
   const getDefinition = () => {
@@ -364,15 +376,24 @@ export function createPromptTriggerController(
 
   const chooseAndWrite = (index: number) => {
     const edit = choose(index);
-    if (edit !== undefined) options.write?.(edit);
+    if (edit === undefined) return;
+    if (options.write !== undefined) options.write(edit);
+    else writeEdit(field, edit);
+  };
+
+  /** Keeps the textarea an event came from, for the writing and the placing. */
+  const heard = (event: WeiUIEvent) => {
+    if (event.currentTarget != null) field = event.currentTarget;
   };
 
   const detectFrom = (event: WeiUIEvent) => {
+    heard(event);
     const value = fieldValue(event.currentTarget);
     if (value !== undefined) detect(value, caretOf(event.currentTarget, value));
   };
 
   const keydown = (event: WeiUIEvent) => {
+    heard(event);
     if (!store.getState().open || composing || isComposingKey(event)) return;
     const definition = getDefinition();
     switch (event.key) {
@@ -429,41 +450,59 @@ export function createPromptTriggerController(
     return item === undefined ? undefined : ids.part("option", item.value);
   };
 
+  const place = (caret: Rect, popup: SizeLike, viewport: SizeLike) => {
+    if (!open()) return;
+    const anchor = {
+      x: caret.left,
+      y: caret.top,
+      width: Math.max(caret.width, 1),
+      height: caret.height,
+    };
+    const offset = 4;
+    const padding = 8;
+    const roomBelow =
+      viewport.height - (caret.top + caret.height + offset) - padding >= popup.height;
+    const roomAbove = caret.top - offset - padding >= popup.height;
+    const placement = roomBelow || !roomAbove ? "bottom-start" : "top-start";
+    const position = computeFloatingPosition(anchor, popup, {
+      placement,
+      offset,
+      viewport,
+      padding,
+    });
+    const before = store.getState().position;
+    if (
+      before?.x === position.x &&
+      before.y === position.y &&
+      before.placement === position.placement
+    )
+      return;
+    updateStore(store, { position });
+  };
+
   return {
     ...baseController(store),
     detect,
     close,
     highlight,
     choose,
-    place: (caret, popup, viewport) => {
-      if (!open()) return;
-      const anchor = {
-        x: caret.left,
-        y: caret.top,
-        width: Math.max(caret.width, 1),
-        height: caret.height,
-      };
-      const offset = 4;
-      const padding = 8;
-      const roomBelow =
-        viewport.height - (caret.top + caret.height + offset) - padding >= popup.height;
-      const roomAbove = caret.top - offset - padding >= popup.height;
-      const placement = roomBelow || !roomAbove ? "bottom-start" : "top-start";
-      const position = computeFloatingPosition(anchor, popup, {
-        placement,
-        offset,
-        viewport,
-        padding,
-      });
-      const before = store.getState().position;
-      if (
-        before?.x === position.x &&
-        before.y === position.y &&
-        before.placement === position.placement
-      )
-        return;
-      updateStore(store, { position });
+    place,
+    placeAt(popup) {
+      if (!open() || field == null) return;
+      const caret = (options.measureCaret ?? caretRect)(field);
+      const box = popup as { getBoundingClientRect?: () => { width: number; height: number } };
+      if (caret === undefined || typeof box?.getBoundingClientRect !== "function") return;
+      const { width, height } = box.getBoundingClientRect();
+      const view = (
+        popup as { ownerDocument?: { defaultView?: { innerWidth: number; innerHeight: number } } }
+      ).ownerDocument?.defaultView;
+      place(
+        caret,
+        { width, height },
+        { width: view?.innerWidth ?? 0, height: view?.innerHeight ?? 0 },
+      );
     },
+    getItem: (index) => getItems()[index],
     syncResults: () => {
       if (open() && resultText() !== lastSaid && cancelAnnounce === undefined) announceSoon();
     },

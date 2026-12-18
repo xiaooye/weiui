@@ -1,63 +1,133 @@
-import {
-  Children,
-  cloneElement,
-  forwardRef,
-  type HTMLAttributes,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+// Generated from packages/core/src/blueprint/components/card.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 1af1c6bdebcad678
+"use client";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Card content — typically CardHeader, CardBody, and CardFooter. */
-  children: ReactNode;
-  /** Visual style. Defaults to `elevated`. */
+/** The classes of Card's variants, by prop and value. */
+const cardVariants = {
+  variant: { elevated: "", outlined: "wui-card--outlined", filled: "wui-card--filled" },
+} as const;
+
+export interface CardProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "variant"> {
   variant?: "elevated" | "outlined" | "filled";
-  /** When true, clones the single child element and forwards the card class/props. */
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
   asChild?: boolean;
 }
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ children, variant = "elevated", asChild = false, className, ...props }, ref) => {
-    const classes = cn("wui-card", variant !== "elevated" && `wui-card--${variant}`, className);
-
-    if (asChild && isValidElement(children)) {
-      const child = Children.only(children) as ReactElement<Record<string, unknown>>;
-      const childProps = child.props ?? {};
-      return cloneElement(child, {
-        ...props,
-        ref,
-        className: cn(classes, childProps.className as string | undefined),
-      });
-    }
-
-    return (
-      <div ref={ref} className={classes} {...props}>
+export const Card = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, CardProps>(function Card(
+    { variant = "elevated", asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = {
+      ...semanticPart("card", "root", { variant }),
+      ...rest,
+      className: cn("wui-card", cardVariants.variant[variant], className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
         {children}
       </div>
     );
-  },
+  }),
+  { displayName: "Card" },
 );
-Card.displayName = "Card";
 
-export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-card__header", className)} {...props} />
-  ),
-);
-CardHeader.displayName = "CardHeader";
+export interface CardHeaderProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
 
-export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-card__content", className)} {...props} />
-  ),
+export const CardHeader = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, CardHeaderProps>(function CardHeader(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-card__header", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "CardHeader" },
 );
-CardContent.displayName = "CardContent";
 
-export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-card__footer", className)} {...props} />
-  ),
+export interface CardContentProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const CardContent = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, CardContentProps>(function CardContent(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-card__content", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "CardContent" },
 );
-CardFooter.displayName = "CardFooter";
+
+export interface CardFooterProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const CardFooter = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, CardFooterProps>(function CardFooter(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-card__footer", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "CardFooter" },
+);

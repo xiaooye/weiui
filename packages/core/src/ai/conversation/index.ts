@@ -22,6 +22,7 @@ export {
   type CodeFenceBlock,
   type CodeNode,
   type EmphasisNode,
+  fenceCode,
   type HeadingBlock,
   type ImageNode,
   type ImageTextNode,
@@ -41,6 +42,8 @@ export {
   type TableRow,
   type TextNode,
   type ThematicBreakBlock,
+  tableCellAlign,
+  tightItemInlines,
 } from "./markdown";
 export {
   createMessageController,

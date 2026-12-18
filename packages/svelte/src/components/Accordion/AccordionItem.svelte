@@ -1,11 +1,22 @@
+<!-- Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated c63a73cd029bb26f -->
 <script lang="ts">
-import { accordionContext, accordionItemContext } from "./context.ts";
-import type { AccordionItemProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { useSync } from "../../binding/page.svelte.ts";
+import { AccordionContext, AccordionItemContext } from "./context.ts";
+import { type AccordionItemProps } from "./types.ts";
 
-let { value, disabled = false, class: className, children, ...rest }: AccordionItemProps = $props();
-
-const accordion = accordionContext.get("AccordionItem");
-accordionItemContext.set({
+let {
+  value,
+  disabled = false,
+  open,
+  children,
+  child,
+  class: className,
+  ...rest
+}: AccordionItemProps = $props();
+const root = AccordionContext.get("AccordionItem");
+AccordionItemContext.set({
   get value() {
     return value;
   },
@@ -13,10 +24,19 @@ accordionItemContext.set({
     return disabled;
   },
 });
-
-const item = $derived(accordion.part((c) => c.getItemProps(value, disabled), rest));
+useSync(
+  () => [value, open] as const,
+  (value) => root.controller.setItemOpen(...value),
+);
 </script>
 
-<div {...item} class={["wui-accordion__item", className]}>
-  {@render children?.()}
-</div>
+{#if child}
+  {@render child({ props: { ...partProps(root.controller.getItemProps(value, disabled), rest), class: ["wui-accordion__item", className] } })}
+{:else}
+  <div
+    {...partProps(root.controller.getItemProps(value, disabled), rest)}
+    class={["wui-accordion__item", className]}
+  >
+    {@render children?.({ open: root.controller.isExpanded(value) })}
+  </div>
+{/if}

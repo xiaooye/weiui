@@ -3,8 +3,12 @@ import {
   createToastController,
   createToasterController,
   createToastQueue,
+  type PageToast,
   type ToastEntry,
   type ToastOptions,
+  toast,
+  toastQueue,
+  toastWords,
 } from "../index";
 
 /** A clock and timers a test moves by hand. */
@@ -93,6 +97,116 @@ describe("toast queue", () => {
   });
 });
 
+describe("the page's toasts", () => {
+  it("toast() and its variants add to the page's queue; dismiss takes one or all away", () => {
+    toast.dismiss();
+    const saved = toast("Saved", { description: "Stored." });
+    toast.success("Done");
+    toast.destructive("Failed");
+    const warned = toast.warning("Careful", { duration: 100 });
+    expect(toastQueue.getToasts().map(({ title, variant }) => [title, variant])).toEqual([
+      ["Saved", "default"],
+      ["Done", "success"],
+      ["Failed", "destructive"],
+      ["Careful", "warning"],
+    ]);
+    expect(toastQueue.getToasts()[0]).toMatchObject({ id: saved, description: "Stored." });
+    expect(toastQueue.getToasts()[3]?.duration).toBe(100);
+    toast.dismiss(warned);
+    expect(toastQueue.getToasts()).toHaveLength(3);
+    toast.dismiss();
+    expect(toastQueue.getToasts()).toEqual([]);
+  });
+
+  it("toast.promise says loading until the promise settles, then its outcome", async () => {
+    vi.useFakeTimers();
+    try {
+      toast.dismiss();
+      let finish: (value: number) => void = () => {};
+      const waited = toast.promise(new Promise<number>((resolve) => (finish = resolve)), {
+        loading: "Saving",
+        success: (value: number) => `Saved ${value}`,
+        error: "Failed",
+      });
+      expect(toastQueue.getToasts()[0]).toMatchObject({
+        title: "Saving",
+        variant: "loading",
+        duration: 0,
+      });
+      finish(3);
+      await waited;
+      expect(toastQueue.getToasts()[0]).toMatchObject({ title: "Saved 3", variant: "success" });
+      vi.advanceTimersByTime(4000);
+      expect(toastQueue.getToasts()).toEqual([]);
+      const failed = toast.promise(Promise.reject(new Error("no")), {
+        loading: "Saving",
+        success: "Saved",
+        error: (error: unknown) => `Failed: ${(error as Error).message}`,
+      });
+      await failed.catch(() => {});
+      expect(toastQueue.getToasts()[0]).toMatchObject({
+        title: "Failed: no",
+        variant: "destructive",
+      });
+      vi.advanceTimersByTime(6000);
+      expect(toastQueue.getToasts()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a toast's words are what its title and description read", () => {
+    const part = (name: string, textContent: string) => ({
+      textContent,
+      focus() {},
+      querySelectorAll: () => [],
+      closest: (): unknown => root,
+      name,
+    });
+    const parts = [part("title", "Saved"), part("description", " Stored. ")];
+    const root = {
+      focus() {},
+      closest: () => null,
+      querySelectorAll: (selector: string) =>
+        parts.filter((each) => selector.includes(`"${each.name}"`)),
+    };
+    expect(toastWords(root)).toBe("Saved Stored.");
+    parts.pop();
+    expect(toastWords(root)).toBe("Saved");
+    expect(toastWords(null)).toBe("");
+  });
+
+  it("a toaster shows the page's queue, or its own, with each toast's place", () => {
+    const queue = createToastQueue<PageToast<unknown>>();
+    const toaster = createToasterController({ queue });
+    const heard = vi.fn();
+    const stop = toaster.subscribe(heard);
+    const first = queue.add({ title: "A", variant: "default" });
+    const second = queue.add({ title: "B", variant: "success" });
+    expect(heard).toHaveBeenCalledTimes(2);
+    expect(toaster.getState().toasts.map((each) => each.title)).toEqual(["A", "B"]);
+    expect(toaster.getToasts()).toBe(toaster.getState().toasts);
+    // One snapshot until something changes.
+    expect(toaster.getState()).toBe(toaster.getState());
+    expect(toaster.getPlacement(first)).toEqual({ index: 0, total: 2, expanded: false });
+    toaster.getViewportProps().listeners?.mouseenter?.({});
+    expect(toaster.getPlacement(second)).toEqual({ index: 1, total: 2, expanded: true });
+    toaster.dismissalOf(first)();
+    expect(toaster.getToasts().map((each) => each.id)).toEqual([second]);
+    toaster.dismiss(second);
+    expect(toaster.getToasts()).toEqual([]);
+    stop();
+    queue.add({ title: "C", variant: "default" });
+    expect(heard).toHaveBeenCalledTimes(5);
+
+    toast.dismiss();
+    const page = createToasterController();
+    toast("On the page");
+    expect(page.getToasts().map((each) => each.title)).toEqual(["On the page"]);
+    toast.dismiss();
+  });
+});
+
 describe("toaster", () => {
   it("is a named region at its position, spread out while the pointer is over it", () => {
     const toaster = createToasterController({ position: "top-left" });
@@ -111,6 +225,33 @@ describe("toaster", () => {
     expect(createToasterController().getViewportProps().attributes?.["data-position"]).toBe(
       "bottom-right",
     );
+  });
+
+  it("says each polite toast through its announcer, a live region on the page before the toast", () => {
+    const toaster = createToasterController();
+    expect(toaster.getAnnouncerProps().attributes).toMatchObject({
+      "data-wui-component": "toast",
+      "data-part": "announcer",
+      "aria-live": "polite",
+      "aria-atomic": "true",
+    });
+    // No role: the toasts are the region's statuses; this only speaks for them.
+    expect(toaster.getAnnouncerProps().attributes?.role).toBeUndefined();
+    expect(toaster.getState().announcement).toBe("");
+    toaster.announce("  Saved   Your changes are stored. ");
+    expect(toaster.getState().announcement).toBe("Saved Your changes are stored.");
+    // The same words again still change what it holds, so that they are said again.
+    const again = toaster.announce("Saved Your changes are stored.");
+    expect(toaster.getState().announcement).toBe("Saved Your changes are stored.\u00a0");
+    toaster.announce("");
+    expect(toaster.getState().announcement).toBe("Saved Your changes are stored.\u00a0");
+    // Taken back as its toast goes, unless another toast's words are said by then.
+    again();
+    expect(toaster.getState().announcement).toBe("");
+    const first = toaster.announce("First");
+    toaster.announce("Second");
+    first();
+    expect(toaster.getState().announcement).toBe("Second");
   });
 });
 
@@ -185,16 +326,16 @@ describe("toast: timer", () => {
     time.advance(500);
     const inside = {};
     const root = { contains: (node: unknown) => node === inside };
-    listeners()?.focus?.({});
+    listeners()?.focusin?.({});
     listeners()?.mouseenter?.({});
     listeners()?.mouseleave?.({});
     // Focus moving within the toast keeps it still.
     const within = { currentTarget: root, relatedTarget: inside };
     const away = { currentTarget: root, relatedTarget: null };
-    listeners()?.blur?.(within);
+    listeners()?.focusout?.(within);
     time.advance(10_000);
     expect(onDismiss).not.toHaveBeenCalled();
-    listeners()?.blur?.(away);
+    listeners()?.focusout?.(away);
     time.advance(500);
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
@@ -250,6 +391,20 @@ describe("toast: swipe", () => {
     expect(tap.onDismiss).not.toHaveBeenCalled();
   });
 
+  it("takes the pointer only once a press moves, so a click on its close button lands there", () => {
+    const { onDismiss, listeners } = shown();
+    const down = pointer("down", 0, 0, 0);
+    listeners()?.pointerdown?.(down);
+    listeners()?.pointerup?.({ ...pointer("up", 0, 0, 5), currentTarget: down.currentTarget });
+    expect(down.currentTarget.setPointerCapture).not.toHaveBeenCalled();
+    expect(onDismiss).not.toHaveBeenCalled();
+    const drag = shown();
+    const target = pointer("down", 0, 0, 0).currentTarget;
+    drag.listeners()?.pointerdown?.({ ...pointer("down", 0, 0, 0), currentTarget: target });
+    drag.listeners()?.pointermove?.({ ...pointer("move", 0, 40, 400), currentTarget: target });
+    expect(target.setPointerCapture).toHaveBeenCalledWith(1);
+  });
+
   it("cannot be swiped by a secondary mouse button, nor when less motion is asked for", () => {
     const right = shown();
     const secondary = { ...pointer("down", 0, 0, 0), pointerType: "mouse", button: 2 };
@@ -276,7 +431,8 @@ describe("toast: parts", () => {
     const { toast } = shown();
     const front = toast.getRootProps({ index: 2, total: 3, expanded: false });
     expect(front.attributes?.role).toBe("status");
-    expect(front.attributes?.["aria-live"]).toBe("polite");
+    // Added already holding its words, it would not be read: the toaster's announcer says them.
+    expect(front.attributes?.["aria-live"]).toBe("off");
     expect(front.style).toEqual({
       transform: "translateY(0px) scale(1)",
       opacity: 1,
@@ -284,7 +440,7 @@ describe("toast: parts", () => {
     });
     expect(toast.getRootProps({ index: 0, total: 3, expanded: false }).style).toEqual({
       transform: "translateY(-8px) scale(0.92)",
-      opacity: 0.85,
+      opacity: 1,
       "z-index": 98,
     });
     expect(toast.getRootProps({ index: 0, total: 3, expanded: true }).style).toBeUndefined();

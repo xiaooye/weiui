@@ -47,6 +47,18 @@
       "types": "./dist/dom.d.ts",
       "import": "./dist/dom.js"
     },
+    "./environment": {
+      "types": "./dist/environment.d.ts",
+      "import": "./dist/environment.js"
+    },
+    "./locales/ar": {
+      "types": "./dist/locales/ar.d.ts",
+      "import": "./dist/locales/ar.js"
+    },
+    "./locales/zh-CN": {
+      "types": "./dist/locales/zh-CN.d.ts",
+      "import": "./dist/locales/zh-CN.js"
+    },
     "./registry": {
       "types": "./dist/registry.d.ts",
       "import": "./dist/registry.js"
@@ -62,7 +74,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node ./scripts/fix-esm-specifiers.mjs",
-    "test": "vitest run src/__tests__",
+    "test": "node ../../scripts/vitest-guard.mjs src/__tests__",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

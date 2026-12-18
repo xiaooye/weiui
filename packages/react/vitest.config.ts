@@ -14,6 +14,14 @@ export default defineConfig({
         replacement: fileURLToPath(new URL("../core/src/ai/index.ts", import.meta.url)),
       },
       {
+        find: /^@weiui\/core\/environment$/,
+        replacement: fileURLToPath(new URL("../core/src/environment.ts", import.meta.url)),
+      },
+      {
+        find: /^@weiui\/core\/locales\/(.+)$/,
+        replacement: fileURLToPath(new URL("../core/src/locales/$1.ts", import.meta.url)),
+      },
+      {
         find: /^@weiui\/core\/spec$/,
         replacement: fileURLToPath(new URL("../core/src/spec/index.ts", import.meta.url)),
       },

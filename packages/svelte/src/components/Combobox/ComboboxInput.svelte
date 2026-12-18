@@ -1,32 +1,19 @@
+<!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated f140357a136fb054 -->
 <script lang="ts">
-import { createAttachmentKey } from "svelte/attachments";
-import { comboboxContext } from "./context.ts";
-import type { ComboboxInputProps } from "./types.ts";
+import { partProps, withListener } from "../../binding/core.svelte.ts";
+import { ComboboxContext } from "./context.ts";
+import { type ComboboxInputProps } from "./types.ts";
 
-let { oninput, class: className, ...rest }: ComboboxInputProps = $props();
-
-const combobox = comboboxContext.get("ComboboxInput");
-const attach = createAttachmentKey();
-// One function for the life of the part: a new one would detach and attach again on every change.
-const register = (element: HTMLElement) => {
-  combobox.input = element;
-  return () => {
-    combobox.input = undefined;
-  };
-};
-
-const props = $derived({
-  ...combobox.part((c) => c.getInputProps(), {
-    type: "text",
-    ...rest,
-    // Core keeps what was typed, unless the consumer's own handler prevented it.
-    oninput: (event: Event & { currentTarget: HTMLInputElement }) => {
-      oninput?.(event);
-      if (!event.defaultPrevented) combobox.controller.setInputValue(event.currentTarget.value);
-    },
-  }),
-  [attach]: register,
-});
+let { class: className, ...rest }: ComboboxInputProps = $props();
+const root = ComboboxContext.get("ComboboxInput");
 </script>
 
-<input {...props} class={["wui-combobox__input", className]} />
+<input
+  {...partProps(root.controller.getInputProps(), withListener({ type: "text", ...rest }, "oninput", (event: Event) => {
+  if (event.defaultPrevented) return;
+  root.controller.setInputValue((event.currentTarget as HTMLInputElement).value);
+  }))}
+  bind:this={root.inputElement}
+  class={["wui-combobox__input", className]}
+/>

@@ -1,258 +1,400 @@
+// Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 1416364f96c98930
 "use client";
-import { partSelector } from "@weiui/core";
-import { type FocusEvent, forwardRef, type ReactNode, useCallback, useEffect, useRef } from "react";
-import { useFloatingMenu } from "../../headless";
+import {
+  announceFormValue,
+  type CalendarMode,
+  type CalendarRange,
+  type CalendarWeekday,
+  type DatePickerController,
+  type DatePickerPreset,
+  fieldValidityProps,
+  formFieldInvalid,
+  formValueText,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useMemo,
+  useRef,
+} from "react";
 import { useDatePicker } from "../../headless/components/DatePicker/use-date-picker";
-import { useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useReturnFocus } from "../../headless/hooks/use-return-focus";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useFocusApply, useFollowing } from "../../headless/hooks/use-page";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
-import { Calendar } from "../Calendar";
-import { Portal } from "../Portal";
+import { Calendar } from "../Calendar/Calendar";
 
-export interface DatePickerPreset {
-  label: string;
-  value: Date | [Date, Date];
-}
+/** What DatePicker gives its parts: a new object each render, so that each reads the controller afresh. */
+const DatePickerContext = /* @__PURE__ */ createContext<{
+  readonly controller: DatePickerController;
+  readonly control: RefObject<HTMLDivElement | null>;
+  readonly inputWrapper: RefObject<HTMLDivElement | null>;
+  readonly trigger: RefObject<HTMLButtonElement | null>;
+  readonly mode: CalendarMode;
+  readonly min: Date | undefined;
+  readonly max: Date | undefined;
+  readonly isDateDisabled: ((date: Date) => boolean) | undefined;
+  readonly variant: "trigger" | "input";
+  readonly presets: readonly DatePickerPreset[] | undefined;
+  readonly firstDayOfWeek: CalendarWeekday;
+  readonly monthChoice: boolean;
+  readonly locale: string | undefined;
+} | null>(null);
 
-export interface DatePickerProps {
-  /** Controlled date value in single-mode. Pair with onValueChange. */
-  value?: Date;
-  /** Uncontrolled initial value in single-mode. Ignored when `value` is set. */
-  defaultValue?: Date;
-  /** Called when the selected date changes in single-mode. */
-  onValueChange?: (date: Date | null) => void;
-  /** Placeholder text shown when empty. */
-  placeholder?: string;
-  /** Disables interaction and applies the disabled styling. */
-  disabled?: boolean;
-  /** Earliest selectable date. Dates before this are disabled. */
-  minDate?: Date;
-  /** Latest selectable date. Dates after this are disabled. */
-  maxDate?: Date;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-  /** Accessible label for the date picker. */
-  label?: string;
-  /** BCP 47 locale tag. Defaults to "en-US". */
-  locale?: string;
-  /** 0=Sunday ... 6=Saturday. Defaults to 0. */
-  firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Optional predicate to disable arbitrary dates in the calendar. */
-  isDateDisabled?: (date: Date) => boolean;
-  /** Visual variant. `trigger` is button-style, `input` exposes a typed input. */
-  variant?: "trigger" | "input";
-  /** "single" for a single date, "range" for start+end tuple. */
-  mode?: "single" | "range";
-  /** Range-mode value. */
-  range?: [Date | null, Date | null];
-  /** Fires in range mode when a complete range is selected. */
+export interface DatePickerProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "clearable"
+    | "defaultValue"
+    | "disabled"
+    | "firstDayOfWeek"
+    | "form"
+    | "isDateDisabled"
+    | "label"
+    | "locale"
+    | "max"
+    | "min"
+    | "mode"
+    | "monthChoice"
+    | "name"
+    | "onRangeChange"
+    | "onValueChange"
+    | "placeholder"
+    | "presets"
+    | "range"
+    | "topSlot"
+    | "value"
+    | "variant"
+  > {
+  mode?: CalendarMode;
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: Date | null;
+  /** The chosen date at first, when the picker holds it itself. */
+  defaultValue?: Date | null;
+  /** The owner's span, in range mode, for an owner that holds it itself. */
+  range?: CalendarRange;
+  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
   onRangeChange?: (range: [Date, Date]) => void;
-  /** Preset chips rendered above the calendar. */
-  presets?: DatePickerPreset[];
-  /** Shows a clear button that resets the value. */
+  disabled?: boolean;
+  /** Names the trigger, or the field. */
+  label?: string;
+  /** Offers a button that clears the date. */
   clearable?: boolean;
-  /** Enables year + month dropdowns in the calendar header. */
-  showYearMonthDropdowns?: boolean;
-  /** Form field name. Renders a hidden input for form submit. */
+  /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
+  min?: Date;
+  /** The latest date that can be chosen, by the day. */
+  max?: Date;
+  /** A rule ruling out any other date: typed text for one is not taken either. */
+  isDateDisabled?: (date: Date) => boolean;
+  /**
+   * `trigger`: a button reading the date. `input`: a field the date is typed into, popping up the
+   * calendar as it takes focus.
+   */
+  variant?: "trigger" | "input";
+  /** What the button or the field reads with no date. Default: the strings table's. */
+  placeholder?: string;
+  /** Dates (or spans) offered above the calendar, each a button that sets it. */
+  presets?: readonly DatePickerPreset[];
+  /** The weekday the calendar's rows start on. Default: Sunday. */
+  firstDayOfWeek?: CalendarWeekday;
+  /** The calendar offers the month and the year as two choices. */
+  monthChoice?: boolean;
+  /** The name the date is submitted under with a form, as `YYYY-MM-DD`. */
   name?: string;
-  /** Custom content slot above the calendar. */
+  /** The ID of the form the date is submitted with, when not the one it is in. */
+  form?: string;
+  /** The BCP 47 locale its date and calendar follow. Default: the provider's. */
+  locale?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: Date | null) => void;
+  /** The content of its `topSlot` slot. */
   topSlot?: ReactNode;
+  children?: ReactNode;
 }
 
-export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
-  (
+export const DatePicker = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, DatePickerProps>(function DatePicker(
     {
+      mode = "single",
       value,
       defaultValue,
-      onValueChange,
-      placeholder = "Select date...",
-      disabled,
-      minDate,
-      maxDate,
-      className,
+      range,
+      onRangeChange,
+      disabled = false,
       label,
-      locale = "en-US",
-      firstDayOfWeek,
+      clearable = false,
+      min,
+      max,
       isDateDisabled,
       variant = "trigger",
-      mode = "single",
-      range,
-      onRangeChange,
+      placeholder,
       presets,
-      clearable,
-      showYearMonthDropdowns,
+      firstDayOfWeek = 0,
+      monthChoice = false,
       name,
+      form,
+      locale,
+      onValueChange,
       topSlot,
+      children,
+      className,
+      ...rest
     },
     ref,
-  ) => {
+  ) {
+    const weiui = useWeiUI();
+    const { strings: datePickerStrings } = useStrings("datePicker");
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const controlRef = useRef<HTMLDivElement>(null);
+    const inputWrapperRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const elementRef = useRef<HTMLDivElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
     const controller = useDatePicker({
+      id: rest.id,
+      mode,
       value,
       defaultValue,
       onValueChange,
-      disabled,
-      label,
-      locale,
-      mode,
       range,
       onRangeChange,
+      disabled,
+      label,
       clearable,
-      minDate,
-      maxDate,
+      min,
+      max,
       isDateDisabled,
+      locale: locale ?? weiui.locale,
     });
-    const open = controller.isOpen();
+    useFormReset(formAnchorRef, () => controller.reset());
+    useFocusApply(!(controller.getState().focusPending === null), () =>
+      controller.applyFocus(elementRef.current),
+    );
+    const effect0 = formValueText(controller.getHiddenInputProps(name)?.attributes?.value);
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    return (
+      <DatePickerContext.Provider
+        value={{
+          controller,
+          control: controlRef,
+          inputWrapper: inputWrapperRef,
+          trigger: triggerRef,
+          mode: mode,
+          min: min,
+          max: max,
+          isDateDisabled: isDateDisabled,
+          variant: variant,
+          presets: presets,
+          firstDayOfWeek: firstDayOfWeek,
+          monthChoice: monthChoice,
+          locale: locale,
+        }}
+      >
+        <div
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-date-picker", className)}
+        >
+          <div ref={controlRef}>
+            {variant === "input" ? (
+              <div ref={inputWrapperRef} className="wui-date-picker__input-wrapper">
+                <input
+                  {...domProps<ComponentPropsWithoutRef<"input">>(
+                    fieldValidityProps(
+                      controller.getInputProps(),
+                      field,
+                      formFieldInvalid(formContext, name),
+                    ),
+                    {
+                      placeholder: placeholder ?? datePickerStrings.placeholder,
+                      onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                        controller.input(
+                          (
+                            event.currentTarget as
+                              | HTMLInputElement
+                              | HTMLTextAreaElement
+                              | HTMLSelectElement
+                          ).value,
+                        );
+                      },
+                    },
+                  )}
+                  className="wui-date-picker__input"
+                />
+                {controller.canClear() ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(controller.getClearProps())}
+                    className="wui-date-picker__clear"
+                  >
+                    {"×"}
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <div className="wui-date-picker__trigger-row">
+                <button
+                  ref={triggerRef}
+                  {...domProps<ComponentPropsWithoutRef<"button">>(
+                    fieldValidityProps(
+                      controller.getTriggerProps(),
+                      field,
+                      formFieldInvalid(formContext, name),
+                    ),
+                  )}
+                  className="wui-date-picker__trigger"
+                >
+                  {!(controller.getText() === "") ? (
+                    controller.getText()
+                  ) : (
+                    <span className="wui-date-picker__placeholder">
+                      {placeholder ?? datePickerStrings.placeholder}
+                    </span>
+                  )}
+                </button>
+                {controller.canClear() ? (
+                  <button
+                    {...domProps<ComponentPropsWithoutRef<"button">>(controller.getClearProps())}
+                    className="wui-date-picker__clear"
+                  >
+                    {"×"}
+                  </button>
+                ) : null}
+              </div>
+            )}
+            {name != null ? (
+              <input
+                {...domProps<ComponentPropsWithoutRef<"input">>(
+                  controller.getHiddenInputProps(name),
+                  { form },
+                )}
+              />
+            ) : null}
+            <input
+              ref={formAnchorRef}
+              data-wui-component="date-picker"
+              data-part="hiddenInput"
+              data-wui-name={name}
+              data-wui-control={
+                variant === "input"
+                  ? controller.getInputProps()?.attributes?.id
+                  : controller.getTriggerProps()?.attributes?.id
+              }
+              type="hidden"
+              form={form}
+              tabIndex={-1}
+              aria-hidden="true"
+              autoComplete="off"
+              disabled={false}
+              value={formValueText(controller.getHiddenInputProps(name)?.attributes?.value)}
+              onChange={keepTyped}
+            />
+            {controller.isOpen() ? <DatePickerContent>{topSlot}</DatePickerContent> : null}
+          </div>
+        </div>
+      </DatePickerContext.Provider>
+    );
+  }),
+  { displayName: "DatePicker" },
+);
 
-    const { refs, floatingStyles } = useFloatingMenu({
-      open,
-      side: "bottom",
-      align: "start",
-      offsetPx: 4,
-      collisionPadding: 8,
+/** The popup, which the date picker renders itself while open: its presets, then the calendar. */
+export interface DatePickerContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  children?: ReactNode;
+}
+
+/** The popup, which the date picker renders itself while open: its presets, then the calendar. */
+export const DatePickerContent = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, DatePickerContentProps>(function DatePickerContent(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DatePickerContext), "DatePicker", "DatePickerContent");
+    const controller = root.controller;
+    const contentRef = useRef<HTMLDivElement>(null);
+    const inputWrapperRef = root.inputWrapper;
+    const triggerRef = root.trigger;
+    const controlRef = root.control;
+    const overlay = useOutsidePress([contentRef, controlRef], controller, controller.isOpen());
+    useOverlayLayer(contentRef, controller.isOpen(), {
+      anchor: root.variant === "input" ? inputWrapperRef : triggerRef,
+      measure: true,
+      offset: 4,
     });
-
-    const controlRef = useRef<HTMLDivElement>(null);
-    const contentRef = useRef<HTMLDivElement | null>(null);
-    const triggerRef = useRef<HTMLButtonElement | null>(null);
-    const setContent = useCallback(
-      (element: HTMLDivElement | null) => {
-        contentRef.current = element;
-        refs.setFloating(element);
-      },
-      [refs],
-    );
-    const setTrigger = useCallback(
-      (element: HTMLButtonElement | null) => {
-        triggerRef.current = element;
-        refs.setReference(element);
-      },
-      [refs],
-    );
-
-    // The trigger and the field are the picker's own: their click is what opens and closes it.
-    useOutsidePress([contentRef, controlRef], controller, open);
-    // The trigger hands focus over to the popup and takes it back.
-    useReturnFocus(open && variant === "trigger", contentRef, triggerRef);
-
-    // The field keeps focus while the popup is open, unless the keyboard goes into the calendar
-    // (ArrowDown): Core counts those asks, and the page moves focus to the calendar's day.
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const refocusing = useRef(false);
-    const entry = controller.getState().calendarEntry;
-    useEffect(() => {
-      if (entry === 0) return;
-      const day = contentRef.current?.querySelector<HTMLElement>(
-        `${partSelector("calendar", "day")}[tabindex="0"]`,
-      );
-      day?.focus();
-    }, [entry]);
-    // ... and Escape, or a day picked, closes the popup and gives focus back to the field, which
-    // must not open the popup again as it takes it.
-    useEffect(() => {
-      const popup = contentRef.current;
-      if (!open || variant !== "input" || popup === null) return;
-      return () => {
-        const focused = document.activeElement;
-        if (focused === null || focused === document.body || popup.contains(focused)) {
-          refocusing.current = true;
-          inputRef.current?.focus();
-          refocusing.current = false;
-        }
-      };
-    }, [open, variant]);
-
-    const [start, end] = controller.getRange();
-    const clear = controller.canClear() && (
-      <button {...domProps(controller.getClearProps())} className="wui-date-picker__clear">
-        &times;
-      </button>
-    );
-
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
+    const nameRef = useOverlayNameRef<HTMLDivElement>("DatePicker", undefined, setRef);
+    const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
     return (
       <div
-        ref={ref}
-        {...domProps(controller.getRootProps())}
-        className={cn("wui-date-picker", className)}
+        ref={nameRef}
+        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(), rest)}
+        className={cn("wui-date-picker__dropdown", className)}
       >
-        <div ref={controlRef}>
-          {variant === "input" ? (
-            <div ref={refs.setReference} className="wui-date-picker__input-wrapper">
-              <input
-                ref={inputRef}
-                {...domProps(controller.getInputProps(), {
-                  placeholder,
-                  // Taking focus back from the popup is no ask to open it.
-                  onFocus: (event: FocusEvent<HTMLInputElement>) => {
-                    if (refocusing.current) event.preventDefault();
-                  },
-                })}
-                // React names the event of each keystroke `onChange`; Core keeps what was typed.
-                onChange={(event) => controller.input(event.currentTarget.value)}
-                className="wui-date-picker__input"
-              />
-              {clear}
-            </div>
-          ) : (
-            <div className="wui-date-picker__trigger-row">
-              <button
-                ref={setTrigger}
-                {...domProps(controller.getTriggerProps())}
-                className="wui-date-picker__trigger"
-              >
-                {controller.getText() || (
-                  <span className="wui-date-picker__placeholder">{placeholder}</span>
-                )}
-              </button>
-              {clear}
-            </div>
-          )}
-          {name && <input {...domProps(controller.getHiddenInputProps(name))} />}
-          {open && (
-            <Portal>
-              <div
-                ref={setContent}
-                {...domProps(controller.getContentProps(), { style: floatingStyles })}
-                className="wui-date-picker__dropdown"
-              >
-                {topSlot}
-                {presets && presets.length > 0 && (
-                  <div
-                    {...domProps(controller.getPresetsProps())}
-                    className="wui-date-picker__presets"
-                  >
-                    {presets.map((preset) => (
-                      <button
-                        key={preset.label}
-                        {...domProps(controller.getPresetProps(preset.value))}
-                        className="wui-date-picker__preset"
-                      >
-                        {preset.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <Calendar
-                  value={mode === "single" ? (controller.getValue() ?? undefined) : undefined}
-                  range={mode === "range" ? [start, end] : undefined}
-                  mode={mode}
-                  // Opened from the trigger, focus goes to the chosen day, or today.
-                  autoFocus={variant === "trigger"}
-                  onValueChange={controller.choose}
-                  onRangeChange={controller.chooseRange}
-                  minDate={minDate}
-                  maxDate={maxDate}
-                  locale={locale}
-                  firstDayOfWeek={firstDayOfWeek}
-                  isDateDisabled={isDateDisabled}
-                  showYearMonthDropdowns={showYearMonthDropdowns}
-                />
-              </div>
-            </Portal>
-          )}
-        </div>
+        {content}
+        {!((root.presets ?? []).length === 0) ? (
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getPresetsProps())}
+            className="wui-date-picker__presets"
+          >
+            {(root.presets ?? []).map((preset) => (
+              <Fragment key={preset.label}>
+                <button
+                  {...domProps<ComponentPropsWithoutRef<"button">>(
+                    controller.getPresetProps(preset.value),
+                  )}
+                  className="wui-date-picker__preset"
+                >
+                  {preset.label}
+                </button>
+              </Fragment>
+            ))}
+          </div>
+        ) : null}
+        <Calendar
+          value={controller.getValue()}
+          range={controller.getRange()}
+          mode={root.mode}
+          locale={root.locale}
+          autoFocus={!(root.variant === "input")}
+          min={root.min}
+          max={root.max}
+          isDateDisabled={root.isDateDisabled}
+          firstDayOfWeek={root.firstDayOfWeek}
+          monthChoice={root.monthChoice}
+          onValueChange={controller.choose}
+          onRangeChange={controller.chooseRange}
+        />
       </div>
     );
-  },
+  }),
+  { displayName: "DatePickerContent" },
 );
-DatePicker.displayName = "DatePicker";

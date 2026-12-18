@@ -1,70 +1,102 @@
+<!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 13f95630c10f6848 -->
 <script lang="ts">
 import { createComboboxController } from "@weiui/core";
-import { bindController } from "../../binding.svelte.ts";
-import { ListboxOptions } from "../../listbox.svelte.ts";
-import { comboboxContext } from "./context.ts";
-import type { ComboboxProps } from "./types.ts";
+import { Collection } from "../../binding/collection.svelte.ts";
+import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
+import { useWeiUI } from "../../binding/provider.svelte.ts";
+import { ComboboxContext, ComboboxItems } from "./context.ts";
+import { type ComboboxProps } from "./types.ts";
 
 let {
-  defaultValue = "",
-  value = $bindable(),
-  onValueChange,
-  defaultInputValue,
   inputValue = $bindable(),
-  onInputValueChange,
-  onOpenChange,
+  defaultInputValue,
+  filter,
+  openOnFocus = true,
+  autoHighlight = false,
+  disabled = false,
+  id,
+  value = $bindable(),
+  defaultValue,
+  open = $bindable(),
+  loop = true,
   name,
   required = false,
-  id,
-  class: className,
+  form,
+  onInputValueChange,
+  onValueChange,
+  onOpenChange,
   children,
+  class: className,
   ...rest
 }: ComboboxProps = $props();
-
-const uid = $props.id();
-const combobox = bindController(() =>
+const env = useWeiUI();
+const generatedId = $props.id();
+let inputElement: HTMLElement | null = $state(null);
+const inputValueModel = ownerModel(
+  () => inputValue,
+  (next) => (inputValue = next),
+);
+const valueModel = ownerModel(
+  () => value,
+  (next) => (value = next),
+);
+const openModel = ownerModel(
+  () => open,
+  (next) => (open = next),
+  true,
+);
+const items = new Collection("declared", (items) => binding.controller.syncItems(items));
+ComboboxItems.set(items);
+const binding = bindController(() =>
   createComboboxController({
-    id: id ?? `combobox-${uid}`,
-    defaultValue,
-    value: () => value,
-    onValueChange: (next) => {
-      value = next;
-      onValueChange?.(next);
-    },
-    defaultInputValue,
-    inputValue: () => inputValue,
+    inputValue: () => inputValueModel.current,
+    defaultInputValue: defaultInputValue,
     onInputValueChange: (next) => {
-      inputValue = next;
-      onInputValueChange?.(next);
+      const value = next;
+      inputValueModel.set(value);
+      onInputValueChange?.(value);
     },
-    onOpenChange: (next) => onOpenChange?.(next),
-    openOnFocus: true,
+    filter: () => filter,
+    openOnFocus: () => openOnFocus,
+    autoHighlight: () => autoHighlight,
+    disabled: () => disabled,
+    id: id ?? generatedId,
+    value: () => valueModel.current,
+    defaultValue: defaultValue,
+    onValueChange: (next) => {
+      const value = next;
+      valueModel.set(value);
+      onValueChange?.(value);
+    },
+    open: () => openModel.current,
+    onOpenChange: (next) => {
+      const value = next;
+      openModel.set(value);
+      onOpenChange?.(value);
+    },
+    closedContent: "unmounted",
+    loop: () => loop,
+    locale: () => env.locale(),
+    strings: () => env.strings("combobox"),
   }),
 );
-const options = new ListboxOptions("combobox", combobox.controller);
-let input: HTMLElement | undefined = $state();
-
-comboboxContext.set({
-  ...combobox,
-  get state() {
-    return combobox.state;
-  },
-  options,
-  get input() {
-    return input;
-  },
-  set input(element) {
-    input = element;
-  },
-});
-
-const root = $derived(combobox.part((c) => c.getRootProps(), rest));
-const hiddenInput = $derived(
-  name === undefined ? undefined : combobox.part((c) => c.getHiddenInputProps(name, required)),
+ComboboxContext.set(
+  share(binding, {
+    get inputElement() {
+      return inputElement;
+    },
+    set inputElement(element: HTMLElement | null) {
+      inputElement = element;
+    },
+  }),
 );
 </script>
 
-<div {...root} class={["wui-combobox", className]}>
-  {@render children?.()}
-  {#if hiddenInput}<input {...hiddenInput} />{/if}
+<div {...partProps(binding.controller.getRootProps(), rest)} class={["wui-combobox", className]}>
+  {@render children?.({ value: (valueModel.current ?? binding.state.value), inputValue: (inputValueModel.current ?? binding.state.inputValue), open: binding.controller.isOpen() })}{#if name !== undefined}
+    <input
+      {...partProps(binding.controller.getHiddenInputProps(name, required, disabled), { form: form })}
+    />
+  {/if}
 </div>

@@ -1,0 +1,338 @@
+Stack.children: a node's children are its `children`
+Stack.asChild: clones a child element, and a document has none
+Grid.children: a node's children are its `children`
+Grid.asChild: clones a child element, and a document has none
+Container.children: a node's children are its `children`
+Container.asChild: clones a child element, and a document has none
+Card.children: a node's children are its `children`
+Card.asChild: clones a child element, and a document has none
+Card.header.children: a node's children are its `children`
+Card.header.asChild: clones a child element, and a document has none
+Card.content.children: a node's children are its `children`
+Card.content.asChild: clones a child element, and a document has none
+Card.footer.children: a node's children are its `children`
+Card.footer.asChild: clones a child element, and a document has none
+Divider.children: a node's children are its `children`
+Heading.children: a node's children are its `children`
+Text.children: a node's children are its `children`
+Code.children: a node's children are its `children`
+Kbd.children: a node's children are its `children`
+Link.children: a node's children are its `children`
+Link.asChild: clones a child element, and a document has none
+Badge.children: a node's children are its `children`
+Badge.asChild: clones a child element, and a document has none
+Chip.onRemove: a function
+Chip.children: a node's children are its `children`
+Alert.onDismiss: a function
+Alert.action: a slot: a child node fills it
+Alert.children: a node's children are its `children`
+Alert.locale: the document's locale applies
+Alert.strings: no JSON form in the specification
+ProgressBar.children: a node's children are its `children`
+Spinner.children: a node's children are its `children`
+Skeleton.children: a node's children are its `children`
+EmptyState.action: a slot: a child node fills it
+EmptyState.children: a node's children are its `children`
+Avatar.children: a node's children are its `children`
+Button.children: a node's children are its `children`
+Button.asChild: clones a child element, and a document has none
+ButtonGroup.children: a node's children are its `children`
+ButtonGroup.asChild: clones a child element, and a document has none
+Field.success: a union of types a document cannot tell apart
+Field.validate: no JSON form (StandardSchemaV1<unknown, unknown> | undefined)
+Field.children: a node's children are its `children`
+Field.id: ids in the page belong to the host
+Field.label.children: a node's children are its `children`
+Field.description.children: a node's children are its `children`
+Field.description.asChild: clones a child element, and a document has none
+Field.hasDescription: not a prop of Field
+Field.announceError: not a prop of Field
+Field.form: names a form element of the host page
+Field.strings: no JSON form in the specification
+Field.locale: the document's locale applies
+Input.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
+Input.value: its state: bind `value` to data
+Input.defaultValue: its state: bind `value` to data
+Input.onValueChange: a function
+Input.children: a node's children are its `children`
+Input.id: ids in the page belong to the host
+Input.describedBy: not a prop of Input
+Input.field: no JSON form in the specification
+Input.onClear: a function or accessor in the specification
+Input.locale: the document's locale applies
+Input.strings: no JSON form in the specification
+Textarea.value: its state: bind `value` to data
+Textarea.defaultValue: its state: bind `value` to data
+Textarea.onValueChange: a function
+Textarea.children: a node's children are its `children`
+Textarea.id: ids in the page belong to the host
+Textarea.describedBy: not a prop of Textarea
+Textarea.field: no JSON form in the specification
+Textarea.locale: the document's locale applies
+Textarea.strings: no JSON form in the specification
+Checkbox.checked: its state: bind `checked` to data
+Checkbox.defaultChecked: its state: bind `checked` to data
+Checkbox.error: a union of types a document cannot tell apart
+Checkbox.onCheckedChange: a function
+Checkbox.children: a node's children are its `children`
+Checkbox.id: ids in the page belong to the host
+Checkbox.control: not a prop of Checkbox
+Checkbox.field: no JSON form in the specification
+Switch.checked: its state: bind `checked` to data
+Switch.defaultChecked: its state: bind `checked` to data
+Switch.onCheckedChange: a function
+Switch.children: a node's children are its `children`
+Switch.id: ids in the page belong to the host
+Switch.control: not a prop of Switch
+Switch.defaultIndeterminate: not a prop of Switch
+Switch.indeterminate: a function or accessor in the specification
+Switch.field: no JSON form in the specification
+RadioGroup.value: its state: bind `value` to data
+RadioGroup.defaultValue: its state: bind `value` to data
+RadioGroup.onValueChange: a function
+RadioGroup.children: a node's children are its `children`
+RadioGroup.id: ids in the page belong to the host
+RadioGroup.item.children: a node's children are its `children`
+RadioGroup.direction: not a prop of RadioGroup
+Select.children: a node's children are its `children`
+Select.defaultValue: its state: bind `value` to data
+Select.value: its state: bind `value` to data
+Select.onValueChange: a function
+Select.form: names a form element of the host page
+Select.id: ids in the page belong to the host
+Select.item.children: a node's children are its `children`
+Select.open: a function or accessor in the specification
+Select.onOpenChange: a function or accessor in the specification
+Select.closedContent: not a prop of Select/SelectTrigger/SelectValue
+Select.loop: not a prop of Select/SelectTrigger/SelectValue
+Slider.value: its state: bind `value` to data
+Slider.defaultValue: its state: bind `value` to data
+Slider.formatValueText: a function
+Slider.form: names a form element of the host page
+Slider.onValueChange: a function
+Slider.children: a node's children are its `children`
+Slider.id: ids in the page belong to the host
+Slider.measure: a function or accessor in the specification
+Slider.direction: a function or accessor in the specification
+Slider.locale: the document's locale applies
+Slider.strings: no JSON form in the specification
+InputNumber.value: its state: bind `value` to data
+InputNumber.defaultValue: its state: bind `value` to data
+InputNumber.formatOptions: no JSON form (NumberFormatOptions | undefined)
+InputNumber.formatValueText: a function
+InputNumber.form: names a form element of the host page
+InputNumber.locale: the document's locale applies
+InputNumber.onValueChange: a function
+InputNumber.children: a node's children are its `children`
+InputNumber.id: ids in the page belong to the host
+InputNumber.labelledBy: not a prop of InputNumber
+InputNumber.inputId: not a prop of InputNumber
+InputNumber.strings: no JSON form in the specification
+ToggleGroup.value: its state: bind `value` to data
+ToggleGroup.defaultValue: its state: bind `value` to data
+ToggleGroup.form: names a form element of the host page
+ToggleGroup.onValueChange: a function
+ToggleGroup.children: a node's children are its `children`
+ToggleGroup.id: ids in the page belong to the host
+ToggleGroup.item.children: a node's children are its `children`
+ToggleGroup.item.asChild: clones a child element, and a document has none
+ToggleGroup.firstItem: a function or accessor in the specification
+ToggleGroup.direction: not a prop of ToggleGroup
+Tabs.value: its state: bind `value` to data
+Tabs.defaultValue: its state: bind `value` to data
+Tabs.onValueChange: a function
+Tabs.children: a node's children are its `children`
+Tabs.asChild: clones a child element, and a document has none
+Tabs.id: ids in the page belong to the host
+Tabs.list.children: a node's children are its `children`
+Tabs.list.asChild: clones a child element, and a document has none
+Tabs.trigger.children: a node's children are its `children`
+Tabs.trigger.asChild: clones a child element, and a document has none
+Tabs.content.children: a node's children are its `children`
+Tabs.content.asChild: clones a child element, and a document has none
+Accordion.value: its state: bind `value` to data
+Accordion.defaultValue: its state: bind `value` to data
+Accordion.onValueChange: a function
+Accordion.children: a node's children are its `children`
+Accordion.asChild: clones a child element, and a document has none
+Accordion.id: ids in the page belong to the host
+Accordion.item.children: a node's children are its `children`
+Accordion.item.asChild: clones a child element, and a document has none
+Accordion.trigger.children: a node's children are its `children`
+Accordion.content.children: a node's children are its `children`
+Accordion.closedContent: not a prop of Accordion
+UsageMeter.thresholds: no JSON form (UsageThresholds | undefined)
+UsageMeter.children: a node's children are its `children`
+UsageMeter.id: ids in the page belong to the host
+UsageMeter.strings: no JSON form in the specification
+UsageMeter.locale: the document's locale applies
+UsageMeter.announcer: no JSON form in the specification
+UsageMeter.scheduler: a function or accessor in the specification
+UsageMeter.reducedMotion: a function or accessor in the specification
+Combobox.inputValue: the text only filters the items: the choice is the state
+Combobox.defaultInputValue: the text only filters the items: the choice is the state
+Combobox.filter: a function
+Combobox.allowCustomValue: only an item is chosen; AutoComplete takes free text
+Combobox.value: its state: bind `value` to data
+Combobox.defaultValue: its state: bind `value` to data
+Combobox.open: the list opens and closes with the person
+Combobox.options: its items are its item children
+Combobox.form: names a form element of the host page
+Combobox.onInputValueChange: a function
+Combobox.onValueChange: a function
+Combobox.onOpenChange: a function
+Combobox.option: no JSON form (ReactNode | ((scope: { option: CollectionItem; }) => ReactNode))
+Combobox.emptyState: emptyText says it
+Combobox.children: a node's children are its `children`
+Combobox.id: ids in the page belong to the host
+Combobox.component: not a prop of AutoComplete
+Combobox.items: no JSON form in the specification
+Combobox.closedContent: not a prop of AutoComplete
+Combobox.locale: the document's locale applies
+Combobox.strings: no JSON form in the specification
+AutoComplete.inputValue: its state: bind `inputValue` to data
+AutoComplete.defaultInputValue: its state: bind `inputValue` to data
+AutoComplete.filter: a function
+AutoComplete.allowCustomValue: it takes free text: its state is the text
+AutoComplete.value: its state is the text: a suggestion picked fills it
+AutoComplete.defaultValue: its state is the text: a suggestion picked fills it
+AutoComplete.open: the list opens and closes with the person
+AutoComplete.options: its items are its item children
+AutoComplete.form: names a form element of the host page
+AutoComplete.onInputValueChange: a function
+AutoComplete.onValueChange: a function
+AutoComplete.onOpenChange: a function
+AutoComplete.option: no JSON form (ReactNode | ((scope: { option: CollectionItem; }) => ReactNode))
+AutoComplete.emptyState: emptyText says it
+AutoComplete.children: a node's children are its `children`
+AutoComplete.id: ids in the page belong to the host
+AutoComplete.items: no JSON form in the specification
+AutoComplete.closedContent: not a prop of AutoComplete
+AutoComplete.locale: the document's locale applies
+AutoComplete.strings: no JSON form in the specification
+MultiSelect.value: its state: bind `value` to data
+MultiSelect.defaultValue: its state: bind `value` to data
+MultiSelect.creatable: a choice made up is no item: the document lists every choice
+MultiSelect.onCreate: a function
+MultiSelect.options: its items are its item children
+MultiSelect.form: names a form element of the host page
+MultiSelect.onValueChange: a function
+MultiSelect.children: a node's children are its `children`
+MultiSelect.id: ids in the page belong to the host
+MultiSelect.items: no JSON form in the specification
+MultiSelect.onOpenChange: a function or accessor in the specification
+MultiSelect.filter: a function or accessor in the specification
+MultiSelect.closedContent: not a prop of MultiSelect
+MultiSelect.locale: the document's locale applies
+MultiSelect.strings: no JSON form in the specification
+Transfer.sourceItems: its items are its item children
+Transfer.targetItems: every item is an item child; the state says which are chosen
+Transfer.targetValues: its state: bind `targetValues` to data
+Transfer.defaultTargetValues: its state: bind `targetValues` to data
+Transfer.filter: a function
+Transfer.form: names a form element of the host page
+Transfer.onTargetValuesChange: a function
+Transfer.children: a node's children are its `children`
+Transfer.id: ids in the page belong to the host
+Transfer.locale: the document's locale applies
+Transfer.strings: no JSON form in the specification
+TreeView.nodes: its items are its item children
+TreeView.expanded: what is open is the person's; defaultExpanded opens branches at first
+TreeView.selected: the one chosen item is selectedIds' only value
+TreeView.selectedIds: its state: bind `selectedIds` to data
+TreeView.defaultSelectedIds: its state: bind `selectedIds` to data
+TreeView.loadChildren: a function
+TreeView.onExpandedChange: a function
+TreeView.onSelectedChange: a function
+TreeView.onSelectedIdsChange: a function
+TreeView.children: a node's children are its `children`
+TreeView.id: ids in the page belong to the host
+TreeView.item.icon: a mark the component draws: a document carries no icons
+TreeView.item.children: a node's children are its `children`
+TreeView.item.hasChildren: children load through a function, which a document has none of
+TreeView.locale: the document's locale applies
+TreeView.strings: no JSON form in the specification
+ColorPicker.value: its state: bind `value` to data
+ColorPicker.defaultValue: its state: bind `value` to data
+ColorPicker.format: the person picks the format with the toggle
+ColorPicker.onFormatChange: a function
+ColorPicker.form: names a form element of the host page
+ColorPicker.onValueChange: a function
+ColorPicker.children: a node's children are its `children`
+ColorPicker.id: ids in the page belong to the host
+ColorPicker.measure: a function or accessor in the specification
+ColorPicker.scheduler: a function or accessor in the specification
+ColorPicker.locale: the document's locale applies
+ColorPicker.strings: no JSON form in the specification
+Rating.value: its state: bind `value` to data
+Rating.defaultValue: its state: bind `value` to data
+Rating.form: names a form element of the host page
+Rating.onValueChange: a function
+Rating.icon: a mark the component draws: a document carries no icons
+Rating.children: a node's children are its `children`
+Rating.id: ids in the page belong to the host
+Rating.measure: a function or accessor in the specification
+Rating.direction: not a prop of Rating
+Rating.locale: the document's locale applies
+Rating.strings: no JSON form in the specification
+Calendar.value: its state: bind `value` to data
+Calendar.defaultValue: its state: bind `value` to data
+Calendar.range: its state: bind `value` to data
+Calendar.onRangeChange: a function
+Calendar.isDateDisabled: a function
+Calendar.yearRange: no JSON form (readonly [number, number] | undefined)
+Calendar.autoFocus: focus is the person's: a document never moves it
+Calendar.locale: the document's locale applies
+Calendar.onValueChange: a function
+Calendar.day: no JSON form (ReactNode | ((scope: { date: Date; state: CalendarDayState; }) => ReactNode))
+Calendar.children: a node's children are its `children`
+Calendar.id: ids in the page belong to the host
+Calendar.today: a function or accessor in the specification
+Calendar.direction: not a prop of Calendar
+Calendar.strings: no JSON form in the specification
+DatePicker.value: its state: bind `value` to data
+DatePicker.defaultValue: its state: bind `value` to data
+DatePicker.range: its state: bind `value` to data
+DatePicker.onRangeChange: a function
+DatePicker.isDateDisabled: a function
+DatePicker.presets: shortcuts such as "last 7 days" count from the day it is read, which the host knows
+DatePicker.form: names a form element of the host page
+DatePicker.locale: the document's locale applies
+DatePicker.onValueChange: a function
+DatePicker.topSlot: the host's content above the calendar
+DatePicker.children: a node's children are its `children`
+DatePicker.id: ids in the page belong to the host
+DatePicker.strings: no JSON form in the specification
+Pagination.page: its state: bind `page` to data
+Pagination.defaultPage: its state: bind `page` to data
+Pagination.pageSizeOptions: changing the page size needs a handler of the host's own
+Pagination.onPageChange: a function
+Pagination.onPageSizeChange: a function
+Pagination.children: a node's children are its `children`
+Pagination.id: ids in the page belong to the host
+Pagination.locale: the document's locale applies
+Pagination.strings: no JSON form in the specification
+Stepper.onActiveStepChange: a function
+Stepper.children: a node's children are its `children`
+Stepper.asChild: clones a child element, and a document has none
+Stepper.id: ids in the page belong to the host
+Stepper.step.index: follows the order of the steps
+Stepper.step.errorIcon: a mark the component draws: a document carries no icons
+Stepper.step.completedIcon: a mark the component draws: a document carries no icons
+Stepper.step.icon: a mark the component draws: a document carries no icons
+Stepper.step.children: a node's children are its `children`
+Stepper.clickable: not a prop of Stepper
+Timeline.children: a node's children are its `children`
+Timeline.asChild: clones a child element, and a document has none
+Timeline.item.dot: a mark the component draws: a document carries no icons
+Timeline.item.children: a node's children are its `children`
+Splitter.sizes: its state: bind `sizes` to data
+Splitter.defaultSizes: its state: bind `sizes` to data
+Splitter.onSizesChange: a function
+Splitter.children: a node's children are its `children`
+Splitter.asChild: clones a child element, and a document has none
+Splitter.id: ids in the page belong to the host
+Splitter.panel.children: a node's children are its `children`
+Splitter.panels: a function or accessor in the specification
+Splitter.measure: a function or accessor in the specification
+Splitter.direction: a function or accessor in the specification

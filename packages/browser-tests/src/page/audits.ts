@@ -48,6 +48,18 @@ const visible = (element: Element) => {
 };
 
 /**
+ * Whether `element` is WeiUI's own: a component or part (a data attribute) or something styled with
+ * a `wui-` class. A native control with none of these that a fixture puts inside a component (the
+ * plain "Sign up" / "Clear" buttons in a Form, the plain text field in Elements' dialog, drawer and
+ * popover) carries no WeiUI markup and no WeiUI style: it is the test page's own control, like the
+ * "After" button, and is not a WeiUI target. Anything with WeiUI markup or a `wui-` class is measured.
+ */
+const isWeiui = (element: Element) =>
+  element.hasAttribute("data-wui-component") ||
+  element.hasAttribute("data-part") ||
+  Array.from(element.classList).some((name) => name.startsWith("wui-"));
+
+/**
  * Every interactive element of a WeiUI component on the page that is shown. A fixture's own plain
  * controls (the "After" or "Elsewhere" button a scenario moves focus to) are the page's, not
  * WeiUI's, and are left out.
@@ -59,9 +71,76 @@ function interactive(): Element[] {
       role !== undefined &&
       WIDGET_ROLES.has(role) &&
       element.closest("[data-wui-component]") !== null &&
+      isWeiui(element) &&
       visible(element)
     );
   });
+}
+
+/**
+ * The boxes of `element`'s absolutely positioned `::before` / `::after`: WeiUI's hit areas that
+ * reach the target size around a glyph drawn smaller (runtime-contract.css), out of the layout.
+ * A pseudo-element is part of its element for pointer events, so a press on it is a press on the
+ * control. `own` is the element's border box; the pseudo-element is placed from its padding box.
+ *
+ * An area counts only where the press really reaches `element`: its centre and its four corners
+ * (1px in) are probed with `elementFromPoint`, and if any probe in the viewport lands on something
+ * that is neither the control nor inside it (a neighbour's box over it), the whole area is left
+ * out and the control is measured by its own box. Hit areas that overlap a neighbour do not count.
+ */
+function pseudoHitAreas(element: Element, own: DOMRect): DOMRect[] {
+  const areas: DOMRect[] = [];
+  const host = getComputedStyle(element);
+  for (const which of ["::before", "::after"] as const) {
+    const style = getComputedStyle(element, which);
+    if (style.content === "none" || style.position !== "absolute") continue;
+    if (style.pointerEvents === "none") continue;
+    const left = Number.parseFloat(style.left);
+    const top = Number.parseFloat(style.top);
+    const width = Number.parseFloat(style.width);
+    const height = Number.parseFloat(style.height);
+    if ([left, top, width, height].some(Number.isNaN)) continue;
+    // A scaled element (a toast behind another in the stack) scales its pseudo-elements with it.
+    const html = element instanceof HTMLElement ? element : undefined;
+    const scaleX = html && html.offsetWidth > 0 ? own.width / html.offsetWidth : 1;
+    const scaleY = html && html.offsetHeight > 0 ? own.height / html.offsetHeight : 1;
+    const x = own.left + (Number.parseFloat(host.borderLeftWidth) + left) * scaleX;
+    const y = own.top + (Number.parseFloat(host.borderTopWidth) + top) * scaleY;
+    const area = new DOMRect(x, y, width * scaleX, height * scaleY);
+    if (reaches(element, area)) areas.push(area);
+  }
+  return areas;
+}
+
+/**
+ * Whether `hit` is another thumb of the same range slider as `element`. A range slider puts its
+ * thumbs where their values are, so thumbs whose values meet sit on each other, whatever their size:
+ * that is the control's own geometry, not a hit area crowding a neighbour.
+ */
+function sameRange(element: Element, hit: Element): boolean {
+  return (
+    a11y.roleOf(element) === "slider" &&
+    a11y.roleOf(hit) === "slider" &&
+    element.parentElement === hit.parentElement
+  );
+}
+
+/** Whether a press at the centre and the corners of `area` (1px in) lands on `element` or inside it. */
+function reaches(element: Element, area: DOMRect): boolean {
+  const points: Array<[number, number]> = [
+    [area.left + area.width / 2, area.top + area.height / 2],
+    [area.left + 1, area.top + 1],
+    [area.right - 1, area.top + 1],
+    [area.left + 1, area.bottom - 1],
+    [area.right - 1, area.bottom - 1],
+  ];
+  for (const [x, y] of points) {
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+    const hit = document.elementFromPoint(x, y);
+    if (hit === null || !(hit === element || element.contains(hit) || sameRange(element, hit)))
+      return false;
+  }
+  return true;
 }
 
 /**
@@ -69,7 +148,8 @@ function interactive(): Element[] {
  * labels' (a click on a label is a click on its control).
  */
 function targetBox(element: Element) {
-  const boxes = [element.getBoundingClientRect()];
+  const own = element.getBoundingClientRect();
+  const boxes = [own, ...pseudoHitAreas(element, own)];
   const labels = (element as HTMLInputElement).labels;
   if (labels) for (const label of labels) boxes.push(label.getBoundingClientRect());
   const shown = boxes.filter((box) => box.width > 0 && box.height > 0);

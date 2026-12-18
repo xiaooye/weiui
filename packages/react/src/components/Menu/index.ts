@@ -1,3 +1,5 @@
+// Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 2836092be74b6e50
 export {
   Menu,
   MenuCheckboxItem,

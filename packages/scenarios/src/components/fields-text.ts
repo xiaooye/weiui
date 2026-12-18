@@ -1,0 +1,407 @@
+import { describe as describeElement, isFocusable } from "../a11y";
+import type { Driver } from "../driver";
+import { resetForm, submitted } from "../harness";
+import { defineScenarios, expect } from "../scenario";
+
+// HTML forms and WAI-ARIA 1.2: a label names its control; a description and an error describe it
+// (`aria-describedby`); an error marks it `aria-invalid` and is its `aria-errormessage`; a required
+// control says so (`required` / `aria-required`). A character count is a polite live region.
+
+const textbox = (t: Driver, name: string) => t.getByRole("textbox", { name });
+
+/** Whether the control says it is required: natively, or by `aria-required`. */
+const isRequired = (element: Element) =>
+  (element as HTMLInputElement).required === true ||
+  element.getAttribute("aria-required") === "true";
+
+/** Whether the control says it is invalid (`aria-invalid` other than `false`). */
+const isInvalid = (element: Element) => {
+  const value = element.getAttribute("aria-invalid");
+  return value !== null && value !== "false";
+};
+
+/** The text of the element `aria-errormessage` points at, while it is in the page. */
+const errorMessageOf = (element: Element) => {
+  const id = element.getAttribute("aria-errormessage");
+  const target = id ? element.ownerDocument.getElementById(id) : null;
+  return target === null ? null : (target.textContent ?? "").replace(/\s+/g, " ").trim();
+};
+
+/** Whether Tab can reach `element` from anywhere on the page. */
+async function tabReaches(t: Driver, element: Element, stops: number) {
+  for (let count = 0; count < stops; count += 1) {
+    await t.tab();
+    if (t.focused() === element) return true;
+  }
+  return false;
+}
+
+/** The type a text input has: `password` masks what is typed. */
+const typeOf = (element: Element) => (element as HTMLInputElement).type;
+
+export const fieldScenarios = defineScenarios("Field", [
+  {
+    id: "label-names-control",
+    title: "Each field's label names its control",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      textbox(t, "Username");
+      textbox(t, "Email");
+      textbox(t, "Plan");
+    },
+  },
+  {
+    id: "description-describes-control",
+    title: "A field's description is its control's accessible description",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      expect.description(textbox(t, "Username"), "Letters and digits only.");
+    },
+  },
+  {
+    id: "required-control-says-so",
+    title:
+      "The control of a required field says it is required, and the hidden mark adds nothing to its name",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      const username = textbox(t, "Username");
+      expect.that(isRequired(username), "the Username control says it is required");
+      expect.that(!isRequired(textbox(t, "Email")), "the Email control is not required");
+    },
+  },
+  {
+    id: "error-marks-invalid-and-describes",
+    title: "A field's error marks its control invalid, describes it, and is its error message",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      const email = textbox(t, "Email");
+      expect.that(isInvalid(email), "the Email control reads invalid");
+      expect.description(email, "Enter a valid email.");
+      expect.equal(errorMessageOf(email), "Enter a valid email.", "the error message of Email");
+      expect.that(!isInvalid(textbox(t, "Username")), "the Username control reads valid");
+    },
+  },
+  {
+    id: "error-appears-announced-after-description",
+    title:
+      "An error that appears is announced at once, and describes the control after its description",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      await t.click(textbox(t, "Username"));
+      await t.type("ab");
+      await t.click(t.getByRole("button", { name: "Check" }));
+      await t.frame();
+      const username = textbox(t, "Username");
+      expect.that(isInvalid(username), "Username reads invalid after the check");
+      expect.description(username, "Letters and digits only. Use at least 3 characters.");
+      expect.that(
+        t.spoken({ priority: "assertive" }).includes("Use at least 3 characters."),
+        `the error was announced assertively; heard ${JSON.stringify(t.spoken())}`,
+      );
+    },
+  },
+  {
+    id: "fixed-error-leaves",
+    title: "Once the error is gone, the control reads valid and only its description describes it",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      await t.click(textbox(t, "Username"));
+      await t.type("ab");
+      await t.click(t.getByRole("button", { name: "Check" }));
+      await t.click(textbox(t, "Username"));
+      await t.type("c");
+      await t.click(t.getByRole("button", { name: "Check" }));
+      const username = textbox(t, "Username");
+      expect.that(!isInvalid(username), "Username reads valid once fixed");
+      expect.description(username, "Letters and digits only.");
+      expect.text("Use at least 3 characters.", false);
+    },
+  },
+  {
+    id: "disabled-field-disables-control",
+    title: "A disabled field's control is disabled and left out of the tab order",
+    fixture: "field",
+    async run(t) {
+      await t.mount("field");
+      const plan = textbox(t, "Plan");
+      expect.disabled(plan, true);
+      expect.that(!(await tabReaches(t, plan, 6)), "Tab never reached the disabled Plan control");
+    },
+  },
+]);
+
+/** Focuses the input `name` with a click. */
+async function focusInput(t: Driver, name: string) {
+  await t.mount("input");
+  await t.click(textbox(t, name));
+  expect.focused(t, textbox(t, name), `after a click in ${name}`);
+}
+
+export const inputScenarios = defineScenarios("Input", [
+  {
+    id: "clear-shows-with-text",
+    title: "A clearable input offers its clear button only while it holds text",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Search");
+      expect.absent(t, "button", "Clear input");
+      await t.type("cats");
+      t.getByRole("button", { name: "Clear input" });
+    },
+  },
+  {
+    id: "clear-empties-and-returns-focus",
+    title: "The clear button empties the input and puts focus back in it",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Search");
+      await t.type("cats");
+      await t.click(t.getByRole("button", { name: "Clear input" }));
+      expect.value(textbox(t, "Search"), "");
+      expect.focused(t, textbox(t, "Search"), "after clearing");
+      expect.absent(t, "button", "Clear input");
+    },
+  },
+  {
+    id: "reveal-toggle-shows-password",
+    title:
+      "The password's reveal toggle is a toggle button, not pressed; pressing it shows the text, pressing again masks it, and the text stays",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Password");
+      await t.type("s3cret");
+      const toggle = t.getByRole("button", { name: "Show password" });
+      expect.equal(toggle.getAttribute("aria-pressed"), "false", "aria-pressed of the toggle");
+      expect.equal(typeOf(textbox(t, "Password")), "password", "the field's type at first");
+      await t.click(toggle);
+      expect.equal(toggle.getAttribute("aria-pressed"), "true", "aria-pressed once pressed");
+      expect.equal(typeOf(textbox(t, "Password")), "text", "the field's type once revealed");
+      expect.value(textbox(t, "Password"), "s3cret");
+      await t.click(toggle);
+      expect.equal(toggle.getAttribute("aria-pressed"), "false", "aria-pressed pressed again");
+      expect.equal(typeOf(textbox(t, "Password")), "password", "the field's type masked again");
+      expect.value(textbox(t, "Password"), "s3cret");
+    },
+  },
+  {
+    id: "reveal-toggle-keeps-its-name",
+    title:
+      "The reveal toggle keeps its name as it is pressed: its state, not its label, says whether the password shows",
+    fixture: "input",
+    async run(t) {
+      await t.mount("input");
+      const toggle = t.getByRole("button", { name: "Show password" });
+      await t.click(toggle);
+      expect.name(toggle, "Show password");
+    },
+  },
+  {
+    id: "reveal-toggle-by-keyboard",
+    title:
+      "The reveal toggle is in the tab order after the password, and Space or Enter toggles it",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Password");
+      const toggle = t.getByRole("button", { name: "Show password" });
+      await t.tab();
+      expect.focused(t, toggle, "Tab from the password");
+      await t.press(" ");
+      expect.equal(typeOf(textbox(t, "Password")), "text", "the field's type after Space");
+      await t.press("Enter");
+      expect.equal(typeOf(textbox(t, "Password")), "password", "the field's type after Enter");
+    },
+  },
+  {
+    id: "count-reads-and-announces",
+    title:
+      "The character count reads the length against the limit, and says it politely as it changes",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Headline");
+      expect.text("0 / 20", true);
+      await t.type("Hi");
+      await t.frame();
+      expect.text("2 / 20", true);
+      expect.that(
+        t.spoken({ priority: "polite" }).includes("2 / 20"),
+        `the count was said politely; heard ${JSON.stringify(t.spoken())}`,
+      );
+    },
+  },
+  {
+    id: "typing-stops-at-limit",
+    title: "Typing stops at the limit, and the count reads it reached",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Headline");
+      await t.type("abcdefghijklmnopqrstuvw");
+      expect.value(textbox(t, "Headline"), "abcdefghijklmnopqrst");
+      expect.text("20 / 20", true);
+    },
+  },
+  {
+    id: "read-only-keeps-value",
+    title: "A read-only input keeps its value as keys are typed, and offers no clear button",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Account");
+      await t.type("x");
+      await t.press("Backspace");
+      expect.value(textbox(t, "Account"), "ada-42");
+      expect.absent(t, "button", "Clear input");
+    },
+  },
+  {
+    id: "disabled-is-inert",
+    title: "A disabled input says so and is left out of the tab order",
+    fixture: "input",
+    async run(t) {
+      await t.mount("input");
+      const coupon = textbox(t, "Coupon");
+      expect.disabled(coupon, true);
+      expect.that(!(await tabReaches(t, coupon, 9)), "Tab never reached the disabled Coupon");
+    },
+  },
+  {
+    id: "form-value",
+    title: "Each input gives its form its text by its name; a disabled one gives nothing",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Search");
+      await t.type("cats");
+      await t.click(textbox(t, "Password"));
+      await t.type("pw");
+      await t.click(textbox(t, "Headline"));
+      await t.type("Hi");
+      expect.equal(
+        await submitted(t),
+        "q=cats, password=pw, headline=Hi, account=ada-42",
+        "what the form submitted",
+      );
+    },
+  },
+  {
+    id: "form-reset",
+    title: "A form reset empties the inputs, hides the clear button and resets the count",
+    fixture: "input",
+    async run(t) {
+      await focusInput(t, "Search");
+      await t.type("cats");
+      await t.click(textbox(t, "Headline"));
+      await t.type("Hi");
+      await resetForm(t);
+      expect.value(textbox(t, "Search"), "");
+      expect.value(textbox(t, "Headline"), "");
+      expect.value(textbox(t, "Account"), "ada-42");
+      expect.absent(t, "button", "Clear input");
+      expect.text("0 / 20", true);
+    },
+  },
+]);
+
+/** Focuses the textarea `name` with a click. */
+async function focusTextarea(t: Driver, name: string) {
+  await t.mount("textarea");
+  await t.click(textbox(t, name));
+  expect.focused(t, textbox(t, name), `after a click in ${name}`);
+}
+
+export const textareaScenarios = defineScenarios("Textarea", [
+  {
+    id: "enter-adds-line",
+    title: "Enter adds a line to the text, and does not submit the form",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Comment");
+      await t.type("a");
+      await t.press("Enter");
+      await t.type("b");
+      expect.value(textbox(t, "Comment"), "a\nb");
+      expect.focused(t, textbox(t, "Comment"), "after Enter");
+      expect.text("Not submitted", true);
+    },
+  },
+  {
+    id: "count-reads-and-announces",
+    title:
+      "The character count reads the length against the limit, and says it politely as it changes",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Comment");
+      expect.text("0 / 140", true);
+      await t.type("Nice");
+      await t.frame();
+      expect.text("4 / 140", true);
+      expect.that(
+        t.spoken({ priority: "polite" }).includes("4 / 140"),
+        `the count was said politely; heard ${JSON.stringify(t.spoken())}`,
+      );
+    },
+  },
+  {
+    id: "typing-stops-at-limit",
+    title: "Typing stops at the limit, and the count reads it reached",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Comment");
+      await t.paste("x".repeat(150));
+      expect.value(textbox(t, "Comment"), "x".repeat(140));
+      expect.text("140 / 140", true);
+      await t.type("y");
+      expect.value(textbox(t, "Comment"), "x".repeat(140));
+    },
+  },
+  {
+    id: "read-only-keeps-value",
+    title: "A read-only textarea keeps its value as keys are typed",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Notes");
+      await t.type("x");
+      await t.press("Enter");
+      await t.press("Backspace");
+      expect.value(textbox(t, "Notes"), "Fixed");
+    },
+  },
+  {
+    id: "disabled-is-inert",
+    title: "A disabled textarea says so and is left out of the tab order",
+    fixture: "textarea",
+    async run(t) {
+      await t.mount("textarea");
+      const archive = textbox(t, "Archive");
+      expect.disabled(archive, true);
+      expect.that(!(await tabReaches(t, archive, 6)), "Tab never reached the disabled Archive");
+      expect.that(isFocusable(archive) === false, `${describeElement(archive)} can take focus`);
+    },
+  },
+  {
+    id: "form-value",
+    title: "Each textarea gives its form its text by its name; a disabled one gives nothing",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Comment");
+      await t.type("Nice");
+      expect.equal(await submitted(t), "comment=Nice, notes=Fixed", "what the form submitted");
+    },
+  },
+  {
+    id: "form-reset",
+    title: "A form reset empties the textarea and resets its count",
+    fixture: "textarea",
+    async run(t) {
+      await focusTextarea(t, "Comment");
+      await t.type("Nice");
+      await resetForm(t);
+      expect.value(textbox(t, "Comment"), "");
+      expect.value(textbox(t, "Notes"), "Fixed");
+      expect.text("0 / 140", true);
+    },
+  },
+]);

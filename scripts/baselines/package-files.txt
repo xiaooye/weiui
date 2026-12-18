@@ -14,12 +14,14 @@ css/bundle-manifest.json
 css/{config,config-cli}.mjs
 elements/**/*.{js,d.ts}
 elements/custom-elements.json
+genui/**/*.{js,d.ts}
 icons/**/*.{js,d.ts,svelte}
-react/*.{js,d.ts}
+react/**/*.{js,d.ts}
 svelte/**/*.{js,d.ts,svelte}
 tokens/**/*.{js,d.ts}
 tokens/tokens.css
 tokens/tokens{,.dtcg,.dtcg.dark}.json
+tokens/WeiTokens.{swift,kt,xaml}
 vue/**/*.{js,d.ts}
 
 [mcp]

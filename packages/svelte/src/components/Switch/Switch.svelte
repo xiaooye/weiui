@@ -1,50 +1,113 @@
+<!-- Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 0a1a94a3be52a989 -->
 <script lang="ts">
-import { createSwitchController } from "@weiui/core";
-import { bindController } from "../../binding.svelte.ts";
-import type { SwitchProps } from "./types.ts";
+import { createChoiceController, resetChoiceInput } from "@weiui/core";
+import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
+import { FieldContext } from "../Field/context.ts";
+import { SwitchContext } from "./context.ts";
+import { type SwitchProps } from "./types.ts";
 
 let {
-  checked = $bindable(),
-  defaultChecked,
-  onCheckedChange,
-  label,
-  invalid,
-  disabled,
-  size = "md",
   id,
-  class: className,
+  checked = $bindable(),
+  defaultChecked = false,
+  disabled,
+  invalid,
+  label,
+  size = "md",
+  onCheckedChange,
+  onLabel,
+  offLabel,
   children,
+  "aria-describedby": ariaDescribedbyAttribute,
+  class: className,
+  style,
   ...rest
 }: SwitchProps = $props();
-
-const uid = $props.id();
-const choice = bindController(() =>
-  createSwitchController({
-    id: () => id ?? `switch-${uid}`,
+const generatedId = $props.id();
+const fieldContext = FieldContext.optional();
+let inputElement: HTMLElement | null = $state(null);
+const checkedModel = ownerModel(
+  () => checked,
+  (next) => (checked = next),
+);
+const binding = bindController(() =>
+  createChoiceController({
+    id: () => id ?? generatedId,
+    component: "switch",
     control: "input",
-    defaultChecked,
-    checked: () => checked,
-    disabled: () => disabled ?? false,
-    invalid: () => invalid ?? false,
+    checked: () => checkedModel.current,
+    defaultChecked: defaultChecked,
     onCheckedChange: (next) => {
-      checked = next;
-      onCheckedChange?.(next);
+      const value = next;
+      checkedModel.set(value);
+      onCheckedChange?.(value);
     },
+    disabled: () => disabled,
+    invalid: () => invalid,
+    field: () => fieldContext?.controller,
   }),
 );
-
-const root = $derived(choice.part((c) => c.getRootProps()));
-const control = $derived(choice.part((c) => c.getInputProps(), rest));
-const labelProps = $derived(choice.part((c) => c.getLabelProps()));
+SwitchContext.set(binding);
+useDomProperties(
+  () => inputElement,
+  () => ({
+    checked: binding.controller.isChecked(),
+    indeterminate: binding.controller.isIndeterminate(),
+    defaultChecked: defaultChecked,
+  }),
+);
+useFormReset(
+  () => inputElement,
+  () =>
+    resetChoiceInput(
+      binding.controller.reset,
+      binding.controller.isChecked,
+      binding.controller.isIndeterminate,
+      inputElement,
+    ),
+);
+/** The classes of its variants, by prop and value. */
+const variants = { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } } as const;
 </script>
 
-<div {...root} class={["wui-switch", size !== "md" && `wui-switch--${size}`, className]}>
+<div
+  {...partProps(binding.controller.getRootProps(), { style })}
+  class={[
+    "wui-switch",
+    (onLabel !== undefined || offLabel !== undefined) && "wui-switch--with-track-labels",
+    variants.size[size],
+    className,
+  ]}
+>
   <span class="wui-switch__control">
-    <input {...control} class="wui-switch__input" />
-  </span>
-  {#if children || label}
-    <label {...labelProps} class="wui-switch__label">
-      {#if children}{@render children()}{:else}{label}{/if}
+    <input
+      {...partProps(binding.controller.getInputProps({ describedBy: { before: (ariaDescribedbyAttribute ?? undefined) } }), rest)}
+      bind:this={inputElement}
+      class="wui-switch__input"
+    />{#if onLabel !== undefined}
+      <span
+        aria-hidden="true"
+        class={["wui-switch__track-label", "wui-switch__track-label--on"]}
+      >
+        {@render onLabel?.()}
+      </span>
+    {/if}{#if offLabel !== undefined}
+      <span
+        aria-hidden="true"
+        class={["wui-switch__track-label", "wui-switch__track-label--off"]}
+      >
+        {@render offLabel?.()}
+      </span>
+    {/if}
+  </span>{#if children !== undefined || (label !== undefined)}
+    <label {...partProps(binding.controller.getLabelProps())} class="wui-switch__label">
+      {#if children}
+        {@render children({ checked: binding.controller.isChecked() })}
+      {:else}
+        {label}
+      {/if}
     </label>
   {/if}
 </div>

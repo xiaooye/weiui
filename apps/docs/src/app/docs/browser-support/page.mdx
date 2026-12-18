@@ -1,0 +1,36 @@
+# Browser support and progressive enhancement
+
+WeiUI uses the platform where the platform has it and keeps working where it does not. This page lists what is detected, and what happens when it is missing. It names no browser versions: support is by feature, and the library asks the browser, not its name.
+
+## The rule
+
+Components render the same markup everywhere. The platform features below are checked once when an overlay opens (`@weiui/core`'s `layerSupport`), and the answer chooses between two paths, never between two behaviors: focus, keyboard, ARIA and open and close are the core's on both. For testing, `<html data-wui-overlay="fallback">` forces the fallback path in any browser; a page may use it to keep every overlay off the top layer.
+
+## What is feature-detected, and what happens without it
+
+| Feature | Used for | Without it |
+|---------|----------|------------|
+| `HTMLDialogElement.showModal()` | Dialog, Drawer, the command palette: native modal `<dialog>` in the top layer, with `inert` outside and Escape handled by the browser | the content stays where the runtime rendered it, with a backdrop element, the core's focus trap, `aria-modal`, scroll lock and Escape; focus returns to the trigger as before |
+| Popover API (`showPopover()`) | Menu, Popover, Tooltip, Select, Combobox lists: a `manual` popover in the top layer, so they are not clipped by an ancestor's overflow or stacking | the content stays where rendered, positioned by the library, and can be clipped by a container with `overflow: hidden` |
+| CSS anchor positioning (`anchor-name`, `position-area`, `position-try-fallbacks`) | placing an overlay against its trigger, flipping when it would leave the viewport | the overlay is placed by measuring the trigger and the viewport with JavaScript (`placement: "measured"`), re-measured on scroll and resize |
+| `ElementInternals` and form association | form value, validation and reset of Select and Combobox in the Elements runtime | add the hidden input the Elements guide shows; the form receives the value through it |
+| `ResizeObserver` | the AI message list's stick-to-newest scrolling | no automatic stick-to-end; the list scrolls as any list, and the jump-to-latest button is still there |
+| `prefers-reduced-motion`, `prefers-contrast`, `forced-colors`, `prefers-reduced-transparency` | accessibility adaptations | none of them applies: the default (full motion, normal contrast) shows |
+
+Detection uses the feature itself (`typeof el.showPopover === "function"`, `CSS.supports(...)`), never the user agent string.
+
+## Without JavaScript
+
+- **React, Vue, Svelte** server-render every component. Interactivity starts when the framework hydrates: until then buttons do nothing, and links, native inputs and forms behave as HTML does. Nothing in the markup depends on a browser global, and ids are stable across server and client.
+- **Elements** is designed for it: you write the HTML, and each element upgrades it. Without the script the content is in the page, in the document order, as the [Elements guide](/docs/getting-started/elements) lists per element (panels visible, native checkbox, a text field for a combobox).
+- **CSS only.** `@weiui/css` is usable without any runtime for the components that are mostly styling (Button, Badge, Card, Divider, Skeleton, Spinner, layout).
+
+## What is required
+
+- **A modern evergreen browser** with CSS cascade layers (`@layer`), custom properties, `:focus-visible`, logical properties and `dvh` units. Cascade layers are the one feature of the stylesheet that cannot degrade: a browser without them does not apply the layered rules. WeiUI does not flatten them for older browsers.
+- **JavaScript** for interaction, as above.
+- **Node 20.19 or newer** for the tooling and server rendering; React 19, Vue 3.5 and Svelte 5.29 or newer for the bindings (see the peer ranges in the package).
+
+## What is tested
+
+The browser tests run in Chromium for the whole matrix (themes, direction, forced colors, reduced motion, touch, reflow), once with native overlays and once forced onto the fallback path (`data-wui-overlay="fallback"`), so both paths of the table above are exercised. They run in Firefox and WebKit only where those engines are installed, and have not been run locally. A browser not in the run has the behavior described above by design, not by test. See the [accessibility statement](/docs/accessibility-statement#what-is-not-verified).

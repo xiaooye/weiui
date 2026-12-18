@@ -1,4 +1,4 @@
-import { type CollectionItem, partSelector } from "@weiui/core";
+import { type CollectionItem, collectItems } from "@weiui/core";
 import { type RefObject, useLayoutEffect, useRef } from "react";
 
 /**
@@ -51,12 +51,6 @@ export function useCollectOptions(
   useLayoutEffect(() => {
     const element = listbox.current;
     if (element === null) return;
-    const items = Array.from(element.querySelectorAll(partSelector(component, "item"))).flatMap(
-      (option) => {
-        const item = options.get(option);
-        return item === undefined ? [] : [item];
-      },
-    );
-    sync(items);
+    sync(collectItems(element, component, (option) => options.get(option)));
   });
 }

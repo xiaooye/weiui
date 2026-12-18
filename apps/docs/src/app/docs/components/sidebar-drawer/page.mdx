@@ -11,6 +11,10 @@ Navigation panels (**Sidebar**) are persistent app chrome — they sit beside yo
 
 ## Sidebar
 
+<Runtimes name="Sidebar" />
+
+<RuntimeTabs component="Sidebar" />
+
 A persistent navigation panel docked to the viewport's inline-start edge. Supports collapse to icon-only width, nested sub-menus, grouped sections, and a built-in trigger button.
 
 <Preview label="Flat sidebar">
@@ -86,6 +90,21 @@ import { Home, Settings } from "@weiui/icons/react";
 </Sidebar>
 ```
 
+A collapsed item without `tooltip` is titled by its label's text. `SidebarItem` must sit inside a `Sidebar` (it throws WUI101 outside one). For a router link, use `asChild` (here a plain anchor; a router's `Link` works the same): the link keeps its own content, so put the icon and the label inside it yourself.
+
+```tsx
+import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
+import { Settings } from "@weiui/icons/react";
+
+<Sidebar aria-label="App">
+  <SidebarContent>
+    <SidebarItem asChild active>
+      <a href="/settings"><Settings /> Settings</a>
+    </SidebarItem>
+  </SidebarContent>
+</Sidebar>
+```
+
 ### Mobile: turn the Sidebar into a sheet
 
 On narrow viewports, prefer rendering the Sidebar inside a Drawer from the left side so users can reveal it via a menu button:
@@ -138,20 +157,11 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
 
 ### Sidebar props
 
-| Prop           | Type                               | Default  | Description                                                |
-|----------------|------------------------------------|----------|------------------------------------------------------------|
-| `collapsed`         | `boolean`                     | —        | Controlled collapsed state (`true` = icons only)           |
-| `defaultCollapsed`  | `boolean`                     | `false`  | Initial uncontrolled state                                 |
-| `onCollapsedChange` | `(collapsed: boolean) => void` | —       | Fired when collapse toggles                                |
+<ApiReference component="Sidebar" />
 
 ### Sub-component props
 
-| Component            | Prop          | Type          | Description                                             |
-|----------------------|---------------|---------------|---------------------------------------------------------|
-| `SidebarItem`        | `active`      | `boolean`     | Marks as current page (sets `aria-current="page"`)      |
-| `SidebarItem`        | `icon`        | `ReactNode`   | Icon visible in both expanded and collapsed states      |
-| `SidebarSubMenu`     | `label`       | `ReactNode`   | Header of the collapsible child group                   |
-| `SidebarSubMenu`     | `defaultOpen` | `boolean`     | Start open or closed                                    |
+<ApiReference component="SidebarSubMenu" />
 
 ### Sidebar accessibility
 
@@ -164,6 +174,10 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
 ---
 
 ## Drawer
+
+<Runtimes name="Drawer" />
+
+<RuntimeTabs component="Drawer" />
 
 A transient panel that slides in from any edge, renders in a Portal, traps focus while open, and closes on Escape + overlay click. Six sides — the physical `left`, `right`, `top` and `bottom`, and the logical `start` and `end`, which follow the writing direction (the left and the right in left-to-right text, the right and the left in right-to-left) — and safe to nest.
 
@@ -242,19 +256,7 @@ Use `onInteractOutside` and `onEscapeKeyDown` to prompt for unsaved changes:
 
 ### Drawer props
 
-| Prop              | Type                                              | Default  | Description                                         |
-|-------------------|---------------------------------------------------|----------|-----------------------------------------------------|
-| `side`            | `"left" \| "right" \| "top" \| "bottom"`          | `"right"` | Edge to slide in from                              |
-| `open`            | `boolean`                                         | —        | Controlled open state                               |
-| `defaultOpen`     | `boolean`                                         | `false`  | Initial uncontrolled state                          |
-| `onOpenChange`    | `(open: boolean) => void`                         | —        | Fires on open/close                                 |
-
-### DrawerContent props
-
-| Prop                  | Type                     | Description                                        |
-|-----------------------|--------------------------|----------------------------------------------------|
-| `onInteractOutside`   | `(e: MouseEvent) => void`| Click outside; call `preventDefault` to block close |
-| `onEscapeKeyDown`     | `(e: KeyboardEvent) => void` | Escape key; call `preventDefault` to block close |
+<ApiReference component="Drawer" />
 
 ### Drawer accessibility
 

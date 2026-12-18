@@ -1,10 +1,3 @@
-export { Toaster, type ToasterPosition, type ToasterProps } from "./Toaster";
-export {
-  addToast,
-  getToasts,
-  removeToast,
-  subscribe,
-  type ToastAction,
-  toast,
-  updateToast,
-} from "./toast-store";
+// Generated from packages/core/src/blueprint/components/toast.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 1e73bb871ba0abe0
+export { Toast, type ToastProps } from "./Toast";

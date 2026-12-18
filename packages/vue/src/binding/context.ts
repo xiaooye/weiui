@@ -13,5 +13,7 @@ export function createContext<Value>(root: string) {
       if (value === null) throw new Error(`<${part}> must be rendered inside <${root}>`);
       return value;
     },
+    /** What the nearest root provides, or `null` outside one: for a part that works alone too. */
+    optional: (): Value | null => inject(key, null),
   };
 }

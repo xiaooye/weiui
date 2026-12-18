@@ -8,6 +8,7 @@ import {
   placeFloating,
   positionArea,
   pressedOutside,
+  showOverlay,
 } from "../index";
 
 /** A browser as far as `layerSupport` reads it. */
@@ -211,6 +212,155 @@ describe("openLayer", () => {
     });
     expect(own.placement).toBe("none");
     expect(unplaced.styles.size).toBe(0);
+  });
+
+  it("on the fallback path, stacks what opens later above what is open, backdrop and all", () => {
+    // The stylesheet's z-index for each element, and what is written inline over it.
+    const sheet = new Map<object, string>();
+    const view = {
+      ...viewWith({}),
+      getComputedStyle: (element: ReturnType<typeof fakeElement>) => ({
+        direction: "ltr",
+        zIndex: element.styles.get("z-index") ?? sheet.get(element) ?? "auto",
+      }),
+    };
+    const make = (z: string) => {
+      const element = fakeElement("div", view);
+      sheet.set(element, z);
+      return element;
+    };
+    const drawer = make("1300");
+    const drawerBackdrop = make("1200");
+    const dialog = make("1300");
+    const dialogBackdrop = make("1200");
+    const picker = make("1400");
+    // One page for all of them.
+    const page = drawer.ownerDocument;
+    for (const element of [drawerBackdrop, dialog, dialogBackdrop, picker])
+      element.ownerDocument = page;
+    const open = (content: typeof drawer, backdrop?: typeof drawer) =>
+      openLayer(content as unknown as HTMLElement, {
+        backdrop: backdrop as unknown as HTMLElement | undefined,
+      });
+
+    const drawerLayer = open(drawer, drawerBackdrop);
+    // The first keeps the stylesheet's stacking.
+    expect(drawer.styles.get("z-index")).toBeUndefined();
+    expect(drawerBackdrop.styles.get("z-index")).toBeUndefined();
+    const dialogLayer = open(dialog, dialogBackdrop);
+    // The dialog's backdrop goes over the drawer, and the dialog over its backdrop.
+    expect(dialogBackdrop.styles.get("z-index")).toBe("1301");
+    expect(dialog.styles.get("z-index")).toBe("1302");
+    const pickerLayer = open(picker);
+    // Above them already: left as it is.
+    expect(picker.styles.get("z-index")).toBeUndefined();
+    pickerLayer.close();
+    dialogLayer.close();
+    expect(dialog.styles.get("z-index")).toBeUndefined();
+    expect(dialogBackdrop.styles.get("z-index")).toBeUndefined();
+    // With the dialog gone, a new one stacks as the dialog did.
+    const again = open(dialog, dialogBackdrop);
+    expect(dialog.styles.get("z-index")).toBe("1302");
+    again.close();
+    drawerLayer.close();
+  });
+});
+
+describe("openLayer: an arrow", () => {
+  it("points the content's arrow at the anchor's middle, on the edge that faces it", () => {
+    const view = viewWith({ popover: true });
+    const trigger = fakeElement("button", view, {
+      rect: { left: 100, top: 100, width: 80, height: 30, right: 180, bottom: 130 },
+    });
+    const arrow = fakeElement("span", view);
+    arrow.setAttribute("data-arrow-size", "10");
+    const content = Object.assign(fakeElement("div", view, { size: [120, 40] }), {
+      querySelector: (selector: string) => (selector.includes("arrow") ? arrow : null),
+    });
+    openLayer(content as unknown as HTMLElement, {
+      anchor: trigger as unknown as Element,
+      offset: 4,
+    });
+    // The content's left edge is at 100 and the trigger's middle at 140: 40 along, less half.
+    expect(arrow.styles.get("left")).toBe("35px");
+    expect(arrow.styles.get("top")).toBe("-5px");
+    expect(arrow.styles.get("width")).toBe("10px");
+    expect(arrow.styles.get("transform")).toBe("rotate(45deg)");
+  });
+
+  it("leaves an anchored arrow to the browser's anchor positioning", () => {
+    const view = viewWith({ popover: true, anchor: true });
+    const trigger = fakeElement("button", view);
+    const arrow = fakeElement("span", view);
+    const content = Object.assign(fakeElement("div", view), {
+      querySelector: () => arrow,
+    });
+    openLayer(content as unknown as HTMLElement, {
+      anchor: trigger as unknown as Element,
+      side: "top",
+    });
+    expect(arrow.styles.get("bottom")).toBe("-4px");
+    expect(arrow.styles.get("left")).toBe("calc(anchor(center) - 4px)");
+  });
+});
+
+describe("openLayer: stacking overlays shown inner first", () => {
+  it("raises an overlay that opened inside another above it when the outer one shows after it", () => {
+    const view = {
+      ...viewWith({}),
+      getComputedStyle: (element: ReturnType<typeof fakeElement>) => ({
+        direction: "ltr",
+        zIndex: element.styles.get("z-index") ?? "1300",
+      }),
+    };
+    const outer = fakeElement("dialog", view);
+    const inner = fakeElement("dialog", view);
+    inner.ownerDocument = outer.ownerDocument;
+    // Rendered through a portal: on the page, the inner one is not in the outer one.
+    Object.assign(outer, { contains: (node: unknown) => node === outer });
+    const innerLayer = openLayer(inner as unknown as HTMLElement, {
+      within: outer as unknown as Element,
+    });
+    expect(inner.styles.get("z-index")).toBeUndefined();
+    const outerLayer = openLayer(outer as unknown as HTMLElement);
+    // The outer one takes the stylesheet's stacking, and the inner one goes above it again.
+    expect(outer.styles.get("z-index")).toBeUndefined();
+    expect(inner.styles.get("z-index")).toBe("1301");
+    innerLayer.close();
+    expect(inner.styles.get("z-index")).toBeUndefined();
+    outerLayer.close();
+  });
+});
+
+describe("showOverlay", () => {
+  it("anchors against the control that names it, and locks the page's scroll while open", () => {
+    const view = viewWith({ popover: true, anchor: true });
+    const content = fakeElement("div", view);
+    const trigger = fakeElement("button", view);
+    const body = { style: { overflow: "" } };
+    Object.assign(content.ownerDocument, {
+      body,
+      documentElement: {
+        clientWidth: 1000,
+        clientHeight: 800,
+        style: {
+          getPropertyValue: () => "",
+          setProperty: vi.fn(),
+          removeProperty: vi.fn(),
+        },
+      },
+      querySelector: (selector: string) => (selector.startsWith("[aria-controls") ? trigger : null),
+    });
+    Object.assign(content, { id: "list" });
+    const hide = showOverlay(content as unknown as HTMLElement, {
+      anchored: true,
+      lockScroll: true,
+    });
+    expect(content.styles.get("position-anchor")).toBe(trigger.styles.get("anchor-name"));
+    expect(body.style.overflow).toBe("hidden");
+    hide();
+    expect(body.style.overflow).toBe("");
+    expect(content.hidePopover).toHaveBeenCalledOnce();
   });
 });
 

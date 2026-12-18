@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createTooltipController,
   createTooltipGroup,
+  createTooltipGroupController,
   type TooltipOptions,
   type TooltipScheduler,
 } from "../index";
@@ -224,5 +225,48 @@ describe("tooltip: the page's timers", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("createTooltipGroupController", () => {
+  it("is a group: the delay is skipped while one shows, and just after", () => {
+    let time = 0;
+    const group = createTooltipGroupController({ skipDelayDuration: 300, now: () => time });
+    expect(group.skipsDelay()).toBe(false);
+    group.opened();
+    expect(group.getState().showing).toBe(1);
+    expect(group.skipsDelay()).toBe(true);
+    group.closed();
+    expect(group.getState().showing).toBe(0);
+    time = 299;
+    expect(group.skipsDelay()).toBe(true);
+    time = 301;
+    expect(group.skipsDelay()).toBe(false);
+  });
+
+  it("gives its tooltips its open delay, 700 by default, where they give none", () => {
+    expect(createTooltipGroupController().openDelay()).toBe(700);
+    const group = createTooltipGroupController({ openDelay: 200, now: () => 0 });
+    const { controller, clock } = tooltip({ group });
+    controller.open();
+    clock.advance(199);
+    expect(controller.isOpen()).toBe(false);
+    clock.advance(1);
+    expect(controller.isOpen()).toBe(true);
+    expect(group.getState().showing).toBe(1);
+  });
+
+  it("leaves a tooltip's own delay in force", () => {
+    const group = createTooltipGroupController({ openDelay: 200, now: () => 0 });
+    const { controller, clock } = tooltip({ group, openDelay: 50 });
+    controller.open();
+    clock.advance(50);
+    expect(controller.isOpen()).toBe(true);
+  });
+
+  it("a tooltip with no group and no delay opens at once", () => {
+    const { controller } = tooltip({ openDelay: undefined });
+    controller.open();
+    expect(controller.isOpen()).toBe(true);
   });
 });

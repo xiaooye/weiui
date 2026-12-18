@@ -19,6 +19,51 @@ const builders: Record<string, (container: HTMLElement) => void> = {
   drop: (container) => {
     container.innerHTML = '<form id="accepts"></form><div id="refuses"></div>';
   },
+  live: (container) => {
+    container.innerHTML =
+      '<p role="status" id="status"></p><div aria-live="assertive" id="urgent"></div>' +
+      '<div role="alert" id="alert"></div><div aria-live="off" role="status" id="quiet"></div>' +
+      '<div id="plain-text"></div>';
+  },
+  chooser: (container) => {
+    container.innerHTML =
+      '<button type="button" id="browse">Browse</button><input type="file" id="files" hidden multiple>' +
+      '<label>Pick <input type="file" id="labelled"></label><button type="button" id="nothing">Nothing</button>';
+    const files = container.querySelector<HTMLInputElement>("#files");
+    container.querySelector("#browse")?.addEventListener("click", () => files?.click());
+  },
+  form: (container) => {
+    container.innerHTML =
+      '<form id="order"><label>Email <input type="email" id="email"></label>' +
+      '<label>Code <input id="code" maxlength="3"></label>' +
+      '<label>Note <textarea id="note" maxlength="2"></textarea></label>' +
+      '<label>Size <select id="size"><option>Small</option><option disabled>Medium</option><option>Large</option></select></label>' +
+      '<label>Volume <input type="range" id="volume" min="0" max="10" step="2" value="4"></label>' +
+      '<button type="submit" id="send">Send</button></form>' +
+      '<form id="lone"><label>Search <input id="query"></label></form>';
+  },
+  radios: (container) => {
+    container.innerHTML =
+      '<button type="button" id="before">Before</button>' +
+      '<label><input type="radio" name="size" id="small"> Small</label>' +
+      '<label><input type="radio" name="size" id="medium" checked> Medium</label>' +
+      '<label><input type="radio" name="size" id="large"> Large</label>' +
+      '<label><input type="radio" name="tone" id="warm"> Warm</label>' +
+      '<label><input type="radio" name="tone" id="cool"> Cool</label>' +
+      '<button type="button" id="after">After</button>';
+  },
+  directed: (container) => {
+    container.innerHTML =
+      '<div id="outer"><span id="inner">x</span><p dir="ltr" id="back">y</p></div>';
+  },
+  pressed: (container) => {
+    container.innerHTML =
+      '<button type="button" id="plain-button">Go</button><a href="#x" id="link">Link</a>' +
+      '<a href="#y" tabindex="0" id="stop-link">Stop</a><input id="text"><input type="checkbox" id="check">' +
+      '<input type="range" id="range"><select id="choice"><option>One</option></select>' +
+      '<button type="button" tabindex="-1" id="roving">Roving</button>' +
+      '<div tabindex="-1" id="group"><button type="button" id="inside">Inside</button></div>';
+  },
   scroller: (container) => {
     container.innerHTML =
       '<div id="reversed" style="display: flex; flex-direction: column-reverse; overflow-y: auto"><div>Messages</div></div>' +
@@ -263,6 +308,286 @@ describe("announcements", () => {
     expect(t.announcements()).toEqual([]);
     await t.advance(1);
     expect(t.announcements()).toEqual(["Later"]);
+  });
+});
+
+describe("spoken", () => {
+  const flush = () => Promise.resolve();
+
+  it("records what each live region said, in order, by its politeness", async () => {
+    await t.mount("live");
+    byId("status").textContent = "Saved";
+    await flush();
+    byId("urgent").textContent = "Connection lost";
+    await flush();
+    byId("alert").textContent = "Failed";
+    byId("quiet").textContent = "Not read out";
+    byId("plain-text").textContent = "Not a live region";
+    await flush();
+    byId("status").textContent = "";
+    await flush();
+    byId("status").textContent = "Saved";
+    expect(t.spoken()).toEqual(["Saved", "Connection lost", "Failed", "Saved"]);
+    expect(t.spoken({ priority: "assertive" })).toEqual(["Connection lost", "Failed"]);
+    expect(t.spoken({ priority: "polite" })).toEqual(["Saved", "Saved"]);
+  });
+
+  it("hears a region added with its text only when it is an alert", async () => {
+    await t.mount("live");
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Added saying this";
+    const alert = document.createElement("p");
+    alert.setAttribute("role", "alert");
+    alert.textContent = "Added alert";
+    byId("plain-text").append(status, alert);
+    await flush();
+    status.textContent = "Then this";
+    expect(t.spoken()).toEqual(["Added alert", "Then this"]);
+  });
+
+  it("hears a region shared across mounts only for what it says after the mount", async () => {
+    const shared = document.createElement("div");
+    shared.setAttribute("role", "status");
+    shared.textContent = "From before";
+    document.body.append(shared);
+    try {
+      await t.mount("live");
+      expect(t.spoken()).toEqual([]);
+      shared.textContent = "Now";
+      expect(t.spoken()).toEqual(["Now"]);
+    } finally {
+      shared.remove();
+    }
+  });
+});
+
+describe("chooseFiles", () => {
+  const file = new File(["hello"], "notes.txt", { type: "text/plain" });
+
+  it("gives the file input a button opens the files chosen, then input and change", async () => {
+    await t.mount("chooser");
+    const input = byId<HTMLInputElement>("files");
+    const seen = log(input, ["input", "change"]);
+    await t.chooseFiles([file], () => t.click(byId("browse")));
+    expect(seen).toEqual(["input", "change"]);
+    expect(Array.from(input.files ?? []).map((each) => each.name)).toEqual(["notes.txt"]);
+  });
+
+  it("opens the chooser of a file input through its label", async () => {
+    await t.mount("chooser");
+    const input = byId<HTMLInputElement>("labelled");
+    await t.chooseFiles([file], () => t.click(input));
+    expect(input.files?.[0]?.name).toBe("notes.txt");
+  });
+
+  it("throws when the action opened no file chooser", async () => {
+    await t.mount("chooser");
+    await expect(t.chooseFiles([file], () => t.click(byId("nothing")))).rejects.toThrow(
+      /opened no file chooser/,
+    );
+  });
+});
+
+describe("browser defaults for forms", () => {
+  it("types into an email field, which has no text selection", async () => {
+    await t.mount("form");
+    await t.click(byId("email"));
+    await t.type("a@b");
+    expect(byId<HTMLInputElement>("email").value).toBe("a@b");
+  });
+
+  it("stops typing and pasting at a field's maxlength", async () => {
+    await t.mount("form");
+    const code = byId<HTMLInputElement>("code");
+    const seen = log(code, ["input"]);
+    await t.click(code);
+    await t.type("12345");
+    expect(code.value).toBe("123");
+    expect(seen).toHaveLength(3);
+    await t.click(byId("note"));
+    await t.paste("abc");
+    expect(byId<HTMLTextAreaElement>("note").value).toBe("ab");
+  });
+
+  it("fires change once an edit is committed: on leaving the field, or Enter", async () => {
+    await t.mount("form");
+    const email = byId("email");
+    const seen = log(email, ["change"]);
+    await t.click(email);
+    await t.tab();
+    expect(seen).toEqual([]);
+    await t.click(email);
+    await t.type("x");
+    await t.tab();
+    expect(seen).toEqual(["change"]);
+    await t.click(email);
+    await t.type("y");
+    byId("order").addEventListener("submit", (event) => event.preventDefault());
+    await t.press("Enter");
+    expect(seen).toEqual(["change", "change"]);
+  });
+
+  it("submits a form with Enter in its field: by its default button, or a lone field", async () => {
+    await t.mount("form");
+    const submits: string[] = [];
+    for (const id of ["order", "lone"])
+      byId(id).addEventListener("submit", (event) => {
+        event.preventDefault();
+        submits.push(id);
+      });
+    const clicks = log(byId("send"), ["click"]);
+    await t.click(byId("email"));
+    await t.press("Enter");
+    expect(clicks).toEqual(["click"]);
+    await t.click(byId("query"));
+    await t.press("Enter");
+    expect(submits).toEqual(["order", "lone"]);
+  });
+
+  it("chooses a native select's option through its picker", async () => {
+    await t.mount("form");
+    const size = byId<HTMLSelectElement>("size");
+    const seen = log(size, ["input", "change"]);
+    await t.selectOption(size, "Large");
+    expect(size.value).toBe("Large");
+    expect(t.focused()).toBe(size);
+    expect(seen).toEqual(["input", "change"]);
+    await expect(t.selectOption(size, "Medium")).rejects.toThrow(/no enabled option "Medium"/);
+  });
+
+  it("steps a native range with the arrow keys, Home and End, mirrored right to left", async () => {
+    await t.mount("form");
+    const volume = byId<HTMLInputElement>("volume");
+    const seen = log(volume, ["input", "change"]);
+    await t.click(volume);
+    await t.press("ArrowRight");
+    expect(volume.value).toBe("6");
+    expect(seen).toEqual(["input", "change"]);
+    await t.press("ArrowDown");
+    await t.press("ArrowDown");
+    expect(volume.value).toBe("2");
+    await t.press("End");
+    expect(volume.value).toBe("10");
+    await t.press("ArrowUp");
+    expect(volume.value).toBe("10");
+    await t.press("Home");
+    expect(volume.value).toBe("0");
+    await t.mount("form", { direction: "rtl" });
+    await t.click(byId("volume"));
+    await t.press("ArrowLeft");
+    expect(byId<HTMLInputElement>("volume").value).toBe("6");
+  });
+});
+
+describe("Tab and a group of native radios", () => {
+  it("stops once per group: on its checked radio, else its first going forward", async () => {
+    await t.mount("radios");
+    await t.click(byId("before"));
+    await t.tab();
+    expect(t.focused()).toBe(byId("medium"));
+    await t.tab();
+    expect(t.focused()).toBe(byId("warm"));
+    await t.tab();
+    expect(t.focused()).toBe(byId("after"));
+  });
+
+  it("enters a group with none checked on its first radio going backward too, and leaves from any", async () => {
+    await t.mount("radios");
+    await t.click(byId("after"));
+    await t.tab({ shift: true });
+    expect(t.focused()).toBe(byId("warm"));
+    byId("small").focus();
+    await t.tab();
+    expect(t.focused()).toBe(byId("warm"));
+  });
+});
+
+describe("chooseFiles, twice", () => {
+  it("replaces the files of an input chosen before", async () => {
+    await t.mount("chooser");
+    const input = byId<HTMLInputElement>("files");
+    const first = new File(["a"], "a.txt", { type: "text/plain" });
+    const second = new File(["b"], "b.txt", { type: "text/plain" });
+    await t.chooseFiles([first], () => t.click(byId("browse")));
+    await t.chooseFiles([second], () => t.click(byId("browse")));
+    expect(Array.from(input.files ?? []).map((file) => file.name)).toEqual(["b.txt"]);
+  });
+});
+
+describe("mount with a direction", () => {
+  it("lays the fixture out right to left: dir on its container, read as its computed direction", async () => {
+    await t.mount("directed", { direction: "rtl" });
+    expect(byId("outer").closest("[dir]")?.getAttribute("dir")).toBe("rtl");
+    expect(getComputedStyle(byId("inner")).direction).toBe("rtl");
+    expect(getComputedStyle(byId("back")).direction).toBe("ltr");
+  });
+
+  it("leaves the next mount, and the page, left to right", async () => {
+    await t.mount("directed", { direction: "rtl" });
+    await t.mount("directed");
+    expect(byId("outer").closest("[dir]")).toBeNull();
+    expect(getComputedStyle(byId("inner")).direction).not.toBe("rtl");
+  });
+});
+
+describe("what a press focuses", () => {
+  it("is the nearest focusable element, and so is where a click leaves focus", async () => {
+    await t.mount("pressed");
+    for (const id of [
+      "plain-button",
+      "link",
+      "text",
+      "check",
+      "range",
+      "choice",
+      "roving",
+      "inside",
+    ]) {
+      expect(t.pressFocus(byId(id)), id).toBe(byId(id));
+      await t.click(byId(id));
+      expect(t.focused(), id).toBe(byId(id));
+    }
+  });
+
+  it("is, as Safari has it, no plain button, checkbox, range or link: a field, a select, a tabindex", async () => {
+    const safari = createDomDriver(plainAdapter(), { pressFocus: "safari" });
+    await safari.mount("pressed");
+    const left: Record<string, string | null> = {
+      "plain-button": null,
+      link: null,
+      "stop-link": "stop-link",
+      text: "text",
+      check: null,
+      range: null,
+      choice: "choice",
+      roving: "roving",
+      inside: "group",
+    };
+    for (const [id, to] of Object.entries(left)) {
+      const expected = to === null ? null : byId(to);
+      expect(safari.pressFocus(byId(id)), id).toBe(expected);
+      byId("text").focus();
+      await safari.click(byId(id));
+      expect(safari.focused(), `after a click on ${id}`).toBe(expected);
+    }
+    await safari.cleanup();
+  });
+});
+
+describe("the platform's modifier", () => {
+  it("is Ctrl, and ⌘ where the platform is Apple's", async () => {
+    await t.mount("field");
+    const field = byId<HTMLTextAreaElement>("field");
+    field.focus();
+    const seen = log(field, ["keydown"], (event) => {
+      const key = event as KeyboardEvent;
+      return `${key.ctrlKey ? "ctrl+" : ""}${key.metaKey ? "meta+" : ""}${key.key}`;
+    });
+    await t.press("k", { mod: true });
+    vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+    await t.press("k", { mod: true });
+    expect(seen).toEqual(["keydown:ctrl+k", "keydown:meta+k"]);
   });
 });
 

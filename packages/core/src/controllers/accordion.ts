@@ -30,6 +30,11 @@ export interface AccordionOptions {
 export interface AccordionController extends Controller<AccordionState> {
   toggle(value: string): void;
   isExpanded(value: string): boolean;
+  /**
+   * Opens or closes the item of `value` as a press on its header would, if it is not so already
+   * (added 2026-12-17): an item whose `open` its owner sets. Nothing while `open` is nothing.
+   */
+  setItemOpen(value: string, open: boolean | undefined): void;
   syncValue(value: readonly string[]): void;
   getRootProps(): WeiDOMProps;
   getItemProps(value: string, disabled?: boolean): WeiDOMProps;
@@ -61,6 +66,9 @@ export function createAccordionController(options: AccordionOptions): AccordionC
     ...baseController(store),
     toggle,
     isExpanded,
+    setItemOpen: (value, open) => {
+      if (open !== undefined && open !== isExpanded(value)) toggle(value);
+    },
     syncValue,
     getRootProps: () => ({
       attributes: { ...semanticPart("accordion", "root"), id: ids.root },
@@ -97,8 +105,10 @@ export function createAccordionController(options: AccordionOptions): AccordionC
         id: ids.part("content", value),
         role: "region",
         "aria-labelledby": ids.part("trigger", value),
+        // Inert while closed, and hidden from assistive technology by name too: Firefox keeps an
+        // inert region, named, among the page's landmarks.
         ...(options.closedContent === "inert"
-          ? { inert: !isExpanded(value) }
+          ? { inert: !isExpanded(value), "aria-hidden": isExpanded(value) ? undefined : "true" }
           : { hidden: !isExpanded(value) }),
       },
     }),

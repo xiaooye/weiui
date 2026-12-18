@@ -1,4 +1,5 @@
 import { isPartElement, ownParts, semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { type LocalizedOptions, localized, type SliderStrings, sliderStrings } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -35,7 +36,14 @@ export interface SliderState {
   hovered: number | null;
 }
 
-export interface SliderOptions {
+/**
+ * A slider's value, in the shape the consumer gives it: a number for one thumb, a list of numbers
+ * for several (a range's two, low to high).
+ */
+export type SliderValue = number | readonly number[];
+
+export interface SliderOptions<Value extends SliderValue = SliderValue>
+  extends LocalizedOptions<SliderStrings> {
   id: string;
   /** The lowest value. @default 0 */
   min?: Live<number>;
@@ -43,16 +51,22 @@ export interface SliderOptions {
   max?: Live<number>;
   /** How far an arrow key moves a thumb; a pointer snaps to multiples of it from `min`. @default 1 */
   step?: Live<number>;
-  /** The thumbs' values at first, one per thumb, when the slider holds them itself. @default [min] */
-  defaultValue?: readonly number[];
   /**
-   * The owner's values, for an owner that holds them itself. While this returns an array, the
-   * slider shows exactly that and changes nothing on its own: a move only reports the values it
-   * asks for, through `onValueChange`.
+   * The value at first, when the slider holds it itself: a number for one thumb, a list for one
+   * thumb per value. Its shape is the shape `onValueChange` reports in. @default min (one thumb)
    */
-  value?: () => readonly number[] | undefined;
-  /** Called with all the thumbs' values, low to high, whenever a thumb is moved. */
-  onValueChange?: (value: readonly number[]) => void;
+  defaultValue?: Value;
+  /**
+   * The owner's value, for an owner that holds it itself: a number for one thumb, a list for one
+   * thumb per value. While this returns one, the slider shows exactly that and changes nothing on
+   * its own: a move only reports the value it asks for, through `onValueChange`.
+   */
+  value?: () => Value | undefined;
+  /**
+   * Called with the value a move asks for, in the shape the slider was given (`value`, else
+   * `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.
+   */
+  onValueChange?: (value: Value) => void;
   disabled?: Live<boolean>;
   /** @default "horizontal" */
   orientation?: Live<SliderOrientation>;
@@ -73,17 +87,22 @@ export interface SliderOptions {
   direction?: (element: unknown) => SliderDirection;
 }
 
-export interface SliderController extends Controller<SliderState> {
+export interface SliderController<Value extends SliderValue = SliderValue>
+  extends Controller<SliderState> {
   /** The thumbs' values, low to high: the owner's while it holds them. */
   getValues(): readonly number[];
+  /** The value in the shape the slider was given: a number for a single slider, else the list. */
+  getValue(): Value;
+  /** Whether the slider was given a single number (or nothing), not a list. */
+  isSingle(): boolean;
   /**
-   * Puts the values the controller holds to `values`, as the runtime learns them from elsewhere (a
-   * form's reset). It reports nothing, and keeps them as given.
+   * Puts the value the controller holds to `value`, as the runtime learns it from elsewhere (a
+   * form's reset). It reports nothing, and keeps it as given.
    */
-  syncValue(values: readonly number[]): void;
+  syncValue(value: SliderValue): void;
   /**
-   * Moves one thumb to `value`, kept within bounds. The thumbs stay in order: a thumb moved past
-   * its neighbour changes places with it. Returns where the moved value landed.
+   * Moves one thumb towards `value`, kept within bounds. The thumbs never cross: a thumb stops at
+   * its neighbour, whose value bounds it. Returns the thumb's index (-1 for no such thumb).
    */
   setThumbValue(index: number, value: number): number;
   /** The value a point on the track stands for, snapped to the step and kept within bounds. */
@@ -108,49 +127,73 @@ export interface SliderController extends Controller<SliderState> {
   getHiddenInputProps(name?: string): WeiDOMProps;
 }
 
+/** A value as the thumbs' list: a copy, a number as a list of one. */
+const listOf = (value: SliderValue): readonly number[] =>
+  typeof value === "number" ? [value] : [...value];
+
 /** Which buttons a pointer event says are down. */
 interface PointerButtons {
   buttons?: unknown;
 }
 
-export function createSliderController(options: SliderOptions): SliderController {
+export function createSliderController<Value extends SliderValue = SliderValue>(
+  options: SliderOptions<Value>,
+): SliderController<Value> {
   const ids = createIds("slider", options.id);
+  const text = localized(sliderStrings, options);
   const min = () => live(options.min ?? 0);
   const max = () => live(options.max ?? 100);
   const step = () => live(options.step ?? 1);
   const disabled = () => live(options.disabled ?? false);
   const orientation = () => live(options.orientation ?? "horizontal");
   const store = createStore<SliderState>({
-    values: options.defaultValue ?? [min()],
+    values: listOf(options.defaultValue ?? min()),
     dragging: null,
     hovered: null,
   });
-  const getValues = () => options.value?.() ?? store.getState().values;
+  /** A single slider: the owner's value, else the first one, is a number (or was not given). */
+  const isSingle = () => typeof (options.value?.() ?? options.defaultValue ?? 0) === "number";
+  // The owner's single number, as the list of one the thumbs read: the same list while it holds.
+  let wrapped: { readonly from: number; readonly values: readonly number[] } | undefined;
+  const getValues = (): readonly number[] => {
+    const owner = options.value?.();
+    if (owner === undefined) return store.getState().values;
+    if (typeof owner !== "number") return owner;
+    if (wrapped?.from !== owner) wrapped = { from: owner, values: [owner] };
+    return wrapped.values;
+  };
+  /** `values` in the slider's shape. */
+  const shaped = (values: readonly number[]) =>
+    (isSingle() ? (values[0] ?? min()) : values) as Value;
 
   const update = (patch: Partial<SliderState>) => updateStore(store, patch);
 
   /** Reports the values asked for; keeps them, and `patch`, unless the owner holds the values. */
   const commit = (values: readonly number[], patch: Partial<SliderState> = {}) => {
     update(options.value?.() === undefined ? { ...patch, values } : patch);
-    options.onValueChange?.(values);
+    options.onValueChange?.(shaped(values));
   };
 
-  /** The values with thumb `index` moved to `value`, in order, and where that thumb landed. */
+  /**
+   * The values thumb `index` may take: from the thumb before it to the thumb after it, so that the
+   * thumbs never cross (the multi-thumb slider pattern), inside the slider's own bounds.
+   */
+  const boundsOf = (index: number, values: readonly number[] = getValues()) => ({
+    low: index > 0 ? (values[index - 1] ?? min()) : min(),
+    high: index < values.length - 1 ? (values[index + 1] ?? max()) : max(),
+  });
+
+  /** The values with thumb `index` moved towards `value`, stopping at its neighbours. */
   const place = (index: number, value: number) => {
-    const thumbs = getValues().map((current, at) => ({
-      value: at === index ? clamp(value, min(), max()) : current,
-      moved: at === index,
-    }));
-    // A stable sort: thumbs of equal value keep their order, so a tie never swaps them.
-    thumbs.sort((a, b) => a.value - b.value);
-    return { values: thumbs.map((thumb) => thumb.value), index: thumbs.findIndex((t) => t.moved) };
+    const values = getValues();
+    const { low, high } = boundsOf(index, values);
+    return values.map((current, at) => (at === index ? clamp(value, low, high) : current));
   };
 
   const setThumbValue = (index: number, value: number) => {
     if (index < 0 || index >= getValues().length) return -1;
-    const placed = place(index, value);
-    commit(placed.values);
-    return placed.index;
+    commit(place(index, value));
+    return index;
   };
 
   const percent = (value: number) => {
@@ -179,22 +222,22 @@ export function createSliderController(options: SliderOptions): SliderController
     const values = getValues();
     if (disabled() || values.length === 0) return;
     const target = valueAt(point, track, direction);
-    // The nearest thumb takes the press; of two as near, the first.
-    const nearest = values.reduce(
-      (best, value, index) =>
-        Math.abs(target - value) < Math.abs(target - (values[best] ?? value)) ? index : best,
-      0,
-    );
-    const placed = place(nearest, target);
-    commit(placed.values, { dragging: placed.index });
+    // The nearest thumb takes the press; of several as near (thumbs at one value), the last when
+    // the press is above them and the first when below, so the one taken can move that way.
+    const nearest = values.reduce((best, value, index) => {
+      const distance = Math.abs(target - value);
+      const bestDistance = Math.abs(target - (values[best] ?? value));
+      if (distance < bestDistance) return index;
+      return distance === bestDistance && target > value ? index : best;
+    }, 0);
+    commit(place(nearest, target), { dragging: nearest });
   };
 
   const dragTo = (point: SliderPoint, track: SliderRect, direction?: SliderDirection) => {
     const index = store.getState().dragging;
     if (index === null || disabled()) return;
-    // The dragged thumb may pass another; it is followed to where it lands, so it keeps going.
-    const placed = place(index, valueAt(point, track, direction));
-    commit(placed.values, { dragging: placed.index });
+    // The dragged thumb stops at its neighbours: thumbs never cross.
+    commit(place(index, valueAt(point, track, direction)));
   };
 
   const endDrag = () => update({ dragging: null });
@@ -244,10 +287,9 @@ export function createSliderController(options: SliderOptions): SliderController
 
   const thumbLabel = (index: number, count: number) => {
     const label = live(options.label);
-    if (!label) return "Slider";
+    if (!label) return text.strings().label;
     if (count < 2) return label;
-    if (index === 0) return `${label} minimum`;
-    return index === count - 1 ? `${label} maximum` : `${label} ${index + 1}`;
+    return text.strings().thumb(label, index + 1, count, text.format());
   };
 
   /** Where a point along the track sits, as the logical inset that places it there. */
@@ -259,7 +301,12 @@ export function createSliderController(options: SliderOptions): SliderController
   return {
     ...baseController(store),
     getValues,
-    syncValue: (values) => update({ values: [...values] }),
+    getValue: () => {
+      const owner = options.value?.();
+      return owner ?? shaped(store.getState().values);
+    },
+    isSingle,
+    syncValue: (value) => update({ values: listOf(value) }),
     setThumbValue,
     valueAt,
     startDrag,
@@ -322,14 +369,16 @@ export function createSliderController(options: SliderOptions): SliderController
       const values = getValues();
       const value = values[index] ?? min();
       const off = disabled();
+      // Each thumb's range ends at its neighbours: the other thumbs' values bound it.
+      const { low, high } = boundsOf(index, values);
       return {
         attributes: {
           ...semanticPart("slider", "thumb", { orientation: orientation(), disabled: off }),
           role: "slider",
           tabindex: off ? -1 : 0,
           "aria-valuenow": value,
-          "aria-valuemin": min(),
-          "aria-valuemax": max(),
+          "aria-valuemin": low,
+          "aria-valuemax": high,
           "aria-valuetext": options.formatValueText?.(value),
           "aria-orientation": orientation(),
           "aria-label": thumbLabel(index, values.length),

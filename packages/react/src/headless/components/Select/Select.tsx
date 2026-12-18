@@ -51,6 +51,7 @@ export function Select({
         triggerRef,
         declaredLabels: declaredItemLabels(children),
         value: value ?? controller.getState().value,
+        name,
       }}
     >
       {children}
@@ -60,6 +61,7 @@ export function Select({
         form={form}
         required={required}
         value={value ?? controller.getState().value}
+        control={controller.getTriggerProps().attributes?.id as string | undefined}
         // A value the owner holds stays as the owner has it.
         onReset={() => value === undefined && controller.syncValue(defaultValue)}
       />

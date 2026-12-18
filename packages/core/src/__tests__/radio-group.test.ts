@@ -41,6 +41,19 @@ function pressOn(
 }
 
 describe("radio group: keyboard", () => {
+  it("runs the horizontal arrows the other way right to left", () => {
+    const { root, byValue } = page(["a", "b", "c"]);
+    const direction = vi.fn(() => "rtl" as const);
+    const controller = createRadioGroupController({ id: "g", defaultValue: "a", direction });
+    pressOn(controller, root, "ArrowLeft", byValue("a"));
+    expect(controller.getState().value).toBe("b");
+    expect(direction).toHaveBeenCalledWith(root);
+    pressOn(controller, root, "ArrowRight", byValue("b"));
+    expect(controller.getState().value).toBe("a");
+    pressOn(controller, root, "ArrowDown", byValue("a"));
+    expect(controller.getState().value).toBe("b");
+  });
+
   it("walks the radios with the arrows of both axes, Home and End, and chooses each it reaches", () => {
     const { root, byValue } = page(["a", "b", "c"]);
     const onValueChange = vi.fn();

@@ -116,3 +116,36 @@ export function ownParts(
       isPartElement(element) && element.closest(rootSelector) === root,
   );
 }
+
+/**
+ * Whether `href` leads off the site: an absolute `http(s)` or protocol-relative address, or a
+ * `mailto:` or `tel:` one. A link to one opens in a new tab, and says so with its icon.
+ */
+export function isExternalHref(href: string | null | undefined): boolean {
+  if (!href) return false;
+  return /^(https?:)?\/\/|^(mailto|tel):/i.test(href);
+}
+
+/**
+ * A CSS length from a number (pixels) or any CSS length as written; `undefined` stays unset (a
+ * skeleton's `width`).
+ */
+export function cssLength(value: string | number | null | undefined): string | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  return typeof value === "number" ? `${value}px` : value;
+}
+
+/**
+ * A grid's `grid-template-columns`: a count of equal columns, or a template as written (`"1fr
+ * 2fr"`); `undefined` (and `0`) stays unset.
+ */
+export function gridColumns(columns: string | number | null | undefined): string | undefined {
+  if (columns === null || columns === undefined || columns === "" || columns === 0)
+    return undefined;
+  return typeof columns === "number" ? `repeat(${columns}, 1fr)` : columns;
+}
+
+/** The text `element` reads, trimmed: `""` for no element (a chip's label, read from the page). */
+export function textContentOf(element: { textContent: string | null } | null | undefined): string {
+  return element?.textContent?.trim() ?? "";
+}

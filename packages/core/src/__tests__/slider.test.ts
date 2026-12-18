@@ -49,7 +49,8 @@ describe("slider: keyboard", () => {
     expect(onValueChange).not.toHaveBeenCalled();
     disabled = false;
     press(controller, "ArrowRight");
-    expect(onValueChange).toHaveBeenCalledWith([1]);
+    // Given no value, it is a single slider: it reports a number.
+    expect(onValueChange).toHaveBeenCalledWith(1);
   });
 
   it("adds steps of a fraction without the float's noise", () => {
@@ -89,13 +90,28 @@ describe("slider: several thumbs", () => {
     expect(onValueChange).toHaveBeenLastCalledWith([21, 79]);
   });
 
-  it("keeps the thumbs in order: one moved past another changes places with it", () => {
-    const controller = slider({ defaultValue: [40, 60] });
-    expect(controller.setThumbValue(0, 70)).toBe(1);
-    expect(controller.getValues()).toEqual([60, 70]);
-    // A tie keeps the order.
-    expect(controller.setThumbValue(1, 60)).toBe(1);
+  it("never lets the thumbs cross: each stops at its neighbour, which bounds it", () => {
+    const onValueChange = vi.fn();
+    const controller = slider({ defaultValue: [40, 60], onValueChange });
+    expect(controller.getThumbProps(0).attributes).toMatchObject({
+      "aria-valuemin": 0,
+      "aria-valuemax": 60,
+    });
+    expect(controller.getThumbProps(1).attributes).toMatchObject({
+      "aria-valuemin": 40,
+      "aria-valuemax": 100,
+    });
+    expect(controller.setThumbValue(0, 70)).toBe(0);
     expect(controller.getValues()).toEqual([60, 60]);
+    // The other thumb never moves.
+    expect(onValueChange).toHaveBeenLastCalledWith([60, 60]);
+    press(controller, "End", 0);
+    press(controller, "ArrowRight", 0);
+    expect(controller.getValues()).toEqual([60, 60]);
+    press(controller, "Home", 1);
+    expect(controller.getValues()).toEqual([60, 60]);
+    press(controller, "End", 1);
+    expect(controller.getValues()).toEqual([60, 100]);
   });
 
   it("names the thumbs of a range after its label", () => {
@@ -141,7 +157,7 @@ describe("slider: pointer", () => {
     expect(controller.valueAt({ x: 0, y: 0 }, track, "rtl")).toBe(100);
   });
 
-  it("drags the nearest thumb, and follows it past another", () => {
+  it("drags the nearest thumb, which stops at its neighbour", () => {
     const onValueChange = vi.fn();
     const controller = slider({ defaultValue: [20, 60], onValueChange });
     controller.startDrag({ x: 100, y: 0 }, track);
@@ -150,15 +166,26 @@ describe("slider: pointer", () => {
     expect(controller.isThumbActive(1)).toBe(true);
 
     controller.dragTo({ x: 20, y: 0 }, track);
-    expect(controller.getValues()).toEqual([10, 20]);
-    expect(controller.getState().dragging).toBe(0);
-    controller.dragTo({ x: 10, y: 0 }, track);
-    expect(controller.getValues()).toEqual([5, 20]);
+    expect(controller.getValues()).toEqual([20, 20]);
+    expect(controller.getState().dragging).toBe(1);
+    controller.dragTo({ x: 160, y: 0 }, track);
+    expect(controller.getValues()).toEqual([20, 80]);
 
     controller.endDrag();
     expect(controller.getState().dragging).toBeNull();
     controller.dragTo({ x: 200, y: 0 }, track);
-    expect(onValueChange).toHaveBeenLastCalledWith([5, 20]);
+    expect(onValueChange).toHaveBeenLastCalledWith([20, 80]);
+  });
+
+  it("gives a press between two thumbs at one value to the one that can move that way", () => {
+    const up = slider({ defaultValue: [50, 50] });
+    up.startDrag({ x: 120, y: 0 }, track);
+    expect(up.getState().dragging).toBe(1);
+    expect(up.getValues()).toEqual([50, 60]);
+    const down = slider({ defaultValue: [50, 50] });
+    down.startDrag({ x: 80, y: 0 }, track);
+    expect(down.getState().dragging).toBe(0);
+    expect(down.getValues()).toEqual([40, 50]);
   });
 
   it("measures the track through the root's listeners, and captures the pointer", () => {
@@ -301,6 +328,49 @@ describe("slider syncValue", () => {
     const controller = slider({ defaultValue: [10, 90], onValueChange });
     controller.syncValue([20, 80]);
     expect(controller.getValues()).toEqual([20, 80]);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("slider: the value's shape", () => {
+  it("takes and gives a number for one thumb, a list for a range", () => {
+    const single = vi.fn();
+    const one = slider({ defaultValue: 40, onValueChange: single });
+    expect(one.isSingle()).toBe(true);
+    expect(one.getValues()).toEqual([40]);
+    expect(one.getValue()).toBe(40);
+    press(one, "ArrowRight");
+    expect(single).toHaveBeenLastCalledWith(41);
+    expect(one.getValue()).toBe(41);
+
+    const range = vi.fn();
+    const two = slider({ defaultValue: [20, 80], onValueChange: range });
+    expect(two.isSingle()).toBe(false);
+    press(two, "ArrowLeft", 1);
+    expect(range).toHaveBeenLastCalledWith([20, 79]);
+    expect(two.getValue()).toEqual([20, 79]);
+  });
+
+  it("reads an owner's number as the same list of one while it holds", () => {
+    let value: number | undefined = 7;
+    const onValueChange = vi.fn();
+    const controller = slider({ value: () => value, onValueChange });
+    expect(controller.getValues()).toEqual([7]);
+    expect(controller.getValues()).toBe(controller.getValues());
+    press(controller, "ArrowRight");
+    expect(onValueChange).toHaveBeenCalledWith(8);
+    expect(controller.getValue()).toBe(7);
+    value = 9;
+    expect(controller.getValues()).toEqual([9]);
+  });
+
+  it("puts a number or a list back without reporting it", () => {
+    const onValueChange = vi.fn();
+    const controller = slider({ defaultValue: 3, onValueChange });
+    controller.syncValue(10);
+    expect(controller.getValue()).toBe(10);
+    controller.syncValue([1, 2]);
+    expect(controller.getValues()).toEqual([1, 2]);
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

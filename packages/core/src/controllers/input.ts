@@ -1,6 +1,8 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { type InputStrings, inputStrings, type LocalizedOptions, localized } from "../i18n";
 import { createStore } from "../store";
 import { type FieldController, fieldControlProps } from "./field";
+import { type InputPurpose, inputPurposeAttributes, purposeOfType } from "./input-purpose";
 import { baseController, type Controller, fieldValue, type Live, live } from "./shared";
 
 export interface InputState {
@@ -9,9 +11,16 @@ export interface InputState {
   /** A password input shows its text. */
   revealed: boolean;
 }
-export interface InputOptions {
+export interface InputOptions extends LocalizedOptions<InputStrings> {
   /** The input's type. Give an accessor when it can change. */
   type?: Live<string | undefined>;
+  /**
+   * What the input is for, which sets its keyboard, Enter key and autofill defaults
+   * (`INPUT_PURPOSES`): `"new-password"` for a password being chosen, `"one-time-code"`,
+   * `"numeric"`… @default what `type` implies: `email`, `tel`, `url`, `search`, a password a
+   * current one
+   */
+  purpose?: Live<InputPurpose | undefined>;
   defaultValue?: string;
   /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
   value?: () => string | undefined;
@@ -69,6 +78,7 @@ export const textValueOf: (target: unknown) => string | undefined = fieldValue;
 
 export function createInputController(options: InputOptions = {}): InputController {
   const store = createStore<InputState>({ value: options.defaultValue ?? "", revealed: false });
+  const text = localized(inputStrings, options);
   const field = () => live(options.field);
   const type = () => live(options.type);
   const getValue = () => options.value?.() ?? store.getState().value;
@@ -100,8 +110,7 @@ export function createInputController(options: InputOptions = {}): InputControll
     hasClearButton,
     getType,
     getCountText: () => {
-      const max = live(options.maxLength);
-      return `${getValue().length}${max === undefined ? "" : ` / ${max}`}`;
+      return text.strings().count(getValue().length, live(options.maxLength), text.format());
     },
     getGroupProps: () => ({
       attributes: {
@@ -118,6 +127,7 @@ export function createInputController(options: InputOptions = {}): InputControll
       });
       return {
         attributes: {
+          ...inputPurposeAttributes(live(options.purpose) ?? purposeOfType(type())),
           ...semanticPart("input", "input", { disabled: isDisabled() }),
           ...wired.attributes,
           type: getType(),
@@ -136,7 +146,7 @@ export function createInputController(options: InputOptions = {}): InputControll
       attributes: {
         ...semanticPart("input", "clear"),
         type: "button",
-        "aria-label": "Clear input",
+        "aria-label": text.strings().clear,
         tabindex: -1,
       },
       listeners: { click: () => clear() },
@@ -145,7 +155,9 @@ export function createInputController(options: InputOptions = {}): InputControll
       attributes: {
         ...semanticPart("input", "reveal"),
         type: "button",
-        "aria-label": store.getState().revealed ? "Hide password" : "Show password",
+        // A toggle keeps its name as it is pressed (WAI-ARIA button pattern): `aria-pressed`
+        // says whether the password shows.
+        "aria-label": text.strings().showPassword,
         "aria-pressed": store.getState().revealed,
       },
       listeners: { click: () => toggleReveal() },

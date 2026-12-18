@@ -23,6 +23,7 @@ export const bundledUnits = [
   "core",
   "css",
   "elements",
+  "genui",
   "icons",
   "react",
   "svelte",

@@ -2,10 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import {
   type CollectionItem,
   createMultiSelectController,
+  inGroupOrder,
   type MultiSelectOptions,
   type PartElement,
   partSelector,
 } from "../index";
+import { zhCN } from "../locales/zh-CN";
 
 interface Framework extends CollectionItem {
   group?: string;
@@ -106,6 +108,20 @@ describe("multi-select: choosing", () => {
 });
 
 describe("multi-select: the trigger", () => {
+  it("moves to the first and the last enabled item on Home and End, while open, from the trigger", () => {
+    const { controller, press, type } = multiSelect();
+    expect(press("End").preventDefault).not.toHaveBeenCalled();
+    press("ArrowDown");
+    const end = press("End");
+    expect(end.preventDefault).toHaveBeenCalled();
+    expect(controller.getState().highlightedIndex).toBe(2);
+    press("Home");
+    expect(controller.getState().highlightedIndex).toBe(0);
+    // In the search field they move the caret.
+    expect(type("End").preventDefault).not.toHaveBeenCalled();
+    expect(controller.getState().highlightedIndex).toBe(0);
+  });
+
   it("opens and closes on a press, but not on a press of a value's remove button", () => {
     const { controller } = multiSelect();
     const click = controller.getTriggerProps().listeners?.click;
@@ -262,5 +278,80 @@ describe("multi-select: items", () => {
     const { controller } = multiSelect();
     expect(controller.labelOf("svelte")).toBe("Svelte");
     expect(controller.labelOf("solid")).toBe("solid");
+  });
+});
+
+describe("multi-select: its words", () => {
+  it("names the search field by the control's label, and says what the select-all option does", () => {
+    let label: string | undefined = "Frameworks";
+    const { controller } = multiSelect({ label: () => label });
+    expect(controller.getInputProps().attributes?.["aria-label"]).toBe("Search Frameworks");
+    label = undefined;
+    expect(controller.getInputProps().attributes?.["aria-label"]).toBe("Search");
+    expect(controller.getSelectAllText()).toBe("Select all");
+    controller.toggleAll();
+    expect(controller.getSelectAllText()).toBe("Deselect all");
+  });
+
+  it("says what the create option creates: the search text, trimmed", () => {
+    const { controller } = multiSelect({ creatable: true });
+    controller.setInputValue("  Qwik ");
+    expect(controller.getCreateText()).toBe('Create "Qwik"');
+  });
+
+  it("speaks the locale", () => {
+    const { controller } = multiSelect({ label: "框架", strings: zhCN.strings.multiSelect });
+    expect(controller.getInputProps().attributes?.["aria-label"]).toBe("搜索框架");
+    expect(controller.getSelectAllText()).toBe("全选");
+  });
+});
+
+describe("multi-select grouped", () => {
+  const mixed: readonly Framework[] = [
+    { value: "react", label: "React", group: "JS" },
+    { value: "svelte", label: "Svelte", group: "Compiler" },
+    { value: "plain", label: "Plain" },
+    { value: "vue", label: "Vue", group: "JS" },
+  ];
+
+  it("puts the items of one group together, groups in the order they first appear", () => {
+    expect(inGroupOrder(mixed).map((item) => item.value)).toEqual([
+      "react",
+      "vue",
+      "svelte",
+      "plain",
+    ]);
+  });
+
+  it("lists and walks the items group by group while grouped", () => {
+    const { controller, press } = multiSelect({ items: mixed, grouped: true });
+    controller.open();
+    expect(controller.getItems().map((item) => item.value)).toEqual([
+      "react",
+      "vue",
+      "svelte",
+      "plain",
+    ]);
+    expect(
+      controller.getGroups().map((group) => [group.label, group.items.map((entry) => entry.index)]),
+    ).toEqual([
+      ["JS", [0, 1]],
+      ["Compiler", [2]],
+      [undefined, [3]],
+    ]);
+    press("ArrowDown");
+    press("ArrowDown");
+    expect(controller.getState().highlightedIndex).toBe(1);
+    // The same list while the owner gives the same items: nothing is rebuilt on each read.
+    expect(controller.getItems()).toBe(controller.getItems());
+  });
+
+  it("gives one unlabelled group in the given order while not grouped, none while nothing shows", () => {
+    const { controller } = multiSelect({ items: mixed });
+    expect(controller.getGroups()).toEqual([
+      { label: undefined, items: mixed.map((item, index) => ({ item, index })) },
+    ]);
+    controller.setInputValue("zzz");
+    expect(controller.getGroups()).toEqual([]);
   });
 });

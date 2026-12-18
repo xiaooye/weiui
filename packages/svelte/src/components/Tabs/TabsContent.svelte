@@ -1,15 +1,21 @@
+<!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 4494fb0db6a4421c -->
 <script lang="ts">
-import { tabsContext } from "./context.ts";
-import type { TabsContentProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { TabsContext } from "./context.ts";
+import { type TabsContentProps } from "./types.ts";
 
-let { value, class: className, children, ...rest }: TabsContentProps = $props();
-
-const tabs = tabsContext.get("TabsContent");
-
-// Always rendered: Core keeps a panel that is not selected `hidden`.
-const content = $derived(tabs.part((c) => c.getContentProps(value), rest));
+let { value, children, child, class: className, ...rest }: TabsContentProps = $props();
+const root = TabsContext.get("TabsContent");
 </script>
 
-<div {...content} class={["wui-tabs__content", className]}>
-  {@render children?.()}
-</div>
+{#if child}
+  {@render child({ props: { ...partProps(root.controller.getContentProps(value), rest), class: ["wui-tabs__content", className] } })}
+{:else}
+  <div
+    {...partProps(root.controller.getContentProps(value), rest)}
+    class={["wui-tabs__content", className]}
+  >
+    {@render children?.()}
+  </div>
+{/if}

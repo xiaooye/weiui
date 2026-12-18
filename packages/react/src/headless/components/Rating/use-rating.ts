@@ -1,4 +1,5 @@
 import { createRatingController, type RatingController } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -35,8 +36,10 @@ export function useRating(options: UseRatingOptions): RatingController {
   const generatedId = useId("rating");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Rating", options, [["value", "onValueChange"]]);
+  const text = useLocalizedOptions("rating");
   const [controller] = useCoreController(() =>
     createRatingController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       max: () => latest.current.max ?? 5,

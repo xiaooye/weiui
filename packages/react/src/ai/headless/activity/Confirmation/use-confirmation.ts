@@ -1,14 +1,11 @@
-import { partSelector } from "@weiui/core";
 import {
   type ConfirmationController,
   type ConfirmationStatus,
   createConfirmationController,
 } from "@weiui/core/ai";
-import { type RefObject, useEffect, useRef } from "react";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
-import { useFocusTrap } from "../../../../headless/hooks/use-focus-trap";
 import { useId } from "../../../../headless/hooks/use-id";
-import { useAiControllerOptions, useIsomorphicLayoutEffect } from "../shared";
+import { useAiControllerOptions } from "../shared";
 
 export interface UseConfirmationOptions {
   /** The root's ID; the parts' IDs are derived from it. Generated when absent. */
@@ -41,24 +38,11 @@ export interface UseConfirmationOptions {
   announce?: boolean;
 }
 
-export interface UseConfirmationResult {
-  controller: ConfirmationController;
-  /** Goes on the root element: focus is found and moved inside it. */
-  rootRef: RefObject<HTMLDivElement | null>;
-}
-
-const part = (name: string) => partSelector("confirmation", name);
-
-/**
- * Core's confirmation, bound to the calling component: it says "Approval needed" once mounted,
- * focuses the safe choice when it should, keeps Tab inside a dialog, and moves focus to the result
- * when the decision removes the button that had it.
- */
-export function useConfirmation(options: UseConfirmationOptions): UseConfirmationResult {
+/** Core's confirmation, bound to the calling component, speaking through the nearest `AiProvider`. */
+export function useConfirmation(options: UseConfirmationOptions): ConfirmationController {
   const generatedId = useId("confirmation");
   const latest = useLatest(options);
   const ai = useAiControllerOptions();
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const [controller] = useCoreController(() =>
     createConfirmationController({
       ...ai,
@@ -80,24 +64,5 @@ export function useConfirmation(options: UseConfirmationOptions): UseConfirmatio
       announce: () => latest.current.announce ?? true,
     }),
   );
-
-  // Once, on mount: say it, and take focus only when asked to (a dialog always is).
-  useEffect(() => {
-    controller.appear();
-    if (!controller.shouldFocusOnAppear()) return;
-    const button = rootRef.current?.querySelector<HTMLElement>(part(controller.getInitialFocus()));
-    button?.focus();
-  }, [controller]);
-
-  useIsomorphicLayoutEffect(() => {
-    if (controller.syncStatus(options.status) !== "result") return;
-    const root = rootRef.current;
-    const active = root?.ownerDocument.activeElement;
-    // Only when focus was lost with its button, never taken from somewhere the user went.
-    if (active != null && active !== root?.ownerDocument.body && !root?.contains(active)) return;
-    root?.querySelector<HTMLElement>(part("result"))?.focus();
-  }, [controller, options.status]);
-
-  useFocusTrap(rootRef, controller.isDialog());
-  return { controller, rootRef };
+  return controller;
 }

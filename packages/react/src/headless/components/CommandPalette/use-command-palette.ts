@@ -6,8 +6,10 @@ import {
   createCommandPaletteController,
 } from "@weiui/core";
 import { useEffect } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
+import { useEnvironment } from "../../hooks/use-environment";
 import { useId } from "../../hooks/use-id";
 
 export interface UseCommandPaletteOptions<Item extends CommandPaletteItem> {
@@ -41,8 +43,12 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
   const generatedId = useId("command-palette");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("CommandPalette", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("commandPalette");
+  // ⌘K on Apple platforms, Ctrl+K elsewhere: either, until the client has hydrated.
+  const platform = useLatest(useEnvironment("platform"));
   const [controller] = useCoreController(() =>
     createCommandPaletteController<Item>({
+      ...text,
       id: options.id ?? generatedId,
       items: () => latest.current.items,
       open: () => latest.current.open,
@@ -52,6 +58,7 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
       recent: () => latest.current.recent,
       loading: () => latest.current.loading ?? false,
       label: () => latest.current.label,
+      platform: () => platform.current,
     }),
   );
   useEffect(() => {

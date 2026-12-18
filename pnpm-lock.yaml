@@ -110,6 +110,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3
         version: 4.7.0(vite@7.3.2(@types/node@25.6.0)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.3))
+      '@weiui/elements':
+        specifier: workspace:*
+        version: link:../../packages/elements
       jsdom:
         specifier: ^26.0
         version: 26.1.0
@@ -231,6 +234,43 @@ importers:
       '@weiui/css':
         specifier: workspace:*
         version: link:../css
+
+  packages/genui:
+    dependencies:
+      '@weiui/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@testing-library/react':
+        specifier: ^16.3
+        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
+      '@types/node':
+        specifier: 25.6.0
+        version: 25.6.0
+      '@types/react':
+        specifier: ^19.1
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.1
+        version: 19.2.3(@types/react@19.2.14)
+      '@weiui/react':
+        specifier: workspace:*
+        version: link:../react
+      ajv:
+        specifier: ^8.18.0
+        version: 8.18.0
+      jsdom:
+        specifier: ^26.0
+        version: 26.1.0
+      react:
+        specifier: ^19.1
+        version: 19.2.5
+      react-dom:
+        specifier: ^19.1
+        version: 19.2.5(react@19.2.5)
+      vitest:
+        specifier: ^4.1
+        version: 4.1.10(@types/node@25.6.0)(jsdom@26.1.0)(vite@7.3.2(@types/node@25.6.0)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.3))
 
   packages/icons:
     dependencies:
@@ -359,9 +399,6 @@ importers:
       react-dom:
         specifier: ^19.1
         version: 19.2.5(react@19.2.5)
-      tsup:
-        specifier: ^8.4
-        version: 8.5.1(postcss@8.5.26)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.3)
       vitest:
         specifier: ^4.1
         version: 4.1.10(@types/node@25.6.0)(jsdom@26.1.0)(vite@7.3.2(@types/node@25.6.0)(terser@5.16.9)(tsx@4.21.0)(yaml@2.8.3))
@@ -417,6 +454,9 @@ importers:
       '@weiui/elements':
         specifier: workspace:*
         version: link:../elements
+      '@weiui/genui':
+        specifier: workspace:*
+        version: link:../genui
       '@weiui/icons':
         specifier: workspace:*
         version: link:../icons

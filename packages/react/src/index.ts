@@ -1,16 +1,23 @@
+import type {
+  CommandPaletteItem as CoreCommandPaletteItem,
+  TreeNode as CoreTreeNode,
+} from "@weiui/core";
+import type { ReactNode } from "react";
+
 // Provider
 
+// New components
+export type { ToastPosition } from "@weiui/core";
 export { Alert, AlertDescription, type AlertProps, AlertTitle } from "./components/Alert";
 export { AspectRatio, type AspectRatioProps } from "./components/AspectRatio";
 export { AutoComplete, type AutoCompleteProps } from "./components/AutoComplete";
 export {
   Avatar,
   AvatarFallback,
-  AvatarGroup,
-  type AvatarGroupProps,
   AvatarImage,
   type AvatarProps,
 } from "./components/Avatar";
+export { AvatarGroup, type AvatarGroupProps } from "./components/AvatarGroup";
 export { Badge, type BadgeProps } from "./components/Badge";
 export {
   Breadcrumb,
@@ -31,6 +38,18 @@ export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { Chip, type ChipProps } from "./components/Chip";
 export { Code, type CodeProps } from "./components/Code";
 export { ColorPicker, type ColorPickerProps } from "./components/ColorPicker";
+export {
+  Combobox,
+  ComboboxContent,
+  type ComboboxContentProps,
+  ComboboxEmpty,
+  type ComboboxEmptyProps,
+  ComboboxInput,
+  type ComboboxInputProps,
+  ComboboxItem,
+  type ComboboxItemProps,
+  type ComboboxProps,
+} from "./components/Combobox";
 // Layout components
 export { Container, type ContainerProps } from "./components/Container";
 export { DatePicker, type DatePickerProps } from "./components/DatePicker";
@@ -75,13 +94,19 @@ export {
   type FieldProps,
 } from "./components/Field";
 export { FileUpload, type FileUploadProps } from "./components/FileUpload";
+export {
+  Form,
+  FormErrorSummary,
+  type FormErrorSummaryProps,
+  type FormProps,
+} from "./components/Form";
 export { Grid, type GridProps } from "./components/Grid";
 // Typography
 export { Heading, type HeadingProps } from "./components/Heading";
-export { Input, type InputProps, SearchInput, type SearchInputProps } from "./components/Input";
+export { Input, type InputProps } from "./components/Input";
 export { InputNumber, type InputNumberProps } from "./components/InputNumber";
 export { InputOTP, type InputOTPProps } from "./components/InputOTP";
-export { Kbd } from "./components/Kbd";
+export { Kbd, type KbdProps } from "./components/Kbd";
 export { Label, type LabelProps } from "./components/Label";
 export { Link, type LinkProps } from "./components/Link";
 export {
@@ -126,6 +151,7 @@ export {
   type RadioGroupProps,
 } from "./components/RadioGroup";
 export { Rating, type RatingProps } from "./components/Rating";
+export { SearchInput, type SearchInputProps } from "./components/SearchInput";
 // Layout components - Sidebar + Drawer
 export {
   Sidebar,
@@ -139,14 +165,13 @@ export {
   SidebarItem,
   type SidebarItemProps,
   type SidebarProps,
-  SidebarSubMenu,
-  type SidebarSubMenuProps,
   SidebarTrigger,
   type SidebarTriggerProps,
 } from "./components/Sidebar";
+export { SidebarSubMenu, type SidebarSubMenuProps } from "./components/SidebarSubMenu";
 export { Skeleton, type SkeletonProps } from "./components/Skeleton";
 // Advanced input components
-export { Slider, type SliderProps } from "./components/Slider";
+export { Slider, SliderMark, type SliderMarkProps, type SliderProps } from "./components/Slider";
 export { Spacer } from "./components/Spacer";
 export { Spinner, type SpinnerProps } from "./components/Spinner";
 export { Stack, type StackProps } from "./components/Stack";
@@ -158,7 +183,7 @@ export {
   type StepperProps,
   StepSeparator,
   type StepSeparatorProps,
-} from "./components/Stepper";
+} from "./components/Step";
 export { Switch, type SwitchProps } from "./components/Switch";
 // Navigation
 export {
@@ -179,19 +204,17 @@ export {
   type TimelineItemProps,
   type TimelineProps,
 } from "./components/Timeline";
-// New components
+export { Toast, type ToastProps } from "./components/Toast";
 export {
   addToast,
   getToasts,
   removeToast,
   subscribe,
   type ToastAction,
-  Toaster,
-  type ToasterPosition,
-  type ToasterProps,
   toast,
   updateToast,
-} from "./components/Toast";
+} from "./components/Toast/toast-store";
+export { Toaster, type ToasterProps } from "./components/Toaster";
 export {
   Tooltip,
   TooltipArrow,
@@ -199,15 +222,18 @@ export {
   TooltipContent,
   type TooltipContentProps,
   type TooltipProps,
-  TooltipProvider,
-  type TooltipProviderProps,
   TooltipTrigger,
   type TooltipTriggerProps,
 } from "./components/Tooltip";
+export { TooltipProvider, type TooltipProviderProps } from "./components/TooltipProvider";
 // Data components
 // DataTable and Chart are exported from dedicated subpaths ("@weiui/react/data-table", "@weiui/react/chart")
 // to keep the main barrel free of heavy deps (@tanstack/react-table, recharts).
-export { type TreeNode, TreeView, type TreeViewProps } from "./components/TreeView";
+export { TreeView, type TreeViewProps } from "./components/TreeView";
+/** A node of `TreeView`'s `nodes`: Core's, with an `icon` React renders before its label. */
+export type TreeNode = CoreTreeNode<ReactNode>;
+/** A command of the palette; its `icon` is anything React renders. */
+export type CommandPaletteItem = CoreCommandPaletteItem<ReactNode>;
 // Utility
 export { VisuallyHidden } from "./components/VisuallyHidden";
 // Re-export headless Select for convenience
@@ -223,19 +249,28 @@ export {
   SelectValue,
   type SelectValueProps,
 } from "./headless";
+export { useEnvironment } from "./headless/hooks/use-environment";
 export {
+  useLocalizedOptions,
+  useStrings,
   useWeiUI,
-  type WeiUILocale,
+  type WeiUIConfig,
   WeiUIProvider,
   type WeiUIProviderProps,
 } from "./provider/WeiUIProvider";
 // Utils
-export { cn } from "./utils/cn";
+export { cn } from "./utils/merge";
 // Variants
 export { type ButtonVariants, buttonVariants } from "./variants/button";
 
-// Editor is exported from "@weiui/react/editor" to keep Tiptap out of the main barrel.
+// Editor has an entry of its own, `@weiui/react/editor`, to keep Tiptap out of the main barrel.
 
+// Command Palette
+export type {
+  CollectionItem as TransferItem,
+  SpeedDialDirection,
+  SpeedDialTriggerMode,
+} from "@weiui/core";
 // Diagnostics: what a component says when it is used wrongly. `configureDiagnostics({ silence })`
 // turns off one code, several, or all of them; `DIAGNOSTIC_CODES` lists every code.
 export {
@@ -272,26 +307,21 @@ export {
   type BottomNavProps,
 } from "./components/BottomNav";
 export { ButtonGroup, type ButtonGroupProps } from "./components/ButtonGroup";
-// Command Palette
-export {
-  type CommandItem,
-  CommandPalette,
-  type CommandPaletteProps,
-} from "./components/CommandPalette";
+export { CommandPalette, type CommandPaletteProps } from "./components/CommandPalette";
 export { Pagination, type PaginationProps } from "./components/Pagination";
 export {
   SpeedDial,
-  type SpeedDialAction,
-  type SpeedDialDirection,
+  SpeedDialAction,
+  type SpeedDialActionProps,
+  SpeedDialMenu,
+  type SpeedDialMenuProps,
   type SpeedDialProps,
-  type SpeedDialTrigger,
 } from "./components/SpeedDial";
 export {
   Splitter,
   SplitterPanel,
   type SplitterPanelProps,
   type SplitterProps,
-  type SplitterSizes,
 } from "./components/Splitter";
 export {
   ToggleGroup,
@@ -299,4 +329,4 @@ export {
   type ToggleGroupItemProps,
   type ToggleGroupProps,
 } from "./components/ToggleGroup";
-export { Transfer, type TransferItem, type TransferProps } from "./components/Transfer";
+export { Transfer, type TransferProps } from "./components/Transfer";

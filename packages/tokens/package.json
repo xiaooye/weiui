@@ -32,6 +32,9 @@
     "./tokens.json": "./dist/tokens.json",
     "./tokens.dtcg.json": "./dist/tokens.dtcg.json",
     "./tokens.dtcg.dark.json": "./dist/tokens.dtcg.dark.json",
+    "./WeiTokens.swift": "./dist/WeiTokens.swift",
+    "./WeiTokens.kt": "./dist/WeiTokens.kt",
+    "./WeiTokens.xaml": "./dist/WeiTokens.xaml",
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
@@ -45,7 +48,7 @@
     "build": "tsx scripts/build.ts",
     "validate": "tsx scripts/validate.ts",
     "theme": "tsx scripts/theme.ts",
-    "test": "vitest run",
+    "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

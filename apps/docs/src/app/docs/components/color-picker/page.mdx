@@ -3,6 +3,10 @@ import { ColorPickerDemo } from "../../../../components/demos/ColorPickerDemo";
 
 # Color Picker
 
+<Runtimes name="ColorPicker" />
+
+<RuntimeTabs component="ColorPicker" />
+
 HSV-style color picker with a saturation/value area, hue slider, hex/OKLCH text input, and optional preset swatches.
 
 <Preview
@@ -72,16 +76,7 @@ const [color, setColor] = useState("#2563eb");
 <ColorPicker value={color} onValueChange={setColor} />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| value | `string` | — | Controlled color (hex or `oklch()`) |
-| defaultValue | `string` | `"#000000"` | Initial color (uncontrolled) |
-| onValueChange | `(color: string) => void` | — | Called on any change |
-| swatches | `string[]` | `[]` | Preset colors rendered as clickable chips |
-| disabled | `boolean` | `false` | Disables the whole picker |
-| label | `string` | `"Color picker"` | Accessible group label |
+<ApiReference component="ColorPicker" />
 
 ### Accessibility
 

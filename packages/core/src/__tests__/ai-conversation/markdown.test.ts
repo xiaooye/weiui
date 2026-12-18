@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   type Block,
   createMarkdownStream,
+  fenceCode,
   type InlineNode,
   type MarkdownSettings,
   parseMarkdown,
   sanitizeSource,
+  tableCellAlign,
+  tightItemInlines,
 } from "../../ai/conversation/markdown";
 
 /** The blocks of `text` while it is still streaming (its end is the stream's end). */
@@ -455,5 +458,20 @@ describe("streaming: incremental parsing", () => {
     expect(
       describeAll(parseMarkdown("# not a heading\n*not em*\n\n<b>x</b>", { markdown: false })),
     ).toEqual(["p:# not a heading<br>*not em*", "p:<b>x</b>"]);
+  });
+});
+
+describe("rendering helpers", () => {
+  it("a fence's code, a column's alignment, a tight item's text", () => {
+    const [fence, table, tight, loose] = parseMarkdown(
+      "```py\na\nb\n```\n\n| a | b |\n|:-:|--:|\n| 1 | 2 |\n\n- one\n- two\n\nend\n\n- x\n\n  y",
+    );
+    expect(fence?.kind === "code" && fenceCode(fence)).toBe("a\nb");
+    expect(
+      table?.kind === "table" && [0, 1].map((column) => tableCellAlign(table, column)),
+    ).toEqual(["center", "end"]);
+    if (tight?.kind !== "list") throw new Error("a list");
+    expect(tightItemInlines(tight, tight.items[0] as never)?.[0]).toMatchObject({ text: "one" });
+    expect(loose?.kind).toBe("paragraph");
   });
 });

@@ -26,7 +26,7 @@ const { exports } = JSON.parse(
 const subpaths = project.main.subpaths.filter(
   (key) =>
     !key.includes("*") &&
-    !/\.(?:css|json)$/.test(key) &&
+    !/\.(?:css|json|swift|kt|xaml)$/.test(key) &&
     key !== "./css" &&
     !(typeof exports[key] === "object" && "svelte" in exports[key]),
 );

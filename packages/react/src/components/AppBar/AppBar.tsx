@@ -1,69 +1,180 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/app-bar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 9dcea27ea006066e
+"use client";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export type AppBarPosition = "static" | "sticky" | "fixed";
-export type AppBarColor = "surface" | "primary" | "transparent";
-
-export interface AppBarProps extends HTMLAttributes<HTMLElement> {
-  /** App-bar content — typically AppBarBrand, AppBarNav, and AppBarLink. */
-  children: ReactNode;
-  /** Positioning mode. Default `sticky`. */
-  position?: AppBarPosition;
-  /** Color variant. Default `surface`. */
-  color?: AppBarColor;
+export interface AppBarProps
+  extends Omit<ComponentPropsWithoutRef<"header">, "asChild" | "children" | "color" | "position"> {
+  /** How it stays on the page as it scrolls. */
+  position?: "static" | "sticky" | "fixed";
+  /** Its background. */
+  color?: "surface" | "primary" | "transparent";
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const AppBar = forwardRef<HTMLElement, AppBarProps>(
-  ({ className, children, position = "sticky", color = "surface", ...props }, ref) => (
-    <header
-      ref={ref}
-      className={cn("wui-app-bar", className)}
-      data-position={position}
-      data-color={color}
-      {...props}
-    >
-      {children}
-    </header>
-  ),
+export const AppBar = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, AppBarProps>(function AppBar(
+    { position = "sticky", color = "surface", asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = {
+      ...semanticPart("app-bar", "root"),
+      ...rest,
+      "data-position": position,
+      "data-color": color,
+      className: cn("wui-app-bar", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <header ref={ref} {...elementProps}>
+        {children}
+      </header>
+    );
+  }),
+  { displayName: "AppBar" },
 );
-AppBar.displayName = "AppBar";
 
-export const AppBarBrand = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-app-bar__brand", className)} {...props} />
-  ),
+/** Its brand. */
+export interface AppBarBrandProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** Its brand. */
+export const AppBarBrand = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, AppBarBrandProps>(function AppBarBrand(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-app-bar__brand", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "AppBarBrand" },
 );
-AppBarBrand.displayName = "AppBarBrand";
 
-export const AppBarNav = forwardRef<HTMLElement, HTMLAttributes<HTMLElement>>(
-  ({ className, ...props }, ref) => (
-    <nav ref={ref} className={cn("wui-app-bar__nav", className)} {...props} />
-  ),
+/** Its navigation: name it with `aria-label`. */
+export interface AppBarNavProps
+  extends Omit<ComponentPropsWithoutRef<"nav">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** Its navigation: name it with `aria-label`. */
+export const AppBarNav = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, AppBarNavProps>(function AppBarNav(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-app-bar__nav", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <nav ref={ref} {...elementProps}>
+        {children}
+      </nav>
+    );
+  }),
+  { displayName: "AppBarNav" },
 );
-AppBarNav.displayName = "AppBarNav";
 
-export interface AppBarLinkProps extends HTMLAttributes<HTMLButtonElement> {
-  /** Marks the link as the current page. Applies active styling and sets aria-current. */
+/** A page of its navigation, as a button. */
+export interface AppBarLinkProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "active" | "asChild" | "children"> {
+  /** Whether it is the current page. */
   active?: boolean;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const AppBarLink = forwardRef<HTMLButtonElement, AppBarLinkProps>(
-  ({ active, className, ...props }, ref) => (
-    <button
-      ref={ref}
-      type="button"
-      className={cn("wui-app-bar__link", className)}
-      data-active={active ? "" : undefined}
-      aria-current={active ? "page" : undefined}
-      {...props}
-    />
-  ),
+/** A page of its navigation, as a button. */
+export const AppBarLink = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLButtonElement, AppBarLinkProps>(function AppBarLink(
+    { active = false, asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("AppBarLink", asChild, ref);
+    const elementProps = {
+      type: asChild ? undefined : "button",
+      ...rest,
+      "data-active": active ? "" : undefined,
+      "aria-current": active ? "page" : undefined,
+      className: cn("wui-app-bar__link", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {children}
+      </button>
+    );
+  }),
+  { displayName: "AppBarLink" },
 );
-AppBarLink.displayName = "AppBarLink";
 
-export const AppBarActions = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("wui-app-bar__actions", className)} {...props} />
-  ),
+/** Its actions. */
+export interface AppBarActionsProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/** Its actions. */
+export const AppBarActions = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, AppBarActionsProps>(function AppBarActions(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const elementProps = { ...rest, className: cn("wui-app-bar__actions", className) } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "AppBarActions" },
 );
-AppBarActions.displayName = "AppBarActions";

@@ -12,6 +12,12 @@ export interface UseSelectOptions {
   value?: string;
   /** Called with the value an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** Whether the arrow keys wrap from the last option to the first and back. @default true */
+  loop?: boolean;
+  /** Whether the list is open, when the owner holds it. */
+  open?: boolean;
+  /** Called with the open state an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -21,7 +27,10 @@ export interface UseSelectOptions {
 export function useSelect(options: UseSelectOptions): SelectController {
   const generatedId = useId("select");
   const latest = useLatest(options);
-  useOwnerHeldDiagnostics("Select", options, [["value", "onValueChange"]]);
+  useOwnerHeldDiagnostics("Select", options, [
+    ["value", "onValueChange"],
+    ["open", "onOpenChange"],
+  ]);
   const [controller] = useCoreController(() =>
     createSelectController({
       id: options.id ?? generatedId,
@@ -30,6 +39,9 @@ export function useSelect(options: UseSelectOptions): SelectController {
       onValueChange: (next) => latest.current.onValueChange?.(next),
       // The list is rendered only while open.
       closedContent: "unmounted",
+      loop: () => latest.current.loop ?? true,
+      open: () => latest.current.open,
+      onOpenChange: (open) => latest.current.onOpenChange?.(open),
     }),
   );
   return controller;

@@ -7,6 +7,7 @@ import type { DisclosureState } from "./disclosure";
 import {
   baseController,
   type Controller,
+  focusPressed,
   keyIs,
   type Live,
   live,
@@ -272,7 +273,14 @@ export function createSelectController(options: SelectOptions): SelectController
         "aria-haspopup": "listbox",
         "aria-activedescendant": activeDescendant(),
       },
-      listeners: { click: () => setOpen(!isOpen()), keydown },
+      listeners: {
+        // The open list takes its keys from the trigger, which keeps focus.
+        click: (event) => {
+          focusPressed(event);
+          setOpen(!isOpen());
+        },
+        keydown,
+      },
     }),
     getContentProps: (content = {}) => ({
       attributes: {

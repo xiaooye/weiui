@@ -3,6 +3,10 @@ import { VisuallyHiddenDemo } from "../../../../components/demos/VisuallyHiddenD
 
 # VisuallyHidden
 
+<Runtimes name="VisuallyHidden" />
+
+<RuntimeTabs component="VisuallyHidden" />
+
 Visually hides content while keeping it in the accessibility tree — the standard pattern for screen-reader-only text that sighted users should not see.
 
 <Preview label="VisuallyHidden (icon-only button)">
@@ -27,10 +31,7 @@ In the example above, sighted users see only the icon; screen readers announce "
 
 Accepts all native `<span>` HTML attributes.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| className | `string` | — | Additional CSS classes (merged with `wui-sr-only`) |
-| children | `ReactNode` | — | Content visible only to assistive technology |
+<ApiReference component="VisuallyHidden" />
 
 ### How it works
 

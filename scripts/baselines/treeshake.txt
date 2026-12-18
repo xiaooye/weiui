@@ -1,0 +1,8 @@
+react: Button	16000
+react: Dialog	39600
+react: Select	14400
+react/headless: useDialog	13700
+core: createAccordionController	3600
+icons/react: Check	900
+vue: Button	26300
+elements/button: defineButton	19300

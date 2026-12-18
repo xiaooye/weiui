@@ -1,0 +1,3 @@
+WuiColorPickerElement	value
+WuiColorPickerEventMap	type
+defineColorPicker	value

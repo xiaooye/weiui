@@ -5,6 +5,10 @@ let { openDelay }: { openDelay: number } = $props();
 </script>
 
 <Tooltip {openDelay}>
-  <TooltipTrigger>Save</TooltipTrigger>
+  <TooltipTrigger>
+    {#snippet child({ props })}
+      <button type="button" {...props}>Save</button>
+    {/snippet}
+  </TooltipTrigger>
   <TooltipContent>Save changes</TooltipContent>
 </Tooltip>

@@ -1,38 +1,94 @@
+// Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 11bf2b81142b665c
 import type { Snippet } from "svelte";
-import type { HTMLAttributes, HTMLButtonAttributes } from "svelte/elements";
+import type { SvelteHTMLElements } from "svelte/elements";
 
-export interface SelectProps {
-  /** The select's ID; its parts' IDs are derived from it. Generated when absent. */
+export interface SelectProps
+  extends Omit<
+    SvelteHTMLElements["div"],
+    | "children"
+    | "id"
+    | "value"
+    | "defaultValue"
+    | "open"
+    | "loop"
+    | "name"
+    | "required"
+    | "form"
+    | "disabled"
+    | "onValueChange"
+    | "onOpenChange"
+  > {
+  /** The ID its parts' IDs are derived from. Generated when absent. */
   id?: string;
-  /** The value chosen at first, when the select holds its own state. */
-  defaultValue?: string;
-  /** The chosen value, when the owner holds it: `bind:value`. */
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported.
+   * `bind:value`.
+   */
   value?: string;
-  /** Called with the value an interaction asks for. */
-  onValueChange?: (value: string) => void;
-  /** The name the value is submitted under with a native form. */
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported.
+   * `bind:open`.
+   */
+  open?: boolean;
+  /** Whether the arrow keys wrap from the last item to the first and back. */
+  loop?: boolean;
+  /** The name the value is submitted under with a form: a hidden input carries it. */
   name?: string;
-  /** The ID of the form the value is submitted with, when not the one it sits in. */
-  form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
-  children?: Snippet;
+  /** The ID of the form the value is submitted with, when not the one it is in. */
+  form?: string;
+  disabled?: boolean;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** The content. */
+  children?: Snippet<[{ value: string; open: boolean }]>;
 }
 
-export interface SelectTriggerProps extends HTMLButtonAttributes {}
+export interface SelectTriggerProps
+  extends Omit<SvelteHTMLElements["button"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
+}
 
-export interface SelectValueProps {
-  /** Shown while no value is chosen. @default "Select..." */
+/** What the trigger reads: the chosen option's label, or the placeholder. */
+export interface SelectValueProps
+  extends Omit<SvelteHTMLElements["span"], "children" | "placeholder"> {
+  /** What the trigger reads while nothing is chosen. Default: the strings table's. */
   placeholder?: string;
 }
 
-export interface SelectContentProps extends HTMLAttributes<HTMLDivElement> {}
+export interface SelectContentProps extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
+}
 
-export interface SelectItemProps extends HTMLAttributes<HTMLDivElement> {
-  /** What the select's value is once this option is chosen. */
+export interface SelectItemProps
+  extends Omit<SvelteHTMLElements["div"], "children" | "value" | "disabled" | "child"> {
+  /** The option's value. */
   value: string;
-  /** What the trigger shows once it is chosen, when not the option's own text. */
-  label?: string;
-  /** An option that cannot be chosen: the arrows pass over it and a click does nothing. */
+  /** Out of reach: the arrows pass over it, and a click chooses nothing. */
   disabled?: boolean;
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
 }

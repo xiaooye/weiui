@@ -4,6 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 import { Slot } from "../slot";
 
 describe("Slot", () => {
+  it("keeps both ID lists, the child's first, each ID once", () => {
+    render(
+      <Slot aria-describedby="tip hint" aria-labelledby="name">
+        <button type="button" aria-describedby="hint" aria-labelledby="own">
+          go
+        </button>
+      </Slot>,
+    );
+    const button = screen.getByRole("button");
+    expect(button.getAttribute("aria-describedby")).toBe("hint tip");
+    expect(button.getAttribute("aria-labelledby")).toBe("own name");
+  });
+
   it("renders its single child with the part's props merged on", () => {
     render(
       <Slot aria-expanded={false} className="part" data-x="1">

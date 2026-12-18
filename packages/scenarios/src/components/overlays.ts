@@ -174,7 +174,7 @@ export const popoverScenarios = defineScenarios("Popover", [
       const elsewhere = t.getByRole("button", { name: "Elsewhere" });
       await t.click(elsewhere);
       expect.absent(t, "dialog");
-      expect.focused(t, elsewhere, "after the click outside");
+      expect.focusedByPress(t, elsewhere, "after the click outside");
     },
   },
 ]);

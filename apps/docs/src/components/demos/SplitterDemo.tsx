@@ -1,6 +1,6 @@
 "use client";
 
-import { Splitter, type SplitterSizes } from "@weiui/react";
+import { Splitter, SplitterPanel } from "@weiui/react";
 import { useState } from "react";
 
 const panelStyle: React.CSSProperties = {
@@ -14,7 +14,7 @@ const panelStyle: React.CSSProperties = {
 };
 
 export function SplitterDemo() {
-  const [sizes, setSizes] = useState<SplitterSizes>([35, 65]);
+  const [sizes, setSizes] = useState<number[]>([35, 65]);
 
   return (
     <div
@@ -27,8 +27,8 @@ export function SplitterDemo() {
     >
       <div style={{ height: "220px", width: "100%" }}>
         <Splitter sizes={sizes} onSizesChange={setSizes}>
-          <div style={panelStyle}>Nav ({Math.round(sizes[0] ?? 0)}%)</div>
-          <div style={panelStyle}>Editor ({Math.round(sizes[1] ?? 0)}%)</div>
+          <SplitterPanel style={panelStyle}>Nav ({Math.round(sizes[0] ?? 0)}%)</SplitterPanel>
+          <SplitterPanel style={panelStyle}>Editor ({Math.round(sizes[1] ?? 0)}%)</SplitterPanel>
         </Splitter>
       </div>
       <p

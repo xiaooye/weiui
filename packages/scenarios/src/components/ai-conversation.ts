@@ -10,7 +10,7 @@ import { type ComponentScenarios, defineScenarios, expect } from "../scenario";
  * element; everything asserted of them is still role, name, state and focus.
  */
 const articles = (): HTMLElement[] =>
-  Array.from(globalThis.document.querySelectorAll<HTMLElement>("article"));
+  Array.from(globalThis.document.querySelectorAll<HTMLElement>("article, [role=article]"));
 const article = (index: number): HTMLElement => {
   const found = articles().at(index);
   if (found === undefined) throw new Error(`Expected a message at ${index}, found none`);
@@ -172,8 +172,12 @@ const messageListScenarios = defineScenarios("MessageList", [
       await t.mount("ai-message-list");
       const last = article(3);
       await t.scrollTo(t.getByRole("log", { name: "Conversation" }), 600);
-      await click(t, "Jump to latest");
-      expect.focused(t, last, "after Jump to latest");
+      const jump = t.getByRole("button", { name: "Jump to latest" });
+      // Focus goes with the button it was on: a browser whose press focuses no button (Safari)
+      // leaves it where it was.
+      const pressed = t.pressFocus(jump) === jump;
+      await t.click(jump);
+      if (pressed) expect.focused(t, last, "after Jump to latest");
       expect.absent(t, "button", "Jump to latest");
     },
   },

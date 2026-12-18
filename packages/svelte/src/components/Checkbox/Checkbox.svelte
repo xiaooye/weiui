@@ -1,88 +1,122 @@
+<!-- Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 97a4eee7804a5dde -->
 <script lang="ts">
-import { createCheckboxController } from "@weiui/core";
-import { bindController, partProps } from "../../binding.svelte.ts";
-import type { CheckboxProps } from "./types.ts";
+import { createChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
+import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
+import { FieldContext } from "../Field/context.ts";
+import { CheckboxContext } from "./context.ts";
+import { type CheckboxProps } from "./types.ts";
 
 let {
+  id,
   checked = $bindable(),
-  defaultChecked,
-  indeterminate = $bindable(),
-  onCheckedChange,
+  defaultChecked = false,
+  defaultIndeterminate = false,
+  indeterminate,
+  disabled,
   label,
+  invalid,
   description,
   error,
-  invalid,
-  disabled,
   size = "md",
   color = "primary",
-  id,
-  class: className,
+  onCheckedChange,
   children,
+  "aria-describedby": ariaDescribedbyAttribute,
+  class: className,
+  style,
   ...rest
 }: CheckboxProps = $props();
-
-const uid = $props.id();
-const errorText = $derived(typeof error === "string" && error.length > 0 ? error : undefined);
-const checkbox = bindController(() =>
-  createCheckboxController({
-    id: () => id ?? `checkbox-${uid}`,
+const generatedId = $props.id();
+const fieldContext = FieldContext.optional();
+let inputElement: HTMLElement | null = $state(null);
+const checkedModel = ownerModel(
+  () => checked,
+  (next) => (checked = next),
+);
+const binding = bindController(() =>
+  createChoiceController({
+    id: () => id ?? generatedId,
+    component: "checkbox",
     control: "input",
-    defaultChecked,
-    checked: () => checked,
-    indeterminate: () => indeterminate,
-    disabled: () => disabled ?? false,
-    invalid: () => invalid ?? (error === true || errorText !== undefined),
+    checked: () => checkedModel.current,
+    defaultChecked: defaultChecked,
     onCheckedChange: (next) => {
-      checked = next;
-      // A click out of the mixed state settles it: the owner's `indeterminate` is cleared.
-      if (indeterminate) indeterminate = false;
-      onCheckedChange?.(next);
+      const value = next;
+      checkedModel.set(value);
+      onCheckedChange?.(value);
     },
+    defaultIndeterminate: defaultIndeterminate,
+    indeterminate: () => indeterminate,
+    disabled: () => disabled,
+    invalid: () => invalid ?? (fieldContext?.controller !== undefined ? undefined : flagOf(error)),
+    field: () => fieldContext?.controller,
   }),
 );
-
-let input: HTMLInputElement | undefined = $state();
-// The mixed state is a property of the input, not an attribute.
-$effect(() => {
-  void checkbox.state;
-  if (input) input.indeterminate = checkbox.controller.isIndeterminate();
-});
-
-const control = $derived(
-  checkbox.part(
-    (c) => c.getInputProps({ description: description !== undefined, error: !!errorText }),
-    rest,
-  ),
+CheckboxContext.set(binding);
+useDomProperties(
+  () => inputElement,
+  () => ({
+    checked: binding.controller.isChecked(),
+    indeterminate: binding.controller.isIndeterminate(),
+    defaultChecked: defaultChecked,
+  }),
 );
-const root = $derived(checkbox.part((c) => c.getRootProps()));
-const labelProps = $derived(checkbox.part((c) => c.getLabelProps()));
+useFormReset(
+  () => inputElement,
+  () =>
+    resetChoiceInput(
+      binding.controller.reset,
+      binding.controller.isChecked,
+      binding.controller.isIndeterminate,
+      inputElement,
+    ),
+);
+/** The classes of its variants, by prop and value. */
+const variants = {
+  size: { sm: "wui-checkbox--sm", md: "", lg: "wui-checkbox--lg" },
+  color: {
+    primary: "",
+    success: "wui-checkbox--color-success",
+    warning: "wui-checkbox--color-warning",
+    destructive: "wui-checkbox--color-destructive",
+  },
+} as const;
 </script>
 
 <div
-  {...root}
-  class={[
-    "wui-checkbox",
-    size !== "md" && `wui-checkbox--${size}`,
-    color !== "primary" && `wui-checkbox--color-${color}`,
-    className,
-  ]}
+  {...partProps(binding.controller.getRootProps(), { style })}
+  class={["wui-checkbox", variants.size[size], variants.color[color], className]}
 >
   <div class="wui-checkbox__row">
-    <input bind:this={input} {...control} class="wui-checkbox__input" />
-    {#if children || label}
-      <label {...labelProps} class="wui-checkbox__label">
-        {#if children}{@render children()}{:else}{label}{/if}
+    <input
+      {...partProps(binding.controller.getInputProps({ description: typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined), error: messageOf(error) !== undefined, describedBy: { before: (ariaDescribedbyAttribute ?? undefined) } }), rest)}
+      bind:this={inputElement}
+      class="wui-checkbox__input"
+    />{#if children !== undefined || (label !== undefined)}
+      <label {...partProps(binding.controller.getLabelProps())} class="wui-checkbox__label">
+        {#if children}
+          {@render children({ checked: binding.controller.isChecked(), indeterminate: binding.controller.isIndeterminate() })}
+        {:else}
+          {label}
+        {/if}
       </label>
     {/if}
-  </div>
-  {#if description !== undefined}
-    <p {...partProps(checkbox.controller.getDescriptionProps())} class="wui-checkbox__description">
-      {description}
+  </div>{#if typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined)}
+    <p
+      {...partProps(binding.controller.getDescriptionProps())}
+      class="wui-checkbox__description"
+    >
+      {#if typeof description === "function"}
+        {@render description()}
+      {:else}
+        {(typeof description === "function" ? undefined : description)}
+      {/if}
     </p>
-  {/if}
-  {#if errorText}
-    <p {...partProps(checkbox.controller.getErrorProps())} class="wui-checkbox__error">
-      {errorText}
+  {/if}{#if messageOf(error) !== undefined}
+    <p {...partProps(binding.controller.getErrorProps())} class="wui-checkbox__error">
+      {messageOf(error)}
     </p>
   {/if}
 </div>

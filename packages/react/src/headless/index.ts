@@ -6,6 +6,15 @@ export {
   type DiagnosticCode,
   type DiagnosticsConfig,
 } from "@weiui/core";
+// The one provider: locale, direction, strings and the announcer, for every component.
+export {
+  useLocalizedOptions,
+  useStrings,
+  useWeiUI,
+  type WeiUIConfig,
+  WeiUIProvider,
+  type WeiUIProviderProps,
+} from "../provider/WeiUIProvider";
 // A11y
 export { announce } from "./a11y/announce";
 // Components - Accordion
@@ -69,6 +78,20 @@ export { type UseDialogOptions, useDialog } from "./components/Dialog/use-dialog
 export { type UseDrawerOptions, useDrawer } from "./components/Drawer/use-drawer";
 export { type UseFieldOptions, useField } from "./components/Field/use-field";
 export { type UseFileUploadOptions, useFileUpload } from "./components/FileUpload/use-file-upload";
+export {
+  FormValidationContext,
+  useFormValidationContext,
+  useFormValidationState,
+} from "./components/Form/form-context";
+export {
+  type FieldValidation,
+  type UseFieldValidationOptions,
+  useFieldValidation,
+} from "./components/Form/use-field-validation";
+export {
+  type UseFormValidationOptions,
+  useFormValidation,
+} from "./components/Form/use-form-validation";
 export { type UseInputOptions, useInput } from "./components/Input/use-input";
 export {
   type UseInputNumberOptions,
@@ -165,6 +188,7 @@ export {
   type UseDisclosureReturn,
   useDisclosure,
 } from "./hooks/use-disclosure";
+export { useEnvironment } from "./hooks/use-environment";
 export { useFocusTrap } from "./hooks/use-focus-trap";
 export { useId } from "./hooks/use-id";
 export {
@@ -173,6 +197,7 @@ export {
   useKeyboardNav,
 } from "./hooks/use-keyboard-nav";
 export { useOutsideClick } from "./hooks/use-outside-click";
+export { isShortcutDefinition, useShortcut } from "./hooks/use-shortcut";
 export { type UseToggleProps, useToggle } from "./hooks/use-toggle";
 export { type UseFloatingMenuOptions, useFloatingMenu } from "./use-floating-menu";
 export { getFirstFocusable, getFocusableElements } from "./utils/focus";

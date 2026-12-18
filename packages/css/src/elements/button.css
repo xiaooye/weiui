@@ -135,8 +135,13 @@
   .wui-button[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
-    pointer-events: none;
     transform: none;
+  }
+  /* A button refuses a press itself (`disabled`, or a loading button's refused click), and a real
+     pointer has to reach it to show the cursor above. When another element is the button (`asChild`,
+     a link), nothing refuses the press: its pointer events are taken while it is out of reach. */
+  .wui-button[data-disabled]:not(button) {
+    pointer-events: none;
   }
   .wui-button[data-loading] {
     position: relative;

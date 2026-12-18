@@ -1,23 +1,33 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/heading.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 5edd1054e0426ada
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
-type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
-
-export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Semantic heading level. Renders as h1–h6. @default 2 */
-  level?: HeadingLevel;
-  /** Heading content. */
-  children: ReactNode;
+/** A heading of a given level, `h1` to `h6`. */
+export interface HeadingProps extends Omit<ComponentPropsWithoutRef<"h2">, "children" | "level"> {
+  /** Its level in the page's outline. */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  children?: ReactNode;
 }
 
-export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
-  ({ level = 2, children, className, ...props }, ref) => {
+/** A heading of a given level, `h1` to `h6`. */
+export const Heading = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLHeadingElement, HeadingProps>(function Heading(
+    { level = 2, children, className, ...rest },
+    ref,
+  ) {
     const Tag = `h${level}` as const;
     return (
-      <Tag ref={ref} className={cn("wui-heading", `wui-heading--${level}`, className)} {...props}>
+      <Tag
+        ref={ref}
+        {...semanticPart("heading", "root")}
+        {...rest}
+        className={cn("wui-heading", level !== undefined && `wui-heading--${level}`, className)}
+      >
         {children}
       </Tag>
     );
-  },
+  }),
+  { displayName: "Heading" },
 );
-Heading.displayName = "Heading";

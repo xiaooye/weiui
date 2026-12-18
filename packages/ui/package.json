@@ -39,7 +39,7 @@
   },
   "scripts": {
     "build": "node scripts/assemble.mjs",
-    "test": "node --test scripts/assemble.test.mjs"
+    "test": "node --test scripts/assemble.test.mjs scripts/cli-add.test.mjs"
   },
   "devDependencies": {
     "@weiui/a11y": "workspace:*",
@@ -48,6 +48,7 @@
     "@weiui/css": "workspace:*",
     "@weiui/docs": "workspace:*",
     "@weiui/elements": "workspace:*",
+    "@weiui/genui": "workspace:*",
     "@weiui/icons": "workspace:*",
     "@weiui/mcp": "workspace:*",
     "@weiui/react": "workspace:*",

@@ -83,6 +83,10 @@ describe("input number: triggers", () => {
       disabled: false,
     });
     expect(inputNumber({ min: 0 }).getDecrementTriggerProps().attributes?.disabled).toBe(true);
+    // A bound whose accessor gives none is no bound.
+    const open = inputNumber({ min: () => undefined, max: () => undefined });
+    expect(open.getDecrementTriggerProps().attributes?.disabled).toBe(false);
+    expect(open.getInputProps().attributes?.["aria-valuemin"]).toBeUndefined();
     expect(inputNumber({ disabled: true }).getIncrementTriggerProps().attributes?.disabled).toBe(
       true,
     );
@@ -178,7 +182,8 @@ describe("input number: formatting and ARIA", () => {
       inputNumber({ defaultValue: 5, min: 0, max: 10 }).getInputProps().attributes,
     ).toMatchObject({
       type: "text",
-      inputmode: "decimal",
+      // Whole steps: the digits alone. A fraction asks for the decimal separator too.
+      inputmode: "numeric",
       role: "spinbutton",
       "aria-label": "Number input",
       "aria-valuenow": 5,
@@ -215,5 +220,43 @@ describe("input number: formatting and ARIA", () => {
     });
     expect(controller.getInputProps().attributes).toMatchObject({ disabled: true });
     expect(inputNumber().getRootProps().attributes?.["data-disabled"]).toBeUndefined();
+  });
+});
+
+describe("input number: its name and its form", () => {
+  it("is named by its owner, by reference, or by the strings table", () => {
+    expect(inputNumber({ label: "Quantity" }).getInputProps().attributes).toMatchObject({
+      "aria-label": "Quantity",
+    });
+    const referenced = inputNumber({ labelledBy: "qty-label" }).getInputProps().attributes;
+    expect(referenced?.["aria-labelledby"]).toBe("qty-label");
+    expect(referenced?.["aria-label"]).toBeUndefined();
+    expect(inputNumber().getInputProps().attributes?.["aria-label"]).toBe("Number input");
+    // Its field's label names it, through the input's ID: no name of its own on top.
+    expect(inputNumber({ label: null }).getInputProps().attributes?.["aria-label"]).toBeUndefined();
+  });
+
+  it("gives its input an ID of its own, or the one its owner gives", () => {
+    expect(inputNumber().getInputProps().attributes?.id).toBe("n-input");
+    expect(inputNumber({ inputId: "qty" }).getInputProps().attributes?.id).toBe("qty");
+  });
+
+  it("goes back to its first number on reset, and drops what was being typed", () => {
+    const onValueChange = vi.fn();
+    const controller = inputNumber({ defaultValue: 2, onValueChange });
+    press(controller, "ArrowUp");
+    controller.input("7.");
+    controller.reset();
+    expect(controller.getValue()).toBe(2);
+    expect(controller.getText()).toBe("2");
+    expect(onValueChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it("leaves a number the owner holds to the owner on reset, and asks for the first one", () => {
+    const onValueChange = vi.fn();
+    const controller = inputNumber({ defaultValue: 2, value: () => 9, onValueChange });
+    controller.reset();
+    expect(controller.getValue()).toBe(9);
+    expect(onValueChange).toHaveBeenCalledWith(2);
   });
 });

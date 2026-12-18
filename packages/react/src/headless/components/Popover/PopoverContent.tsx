@@ -2,7 +2,7 @@
 import { type HTMLAttributes, type ReactNode, useMemo, useRef } from "react";
 import { useDiagnosticRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
-import { useOutsidePress } from "../../hooks/use-outside-press";
+import { OverlayContext, useOutsidePress } from "../../hooks/use-outside-press";
 import { useOverlayLayer } from "../../hooks/use-overlay-layer";
 import { checkOverlayName } from "../../utils/diagnostics";
 import { domProps } from "../../utils/dom-props";
@@ -34,7 +34,7 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
 
   useFocusTrap(contentRef, isOpen && controller.isModal());
   // Core decides what a press outside does; only the page can tell what is outside.
-  useOutsidePress(contentRef, controller, isOpen);
+  const overlay = useOutsidePress(contentRef, controller, isOpen);
   usePopoverFocus(contentRef, isOpen);
 
   if (!isOpen) return null;
@@ -47,7 +47,7 @@ export function PopoverContent({ children, ...props }: PopoverContentProps) {
         ...props,
       })}
     >
-      {children}
+      <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>
     </div>
   );
 }

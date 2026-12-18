@@ -1,7 +1,7 @@
 // Builds `dist`: the JavaScript without comments (it is what pages download), the declarations
-// with them (they are what editors show), then the Custom Elements Manifest.
+// with them (they are what editors show), and the Custom Elements Manifest the generator wrote.
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { copyFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -15,4 +15,7 @@ for (const flags of ["--removeComments --declaration false", "--emitDeclarationO
   });
   if (run.status !== 0) process.exit(run.status ?? 1);
 }
-await import("./manifest.mjs");
+copyFileSync(
+  new URL("../custom-elements.json", import.meta.url),
+  new URL("../dist/custom-elements.json", import.meta.url),
+);

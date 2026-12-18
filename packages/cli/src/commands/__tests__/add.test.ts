@@ -1,44 +1,35 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { packageName } from "../../package-name";
 import { runAdd } from "../add";
 
-const workspaceRoot = join(__dirname, "..", "..", "..", "..", "..");
-
-const tempDirs: string[] = [];
-
-afterEach(() => {
-  while (tempDirs.length) {
-    const dir = tempDirs.pop()!;
-    try {
-      rmSync(dir, { recursive: true, force: true });
-    } catch {
-      /* ignore */
-    }
-  }
-});
-
-function makeTemp() {
-  const dir = mkdtempSync(join(tmpdir(), "wui-add-"));
-  tempDirs.push(dir);
-  return dir;
-}
-
-describe("runAdd", () => {
-  it("scaffolds Button into src/components/ui/Button.tsx", async () => {
-    const dir = makeTemp();
-    const target = await runAdd("Button", { cwd: dir, projectRoot: workspaceRoot });
-    expect(existsSync(target)).toBe(true);
-    expect(target).toMatch(/src[\\/]components[\\/]ui[\\/]Button\.tsx$/);
-    const contents = readFileSync(target, "utf-8");
-    expect(contents).toContain("Button");
+describe("weiui add", () => {
+  it("prints the import, the stylesheet import and the docs example as a component", () => {
+    const out = runAdd("button");
+    expect(out).toContain(`import "${packageName}/css";`);
+    expect(out).toContain(`import { Button } from "${packageName}/react";`);
+    expect(out).toContain("export function ButtonExample() {");
+    expect(out).toContain('<Button variant="solid">Solid</Button>');
+    expect(out).not.toContain("@weiui/");
   });
 
-  it("throws for an unknown component", async () => {
-    const dir = makeTemp();
-    await expect(runAdd("DoesNotExist", { cwd: dir, projectRoot: workspaceRoot })).rejects.toThrow(
-      /not found/,
+  it("keeps an example's own imports and hook calls", () => {
+    const out = runAdd("Select");
+    expect(out).toContain('import { useState } from "react";');
+    expect(out.match(new RegExp(`from "${packageName}/react"`, "g"))).toHaveLength(1);
+    expect(out).toMatch(/export function SelectExample\(\) \{\n {2}const \[lang, setLang\]/);
+  });
+
+  it("prints the other runtimes' import", () => {
+    expect(runAdd("Button", { framework: "vue" })).toContain(
+      `import { Button } from "${packageName}/vue";`,
     );
+    expect(runAdd("Button", { framework: "elements" })).toContain("defineButton();");
+    expect(runAdd("Badge", { framework: "elements" })).toContain('class="wui-badge"');
+  });
+
+  it("names the nearest component for an unknown one, and refuses one a runtime lacks", () => {
+    expect(() => runAdd("Buton")).toThrow(/Did you mean Button\?/);
+    expect(() => runAdd("DoesNotExist")).toThrow(/Unknown component/);
+    expect(() => runAdd("Editor", { framework: "vue" })).toThrow(/not available for vue/);
   });
 });

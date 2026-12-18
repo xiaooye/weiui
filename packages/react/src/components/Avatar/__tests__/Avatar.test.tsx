@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import { Avatar, AvatarFallback, AvatarGroup, AvatarImage } from "../Avatar";
+import { AvatarGroup } from "../../AvatarGroup";
+import { Avatar, AvatarFallback, AvatarImage } from "../Avatar";
 
 describe("Avatar", () => {
   it("renders children", () => {

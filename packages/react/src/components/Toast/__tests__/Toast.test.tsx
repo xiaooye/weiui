@@ -1,13 +1,12 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Toaster } from "../Toaster";
+import { Toaster } from "../../Toaster";
 import { addToast, getToasts, removeToast, subscribe, toast } from "../toast-store";
 
 // Reset store state between tests
 function clearToasts() {
-  // biome-ignore lint/suspicious/useIterableCallbackReturn: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  getToasts().forEach((t) => removeToast(t.id));
+  for (const t of getToasts()) removeToast(t.id);
 }
 
 describe("toast-store", () => {
@@ -99,13 +98,18 @@ describe("Toaster", () => {
     clearToasts();
   });
 
-  it("renders toast items with role=status, announced politely", () => {
-    act(() => {
-      addToast({ title: "Test toast", variant: "default" });
-    });
+  it("renders toast items with role=status, said politely through the toaster's announcer", async () => {
     render(<Toaster />);
-    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
-    expect(screen.getByText("Test toast")).toBeInTheDocument();
+    const announcer = document.querySelector('[data-wui-component="toast"][data-part="announcer"]');
+    expect(announcer).toHaveAttribute("aria-live", "polite");
+    // On the page before the toast: added with its words, a toast would not be read.
+    await waitFor(() => expect(announcer).toHaveTextContent(""));
+    act(() => {
+      addToast({ title: "Test toast", description: "Details", variant: "default" });
+    });
+    expect(screen.getByRole("status")).toHaveAttribute("aria-live", "off");
+    expect(screen.getByRole("status")).toHaveTextContent("Test toast");
+    await waitFor(() => expect(announcer).toHaveTextContent("Test toast Details"));
   });
 
   it("renders error and warning toasts with role=alert", () => {
@@ -141,7 +145,8 @@ describe("Toaster", () => {
       addToast({ title: "Auto dismiss", variant: "default", duration: 1000 });
     });
     render(<Toaster />);
-    expect(screen.getByText("Auto dismiss")).toBeInTheDocument();
+    // The toast's title, besides the announcer that says it.
+    expect(screen.getByText("Auto dismiss", { selector: ".wui-toast__title" })).toBeInTheDocument();
     act(() => {
       vi.advanceTimersByTime(1000);
     });
@@ -215,7 +220,7 @@ describe("Toaster swipe-to-dismiss (P1)", () => {
       { pointerName: "TouchA", target: t, coords: { clientX: 103, clientY: 100 } },
       { keys: "[/TouchA]", target: t, coords: { clientX: 103, clientY: 100 } },
     ]);
-    expect(screen.getByText("Stay")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Stay");
   });
 
   it("dismisses on vertical swipe too", async () => {

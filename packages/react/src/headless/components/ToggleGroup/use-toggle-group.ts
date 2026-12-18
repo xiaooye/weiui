@@ -1,7 +1,12 @@
-import { createToggleGroupController, type ToggleGroupController } from "@weiui/core";
+import {
+  createToggleGroupController,
+  type ToggleGroupController,
+  type ToggleGroupValue,
+} from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
+import { readDirection } from "../../utils/page";
 
 export interface UseToggleGroupOptions {
   /** Set by a component that checks the owner-held props itself, under the names its consumer uses. */
@@ -10,12 +15,12 @@ export interface UseToggleGroupOptions {
   id?: string;
   /** Selection mode: one item or many. @default "single" */
   type?: "single" | "multiple";
-  /** The pressed items at first, when the group holds its own state. */
-  defaultValue?: readonly string[];
-  /** The pressed items, when the owner holds the state. */
-  value?: readonly string[];
-  /** Called with the pressed items an interaction asks for. */
-  onValueChange?: (value: string[]) => void;
+  /** The value at first, when the group holds its own state: one value or the list, either mode. */
+  defaultValue?: ToggleGroupValue;
+  /** The value, when the owner holds the state. */
+  value?: ToggleGroupValue;
+  /** Called with the value an interaction asks for: a string in `single` mode, a list in `multiple`. */
+  onValueChange?: (value: ToggleGroupValue) => void;
   disabled?: boolean;
   /** @default "horizontal" */
   orientation?: "horizontal" | "vertical";
@@ -39,11 +44,12 @@ export function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupContr
       defaultValue: options.defaultValue,
       type: () => latest.current.type ?? "single",
       value: () => latest.current.value,
-      onValueChange: (next) => latest.current.onValueChange?.([...next]),
+      onValueChange: (next) => latest.current.onValueChange?.(next),
       disabled: () => latest.current.disabled ?? false,
       orientation: () => latest.current.orientation ?? "horizontal",
       label: () => latest.current.label,
       firstItem: () => latest.current.firstItem,
+      direction: readDirection,
     }),
   );
   return controller;

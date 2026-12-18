@@ -1,183 +1,275 @@
+// Generated from packages/core/src/blueprint/components/calendar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated ad852b281b2f6159
 "use client";
-import type { CalendarDayState } from "@weiui/core";
-import { forwardRef, type ReactNode, useRef } from "react";
-import { useCalendar, useCalendarFocus } from "../../headless/components/Calendar/use-calendar";
+import type { CalendarController, CalendarMode, CalendarRange, CalendarWeekday } from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type ReactNode,
+  useMemo,
+  useRef,
+} from "react";
+import { useCalendar } from "../../headless/components/Calendar/use-calendar";
+import { useFocusApply } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useWeiUI } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
-export interface CalendarDayInfo {
-  isToday: boolean;
-  isSelected: boolean;
-  isOutsideMonth: boolean;
-  isDisabled: boolean;
-  /** Only set when `mode="range"` and the day sits inside the selected span. */
-  isInRange?: boolean;
-  /** Whether this is the start of the current range selection. */
-  isRangeStart?: boolean;
-  /** Whether this is the end of the current range selection. */
-  isRangeEnd?: boolean;
-}
+/** What Calendar gives its parts: a new object each render, so that each reads the controller afresh. */
+const CalendarContext = /* @__PURE__ */ createContext<{
+  readonly controller: CalendarController;
+} | null>(null);
 
-export interface CalendarProps {
-  /** Controlled date value in single-mode. Pair with onValueChange. */
-  value?: Date;
-  /** Initial date for uncontrolled single-mode. */
-  defaultValue?: Date;
-  /** Called when the selected date changes in single-mode. */
-  onValueChange?: (date: Date) => void;
-  /** Earliest selectable date. Dates before this are disabled. */
-  minDate?: Date;
-  /** Latest selectable date. Dates after this are disabled. */
-  maxDate?: Date;
-  /** Disables interaction and applies the disabled styling. */
-  disabled?: boolean;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-  /** Accessible label for the calendar. */
-  label?: string;
-  /** BCP 47 locale tag (e.g. "en-US", "fr-FR"). Defaults to "en-US". */
-  locale?: string;
-  /** 0=Sunday, 1=Monday, ... 6=Saturday. Defaults to 0. */
-  firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Optional predicate to disable arbitrary dates. */
-  isDateDisabled?: (date: Date) => boolean;
-  /** "single" selects a date; "range" selects a [start, end] pair. */
-  mode?: "single" | "range";
-  /** Range-mode value. */
-  range?: [Date | null, Date | null];
-  /** Fires when a range selection changes. */
+export interface CalendarProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "autoFocus"
+    | "children"
+    | "day"
+    | "defaultValue"
+    | "disabled"
+    | "firstDayOfWeek"
+    | "isDateDisabled"
+    | "label"
+    | "locale"
+    | "max"
+    | "min"
+    | "mode"
+    | "monthChoice"
+    | "onRangeChange"
+    | "onValueChange"
+    | "range"
+    | "value"
+    | "yearRange"
+  > {
+  mode?: CalendarMode;
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: Date | null;
+  /** The chosen day at first, when the calendar holds it itself. */
+  defaultValue?: Date | null;
+  /** The owner's span, in range mode, for an owner that holds it itself. */
+  range?: CalendarRange;
+  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
   onRangeChange?: (range: [Date, Date]) => void;
-  /** Render dropdowns in the header for fast month/year navigation. */
-  showYearMonthDropdowns?: boolean;
-  /** Range of years to list in the year dropdown. Defaults to ±50. */
-  yearRange?: [number, number];
-  /** Replace the inner day cell UI with custom content. */
-  renderDay?: (date: Date, info: CalendarDayInfo) => ReactNode;
-  /** Focus the selected day (or today) on mount. */
+  /** The earliest day that can be chosen. Its time of day does not count. */
+  min?: Date;
+  /** The latest day that can be chosen. Its time of day does not count. */
+  max?: Date;
+  /** Rules out further days, one at a time. */
+  isDateDisabled?: (date: Date) => boolean;
+  /** Rules out every day. */
+  disabled?: boolean;
+  /** The weekday the grid's rows start on. */
+  firstDayOfWeek?: CalendarWeekday;
+  /** Names the calendar. */
+  label?: string;
+  /** The first and the last year the year choice offers. */
+  yearRange?: readonly [number, number];
+  /**
+   * The header offers the month and the year as two choices (`getMonthSelectProps`,
+   * `getYearSelectProps`) instead of a title. The grid, which a title would name, is named by the
+   * month itself then.
+   */
+  monthChoice?: boolean;
+  /** Focus goes to the focused day as soon as the runtime has first rendered it. */
   autoFocus?: boolean;
+  /** The BCP 47 locale its month and weekday names follow. Default: the provider's. */
+  locale?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (date: Date) => void;
+  /** The content of its `day` slot, or a function of what it gives that content. */
+  day?:
+    | ReactNode
+    | ((scope: {
+        date: NonNullable<
+          NonNullable<
+            NonNullable<ReturnType<CalendarController["getWeeks"]>> extends readonly (infer Each)[]
+              ? Each
+              : unknown
+          > extends infer Each
+            ? Each extends unknown
+              ? "days" extends keyof Each
+                ? Each["days"]
+                : undefined
+              : never
+            : never
+        > extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+        state: ReturnType<CalendarController["getDayState"]>;
+      }) => ReactNode);
+  children?: ReactNode;
 }
 
-/** What `renderDay` is told about a day: Core's account of it, by the names this prop has used. */
-function dayInfo(day: CalendarDayState): CalendarDayInfo {
-  return {
-    isToday: day.today,
-    isSelected: day.selected,
-    isOutsideMonth: day.outside,
-    isDisabled: day.disabled,
-    isInRange: day.inRange,
-    isRangeStart: day.rangeStart,
-    isRangeEnd: day.rangeEnd,
-  };
-}
-
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(
-  (
+export const Calendar = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
     {
-      className,
-      locale = "en-US",
-      firstDayOfWeek = 0,
       mode = "single",
-      showYearMonthDropdowns,
-      renderDay,
-      ...options
+      value,
+      defaultValue,
+      range,
+      onRangeChange,
+      min,
+      max,
+      isDateDisabled,
+      disabled = false,
+      firstDayOfWeek = 0,
+      label,
+      yearRange,
+      monthChoice = false,
+      autoFocus = false,
+      locale,
+      onValueChange,
+      day,
+      children,
+      className,
+      ...rest
     },
     ref,
-  ) => {
+  ) {
+    const weiui = useWeiUI();
+    const elementRef = useRef<HTMLDivElement>(null);
     const controller = useCalendar({
-      ...options,
-      locale,
-      firstDayOfWeek,
+      id: rest.id,
       mode,
-      monthChoice: showYearMonthDropdowns,
+      value,
+      defaultValue,
+      onValueChange,
+      range,
+      onRangeChange,
+      min,
+      max,
+      isDateDisabled,
+      disabled,
+      firstDayOfWeek,
+      label,
+      yearRange,
+      monthChoice,
+      autoFocus,
+      locale: locale ?? weiui.locale,
     });
-    const gridRef = useRef<HTMLTableElement>(null);
-    useCalendarFocus(controller, gridRef);
-
+    useFocusApply(controller.getState().focusPending, () =>
+      controller.applyFocus(elementRef.current),
+    );
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
     return (
-      <div
-        ref={ref}
-        {...domProps(controller.getRootProps())}
-        className={cn("wui-calendar", className)}
-      >
-        <div {...domProps(controller.getHeaderProps())} className="wui-calendar__header">
-          <button {...domProps(controller.getPreviousTriggerProps())} className="wui-calendar__nav">
-            &lsaquo;
-          </button>
-          {showYearMonthDropdowns ? (
-            <div className="wui-calendar__dropdowns">
-              <select
-                {...domProps(controller.getMonthSelectProps())}
-                className="wui-calendar__select"
-              >
-                {controller.getMonthOptions().map((option) => (
-                  <option key={option.month} value={option.month}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <select
-                {...domProps(controller.getYearSelectProps())}
-                className="wui-calendar__select"
-              >
-                {controller.getYearOptions().map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <span {...domProps(controller.getTitleProps())} className="wui-calendar__title">
-              {controller.getMonthLabel()}
-            </span>
-          )}
-          <button {...domProps(controller.getNextTriggerProps())} className="wui-calendar__nav">
-            &rsaquo;
-          </button>
-        </div>
-        <table
-          ref={gridRef}
-          {...domProps(controller.getGridProps())}
-          className="wui-calendar__grid"
+      <CalendarContext.Provider value={{ controller }}>
+        <div
+          ref={setRef}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-calendar", className)}
         >
-          <thead>
-            <tr>
-              {controller.getWeekdays().map((weekday) => (
-                <th
-                  key={weekday.day}
-                  {...domProps(controller.getWeekdayProps(weekday))}
-                  className="wui-calendar__weekday"
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getHeaderProps())}
+            className="wui-calendar__header"
+          >
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(
+                controller.getPreviousTriggerProps(),
+              )}
+              className="wui-calendar__nav"
+            >
+              {"‹"}
+            </button>
+            {monthChoice ? (
+              <div className="wui-calendar__dropdowns">
+                <select
+                  {...domProps<ComponentPropsWithoutRef<"select">>(
+                    controller.getMonthSelectProps(),
+                  )}
+                  className="wui-calendar__select"
                 >
-                  {weekday.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {controller.getWeeks().map((week) => (
-              <tr key={week.key}>
-                {week.days.map((day) => (
-                  <td
-                    key={day.toISOString()}
-                    {...domProps(controller.getCellProps(day))}
-                    className="wui-calendar__day"
-                  >
-                    <button
-                      {...domProps(controller.getDayProps(day))}
-                      className="wui-calendar__day-btn"
+                  {controller.getMonthOptions().map((option) => (
+                    <Fragment key={option.month}>
+                      <option value={option.month}>{option.label}</option>
+                    </Fragment>
+                  ))}
+                </select>
+                <select
+                  {...domProps<ComponentPropsWithoutRef<"select">>(controller.getYearSelectProps())}
+                  className="wui-calendar__select"
+                >
+                  {controller.getYearOptions().map((year) => (
+                    <Fragment key={year}>
+                      <option value={year}>{year}</option>
+                    </Fragment>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <span
+                {...domProps<ComponentPropsWithoutRef<"span">>(controller.getTitleProps())}
+                className="wui-calendar__title"
+              >
+                {controller.getMonthLabel()}
+              </span>
+            )}
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getNextTriggerProps())}
+              className="wui-calendar__nav"
+            >
+              {"›"}
+            </button>
+          </div>
+          <table
+            {...domProps<ComponentPropsWithoutRef<"table">>(controller.getGridProps())}
+            className="wui-calendar__grid"
+          >
+            <thead>
+              <tr>
+                {controller.getWeekdays().map((weekday) => (
+                  <Fragment key={weekday.day}>
+                    <th
+                      {...domProps<ComponentPropsWithoutRef<"th">>(
+                        controller.getWeekdayProps(weekday),
+                      )}
+                      className="wui-calendar__weekday"
                     >
-                      {renderDay
-                        ? renderDay(day, dayInfo(controller.getDayState(day)))
-                        : day.getDate()}
-                    </button>
-                  </td>
+                      {weekday.label}
+                    </th>
+                  </Fragment>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {controller.getWeeks().map((week) => (
+                <Fragment key={week.key}>
+                  <tr>
+                    {week.days.map((date) => (
+                      <Fragment key={date.toISOString()}>
+                        <td
+                          {...domProps<ComponentPropsWithoutRef<"td">>(
+                            controller.getCellProps(date),
+                          )}
+                          className="wui-calendar__day"
+                        >
+                          <button
+                            {...domProps<ComponentPropsWithoutRef<"button">>(
+                              controller.getDayProps(date),
+                            )}
+                            className="wui-calendar__day-btn"
+                          >
+                            {(typeof day === "function"
+                              ? day({ date: date, state: controller.getDayState(date) })
+                              : day) ?? date.getDate()}
+                          </button>
+                        </td>
+                      </Fragment>
+                    ))}
+                  </tr>
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CalendarContext.Provider>
     );
-  },
+  }),
+  { displayName: "Calendar" },
 );
-Calendar.displayName = "Calendar";

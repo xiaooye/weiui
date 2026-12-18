@@ -1,6 +1,7 @@
 import type { CollectionItem } from "@weiui/core";
 import {
   createPromptSuggestionsController,
+  type PromptInputController,
   type PromptSuggestionAction,
   type PromptSuggestionsController,
 } from "@weiui/core/ai";
@@ -18,6 +19,12 @@ export interface UsePromptSuggestionsOptions {
   label?: string;
   /** A suggestion was chosen, and what is done with it. */
   onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void;
+  /**
+   * The prompt the suggestions sit in: a press then carries the choice out itself ("fill" writes it
+   * into the prompt's textarea and focuses it, "send" sends it). Given at all (even as
+   * `undefined`, outside a prompt), Core handles each press; left out, the caller does.
+   */
+  prompt?: PromptInputController | undefined;
 }
 
 /** Core's prompt suggestions, bound to the calling component. */
@@ -35,6 +42,7 @@ export function usePromptSuggestions(
       action: () => latest.current.action ?? "fill",
       label: () => latest.current.label,
       onSelect: (item, action) => latest.current.onSelect?.(item, action),
+      prompt: "prompt" in options ? () => latest.current.prompt : undefined,
     }),
   );
   return controller;

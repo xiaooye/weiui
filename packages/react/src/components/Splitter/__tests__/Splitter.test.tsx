@@ -7,8 +7,8 @@ describe("Splitter", () => {
   it("renders two panels", () => {
     render(
       <Splitter>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
     expect(screen.getByText("Panel 1")).toBeInTheDocument();
@@ -18,8 +18,8 @@ describe("Splitter", () => {
   it("handle has role separator", () => {
     render(
       <Splitter>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
     expect(screen.getByRole("separator")).toBeInTheDocument();
@@ -29,8 +29,8 @@ describe("Splitter", () => {
     const user = userEvent.setup();
     render(
       <Splitter defaultSizes={[50, 50]}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
 
@@ -46,8 +46,8 @@ describe("Splitter", () => {
     const user = userEvent.setup();
     render(
       <Splitter defaultSizes={[50, 50]}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
 
@@ -61,8 +61,8 @@ describe("Splitter", () => {
     const user = userEvent.setup();
     render(
       <Splitter defaultSizes={[50, 50]}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
 
@@ -76,8 +76,8 @@ describe("Splitter", () => {
     const user = userEvent.setup();
     render(
       <Splitter defaultSizes={[50, 50]}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
 
@@ -91,8 +91,8 @@ describe("Splitter", () => {
   it("respects controlled sizes prop", () => {
     render(
       <Splitter sizes={[30, 70]} onSizesChange={() => {}}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
     const handle = screen.getByRole("separator");
@@ -104,8 +104,8 @@ describe("Splitter", () => {
     const onSizesChange = vi.fn();
     render(
       <Splitter sizes={[50, 50]} onSizesChange={onSizesChange}>
-        <div>Panel 1</div>
-        <div>Panel 2</div>
+        <SplitterPanel>Panel 1</SplitterPanel>
+        <SplitterPanel>Panel 2</SplitterPanel>
       </Splitter>,
     );
     const handle = screen.getByRole("separator");
@@ -273,12 +273,12 @@ describe("Splitter P1 additions", () => {
     expect(last[2]).toBe(40);
   });
 
-  it("backward compat: raw children still work with top-level minSize", async () => {
+  it("each panel's minSize bounds its separator", async () => {
     const user = userEvent.setup();
     render(
-      <Splitter defaultSizes={[50, 50]} minSize={20}>
-        <div>A</div>
-        <div>B</div>
+      <Splitter defaultSizes={[50, 50]}>
+        <SplitterPanel minSize={20}>A</SplitterPanel>
+        <SplitterPanel minSize={20}>B</SplitterPanel>
       </Splitter>,
     );
     const handle = screen.getByRole("separator");

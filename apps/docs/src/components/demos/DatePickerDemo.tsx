@@ -40,8 +40,8 @@ export function DatePickerDemo() {
         onValueChange={(d) => setDate(d ?? undefined)}
         placeholder="Pick a business day"
         label="Appointment date"
-        minDate={minDate}
-        maxDate={maxDate}
+        min={minDate}
+        max={maxDate}
         isDateDisabled={isWeekend}
       />
       <p

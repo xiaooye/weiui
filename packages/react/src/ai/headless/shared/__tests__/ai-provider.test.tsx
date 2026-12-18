@@ -87,7 +87,7 @@ describe("AiProvider", () => {
   it("gives defaults and no announcer outside a provider", () => {
     render(<Config />);
     expect(document.querySelector("p")).toHaveTextContent(
-      "outside | en | status | Working | 1,200 earlier messages loaded | silent",
+      "outside | en-US | status | Working | 1,200 earlier messages loaded | silent",
     );
   });
 

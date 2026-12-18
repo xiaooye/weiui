@@ -46,18 +46,20 @@
     color: var(--wui-color-muted-foreground);
     font-size: var(--wui-font-size-sm);
   }
+  /*
+   * The dropdown (search field and listbox): an overlay Core's `openLayer` shows and places — in
+   * the top layer, anchored below the trigger and at least as wide, where the browser can;
+   * measured, and stacked above the overlay it opened in, where it cannot. Only its surface is here.
+   */
   .wui-multi-select__dropdown {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline: 0;
-    margin-block-start: var(--wui-spacing-1);
+    box-sizing: border-box;
+    color: var(--wui-color-foreground);
     background-color: var(--wui-color-background);
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);
     box-shadow: var(--wui-shadow-md);
     max-block-size: 240px;
     overflow-y: auto;
-    z-index: var(--wui-zIndex-dropdown);
   }
   .wui-multi-select__option {
     display: flex;
@@ -135,5 +137,47 @@
     padding-inline: var(--wui-spacing-3);
     font-size: var(--wui-font-size-sm);
     color: var(--wui-color-muted-foreground);
+  }
+
+  /*
+   * In and out as every overlay Core's `openLayer` shows (see popover.css), in the top layer or
+   * not: from `@starting-style` as it opens; back to it as a popover closes, while `display` and
+   * `overlay` hold it on the page and in the top layer until the fade is done. Content that a
+   * runtime unmounts as it closes leaves at once: there is nothing left to fade.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-multi-select__dropdown {
+      transition-property: opacity, scale, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+      transition-behavior: allow-discrete;
+    }
+    .wui-multi-select__dropdown[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+      scale: 0.98;
+    }
+    @starting-style {
+      .wui-multi-select__dropdown {
+        opacity: 0;
+        scale: 0.98;
+      }
+    }
+  }
+  /* Less motion: a short fade, nothing that moves. */
+  @media (prefers-reduced-motion: reduce) {
+    .wui-multi-select__dropdown {
+      transition-property: opacity, display, overlay;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: linear;
+      transition-behavior: allow-discrete;
+    }
+    .wui-multi-select__dropdown[data-wui-layer="popover"]:not(:popover-open) {
+      opacity: 0;
+    }
+    @starting-style {
+      .wui-multi-select__dropdown {
+        opacity: 0;
+      }
+    }
   }
 }

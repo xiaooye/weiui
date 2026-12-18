@@ -5,8 +5,12 @@ WeiDOMProps	type
 WeiEventHandler	type
 WeiStyleValue	type
 WeiUIEvent	type
+cssLength	value
+gridColumns	value
+isExternalHref	value
 isPartElement	value
 mergeDOMProps	value
 ownParts	value
 partSelector	value
 semanticPart	value
+textContentOf	value

@@ -31,6 +31,28 @@ describe("checkUsage tool", () => {
     expect(result.warnings).toHaveLength(0);
   });
 
+  it("reads from the records which parts a component renders around its content", async () => {
+    const code = `<SpeedDial label="Create"><SpeedDialAction label="Copy" /></SpeedDial>`;
+    const loadComponent = async (name: string) => {
+      if (name !== "SpeedDial") throw new Error("no record");
+      return {
+        name,
+        category: "interactive",
+        description: "",
+        importPath: "@weiui/react",
+        subpathImport: null,
+        dependencies: [],
+        props: [],
+        compound: ["SpeedDialAction", "SpeedDialMenu"],
+        childrenIn: { SpeedDial: ["SpeedDialMenu"] },
+        examples: [],
+        accessibility: [],
+      };
+    };
+    expect((await checkUsage({}, { code })).warnings.map((w) => w.code)).toContain("WUI003");
+    expect((await checkUsage({ loadComponent }, { code })).warnings).toEqual([]);
+  });
+
   it("returns zero warnings for clean code", async () => {
     const code = `<Button variant="solid" size="md">Save</Button>`;
     const result = await checkUsage({}, { code });

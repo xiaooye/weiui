@@ -133,9 +133,10 @@ describe("Checkbox in a form that resets", () => {
     );
     const { input } = parts();
     expect(input.indeterminate).toBe(true);
-    // A click clears the input's mixed state; the owner keeps `indeterminate`.
+    // The owner keeps `indeterminate`: the input shows it after a click too, as its ARIA state does.
     await user.click(input);
-    expect(input.indeterminate).toBe(false);
+    expect(input.indeterminate).toBe(true);
+    expect(input).toHaveAttribute("aria-checked", "mixed");
 
     act(() => parts().form.reset());
     expect(input.indeterminate).toBe(true);

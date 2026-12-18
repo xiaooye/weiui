@@ -36,6 +36,11 @@ export interface LintContext {
   exports?: readonly string[];
   /** The React props a component declares (from its registry JSON). */
   props?: (component: string) => readonly string[] | undefined;
+  /**
+   * The parts a part renders around the content written in it, by its tag (from its component's
+   * registry JSON, `childrenIn`): `SpeedDial` → `SpeedDialMenu`.
+   */
+  childrenIn?: (tag: string) => readonly string[] | undefined;
 }
 
 export interface LintRule {
@@ -284,7 +289,7 @@ const unknownProp: LintRule = {
 const partOutsideParent: LintRule = {
   code: "WUI003",
   title: "A part rendered outside the part that must hold it",
-  check({ file, resolve }) {
+  check({ file, context, resolve }) {
     const out: LintWarning[] = [];
     for (const element of file.elements) {
       const resolved = resolve(element.tag);
@@ -299,6 +304,9 @@ const partOutsideParent: LintRule = {
         if (found?.component !== resolved.component) continue;
         if (found.part === "root") insideRoot = true;
         if (found.part === parent) insideParent = true;
+        // What is written in a part that renders the parent around its content sits in the parent.
+        for (const around of context.childrenIn?.(up.tag) ?? [])
+          if (resolve(around)?.part === parent) insideParent = true;
       }
       if (insideRoot && !insideParent)
         out.push({
@@ -434,7 +442,14 @@ const controlledWithoutHandler: LintRule = {
       if (resolved?.part !== "root" || element.hasSpread) continue;
       const valid = validProps(resolved.component, context);
       const present = new Set(element.attributes.map((a) => a.name));
+      // A component the specification lets be read-only, made so, only shows its value.
+      const readOnly =
+        valid.has("readOnly") &&
+        element.attributes.some(
+          (a) => a.name === "readOnly" && !(a.kind === "expression" && a.value.trim() === "false"),
+        );
       for (const attr of element.attributes) {
+        if (readOnly && attr.name === "value") continue;
         const handler = `on${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}Change`;
         if (!valid.has(handler) || present.has(handler)) continue;
         if (SHOWN_WITHOUT_HANDLER[resolved.component]?.includes(attr.name)) continue;

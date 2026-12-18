@@ -24,7 +24,7 @@ function tree(options: Partial<TreeViewOptions> = {}) {
 }
 
 /**
- * The page of a tree, as far as the controller reads it: a root, and one trigger per row the tree
+ * The page of a tree, as far as the controller reads it: a root, and one treeitem per row the tree
  * shows now. Rows are asked for afresh, as the page re-renders after a change.
  */
 function page(controller: ReturnType<typeof tree>) {
@@ -44,9 +44,9 @@ function page(controller: ReturnType<typeof tree>) {
   const root: PartElement = {
     focus: vi.fn(),
     closest: () => root,
-    querySelectorAll: () => rowIds().map(trigger),
+    querySelectorAll: () => rowIds().map(item),
   };
-  function trigger(id: string): PartElement {
+  function item(id: string): PartElement {
     return {
       focus: () => focused.push(id),
       closest: () => root,
@@ -56,8 +56,15 @@ function page(controller: ReturnType<typeof tree>) {
   const press = (id: string, key: string, extra: Record<string, unknown> = {}) => {
     const node = findNode(controller.getNodes(), id);
     if (node === undefined) throw new Error(`no node ${id}`);
-    const event = { key, currentTarget: trigger(id), preventDefault: vi.fn(), ...extra };
-    controller.getTriggerProps(node, 0).listeners?.keydown?.(event);
+    const element = item(id);
+    const event = {
+      key,
+      currentTarget: element,
+      target: element,
+      preventDefault: vi.fn(),
+      ...extra,
+    };
+    controller.getItemProps(node).listeners?.keydown?.(event);
     return event;
   };
   return { focused, press };
@@ -134,10 +141,10 @@ describe("tree view: expanding", () => {
 describe("tree view: selection", () => {
   it("reports a single choice and shows the owner's", () => {
     let selected: string | undefined;
-    const onSelect = vi.fn();
-    const controller = tree({ selected: () => selected, onSelect });
+    const onSelectedChange = vi.fn();
+    const controller = tree({ selected: () => selected, onSelectedChange });
     controller.select("2");
-    expect(onSelect).toHaveBeenCalledWith("2");
+    expect(onSelectedChange).toHaveBeenCalledWith("2");
     expect(controller.isSelected("2")).toBe(false);
     selected = "2";
     expect(controller.isSelected("2")).toBe(true);
@@ -145,12 +152,12 @@ describe("tree view: selection", () => {
 
   it("takes nodes in and lets them go in a multiple selection", () => {
     const onSelectedIdsChange = vi.fn();
-    const onSelect = vi.fn();
-    const controller = tree({ selectionMode: "multiple", onSelectedIdsChange, onSelect });
+    const onSelectedChange = vi.fn();
+    const controller = tree({ selectionMode: "multiple", onSelectedIdsChange, onSelectedChange });
     controller.select("1.1");
     controller.select("2");
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["1.1", "2"]);
-    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(onSelectedChange).toHaveBeenCalledTimes(2);
     controller.select("1.1");
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["2"]);
     expect(controller.isSelected("2")).toBe(true);
@@ -170,15 +177,36 @@ describe("tree view: selection", () => {
   });
 
   it("a click opens a branch and chooses it, or checks it in a tree of checkboxes", () => {
-    const onSelect = vi.fn();
-    const plain = tree({ onSelect });
-    plain.getTriggerProps(node("1"), 0).listeners?.click?.({});
+    const onSelectedChange = vi.fn();
+    const plain = tree({ onSelectedChange });
+    plain.getItemProps(node("1")).listeners?.click?.({});
     expect(plain.isExpanded("1")).toBe(true);
-    expect(onSelect).toHaveBeenCalledWith("1");
+    expect(onSelectedChange).toHaveBeenCalledWith("1");
 
-    const checked = tree({ checkboxes: true, onSelect: vi.fn() });
-    checked.getTriggerProps(node("2"), 0).listeners?.click?.({});
+    const checked = tree({ checkboxes: true, onSelectedChange: vi.fn() });
+    checked.getItemProps(node("2")).listeners?.click?.({});
     expect(checked.checkState(node("2"))).toBe("checked");
+
+    // A disabled row chooses nothing.
+    plain.getItemProps(node("3")).listeners?.click?.({});
+    expect(onSelectedChange).not.toHaveBeenCalledWith("3");
+
+    // A press in a child's treeitem goes up to its parent's, which leaves it to the child.
+    const parent = { closest: () => null, querySelectorAll: () => [], focus: vi.fn() };
+    const child = { closest: () => ({}), querySelectorAll: () => [], focus: vi.fn() };
+    plain.getItemProps(node("2")).listeners?.click?.({ target: child, currentTarget: parent });
+    expect(onSelectedChange).not.toHaveBeenCalledWith("2");
+  });
+
+  it("puts focus on the treeitem itself; its row takes none, and a disabled one none at all", () => {
+    const controller = tree();
+    expect(controller.getItemProps(node("1")).attributes).toMatchObject({ tabindex: 0 });
+    expect(controller.getItemProps(node("2")).attributes).toMatchObject({ tabindex: -1 });
+    expect(controller.getItemProps(node("3")).attributes?.tabindex).toBeUndefined();
+    const row = controller.getTriggerProps(node("1"), 0);
+    expect(row.attributes?.tabindex).toBeUndefined();
+    expect(row.attributes?.type).toBeUndefined();
+    expect(row.listeners).toBeUndefined();
   });
 
   it("a press on the checkbox checks, and goes no further than the checkbox", () => {
@@ -194,16 +222,43 @@ describe("tree view: selection", () => {
 });
 
 describe("tree view: keyboard", () => {
-  it("walks the rows with the arrows, Home and End, and does not wrap", () => {
+  it("walks the rows with the arrows, Home and End, passing over a disabled one, and does not wrap", () => {
     const controller = tree({ defaultExpanded: ["1"] });
     const { focused, press } = page(controller);
     expect(press("1", "ArrowDown").preventDefault).toHaveBeenCalled();
     press("1.1", "ArrowUp");
+    // The last row is disabled: End stops on the last that is not.
     press("1", "End");
-    press("3", "Home");
+    press("2", "Home");
     press("1", "ArrowUp");
-    press("3", "ArrowDown");
-    expect(focused).toEqual(["1.1", "1", "3", "1"]);
+    press("2", "ArrowDown");
+    expect(focused).toEqual(["1.1", "1", "2", "1"]);
+  });
+
+  it("passes over a disabled row between two others", () => {
+    const controller = tree({
+      nodes: [
+        { id: "a", label: "A" },
+        { id: "b", label: "B", disabled: true },
+        { id: "c", label: "C" },
+      ],
+    });
+    const { focused, press } = page(controller);
+    press("a", "ArrowDown");
+    press("c", "ArrowUp");
+    expect(focused).toEqual(["c", "a"]);
+  });
+
+  it("leaves a key from inside a row alone: a nested row's, or its checkbox's", () => {
+    const controller = tree({ defaultExpanded: ["1"] });
+    const event = {
+      key: "ArrowDown",
+      currentTarget: {},
+      target: {},
+      preventDefault: vi.fn(),
+    };
+    controller.getItemProps(node("1")).listeners?.keydown?.(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
   });
 
   it("opens with the right arrow, then goes in; closes with the left, then goes up", () => {
@@ -223,12 +278,12 @@ describe("tree view: keyboard", () => {
   });
 
   it("chooses with Enter or Space, without the row's click", () => {
-    const onSelect = vi.fn();
-    const controller = tree({ onSelect });
+    const onSelectedChange = vi.fn();
+    const controller = tree({ onSelectedChange });
     const { press } = page(controller);
     expect(press("1", "Enter").preventDefault).toHaveBeenCalled();
     press("2", " ");
-    expect(onSelect.mock.calls).toEqual([["1"], ["2"]]);
+    expect(onSelectedChange.mock.calls).toEqual([["1"], ["2"]]);
     expect(controller.isExpanded("1")).toBe(false);
   });
 
@@ -287,7 +342,7 @@ describe("tree view: ARIA", () => {
 
   it("gives Tab one row: the chosen one that shows, or else the first", () => {
     const stops = (controller: ReturnType<typeof tree>, ids: string[]) =>
-      ids.filter((id) => controller.getTriggerProps(node(id), 0).attributes?.tabindex === 0);
+      ids.filter((id) => controller.getItemProps(node(id)).attributes?.tabindex === 0);
     expect(stops(tree(), ["1", "2", "3"])).toEqual(["1"]);
     expect(stops(tree({ selected: () => "2" }), ["1", "2", "3"])).toEqual(["2"]);
     // A chosen row inside a closed branch does not show: the first row keeps the stop.
@@ -302,6 +357,9 @@ describe("tree view: ARIA", () => {
   it("indents by depth, and names each checkbox", () => {
     const controller = tree();
     expect(controller.getTriggerProps(node("1.1"), 1).style).toEqual({ "--wui-tree-depth": "1" });
+    // Without a depth, the tree finds it.
+    expect(controller.getTriggerProps(node("1.1")).attributes?.["data-depth"]).toBe(1);
+    expect(controller.getTriggerProps(node("1")).attributes?.["data-depth"]).toBe(0);
     expect(controller.getCheckboxProps(node("2")).attributes).toMatchObject({
       type: "checkbox",
       checked: false,

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { Tooltip, TooltipArrow, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip";
+import { TooltipProvider } from "../../TooltipProvider";
+import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../Tooltip";
 
 describe("Tooltip", () => {
   it("opens on pointer enter and closes on pointer leave", () => {

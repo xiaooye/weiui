@@ -10,7 +10,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
 }

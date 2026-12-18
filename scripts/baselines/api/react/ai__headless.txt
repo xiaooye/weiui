@@ -152,7 +152,6 @@ UsageMeterProps	type
 UseCitationsOptions	type
 UseCodeBlockOptions	type
 UseConfirmationOptions	type
-UseConfirmationResult	type
 UseMessageFeedbackOptions	type
 UseMessageListOptions	type
 UseMessageOptions	type

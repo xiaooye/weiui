@@ -23,6 +23,22 @@ test("finds the specifiers of every import form, and only those", () => {
   ]);
 });
 
+test("a comment that reads like an import is not one; a triple-slash reference is", () => {
+  const code = [
+    '// Editor is exported from "@weiui/react/editor" to keep Tiptap out.',
+    "/**",
+    ' *   import { Legend } from "recharts";',
+    " */",
+    '/// <reference types="./env.d.ts" />',
+    'export { a } from "./a.js";',
+  ].join("\n");
+  assert.deepEqual(specifiersOf(code), ["./env.d.ts", "./a.js"]);
+  assert.equal(
+    rewriteSpecifiers(code, () => "x"),
+    code.replace('"./env.d.ts"', '"x"').replace('"./a.js"', '"x"'),
+  );
+});
+
 test("rewrites a specifier where it stands and leaves the rest of the text alone", () => {
   const code = 'import { a } from "@weiui/core";\n// see @weiui/core\nimport("./x.js");\n';
   const out = rewriteSpecifiers(code, (s) =>

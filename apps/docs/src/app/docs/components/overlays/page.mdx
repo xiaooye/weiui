@@ -7,11 +7,15 @@ import { MenuDemo } from "../../../../components/demos/MenuDemo";
 
 # Overlay Components
 
-Modal dialogs, tooltips, and popovers with full accessibility. All overlays render through a Portal attached to `document.body` so they escape any `overflow: hidden` ancestor.
+Modal dialogs, tooltips, and popovers with full accessibility. Overlays are shown in the browser's top layer where it has one, so they escape any `overflow: hidden` ancestor; where it has none they are portaled to `document.body` (set `to` for another target, or `inline` to keep them where they are written).
 
 ## Dialog
 
-A modal overlay that traps focus and blocks interaction with the page behind it. Content renders into a Portal, and `<DialogContent>` emits its own backdrop automatically.
+<Runtimes name="Dialog" />
+
+<RuntimeTabs component="Dialog" />
+
+A modal overlay that traps focus and blocks interaction with the page behind it. Content is shown in the top layer (portaled to `to`, default `body`, where there is none), and `<DialogContent>` emits its own backdrop automatically.
 
 <Preview
   label="Dialog"
@@ -54,17 +58,13 @@ import {
 </Dialog>
 ```
 
-`<DialogContent>` renders via Portal and includes its own scrim, so you don't need to compose `<DialogOverlay>` yourself. `DialogOverlay` is still exported for consumers who want to restyle the backdrop via `className`.
+`<DialogContent>` includes its own scrim, so you don't need to compose `<DialogOverlay>` yourself. `DialogOverlay` is still exported for consumers who want to restyle the backdrop via `className`; like every dialog part it must be inside a `<Dialog>`.
 
 ### Props
 
 Open-state props live on the `<Dialog>` root.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| open | `boolean` | — | Controlled open state |
-| defaultOpen | `boolean` | `false` | Initial uncontrolled state |
-| onOpenChange | `(open: boolean) => void` | — | Open/close callback |
+<ApiReference component="Dialog" />
 
 ### Accessibility
 - Focus trapped inside dialog
@@ -72,11 +72,15 @@ Open-state props live on the `<Dialog>` root.
 - Focus returns to trigger on close
 - `aria-modal="true"`, `role="dialog"`
 - Body scroll locked when open
-- Rendered via Portal — no `z-index` wars with parent containers
+- Shown in the top layer — no `z-index` wars with parent containers
 
 ## Tooltip
 
-Shows contextual information on hover or keyboard focus. The trigger gets `aria-describedby` auto-wired to the tooltip id, and the content renders via Portal so it can escape overflow containers.
+<Runtimes name="Tooltip" />
+
+<RuntimeTabs component="Tooltip" />
+
+Shows contextual information on hover or keyboard focus. The trigger gets `aria-describedby` auto-wired to the tooltip id, and the content is shown in the top layer (portaled to `body` where there is none) so it can escape overflow containers.
 
 <Preview label="Tooltip">
   <TooltipDemo />
@@ -103,23 +107,22 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@weiui/react";
 
 Tooltips open on both pointer hover and keyboard focus, so users navigating with a keyboard see the same hint.
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| openDelay | `number` | `0` | Milliseconds to wait before opening on hover/focus |
-| closeDelay | `number` | `0` | Milliseconds to wait before closing on blur/pointer-leave |
+<ApiReference component="Tooltip" />
 
 ### Accessibility
 - `role="tooltip"` on content
 - `aria-describedby` auto-links the trigger to the tooltip id
 - Shows on hover AND focus — keyboard users get the hint too
 - Hides on Escape and on blur/pointerleave
-- Rendered via Portal
+- Shown in the top layer, portaled where there is none
 
 ## Popover
 
-An interactive overlay positioned relative to its trigger. Popover is fully controllable and accepts side/align props to tune placement via Floating UI.
+<Runtimes name="Popover" />
+
+<RuntimeTabs component="Popover" />
+
+An interactive overlay positioned relative to its trigger. Popover is fully controllable and accepts `side` / `align` props to tune placement.
 
 <Preview
   label="Popover"
@@ -163,22 +166,20 @@ const [isOpen, setIsOpen] = useState(false);
 
 Placement (`side`, `align`) and open-state props live on the `<Popover>` root.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| open | `boolean` | — | Controlled open state |
-| defaultOpen | `boolean` | `false` | Initial uncontrolled state |
-| onOpenChange | `(open: boolean) => void` | — | Open/close callback |
-| side | `"top" \| "bottom" \| "start" \| "end" \| "left" \| "right"` | `"bottom"` | Preferred side, flipped if no room; `start`/`end` follow the writing direction |
-| align | `"start" \| "center" \| "end"` | `"start"` | Alignment along the chosen side |
+<ApiReference component="Popover" />
 
 ### Accessibility
 - Focus trapped inside popover
 - Escape closes
 - Outside click closes
 - `aria-haspopup`, `aria-expanded` on trigger
-- Rendered via Portal; placement calculated by Floating UI
+- Shown in the top layer, portaled where there is none; placed by Core (`position: fixed`)
 
 ## Menu
+
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
 
 Dropdown menu with rich keyboard support including typeahead.
 
@@ -214,12 +215,20 @@ const exit = () => console.log("exit");
 - Escape closes
 
 ### Placement
-The menu content is anchored to the trigger via Floating UI and rendered through a Portal — it flips when it would overflow the viewport and won't be clipped by scrolling containers.
+The menu content is anchored to the trigger and placed by Core (`position: fixed`) — it flips when it would overflow the viewport, and it is shown in the top layer (portaled where there is none) so scrolling containers do not clip it.
+
+<ApiReference component="Menu" />
 
 ## Toast
+
+<Runtimes name="Toast" />
+
+<RuntimeTabs component="Toast" />
 
 Toast is documented on [Toast, Chip & ProgressBar](/docs/components/toast-chip-progress). Highlights from Wave 5b:
 
 - Each toast accepts an `action={{ label, onClick }}` to render an inline action button
 - Toaster position is configurable (`top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`)
 - Toasts render through a Portal
+
+<ApiReference component="Toast" />

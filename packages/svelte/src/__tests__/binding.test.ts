@@ -1,6 +1,6 @@
 import { flushSync, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { partProps } from "../binding.svelte.ts";
+import { partProps } from "../binding/core.svelte.ts";
 import Bindings from "./Bindings.svelte";
 
 describe("partProps", () => {
@@ -49,8 +49,9 @@ describe("owner-held state", () => {
     target.remove();
   });
 
+  // An open dialog's content is moved to the end of the page where there is no top layer.
   const button = (name: string) =>
-    [...target.querySelectorAll("button")].find(
+    [...document.querySelectorAll("button")].find(
       (each) => each.textContent?.trim() === name,
     ) as HTMLButtonElement;
   const output = () => target.querySelector("output")?.textContent;
@@ -73,10 +74,10 @@ describe("owner-held state", () => {
     button("Open").click();
     flushSync();
     expect(output()).toBe("two true true");
-    expect(target.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
     button("Close").click();
     flushSync();
-    expect(target.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
 
     // The owner changes it: the component shows it.
     button("Owner picks two").click();
@@ -88,7 +89,7 @@ describe("owner-held state", () => {
     expect(button("Two").getAttribute("aria-selected")).toBe("true");
     button("Owner opens").click();
     flushSync();
-    expect(target.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull();
     button("Owner toggles").click();
     flushSync();
     expect(target.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked).toBe(false);
@@ -107,10 +108,64 @@ describe("Core's options reach Core", () => {
     const trigger = target.querySelector("button") as HTMLButtonElement;
     trigger.dispatchEvent(new MouseEvent("pointerenter"));
     flushSync();
-    expect(target.querySelector('[role="tooltip"]')).toBeNull();
+    // Shown, it moves to the end of the page (jsdom has no top layer).
+    expect(document.querySelector('[role="tooltip"]:not([hidden])')).toBeNull();
     vi.advanceTimersByTime(500);
     flushSync();
-    expect(target.querySelector('[role="tooltip"]')?.textContent).toBe("Save changes");
+    expect(document.querySelector('[role="tooltip"]:not([hidden])')?.textContent).toBe(
+      "Save changes",
+    );
+    unmount(app);
+    target.remove();
+  });
+
+  it("tooltips in a provider share its delay and warm-up: once one has shown, the next opens at once", async () => {
+    vi.useFakeTimers();
+    const { default: TooltipGroup } = await import("./TooltipGroup.svelte");
+    const target = document.body.appendChild(document.createElement("div"));
+    const app = mount(TooltipGroup, { target });
+    flushSync();
+    const [save, open] = target.querySelectorAll("button");
+    const shown = () => document.querySelector('[role="tooltip"]:not([hidden])')?.textContent;
+    save?.dispatchEvent(new MouseEvent("pointerenter"));
+    vi.advanceTimersByTime(499);
+    flushSync();
+    expect(shown()).toBeUndefined();
+    vi.advanceTimersByTime(1);
+    flushSync();
+    expect(shown()).toBe("Save the file");
+    save?.dispatchEvent(new MouseEvent("pointerleave"));
+    open?.dispatchEvent(new MouseEvent("pointerenter"));
+    vi.advanceTimersByTime(0);
+    flushSync();
+    expect(shown()).toBe("Open the file");
+    unmount(app);
+    target.remove();
+  });
+
+  it("a menu group is named by its own label, and its items are numbered with the rest, in order", async () => {
+    const { default: MenuGroups } = await import("./MenuGroups.svelte");
+    const target = document.body.appendChild(document.createElement("div"));
+    const chosen: string[] = [];
+    const app = mount(MenuGroups, {
+      target,
+      props: { onSelect: (value: string) => chosen.push(value) },
+    });
+    flushSync();
+    await Promise.resolve();
+    flushSync();
+    const group = target.querySelector('[role="group"]');
+    const labels = target.querySelectorAll('[data-part="label"]');
+    expect(group?.getAttribute("aria-labelledby")).toBe(labels[0]?.id);
+    expect(labels[0]?.id).toBeTruthy();
+    // A label outside a group names nothing.
+    expect(labels[1]?.id ?? "").not.toBe(labels[0]?.id);
+    const items = [...target.querySelectorAll('[data-part="item"]')];
+    expect(items.map((item) => item.textContent?.trim())).toEqual(["New", "Name", "Date", "Close"]);
+    expect(new Set(items.map((item) => item.id)).size).toBe(4);
+    (items[2] as HTMLElement).click();
+    flushSync();
+    expect(chosen).toEqual(["date"]);
     unmount(app);
     target.remove();
   });

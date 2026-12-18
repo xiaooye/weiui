@@ -1,55 +1,74 @@
+<!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated f33bedcb115530e1 -->
 <script lang="ts">
-import { partSelector } from "@weiui/core";
-import { showLayer, watchOutsidePress } from "../../dom.ts";
-import { menuContext } from "./context.ts";
-import type { MenuContentProps } from "./types.ts";
+import { Collection } from "../../binding/collection.svelte.ts";
+import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import {
+  portal,
+  tabFrom,
+  useFocusFollowsHighlight,
+  useFocusMoves,
+  useOutsidePress,
+  useTopLayer,
+} from "../../binding/page.svelte.ts";
+import { MenuContentItems, MenuContext } from "./context.ts";
+import { type MenuContentProps } from "./types.ts";
 
-let { class: className, children, ...rest }: MenuContentProps = $props();
-
-const menu = menuContext.get("MenuContent");
-const isOpen = $derived(menu.state.open);
-// Rendered while closed too, `hidden`: its items are known before it first opens.
-const content = $derived(menu.part((c) => c.getContentProps(), rest));
-
-let element: HTMLDivElement | undefined = $state();
-
-// In the top layer, anchored below its trigger, where the browser can; measured where it cannot.
-$effect(() => {
-  if (!isOpen || !element) return;
-  return showLayer(element, { anchor: menu.trigger, offset: 4 });
-});
-
-// Focus is on the highlighted item, or on the content itself while none is, so its keys work.
-$effect(() => {
-  void menu.state.highlightedIndex;
-  if (!isOpen || !element) return;
-  const highlighted = element.querySelector<HTMLElement>(
-    `${partSelector("menu", "item")}[data-highlighted]`,
-  );
-  (highlighted ?? element).focus();
-});
-
-// Core hears of a press outside; Tab leaves the menu from its trigger, so that focus moves on
-// from there rather than from an item that is hidden by then.
-$effect(() => {
-  const content = element;
-  if (!isOpen || !content) return;
-  const stop = watchOutsidePress(() => [content], menu.controller);
-  const onTab = (event: KeyboardEvent) => {
-    if (event.key === "Tab") menu.trigger?.focus();
-  };
-  content.addEventListener("keydown", onTab);
-  return () => {
-    stop();
-    content.removeEventListener("keydown", onTab);
-    // Closed: focus goes back to the trigger, unless a press outside put it somewhere else.
-    const focused = document.activeElement;
-    if (focused === null || focused === document.body || content.contains(focused))
-      menu.trigger?.focus();
-  };
+let {
+  to = "body",
+  inline = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: MenuContentProps = $props();
+const root = MenuContext.get("MenuContent");
+let contentElement: HTMLElement | null = $state(null);
+// Where the browser has no top layer, the open content moves to the end of the page.
+const topLayer = useTopLayer(() => false);
+const target = $derived(inline || topLayer.current ? undefined : to);
+const items = new Collection("index", (items) => root.controller.setItems(items));
+MenuContentItems.set(items);
+useOutsidePress(
+  () => [contentElement],
+  root.controller,
+  () => root.controller.isOpen(),
+);
+useFocusFollowsHighlight(
+  () => root.controller.isOpen(),
+  () => contentElement,
+  "menu",
+  () => root.state,
+);
+useFocusMoves({
+  open: () => root.controller.isOpen(),
+  content: () => contentElement,
+  enter: false,
+  back: () => root.triggerElement,
+  onlyWhenLost: true,
+  layer: () => ({
+    anchor: root.triggerElement,
+    side: root.side,
+    align: root.align,
+    offset: root.offset,
+  }),
 });
 </script>
 
-<div bind:this={element} {...content} class={["wui-menu__content", className]}>
-  {@render children?.()}
-</div>
+<!-- Closed, it stays on the page, hidden: its items are known before it opens. -->{#if true && child}
+  {@render child({ props: { ...(root.controller.isOpen() ? partProps(root.controller.getContentProps(), withListener(rest, "onkeydown", tabFrom(() => root.triggerElement))) : { hidden: true }), ...attachment((element) => {
+contentElement = element as HTMLElement;
+return () => {
+contentElement = null;
+};
+}), class: root.controller.isOpen() ? ["wui-menu__content", className] : undefined } })}
+{/if}{#if true && !child}
+  <div
+    {...(root.controller.isOpen() ? partProps(root.controller.getContentProps(), withListener(rest, "onkeydown", tabFrom(() => root.triggerElement))) : { hidden: true })}
+    bind:this={contentElement}
+    class={root.controller.isOpen() ? ["wui-menu__content", className] : undefined}
+    {@attach portal(root.controller.isOpen() ? target : undefined)}
+  >
+    {@render children?.()}
+  </div>
+{/if}

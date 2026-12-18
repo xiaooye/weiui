@@ -312,3 +312,15 @@ describe("sentencesOf", () => {
     }
   });
 });
+
+describe("createStreamingTextController: caret", () => {
+  it("is drawn in the last paragraph or heading while streaming, else after the blocks", () => {
+    const { controller } = setup({ initialText: "Hello" });
+    expect(controller.getCaretBlock()?.kind).toBe("paragraph");
+    controller.setText("Hello\n\n```js\nx");
+    expect(controller.getCaretBlock()).toBeUndefined();
+    controller.syncStreaming(false);
+    controller.setText("Hello");
+    expect(controller.getCaretBlock()).toBeUndefined();
+  });
+});

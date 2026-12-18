@@ -36,6 +36,11 @@ export interface RadioGroupOptions {
   required?: boolean | (() => boolean);
   /** Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items). */
   invalid?: boolean | (() => boolean);
+  /**
+   * Reads the writing direction an element is laid out in. Right to left, ArrowLeft moves to the
+   * next radio and ArrowRight to the previous. @default left to right
+   */
+  direction?: (element: unknown) => "ltr" | "rtl";
 }
 /** What one item says about itself, beyond its value. */
 export interface RadioGroupItemOptions {
@@ -106,7 +111,10 @@ export function createRadioGroupController(options: RadioGroupOptions): RadioGro
           const radios = ownParts(root, "radio-group", "item", ":not([disabled])");
           // The walk is `moveFocusByKey`'s: wrapping, and leaving alone a key that would not move
           // focus. The radio it reaches is chosen.
-          const reached = moveFocusByKey(event, radios, { orientation: "both" });
+          const reached = moveFocusByKey(event, radios, {
+            orientation: "both",
+            direction: options.direction?.(root) ?? "ltr",
+          });
           const value = reached === undefined ? undefined : fieldValue(reached);
           if (value !== undefined) select(value);
         },

@@ -60,6 +60,19 @@ export const expect = {
         `${when ? `${when}: ` : ""}expected focus on ${describe(element)}, it is on ${describe(focused)}`,
       );
   },
+  /**
+   * Focus is where a pointer press on `element` leaves it (`Driver.pressFocus`): on `element`
+   * itself in most browsers; in Safari, which gives a pressed button no focus, on what around it
+   * takes focus from a press, or on the page.
+   */
+  focusedByPress(t: Driver, element: Element, when = ""): void {
+    const left = t.pressFocus(element);
+    const focused = t.focused();
+    if (focused !== left)
+      fail(
+        `${when ? `${when}: ` : ""}expected focus where a press on ${describe(element)} leaves it, on ${describe(left)}; it is on ${describe(focused)}`,
+      );
+  },
   /** Focus is on an element with `role` and `name`. */
   focusedOn(t: Driver, role: string, name: string, when = ""): void {
     const focused = t.focused();
@@ -141,6 +154,16 @@ export const expect = {
     );
   },
 };
+
+/**
+ * Puts focus on `target` for the keys that follow a press on it: nothing to do where the press
+ * left focus there; where it did not (Safari gives a pressed button no focus), Tab, as its user
+ * gets there, until focus is on it.
+ */
+export async function focusByKeyboard(t: Driver, target: Element): Promise<void> {
+  for (let stops = 0; stops < 40 && t.focused() !== target; stops += 1) await t.tab();
+  expect.focused(t, target, "Tab to what was pressed");
+}
 
 /** Declares a component's scenarios: keeps the literal types and checks the ids are unique. */
 export function defineScenarios(

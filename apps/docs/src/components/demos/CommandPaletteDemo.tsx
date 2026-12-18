@@ -1,9 +1,9 @@
 "use client";
 
-import { Button, type CommandItem, CommandPalette, toast } from "@weiui/react";
+import { Button, CommandPalette, type CommandPaletteItem, toast } from "@weiui/react";
 import { useState } from "react";
 
-const items: CommandItem[] = [
+const items: CommandPaletteItem[] = [
   // File
   {
     id: "new-file",

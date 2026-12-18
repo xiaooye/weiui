@@ -5,6 +5,7 @@ import {
   type ListboxFilter,
   labelContains,
 } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -15,7 +16,7 @@ export interface UseAutoCompleteOptions {
   /** The autocomplete's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
   /** The items to suggest from. */
-  options: readonly CollectionItem[];
+  items: readonly CollectionItem[];
   /** The chosen value, when the owner holds it. */
   value?: string;
   /** The value chosen at first, when the autocomplete holds its own. */
@@ -34,6 +35,12 @@ export interface UseAutoCompleteOptions {
   onOpenChange?: (open: boolean) => void;
   /** Whether an item is among those the text asks for; Core's `labelContains` while absent. */
   filter?: ListboxFilter;
+  /** The list opens as the field takes focus. @default true */
+  openOnFocus?: boolean;
+  /** The first item the text leaves is highlighted as the text changes. @default true */
+  autoHighlight?: boolean;
+  /** Whether the arrow keys wrap from the last item to the first and back. @default false */
+  loop?: boolean;
   /** Enter, with no item highlighted, takes the text itself as the value. */
   allowCustomValue?: boolean;
   disabled?: boolean;
@@ -52,10 +59,12 @@ export function useAutoComplete(options: UseAutoCompleteOptions): ComboboxContro
     ["value", "onValueChange"],
     ["open", "onOpenChange"],
   ]);
+  const text = useLocalizedOptions("combobox");
   const [controller] = useCoreController(() =>
     createAutocompleteController({
+      ...text,
       id: options.id ?? generatedId,
-      items: () => latest.current.options,
+      items: () => latest.current.items,
       filter: () => latest.current.filter ?? labelContains,
       defaultValue: options.defaultValue,
       value: () => latest.current.value,
@@ -65,6 +74,9 @@ export function useAutoComplete(options: UseAutoCompleteOptions): ComboboxContro
       onInputValueChange: (next) => latest.current.onInputValueChange?.(next),
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
+      openOnFocus: () => latest.current.openOnFocus ?? true,
+      autoHighlight: () => latest.current.autoHighlight ?? true,
+      loop: () => latest.current.loop ?? false,
       allowCustomValue: () => latest.current.allowCustomValue ?? false,
       disabled: () => latest.current.disabled ?? false,
       loading: () => latest.current.loading ?? false,

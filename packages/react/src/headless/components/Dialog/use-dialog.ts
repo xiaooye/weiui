@@ -1,4 +1,5 @@
 import { createDialogController, type DialogController } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -24,8 +25,10 @@ export function useDialog(options: UseDialogOptions): DialogController {
   const generatedId = useId("dialog");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Dialog", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("dialog");
   const [controller] = useCoreController(() =>
     createDialogController({
+      ...text,
       id: options.id ?? generatedId,
       defaultOpen: options.defaultOpen,
       open: () => latest.current.open,

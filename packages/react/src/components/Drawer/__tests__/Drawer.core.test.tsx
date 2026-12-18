@@ -1,14 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Drawer, DrawerClose, DrawerContent, DrawerTrigger, useSwipeToDismiss } from "../Drawer";
+import { useSwipeDismiss } from "../../../headless/components/Drawer/use-drawer";
+import { domProps } from "../../../headless/utils/dom-props";
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "../Drawer";
 
-/** A sheet of the consumer's own that can be swiped away to the left. */
+/** A sheet of the consumer's own that can be swiped away to the left, by the headless hook. */
 function Sheet({ onDismiss }: { onDismiss: () => void }) {
-  const swipe = useSwipeToDismiss({ side: "left", onDismiss });
+  const swipe = useSwipeDismiss({ side: "left", onDismiss, enabled: true });
+  const { listeners, style } = swipe.getSwipeProps();
   return (
-    <div data-testid="sheet" style={swipe.style} {...swipe.handlers}>
-      {swipe.isDragging ? "dragging" : "resting"}
+    <div data-testid="sheet" {...domProps({ listeners, style })}>
+      {swipe.getState().offset !== 0 ? "dragging" : "resting"}
     </div>
   );
 }
@@ -69,7 +72,7 @@ describe("Drawer on Core: what the runtime wires", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
-  it("keeps useSwipeToDismiss working on its own", async () => {
+  it("keeps the headless useSwipeDismiss working on its own", async () => {
     const onDismiss = vi.fn();
     const user = userEvent.setup();
     render(<Sheet onDismiss={onDismiss} />);

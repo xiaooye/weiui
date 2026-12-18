@@ -1,70 +1,61 @@
+<!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 31e726b1b408bf9a -->
 <script lang="ts">
-import { createMenuController, partSelector } from "@weiui/core";
-import { SvelteMap } from "svelte/reactivity";
-import { bindController } from "../../binding.svelte.ts";
-import { menuContext } from "./context.ts";
-import type { MenuProps } from "./types.ts";
+import { createMenuController } from "@weiui/core";
+import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
+import { MenuContext } from "./context.ts";
+import { type MenuProps } from "./types.ts";
 
-let { id, onOpenChange, children }: MenuProps = $props();
-
-const uid = $props.id();
-const menu = bindController(() =>
+let {
+  id,
+  open = $bindable(),
+  defaultOpen = false,
+  side = "bottom",
+  align = "start",
+  offset = 4,
+  onOpenChange,
+  children,
+}: MenuProps = $props();
+const generatedId = $props.id();
+let triggerElement: HTMLElement | null = $state(null);
+const openModel = ownerModel(
+  () => open,
+  (next) => (open = next),
+);
+const binding = bindController(() =>
   createMenuController({
-    id: id ?? `menu-${uid}`,
-    onOpenChange: (next) => onOpenChange?.(next),
-    // Focus follows the highlighted item, so the first one takes it as the menu opens.
+    id: id ?? generatedId,
+    open: () => openModel.current,
+    defaultOpen: defaultOpen,
+    onOpenChange: (next) => {
+      const value = next;
+      openModel.set(value);
+      onOpenChange?.(value);
+    },
     highlightOnOpen: "first",
-    // A press outside the content, the trigger's included, closes the menu; a click on the
-    // trigger only ever opens it.
     triggerAction: "open",
+    closedContent: "unmounted",
   }),
 );
-
-let trigger: HTMLElement | undefined = $state();
-let items: readonly Element[] = $state.raw([]);
-let created = 0;
-const known = new SvelteMap<Element, () => boolean>();
-
-// The items as the page orders them, for Core's keys: the content's own, not a nested menu's.
-$effect(() => {
-  const elements = [...known.keys()];
-  const content = elements[0]?.closest(partSelector("menu", "content"));
-  const ordered = content
-    ? Array.from(content.querySelectorAll(partSelector("menu", "item"))).filter((element) =>
-        known.has(element),
-      )
-    : [];
-  items = ordered;
-  // No label: typeahead reads each item's label from the page, where it is rendered.
-  menu.controller.setItems(
-    ordered.map((element, index) => ({
-      value: String(index),
-      label: "",
-      disabled: known.get(element)?.() ?? false,
-    })),
-  );
-});
-
-menuContext.set({
-  ...menu,
-  get state() {
-    return menu.state;
-  },
-  get trigger() {
-    return trigger;
-  },
-  setTrigger: (element) => {
-    trigger = element;
-  },
-  get items() {
-    return items;
-  },
-  claimIndex: () => created++,
-  addItem(element, disabled) {
-    known.set(element, disabled);
-    return () => known.delete(element);
-  },
-});
+MenuContext.set(
+  share(binding, {
+    get triggerElement() {
+      return triggerElement;
+    },
+    set triggerElement(element: HTMLElement | null) {
+      triggerElement = element;
+    },
+    get side() {
+      return side;
+    },
+    get align() {
+      return align;
+    },
+    get offset() {
+      return offset;
+    },
+  }),
+);
 </script>
 
-{@render children?.()}
+{@render children?.({ open: binding.controller.isOpen() })}

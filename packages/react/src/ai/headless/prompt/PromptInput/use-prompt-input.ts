@@ -1,4 +1,10 @@
-import { createPromptInputController, type PromptInputController } from "@weiui/core/ai";
+import {
+  createPromptInputController,
+  type PromptAttachmentsController,
+  type PromptInputController,
+  type PromptSubmitDetails,
+  type PromptTriggerController,
+} from "@weiui/core/ai";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../../../headless/hooks/use-diagnostics";
 import { useId } from "../../../../headless/hooks/use-id";
@@ -17,7 +23,7 @@ export interface UsePromptInputOptions {
    * Sends the text. Answer `false` to veto the send, and nothing is cleared; a promise that
    * rejects or resolves to `false` gives the text back to a textarea that is still empty.
    */
-  onSubmit: (value: string) => unknown;
+  onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
   /** Stop was pressed while a response streams. */
   onStop?: () => void;
   /** A response is streaming: the button is Stop, and Enter explains rather than sends. */
@@ -39,6 +45,13 @@ export interface UsePromptInputOptions {
   disabled?: boolean;
   /** @default true */
   clearOnSubmit?: boolean;
+  /**
+   * The attachments around the prompt: the form takes dropped files, the textarea pasted ones,
+   * sending waits for their uploads, and they go with the text (cleared once sent).
+   */
+  attachments?: PromptAttachmentsController;
+  /** The prompt trigger around the prompt: its textarea opens the command and mention lists. */
+  trigger?: PromptTriggerController;
 }
 
 /** Core's prompt input, bound to the calling component, speaking through the nearest `AiProvider`. */
@@ -55,18 +68,20 @@ export function usePromptInput(options: UsePromptInputOptions): PromptInputContr
       value: () => latest.current.value,
       onValueChange: (value) => latest.current.onValueChange?.(value),
       label: () => latest.current.label,
-      onSubmit: (value) => latest.current.onSubmit(value),
+      onSubmit: (value, details) => latest.current.onSubmit(value, details),
       onStop: () => latest.current.onStop?.(),
       streaming: () => latest.current.streaming ?? false,
       submitWhileStreaming: () => latest.current.submitWhileStreaming ?? false,
       submitKey: () => latest.current.submitKey ?? "enter",
-      attached: () => latest.current.attached ?? false,
-      attachmentsPending: () => latest.current.attachmentsPending ?? false,
+      attached: () => latest.current.attached,
+      attachmentsPending: () => latest.current.attachmentsPending,
       minRows: () => latest.current.minRows ?? 1,
       maxRows: () => latest.current.maxRows ?? 8,
       maxLength: () => latest.current.maxLength,
       disabled: () => latest.current.disabled ?? false,
       clearOnSubmit: () => latest.current.clearOnSubmit ?? true,
+      attachments: () => latest.current.attachments,
+      trigger: () => latest.current.trigger,
     }),
   );
   return controller;

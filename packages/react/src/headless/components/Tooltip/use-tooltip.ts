@@ -1,17 +1,24 @@
 import { createTooltipController, type TooltipController, type TooltipGroup } from "@weiui/core";
 import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 
 export interface UseTooltipOptions {
   /** The tooltip's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
-  /** Milliseconds between hover or focus and the opening. @default 0 */
+  /** Milliseconds between hover or focus and the opening. Absent: the group's, else 0. */
   openDelay?: number;
   /** Milliseconds between leave or blur and the closing. @default 0 */
   closeDelay?: number;
   /** Tooltips that share a group open without delay just after one of them closed. */
   group?: TooltipGroup;
+  /** Whether the tooltip is open, when the owner holds it. */
+  open?: boolean;
+  /** Whether it is open at first, when it holds its own state. */
+  defaultOpen?: boolean;
+  /** Called with the open state an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -21,10 +28,14 @@ export interface UseTooltipOptions {
 export function useTooltip(options: UseTooltipOptions = {}): TooltipController {
   const generatedId = useId("tooltip");
   const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Tooltip", options, [["open", "onOpenChange"]]);
   const [controller, state] = useCoreController(() =>
     createTooltipController({
       id: options.id ?? generatedId,
-      openDelay: () => latest.current.openDelay ?? 0,
+      open: () => latest.current.open,
+      defaultOpen: options.defaultOpen,
+      onOpenChange: (open) => latest.current.onOpenChange?.(open),
+      openDelay: () => latest.current.openDelay,
       closeDelay: () => latest.current.closeDelay ?? 0,
       group: options.group,
     }),

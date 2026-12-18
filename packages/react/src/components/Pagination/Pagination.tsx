@@ -1,146 +1,217 @@
+// Generated from packages/core/src/blueprint/components/pagination.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated f5b5d05d57abaea7
 "use client";
-import { forwardRef, type ReactNode } from "react";
+import type { PaginationController } from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type ReactNode,
+} from "react";
 import { usePagination } from "../../headless/components/Pagination/use-pagination";
 import { domProps } from "../../headless/utils/dom-props";
+import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
-export type PaginationSize = "sm" | "md" | "lg";
+/** What Pagination gives its parts: a new object each render, so that each reads the controller afresh. */
+const PaginationContext = /* @__PURE__ */ createContext<{
+  readonly controller: PaginationController;
+} | null>(null);
 
-export interface PaginationProps {
-  /** Current page (1-indexed). */
-  page: number;
-  /** Total number of pages. */
-  totalPages: number;
-  /** Called when the user navigates to a different page. */
-  onPageChange: (page: number) => void;
-  /** Number of sibling page buttons shown on each side of the current page. @default 1 */
+export interface PaginationProps
+  extends Omit<
+    ComponentPropsWithoutRef<"nav">,
+    | "children"
+    | "defaultPage"
+    | "defaultPageSize"
+    | "jumpInput"
+    | "onPageChange"
+    | "onPageSizeChange"
+    | "page"
+    | "pageSize"
+    | "pageSizeOptions"
+    | "showFirstLast"
+    | "showTotal"
+    | "siblingCount"
+    | "size"
+    | "total"
+    | "totalPages"
+  > {
+  totalPages?: number;
+  /** How many pages to show on each side of the current one. */
   siblingCount?: number;
-  /** Render first/last page jump buttons. */
-  showFirstLast?: boolean;
-  /** Render a jump-to-page input. */
-  jumpInput?: boolean;
-  /** Render a total items label. When a function, called with `(total, range)`. */
-  showTotal?: boolean | ((total: number, range: [number, number]) => ReactNode);
-  /** Total number of items (required when `showTotal` is truthy). */
-  total?: number;
-  /** Current page size. Used with `showTotal` to compute ranges; also required for `pageSize`. */
+  /**
+   * The owner's page, while it holds one: shown as given, and changes are only reported. With
+   * `onPageChange`, the owner holds it.
+   */
+  page?: number;
+  /** The page at first, while it holds its own state. */
+  defaultPage?: number;
+  /**
+   * The owner's pageSize, while it holds one: shown as given, and changes are only reported. With
+   * `onPageSizeChange`, the owner holds it.
+   */
   pageSize?: number;
-  /** Page size selector options. Renders when provided. */
+  /** The pageSize at first, while it holds its own state. */
+  defaultPageSize?: number;
+  /** The number of records across all pages, for `getShownRange`. */
+  total?: number;
+  /** The size variant, as `data-size` on the root. */
+  size?: "sm" | "md" | "lg";
+  /** Shows the moves to the first and last page. */
+  showFirstLast?: boolean;
+  /** Shows the records shown against `total` ("1–10 of 95"). */
+  showTotal?: boolean;
+  /** Shows a field that goes to the page typed. */
+  jumpInput?: boolean;
+  /** The page sizes offered, by a native select; none without it. */
   pageSizeOptions?: number[];
-  /** Called when user picks a different page size. */
-  onPageSizeChange?: (size: number) => void;
-  /** Size variant for the buttons. Default `md`. */
-  size?: PaginationSize;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
+  /** Called with the page an interaction asks for. */
+  onPageChange?: (page: number) => void;
+  /** Called with the pageSize an interaction asks for. */
+  onPageSizeChange?: (pageSize: number) => void;
+  children?: ReactNode;
 }
 
-export const Pagination = forwardRef<HTMLElement, PaginationProps>(
-  (
+export const Pagination = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, PaginationProps>(function Pagination(
     {
-      page,
-      totalPages,
-      onPageChange,
+      totalPages = 1,
       siblingCount = 1,
-      showFirstLast = false,
-      jumpInput = false,
-      showTotal = false,
-      total,
+      page,
+      defaultPage = 1,
       pageSize,
-      pageSizeOptions,
-      onPageSizeChange,
+      defaultPageSize,
+      total,
       size = "md",
+      showFirstLast = false,
+      showTotal = false,
+      jumpInput = false,
+      pageSizeOptions,
+      onPageChange,
+      onPageSizeChange,
+      children,
       className,
+      ...rest
     },
     ref,
-  ) => {
+  ) {
+    const weiui = useWeiUI();
+    const { strings: paginationStrings } = useStrings("pagination");
     const controller = usePagination({
-      page,
+      id: rest.id,
       totalPages,
-      onPageChange,
       siblingCount,
+      page,
+      defaultPage,
+      onPageChange,
       pageSize,
+      defaultPageSize,
       onPageSizeChange,
       total,
       size,
     });
-
-    const totalLabel = (() => {
-      if (!showTotal || total === undefined) return null;
-      const range = controller.getShownRange();
-      if (range === undefined) return null;
-      if (typeof showTotal === "function") return showTotal(total, range);
-      return `${range[0]}–${range[1]} of ${total}`;
-    })();
-
     return (
-      <nav
-        ref={ref}
-        {...domProps(controller.getRootProps())}
-        className={cn("wui-pagination", className)}
-      >
-        {totalLabel !== null && <span className="wui-pagination__total">{totalLabel}</span>}
-        {showFirstLast && (
-          <button {...domProps(controller.getFirstProps())} className="wui-pagination__btn">
-            {"«"}
-          </button>
-        )}
-        <button {...domProps(controller.getPreviousProps())} className="wui-pagination__btn">
-          &lsaquo;
-        </button>
-        {controller.getPageItems().map((item) =>
-          item.type === "ellipsis" ? (
-            <span
-              key={`ellipsis-${item.side}`}
-              {...domProps(controller.getEllipsisProps())}
-              className="wui-pagination__ellipsis"
-            >
-              &hellip;
-            </span>
-          ) : (
+      <PaginationContext.Provider value={{ controller }}>
+        <nav
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"nav">>(controller.getRootProps(), rest)}
+          className={cn("wui-pagination", className)}
+        >
+          {showTotal && controller.getRangeText() != null ? (
+            <span className="wui-pagination__total">{controller.getRangeText()}</span>
+          ) : null}
+          {showFirstLast ? (
             <button
-              key={item.page}
-              {...domProps(controller.getItemProps(item.page))}
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getFirstProps())}
               className="wui-pagination__btn"
             >
-              {item.page}
+              {"«"}
             </button>
-          ),
-        )}
-        <button {...domProps(controller.getNextProps())} className="wui-pagination__btn">
-          &rsaquo;
-        </button>
-        {showFirstLast && (
-          <button {...domProps(controller.getLastProps())} className="wui-pagination__btn">
-            {"»"}
+          ) : null}
+          <button
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getPreviousProps())}
+            className="wui-pagination__btn"
+          >
+            {"‹"}
           </button>
-        )}
-        {pageSizeOptions && onPageSizeChange && pageSize !== undefined && (
-          <label className="wui-pagination__page-size">
-            <span className="wui-pagination__page-size-label">Per page</span>
-            <select
-              {...domProps(controller.getPageSizeSelectProps())}
-              className="wui-pagination__page-size-select"
+          {controller.getPageItems().map((entry) => (
+            <Fragment
+              key={
+                entry.type === "page"
+                  ? entry.page === undefined
+                    ? undefined
+                    : `${entry.page}`
+                  : entry.side === undefined
+                    ? undefined
+                    : `gap-${entry.side}`
+              }
             >
-              {pageSizeOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {jumpInput && (
-          <span className="wui-pagination__jump">
-            <span className="wui-pagination__jump-label">Go to</span>
-            <input
-              {...domProps(controller.getJumpInputProps())}
-              className="wui-pagination__jump-input"
-            />
-          </span>
-        )}
-      </nav>
+              {entry.type === "page" ? (
+                <button
+                  {...domProps<ComponentPropsWithoutRef<"button">>(
+                    controller.getItemProps(entry.page),
+                  )}
+                  className="wui-pagination__btn"
+                >
+                  {weiui.format?.number(entry.page)}
+                </button>
+              ) : (
+                <span
+                  {...domProps<ComponentPropsWithoutRef<"span">>(controller.getEllipsisProps())}
+                  className="wui-pagination__ellipsis"
+                >
+                  {"…"}
+                </span>
+              )}
+            </Fragment>
+          ))}
+          <button
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getNextProps())}
+            className="wui-pagination__btn"
+          >
+            {"›"}
+          </button>
+          {showFirstLast ? (
+            <button
+              {...domProps<ComponentPropsWithoutRef<"button">>(controller.getLastProps())}
+              className="wui-pagination__btn"
+            >
+              {"»"}
+            </button>
+          ) : null}
+          {pageSizeOptions != null ? (
+            <label className="wui-pagination__page-size">
+              <span className="wui-pagination__page-size-label">
+                {paginationStrings.pageSizeLabel}
+              </span>
+              <select
+                {...domProps<ComponentPropsWithoutRef<"select">>(
+                  controller.getPageSizeSelectProps(),
+                )}
+                className="wui-pagination__page-size-select"
+              >
+                {pageSizeOptions.map((option) => (
+                  <Fragment key={option}>
+                    <option value={option}>{option}</option>
+                  </Fragment>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {jumpInput ? (
+            <span className="wui-pagination__jump">
+              <span className="wui-pagination__jump-label">{paginationStrings.jumpLabel}</span>
+              <input
+                {...domProps<ComponentPropsWithoutRef<"input">>(controller.getJumpInputProps())}
+                className="wui-pagination__jump-input"
+              />
+            </span>
+          ) : null}
+        </nav>
+      </PaginationContext.Provider>
     );
-  },
+  }),
+  { displayName: "Pagination" },
 );
-Pagination.displayName = "Pagination";

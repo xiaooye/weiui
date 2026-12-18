@@ -4,6 +4,7 @@ import {
   type PartElement,
   partSelector,
   type SpeedDialOptions,
+  speedDialMenuSide,
   type TooltipScheduler,
   type WeiUIEvent,
 } from "../index";
@@ -128,6 +129,19 @@ describe("speed dial: on hover", () => {
     expect(controller.isOpen()).toBe(true);
   });
 
+  it("gives the pressed trigger focus where the browser's press gave it none", () => {
+    const { trigger } = page(2);
+    const controller = createSpeedDialController({ id: "d" });
+    const pressed = { ...trigger, ownerDocument: { activeElement: null as unknown } };
+    controller.getTriggerProps().listeners?.click?.({ currentTarget: pressed });
+    expect(pressed.focus).toHaveBeenCalledTimes(1);
+    expect(controller.isOpen()).toBe(true);
+    // Already on it: left alone.
+    pressed.ownerDocument.activeElement = pressed;
+    controller.getTriggerProps().listeners?.click?.({ currentTarget: pressed });
+    expect(pressed.focus).toHaveBeenCalledTimes(1);
+  });
+
   it("ignores the pointer, and the trigger ignores clicks, as the owner's mode says", () => {
     let mode: "click" | "hover" = "click";
     const controller = dial({ trigger: () => mode });
@@ -161,11 +175,20 @@ describe("speed dial: keyboard", () => {
       expect(pressed.preventDefault).toHaveBeenCalled();
       expect(controller.isOpen()).toBe(true);
       controller.menuShown(menu);
-      expect(actions[0]?.focus).toHaveBeenCalledTimes(1);
+      // ArrowUp enters on the last action, as a menu button's does; the rest on the first.
+      const entered = name === "ArrowUp" ? actions[1] : actions[0];
+      expect(entered?.focus).toHaveBeenCalledTimes(1);
       // Only the opening the keyboard asked for moves focus.
       controller.menuShown(menu);
-      expect(actions[0]?.focus).toHaveBeenCalledTimes(1);
+      expect(entered?.focus).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it("moves into the open menu on its last action from the trigger on ArrowUp", () => {
+    const { trigger, actions } = page(2);
+    const controller = dial({ defaultOpen: true });
+    controller.getTriggerProps().listeners?.keydown?.(key("ArrowUp", trigger));
+    expect(actions[1]?.focus).toHaveBeenCalledTimes(1);
   });
 
   it("leaves focus alone when the menu shows after a click", () => {
@@ -250,6 +273,15 @@ describe("speed dial: keyboard", () => {
 });
 
 describe("speed dial: parts and relationships", () => {
+  it("opens its menu on the side its actions fly out to", () => {
+    expect(["up", "down", "left", "right"].map((each) => speedDialMenuSide(each as "up"))).toEqual([
+      "top",
+      "bottom",
+      "left",
+      "right",
+    ]);
+  });
+
   it("names the dial and its menu, and the trigger says what it will do", () => {
     const controller = dial({ label: "Compose", direction: "left" });
     expect(controller.getRootProps().attributes).toMatchObject({

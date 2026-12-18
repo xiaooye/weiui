@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { MultiSelect } from "../MultiSelect";
@@ -131,14 +131,17 @@ describe("MultiSelect", () => {
     expect(screen.getByText("Apple")).toBeInTheDocument();
   });
 
-  it("applies floating placement to dropdown", async () => {
+  it("shows the dropdown as an overlay", async () => {
     const user = userEvent.setup();
     render(<MultiSelect options={[{ value: "a", label: "A" }]} label="Items" />);
     const trigger = screen.getByRole("combobox");
     await user.click(trigger);
     const listbox = screen.getByRole("listbox");
-    // The floating box holds the search field and the listbox.
-    expect(listbox.parentElement?.style.position).toBe("absolute");
+    // The overlay holds the search field and the listbox: measured by Core where the browser has
+    // no top layer.
+    const dropdown = listbox.parentElement;
+    expect(dropdown).toHaveAttribute("data-wui-layer", "fallback");
+    expect(dropdown?.style.position).toBe("fixed");
   });
 
   describe("P1 features", () => {
@@ -259,7 +262,8 @@ describe("MultiSelect", () => {
       await user.click(screen.getByRole("combobox"));
       const live = screen.getByRole("status");
       expect(live).toBeInTheDocument();
-      expect(live.textContent).toMatch(/loading/i);
+      // Written a frame after the region is on the page, so that it is announced.
+      await waitFor(() => expect(live.textContent).toMatch(/loading/i));
     });
 
     it("hides options and renders skeleton while loading", async () => {

@@ -1,3 +1,6 @@
+import { partSelector } from "./dom";
+import { focusableElements } from "./overlay";
+
 export interface FocusTarget {
   disabled?: boolean;
   focus(options?: { preventScroll?: boolean }): void;
@@ -67,6 +70,12 @@ export interface MoveFocusOptions {
   orientation?: "horizontal" | "vertical" | "both";
   /** Whether a step past either end wraps around to the other end. @default true */
   loop?: boolean;
+  /**
+   * The writing direction the targets are laid out in. Right to left, ArrowLeft steps forward and
+   * ArrowRight back, as the targets run that way; Up, Down, Home and End are unchanged.
+   * @default "ltr"
+   */
+  direction?: "ltr" | "rtl";
 }
 
 /**
@@ -81,14 +90,21 @@ export function moveFocusByKey<Target extends FocusTarget>(
   targets: readonly Target[],
   options: "horizontal" | "vertical" | MoveFocusOptions = "vertical",
 ): Target | undefined {
-  const { orientation = "vertical", loop = true } =
-    typeof options === "string" ? { orientation: options } : options;
+  const {
+    orientation = "vertical",
+    loop = true,
+    direction = "ltr",
+  } = typeof options === "string" ? { orientation: options } : options;
   const key = event.key;
   if (key === undefined) return undefined;
-  const move =
+  const found =
     orientation === "both"
       ? (FOCUS_MOVES.vertical.get(key) ?? FOCUS_MOVES.horizontal.get(key))
       : FOCUS_MOVES[orientation].get(key);
+  // Right to left, the horizontal arrows run the other way.
+  const mirrored =
+    found !== undefined && direction === "rtl" && (key === "ArrowLeft" || key === "ArrowRight");
+  const move = mirrored ? (found === "next" ? "previous" : "next") : found;
   if (move === undefined) return undefined;
   const current = targets.indexOf(event.target as Target);
   if (current < 0) return undefined;
@@ -104,4 +120,106 @@ export function moveFocusByKey<Target extends FocusTarget>(
   event.preventDefault?.();
   target.focus();
   return target;
+}
+
+/** `compareDocumentPosition`'s bits: the other element comes after, or before. */
+const FOLLOWING = 4;
+const PRECEDING = 2;
+
+/**
+ * The tab stop of the page beside `element`, outside it: the first after it, or else the last
+ * before it (`null` when there is none). Where focus goes when `element` leaves the page holding
+ * it — a chip removed by its own remove button —, found while `element` is still there.
+ */
+export function tabStopBeside(element: Element): HTMLElement | null {
+  const page = element.ownerDocument?.body;
+  if (page === null || page === undefined) return null;
+  const stops = focusableElements(page).filter(
+    (each) => each !== element && !element.contains(each),
+  );
+  const after = stops.find((each) => (element.compareDocumentPosition(each) & FOLLOWING) !== 0);
+  if (after !== undefined) return after;
+  const before = stops.filter((each) => (element.compareDocumentPosition(each) & PRECEDING) !== 0);
+  return before[before.length - 1] ?? null;
+}
+
+/**
+ * Moves focus out of `element`: to the page's first tab stop after it, or its last before it (a
+ * conversation left with Ctrl+End or Ctrl+Home). Nothing happens when there is none.
+ */
+export function leaveElement(element: Element, direction: "before" | "after"): void {
+  const page = element.ownerDocument?.body;
+  if (page === null || page === undefined) return;
+  const stops = focusableElements(page).filter(
+    (each) => each !== element && !element.contains(each),
+  );
+  const target =
+    direction === "after"
+      ? stops.find((each) => (element.compareDocumentPosition(each) & FOLLOWING) !== 0)
+      : stops.filter((each) => (element.compareDocumentPosition(each) & PRECEDING) !== 0).pop();
+  target?.focus();
+}
+
+/**
+ * Runs `remove`, which takes `element` off the page — a chip, by its own remove button — and, when
+ * focus was in it, puts focus on the tab stop beside it (`tabStopBeside`) once it is gone, unless
+ * focus went somewhere already. The runtime renders the removal before the next microtask.
+ */
+export function removeKeepingFocus(element: Element | null | undefined, remove: () => void): void {
+  if (element === null || element === undefined) {
+    remove();
+    return;
+  }
+  const document = element.ownerDocument;
+  const beside = element.contains(document.activeElement) ? tabStopBeside(element) : null;
+  remove();
+  if (beside === null) return;
+  queueMicrotask(() => {
+    const active = document.activeElement;
+    if (!element.isConnected && (active === null || active === document.body)) beside.focus();
+  });
+}
+
+/**
+ * While held, watches whether focus is on `element`; the function it gives back stops watching
+ * and, when focus was on `element` as it left the page (a Retry that worked and went), puts focus
+ * on its closest ancestor matching `selector` (the message `article`), unless focus went somewhere
+ * already. Call it as `element` mounts; call what it gives back as `element` goes — before or after
+ * the runtime takes it off the page: the check waits a microtask.
+ */
+export function focusClosestOnRemoval(
+  element: HTMLElement | null | undefined,
+  selector: string,
+): () => void {
+  if (element === null || element === undefined) return () => {};
+  const document = element.ownerDocument;
+  const closest = element.parentElement?.closest<HTMLElement>(selector) ?? null;
+  let focused = document.activeElement === element;
+  const focus = () => {
+    focused = true;
+  };
+  // Focus that leaves for nowhere — the element is going — still counts as on it.
+  const blur = (event: FocusEvent) => {
+    if (event.relatedTarget !== null) focused = false;
+  };
+  element.addEventListener("focus", focus);
+  element.addEventListener("blur", blur);
+  return () => {
+    element.removeEventListener("focus", focus);
+    element.removeEventListener("blur", blur);
+    if (!focused || closest === null) return;
+    queueMicrotask(() => {
+      const active = document.activeElement;
+      const lost = active === null || active === document.body;
+      if (!element.isConnected && lost && closest.isConnected) closest.focus();
+    });
+  };
+}
+
+/**
+ * Focuses the first element inside `root` that is `component`'s part `part` (`partSelector`): a
+ * confirmation's Deny as it appears, its result once the choice is made. Nothing when there is none.
+ */
+export function focusPart(root: Element | null | undefined, component: string, part: string): void {
+  root?.querySelector<HTMLElement>(partSelector(component, part))?.focus();
 }

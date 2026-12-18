@@ -151,7 +151,7 @@
     font-weight: var(--wui-font-weight-medium);
     color: var(--wui-color-muted-foreground);
     cursor: pointer;
-    min-block-size: 32px;
+    min-block-size: max(32px, var(--wui-size-target));
   }
   .wui-color-picker__format-btn[data-selected] {
     background: var(--wui-color-background);

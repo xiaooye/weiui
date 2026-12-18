@@ -1,24 +1,45 @@
+<!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated b6a93354f58334e5 -->
 <script lang="ts">
-import { showLayer } from "../../dom.ts";
-import { tooltipContext } from "./context.ts";
-import type { TooltipContentProps } from "./types.ts";
+import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { portal, useOverlayLayer, useTopLayer } from "../../binding/page.svelte.ts";
+import { TooltipContext } from "./context.ts";
+import { type TooltipContentProps } from "./types.ts";
 
-let { class: className, children, ...rest }: TooltipContentProps = $props();
-
-const tooltip = tooltipContext.get("TooltipContent");
-const content = $derived(tooltip.part((c) => c.getContentProps(), rest));
-
-let element: HTMLDivElement | undefined = $state();
-
-// In the top layer, anchored above its trigger, where the browser can; measured where it cannot.
-$effect(() => {
-  if (!tooltip.state.open || !element) return;
-  return showLayer(element, { anchored: true, side: "top", align: "center" });
-});
+let {
+  to = "body",
+  inline = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: TooltipContentProps = $props();
+const root = TooltipContext.get("TooltipContent");
+let contentElement: HTMLElement | null = $state(null);
+// Where the browser has no top layer, the open content moves to the end of the page.
+const topLayer = useTopLayer(() => false);
+const target = $derived(inline || topLayer.current ? undefined : to);
+useOverlayLayer(
+  () => root.controller.isOpen(),
+  () => contentElement,
+  () => ({ anchored: true, side: root.side, align: root.align, offset: root.offset }),
+);
 </script>
 
-{#if tooltip.state.open}
-  <div bind:this={element} {...content} class={["wui-tooltip__content", className]}>
+{#if root.controller.isOpen() && child}
+  {@render child({ props: { ...partProps(root.controller.getContentProps(), rest), ...attachment((element) => {
+contentElement = element as HTMLElement;
+return () => {
+contentElement = null;
+};
+}), class: ["wui-tooltip__content", className] } })}
+{/if}{#if root.controller.isOpen() && !child}
+  <span
+    {...partProps(root.controller.getContentProps(), rest)}
+    bind:this={contentElement}
+    class={["wui-tooltip__content", className]}
+    {@attach portal(target)}
+  >
     {@render children?.()}
-  </div>
+  </span>
 {/if}

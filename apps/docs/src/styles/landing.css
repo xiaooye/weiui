@@ -1,4 +1,4 @@
-@layer wui-base {
+@layer wui-docs {
   @keyframes wui-fade-in-up {
     from {
       opacity: 0;
@@ -46,7 +46,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-landing-hero__inner {
     text-align: center;
   }
@@ -88,7 +88,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-home-values__card {
     padding: var(--wui-spacing-2);
   }
@@ -124,7 +124,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-home-showcase__stage {
     padding: var(--wui-spacing-8);
     background-color: var(--wui-surface-raised);
@@ -150,7 +150,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   /* Comparison — Card wraps a semantic table */
   .wui-home-compare__wrap {
     overflow-x: auto;

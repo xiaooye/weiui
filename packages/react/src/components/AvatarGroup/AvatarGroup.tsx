@@ -1,0 +1,65 @@
+// Generated from packages/core/src/blueprint/components/avatar-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 75381b47d72eb2f1
+"use client";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, createContext, forwardRef, type ReactNode } from "react";
+import {
+  createRegistryContext,
+  useRegistry,
+  useRegistryKinds,
+} from "../../headless/utils/registry";
+import { useStrings, useWeiUI } from "../../provider/WeiUIProvider";
+import { cn } from "../../utils/cn";
+
+/** What AvatarGroup gives the parts inside it. */
+export const AvatarGroupContext = /* @__PURE__ */ createContext<{ readonly max: number } | null>(
+  null,
+);
+
+/** The parts registered with AvatarGroup, in page order. */
+export const AvatarGroupRegistry = /* @__PURE__ */ createRegistryContext("AvatarGroup registry");
+
+export interface AvatarGroupProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "children" | "max"> {
+  /** At most how many it shows. */
+  max?: number;
+  children?: ReactNode;
+}
+
+export const AvatarGroup = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, AvatarGroupProps>(function AvatarGroup(
+    { max = 3, children, className, ...rest },
+    ref,
+  ) {
+    const registry = useRegistry();
+    const { strings: avatarStrings } = useStrings("avatar");
+    const registryKinds = useRegistryKinds(registry);
+    const weiui = useWeiUI();
+    return (
+      <AvatarGroupRegistry.Provider value={registry}>
+        <AvatarGroupContext.Provider value={{ max }}>
+          <div
+            ref={ref}
+            {...semanticPart("avatar-group", "root")}
+            {...rest}
+            className={cn("wui-avatar-group", className)}
+          >
+            {children}
+            {registryKinds?.length - max > 0 ? (
+              <span
+                role="img"
+                aria-label={avatarStrings?.more(registryKinds?.length - max, weiui.format)}
+                className={cn("wui-avatar", "wui-avatar--overflow")}
+              >
+                {registryKinds?.length - max === undefined
+                  ? undefined
+                  : `+${registryKinds?.length - max}`}
+              </span>
+            ) : null}
+          </div>
+        </AvatarGroupContext.Provider>
+      </AvatarGroupRegistry.Provider>
+    );
+  }),
+  { displayName: "AvatarGroup" },
+);

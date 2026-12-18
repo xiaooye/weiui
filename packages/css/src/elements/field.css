@@ -1,5 +1,12 @@
 /* packages/css/src/elements/field.css */
 @layer wui-elements {
+  /* The error summary's links go to the invalid controls: each is a target of its own. */
+  .wui-form-summary__list a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--wui-size-target);
+  }
+
   .wui-field {
     display: flex;
     flex-direction: column;

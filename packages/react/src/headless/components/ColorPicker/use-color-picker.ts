@@ -4,6 +4,7 @@ import {
   createColorPickerController,
 } from "@weiui/core";
 import { useEffect } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -28,6 +29,8 @@ export interface UseColorPickerOptions {
   /** The output format, when the owner holds it. */
   format?: ColorPickerFormat;
   onFormatChange?: (format: ColorPickerFormat) => void;
+  /** The swatches' colors, in order: the swatch list is then one tab stop with arrow keys. */
+  swatches?: readonly string[];
 }
 
 /**
@@ -38,8 +41,10 @@ export function useColorPicker(options: UseColorPickerOptions): ColorPickerContr
   const generatedId = useId("color-picker");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("ColorPicker", options, [["value", "onValueChange"]]);
+  const text = useLocalizedOptions("colorPicker");
   const [controller] = useCoreController(() =>
     createColorPickerController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       defaultAlpha: options.defaultAlpha,
@@ -51,6 +56,7 @@ export function useColorPicker(options: UseColorPickerOptions): ColorPickerContr
       format: () => latest.current.format,
       onFormatChange: (format) => latest.current.onFormatChange?.(format),
       measure: measureElement,
+      swatches: () => latest.current.swatches,
     }),
   );
   // The live region's timer lives no longer than the picker on the page.

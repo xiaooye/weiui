@@ -1,227 +1,440 @@
+// Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 1e3599b7670879c3
 "use client";
-import { forwardRef, type ReactNode, useMemo, useRef } from "react";
+import {
+  announceFormValue,
+  type CollectionItem,
+  type ComboboxController,
+  fieldValidityProps,
+  formFieldInvalid,
+  type ListboxFilter,
+  labelOf,
+  sayInRegion,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  Fragment,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useAutoComplete } from "../../headless/components/AutoComplete/use-autocomplete";
-import { useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
-import { useOutsidePress } from "../../headless/hooks/use-outside-press";
-import { useFloatingMenu } from "../../headless/use-floating-menu";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { focusAfterRender, useFollowing } from "../../headless/hooks/use-page";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
-import { FormValue } from "../../headless/utils/form-value";
+import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { Slot } from "../../headless/utils/slot";
+import { useStrings } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
-export interface AutoCompleteOption {
-  value: string;
-  label: string;
-}
+/** What AutoComplete gives its parts: a new object each render, so that each reads the controller afresh. */
+const AutoCompleteContext = /* @__PURE__ */ createContext<{
+  readonly controller: ComboboxController;
+  readonly input: RefObject<HTMLInputElement | null>;
+  readonly wrapper: RefObject<HTMLDivElement | null>;
+} | null>(null);
 
-export interface AutoCompleteProps {
-  /** Options shown in the suggestion list. */
-  options: AutoCompleteOption[];
-  /** Controlled selected value. Pair with onValueChange. */
-  value?: string;
-  /** Initial selected value for uncontrolled mode. */
-  defaultValue?: string;
-  /** Called when the selected value changes. */
-  onValueChange?: (value: string) => void;
-  /** Controlled input text. */
+export interface AutoCompleteProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "allowCustomValue"
+    | "autoHighlight"
+    | "children"
+    | "clearable"
+    | "defaultInputValue"
+    | "defaultValue"
+    | "disabled"
+    | "emptyState"
+    | "emptyText"
+    | "filter"
+    | "form"
+    | "inputValue"
+    | "label"
+    | "loading"
+    | "loop"
+    | "name"
+    | "onInputValueChange"
+    | "onOpenChange"
+    | "onValueChange"
+    | "open"
+    | "openOnFocus"
+    | "option"
+    | "options"
+    | "placeholder"
+    | "required"
+    | "value"
+  > {
+  /**
+   * The owner's inputValue, while it holds one: shown as given, and changes are only reported. With
+   * `onInputValueChange`, the owner holds it.
+   */
   inputValue?: string;
-  /** Uncontrolled default input text. */
+  /** The text at first. While absent, the label of the item chosen at first, if any. */
   defaultInputValue?: string;
-  /** Called when the input text changes. */
-  onInputValueChange?: (input: string) => void;
-  /** Controlled open state of the suggestion list. */
-  open?: boolean;
-  /** Fires when the open state should change. */
-  onOpenChange?: (open: boolean) => void;
-  /** Custom predicate replacing the default substring filter. */
-  filter?: (query: string, option: AutoCompleteOption) => boolean;
-  /** Custom rendering per option. */
-  renderOption?: (option: AutoCompleteOption) => ReactNode;
-  /** Replaces the default empty message. */
-  emptyState?: ReactNode;
-  /** Shows an inline clear button when the input has content. */
-  clearable?: boolean;
-  /** Allows the combobox to accept values not in the option list. */
+  /**
+   * The filter that narrows the items to those the text asks for, read each time it is needed
+   * (`labelContains` is the usual one). While there is none, every item is shown.
+   */
+  filter?: ListboxFilter;
+  /** Open as the input takes focus. */
+  openOnFocus?: boolean;
+  /**
+   * As the text changes, highlight the first item it leaves, so that Enter takes the best match.
+   * While the list is empty, its first place stays highlighted for the items still to come. Without
+   * it, typing leaves nothing highlighted.
+   */
+  autoHighlight?: boolean;
+  /** Enter, with no item highlighted, takes the text itself as the value. */
   allowCustomValue?: boolean;
-  /** Placeholder text shown when empty. */
-  placeholder?: string;
-  /** Disables interaction and applies the disabled styling. */
+  /** Disables the whole control: the input, and every key and press. */
   disabled?: boolean;
-  /** Additional CSS classes merged onto the root element. */
-  className?: string;
-  /** Text displayed when no options match. */
-  emptyText?: string;
-  /** Accessible label for the combobox. */
-  label?: string;
-  /** Shows a loading indicator in the suggestion list. */
+  /**
+   * While true, the list shows its loading status (`getLoadingProps`) in place of its items, and
+   * the keys find no item to highlight.
+   */
   loading?: boolean;
-  /** The name the chosen value is submitted under with a native form. */
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: string;
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** Whether the arrow keys wrap from the last item to the first and back. */
+  loop?: boolean;
+  /** The options the list offers, as far as the text leaves them. */
+  options: readonly CollectionItem[];
+  /** What the list says when the text leaves no option. Default: the strings table's. */
+  emptyText?: string;
+  /** The name the value is submitted under with a form: a hidden input carries it. */
   name?: string;
-  /** The ID of the form the value is submitted with, when not the one it sits in. */
-  form?: string;
   /** The form is invalid while no value is chosen. */
   required?: boolean;
+  /** The ID of the form the value is submitted with, when not the one it is in. */
+  form?: string;
+  /** Names the field (its `aria-label`). */
+  label?: string;
+  /** What the empty field reads. */
+  placeholder?: string;
+  /** Offers a button that empties the field while it holds text. */
+  clearable?: boolean;
+  /** Called with the inputValue an interaction asks for. */
+  onInputValueChange?: (value: string) => void;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** The content of its `option` slot, or a function of what it gives that content. */
+  option?:
+    | ReactNode
+    | ((scope: {
+        option: NonNullable<
+          ReturnType<ComboboxController["getItems"]>
+        > extends readonly (infer Each)[]
+          ? Each
+          : unknown;
+      }) => ReactNode);
+  /** The content of its `emptyState` slot. */
+  emptyState?: ReactNode;
+  children?: ReactNode;
 }
 
-export const AutoComplete = forwardRef<HTMLDivElement, AutoCompleteProps>(
-  (
+export const AutoComplete = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, AutoCompleteProps>(function AutoComplete(
     {
-      options,
-      value,
-      defaultValue,
-      onValueChange,
       inputValue,
       defaultInputValue,
-      onInputValueChange,
-      open,
-      onOpenChange,
       filter,
-      renderOption,
-      emptyState,
-      clearable,
-      allowCustomValue,
-      placeholder,
-      disabled,
-      className,
-      emptyText = "No results",
-      label,
-      loading,
+      openOnFocus = true,
+      autoHighlight = true,
+      allowCustomValue = false,
+      disabled = false,
+      loading = false,
+      value,
+      defaultValue,
+      open,
+      loop = false,
+      options,
+      emptyText,
       name,
+      required = false,
       form,
-      required,
+      label,
+      placeholder,
+      clearable = false,
+      onInputValueChange,
+      onValueChange,
+      onOpenChange,
+      option,
+      emptyState,
+      children,
+      className,
+      ...rest
     },
     ref,
-  ) => {
-    useOwnerHeldDiagnostics(
-      "AutoComplete",
-      { value, onValueChange, open, onOpenChange, disabled },
-      [
-        ["value", "onValueChange"],
-        ["open", "onOpenChange"],
-      ],
-    );
+  ) {
+    const { strings: comboboxStrings } = useStrings("combobox");
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const statusRef = useRef<HTMLElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
     const controller = useAutoComplete({
-      diagnostics: false,
-      options,
-      value,
-      defaultValue,
-      onValueChange,
       inputValue,
       defaultInputValue,
       onInputValueChange,
-      open,
-      onOpenChange,
+      items: options,
       filter,
+      openOnFocus,
+      autoHighlight,
       allowCustomValue,
       disabled,
       loading,
+      id: rest.id,
+      value,
+      defaultValue,
+      onValueChange,
+      open,
+      onOpenChange,
+      loop,
     });
-    const isOpen = controller.isOpen();
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    const { refs, floatingStyles } = useFloatingMenu({ open: isOpen });
-    const inputRef = useRef<HTMLInputElement | null>(null);
-    const setInputRef = useMemo(
-      () => mergeRefs<HTMLInputElement>(inputRef, refs.setReference),
-      [refs.setReference],
-    );
-
-    useOutsidePress(containerRef, controller, isOpen);
-
-    const shown = controller.getItems();
-
-    const renderEmpty = () =>
-      emptyState ?? <div className="wui-autocomplete__empty">{emptyText}</div>;
-
+    useFormReset(formAnchorRef, () => [
+      controller.syncValue(defaultValue ?? ""),
+      controller.syncInputValue(defaultInputValue ?? controller.getSelectedItem()?.label ?? ""),
+    ]);
+    const effect0 = value ?? controller.getState().value;
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
+    const effect1 = controller.isOpen() && loading;
+    const effect1Arg0 = comboboxStrings.loading;
+    useEffect(() => {
+      if (!effect1) return undefined;
+      const release: unknown = sayInRegion(statusRef.current, effect1Arg0);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [effect1, effect1Arg0]);
     return (
-      <div
-        ref={ref}
-        {...domProps(controller.getRootProps())}
-        className={cn("wui-autocomplete", className)}
-      >
-        <div ref={containerRef} className="wui-autocomplete__wrapper">
-          <input
-            ref={setInputRef}
-            {...domProps(controller.getInputProps(), { placeholder, "aria-label": label })}
-            className="wui-autocomplete__input"
-            // React names the event of each keystroke `onChange`; Core keeps what was typed.
-            onChange={(event) => controller.setInputValue(event.currentTarget.value)}
-          />
-          {clearable && controller.canClear() && (
-            <button
-              {...domProps(controller.getClearTriggerProps(), {
-                // The button goes with the text it clears: focus goes back to the input.
-                onClick: () => inputRef.current?.focus(),
-              })}
-              className="wui-autocomplete__clear"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="14"
-                height="14"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-            </button>
-          )}
-          {isOpen && (
-            <div
-              ref={refs.setFloating}
-              {...domProps(controller.getContentProps(), { style: floatingStyles })}
-              className="wui-autocomplete__list"
-            >
-              {loading && (
-                <div
-                  {...domProps(controller.getLoadingProps())}
-                  className="wui-autocomplete__loading"
-                >
-                  Loading…
-                </div>
+      <AutoCompleteContext.Provider value={{ controller, input: inputRef, wrapper: wrapperRef }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-autocomplete", className)}
+        >
+          <div ref={wrapperRef} className="wui-autocomplete__wrapper">
+            <input
+              ref={inputRef}
+              {...domProps<ComponentPropsWithoutRef<"input">>(
+                fieldValidityProps(
+                  controller.getInputProps(),
+                  field,
+                  formFieldInvalid(formContext, name),
+                ),
+                {
+                  "aria-label": label,
+                  placeholder,
+                  onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                    controller.setInputValue(
+                      (
+                        event.currentTarget as
+                          | HTMLInputElement
+                          | HTMLTextAreaElement
+                          | HTMLSelectElement
+                      ).value,
+                    );
+                  },
+                },
               )}
-              {!loading && shown.length > 0
-                ? shown.map((opt, i) => (
-                    // An option takes no focus: the input keeps it, pointing at the highlighted one.
-                    <div
-                      key={opt.value}
-                      {...domProps(controller.getItemProps(i))}
-                      className="wui-autocomplete__item"
-                    >
-                      {renderOption ? renderOption(opt) : opt.label}
-                    </div>
-                  ))
-                : !loading
-                  ? renderEmpty()
+              className="wui-autocomplete__input"
+            />
+            {clearable && controller.canClear() ? (
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(
+                  controller.getClearTriggerProps(),
+                  {
+                    onClick: () => {
+                      focusAfterRender(inputRef.current);
+                    },
+                  },
+                )}
+                className="wui-autocomplete__clear"
+              >
+                {
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                }
+              </button>
+            ) : null}
+            {controller.isOpen() ? (
+              <AutoCompleteList>
+                <div
+                  {...domProps<ComponentPropsWithoutRef<"div">>(
+                    controller.getContentProps(labelOf(inputRef.current)),
+                  )}
+                >
+                  {controller.getItems().map((suggestion) => (
+                    <Fragment key={suggestion.value}>
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(
+                          controller.getItemProps(controller.indexOf(suggestion.value)),
+                        )}
+                        className="wui-autocomplete__item"
+                      >
+                        {(typeof option === "function" ? option({ option: suggestion }) : option) ??
+                          suggestion.label}
+                      </div>
+                    </Fragment>
+                  ))}
+                </div>
+                {loading ? (
+                  <div className="wui-autocomplete__loading">
+                    <span aria-hidden="true">{comboboxStrings.loading}</span>
+                    <span
+                      ref={statusRef}
+                      {...domProps<ComponentPropsWithoutRef<"span">>(controller.getLoadingProps())}
+                      className="wui-sr-only"
+                    />
+                  </div>
+                ) : null}
+                {!loading && controller.getItems().length === 0
+                  ? (emptyState ?? (
+                      <div
+                        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getEmptyProps())}
+                        className="wui-autocomplete__empty"
+                      >
+                        {emptyText ?? comboboxStrings.empty}
+                      </div>
+                    ))
                   : null}
-            </div>
-          )}
+              </AutoCompleteList>
+            ) : null}
+          </div>
+          {name != null ? (
+            <input
+              {...domProps<ComponentPropsWithoutRef<"input">>(
+                controller.getHiddenInputProps(name, required, disabled),
+                { form },
+              )}
+            />
+          ) : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="autocomplete"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getInputProps()?.attributes?.id}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={disabled}
+            value={value ?? controller.getState().value}
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
         </div>
-        <FormValue
-          component="autocomplete"
-          name={name}
-          form={form}
-          required={required}
-          disabled={disabled}
-          value={value ?? controller.getState().value}
-          onReset={() => {
-            // What the owner holds stays as the owner has it.
-            if (value === undefined) controller.syncValue(defaultValue ?? "");
-            if (inputValue === undefined)
-              controller.syncInputValue(
-                defaultInputValue ??
-                  options.find((option) => option.value === defaultValue)?.label ??
-                  "",
-              );
-          }}
-        />
+      </AutoCompleteContext.Provider>
+    );
+  }),
+  { displayName: "AutoComplete" },
+);
+
+/**
+ * The open list, which the autocomplete renders itself and fills: the listbox of the options the
+ * text leaves, and beside it the loading status or what it says when none is left.
+ */
+export interface AutoCompleteListProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+/**
+ * The open list, which the autocomplete renders itself and fills: the listbox of the options the
+ * text leaves, and beside it the loading status or what it says when none is left.
+ */
+export const AutoCompleteList = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, AutoCompleteListProps>(function AutoCompleteList(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(AutoCompleteContext), "AutoComplete", "AutoCompleteList");
+    const controller = root.controller;
+    const elementRef = useRef<HTMLDivElement>(null);
+    const inputRef = root.input;
+    const wrapperRef = root.wrapper;
+    const overlay = useOutsidePress([elementRef, wrapperRef], controller, controller.isOpen());
+    useOverlayLayer(elementRef, controller.isOpen(), {
+      anchor: inputRef,
+      measure: true,
+      offset: 4,
+      matchWidth: true,
+    });
+    const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, elementRef), [ref]);
+    const nameRef = useOverlayNameRef<HTMLDivElement>("AutoComplete", undefined, setRef);
+    const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
+    const elementProps = {
+      ...rest,
+      onMouseDown: (event: ReactMouseEvent<HTMLDivElement>) => {
+        rest.onMouseDown?.(event);
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+      },
+      className: cn("wui-autocomplete__list", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {content}
+      </Slot>
+    ) : (
+      <div ref={nameRef} {...elementProps}>
+        {content}
       </div>
     );
-  },
+  }),
+  { displayName: "AutoCompleteList" },
 );
-AutoComplete.displayName = "AutoComplete";

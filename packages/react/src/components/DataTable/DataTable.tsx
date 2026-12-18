@@ -30,6 +30,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useStrings } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
 export type DataTableDensity = "comfortable" | "dense";
@@ -117,11 +118,11 @@ function DataTableInner<TData>(
     data,
     columns,
     searchable,
-    searchPlaceholder = "Search...",
+    searchPlaceholder: ownSearchPlaceholder,
     selectable,
     pageSize = 10,
     pageSizeOptions = [10, 20, 50, 100],
-    emptyText = "No results.",
+    emptyText: ownEmptyText,
     className,
     manualPagination = false,
     manualSorting = false,
@@ -132,7 +133,7 @@ function DataTableInner<TData>(
     onGlobalFilterChange,
     onRowSelectionChange,
     loading = false,
-    loadingText = "Loading...",
+    loadingText: ownLoadingText,
     density = "comfortable",
     stickyHeader = false,
     enableColumnResizing = false,
@@ -151,6 +152,10 @@ function DataTableInner<TData>(
   }: DataTableProps<TData>,
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
+  const { strings, format } = useStrings("dataTable");
+  const searchPlaceholder = ownSearchPlaceholder ?? strings.searchPlaceholder;
+  const emptyText = ownEmptyText ?? strings.empty;
+  const loadingText = ownLoadingText ?? strings.loading;
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -175,7 +180,7 @@ function DataTableInner<TData>(
         header: ({ table }) => (
           <input
             type="checkbox"
-            aria-label="Select all rows"
+            aria-label={strings.selectAll}
             checked={table.getIsAllPageRowsSelected()}
             ref={(el) => {
               if (el) el.indeterminate = table.getIsSomePageRowsSelected();
@@ -186,7 +191,7 @@ function DataTableInner<TData>(
         cell: ({ row }) => (
           <input
             type="checkbox"
-            aria-label={`Select row ${row.id}`}
+            aria-label={strings.selectRow(row.id)}
             checked={row.getIsSelected()}
             disabled={!row.getCanSelect()}
             onChange={(e) => row.toggleSelected(e.target.checked)}
@@ -221,7 +226,7 @@ function DataTableInner<TData>(
     // Whatever the type of a column's value, the table reads it as one it knows nothing of.
     cols.push(...(columns as ColumnDef<TData, unknown>[]));
     return cols;
-  }, [columns, selectable, enableExpanding]);
+  }, [columns, selectable, enableExpanding, strings]);
 
   const table = useReactTable({
     data,
@@ -290,13 +295,27 @@ function DataTableInner<TData>(
     overscan: 8,
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
-  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-  const paddingTop = virtualize && virtualRows.length > 0 ? virtualRows[0]!.start : 0;
-  const paddingBottom =
-    virtualize && virtualRows.length > 0
-      ? // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end
-      : 0;
+  const firstVirtual = virtualize ? virtualRows[0] : undefined;
+  const lastVirtual = virtualize ? virtualRows[virtualRows.length - 1] : undefined;
+  const paddingTop = firstVirtual?.start ?? 0;
+  const paddingBottom = lastVirtual ? rowVirtualizer.getTotalSize() - lastVirtual.end : 0;
+  // The rows on the page: the virtualizer's window of them, or all of them.
+  const shownRows = virtualize
+    ? virtualRows.flatMap((virtual) => {
+        const row = rows[virtual.index];
+        return row === undefined ? [] : [row];
+      })
+    : rows;
+  // The room the rows outside the virtualizer's window take, kept by a row of that height in a
+  // body of its own that assistive technology skips: it is no row of the grid.
+  const spacer = (blockSize: number) =>
+    blockSize > 0 && (
+      <tbody aria-hidden="true">
+        <tr style={{ blockSize }}>
+          <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
+        </tr>
+      </tbody>
+    );
 
   const onGridKeyDown = useCallback((e: KeyboardEvent<HTMLTableElement>) => {
     const target = e.target as HTMLElement | null;
@@ -376,7 +395,7 @@ function DataTableInner<TData>(
                 setGlobalFilter(e.target.value);
                 onGlobalFilterChange?.(e.target.value);
               }}
-              aria-label="Search table"
+              aria-label={strings.search}
             />
           )}
           {enableColumnVisibility && (
@@ -388,13 +407,13 @@ function DataTableInner<TData>(
                 aria-expanded={visibilityMenuOpen}
                 onClick={() => setVisibilityMenuOpen((s) => !s)}
               >
-                Columns
+                {strings.columns}
               </button>
               {visibilityMenuOpen && (
                 <div
                   className="wui-data-table__visibility-menu"
                   role="menu"
-                  aria-label="Toggle columns"
+                  aria-label={strings.toggleColumns}
                 >
                   {allLeafColumns.map((col) => (
                     <label key={col.id} className="wui-data-table__visibility-item">
@@ -402,7 +421,7 @@ function DataTableInner<TData>(
                         type="checkbox"
                         checked={col.getIsVisible()}
                         onChange={(e) => col.toggleVisibility(e.target.checked)}
-                        aria-label={`Toggle column ${col.id}`}
+                        aria-label={strings.toggleColumn(col.id)}
                       />
                       <span>
                         {typeof col.columnDef.header === "string" ? col.columnDef.header : col.id}
@@ -421,7 +440,7 @@ function DataTableInner<TData>(
         style={virtualize ? { overflowY: "auto", maxBlockSize: virtualHeight } : undefined}
       >
         <table
-          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the APG data grid is a <table> given role="grid": the table keeps its native rows, cells and headers, and the arrow keys (onGridKeyDown) move among the cells as a grid's do.
           role="grid"
           aria-busy={loading || undefined}
           onKeyDown={onGridKeyDown}
@@ -470,7 +489,7 @@ function DataTableInner<TData>(
                             <button
                               type="button"
                               className="wui-data-table__pin-btn"
-                              aria-label={`Pin column ${header.column.id} left`}
+                              aria-label={strings.pinLeft(header.column.id)}
                               aria-pressed={pin === "left"}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -482,7 +501,7 @@ function DataTableInner<TData>(
                             <button
                               type="button"
                               className="wui-data-table__pin-btn"
-                              aria-label={`Pin column ${header.column.id} right`}
+                              aria-label={strings.pinRight(header.column.id)}
                               aria-pressed={pin === "right"}
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -495,12 +514,10 @@ function DataTableInner<TData>(
                         )}
                       </div>
                       {canResize && (
-                        // biome-ignore lint/a11y/useSemanticElements: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                        <span
+                        <hr
                           className="wui-data-table__resizer"
-                          role="separator"
                           aria-orientation="vertical"
-                          aria-label={`Resize column ${header.column.id}`}
+                          aria-label={strings.resizeColumn(header.column.id)}
                           onMouseDown={header.getResizeHandler()}
                           onTouchStart={header.getResizeHandler()}
                           data-resizing={header.column.getIsResizing() ? "" : undefined}
@@ -525,12 +542,12 @@ function DataTableInner<TData>(
                         <input
                           type="text"
                           className="wui-data-table__column-filter"
-                          aria-label={`Filter ${header.column.id}`}
+                          aria-label={strings.filter(header.column.id)}
                           value={(header.column.getFilterValue() as string | undefined) ?? ""}
                           onChange={(e) =>
                             header.column.setFilterValue(e.target.value || undefined)
                           }
-                          placeholder="Filter..."
+                          placeholder={strings.filterPlaceholder}
                         />
                       )}
                     </th>
@@ -539,6 +556,7 @@ function DataTableInner<TData>(
               </tr>
             )}
           </thead>
+          {!loading && rows.length > 0 && spacer(paddingTop)}
           <tbody>
             {loading ? (
               <tr>
@@ -547,31 +565,16 @@ function DataTableInner<TData>(
                 </td>
               </tr>
             ) : rows.length > 0 ? (
-              <>
-                {paddingTop > 0 && (
-                  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                  <tr aria-hidden="true" style={{ blockSize: paddingTop }}>
-                    <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
-                  </tr>
-                )}
-                {/** biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */}
-                {(virtualize ? virtualRows.map((v) => rows[v.index]!) : rows).map((row) => (
-                  <RowFragment<TData>
-                    key={row.id}
-                    row={row}
-                    selectable={selectable ?? false}
-                    onRowClick={onRowClick}
-                    renderSubRow={renderSubRow}
-                    enableExpanding={enableExpanding}
-                  />
-                ))}
-                {paddingBottom > 0 && (
-                  // biome-ignore lint/a11y/noAriaHiddenOnFocusable: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                  <tr aria-hidden="true" style={{ blockSize: paddingBottom }}>
-                    <td colSpan={totalColCount} style={{ padding: 0, border: 0 }} />
-                  </tr>
-                )}
-              </>
+              shownRows.map((row) => (
+                <RowFragment<TData>
+                  key={row.id}
+                  row={row}
+                  selectable={selectable ?? false}
+                  onRowClick={onRowClick}
+                  renderSubRow={renderSubRow}
+                  enableExpanding={enableExpanding}
+                />
+              ))
             ) : (
               <tr>
                 <td colSpan={totalColCount} className="wui-data-table__empty">
@@ -580,11 +583,12 @@ function DataTableInner<TData>(
               </tr>
             )}
           </tbody>
+          {!loading && rows.length > 0 && spacer(paddingBottom)}
         </table>
       </div>
       <div className="wui-data-table__pagination">
         <div className="wui-data-table__page-size">
-          <label htmlFor="wui-data-table-page-size">Rows per page:</label>
+          <label htmlFor="wui-data-table-page-size">{strings.rowsPerPage}</label>
           <select
             id="wui-data-table-page-size"
             className="wui-data-table__page-size-select"
@@ -601,7 +605,11 @@ function DataTableInner<TData>(
           </select>
         </div>
         <span>
-          Page {table.getState().pagination.pageIndex + 1} of {Math.max(1, pageCount)}
+          {strings.pageOf(
+            table.getState().pagination.pageIndex + 1,
+            Math.max(1, pageCount),
+            format,
+          )}
         </span>
         <div className="wui-data-table__page-btns">
           <button
@@ -610,7 +618,7 @@ function DataTableInner<TData>(
             onClick={() => table.firstPage()}
             disabled={!table.getCanPreviousPage()}
             data-disabled={!table.getCanPreviousPage() ? "" : undefined}
-            aria-label="First page"
+            aria-label={strings.firstPage}
           >
             {"\u00AB"}
           </button>
@@ -620,7 +628,7 @@ function DataTableInner<TData>(
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             data-disabled={!table.getCanPreviousPage() ? "" : undefined}
-            aria-label="Previous page"
+            aria-label={strings.previousPage}
           >
             &lsaquo;
           </button>
@@ -630,7 +638,7 @@ function DataTableInner<TData>(
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             data-disabled={!table.getCanNextPage() ? "" : undefined}
-            aria-label="Next page"
+            aria-label={strings.nextPage}
           >
             &rsaquo;
           </button>
@@ -640,7 +648,7 @@ function DataTableInner<TData>(
             onClick={() => table.lastPage()}
             disabled={!table.getCanNextPage()}
             data-disabled={!table.getCanNextPage() ? "" : undefined}
-            aria-label="Last page"
+            aria-label={strings.lastPage}
           >
             {"\u00BB"}
           </button>

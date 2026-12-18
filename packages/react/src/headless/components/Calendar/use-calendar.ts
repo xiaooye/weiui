@@ -5,6 +5,7 @@ import {
   createCalendarController,
 } from "@weiui/core";
 import { type RefObject, useEffect } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 import { readDirection } from "../../utils/page";
@@ -15,17 +16,17 @@ export interface UseCalendarOptions {
   /** "single" chooses a day; "range" a span of days. @default "single" */
   mode?: "single" | "range";
   /** The chosen day at first, when the calendar holds it itself. */
-  defaultValue?: Date;
-  /** The chosen day, when the owner holds it. */
-  value?: Date;
+  defaultValue?: Date | null;
+  /** The chosen day, when the owner holds it; `null` leaves the calendar to itself. */
+  value?: Date | null;
   /** Called with the day a choice asks for, in single mode. */
   onValueChange?: (date: Date) => void;
   /** The chosen span, when the owner holds it, in range mode. */
   range?: CalendarRange;
   /** Called with a span once both of its ends are chosen. */
   onRangeChange?: (range: [Date, Date]) => void;
-  minDate?: Date;
-  maxDate?: Date;
+  min?: Date;
+  max?: Date;
   isDateDisabled?: (date: Date) => boolean;
   disabled?: boolean;
   /** @default 0 */
@@ -35,7 +36,7 @@ export interface UseCalendarOptions {
   /** Names the calendar. @default "Calendar" */
   label?: string;
   /** The first and the last year the year choice offers. */
-  yearRange?: [number, number];
+  yearRange?: readonly [number, number];
   /** The header offers the month and the year as two choices instead of a title. */
   monthChoice?: boolean;
   /** Focus goes to the chosen day (or today) once the calendar is first rendered. */
@@ -49,8 +50,10 @@ export interface UseCalendarOptions {
 export function useCalendar(options: UseCalendarOptions): CalendarController {
   const generatedId = useId("calendar");
   const latest = useLatest(options);
+  const text = useLocalizedOptions("calendar", options.locale);
   const [controller] = useCoreController(() =>
     createCalendarController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       autoFocus: options.autoFocus,
@@ -60,18 +63,22 @@ export function useCalendar(options: UseCalendarOptions): CalendarController {
       onValueChange: (date) => latest.current.onValueChange?.(date),
       range: () => latest.current.range,
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
-      min: () => latest.current.minDate,
-      max: () => latest.current.maxDate,
+      min: () => latest.current.min,
+      max: () => latest.current.max,
       isDateDisabled: (date) => latest.current.isDateDisabled?.(date) ?? false,
       disabled: () => latest.current.disabled ?? false,
       firstDayOfWeek: () => latest.current.firstDayOfWeek ?? 0,
-      locale: () => latest.current.locale,
       label: () => latest.current.label,
       yearRange: () => latest.current.yearRange,
       monthChoice: () => latest.current.monthChoice ?? false,
       direction: readDirection,
     }),
   );
+  // A date the owner changed — typed into a date picker's field — takes the tab stop with it.
+  const held = options.value?.getTime();
+  useEffect(() => {
+    if (held !== undefined) controller.followValue();
+  }, [controller, held]);
   return controller;
 }
 

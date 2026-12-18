@@ -1,4 +1,5 @@
-import { createSliderController, type SliderController } from "@weiui/core";
+import { createSliderController, type SliderController, type SliderValue } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -15,12 +16,18 @@ export interface UseSliderOptions {
   max?: number;
   /** @default 1 */
   step?: number;
-  /** The thumbs' values at first, one per thumb, when the slider holds them itself. */
-  defaultValue?: readonly number[];
-  /** The thumbs' values, when the owner holds them. */
-  value?: readonly number[];
-  /** Called with all the thumbs' values, low to high, whenever a thumb is moved. */
-  onValueChange?: (value: number[]) => void;
+  /**
+   * The value at first, when the slider holds it itself: a number for one thumb, a list for one
+   * thumb per value. @default min (one thumb)
+   */
+  defaultValue?: SliderValue;
+  /** The value, when the owner holds it: a number for one thumb, a list for one thumb per value. */
+  value?: SliderValue;
+  /**
+   * Called with the value a move asks for, in the shape the slider was given: a number, or every
+   * thumb's value, low to high.
+   */
+  onValueChange?: (value: number | number[]) => void;
   disabled?: boolean;
   /** @default "horizontal" */
   orientation?: "horizontal" | "vertical";
@@ -38,15 +45,19 @@ export function useSlider(options: UseSliderOptions): SliderController {
   const generatedId = useId("slider");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Slider", options, [["value", "onValueChange"]]);
+  const text = useLocalizedOptions("slider");
   const [controller] = useCoreController(() =>
     createSliderController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       min: () => latest.current.min ?? 0,
       max: () => latest.current.max ?? 100,
       step: () => latest.current.step ?? 1,
       value: () => latest.current.value,
-      onValueChange: (next) => latest.current.onValueChange?.([...next]),
+      // A list is the owner's own copy to keep.
+      onValueChange: (next) =>
+        latest.current.onValueChange?.(typeof next === "number" ? next : [...next]),
       disabled: () => latest.current.disabled ?? false,
       orientation: () => latest.current.orientation ?? "horizontal",
       label: () => latest.current.label,

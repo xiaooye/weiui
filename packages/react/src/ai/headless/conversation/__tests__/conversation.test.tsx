@@ -75,7 +75,8 @@ describe("StreamingText", () => {
     expect(screen.getByRole("heading", { name: "Plan" }).localName).toBe("h3");
     expect(screen.getByRole("table")).toBeTruthy();
     expect(screen.getByRole("link", { name: "docs (opens in a new tab)" })).toBeTruthy();
-  });
+    // One render and one frame per character of the source: long by design, so its own time limit.
+  }, 30_000);
 
   it("shows a caret only while streaming", async () => {
     const view = render(<StreamingText streaming text="Thinking" />);

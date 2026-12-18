@@ -1,74 +1,118 @@
-import { createTooltipController, type TooltipController } from "@weiui/core";
-import { defineComponent, h, ref, type SlotsType, useId, type VNode } from "vue";
+// Generated from packages/core/src/blueprint/components/tooltip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated eb22501d822193b1
+import { createTooltipController, layerSupport, type TooltipController } from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  onMounted,
+  type PropType,
+  ref,
+  type SlotsType,
+  Teleport,
+  useId,
+  type VNode,
+} from "vue";
 import { createContext } from "../binding/context";
-import { useOverlayLayer, whileActive } from "../binding/page";
-import { partProps } from "../binding/part-props";
-import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
+import { useDocumentKeys, useOverlayLayer } from "../binding/page";
+import { partProps, without } from "../binding/part-props";
+import { asChild } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
+import { TooltipProviderContext } from "../TooltipProvider/TooltipProvider";
 
-const TooltipContext = createContext<CoreBinding<TooltipController>>("Tooltip");
+export const TooltipContext = createContext<
+  BindingOf<TooltipController> & {
+    readonly side: () => "top" | "bottom" | "start" | "end" | "left" | "right";
+    readonly align: () => "start" | "center" | "end";
+    readonly offset: () => number;
+  }
+>("Tooltip");
 
 export const Tooltip = defineComponent({
   name: "WuiTooltip",
   inheritAttrs: false,
   props: {
-    /** Milliseconds between hover or focus and the opening. */
-    openDelay: { type: Number, default: 0 },
-    /** Milliseconds between leave or blur and the closing. */
-    closeDelay: { type: Number, default: 0 },
-    /** The tooltip's ID; its parts' IDs are derived from it. Generated when absent. */
+    /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
+    /**
+     * Milliseconds between the ask to open (hover, focus) and the opening. While it is nothing,
+     * the group's (`group.openDelay()`), else none.
+     */
+    openDelay: Number,
+    /** Milliseconds between the ask to close (leave, blur) and the closing. */
+    closeDelay: { type: Number, default: 0 },
+    /**
+     * The owner's open, while it holds one: shown as given, and changes are only reported.
+     * `v-model:open`.
+     */
+    open: { type: Boolean, default: undefined },
+    /** Whether it starts open, while no owner holds its state. */
+    defaultOpen: { type: Boolean, default: false },
+    /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
+    side: {
+      type: String as PropType<"top" | "bottom" | "start" | "end" | "left" | "right">,
+      default: "top",
+    },
+    /** Where it lines up along that side. */
+    align: { type: String as PropType<"start" | "center" | "end">, default: "center" },
+    /** The gap between the trigger and it, in pixels. */
+    offset: { type: Number, default: 8 },
   },
-  slots: Object as SlotsType<{ default?: (state: { open: boolean }) => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
+  setup(props, { emit, slots }) {
     const generatedId = useId();
-    const binding = useCoreController(
+    const tooltipProvider = TooltipProviderContext.optional();
+    const binding = bindController(
       () =>
         createTooltipController({
           id: props.id ?? generatedId,
           openDelay: () => props.openDelay,
           closeDelay: () => props.closeDelay,
+          open: () => props.open,
+          defaultOpen: props.defaultOpen,
+          onOpenChange: (value) => emit("update:open", value),
+          group: tooltipProvider?.read(),
         }),
-      // A delay still running as the tooltip goes would open or close nothing anyone sees.
       (controller) => controller.cancelPending(),
     );
-    const { controller, read } = binding;
-    // While it shows, Escape anywhere on the page hides it.
-    whileActive(
-      () => read().isOpen(),
-      () => {
-        const pressed = (event: KeyboardEvent) => controller.documentKeyDown(event);
-        window.addEventListener("keydown", pressed);
-        return () => window.removeEventListener("keydown", pressed);
-      },
+    TooltipContext.provide({
+      ...binding,
+      side: () => props.side,
+      align: () => props.align,
+      offset: () => props.offset,
+    });
+    useDocumentKeys(
+      () => binding.read().isOpen(),
+      (event) => binding.controller.documentKeyDown(event),
     );
-    TooltipContext.provide(binding);
-    return () =>
-      h(
-        "span",
-        { ...partProps(read().getRootProps(), attrs), class: ["wui-tooltip", attrs.class] },
-        slots.default?.({ open: read().isOpen() }),
-      );
+    return () => {
+      const controller = binding.read();
+      return slots.default?.({ open: controller.isOpen() });
+    };
   },
 });
 
-/** The button the tooltip describes. */
+/**
+ * The element the tooltip describes: the consumer's own single child (a button, a link), which
+ * takes the trigger's props.
+ */
 export const TooltipTrigger = defineComponent({
   name: "WuiTooltipTrigger",
   inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(_props, { attrs, slots }) {
-    const { read } = TooltipContext.use("TooltipTrigger");
+    const root = TooltipContext.use("TooltipTrigger");
     return () => {
-      // The consumer's own describing IDs are kept: Core adds the tooltip's while it shows.
-      const { "aria-describedby": describedBy, ...own } = attrs;
-      const dom = read().getTriggerProps({ describedBy: describedBy as string | undefined });
-      return h(
-        "button",
-        {
-          ...partProps(dom, { type: "button", ...own }),
-          class: ["wui-tooltip__trigger", attrs.class],
-        },
-        slots.default?.(),
-      );
+      const controller = root.read();
+      return asChild(slots.default?.(), {
+        ...partProps(
+          controller.getTriggerProps({
+            describedBy: attrs["aria-describedby"] as string | undefined,
+          }),
+          without(attrs, ["aria-describedby"]),
+        ),
+        class: [attrs.class],
+      });
     };
   },
 });
@@ -76,24 +120,77 @@ export const TooltipTrigger = defineComponent({
 export const TooltipContent = defineComponent({
   name: "WuiTooltipContent",
   inheritAttrs: false,
-  setup(_props, { attrs, slots }) {
-    const { read } = TooltipContext.use("TooltipContent");
+  props: {
+    /**
+     * Where the open content is rendered (a CSS selector) where the browser has no top layer for
+     * it. In the top layer it is rendered where it is written.
+     */
+    to: { type: String, default: "body" },
+    /** Render the open content where it is written instead of moving it to `to`. */
+    inline: Boolean,
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = TooltipContext.use("TooltipContent");
     const content = ref<HTMLElement | null>(null);
-    // In the top layer, anchored above its trigger, where the browser can; measured otherwise.
     useOverlayLayer(
-      () => read().isOpen(),
+      () => root.read().isOpen(),
       () => content.value,
-      () => ({ anchored: true, side: "top", align: "center" }),
+      () => ({ anchored: true, side: root.side(), align: root.align(), offset: root.offset() }),
     );
-    return () =>
-      h(
-        "span",
-        {
-          ...partProps(read().getContentProps(), attrs),
-          ref: content,
-          class: ["wui-tooltip__content", attrs.class],
-        },
-        slots.default?.(),
-      );
+    // The top layer, known once on the page: the server, and hydration, render the fallback.
+    const native = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = support.popover;
+    });
+    return () => {
+      const controller = root.read();
+      const open = controller.isOpen()
+        ? [
+            props.asChild
+              ? asChild(slots.default?.(), {
+                  ...partProps(controller.getContentProps(), attrs),
+                  ref: content,
+                  class: ["wui-tooltip__content", attrs.class],
+                })
+              : h(
+                  "span",
+                  {
+                    ...partProps(controller.getContentProps(), attrs),
+                    ref: content,
+                    class: ["wui-tooltip__content", attrs.class],
+                  },
+                  slots.default?.(),
+                ),
+          ]
+        : [];
+      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
+    };
+  },
+});
+
+/** An arrow on the edge that faces the trigger, pointing at its middle. */
+export const TooltipArrow = defineComponent({
+  name: "WuiTooltipArrow",
+  inheritAttrs: false,
+  props: {
+    /** Its size, in pixels. */
+    size: { type: Number, default: 8 },
+  },
+  setup(props, { attrs }) {
+    const root = TooltipContext.use("TooltipArrow");
+    return () => {
+      const controller = root.read();
+      return h("span", {
+        ...partProps(controller.getArrowProps(), { ...attrs, "data-arrow-size": props.size }),
+        class: ["wui-tooltip__arrow", attrs.class],
+      });
+    };
   },
 });

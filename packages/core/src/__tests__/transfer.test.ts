@@ -48,6 +48,18 @@ describe("transfer: lists", () => {
     expect(values("source")).toEqual(["a", "b", "c", "d"]);
   });
 
+  it("starts the target-only items on the target side when given no target values", () => {
+    const { values } = transfer({ targetItems: [{ value: "z", label: "Zucchini" }] });
+    expect(values("target")).toEqual(["z"]);
+    expect(values("source")).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("takes no target-only items from an accessor that gives none", () => {
+    const { values } = transfer({ targetItems: () => undefined, defaultTargetValues: ["a"] });
+    expect(values("target")).toEqual(["a"]);
+    expect(values("source")).toEqual(["b", "c", "d"]);
+  });
+
   it("narrows each list by its own search, with the owner's filter or by label", () => {
     const { controller, values } = transfer({ defaultTargetValues: ["d"] });
     controller.setSearch("source", "AN");
@@ -173,6 +185,33 @@ describe("transfer: moving", () => {
   });
 });
 
+describe("transfer: pointer", () => {
+  it("makes the item a press lands on the list's active one, its own box included", () => {
+    const { controller, click, key } = transfer();
+    click("source", 3);
+    expect(controller.getListProps("source").attributes?.["aria-activedescendant"]).toBe(
+      "t-source-item-d",
+    );
+    key("source", "ArrowUp");
+    expect(controller.getListProps("source").attributes?.["aria-activedescendant"]).toBe(
+      "t-source-item-c",
+    );
+    const box = { getAttribute: () => null, closest: () => null };
+    controller.getItemCheckboxProps("source", 1).listeners?.change?.({ target: box });
+    expect(controller.getListProps("source").attributes?.["aria-activedescendant"]).toBe(
+      "t-source-item-b",
+    );
+  });
+
+  it("puts focus on the list a pressed item belongs to", () => {
+    const list = { focus: vi.fn() };
+    const item = { closest: (selector: string) => (selector.includes('"list"') ? list : null) };
+    const { controller } = transfer();
+    controller.getItemProps("source", 0).listeners?.click?.({ target: {}, currentTarget: item });
+    expect(list.focus).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("transfer: keyboard", () => {
   it("walks a list with the arrows, Home and End, stopping at the ends", () => {
     const { controller, key } = transfer();
@@ -247,14 +286,17 @@ describe("transfer: ARIA", () => {
     });
     expect(controller.getItemProps("source", 2).attributes).toMatchObject({
       "aria-selected": false,
+      "aria-disabled": true,
       "data-disabled": "",
       "data-focused": undefined,
     });
+    expect(controller.getItemProps("source", 1).attributes?.["aria-disabled"]).toBeUndefined();
     expect(controller.getItemCheckboxProps("source", 2).attributes).toMatchObject({
       type: "checkbox",
       checked: false,
       disabled: true,
-      tabindex: -1,
+      // Nothing in an option takes focus or a press: the box only shows the item's state.
+      inert: true,
       "aria-hidden": "true",
     });
   });

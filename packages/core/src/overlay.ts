@@ -1,0 +1,366 @@
+/*
+ * What every runtime does on the page around an open overlay, written once: the focusable
+ * elements of a container and Tab kept among them, focus given back as a popup closes, the stack
+ * of open overlays (which of them is the topmost, which one another opened inside), presses
+ * outside an overlay told to its owner, a form's reset heard, a listbox's options read in the
+ * order of the page, and an element's box and writing direction.
+ *
+ * Each runs with elements already on the page, from a runtime's effect or event handler: nothing
+ * here touches the page at import, and every listener it adds is taken off by what it returns.
+ */
+import type { CollectionItem } from "./collection";
+import { controlOf, pressedOutside } from "./layer";
+
+/** What can take focus by Tab: links, enabled form controls, and anything with a tab stop. */
+export const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(", ");
+
+/** The elements inside `container` that Tab stops at, in the order of the page. */
+export function focusableElements(container: Element | null | undefined): HTMLElement[] {
+  if (container === null || container === undefined) return [];
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (element) =>
+      // A button out of the tab order (a calendar's other days, a roving group's other items), or
+      // one hidden or inert, is no stop for Tab.
+      element.getAttribute?.("tabindex") !== "-1" &&
+      (typeof element.closest !== "function" || element.closest("[hidden], [inert]") === null),
+  );
+}
+
+/** A key event, as far as `trapFocus` reads it. */
+export interface TabKeyEvent {
+  key?: string;
+  shiftKey?: boolean;
+  target?: unknown;
+  defaultPrevented?: boolean;
+  preventDefault?(): void;
+}
+
+/**
+ * Keeps Tab and Shift+Tab among the focusable elements of `container` (a modal's content):
+ * a Tab from the last goes to the first, a Shift+Tab from the first (or from the container
+ * itself) to the last, and every other Tab moves as the page orders it. A Tab inside a modal
+ * nested in `container` is that modal's to keep. Call it with the container's `keydown`. Returns
+ * whether it moved focus (the key's default is prevented then).
+ */
+export function trapFocus(event: TabKeyEvent, container: Element | null | undefined): boolean {
+  if (event.key !== "Tab" || event.defaultPrevented === true) return false;
+  if (container === null || container === undefined) return false;
+  const target = event.target as Partial<Element> | null | undefined;
+  const owner =
+    typeof target?.closest === "function" ? target.closest('[aria-modal="true"]') : null;
+  if (owner !== null && owner !== container) return false;
+  const all = focusableElements(container);
+  const first = all[0];
+  const last = all[all.length - 1];
+  if (first === undefined || last === undefined) return false;
+  const active = container.ownerDocument.activeElement;
+  const wraps = event.shiftKey ? active === first || active === container : active === last;
+  if (!wraps) return false;
+  event.preventDefault?.();
+  (event.shiftKey ? last : first).focus();
+  return true;
+}
+
+/**
+ * Gives focus back to `to` (the popup's trigger or field) once `popup` has closed with focus in
+ * it — on the popup, or on the page it fell to as the popup went — and leaves alone focus that a
+ * press or a Tab has already put somewhere else. Returns whether it gave focus back.
+ */
+export function returnFocus(
+  popup: Element | null | undefined,
+  to: { focus(options?: { preventScroll?: boolean }): void } | null | undefined,
+): boolean {
+  if (to === null || to === undefined) return false;
+  const document = popup?.ownerDocument ?? (to as Partial<Element>).ownerDocument ?? undefined;
+  const focused = document?.activeElement ?? null;
+  const lost = focused === null || focused === document?.body || popup?.contains(focused) === true;
+  if (lost) to.focus();
+  return lost;
+}
+
+/**
+ * The element an overlay opened from, noted as it opens, for focus to return to as it closes:
+ * what has focus then. Where nothing has — Safari gives a button pressed with a pointer no focus,
+ * so the trigger just pressed is not the focused element — it is the control `content` belongs
+ * to (`controlOf`: the trigger that names it), and `null` for content no control names.
+ */
+export function focusOrigin(content: Element | null | undefined): HTMLElement | null {
+  const document =
+    content?.ownerDocument ?? (globalThis as { document?: Document | undefined }).document;
+  if (document === undefined || document === null) return null;
+  const takesFocus = (element: Element | null): element is HTMLElement =>
+    element !== null && typeof (element as Partial<HTMLElement>).focus === "function";
+  const focused = document.activeElement;
+  if (takesFocus(focused) && focused !== document.body) return focused;
+  const control = content === null || content === undefined ? null : controlOf(content);
+  return takesFocus(control) ? control : null;
+}
+
+/** An open overlay, as the stack of open overlays knows it. */
+export interface OverlayEntry {
+  /** The overlay it opened inside: its trigger, or its content, is in that one's content. */
+  readonly parent: OverlayEntry | null;
+  /** Its content as it is now. */
+  content(): Element | null;
+  /**
+   * Whether no other open overlay is above it: none opened inside it, and none opened after it
+   * that it is not itself inside. Of several open at once, only the topmost answers a press
+   * outside.
+   */
+  isTopmost(): boolean;
+  /** Whether `node` is in its content, or in the content of an overlay opened inside it. */
+  contains(node: unknown): boolean;
+  /** Takes it off the stack, as it closes. Safe to call more than once. */
+  leave(): void;
+}
+
+export interface OverlayEntryOptions {
+  /** Its content, read when asked (a runtime may render it after this is called). */
+  content: () => Element | null | undefined;
+  /**
+   * The element it is opened from (its trigger, its field): the overlay whose content holds it is
+   * this one's parent. Its content by default.
+   */
+  owner?: Element | null;
+  /**
+   * The parent, for a runtime that knows it — its component tree says so, where the page does not
+   * (content rendered through a portal). A function is asked each time: a runtime may put the
+   * inner overlay on the stack before the outer one. Found from `owner` when not given, or when the
+   * function has none to give.
+   */
+  parent?: OverlayEntry | null | (() => OverlayEntry | null | undefined);
+}
+
+/** The overlays open on each document, in the order they opened. */
+const stacks = new WeakMap<object, OverlayEntry[]>();
+
+function stackOf(document: object): OverlayEntry[] {
+  let stack = stacks.get(document);
+  if (stack === undefined) {
+    stack = [];
+    stacks.set(document, stack);
+  }
+  return stack;
+}
+
+function isInside(entry: OverlayEntry, ancestor: OverlayEntry): boolean {
+  // Parents are found from the page, so a page arranged against all sense could make a loop.
+  const seen = new Set<OverlayEntry>();
+  for (let up = entry.parent; up !== null && !seen.has(up); up = up.parent) {
+    if (up === ancestor) return true;
+    seen.add(up);
+  }
+  return false;
+}
+
+function holds(element: Element | null, node: unknown): boolean {
+  return (
+    element !== null && typeof node === "object" && node !== null && element.contains(node as Node)
+  );
+}
+
+/** Of the open overlays of `stack` other than `except`, the innermost whose content holds `node`. */
+function innermostHolding(
+  stack: readonly OverlayEntry[],
+  node: unknown,
+  except?: OverlayEntry,
+): OverlayEntry | undefined {
+  let found: OverlayEntry | undefined;
+  for (const entry of stack) {
+    if (entry === except) continue;
+    const content = entry.content();
+    if (!holds(content, node)) continue;
+    // Of two that hold it, the one inside the other; of two apart, the later.
+    const best = found?.content() ?? null;
+    if (found === undefined || best === null || !holds(content, best)) found = entry;
+  }
+  return found;
+}
+
+/** The innermost open overlay of `document` whose content holds `node`. */
+export function overlayContaining(document: Document, node: unknown): OverlayEntry | undefined {
+  return innermostHolding(stacks.get(document) ?? [], node);
+}
+
+/**
+ * Puts an overlay on its document's stack of open overlays, as it opens; `leave()` takes it off.
+ * Every overlay that closes on a press outside goes on the stack, so that of several open at once
+ * — a date picker in a dialog in a drawer — a press is answered by the topmost alone. Its parent
+ * is found as it is asked for, so overlays that open together, the inner one first, still know
+ * which is inside which.
+ */
+export function enterOverlay(document: Document, options: OverlayEntryOptions): OverlayEntry {
+  const stack = stackOf(document);
+  let left = false;
+  const entry: OverlayEntry = {
+    get parent() {
+      const known = typeof options.parent === "function" ? options.parent() : options.parent;
+      if (known !== undefined && (known !== null || typeof options.parent !== "function"))
+        return known;
+      const owner = options.owner ?? options.content() ?? null;
+      return innermostHolding(stack, owner, entry) ?? null;
+    },
+    content: () => options.content() ?? null,
+    isTopmost() {
+      const index = stack.indexOf(entry);
+      if (index < 0) return true;
+      return !stack.some(
+        (other, at) =>
+          other !== entry && (isInside(other, entry) || (at > index && !isInside(entry, other))),
+      );
+    },
+    contains(node) {
+      if (holds(entry.content(), node)) return true;
+      return stack.some((other) => isInside(other, entry) && holds(other.content(), node));
+    },
+    leave() {
+      if (left) return;
+      left = true;
+      const at = stack.indexOf(entry);
+      if (at >= 0) stack.splice(at, 1);
+    },
+  };
+  stack.push(entry);
+  return entry;
+}
+
+/** The open overlays of `document`, in the order they opened. */
+export function openOverlays(document: Document): readonly OverlayEntry[] {
+  return [...(stacks.get(document) ?? [])];
+}
+
+/**
+ * The element an overlay opened from `owner` is to be rendered into on the fallback path, where
+ * it is not in the top layer: the content of the innermost open overlay holding `owner`, so that
+ * the overlay it opens inside still holds it — its focus trap, its inside and outside — or else
+ * the body.
+ */
+export function overlayContainer(owner: Element | null | undefined): Element | null {
+  if (owner === null || owner === undefined) return null;
+  const document = owner.ownerDocument;
+  return overlayContaining(document, owner)?.content() ?? document.body;
+}
+
+export interface OutsidePressOptions {
+  /**
+   * The overlay's content first, then its own parts beside it that a press on is not outside
+   * either (a trigger, a field). Read at each press; nothing is reported while the content is not
+   * on the page.
+   */
+  inside: () => readonly (Element | null | undefined)[];
+  /** Called with each press outside. */
+  onPress: (event: Event) => void;
+  /**
+   * The overlay's place on the stack: a press is reported only while it is the topmost, and a
+   * press in an overlay opened inside it is not outside it.
+   */
+  overlay?: OverlayEntry;
+}
+
+/**
+ * Watches `document` for a press outside an overlay. Both kinds of press are heard — a page that
+ * prevents `pointerdown` gets no `mousedown` after it — and the `mousedown` that follows a
+ * `pointerdown` on the same element is the same press, reported once. A press on a modal's
+ * backdrop lands on the dialog itself, outside its box: that is outside. Returns what stops it.
+ */
+export function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void {
+  let pressed: EventTarget | null | undefined;
+  const report = (event: Event) => {
+    const regions = options.inside();
+    if (!regions[0]) return;
+    const overlay = options.overlay;
+    if (overlay !== undefined && !overlay.isTopmost()) return;
+    // A press whose target is the content itself may be on its backdrop (a modal `<dialog>`): that
+    // one `pressedOutside` settles by where it landed. Any other press in the overlay, or in one
+    // opened inside it, is inside.
+    if (overlay !== undefined && event.target !== regions[0] && overlay.contains(event.target))
+      return;
+    if (pressedOutside(event, regions)) options.onPress(event);
+  };
+  const pointerDown = (event: Event) => {
+    pressed = event.target;
+    report(event);
+  };
+  const mouseDown = (event: Event) => {
+    const same = pressed !== undefined && pressed === event.target;
+    pressed = undefined;
+    if (!same) report(event);
+  };
+  document.addEventListener("pointerdown", pointerDown);
+  document.addEventListener("mousedown", mouseDown);
+  return () => {
+    document.removeEventListener("pointerdown", pointerDown);
+    document.removeEventListener("mousedown", mouseDown);
+  };
+}
+
+/** The form `element` takes part in: the one `form` names by ID, else its own, else its ancestor. */
+export function formOf(element: Element | null | undefined, form?: string): HTMLFormElement | null {
+  if (element === null || element === undefined) return null;
+  const named = form === undefined ? null : element.ownerDocument.getElementById(form);
+  if (named !== null && named.localName === "form") return named as HTMLFormElement;
+  const own = (element as Partial<HTMLInputElement>).form;
+  if (own !== undefined && own !== null) return own;
+  return element.closest("form");
+}
+
+/**
+ * Calls `onReset` as the form `element` takes part in is reset (see `formOf`), for a control that
+ * holds its value where the browser's own reset cannot reach. A reset that a listener before this
+ * one cancelled leaves the form's values, and so the control's, as they are. Returns what stops it.
+ */
+export function watchFormReset(
+  element: Element | null | undefined,
+  onReset: (event: Event) => void,
+  form?: string,
+): () => void {
+  const owner = formOf(element, form);
+  if (owner === null) return () => {};
+  const listener = (event: Event) => {
+    if (!event.defaultPrevented) onReset(event);
+  };
+  owner.addEventListener("reset", listener);
+  return () => owner.removeEventListener("reset", listener);
+}
+
+/**
+ * The options of a listbox whose options a runtime renders, in the order of the page: each element
+ * marked as `component`'s `item` part in `listbox`, as `itemOf` knows it. Elements it does not
+ * know are left out.
+ */
+export function collectItems(
+  listbox: Element | null | undefined,
+  component: string,
+  itemOf: (element: Element) => CollectionItem | undefined,
+): CollectionItem[] {
+  if (listbox === null || listbox === undefined) return [];
+  const selector = `[data-wui-component="${component}"][data-part="item"]`;
+  return Array.from(listbox.querySelectorAll(selector)).flatMap((option) => {
+    const item = itemOf(option);
+    return item === undefined ? [] : [item];
+  });
+}
+
+/** An element's box, in the coordinates pointer events use; `undefined` for anything else. */
+export function measureElement(
+  element: unknown,
+): { left: number; top: number; width: number; height: number } | undefined {
+  if (typeof (element as Partial<Element> | null)?.getBoundingClientRect !== "function")
+    return undefined;
+  const box = (element as Element).getBoundingClientRect();
+  return { left: box.left, top: box.top, width: box.width, height: box.height };
+}
+
+/** The writing direction `element` is laid out in, as the stylesheet resolved it. */
+export function readDirection(element: unknown): "ltr" | "rtl" {
+  const view = (element as Partial<Element> | null)?.ownerDocument?.defaultView;
+  if (view === null || view === undefined) return "ltr";
+  return view.getComputedStyle(element as Element).direction === "rtl" ? "rtl" : "ltr";
+}

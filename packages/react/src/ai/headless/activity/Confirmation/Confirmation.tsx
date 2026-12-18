@@ -1,9 +1,52 @@
 "use client";
-import type { ConfirmationController } from "@weiui/core/ai";
-import { createContext, type HTMLAttributes, type ReactNode, useContext } from "react";
+import { partSelector } from "@weiui/core";
+import type { ConfirmationController, ConfirmationStatus } from "@weiui/core/ai";
+import {
+  createContext,
+  type HTMLAttributes,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+} from "react";
+import { useFocusTrap } from "../../../../headless/hooks/use-focus-trap";
 import { requireRoot } from "../../../../headless/utils/diagnostics";
 import { domProps } from "../../../../headless/utils/dom-props";
+import { useIsomorphicLayoutEffect } from "../shared";
 import { type UseConfirmationOptions, useConfirmation } from "./use-confirmation";
+
+const part = (name: string) => partSelector("confirmation", name);
+
+/**
+ * What the confirmation does on the page: it says "Approval needed" once mounted, focuses the safe
+ * choice when it should, keeps Tab inside a dialog, and moves focus to the result when the
+ * decision removes the button that had it.
+ */
+function useConfirmationPage(
+  controller: ConfirmationController,
+  rootRef: RefObject<HTMLDivElement | null>,
+  status: ConfirmationStatus,
+): void {
+  // Once, on mount: say it, and take focus only when asked to (a dialog always is).
+  useEffect(() => {
+    controller.appear();
+    if (!controller.shouldFocusOnAppear()) return;
+    const root = rootRef.current;
+    root?.querySelector<HTMLElement>(part(controller.getInitialFocus()))?.focus();
+  }, [controller, rootRef]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (controller.syncStatus(status) !== "result") return;
+    const root = rootRef.current;
+    const active = root?.ownerDocument.activeElement;
+    // Only when focus was lost with its button, never taken from somewhere the user went.
+    if (active != null && active !== root?.ownerDocument.body && !root?.contains(active)) return;
+    root?.querySelector<HTMLElement>(part("result"))?.focus();
+  }, [controller, status]);
+
+  useFocusTrap(rootRef, controller.isDialog());
+}
 
 interface ConfirmationContextValue {
   controller: ConfirmationController;
@@ -48,7 +91,8 @@ export function Confirmation({
   children,
   ...props
 }: ConfirmationProps) {
-  const { controller, rootRef } = useConfirmation({
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const controller = useConfirmation({
     id,
     title,
     description,
@@ -66,6 +110,7 @@ export function Confirmation({
     initialFocus,
     announce,
   });
+  useConfirmationPage(controller, rootRef, status);
   return (
     <ConfirmationContext.Provider value={{ controller, title, description }}>
       <div ref={rootRef} {...domProps(controller.getRootProps(), props)}>

@@ -1,11 +1,27 @@
-import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  isPartElement,
+  ownParts,
+  type PartElement,
+  partSelector,
+  semanticPart,
+  type WeiDOMProps,
+  type WeiUIEvent,
+} from "../dom";
+import {
+  type ColorPickerStrings,
+  colorPickerStrings,
+  type LocalizedOptions,
+  localized,
+} from "../i18n";
 import { createIds } from "../ids";
+import { readDirection } from "../overlay";
 import { createStore } from "../store";
 import {
   baseController,
   type Controller,
   clamp,
   fieldValue,
+  keyIs,
   type Live,
   live,
   type Point,
@@ -32,6 +48,71 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 /** Whether a string is a full `#rrggbb` color. */
 export function isHexColor(value: string): boolean {
   return HEX.test(value);
+}
+
+const CHANNEL = String.raw`\s*([\d.]+%?)\s*`;
+const RGB = new RegExp(
+  String.raw`^rgba?\(${CHANNEL}[,\s]${CHANNEL}[,\s]${CHANNEL}(?:[,/]${CHANNEL})?\)$`,
+  "i",
+);
+const HSL = new RegExp(
+  String.raw`^hsla?\(\s*([\d.]+)(?:deg)?\s*[,\s]${CHANNEL}[,\s]${CHANNEL}(?:[,/]${CHANNEL})?\)$`,
+  "i",
+);
+
+/** A number written as is or in percent of `whole`. */
+const amount = (text: string, whole: number) =>
+  text.endsWith("%") ? (Number.parseFloat(text) / 100) * whole : Number.parseFloat(text);
+const clampTo = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const toHexChannel = (value: number) =>
+  Math.round(clampTo(value, 0, 255))
+    .toString(16)
+    .padStart(2, "0");
+
+/** Hue in degrees, saturation and lightness (0–1) as red, green and blue (0–255). */
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const hp = (((h % 360) + 360) % 360) / 60;
+  const x = c * (1 - Math.abs((hp % 2) - 1));
+  const [r, g, b] =
+    hp < 1
+      ? [c, x, 0]
+      : hp < 2
+        ? [x, c, 0]
+        : hp < 3
+          ? [0, c, x]
+          : hp < 4
+            ? [0, x, c]
+            : hp < 5
+              ? [x, 0, c]
+              : [c, 0, x];
+  const m = l - c / 2;
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
+}
+
+/**
+ * A color as the picker writes it (`formatColor`: `#rrggbb`, `rgb()`/`rgba()`, `hsl()`/`hsla()`)
+ * read back: its `#rrggbb`, and the alpha it carries, if any. `undefined` for anything else (an
+ * `oklch(…)`, which the picker keeps as it is). So a value the picker reported can come back in.
+ */
+export function parseColor(value: string): { hex: string; alpha?: number } | undefined {
+  const text = value.trim();
+  if (isHexColor(text)) return { hex: text };
+  const withAlpha = (rgb: readonly number[], alpha: string | undefined) => ({
+    hex: `#${rgb.map(toHexChannel).join("")}`,
+    ...(alpha === undefined ? {} : { alpha: clampTo(amount(alpha, 1), 0, 1) }),
+  });
+  const rgb = RGB.exec(text);
+  if (rgb !== null) {
+    const [, r = "", g = "", b = "", a] = rgb;
+    return withAlpha([amount(r, 255), amount(g, 255), amount(b, 255)], a);
+  }
+  const hsl = HSL.exec(text);
+  if (hsl !== null) {
+    const [, h = "", s = "", l = "", a] = hsl;
+    return withAlpha(hslToRgb(Number.parseFloat(h), amount(s, 1), amount(l, 1)), a);
+  }
+  return undefined;
 }
 
 /** Whether a string is written as an `oklch(…)` color. */
@@ -158,9 +239,14 @@ export interface ColorPickerState {
   format: ColorPickerFormat;
   /** What the live region says now: the last change, for a moment. */
   announcement: string;
+  /**
+   * The text field's text while it is typed in, kept as typed until it is committed (Enter, or
+   * focus leaving the field); `null` shows the color.
+   */
+  draft: string | null;
 }
 
-export interface ColorPickerOptions {
+export interface ColorPickerOptions extends LocalizedOptions<ColorPickerStrings> {
   id: string;
   /** The color at first, when the picker holds it itself. @default "#000000" */
   defaultValue?: string;
@@ -172,7 +258,7 @@ export interface ColorPickerOptions {
   /** Called with the color a change asks for. */
   onValueChange?: (color: string) => void;
   disabled?: Live<boolean>;
-  /** The picker's accessible name. @default "Color picker" */
+  /** The picker's accessible name. @default the strings table's `colorPicker.label` */
   label?: Live<string | undefined>;
   /** Whether there is an alpha slider: it fades the preview, and its changes report `rgba()`. */
   showAlpha?: Live<boolean>;
@@ -188,6 +274,11 @@ export interface ColorPickerOptions {
   measure?: (element: unknown) => Rect | undefined;
   /** How the live region waits before it falls quiet. @default the page's timers */
   scheduler?: Scheduler;
+  /**
+   * The swatches' colors, in the order they are shown: the swatch list is then one tab stop (the
+   * chosen swatch, else the first) whose arrow keys, Home and End choose another.
+   */
+  swatches?: Live<readonly string[] | undefined>;
 }
 
 export interface ColorPickerController extends Controller<ColorPickerState> {
@@ -199,11 +290,20 @@ export interface ColorPickerController extends Controller<ColorPickerState> {
   getFormat(): ColorPickerFormat;
   /** What the text field shows: a hex color written in the output format, or the color as is. */
   getOutput(): string;
+  /** The output formats the format group offers, in order (`COLOR_PICKER_FORMATS`). */
+  getFormats(): readonly ColorPickerFormat[];
   /** Asks for a color: kept unless the owner holds it, reported, and announced. Not while disabled. */
   setValue(color: string): void;
   /** Sets the opacity, and reports the color with it, written in the output format. */
   setAlpha(alpha: number): void;
   setFormat(format: ColorPickerFormat): void;
+  /** The text field's text, as typed: kept as it is, and not taken for a color yet. */
+  input(text: string): void;
+  /**
+   * Takes the text typed into the field: a whole color (`#rrggbb`, `oklch(…)`) is set and
+   * announced; other text sets nothing and stays in the field to be put right.
+   */
+  commitText(): void;
   /** Asks for the color at a point of the saturation and brightness area. */
   pickAt(point: Point, area: Rect): void;
   /** Calls off the live region's pending timer. The picker still works afterwards. */
@@ -238,25 +338,38 @@ interface EventFields {
 
 export function createColorPickerController(options: ColorPickerOptions): ColorPickerController {
   const ids = createIds("color-picker", options.id);
+  const text = localized(colorPickerStrings, options);
   const schedule = options.scheduler ?? pageTimers;
   const disabled = () => live(options.disabled ?? false);
   const showAlpha = () => live(options.showAlpha ?? false);
+  // A first value with an alpha (an `rgba()` the picker reported) gives the alpha too.
+  const first = parseColor(options.defaultValue ?? "#000000");
   const store = createStore<ColorPickerState>({
-    value: options.defaultValue ?? "#000000",
-    alpha: options.defaultAlpha ?? 1,
+    value: first?.hex ?? options.defaultValue ?? "#000000",
+    alpha: options.defaultAlpha ?? first?.alpha ?? 1,
     format: "hex",
     announcement: "",
+    draft: null,
   });
   const patch = (next: Partial<ColorPickerState>) =>
     store.setState((state) => ({ ...state, ...next }));
 
   const getValue = () => options.value?.() ?? store.getState().value;
-  const getHsv = () => hexToHsv(getValue());
-  const getAlpha = () => store.getState().alpha;
+  // The color as `#rrggbb`, whichever way it came in (an owner holding what the picker reported).
+  const getHex = () => {
+    const value = getValue();
+    return parseColor(value)?.hex ?? value;
+  };
+  const getHsv = () => hexToHsv(getHex());
+  // The owner's color says its alpha where it carries one; else the alpha last set.
+  const getAlpha = () => {
+    const owner = options.value?.();
+    return (owner === undefined ? undefined : parseColor(owner)?.alpha) ?? store.getState().alpha;
+  };
   const getFormat = () => options.format?.() ?? store.getState().format;
   const getOutput = () => {
-    const value = getValue();
-    return isHexColor(value) ? formatColor(value, getAlpha(), getFormat(), showAlpha()) : value;
+    const hex = getHex();
+    return isHexColor(hex) ? formatColor(hex, getAlpha(), getFormat(), showAlpha()) : getValue();
   };
 
   let quiet: (() => void) | undefined;
@@ -275,15 +388,33 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
 
   const setValue = (color: string) => {
     if (disabled()) return;
-    if (options.value?.() === undefined) patch({ value: color });
+    patch(options.value?.() === undefined ? { value: color, draft: null } : { draft: null });
     options.onValueChange?.(color);
-    announce(`Color changed to ${color}`);
+    announce(text.strings().changed(color));
+  };
+
+  const input = (typed: string) => {
+    if (!disabled()) patch({ draft: typed });
+  };
+
+  const commitText = () => {
+    const draft = store.getState().draft;
+    if (draft === null || disabled()) return;
+    const color = draft.trim();
+    if (isHexColor(color) || isOklchColor(color)) setValue(color);
+  };
+
+  /** The elements of the picker's own part `part`, found from `from` inside it, in order. */
+  const partsFrom = (from: unknown, part: string): PartElement[] => {
+    if (!isPartElement(from)) return [];
+    const root = from.closest(partSelector("color-picker", "root"));
+    return isPartElement(root) ? ownParts(root, "color-picker", part) : [];
   };
 
   const setAlpha = (alpha: number) => {
     patch({ alpha });
-    const value = getValue();
-    if (isHexColor(value)) options.onValueChange?.(formatColor(value, alpha, getFormat(), true));
+    const hex = getHex();
+    if (isHexColor(hex)) options.onValueChange?.(formatColor(hex, alpha, getFormat(), true));
   };
 
   const setFormat = (format: ColorPickerFormat) => {
@@ -317,9 +448,38 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         return [hsv.s, hsv.v + by];
       case "ArrowDown":
         return [hsv.s, hsv.v - by];
+      // The area's number is its saturation: Home and End take it to its least and its most.
+      case "Home":
+        return [0, hsv.v];
+      case "End":
+        return [1, hsv.v];
       default:
         return undefined;
     }
+  };
+
+  /**
+   * A horizontal arrow key on a channel's range (`value`, in steps of `step` up to `max`), moved
+   * here and not left to the browser: laid out right to left, ArrowLeft goes up, as the track
+   * runs — WebKit mirrors a native range's track but not its arrow keys.
+   */
+  const channelKey = (
+    event: WeiUIEvent,
+    value: number,
+    max: number,
+    step: number,
+    set: (value: number) => void,
+  ) => {
+    const along = keyIs(event, "ArrowRight") ? 1 : keyIs(event, "ArrowLeft") ? -1 : 0;
+    if (along === 0 || disabled()) return;
+    prevent(event);
+    const by = readDirection(event.currentTarget) === "rtl" ? -along : along;
+    set(clamp(Math.round(value / step) + by, 0, Math.round(max / step)) * step);
+  };
+  const setHue = (hue: number) => {
+    const hsv = getHsv();
+    // A color that is not hex yet takes the hue at full saturation and brightness.
+    setValue(hsvToHex(hue, hsv?.s || 1, hsv?.v || 1));
   };
 
   return {
@@ -329,9 +489,12 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
     getAlpha,
     getFormat,
     getOutput,
+    getFormats: () => COLOR_PICKER_FORMATS,
     setValue,
     setAlpha,
     setFormat,
+    input,
+    commitText,
     pickAt,
     dispose,
     getRootProps: () => ({
@@ -339,7 +502,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         ...semanticPart("color-picker", "root", { disabled: disabled() }),
         id: ids.root,
         role: "group",
-        "aria-label": live(options.label) || "Color picker",
+        "aria-label": live(options.label) || text.strings().label,
       },
     }),
     getPreviewProps: () => ({
@@ -358,14 +521,12 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
           id: ids.part("area"),
           role: "slider",
           tabindex: off ? undefined : 0,
-          "aria-label": "Saturation and value",
+          "aria-label": text.strings().area,
           // The area moves two ways; its number is the saturation, its words say both.
           "aria-valuemin": 0,
           "aria-valuemax": 100,
           "aria-valuenow": hsv ? Math.round(hsv.s * 100) : undefined,
-          "aria-valuetext": hsv
-            ? `saturation ${Math.round(hsv.s * 100)}%, value ${Math.round(hsv.v * 100)}%`
-            : undefined,
+          "aria-valuetext": hsv ? text.strings().areaValue(hsv.s, hsv.v, text.format()) : undefined,
           "aria-disabled": off || undefined,
         },
         listeners: {
@@ -411,14 +572,11 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         max: 360,
         value: getHsv()?.h ?? 0,
         disabled: disabled(),
-        "aria-label": "Hue",
+        "aria-label": text.strings().hue,
       },
       listeners: {
-        change: (event) => {
-          const hsv = getHsv();
-          // A color that is not hex yet takes the hue at full saturation and brightness.
-          setValue(hsvToHex(Number(eventValue(event)), hsv?.s || 1, hsv?.v || 1));
-        },
+        change: (event) => setHue(Number(eventValue(event))),
+        keydown: (event) => channelKey(event, getHsv()?.h ?? 0, 360, 1, setHue),
       },
     }),
     getAlphaProps: () => ({
@@ -431,42 +589,71 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
         step: 0.01,
         value: getAlpha(),
         disabled: disabled(),
-        "aria-label": "Alpha",
+        "aria-label": text.strings().alpha,
       },
-      listeners: { change: (event) => setAlpha(Number(eventValue(event))) },
+      listeners: {
+        change: (event) => setAlpha(Number(eventValue(event))),
+        // In hundredths, so that a step is exact (0.07 + 0.01 is not 0.08 in floating point).
+        keydown: (event) =>
+          channelKey(event, getAlpha() * 100, 100, 1, (value) => setAlpha(value / 100)),
+      },
     }),
     getFormatGroupProps: () => ({
       attributes: {
         ...semanticPart("color-picker", "formatGroup"),
         role: "radiogroup",
-        "aria-label": "Output format",
+        "aria-label": text.strings().format,
       },
     }),
     getFormatProps: (format) => {
       const checked = getFormat() === format;
       return {
         attributes: {
-          ...semanticPart("color-picker", "format", { selected: checked }),
+          ...semanticPart("color-picker", "format", { selected: checked, disabled: disabled() }),
           type: "button",
           role: "radio",
           "aria-checked": checked,
+          // One tab stop, on the checked radio: the arrow keys move among them (APG radio group).
+          tabindex: checked ? 0 : -1,
+          disabled: disabled(),
         },
-        listeners: { click: () => setFormat(format) },
+        listeners: {
+          click: () => setFormat(format),
+          keydown: (event) => {
+            const step = keyIs(event, "ArrowRight", "ArrowDown")
+              ? 1
+              : keyIs(event, "ArrowLeft", "ArrowUp")
+                ? -1
+                : 0;
+            if (step === 0 || disabled()) return;
+            prevent(event);
+            const count = COLOR_PICKER_FORMATS.length;
+            const at = (COLOR_PICKER_FORMATS.indexOf(format) + step + count) % count;
+            setFormat(COLOR_PICKER_FORMATS[at] as ColorPickerFormat);
+            partsFrom(event.currentTarget, "format")[at]?.focus();
+          },
+        },
       };
     },
     getInputProps: () => ({
       attributes: {
         ...semanticPart("color-picker", "input", { disabled: disabled() }),
         type: "text",
-        value: getOutput(),
+        value: store.getState().draft ?? getOutput(),
         disabled: disabled(),
-        "aria-label": "Color value (hex or oklch)",
-        placeholder: "#rrggbb or oklch(…)",
+        "aria-label": text.strings().value,
+        placeholder: text.strings().valuePlaceholder,
       },
       listeners: {
-        change: (event) => {
-          const text = eventValue(event);
-          if (isColorInput(text)) setValue(text);
+        // Each keystroke is kept as typed; the color is set only once the text is committed.
+        input: (event) => input(eventValue(event)),
+        keydown: (event) => {
+          if (event.key === "Enter") commitText();
+        },
+        // Leaving the field commits; text that was no color gives way to the color again.
+        blur: () => {
+          commitText();
+          if (store.getState().draft !== null) patch({ draft: null });
         },
       },
     }),
@@ -492,11 +679,23 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
       attributes: {
         ...semanticPart("color-picker", "swatchGroup"),
         role: "listbox",
-        "aria-label": "Color swatches",
+        "aria-label": text.strings().swatches,
       },
     }),
     getSwatchProps: (color) => {
-      const selected = color === getValue();
+      const selected = color.toLowerCase() === getHex().toLowerCase();
+      const swatches = live(options.swatches);
+      // One tab stop when the swatches are known: the chosen one, or else the first.
+      const stop =
+        swatches === undefined
+          ? undefined
+          : (
+                swatches.some((swatch) => swatch.toLowerCase() === getHex().toLowerCase())
+                  ? selected
+                  : swatches[0] === color
+              )
+            ? 0
+            : -1;
       return {
         attributes: {
           ...semanticPart("color-picker", "swatch", { selected, disabled: disabled() }),
@@ -504,9 +703,34 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
           role: "option",
           "aria-selected": selected,
           "aria-label": color,
+          tabindex: stop,
           disabled: disabled(),
         },
-        listeners: { click: () => setValue(color) },
+        listeners: {
+          click: () => setValue(color),
+          keydown: (event) => {
+            const list = live(options.swatches);
+            if (list === undefined || disabled()) return;
+            const at = list.indexOf(color);
+            const last = list.length - 1;
+            const next = keyIs(event, "ArrowDown", "ArrowRight")
+              ? Math.min(last, at + 1)
+              : keyIs(event, "ArrowUp", "ArrowLeft")
+                ? Math.max(0, at - 1)
+                : keyIs(event, "Home")
+                  ? 0
+                  : keyIs(event, "End")
+                    ? last
+                    : undefined;
+            if (next === undefined || at < 0) return;
+            prevent(event);
+            const chosen = list[next];
+            if (chosen === undefined || next === at) return;
+            // Choosing follows focus, as in a listbox of one choice.
+            setValue(chosen);
+            partsFrom(event.currentTarget, "swatch")[next]?.focus();
+          },
+        },
         style: { "background-color": color },
       };
     },

@@ -5,6 +5,7 @@ import {
   type TransferChangeDetails,
   type TransferController,
 } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 
@@ -39,8 +40,10 @@ export function useTransfer<Item extends CollectionItem>(
 ): TransferController<Item> {
   const generatedId = useId("transfer");
   const latest = useLatest(options);
+  const text = useLocalizedOptions("transfer");
   const [controller] = useCoreController(() =>
     createTransferController<Item>({
+      ...text,
       id: options.id ?? generatedId,
       sourceItems: () => latest.current.sourceItems,
       targetItems: () => latest.current.targetItems ?? NONE,

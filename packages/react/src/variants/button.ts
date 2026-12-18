@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "tailwind-variants/lite";
 
 /**
  * Maps the tailwind-variants API onto the `wui-button` BEM classes defined in

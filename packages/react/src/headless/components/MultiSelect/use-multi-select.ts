@@ -3,6 +3,7 @@ import {
   createMultiSelectController,
   type MultiSelectController,
 } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -12,8 +13,12 @@ export interface UseMultiSelectOptions<Item extends CollectionItem> {
   diagnostics?: false;
   /** The multi-select's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
-  /** The items to choose from. */
-  options: readonly Item[];
+  /** The control's label: the search field is named by it. */
+  label?: string;
+  /** The options to choose from. */
+  items: readonly Item[];
+  /** Whether the arrow keys wrap from the last option to the first and back. @default false */
+  loop?: boolean;
   /** The chosen values, when the owner holds them. */
   value?: readonly string[];
   /** The values chosen at first, when the multi-select holds its own. */
@@ -29,6 +34,8 @@ export interface UseMultiSelectOptions<Item extends CollectionItem> {
   disabled?: boolean;
   /** The list shows its loading status in place of items. */
   loading?: boolean;
+  /** Lists the options group by group, by each one's `group` (Core's `MultiSelectOption`). */
+  grouped?: boolean;
 }
 
 /**
@@ -41,10 +48,14 @@ export function useMultiSelect<Item extends CollectionItem>(
   const generatedId = useId("multi-select");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("MultiSelect", options, [["value", "onValueChange"]]);
+  const text = useLocalizedOptions("multiSelect");
   const [controller] = useCoreController(() =>
     createMultiSelectController<Item>({
+      ...text,
       id: options.id ?? generatedId,
-      items: () => latest.current.options,
+      label: () => latest.current.label,
+      items: () => latest.current.items,
+      loop: () => latest.current.loop ?? false,
       defaultValue: options.defaultValue,
       value: () => latest.current.value,
       onValueChange: (next) => latest.current.onValueChange?.([...next]),
@@ -53,6 +64,7 @@ export function useMultiSelect<Item extends CollectionItem>(
       onCreate: (text) => latest.current.onCreate?.(text),
       disabled: () => latest.current.disabled ?? false,
       loading: () => latest.current.loading ?? false,
+      grouped: () => latest.current.grouped ?? false,
       // The list is rendered only while open.
       closedContent: "unmounted",
     }),

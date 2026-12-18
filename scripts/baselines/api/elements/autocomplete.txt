@@ -1,0 +1,3 @@
+WuiAutoCompleteElement	value
+WuiAutoCompleteEventMap	type
+defineAutoComplete	value

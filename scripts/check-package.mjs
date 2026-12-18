@@ -186,8 +186,9 @@ for (const pkg of packages) {
 }
 
 // ── types, as a consumer resolves them ─────────────────────────────────────────────────────────
-// Every typed subpath must resolve in both modes. Type errors fail for the UI package; for a
-// companion (the CLI, the MCP server) they are reported, their own type-check being theirs.
+// Every typed subpath must resolve in both modes, and type-check there: in the UI package and in
+// a companion (the CLI, the MCP server) alike — a declaration that is not a module, or that names
+// what the consumer cannot resolve, is what a user of that subpath gets.
 const project = consumer({ name: "types", companions: true });
 writeFileSync(join(project.dir, "svelte-env.d.ts"), 'declare module "*.svelte";\n');
 let typedCount = 0;
@@ -204,7 +205,6 @@ for (const pkg of project.packages) {
     usage,
     `${typed.map((specifier, i) => `import type * as m${i} from "${specifier}";`).join("\n")}\nexport type All = [${typed.map((_, i) => `typeof m${i}`).join(", ")}];\n`,
   );
-  const report = pkg.role === "main" ? problems : notes;
   for (const [mode, options] of [
     [
       "bundler",
@@ -244,10 +244,10 @@ for (const pkg of project.packages) {
           d.file.fileName.includes(`/node_modules/${pkg.name}/`),
       );
     for (const d of ours.slice(0, 20))
-      report.push(
+      problems.push(
         `types (${mode}): ${d.file ? `${d.file.fileName.replace(/.*node_modules\//, "").replace(/.*\/uses-/, "uses-")}: ` : ""}${ts.flattenDiagnosticMessageText(d.messageText, " ")}`,
       );
-    if (ours.length > 20) report.push(`types (${mode}): … and ${ours.length - 20} more`);
+    if (ours.length > 20) problems.push(`types (${mode}): … and ${ours.length - 20} more`);
   }
 }
 

@@ -1,0 +1,3 @@
+WuiToastElement	value
+WuiToastEventMap	type
+defineToast	value

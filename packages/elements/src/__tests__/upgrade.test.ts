@@ -1,9 +1,12 @@
 /*
- * What the scenarios do not cover: how an element upgrades the consumer's HTML in place, finds
- * parts that come later, leaves a nested element's parts alone, takes everything down on
- * disconnect, registers safely, and lets the page veto a change through a cancelable event.
+ * What the scenarios do not cover: how the generic element upgrades the consumer's HTML in place,
+ * finds parts that come later, leaves a nested element's parts alone, takes everything down on
+ * disconnect, registers safely, and lets the page veto a change through a cancelable event. The
+ * first three run for every family the generator emits, from its fixture, in the family's own file
+ * (`run.ts`); here, the cases beyond one family's fixture.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type { WuiPromptInputElement } from "../ai/index";
 import {
   defineAccordion,
   defineAll,
@@ -14,65 +17,25 @@ import {
   WuiTabsElement,
 } from "../index";
 import { elementsFixtures } from "./fixtures";
-
-const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
-function mount(html: string): HTMLElement {
-  const container = document.createElement("div");
-  container.innerHTML = html;
-  document.body.append(container);
-  return container;
-}
+import { familyFixture, flush, inSomeFixture, mount, TAGS } from "./run";
 
 afterEach(() => {
   document.body.replaceChildren();
   vi.useRealTimers();
 });
 
-/** Every node under `root`, each with its parent and its place there. */
-function layout(root: Node): [Node, Node | null, number][] {
-  const found: [Node, Node | null, number][] = [];
-  const walk = (node: Node) => {
-    for (const [index, child] of Array.from(node.childNodes).entries()) {
-      found.push([child, node, index]);
-      walk(child);
-    }
-  };
-  walk(root);
-  return found;
-}
-
-/** Whether two layouts hold the very same nodes, in the same places. */
-const same = (a: [Node, Node | null, number][], b: [Node, Node | null, number][]) =>
-  a.length === b.length &&
-  a.every(([node, parent, index], at) => {
-    const [other, otherParent, otherIndex] = b[at] ?? [];
-    return node === other && parent === otherParent && index === otherIndex;
+describe("upgrade tests: wiring", () => {
+  it("every family has a fixture to upgrade", () => {
+    expect(Object.values(TAGS).filter((tag) => !inSomeFixture(tag))).toEqual([]);
+    // Each is also upgraded on its own (connected empty, nested), but for a family whose content
+    // is another family's parts: exactly these.
+    expect(Object.values(TAGS).filter((tag) => familyFixture(tag) === undefined)).toEqual([
+      "wui-sidebar-sub-menu",
+    ]);
   });
+});
 
 describe("upgrade in place", () => {
-  for (const [name, fixture] of Object.entries(elementsFixtures))
-    it(`${name}: no consumer node is replaced, moved or reordered, and its own attributes stay`, async () => {
-      const container = document.createElement("div");
-      container.innerHTML = fixture.html;
-      const marked = Array.from(container.querySelectorAll("[data-part]"));
-      for (const node of marked) {
-        node.classList.add("mine");
-        node.setAttribute("data-mine", "kept");
-      }
-      const before = layout(container);
-      document.body.append(container);
-      // Interact: every trigger clicked, every focusable focused, as a user might.
-      for (const node of container.querySelectorAll<HTMLElement>('[data-part="trigger"], input'))
-        node.click();
-      await flush();
-      expect(same(layout(container), before)).toBe(true);
-      for (const node of marked) {
-        expect(node.classList.contains("mine")).toBe(true);
-        expect(node.getAttribute("data-mine")).toBe("kept");
-      }
-    });
-
   it("a panel shows before the element is defined, and is hidden by the upgrade, not removed", () => {
     const container = document.createElement("div");
     container.innerHTML = '<x-later><div data-part="content">Still here</div></x-later>';
@@ -80,7 +43,8 @@ describe("upgrade in place", () => {
     expect(container.querySelector('[data-part="content"]')?.hasAttribute("hidden")).toBe(false);
     const accordion = mount(elementsFixtures.accordion.html).querySelector("wui-accordion");
     const panel = accordion?.querySelector('[data-part="content"]');
-    expect(panel?.hasAttribute("hidden")).toBe(true);
+    expect(panel?.getAttribute("data-state")).toBe("closed");
+    expect(panel?.hasAttribute("inert")).toBe(true);
     expect(panel?.textContent).toBe("Ships in two days.");
   });
 });
@@ -113,7 +77,7 @@ describe("parts that come later", () => {
     const accordion = document.createElement("wui-accordion") as WuiAccordionElement;
     document.body.append(accordion);
     accordion.innerHTML =
-      '<wui-accordion-item value="a"><h3><button type="button" data-part="trigger">A</button></h3><div data-part="content">Panel A</div></wui-accordion-item>';
+      '<div data-part="item" data-value="a"><h3><button type="button" data-part="trigger">A</button></h3><div data-part="content">Panel A</div></div>';
     await flush();
     const trigger = accordion.querySelector("button") as HTMLButtonElement;
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -140,10 +104,93 @@ describe("parts that come later", () => {
   });
 });
 
+describe("an element the plan names, where the consumer's content stands in for it", () => {
+  // A chip's label is its text: where the consumer wrote the text in the chip itself, the label is
+  // that text, not the chip with the remove button the element made beside it ("Remove Design×").
+  it.each([
+    ["a chip", "<wui-chip>Design</wui-chip>", false],
+    ["a pressable chip", '<wui-chip><button type="button">Design</button></wui-chip>', true],
+  ])("%s's remove button is named by its label alone", async (_, html, pressable) => {
+    const chip = mount(html).querySelector("wui-chip") as HTMLElement;
+    chip.addEventListener("remove", () => {});
+    if (pressable) chip.addEventListener("click", () => {});
+    await flush();
+    expect(chip.querySelector(".wui-chip__remove")?.getAttribute("aria-label")).toBe(
+      "Remove Design",
+    );
+  });
+});
+
+describe("what a part asks, gives and says", () => {
+  const press = (target: Element, key: string) =>
+    target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+
+  it("a dialog asks the page before Escape closes it: `escape-key-down`, refused by preventDefault", async () => {
+    const dialog = mount(elementsFixtures.dialog.html).querySelector(
+      "wui-dialog",
+    ) as WuiDialogElement;
+    dialog.open = true;
+    await flush();
+    const content = dialog.querySelector('[data-part="content"]') as HTMLElement;
+    const asked: unknown[] = [];
+    const refuse = (event: Event) => {
+      asked.push((event as CustomEvent).detail);
+      event.preventDefault();
+    };
+    dialog.addEventListener("escape-key-down", refuse);
+    press(content, "Escape");
+    expect(asked[0]).toBeInstanceOf(KeyboardEvent);
+    expect(dialog.open).toBe(true);
+    dialog.removeEventListener("escape-key-down", refuse);
+    press(content, "Escape");
+    expect(dialog.open).toBe(false);
+  });
+
+  it("a menu's radio item selects with its value; a group is named by the label inside it", async () => {
+    const menu = mount(
+      '<wui-menu open><button data-part="trigger" type="button">View</button><div data-part="content"><div data-part="group"><div data-part="label">Sort</div><div data-part="radio-item" data-value="name">Name</div><div data-part="radio-item" data-value="date">Date</div></div></div></wui-menu>',
+    ).querySelector("wui-menu") as HTMLElement;
+    await flush();
+    const group = menu.querySelector('[data-part="group"]') as HTMLElement;
+    const label = menu.querySelector('[data-part="label"]') as HTMLElement;
+    expect(label.id).not.toBe("");
+    expect(group.getAttribute("aria-labelledby")).toBe(label.id);
+    const selected: unknown[] = [];
+    menu.addEventListener("select", (event) => selected.push((event as CustomEvent).detail));
+    (menu.querySelector('[data-value="date"]') as HTMLElement).click();
+    expect(selected).toEqual(["date"]);
+  });
+
+  it("an alert's icon given as nothing (an empty `slot=icon` element) takes its place away", async () => {
+    const [alert, bare] = Array.from(
+      mount(
+        '<wui-alert><span slot="icon"></span>Saved</wui-alert><wui-alert>Saved</wui-alert>',
+      ).querySelectorAll("wui-alert"),
+    );
+    await flush();
+    expect(alert?.querySelector(".wui-alert__icon")).toBeNull();
+    expect(bare?.querySelector(".wui-alert__icon")).not.toBeNull();
+  });
+
+  it("an empty submit button shows the send icon, and the stop icon while a response streams", async () => {
+    const input = mount(
+      '<wui-prompt-input><form><textarea data-part="textarea"></textarea><div data-part="toolbar"><button data-part="submit"></button></div></form></wui-prompt-input>',
+    ).querySelector("wui-prompt-input") as WuiPromptInputElement;
+    input.onSubmit = () => {};
+    await flush();
+    const submit = input.querySelector('[data-part="submit"]');
+    expect(submit?.querySelector("svg path")?.getAttribute("d")).toBe("M12 19V5");
+    input.streaming = true;
+    await flush();
+    expect(submit?.querySelector("svg path")).toBeNull();
+    expect(submit?.querySelector("svg rect")).not.toBeNull();
+  });
+});
+
 describe("nested elements", () => {
   it("an accordion inside an accordion's panel keeps its parts to itself", () => {
     const container = mount(
-      `<wui-accordion><wui-accordion-item value="outer"><h3><button type="button" data-part="trigger">Outer</button></h3><div data-part="content"><wui-accordion><wui-accordion-item value="inner"><h3><button type="button" data-part="trigger">Inner</button></h3><div data-part="content">Inner panel</div></wui-accordion-item></wui-accordion></div></wui-accordion-item></wui-accordion>`,
+      `<wui-accordion><div data-part="item" data-value="outer"><h3><button type="button" data-part="trigger">Outer</button></h3><div data-part="content"><wui-accordion><div data-part="item" data-value="inner"><h3><button type="button" data-part="trigger">Inner</button></h3><div data-part="content">Inner panel</div></div></wui-accordion></div></div></wui-accordion>`,
     );
     const [outer, inner] = Array.from(container.querySelectorAll("wui-accordion"));
     const [outerTrigger, innerTrigger] = Array.from(container.querySelectorAll("button"));
@@ -167,7 +214,7 @@ describe("nested elements", () => {
     expect(dialog.open).toBe(true);
     selectTrigger?.click();
     expect(dialog.open).toBe(true);
-    expect((container.querySelector("wui-select") as WuiSelectElement).open).toBe(true);
+    expect(selectTrigger?.getAttribute("aria-expanded")).toBe("true");
   });
 });
 
@@ -200,10 +247,11 @@ describe("disconnect", () => {
     const container = mount(html);
     expect(live.size).toBeGreaterThan(0);
     // A tooltip waiting out its delay: a timer pending.
+    const running = vi.getTimerCount();
     container
       .querySelector('wui-tooltip [data-part="trigger"]')
       ?.dispatchEvent(new MouseEvent("pointerenter"));
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(running + 1);
 
     container.remove();
     prototype.addEventListener = addEventListener;
@@ -297,7 +345,8 @@ describe("forms", () => {
     expect(internals.formValue).toBe("banana");
     select.formResetCallback();
     expect(select.value).toBe("");
-    expect(internals.formValue).toBe(null);
+    // As the hidden input Core renders for it in the other runtimes: the name, with no value.
+    expect(internals.formValue).toBe("");
   });
 
   it("a checkbox's native input serves the form, and a form reset brings the element along", () => {
@@ -328,5 +377,66 @@ describe("tooltip delays", () => {
     vi.advanceTimersByTime(300);
     expect(content.hidden).toBe(false);
     expect(trigger.getAttribute("aria-describedby")).toBe(content.id);
+  });
+});
+
+describe("a tooltip provider", () => {
+  it("gives its tooltips its open delay, and once one has shown the next opens at once", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const container = mount(elementsFixtures["tooltip-provider"].html);
+      const [bold, italic] = container.querySelectorAll<HTMLElement>('[data-part="trigger"]');
+      const shown = () =>
+        Array.from(container.querySelectorAll<HTMLElement>('[data-part="content"]'))
+          .filter((content) => !content.hidden)
+          .map((content) => content.textContent);
+      bold?.dispatchEvent(new MouseEvent("pointerenter"));
+      vi.advanceTimersByTime(400);
+      expect(shown()).toEqual([]);
+      vi.advanceTimersByTime(100);
+      expect(shown()).toEqual(["Bold text"]);
+      bold?.dispatchEvent(new MouseEvent("pointerleave"));
+      italic?.dispatchEvent(new MouseEvent("pointerenter"));
+      vi.advanceTimersByTime(0);
+      expect(shown()).toEqual(["Italic text"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("the open model (Select, Menu, Tooltip)", () => {
+  for (const name of ["select", "menu", "tooltip"] as const)
+    it(`wui-${name}: \`open\` opens it without an event; a user's change is a cancelable \`open-change\``, async () => {
+      const host = mount(elementsFixtures[name].html).querySelector(
+        `wui-${name}`,
+      ) as HTMLElement & {
+        open: boolean;
+      };
+      await flush();
+      const heard: boolean[] = [];
+      host.addEventListener("open-change", (event) => heard.push((event as CustomEvent).detail));
+      host.open = true;
+      await flush();
+      expect(host.open).toBe(true);
+      expect(heard).toEqual([]);
+      host.open = false;
+      await flush();
+      expect(host.open).toBe(false);
+      // A user opening it asks first; refused, it stays closed.
+      host.addEventListener("open-change", (event) => event.preventDefault());
+      const trigger = host.querySelector('[data-part="trigger"]') as HTMLElement;
+      trigger.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      trigger.dispatchEvent(new FocusEvent("focus"));
+      trigger.dispatchEvent(new MouseEvent("pointerenter", { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      expect(host.open).toBe(false);
+    });
+
+  it("wui-menu: the `open` attribute is where it starts", async () => {
+    const html = elementsFixtures.menu.html.replace("<wui-menu", "<wui-menu open");
+    const host = mount(html).querySelector("wui-menu") as HTMLElement & { open: boolean };
+    await flush();
+    expect(host.open).toBe(true);
   });
 });

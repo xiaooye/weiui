@@ -28,6 +28,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../../dom";
+import { leaveElement } from "../../focus";
 import { createIds } from "../../ids";
 import { createStore } from "../../store";
 import { type AnnounceMode, announceThrough } from "../announcer";
@@ -83,7 +84,10 @@ export interface MessageListOptions extends AiControllerOptions {
   onStuckChange?: (stuck: boolean) => void;
   /** For a virtualized list: render this message, before focus moves to it. */
   onRequestVisible?: (index: number) => void;
-  /** Ctrl+End / Ctrl+Home: the binding moves focus out of the list, after or before it. */
+  /**
+   * Ctrl+End / Ctrl+Home: moves focus out of the list, after or before it. Without it, focus goes
+   * to the page's first tab stop after the list, or its last before it.
+   */
   onLeave?: (direction: "before" | "after") => void;
 }
 
@@ -110,8 +114,18 @@ export interface MessageListController extends Controller<MessageListState> {
    * baseline.
    */
   sync(): void;
-  /** Whether a message that mounts now at `index` arrived live (not history, not first render). */
+  /**
+   * Whether a message that mounts now at `index` arrived live (not history, not first render):
+   * asked before or after the `sync` that counted it, so a runtime may run either first.
+   */
   arrival(index: number): boolean;
+  /** Registers a message's ID; two alike report WUI202. Gives back the unregister. */
+  register(id: string): () => void;
+  /**
+   * Follows the scroller's size and its content's, from now on: each change is handed to
+   * `resized` and the instruction it answers is carried out. Gives back the stop.
+   */
+  observe(scroller: unknown, content?: unknown): () => void;
   /** The `log`: its scroll, wheel, touch and key listeners tell Core where the user is going. */
   getScrollerProps(): WeiDOMProps;
   getRootProps(): WeiDOMProps;
@@ -192,6 +206,8 @@ export function createMessageListController(options: MessageListOptions): Messag
   let distance = 0;
   let lastHeight: number | undefined;
   let prependNext = false;
+  /** A resize already took the change at the start the coming `sync` reports. */
+  let startTaken = false;
   /** `prepending()` was called: the next added messages are history. */
   let prependAsked = false;
   /** Core's own scroll on its way: the distance it lands at, and whether it glides there. */
@@ -200,6 +216,9 @@ export function createMessageListController(options: MessageListOptions): Messag
   let historyAsked = false;
   let focusInside = false;
   let synced: { count: number; loading: boolean } | undefined;
+  /** The places the last `sync` counted as appended at the end: arrivals not yet asked about. */
+  let appended = new Set<number>();
+  const registered = new Map<string, number>();
 
   const setStuck = (stuck: boolean) => {
     if (store.getState().stuck === stuck) return;
@@ -249,12 +268,23 @@ export function createMessageListController(options: MessageListOptions): Messag
     return instruction;
   };
 
+  /**
+   * A change at the start rendered and not yet synced: the history status shown, changed or gone,
+   * or history added. A binding may see the page resize before it calls `sync`.
+   */
+  const startChanging = () =>
+    synced !== undefined &&
+    (loadingHistory() !== synced.loading ||
+      (count() > synced.count && (synced.loading || prependAsked)));
+
   const resized = (metrics: ScrollMetrics): ScrollInstruction | null => {
     const growth = lastHeight === undefined ? 0 : metrics.scrollHeight - lastHeight;
     lastHeight = metrics.scrollHeight;
-    if (prependNext) {
+    const unsynced = startChanging();
+    if (prependNext || unsynced) {
       // Added at the start of a reversed scroller: what the user sees did not move.
       prependNext = false;
+      if (unsynced) startTaken = true;
       distance = metrics.distanceFromEnd;
       return null;
     }
@@ -301,6 +331,7 @@ export function createMessageListController(options: MessageListOptions): Messag
     const now = { count: count(), loading: loadingHistory() };
     const before = synced;
     synced = now;
+    appended = new Set();
     if (before === undefined) {
       setActive(now.count - 1);
       const label = live(options.label);
@@ -318,8 +349,10 @@ export function createMessageListController(options: MessageListOptions): Messag
     const added = now.count - before.count;
     const asked = prependAsked;
     prependAsked = false;
+    const taken = startTaken;
+    startTaken = false;
     if (added > 0 && (before.loading || asked)) {
-      prependNext = true;
+      prependNext = !taken;
       setActive(store.getState().activeIndex + added);
       announceThrough(
         options.announcer,
@@ -329,6 +362,7 @@ export function createMessageListController(options: MessageListOptions): Messag
       return;
     }
     if (added > 0) {
+      for (let index = before.count; index < now.count; index += 1) appended.add(index);
       const { activeIndex } = store.getState();
       if (activeIndex >= before.count - 1 && !focusInside) setActive(now.count - 1);
       return;
@@ -340,6 +374,17 @@ export function createMessageListController(options: MessageListOptions): Messag
     const total = live(options.total);
     if (total !== undefined) return total;
     return moreHistory() ? -1 : count();
+  };
+
+  /** Out of the list: the owner's way, else the page's tab stop after (or before) it. */
+  const leave = (direction: "before" | "after", from: unknown) => {
+    if (options.onLeave !== undefined) {
+      options.onLeave(direction);
+      return;
+    }
+    if (!isPartElement(from)) return;
+    const root = from.closest(partSelector("message-list", "root"));
+    if (isPartElement(root)) leaveElement(root as unknown as Element, direction);
   };
 
   const onItemKey = (index: number) => (event: WeiUIEvent) => {
@@ -359,7 +404,7 @@ export function createMessageListController(options: MessageListOptions): Messag
       case "End":
         if (ctrl) {
           handled();
-          options.onLeave?.("after");
+          leave("after", event.currentTarget);
         } else if (onMessage) {
           handled();
           focusMessage(count() - 1, event.currentTarget);
@@ -368,7 +413,7 @@ export function createMessageListController(options: MessageListOptions): Messag
       case "Home":
         if (ctrl) {
           handled();
-          options.onLeave?.("before");
+          leave("before", event.currentTarget);
         } else if (onMessage) {
           handled();
           focusMessage(0, event.currentTarget);
@@ -411,8 +456,49 @@ export function createMessageListController(options: MessageListOptions): Messag
     focusMessage,
     move: (delta, from) => focusMessage(store.getState().activeIndex + delta, from),
     sync,
-    arrival: (index) =>
-      synced !== undefined && !synced.loading && !prependAsked && index >= synced.count,
+    arrival(index) {
+      if (synced === undefined || synced.loading || prependAsked) return false;
+      // Asked after the sync that counted it: once.
+      if (appended.delete(index)) return true;
+      return index >= synced.count;
+    },
+    register(messageId) {
+      const seen = registered.get(messageId) ?? 0;
+      registered.set(messageId, seen + 1);
+      if (seen > 0)
+        warnOnce(
+          "WUI202",
+          describeDiagnostic(
+            `Two messages in one MessageList have the id "${messageId}"`,
+            "give every message its own id (the message's id from your data)",
+          ),
+        );
+      return () => {
+        const left = (registered.get(messageId) ?? 1) - 1;
+        if (left > 0) registered.set(messageId, left);
+        else registered.delete(messageId);
+      };
+    },
+    observe(scroller, content) {
+      const element = scroller as {
+        scrollTop: number;
+        scrollHeight: number;
+        clientHeight: number;
+      } | null;
+      if (element === null || typeof element !== "object") return () => {};
+      const measure = () => {
+        const instruction = resized(scrollMetricsOf(element));
+        if (instruction !== null) applyScrollInstruction(element, instruction);
+      };
+      measure();
+      const Observer = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+      if (typeof Observer !== "function") return () => {};
+      const observer = new Observer(measure);
+      observer.observe(element as unknown as Element);
+      if (content !== null && typeof content === "object")
+        observer.observe(content as unknown as Element);
+      return () => observer.disconnect();
+    },
     getRootProps: () => ({
       attributes: {
         ...semanticPart("message-list", "root", {
@@ -428,6 +514,9 @@ export function createMessageListController(options: MessageListOptions): Messag
           ...semanticPart("message-list", "scroller"),
           id: ids.part("scroller"),
           role: "log",
+          // Its messages are its Tab stop (the active one); the scroller is none of its own, as
+          // Firefox makes a scroll container one.
+          tabindex: -1,
           "aria-live": "off",
           "aria-label":
             labelledBy === undefined

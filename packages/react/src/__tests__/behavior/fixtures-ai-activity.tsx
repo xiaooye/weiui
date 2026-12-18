@@ -5,6 +5,7 @@
 import type { ConfirmationStatus, Task, ToolCallStatus } from "@weiui/core/ai";
 import type { AiActivityFixtureName } from "@weiui/scenarios";
 import { type ComponentType, useState } from "react";
+import { AiProvider } from "../../ai/headless/shared";
 import {
   CitationMarker,
   CitationSources,
@@ -20,8 +21,7 @@ import {
   ToolCall,
   UsageMeter,
   WorkingStatus,
-} from "../../ai/components/activity";
-import { AiProvider } from "../../ai/headless/shared";
+} from "../../ai-entry";
 
 function ToolCallFixture() {
   const [failed, setFailed] = useState(false);

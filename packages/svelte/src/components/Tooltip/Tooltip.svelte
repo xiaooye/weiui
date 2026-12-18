@@ -1,45 +1,65 @@
+<!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 9df8dfea87c540dd -->
 <script lang="ts">
 import { createTooltipController } from "@weiui/core";
-import { bindController } from "../../binding.svelte.ts";
-import { tooltipContext } from "./context.ts";
-import type { TooltipProps } from "./types.ts";
+import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
+import { useDocumentKeys } from "../../binding/page.svelte.ts";
+import { TooltipProviderContext } from "../TooltipProvider/context.ts";
+import { TooltipContext } from "./context.ts";
+import { type TooltipProps } from "./types.ts";
 
 let {
   id,
-  openDelay = 0,
+  openDelay,
   closeDelay = 0,
+  open = $bindable(),
+  defaultOpen = false,
+  side = "top",
+  align = "center",
+  offset = 8,
   onOpenChange,
-  group,
-  class: className,
   children,
-  ...rest
 }: TooltipProps = $props();
-
-const uid = $props.id();
-const tooltip = bindController(() =>
-  createTooltipController({
-    id: id ?? `tooltip-${uid}`,
-    openDelay: () => openDelay,
-    closeDelay: () => closeDelay,
-    onOpenChange: (next) => onOpenChange?.(next),
-    group,
+const generatedId = $props.id();
+const tooltipProviderContext = TooltipProviderContext.optional();
+const openModel = ownerModel(
+  () => open,
+  (next) => (open = next),
+);
+const binding = bindController(
+  () =>
+    createTooltipController({
+      id: id ?? generatedId,
+      openDelay: () => openDelay,
+      closeDelay: () => closeDelay,
+      open: () => openModel.current,
+      defaultOpen: defaultOpen,
+      onOpenChange: (next) => {
+        const value = next;
+        openModel.set(value);
+        onOpenChange?.(value);
+      },
+      group: tooltipProviderContext?.controller,
+    }),
+  (controller) => controller.cancelPending(),
+);
+TooltipContext.set(
+  share(binding, {
+    get side() {
+      return side;
+    },
+    get align() {
+      return align;
+    },
+    get offset() {
+      return offset;
+    },
   }),
 );
-tooltipContext.set(tooltip);
-
-// A delay still running when the tooltip goes away would open or close nothing anyone sees.
-$effect(() => () => tooltip.controller.cancelPending());
-
-// While it shows, every key pressed on the page is reported: Escape hides it wherever focus is.
-$effect(() => {
-  if (!tooltip.state.open) return;
-  const pressed = (event: KeyboardEvent) => tooltip.controller.documentKeyDown(event);
-  window.addEventListener("keydown", pressed);
-  return () => window.removeEventListener("keydown", pressed);
-});
-
-// The root positions the content: `@weiui/css` places it above the trigger, from here.
-const root = $derived(tooltip.part((c) => c.getRootProps(), rest));
+useDocumentKeys(
+  () => binding.controller.isOpen(),
+  (event) => binding.controller.documentKeyDown(event),
+);
 </script>
 
-<span {...root} class={["wui-tooltip", className]}>{@render children?.()}</span>
+{@render children?.({ open: binding.controller.isOpen() })}

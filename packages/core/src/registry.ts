@@ -1,4 +1,5 @@
 import { type CatalogEntry, componentCatalog, coreComponentOf } from "./registry-catalog";
+import { componentFrameworks } from "./registry-frameworks.generated";
 import { componentParts } from "./spec/parts.generated";
 
 export type PortabilityClass = "A" | "B" | "C" | "D";
@@ -19,6 +20,9 @@ export interface ComponentRegistryEntry {
   readonly component?: string;
 }
 
+/** A component no runtime exports yet: `pnpm check:parity` refuses a registry that has one. */
+const NONE = { react: false, vue: false, svelte: false, elements: false } as const;
+
 const coreComponents = Object.keys(componentParts);
 
 function registryEntry(entry: CatalogEntry): ComponentRegistryEntry {
@@ -30,7 +34,7 @@ function registryEntry(entry: CatalogEntry): ComponentRegistryEntry {
     category: entry.category,
     portability: entry.portability,
     parts: derived ?? entry.parts ?? ["root"],
-    frameworks: entry.frameworks,
+    frameworks: componentFrameworks[entry.name] ?? NONE,
     status: entry.status ?? "stable",
     notes: entry.notes,
     ...(derived === undefined ? {} : { component }),

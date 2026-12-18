@@ -1,9 +1,26 @@
-import { forwardRef, type HTMLAttributes } from "react";
+// Generated from packages/core/src/blueprint/components/spacer.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 7f0304661371ea79
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
-export const Spacer = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => {
-    return <div ref={ref} className={cn("wui-spacer", className)} aria-hidden="true" {...props} />;
-  },
+/** Takes up the free space in a row or column. */
+export interface SpacerProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  children?: ReactNode;
+}
+
+/** Takes up the free space in a row or column. */
+export const Spacer = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, SpacerProps>(function Spacer({ children, className, ...rest }, ref) {
+    return (
+      <div
+        ref={ref}
+        {...semanticPart("spacer", "root")}
+        {...rest}
+        aria-hidden="true"
+        className={cn("wui-spacer", className)}
+      />
+    );
+  }),
+  { displayName: "Spacer" },
 );
-Spacer.displayName = "Spacer";

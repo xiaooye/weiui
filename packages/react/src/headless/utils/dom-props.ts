@@ -59,6 +59,7 @@ const ATTRIBUTE_PROPS: Readonly<Record<string, string>> = {
   accesskey: "accessKey",
   autocapitalize: "autoCapitalize",
   autocomplete: "autoComplete",
+  autocorrect: "autoCorrect",
   autofocus: "autoFocus",
   class: "className",
   colspan: "colSpan",

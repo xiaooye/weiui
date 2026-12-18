@@ -2,43 +2,23 @@ import { PackageManagerTabs } from "../../../components/docs/PackageManagerTabs"
 
 # Installation
 
-WeiUI ships three packages. Install only what you need.
-
-## @weiui/react — styled React components
+WeiUI is one package. Every runtime, the styles and the tokens are subpaths of it, so there is nothing else to add.
 
 <PackageManagerTabs command="@weiui/react" />
 
-The unstyled layer ships inside it: import accessible hooks and compound components, with no styles, from `@weiui/react/headless`.
+## What is in it
 
-## @weiui/css — Layer 1 CSS-only primitives (zero JS)
+| Import | What |
+|--------|------|
+| `@weiui/react` | the styled React components; `@weiui/react/headless` is the unstyled layer, `@weiui/react/ai` and `/ai/headless` the AI components |
+| `@weiui/vue`, `@weiui/svelte`, `@weiui/elements` | the same components for Vue, Svelte 5 and plain HTML (<RuntimeCoverage /> components so far; see the [overview](/docs/components)) |
+| `@weiui/css` | the stylesheet, usable without any runtime; `@weiui/css/ai.css` for the AI components |
+| `@weiui/tokens` | the design tokens (`tokens.css`, the DTCG files and `createTheme`) |
+| `@weiui/icons` | the icons, framework-neutral, with React, Vue and Svelte renderers |
+| `@weiui/core` | the framework-neutral behavior, for building your own binding |
 
-<PackageManagerTabs command="@weiui/css" />
+Your framework is a peer dependency, installed by you: React 19, Vue 3.5 or Svelte 5.29, or none for Elements and CSS only. The editor, chart and data-table components are on their own subpaths (`/react/editor`, `/react/chart`, `/react/data-table`) with optional peer libraries (Tiptap, Recharts, TanStack Table) that you install only if you import them. Node 20.19 or newer is required for tooling.
 
-## @weiui/tokens — design tokens (CSS vars + JSON)
+## Next
 
-<PackageManagerTabs command="@weiui/tokens" />
-
-## Quick start
-
-```tsx
-// your-app/layout.tsx
-import "@weiui/tokens/tokens.css";
-import "@weiui/css";
-
-import type { ReactNode } from "react";
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html><body>{children}</body></html>;
-}
-```
-
-```tsx
-// your-app/page.tsx
-import { Button } from "@weiui/react";
-
-export default function Page() {
-  return <Button>Hello WeiUI</Button>;
-}
-```
-
-Your tokens default to system light/dark via `prefers-color-scheme`. Add a `dark` class or `data-theme="dark"` on `<html>` to opt into manual dark mode.
+The [getting started guides](/docs/getting-started) show the first component in each runtime. For the styles and a dark theme, see [Theming](/docs/theming).

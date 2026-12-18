@@ -1,31 +1,55 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/grid.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 2aeb3cfb951b1e56
+"use client";
+import { gridColumns, semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export interface GridProps extends HTMLAttributes<HTMLDivElement> {
-  /** Grid content. */
-  children: ReactNode;
-  /** Number of equal columns, or a raw `grid-template-columns` string. */
-  columns?: number | string;
-  /** Gap between grid items. Maps to a spacing token step (0–8). */
+/** Lays its content out in equal columns. */
+export interface GridProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "columns" | "gap"> {
+  /** The number of equal columns, or a `grid-template-columns` value as written. */
+  columns?: string | number;
+  /** The gap between its items: a spacing token step (0–8). */
   gap?: number;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const Grid = forwardRef<HTMLDivElement, GridProps>(
-  ({ children, columns, gap, className, style, ...props }, ref) => {
-    const gridStyle: React.CSSProperties = { ...style };
-    if (columns) {
-      gridStyle.gridTemplateColumns =
-        typeof columns === "number" ? `repeat(${columns}, 1fr)` : columns;
-    }
-    if (gap !== undefined) {
-      gridStyle.gap = `var(--wui-spacing-${gap})`;
-    }
-
-    return (
-      <div ref={ref} className={cn("wui-grid", className)} style={gridStyle} {...props}>
+/** Lays its content out in equal columns. */
+export const Grid = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, GridProps>(function Grid(
+    { columns, gap, asChild = false, children, className, style, ...rest },
+    ref,
+  ) {
+    const gridTemplateColumnsStyle = gridColumns(columns);
+    const gapStyle = gap === undefined ? undefined : `var(--wui-spacing-${gap})`;
+    const elementProps = {
+      ...semanticPart("grid", "root"),
+      ...rest,
+      style: {
+        ...style,
+        ...(gridTemplateColumnsStyle === undefined
+          ? {}
+          : { gridTemplateColumns: gridTemplateColumnsStyle }),
+        ...(gapStyle === undefined ? {} : { gap: gapStyle }),
+      },
+      className: cn("wui-grid", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
         {children}
       </div>
     );
-  },
+  }),
+  { displayName: "Grid" },
 );
-Grid.displayName = "Grid";

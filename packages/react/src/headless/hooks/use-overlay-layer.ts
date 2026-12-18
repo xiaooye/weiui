@@ -1,4 +1,5 @@
 import {
+  controlOf,
   type FloatingAlign,
   type FloatingSide,
   type LayerSupport,
@@ -10,11 +11,13 @@ import {
 import {
   type CSSProperties,
   type RefObject,
+  useContext,
   useLayoutEffect,
   useMemo,
   useSyncExternalStore,
 } from "react";
 import { useLatest } from "./use-core-controller";
+import { OverlayContext } from "./use-outside-press";
 
 const noSubscription = () => () => {};
 /** What the browser can do, as a string React can compare: modal, popover, anchor. */
@@ -42,9 +45,16 @@ export interface UseOverlayLayerOptions {
   modal?: boolean;
   /** The element it is placed against, where the browser anchors it. */
   anchor?: RefObject<Element | null> | (() => Element | null | undefined);
+  /**
+   * Placed against the control that names the content (`aria-controls`, `aria-describedby`; Core's
+   * `controlOf`), when no `anchor` is given: for a part that holds no reference to its trigger.
+   */
+  anchored?: boolean;
   side?: FloatingSide;
   align?: FloatingAlign;
   offset?: number;
+  /** The space it keeps from the viewport's edges as it is placed, in pixels. @default 8 */
+  padding?: number;
   matchWidth?: boolean;
   /** Keeps the page behind it from scrolling while it is open (a modal's). */
   lockScroll?: boolean;
@@ -55,14 +65,24 @@ export interface UseOverlayLayerOptions {
    * position of its own to fall back to, and stays in the page's flow instead. @default false
    */
   requireAnchor?: boolean;
+  /**
+   * Placed by Core on the fallback path too, by measuring against the anchor: for content with no
+   * placement of its own (no Floating UI) to fall back to. @default false
+   */
+  measure?: boolean;
+  /**
+   * The backdrop rendered beside the content on the fallback path (a modal's overlay): Core stacks
+   * it with the content, above every overlay open before them.
+   */
+  backdrop?: RefObject<HTMLElement | null>;
 }
 
 export interface OverlayLayer {
   /** It goes in the top layer: rendered in place, not through a portal. */
   native: boolean;
   /**
-   * Core places it — the browser's anchor positioning, or a measured position in the top layer —
-   * and not Floating UI, which places it only on the fallback path.
+   * Core places it — the browser's anchor positioning, or a measured position (in the top layer,
+   * or on the fallback path when asked to) — and not Floating UI.
    */
   anchored: boolean;
 }
@@ -78,31 +98,40 @@ export function useOverlayLayer(
   options: UseOverlayLayerOptions = {},
 ): OverlayLayer {
   const support = useLayerSupport();
-  const hasAnchor = options.anchor !== undefined;
+  const hasAnchor = options.anchor !== undefined || options.anchored === true;
   const enabled = options.requireAnchor !== true || (support.anchor && hasAnchor);
   const native = enabled && (options.modal ? support.modal : support.popover);
-  const anchored = hasAnchor && (support.anchor || native);
+  const measured = options.measure === true;
+  const anchored = hasAnchor && (support.anchor || native || measured);
   const latest = useLatest(options);
-  const { modal = false, side, align, offset, matchWidth, lockScroll = false } = options;
+  // The overlay this one is rendered inside, in React's tree: on the fallback path, where a
+  // portal takes it out of that one on the page, Core still stacks it above that one.
+  const enclosing = useContext(OverlayContext);
+  const { modal = false, side, align, offset, padding, matchWidth, lockScroll = false } = options;
   useLayoutEffect(() => {
     const element = content.current;
     if (!open || element === null || !enabled) return;
     const anchor = latest.current.anchor;
     const anchorElement = !anchored
       ? null
-      : typeof anchor === "function"
-        ? (anchor() ?? null)
-        : (anchor?.current ?? null);
+      : anchor === undefined
+        ? controlOf(element)
+        : typeof anchor === "function"
+          ? (anchor() ?? null)
+          : (anchor.current ?? null);
     const layer = openLayer(element, {
       modal,
       anchor: anchorElement,
       side,
       align,
       offset,
+      padding,
       matchWidth,
-      // Measured by Core in the top layer where the browser cannot anchor it; by Floating UI,
-      // outside it.
-      measure: native,
+      // Measured by Core in the top layer where the browser cannot anchor it; outside it, by
+      // Core when asked to, by Floating UI otherwise.
+      measure: native || measured,
+      backdrop: latest.current.backdrop?.current ?? null,
+      within: () => enclosing?.content?.current,
       onDismiss: () => latest.current.onDismiss?.(),
     });
     const unlock = lockScroll ? lockPageScroll(element.ownerDocument) : undefined;
@@ -116,13 +145,16 @@ export function useOverlayLayer(
     latest,
     enabled,
     native,
+    measured,
     modal,
     anchored,
     side,
     align,
     offset,
+    padding,
     matchWidth,
     lockScroll,
+    enclosing,
   ]);
   return { native, anchored };
 }

@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../../../headless/hooks/use-diagnostics";
 import { useId } from "../../../../headless/hooks/use-id";
-import { useAiConfig } from "../../shared/ai-provider";
+import { useAiConfig, useReducedMotion } from "../../shared/ai-provider";
 
 export interface UseCodeBlockOptions {
   /** The root's ID; the parts' IDs are derived from it. Generated when absent. */
@@ -40,6 +40,7 @@ export function useCodeBlock(options: UseCodeBlockOptions): CodeBlockController 
   const latest = useLatest(options);
   const config = useAiConfig();
   const latestConfig = useLatest(config);
+  const reduced = useLatest(useReducedMotion());
   useOwnerHeldDiagnostics("CodeBlock", options, [["wrap", "onWrapChange"]]);
   const [controller] = useCoreController(() =>
     createCodeBlockController({
@@ -63,6 +64,7 @@ export function useCodeBlock(options: UseCodeBlockOptions): CodeBlockController 
       strings: () => latestConfig.current.strings,
       locale: () => latestConfig.current.locale,
       announcer: config.announcer,
+      reducedMotion: () => reduced.current,
     }),
   );
   useEffect(() => () => controller.dispose(), [controller]);

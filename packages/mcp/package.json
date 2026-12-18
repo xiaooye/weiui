@@ -27,7 +27,7 @@
   ],
   "type": "module",
   "bin": {
-    "weiui-mcp": "./dist/index.js"
+    "weiui-mcp": "./dist/bin.js"
   },
   "exports": {
     ".": {
@@ -98,8 +98,8 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node scripts/bundle-data.mjs && tsup src/index.ts src/tools/list-components.ts src/tools/get-component.ts src/tools/search-components.ts src/tools/get-example.ts src/tools/check-usage.ts src/tools/get-diagnostic.ts src/tools/get-migration.ts src/tools/get-tokens.ts src/registry-loader.ts src/lint.ts src/docs-build.ts src/diagnostics-table.ts src/migration/index.ts src/component-facts.ts --format esm --dts --target node20",
-    "test": "vitest run",
+    "build": "node scripts/bundle-data.mjs && tsup src/index.ts src/bin.ts src/tools/list-components.ts src/tools/get-component.ts src/tools/search-components.ts src/tools/get-example.ts src/tools/check-usage.ts src/tools/get-diagnostic.ts src/tools/get-migration.ts src/tools/get-tokens.ts src/registry-loader.ts src/lint.ts src/docs-build.ts src/diagnostics-table.ts src/migration/index.ts src/component-facts.ts --format esm --dts --target node20",
+    "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit",
     "prepack": "node -e \"try { require('fs').cpSync('../../apps/docs/public/registry', './registry', { recursive: true }) } catch (e) {}\""
   },

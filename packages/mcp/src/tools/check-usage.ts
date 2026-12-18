@@ -30,16 +30,19 @@ export async function checkUsage(
   // Only the components the snippet names are loaded: their records hold the declared props.
   const used = new Set(input.code.match(/<([A-Z][A-Za-z0-9]*)/g)?.map((tag) => tag.slice(1)));
   const props = new Map<string, readonly string[]>();
+  const childrenIn = new Map<string, readonly string[]>();
   if (deps.loadComponent)
     await Promise.all(
       [...used].map(async (name) => {
         try {
           const record = await deps.loadComponent?.(name);
-          if (record)
-            props.set(
-              name,
-              record.props.map((prop) => prop.name),
-            );
+          if (!record) return;
+          props.set(
+            name,
+            record.props.map((prop) => prop.name),
+          );
+          for (const [part, around] of Object.entries(record.childrenIn ?? {}))
+            childrenIn.set(part, around);
         } catch {
           // No record for that name: the rules fall back to Core's specification.
         }
@@ -49,6 +52,7 @@ export async function checkUsage(
     warnings: lintCode(input.code, {
       ...(exports ? { exports } : {}),
       props: (component) => props.get(component),
+      childrenIn: (tag) => childrenIn.get(tag),
     }),
   };
 }

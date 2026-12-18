@@ -1,33 +1,102 @@
+// Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated 414710001c50fe56
 import type { Snippet } from "svelte";
-import type { HTMLAttributes, HTMLButtonAttributes, HTMLDialogAttributes } from "svelte/elements";
+import type { SvelteHTMLElements } from "svelte/elements";
 
 export interface DialogProps {
-  /** The dialog's ID; its parts' IDs are derived from it. Generated when absent. */
-  id?: string;
-  /** Open at first, when the dialog holds its own state. */
-  defaultOpen?: boolean;
-  /** Whether it is open, when the owner holds the state: `bind:open`. */
-  open?: boolean;
-  /** Called with the open state an interaction asks for. */
-  onOpenChange?: (open: boolean) => void;
-  /** Whether the rest of the page is out of reach while it is open. @default true */
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
   modal?: boolean;
-  children?: Snippet;
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported.
+   * `bind:open`.
+   */
+  open?: boolean;
+  /** The open at first, while it holds its own state. */
+  defaultOpen?: boolean;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** The content. */
+  children?: Snippet<[{ open: boolean; close: () => void }]>;
 }
 
-/** A trigger or close button: its own `<button>`, or the element `child` renders with `props`. */
-export interface DialogButtonProps extends HTMLButtonAttributes {
-  /** Renders the element in place of the part's own `<button>`: spread `props` on it. */
+export interface DialogTriggerProps
+  extends Omit<SvelteHTMLElements["button"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
   child?: Snippet<[{ props: Record<string, unknown> }]>;
 }
 
-export interface DialogTriggerProps extends DialogButtonProps {}
-export interface DialogCloseProps extends DialogButtonProps {}
-
-export interface DialogContentProps extends HTMLDialogAttributes {
-  /** Width of the dialog. @default "md" */
+export interface DialogContentProps
+  extends Omit<
+    SvelteHTMLElements["dialog"],
+    "children" | "onInteractOutside" | "onEscapeKeyDown" | "size" | "to" | "inline" | "child"
+  > {
+  /**
+   * Called when a press lands outside the dialog content. Call `event.preventDefault()` to keep
+   * it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
+  /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
+  onEscapeKeyDown?: (event: KeyboardEvent) => void;
   size?: "sm" | "md" | "lg" | "full";
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for
+   * it. In the top layer it is rendered where it is written.
+   */
+  to?: string;
+  /** Render the open content where it is written instead of moving it to `to`. */
+  inline?: boolean;
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
 }
 
-export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {}
-export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {}
+/**
+ * The layer that dims the page behind a modal dialog. The content renders one itself where the
+ * browser has no top layer (where it has one, `::backdrop` dims the page).
+ */
+export interface DialogOverlayProps extends Omit<SvelteHTMLElements["div"], "children"> {}
+
+export interface DialogTitleProps extends Omit<SvelteHTMLElements["h2"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
+}
+
+export interface DialogDescriptionProps
+  extends Omit<SvelteHTMLElements["p"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
+}
+
+export interface DialogCloseProps extends Omit<SvelteHTMLElements["button"], "children" | "child"> {
+  /** The content. */
+  children?: Snippet;
+  /**
+   * Renders the consumer's own element in place of the part's, given the part's props to spread
+   * on it.
+   */
+  child?: Snippet<[{ props: Record<string, unknown> }]>;
+}

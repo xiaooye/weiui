@@ -13,7 +13,8 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { useCoreController } from "../../hooks/use-core-controller";
+import { useCoreController, useLatest } from "../../hooks/use-core-controller";
+import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { useOutsidePress } from "../../hooks/use-outside-press";
 import type { MenuContextValue } from "./MenuContext";
@@ -21,6 +22,12 @@ import type { MenuContextValue } from "./MenuContext";
 export interface UseMenuOptions {
   /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
   id?: string;
+  /** Whether the menu is open, when the owner holds it. */
+  open?: boolean;
+  /** Whether it is open at first, when it holds its own state. */
+  defaultOpen?: boolean;
+  /** Called with the open state an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -29,9 +36,14 @@ export interface UseMenuOptions {
  */
 export function useMenu(options: UseMenuOptions = {}): MenuController {
   const generatedId = useId("menu");
+  const latest = useLatest(options);
+  useOwnerHeldDiagnostics("Menu", options, [["open", "onOpenChange"]]);
   const [controller] = useCoreController(() =>
     createMenuController({
       id: options.id ?? generatedId,
+      open: () => latest.current.open,
+      defaultOpen: options.defaultOpen,
+      onOpenChange: (open) => latest.current.onOpenChange?.(open),
       // Focus follows the highlighted item, so the first one takes it as the menu opens.
       highlightOnOpen: "first",
       // A press outside the content, the trigger's included, closes the menu; a click on the

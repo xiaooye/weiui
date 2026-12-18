@@ -2,13 +2,14 @@ import {
   type AnnounceMode,
   createMessageController,
   type MessageController,
+  type MessageListController,
   type MessageRole,
   type MessageStatus,
 } from "@weiui/core/ai";
 import { useLayoutEffect } from "react";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
 import { useId } from "../../../../headless/hooks/use-id";
-import { useAiConfig } from "../../shared/ai-provider";
+import { useAiConfig, useReducedMotion } from "../../shared/ai-provider";
 
 export interface UseMessageOptions {
   /** The root's ID; the author's ID is derived from it. Generated when absent. */
@@ -22,6 +23,13 @@ export interface UseMessageOptions {
   error?: { message: string };
   /** How status changes are spoken; the provider's when absent. */
   announce?: AnnounceMode;
+  /**
+   * The list it is in: its root then carries the list's props for its place (`index`), and
+   * `placed()` asks the list whether it arrived live.
+   */
+  list?: MessageListController;
+  /** Its place among the list's loaded messages, from 0. */
+  index?: number;
 }
 
 /**
@@ -33,6 +41,7 @@ export function useMessage(options: UseMessageOptions): MessageController {
   const latest = useLatest(options);
   const config = useAiConfig();
   const latestConfig = useLatest(config);
+  const reduced = useLatest(useReducedMotion());
   const [controller] = useCoreController(() =>
     createMessageController({
       id: options.id ?? generatedId,
@@ -44,6 +53,9 @@ export function useMessage(options: UseMessageOptions): MessageController {
       strings: () => latestConfig.current.strings,
       locale: () => latestConfig.current.locale,
       announcer: config.announcer,
+      reducedMotion: () => reduced.current,
+      list: () => latest.current.list,
+      index: () => latest.current.index,
     }),
   );
   const status = options.status ?? "complete";

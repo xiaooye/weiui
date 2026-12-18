@@ -1,16 +1,20 @@
+<!-- Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 3e50dd5cd0163f15 -->
 <script lang="ts">
-import { accordionContext, accordionItemContext } from "./context.ts";
-import type { AccordionContentProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { AccordionContext, AccordionItemContext } from "./context.ts";
+import { type AccordionContentProps } from "./types.ts";
 
-let { class: className, children, ...rest }: AccordionContentProps = $props();
-
-const accordion = accordionContext.get("AccordionContent");
-const item = accordionItemContext.get("AccordionContent");
-
-// Always rendered: Core keeps a closed panel `hidden`, so it needs no stylesheet to collapse.
-const content = $derived(accordion.part((c) => c.getContentProps(item.value), rest));
+let { children, class: className, ...rest }: AccordionContentProps = $props();
+const root = AccordionContext.get("AccordionContent");
+const accordionItem = AccordionItemContext.get("AccordionContent");
 </script>
 
-<div {...content} class={["wui-accordion__content", className]}>
-  <div class="wui-accordion__content-inner">{@render children?.()}</div>
+<div
+  {...partProps(root.controller.getContentProps(accordionItem.value), rest)}
+  class={["wui-accordion__content", className]}
+>
+  <div class="wui-accordion__content-inner">
+    {@render children?.()}
+  </div>
 </div>

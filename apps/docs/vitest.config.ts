@@ -14,6 +14,8 @@ export default defineConfig({
           // These tests run the real build scripts (ts-morph over every component): seconds of CPU
           // each, more while the other packages' suites run beside them.
           testTimeout: 30_000,
+          // beforeAll builds (registry, API reference) take seconds alone and more beside other suites.
+          hookTimeout: 120_000,
         },
       },
       {

@@ -3,6 +3,10 @@ import { CodeDemo } from "../../../../components/demos/CodeDemo";
 
 # Code
 
+<Runtimes name="Code" />
+
+<RuntimeTabs component="Code" />
+
 Inline or block code snippet. Pairs with the `wui-code` styling from the CSS layer and uses JetBrains Mono from the typography tokens.
 
 <Preview label="Code — inline + block">
@@ -22,13 +26,7 @@ const y = 2;`}
 </Code>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| inline | `boolean` | `true` | When `true`, renders as `<code>`. When `false`, wraps `<code>` in a scrollable `<pre>` block. |
-| className | `string` | — | Additional CSS classes |
-| children | `ReactNode` | — | Code content |
+<ApiReference component="Code" />
 
 All other native `<code>` / `<pre>` attributes are forwarded via `...props`.
 

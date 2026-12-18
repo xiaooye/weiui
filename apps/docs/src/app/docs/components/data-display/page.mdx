@@ -11,6 +11,10 @@ Static surfaces for rendering information — containers, labels, identity, and 
 
 ## Card
 
+<Runtimes name="Card" />
+
+<RuntimeTabs component="Card" />
+
 A container with optional header, content, and footer slots. Cards use `container-type: inline-size` so child layouts can respond to the card's width, not the viewport.
 
 <Preview label="Card with header, content, and footer">
@@ -57,11 +61,7 @@ Add `asChild` and wrap a link to make the entire card clickable while preserving
 
 ### Card props
 
-| Prop       | Type                                        | Default     | Description                           |
-|------------|---------------------------------------------|-------------|---------------------------------------|
-| `variant`  | `"elevated" \| "outlined" \| "filled"`      | `"elevated"`| Visual style                          |
-| `asChild`  | `boolean`                                   | `false`     | Render as the child element (Slot)    |
-| `padding`  | `"none" \| "sm" \| "md" \| "lg"`            | `"md"`      | Internal padding applied to children  |
+<ApiReference component="Card" />
 
 ### Accessibility
 
@@ -70,6 +70,10 @@ Add `asChild` and wrap a link to make the entire card clickable while preserving
 - Do not nest landmarks inside Cards — prefer `<section>` / `<article>` wrappers when applicable.
 
 ## Badge
+
+<Runtimes name="Badge" />
+
+<RuntimeTabs component="Badge" />
 
 A compact label for status, counts, or categorisation. Supports three variants across seven colors with automatic AAA contrast for all combinations.
 
@@ -108,11 +112,7 @@ import { CheckCircle } from "@weiui/icons/react";
 
 ### Badge props
 
-| Prop      | Type                                                          | Default   | Description            |
-|-----------|---------------------------------------------------------------|-----------|------------------------|
-| `variant` | `"solid" \| "soft" \| "outline"`                              | `"solid"` | Fill style             |
-| `color`   | `"primary" \| "secondary" \| "success" \| "warning" \| "destructive" \| "info" \| "neutral"` | `"neutral"` | Semantic color tone |
-| `size`    | `"sm" \| "md"`                                                | `"md"`    | Label size             |
+<ApiReference component="Badge" />
 
 ### Accessibility
 
@@ -121,6 +121,10 @@ import { CheckCircle } from "@weiui/icons/react";
 - Color alone is never the sole differentiator — the label text carries meaning.
 
 ## Avatar
+
+<Runtimes name="Avatar" />
+
+<RuntimeTabs component="Avatar" />
 
 User or entity identity. Falls back through a chain: `src` → `AvatarFallback` → initials from `name` → name-derived color background.
 
@@ -163,12 +167,7 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 
 ### Avatar props
 
-| Prop            | Type                              | Default | Description                                            |
-|-----------------|-----------------------------------|---------|--------------------------------------------------------|
-| `size`          | `"sm" \| "md" \| "lg" \| "xl"`    | `"md"`  | Avatar size                                            |
-| `name`          | `string`                          | —       | Auto-initials + deterministic background color        |
-| `src`           | `string`                          | —       | Image URL; on error, falls back gracefully             |
-| `colorFromName` | `boolean`                         | auto    | Toggle the hash-based color (default on when `name`)   |
+<ApiReference component="Avatar" />
 
 ### Accessibility
 
@@ -177,6 +176,10 @@ import { Avatar, AvatarGroup } from "@weiui/react";
 - AvatarGroup announces its overflow label (`+3`) to screen readers; provide an `aria-label` like `"5 project collaborators"` on the group itself for context.
 
 ## Skeleton
+
+<Runtimes name="Skeleton" />
+
+<RuntimeTabs component="Skeleton" />
 
 Loading placeholder that mirrors the final layout's rectangles, text lines, and circles. Animates subtly via background-position; animation is gated on `prefers-reduced-motion`.
 
@@ -225,12 +228,7 @@ Mirror a real `<Card>` while its data is in-flight:
 
 ### Skeleton props
 
-| Prop      | Type                              | Default   | Description                                       |
-|-----------|-----------------------------------|-----------|---------------------------------------------------|
-| `variant` | `"rect" \| "text" \| "circle"`    | `"rect"`  | Shape                                             |
-| `width`   | `string \| number`                | —         | Shortcut for explicit width (else uses container) |
-| `height`  | `string \| number`                | —         | Shortcut for explicit height                      |
-| `count`   | `number`                          | `1`       | Render N clones (useful for paragraph skeletons)  |
+<ApiReference component="Skeleton" />
 
 ### Accessibility
 

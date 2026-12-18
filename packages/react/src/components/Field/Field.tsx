@@ -1,208 +1,240 @@
+// Generated from packages/core/src/blueprint/components/field.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 50a2cf309a0bc05a
 "use client";
-import { type FieldController, fieldDescribedBy } from "@weiui/core";
+import { type FieldController, messageOf, type StandardSchemaV1 } from "@weiui/core";
 import {
-  Children,
-  cloneElement,
+  type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
-  type HTMLAttributes,
-  isValidElement,
-  type LabelHTMLAttributes,
-  type ReactElement,
   type ReactNode,
   useContext,
 } from "react";
+import {
+  FieldControllerContext,
+  fieldContextValue,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
 import { useField } from "../../headless/components/Field/use-field";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
+import { useFollowing } from "../../headless/hooks/use-page";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
+import { holds } from "../../headless/utils/items";
+import { Slot } from "../../headless/utils/slot";
+import { useStrings } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
-export interface FieldContextValue {
-  fieldId: string;
-  descriptionId: string;
-  errorId: string;
-  successId: string;
-  hasDescription: boolean;
-  hasError: boolean;
-  hasSuccess: boolean;
-  required: boolean;
-  disabled: boolean;
-  validating: boolean;
-}
+/** What Field gives its parts: a new object each render, so that each reads the controller afresh. */
+export const FieldContext = /* @__PURE__ */ createContext<{
+  readonly controller: FieldController;
+} | null>(null);
 
-const FieldContext = createContext<FieldContextValue | null>(null);
-// The field's controller, for the parts and the controls that wire themselves to it.
-const FieldControllerContext = createContext<FieldController | null>(null);
-
-/** @internal The controller of the enclosing field, for the controls that wire themselves to it. */
-export function useFieldController() {
-  return useContext(FieldControllerContext);
-}
-
-export function useFieldContext() {
-  return useContext(FieldContext);
-}
-
-export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
-  /** Label, input, description, and error children. Order is preserved. */
-  children: ReactNode;
-  /** Error message. When set, wires `aria-invalid`/`aria-describedby` and renders an alert. */
+export interface FieldProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "children" | "disabled" | "error" | "name" | "required" | "success" | "validate" | "validating"
+  > {
+  /** The error message. A field with one is invalid, and shows it. */
   error?: string;
-  /** Success message. When truthy (and no error), renders a success note and wires `aria-describedby`. */
+  /** `true`, or a message: the field reports success. An error takes its place. */
   success?: boolean | string;
-  /** When true, marks the field as validating (pending async check) and renders an inline indicator. */
+  /** A check is pending. */
   validating?: boolean;
-  /** Marks the field as required — shown in the label and mirrored to the input. */
   required?: boolean;
-  /** Disables the field — propagates `disabled` onto the nested input via context. */
+  /** Disables the field's control. */
   disabled?: boolean;
+  /** The `name` of the field's control: what its form's values and errors are keyed by. */
+  name?: string;
+  /**
+   * What the field's value must be: a Standard Schema (Zod, Valibot, ArkType …). In a form, it is
+   * checked with the form; a lone field checks it itself, first as focus leaves the control, then
+   * as it changes once it shows an error. An `error` given directly still wins.
+   */
+  validate?: StandardSchemaV1;
+  children?: ReactNode;
 }
 
-export const Field = forwardRef<HTMLDivElement, FieldProps>(
-  (
+export const Field = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, FieldProps>(function Field(
     {
-      children,
       error,
       success,
       validating = false,
       required = false,
       disabled = false,
+      name,
+      validate,
+      children,
       className,
-      ...props
+      ...rest
     },
     ref,
-  ) => {
-    // Detect whether a FieldDescription is present so consumers can wire aria-describedby cleanly.
-    let hasDescription = false;
-    Children.forEach(children, (child) => {
-      if (
-        isValidElement(child) &&
-        (child.type as { displayName?: string })?.displayName === "FieldDescription"
-      ) {
-        hasDescription = true;
-      }
+  ) {
+    const form = useContext(FormValidationContext);
+    useFormValidationState(form);
+    const { strings: fieldStrings } = useStrings("field");
+    const hasFieldDescription = holds(children, FieldDescription);
+    const controller = useField({
+      id: rest.id,
+      error,
+      success,
+      validating,
+      required,
+      disabled,
+      hasDescription: hasFieldDescription,
+      form,
+      name,
+      validate,
     });
-
-    const field = useField({ error, success, validating, required, disabled, hasDescription });
-    const ids = field.getIds();
-    const status = field.getStatus();
-
+    const effect0 = name;
+    useFollowing(effect0, () => controller.connect());
     return (
-      <FieldControllerContext.Provider value={field}>
-        <FieldContext.Provider
-          value={{
-            fieldId: ids.control,
-            descriptionId: ids.description,
-            errorId: ids.error,
-            successId: ids.success,
-            hasDescription: status.hasDescription,
-            hasError: status.hasError,
-            hasSuccess: status.hasSuccess,
-            required: status.required,
-            disabled: status.disabled,
-            validating: status.validating,
-          }}
-        >
-          <div
-            ref={ref}
-            {...domProps(field.getRootProps(), { className: cn("wui-field", className), ...props })}
-          >
-            {children}
-            {status.hasError && (
-              <p {...domProps(field.getErrorProps(), { className: "wui-field__error" })}>{error}</p>
-            )}
-            {!status.hasError && status.hasSuccessMessage && (
-              <p {...domProps(field.getSuccessProps(), { className: "wui-field__success" })}>
-                {success as string}
-              </p>
-            )}
-            {status.validating && (
-              <p {...domProps(field.getValidatingProps(), { className: "wui-field__validating" })}>
-                Validating…
-              </p>
-            )}
-          </div>
-        </FieldContext.Provider>
+      <FieldControllerContext.Provider value={controller}>
+        <SharedFieldContext.Provider value={fieldContextValue(controller)}>
+          <FieldContext.Provider value={{ controller }}>
+            <div
+              ref={ref}
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+              className={cn("wui-field", className)}
+            >
+              {children}
+              {controller.getStatus()?.hasError ? (
+                <p
+                  {...domProps<ComponentPropsWithoutRef<"p">>(controller.getErrorProps())}
+                  className="wui-field__error"
+                >
+                  {controller.getStatus()?.error}
+                </p>
+              ) : null}
+              {!controller.getStatus()?.hasError && controller.getStatus()?.hasSuccessMessage ? (
+                <p
+                  {...domProps<ComponentPropsWithoutRef<"p">>(controller.getSuccessProps())}
+                  className="wui-field__success"
+                >
+                  {messageOf(success)}
+                </p>
+              ) : null}
+              {controller.getStatus()?.validating ? (
+                <p
+                  {...domProps<ComponentPropsWithoutRef<"p">>(controller.getValidatingProps())}
+                  className="wui-field__validating"
+                >
+                  {fieldStrings.validating}
+                </p>
+              ) : null}
+            </div>
+          </FieldContext.Provider>
+        </SharedFieldContext.Provider>
       </FieldControllerContext.Provider>
     );
-  },
+  }),
+  { displayName: "Field" },
 );
-Field.displayName = "Field";
 
-// Field.Label
-export const FieldLabel = forwardRef<HTMLLabelElement, HTMLAttributes<HTMLLabelElement>>(
-  ({ className, children, ...props }, ref) => {
-    const field = useFieldController();
-    const own: LabelHTMLAttributes<HTMLLabelElement> = {
-      className: cn("wui-label", className),
-      ...props,
-    };
-    const labelProps = field ? domProps(field.getLabelProps(), own) : own;
-    return (
-      <label ref={ref} {...labelProps} htmlFor={labelProps.htmlFor}>
-        {children}
-        {field?.getStatus().required && (
-          <span {...domProps(field.getRequiredMarkProps(), { className: "wui-label__required" })}>
-            *
-          </span>
-        )}
-      </label>
-    );
-  },
-);
-FieldLabel.displayName = "FieldLabel";
-
-// Field.Description
-export const FieldDescription = forwardRef<
-  HTMLParagraphElement,
-  HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => {
-  const field = useFieldController();
-  const own = { className: cn("wui-field__description", className), ...props };
-  return <p ref={ref} {...(field ? domProps(field.getDescriptionProps(), own) : own)} />;
-});
-FieldDescription.displayName = "FieldDescription";
-
-/**
- * Computed describedby ID list from Field context plus an existing value.
- * Exported so primitives like Input/Textarea/Select can wire themselves when
- * they are nested inside a Field without a FieldControl wrapper.
- */
-export function computeFieldDescribedBy(
-  ctx: FieldContextValue | null,
-  existing: string | undefined,
-): string | undefined {
-  return fieldDescribedBy(ctx, existing);
+export interface FieldLabelProps extends Omit<ComponentPropsWithoutRef<"label">, "children"> {
+  children?: ReactNode;
 }
 
-// Field.Control — wraps the input and clones its single child with wired ARIA attributes.
-export const FieldControl = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ children, className, ...props }, ref) => {
-    const field = useFieldController();
-
-    let content: ReactNode = children;
-    if (field && isValidElement(children)) {
-      const child = children as ReactElement<Record<string, unknown>>;
-      const childProps = child.props;
-      // What the child already says about itself stands; the field supplies the rest.
-      const wired = field.getControlProps({
-        id: (childProps.id as string | undefined) ?? undefined,
-        describedBy: (childProps["aria-describedby"] as string | undefined) ?? undefined,
-      });
-      content = cloneElement(
-        child,
-        domProps(wired, {
-          "aria-invalid": childProps["aria-invalid"] ?? undefined,
-          disabled: childProps.disabled ?? undefined,
-        }),
-      );
-    }
-
-    const own = { className, ...props };
+export const FieldLabel = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLLabelElement, FieldLabelProps>(function FieldLabel(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(FieldContext), "Field", "FieldLabel");
+    const controller = root.controller;
+    const labelProps = domProps<ComponentPropsWithoutRef<"label">>(
+      controller.getLabelProps(),
+      rest,
+    );
     return (
-      <div ref={ref} {...(field ? domProps(field.getControlWrapperProps(), own) : own)}>
-        {content}
+      <label
+        ref={ref}
+        {...labelProps}
+        htmlFor={labelProps.htmlFor}
+        className={cn("wui-label", className)}
+      >
+        {children}
+        {controller.getStatus()?.required ? (
+          <span
+            {...domProps<ComponentPropsWithoutRef<"span">>(controller.getRequiredMarkProps())}
+            className="wui-label__required"
+          >
+            {"*"}
+          </span>
+        ) : null}
+      </label>
+    );
+  }),
+  { displayName: "FieldLabel" },
+);
+
+export interface FieldDescriptionProps
+  extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const FieldDescription = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLParagraphElement, FieldDescriptionProps>(function FieldDescription(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(FieldContext), "Field", "FieldDescription");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest),
+      className: cn("wui-field__description", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <p ref={ref} {...elementProps}>
+        {children}
+      </p>
+    );
+  }),
+  { displayName: "FieldDescription" },
+);
+
+/**
+ * Wires its single child, a control of any kind, to the field: its ID, what describes it, its
+ * validity, disabled and required state. What the child says of itself stands.
+ */
+export interface FieldControlProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  children?: ReactNode;
+}
+
+/**
+ * Wires its single child, a control of any kind, to the field: its ID, what describes it, its
+ * validity, disabled and required state. What the child says of itself stands.
+ */
+export const FieldControl = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, FieldControlProps>(function FieldControl(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(FieldContext), "Field", "FieldControl");
+    const controller = root.controller;
+    return (
+      <div
+        ref={ref}
+        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getControlWrapperProps(), rest)}
+        className={className}
+      >
+        <Slot {...domProps<ComponentPropsWithoutRef<"div">>(controller.getControlProps())}>
+          {children}
+        </Slot>
       </div>
     );
-  },
+  }),
+  { displayName: "FieldControl" },
 );
-FieldControl.displayName = "FieldControl";

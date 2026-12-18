@@ -1,0 +1,3 @@
+WuiMultiSelectElement	value
+WuiMultiSelectEventMap	type
+defineMultiSelect	value

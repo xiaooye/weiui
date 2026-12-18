@@ -18,8 +18,4 @@ export {
   ConfirmationTitle,
   type ConfirmationTitleProps,
 } from "./Confirmation";
-export {
-  type UseConfirmationOptions,
-  type UseConfirmationResult,
-  useConfirmation,
-} from "./use-confirmation";
+export { type UseConfirmationOptions, useConfirmation } from "./use-confirmation";

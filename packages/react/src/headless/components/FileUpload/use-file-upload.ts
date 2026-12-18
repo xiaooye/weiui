@@ -3,6 +3,8 @@ import {
   type FileRejection,
   type FileUploadController,
 } from "@weiui/core";
+import { useEffect } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseFileUploadOptions {
@@ -14,14 +16,18 @@ export interface UseFileUploadOptions {
   /** The drop zone's accessible name. */
   label?: string;
   /** The file list, when the owner holds it. */
-  files?: File[];
+  files?: readonly File[];
   /** Upload progress per file name, from 0 to 100. */
   progress?: Record<string, number>;
   /** Called with the new file list whenever it changes, whoever holds it. */
   onFilesChange?: (files: File[]) => void;
   onError?: (rejection: FileRejection<File>) => void;
+  /** Called after each attempt to add files, with those taken and, in the details, those turned away. */
+  onFilesAdd?: (accepted: File[], details: { rejections: readonly FileRejection<File>[] }) => void;
   /** Opens the page's file picker. */
   openPicker?: () => void;
+  /** Shows a thumbnail of each image file held. */
+  thumbnails?: boolean;
 }
 
 /**
@@ -31,20 +37,27 @@ export interface UseFileUploadOptions {
  */
 export function useFileUpload(options: UseFileUploadOptions): FileUploadController<File> {
   const latest = useLatest(options);
+  const text = useLocalizedOptions("fileUpload");
   const [controller] = useCoreController(() =>
     createFileUploadController<File>({
+      ...text,
       accept: () => latest.current.accept,
       multiple: () => latest.current.multiple,
       maxSize: () => latest.current.maxSize,
       maxFiles: () => latest.current.maxFiles,
       disabled: () => latest.current.disabled,
-      label: () => latest.current.label ?? "Click or drag files here",
+      // Without one, the strings table's `fileUpload.dropzone`, in the provider's language.
+      label: () => latest.current.label,
       files: () => latest.current.files,
       progress: () => latest.current.progress,
       onFilesChange: (files) => latest.current.onFilesChange?.(files),
       onError: (rejection) => latest.current.onError?.(rejection),
       openPicker: () => latest.current.openPicker?.(),
+      onFilesAdd: (accepted, details) => latest.current.onFilesAdd?.(accepted, details),
+      thumbnails: () => latest.current.thumbnails,
     }),
   );
+  // The thumbnails go with the upload.
+  useEffect(() => () => controller.dispose(), [controller]);
   return controller;
 }

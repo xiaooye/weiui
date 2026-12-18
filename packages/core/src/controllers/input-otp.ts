@@ -6,7 +6,9 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type InputOTPStrings, inputOTPStrings, type LocalizedOptions, localized } from "../i18n";
 import { createStore } from "../store";
+import { inputPurposeAttributes } from "./input-purpose";
 import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
 
 /** Which characters a slot takes: digits, letters and digits, or whatever one-character rule says. */
@@ -21,7 +23,9 @@ export interface InputOTPState {
   /** The slot that has focus, or `undefined` while none does. */
   active: number | undefined;
 }
-export interface InputOTPOptions {
+export interface InputOTPOptions extends LocalizedOptions<InputOTPStrings> {
+  /** The group's ID: what a form sends a person back to. (Added 2026-12-17.) */
+  id?: string;
   /** How many slots there are. Give an accessor when it can change. @default 6 */
   length?: Live<number>;
   defaultValue?: string;
@@ -39,6 +43,8 @@ export interface InputOTPOptions {
   onValueChange?: (value: string) => void;
   /** Called with the whole value when an entry fills every slot. */
   onComplete?: (value: string) => void;
+  /** Names the group of slots. @default the strings table's `inputOTP.label` */
+  label?: Live<string | undefined>;
 }
 export interface InputOTPController extends Controller<InputOTPState> {
   /** The characters of the filled slots: the owner's when it holds them, the controller's own otherwise. */
@@ -49,6 +55,11 @@ export interface InputOTPController extends Controller<InputOTPState> {
   getRootProps(): WeiDOMProps;
   getSlotProps(index: number): WeiDOMProps;
   getSeparatorProps(): WeiDOMProps;
+  /**
+   * Goes back to the first code (`defaultValue`), as its form's reset does. A code the owner holds
+   * stays the owner's: the first code is only asked for.
+   */
+  reset(): void;
 }
 
 /** An empty slot among the characters of a value held here. */
@@ -81,6 +92,7 @@ function slotsOf(event: WeiUIEvent) {
 }
 
 export function createInputOTPController(options: InputOTPOptions = {}): InputOTPController {
+  const text = localized(inputOTPStrings, options);
   const length = () => Math.max(0, live(options.length) ?? 6);
   const initial = (options.defaultValue ?? "").slice(0, length());
   const store = createStore<InputOTPState>({ value: initial, active: undefined });
@@ -132,11 +144,17 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
     getValue,
     getLength: length,
     hasSeparatorAfter: (index) => separators().has(index),
+    // Not an entry: the first code is no completion to report.
+    reset: () => {
+      if (options.value?.() === undefined) store.setState({ ...store.getState(), value: initial });
+      options.onValueChange?.(initial.replaceAll(GAP, ""));
+    },
     getRootProps: () => ({
       attributes: {
         ...semanticPart("input-otp", "root", { disabled: disabled() }),
+        ...(options.id === undefined ? {} : { id: options.id }),
         role: "group",
-        "aria-label": "One-time password",
+        "aria-label": live(options.label) ?? text.strings().label,
       },
     }),
     getSeparatorProps: () => ({
@@ -150,20 +168,26 @@ export function createInputOTPController(options: InputOTPOptions = {}): InputOT
             disabled: disabled(),
             highlighted: store.getState().active === index,
           }),
+          ...inputPurposeAttributes("one-time-code"),
           type: "text",
           inputmode: pattern === "alphanumeric" || pattern instanceof RegExp ? "text" : "numeric",
           maxlength: 1,
           value: slotsHeld()[index] ?? "",
           disabled: disabled() || undefined,
-          "aria-label": `Digit ${index + 1}`,
+          "aria-label": text.strings().digit(index + 1, length(), text.format()),
           autocomplete: index === 0 ? "one-time-code" : undefined,
         },
         listeners: {
           input: (event) => {
-            const typed = (event.currentTarget as SlotFields | null)?.value;
+            const field = event.currentTarget as SlotFields | null;
+            const typed = field?.value;
             const char = typeof typed === "string" ? typed.slice(-1) : "";
-            // A space is no character: it stands for an empty slot.
-            if (char.trim() === "" || !rule().test(char)) return;
+            // A space is no character: it stands for an empty slot. A character turned away leaves
+            // the field as it was, on a page that does not render the slot again for it.
+            if (char.trim() === "" || !rule().test(char)) {
+              if (field && typeof typed === "string") field.value = slotsHeld()[index] ?? "";
+              return;
+            }
             const slots = slotsHeld();
             slots[index] = char;
             update(slots);

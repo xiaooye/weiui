@@ -1,146 +1,212 @@
+// Generated from packages/core/src/blueprint/components/checkbox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 5cb86644e20b19d5
 "use client";
+import { type ChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import {
+  type ComponentPropsWithoutRef,
+  createContext,
   forwardRef,
-  type InputHTMLAttributes,
-  type LabelHTMLAttributes,
   type ReactNode,
-  useEffect,
+  useContext,
   useMemo,
   useRef,
 } from "react";
 import { useCheckbox } from "../../headless/components/Checkbox/use-checkbox";
-import { useChoiceFormReset } from "../../headless/hooks/use-choice-form-reset";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
 import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useDomProperties } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
-import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
+
+/** What Checkbox gives its parts: a new object each render, so that each reads the controller afresh. */
+const CheckboxContext = /* @__PURE__ */ createContext<{
+  readonly controller: ChoiceController;
+} | null>(null);
+
+/** The classes of Checkbox's variants, by prop and value. */
+const checkboxVariants = {
+  size: { sm: "wui-checkbox--sm", md: "", lg: "wui-checkbox--lg" },
+  color: {
+    primary: "",
+    success: "wui-checkbox--color-success",
+    warning: "wui-checkbox--color-warning",
+    destructive: "wui-checkbox--color-destructive",
+  },
+} as const;
 
 export interface CheckboxProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
-  /** Visible label rendered next to the checkbox. */
-  label?: string;
-  /** Renders the mixed/partial state; toggled back to checked on click. */
-  indeterminate?: boolean;
-  /** Marks the checkbox as invalid. Falls back to the parent `<Field>` error state when omitted. */
-  invalid?: boolean;
-  /** Visual size. Controls the box dimensions and label font size. @default "md" */
-  size?: "sm" | "md" | "lg";
-  /** Token-driven check + border color when the box is checked. @default "primary" */
-  color?: "primary" | "success" | "warning" | "destructive";
-  /** Helper text rendered beneath the label and wired to `aria-describedby`. */
-  description?: ReactNode;
-  /** When truthy, marks the input invalid. A string renders the message wired to `aria-describedby`. */
-  error?: boolean | string;
+  extends Omit<
+    ComponentPropsWithoutRef<"input">,
+    | "checked"
+    | "children"
+    | "color"
+    | "defaultChecked"
+    | "defaultIndeterminate"
+    | "description"
+    | "disabled"
+    | "error"
+    | "indeterminate"
+    | "invalid"
+    | "label"
+    | "onCheckedChange"
+    | "size"
+  > {
   /**
-   * Called with the checked state a click asks for. The platform's `onChange` (the input's own
-   * event) is accepted too.
+   * The owner's checked, while it holds one: shown as given, and changes are only reported. With
+   * `onCheckedChange`, the owner holds it.
    */
+  checked?: boolean;
+  /** The checked at first, while it holds its own state. */
+  defaultChecked?: boolean;
+  /** A checkbox's mixed state at first, while the controller holds it. */
+  defaultIndeterminate?: boolean;
+  /**
+   * The owner's mixed state, for an owner that holds it. A toggle leaves the mixed state for
+   * "checked", and reports that through `onCheckedChange`: clearing it is then the owner's to do. A
+   * switch has no mixed state, and ignores this.
+   */
+  indeterminate?: boolean;
+  /** Without a say, its field's. */
+  disabled?: boolean;
+  /** The visible label; the default slot can stand in for it. */
+  label?: string;
+  /** Marks the checkbox invalid. Without it, its Field's error state, else its own `error`. */
+  invalid?: boolean;
+  /** Text under the label that describes the checkbox; the `description` slot can stand in for it. */
+  description?: string | ReactNode;
+  /** Marks the checkbox invalid; a message is shown under the label and describes the checkbox. */
+  error?: boolean | string;
+  size?: "sm" | "md" | "lg";
+  color?: "primary" | "success" | "warning" | "destructive";
+  /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?:
+    | ReactNode
+    | ((scope: {
+        checked: ReturnType<ChoiceController["isChecked"]>;
+        indeterminate: ReturnType<ChoiceController["isIndeterminate"]>;
+      }) => ReactNode);
 }
 
-export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  (
+export const Checkbox = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
     {
-      label,
-      className,
-      id,
+      checked,
+      defaultChecked = false,
+      defaultIndeterminate = false,
       indeterminate,
+      disabled,
+      label,
       invalid,
-      size = "md",
-      color = "primary",
       description,
       error,
-      checked,
-      defaultChecked,
+      size = "md",
+      color = "primary",
       onCheckedChange,
-      disabled,
-      "aria-describedby": describedBy,
-      ...props
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      style,
+      ...rest
     },
     ref,
-  ) => {
-    const ctx = useFieldContext();
-    const hasDescription = description != null;
-    const hasErrorString = typeof error === "string" && error.length > 0;
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const inputRef = useRef<HTMLInputElement>(null);
     useOwnerHeldDiagnostics(
       "Checkbox",
-      { checked, onChange: props.onChange, onCheckedChange, disabled },
+      { checked, onChange: rest.onChange, onCheckedChange, disabled },
       [["checked", ["onChange", "onCheckedChange"]]],
     );
     const controller = useCheckbox({
       diagnostics: false,
-      id: id ?? ctx?.fieldId,
-      defaultChecked,
+      id: rest.id,
       checked,
-      indeterminate,
+      defaultChecked,
       onCheckedChange,
-      disabled: disabled ?? ctx?.disabled,
-      // An explicit `invalid` first, then the enclosing field's error, then this checkbox's own.
-      invalid: Boolean(
-        invalid ??
-          ctx?.hasError ??
-          (typeof error === "boolean" ? error : hasErrorString || undefined),
-      ),
+      defaultIndeterminate,
+      indeterminate,
+      disabled,
+      invalid: invalid ?? (field != null ? undefined : flagOf(error)),
+      field,
     });
-
-    const innerRef = useRef<HTMLInputElement | null>(null);
-    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
-    const checkedRef = useControlLabelRef<HTMLInputElement>("Checkbox", setRef);
-    useChoiceFormReset(controller, innerRef);
-
-    // The mixed state is a property of the input element, not an attribute: it is set on the node,
-    // when it changes. A click clears it in the browser, and it stays cleared until the owner
-    // changes `indeterminate` again.
-    const mixed = controller.isIndeterminate();
-    useEffect(() => {
-      if (innerRef.current) innerRef.current.indeterminate = mixed;
-    }, [mixed]);
-
-    // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
-    // cannot see it inside a spread.
-    const labelProps = domProps<LabelHTMLAttributes<HTMLLabelElement>>(controller.getLabelProps());
-    const sizeClass = size === "sm" ? "wui-checkbox--sm" : size === "lg" ? "wui-checkbox--lg" : "";
-    const colorClass = color !== "primary" ? `wui-checkbox--color-${color}` : "";
-    return (
-      <div
-        {...domProps(controller.getRootProps())}
-        className={cn("wui-checkbox", sizeClass, colorClass, className)}
-      >
-        <div className="wui-checkbox__row">
-          <input
-            ref={checkedRef}
-            {...domProps(
-              controller.getInputProps({
-                description: hasDescription,
-                error: hasErrorString,
-                describedBy: {
-                  before: describedBy,
-                  after: computeFieldDescribedBy(ctx, undefined),
-                },
-              }),
-              props,
-            )}
-            className="wui-checkbox__input"
-          />
-          {label && (
-            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-checkbox__label">
-              {label}
-            </label>
-          )}
-        </div>
-        {hasDescription && (
-          <p {...domProps(controller.getDescriptionProps())} className="wui-checkbox__description">
-            {description}
-          </p>
-        )}
-        {hasErrorString && (
-          <p {...domProps(controller.getErrorProps())} className="wui-checkbox__error">
-            {error}
-          </p>
-        )}
-      </div>
+    useDomProperties(inputRef, {
+      checked: controller.isChecked(),
+      indeterminate: controller.isIndeterminate(),
+    });
+    useFormReset(inputRef, () =>
+      resetChoiceInput(
+        controller.reset,
+        controller.isChecked,
+        controller.isIndeterminate,
+        inputRef.current,
+      ),
     );
-  },
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLInputElement>("Checkbox", setRef);
+    const content =
+      typeof children === "function"
+        ? children({ checked: controller.isChecked(), indeterminate: controller.isIndeterminate() })
+        : children;
+    const labelProps = domProps<ComponentPropsWithoutRef<"label">>(controller.getLabelProps());
+    return (
+      <CheckboxContext.Provider value={{ controller }}>
+        <div
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), {
+            style: { ...style },
+          })}
+          className={cn(
+            "wui-checkbox",
+            checkboxVariants.size[size],
+            checkboxVariants.color[color],
+            className,
+          )}
+        >
+          <div className="wui-checkbox__row">
+            <input
+              ref={labelRef}
+              {...domProps<ComponentPropsWithoutRef<"input">>(
+                controller.getInputProps({
+                  description: description != null || description != null,
+                  error: messageOf(error) != null,
+                  describedBy: { before: attrAriaDescribedby },
+                }),
+                rest,
+              )}
+              className="wui-checkbox__input"
+            />
+            {children != null || label != null ? (
+              <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-checkbox__label">
+                {content ?? label}
+              </label>
+            ) : null}
+          </div>
+          {description != null || description != null ? (
+            <p
+              {...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps())}
+              className="wui-checkbox__description"
+            >
+              {description ?? description}
+            </p>
+          ) : null}
+          {messageOf(error) != null ? (
+            <p
+              {...domProps<ComponentPropsWithoutRef<"p">>(controller.getErrorProps())}
+              className="wui-checkbox__error"
+            >
+              {messageOf(error)}
+            </p>
+          ) : null}
+        </div>
+      </CheckboxContext.Provider>
+    );
+  }),
+  { displayName: "Checkbox" },
 );
-Checkbox.displayName = "Checkbox";

@@ -10,6 +10,7 @@
  * A runtime calls these with elements already on the page, from an effect: nothing here runs at
  * import, and nothing reads the page outside these calls.
  */
+import { readEnvironment, subscribeEnvironment } from "./environment";
 import {
   type FloatingAlign,
   type FloatingSide,
@@ -111,6 +112,19 @@ export interface LayerOptions {
    * between). The owner hears of it as of an Escape; the content is out of the top layer by then.
    */
   onDismiss?: () => void;
+  /**
+   * A backdrop the runtime renders beside the content (a modal's overlay, on the fallback path).
+   * Out of the top layer it is stacked with the content: above every overlay open before them,
+   * just below the content.
+   */
+  backdrop?: HTMLElement | null;
+  /**
+   * The content of the overlay this one opened inside, where the page does not show it inside it
+   * (it is rendered through a portal): on the fallback path it is stacked above that one even when
+   * that one is shown after it, as a runtime may show an inner overlay first. A function is asked
+   * as the stacking is worked out: the outer content may not be at hand yet as the inner opens.
+   */
+  within?: Element | null | (() => Element | null | undefined);
 }
 
 /** An overlay that `openLayer` showed. */
@@ -248,23 +262,25 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
       content.setAttribute("open", "");
       hide = () => content.removeAttribute("open");
     }
+    // Out of the top layer, what opens later is stacked above what is open already, as the top
+    // layer would stack it: a dialog opened from a drawer above the drawer, a picker above both.
+    const backdrop = options.backdrop ?? null;
+    const elements = backdrop === null ? [content] : [backdrop, content];
+    const within = options.within;
+    cleanups.push(
+      stackAbove(document, elements, typeof within === "function" ? within : () => within),
+    );
   }
 
   // An on-screen keyboard: the part of the layout viewport the visual viewport has lost at its
   // bottom, for a modal's stylesheet to keep the content (and its focused field) above.
-  const visual = view?.visualViewport;
-  if (options.modal && visual !== null && visual !== undefined && view !== null) {
+  if (options.modal && view !== null) {
     const keyboard = () => {
-      const lost = view.innerHeight - (visual.height + visual.offsetTop);
-      if (lost > 1) content.style.setProperty("--wui-keyboard-inset", `${Math.round(lost)}px`);
+      const inset = readEnvironment("keyboardInset", view);
+      if (inset > 0) content.style.setProperty("--wui-keyboard-inset", `${inset}px`);
       else content.style.removeProperty("--wui-keyboard-inset");
     };
-    visual.addEventListener("resize", keyboard);
-    visual.addEventListener("scroll", keyboard);
-    cleanups.push(() => {
-      visual.removeEventListener("resize", keyboard);
-      visual.removeEventListener("scroll", keyboard);
-    });
+    cleanups.push(subscribeEnvironment("keyboardInset", keyboard, view));
     keyboard();
   }
 
@@ -332,6 +348,17 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
       style.setProperty("left", `${where.x}px`);
       style.setProperty("top", `${where.y}px`);
       content.setAttribute("data-side", where.side);
+      // An arrow in it points at the anchor's middle, kept on the content's edge.
+      const arrow = arrowOf(content);
+      if (arrow !== null) {
+        const size = arrowSize(arrow);
+        const vertical = where.side === "top" || where.side === "bottom";
+        const along = vertical
+          ? box.x + box.width / 2 - where.x - size / 2
+          : box.y + box.height / 2 - where.y - size / 2;
+        const room = (vertical ? content.offsetWidth : content.offsetHeight) - size;
+        placeArrow(arrow, where.side, `${Math.max(0, Math.min(along, Math.max(room, 0)))}px`);
+      }
     };
     const listen = { capture: true, passive: true } as const;
     view.addEventListener("resize", update);
@@ -350,8 +377,14 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
   }
   if (placement !== "none") content.setAttribute("data-wui-position", placement);
   else content.removeAttribute("data-wui-position");
-  if (placement === "anchor")
-    content.setAttribute("data-side", physicalSide(side, readRtl(anchor)));
+  if (placement === "anchor") {
+    const physical = physicalSide(side, readRtl(anchor));
+    content.setAttribute("data-side", physical);
+    // Anchored by the browser, an arrow points at the anchor's middle on the side asked for (a
+    // flip the browser makes is not followed).
+    const arrow = arrowOf(content);
+    if (arrow !== null) placeArrow(arrow, physical);
+  }
 
   return {
     path,
@@ -363,6 +396,145 @@ export function openLayer(content: HTMLElement, options: LayerOptions = {}): Lay
       for (const cleanup of cleanups.splice(0)) cleanup();
       hide();
     },
+  };
+}
+
+/** The arrow of an overlay: its `arrow` part, inside the content (`data-part="arrow"`). */
+function arrowOf(content: HTMLElement): HTMLElement | null {
+  const arrow = content.querySelector?.('[data-part="arrow"]');
+  return arrow != null && "style" in arrow ? (arrow as HTMLElement) : null;
+}
+
+/** An arrow's size in pixels: its `data-arrow-size`, 8 without one. */
+function arrowSize(arrow: HTMLElement): number {
+  return Number(arrow.getAttribute("data-arrow-size")) || 8;
+}
+
+/**
+ * Draws an arrow on the edge of its overlay that faces the anchor (`side`, where the overlay sits):
+ * a square turned a quarter, half out of the edge, at `along` from the edge's start, or, without
+ * one, at the anchor's middle as the browser's anchor positioning places it.
+ */
+function placeArrow(
+  arrow: HTMLElement,
+  side: "top" | "bottom" | "left" | "right",
+  along?: string,
+): void {
+  const size = arrowSize(arrow);
+  const edge = ({ top: "bottom", right: "left", bottom: "top", left: "right" } as const)[side];
+  const vertical = side === "top" || side === "bottom";
+  const style = arrow.style;
+  style.setProperty("position", "absolute");
+  style.setProperty("width", `${size}px`);
+  style.setProperty("height", `${size}px`);
+  style.setProperty("background", "inherit");
+  style.setProperty("transform", "rotate(45deg)");
+  for (const each of ["top", "right", "bottom", "left"]) style.removeProperty(each);
+  style.setProperty(edge, `-${size / 2}px`);
+  if (along === undefined) {
+    style.setProperty("position-anchor", "inherit");
+    style.setProperty(vertical ? "left" : "top", `calc(anchor(center) - ${size / 2}px)`);
+  } else style.setProperty(vertical ? "left" : "top", along);
+}
+
+/** An overlay on the fallback path, as its document's stacking knows it. */
+interface Stacked {
+  /** Its backdrop, when it has one, then its content. */
+  readonly elements: readonly HTMLElement[];
+  /** The content of the overlay it opened inside, when it is not inside it on the page. */
+  readonly within: () => Element | null | undefined;
+  /** The elements given a z-index here, to take it back from. */
+  readonly raised: Set<HTMLElement>;
+}
+
+/** The overlays on the fallback path open on each document, in the order they opened. */
+const fallbackLayers = new WeakMap<Document, Stacked[]>();
+
+/** The z-index `element` is stacked at, as the stylesheet resolved it; 0 for `auto`. */
+function zIndexOf(element: HTMLElement): number {
+  const view = element.ownerDocument.defaultView;
+  const value = Number.parseInt(view?.getComputedStyle(element).zIndex ?? "", 10);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** The content of a stacked overlay: its last element. */
+const contentOf = (layer: Stacked) => layer.elements[layer.elements.length - 1];
+
+/** The open layer whose content `node` is, else the innermost one whose content holds it. */
+function layerHolding(node: Element, layers: readonly Stacked[]): Stacked | undefined {
+  let found: Stacked | undefined;
+  for (const other of layers) {
+    const content: HTMLElement | undefined = contentOf(other);
+    if (content === undefined) continue;
+    if (content === node) return other;
+    const best: HTMLElement | undefined = found === undefined ? undefined : contentOf(found);
+    if (content.contains(node) && (best === undefined || best.contains(content))) found = other;
+  }
+  return found;
+}
+
+/** Whether `layer` opened inside `ancestor`, directly or through others. */
+function stackedWithin(layer: Stacked, ancestor: Stacked, layers: readonly Stacked[]): boolean {
+  const seen = new Set<Stacked>();
+  for (let at: Stacked | undefined = layer; at !== undefined && !seen.has(at); ) {
+    seen.add(at);
+    const within: Element | null = at.within() ?? null;
+    if (within === null) return false;
+    const owner: Stacked | undefined = layerHolding(within, layers);
+    if (owner === ancestor) return true;
+    at = owner;
+  }
+  return false;
+}
+
+/** Gives `layer`'s elements, in order, a z-index above every other open layer not inside it. */
+function place(layer: Stacked, layers: readonly Stacked[]): void {
+  for (const element of layer.raised) element.style.removeProperty("z-index");
+  layer.raised.clear();
+  let floor = Number.NEGATIVE_INFINITY;
+  for (const other of layers)
+    if (other !== layer && !stackedWithin(other, layer, layers))
+      for (const element of other.elements)
+        if (element.isConnected !== false) floor = Math.max(floor, zIndexOf(element));
+  for (const element of layer.elements) {
+    const own = zIndexOf(element);
+    if (own > floor) floor = own;
+    else {
+      floor += 1;
+      element.style.setProperty("z-index", String(floor));
+      layer.raised.add(element);
+    }
+  }
+}
+
+/**
+ * Stacks `elements` (a backdrop, then the content) above every fallback overlay open on
+ * `document` — each keeps its own z-index when that is above already, and is raised just enough
+ * when it is not — and then the ones open already that opened inside it (`within`) above it again:
+ * a runtime may show an inner overlay before the outer one. Returns what takes them off the
+ * stack, z-index and all.
+ */
+function stackAbove(
+  document: Document,
+  elements: readonly HTMLElement[],
+  within: () => Element | null | undefined,
+): () => void {
+  let layers = fallbackLayers.get(document);
+  if (layers === undefined) {
+    layers = [];
+    fallbackLayers.set(document, layers);
+  }
+  const open = layers;
+  const layer: Stacked = { elements, within, raised: new Set() };
+  open.push(layer);
+  place(layer, open);
+  for (const other of open)
+    if (other !== layer && stackedWithin(other, layer, open)) place(other, open);
+  return () => {
+    const at = open.indexOf(layer);
+    if (at >= 0) open.splice(at, 1);
+    for (const element of layer.raised) element.style.removeProperty("z-index");
+    layer.raised.clear();
   };
 }
 
@@ -494,4 +666,31 @@ export function controlOf(content: Element): Element | null {
     document.querySelector(`[aria-controls~=${quoted}]`) ??
     document.querySelector(`[aria-describedby~=${quoted}]`)
   );
+}
+
+/** How `showOverlay` shows an overlay: `openLayer`'s options, and two more. */
+export interface OverlayOptions extends LayerOptions {
+  /**
+   * Placed against the control that names it (`aria-controls`, `aria-describedby`; see
+   * `controlOf`), when no `anchor` is given.
+   */
+  anchored?: boolean;
+  /** Keeps the page behind from scrolling while it is open (a modal's). */
+  lockScroll?: boolean;
+}
+
+/**
+ * Shows `content` through `openLayer` — in the top layer and anchored where the browser can,
+ * measured where it cannot — placed against its control when `anchored`, with the page's scroll
+ * locked when `lockScroll`. Returns what takes it out again, and the scroll lock off.
+ */
+export function showOverlay(content: HTMLElement, options: OverlayOptions = {}): () => void {
+  const { anchored, lockScroll, ...layer } = options;
+  const anchor = layer.anchor ?? (anchored ? controlOf(content) : null);
+  const opened = openLayer(content, { ...layer, anchor });
+  const unlock = lockScroll ? lockPageScroll(content.ownerDocument) : undefined;
+  return () => {
+    unlock?.();
+    opened.close();
+  };
 }

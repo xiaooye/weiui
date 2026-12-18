@@ -17,32 +17,28 @@ const all = await import("../dist/index.js");
 for (const [name, value] of Object.entries(before))
   if (globalThis[name] !== value) problems.push(`importing the package changed globalThis.${name}`);
 
-const families = [
-  "accordion",
-  "button",
-  "checkbox",
-  "combobox",
-  "dialog",
-  "menu",
-  "popover",
-  "select",
-  "switch",
-  "tabs",
-  "tooltip",
-];
-const define = (family) => `define${family[0].toUpperCase()}${family.slice(1)}`;
-for (const name of [...families.map(define), "defineAll", "defineVisual"])
-  if (typeof all[name] !== "function") problems.push(`missing ${name}`);
-
-const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+// The families are the package's subpaths, as the generator wrote them.
+const exported = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).exports;
+const families = Object.keys(exported)
+  .filter((path) => path !== "." && path !== "./ai" && !path.endsWith(".json"))
+  .map((path) => path.slice(2));
+const ai = await import("../dist/ai/index.js");
+// Each family's subpath exports its one `define…()`; its entry (the main one, or `ai` for
+// `ai/…`) carries it too.
+const defines = new Map();
 for (const family of families) {
-  if (manifest.exports[`./${family}`] === undefined) problems.push(`no subpath ./${family}`);
-  const own = Object.keys(await import(`../dist/${family}.js`));
-  if (!own.includes(define(family))) problems.push(`./${family} does not export ${define(family)}`);
-  for (const other of families)
-    if (other !== family && own.includes(define(other)))
-      problems.push(`./${family} also carries ${other}`);
+  const own = Object.keys(await import(`../dist/${family}.js`)).filter((name) =>
+    name.startsWith("define"),
+  );
+  if (own.length !== 1) problems.push(`./${family} exports ${own.length} define functions`);
+  else defines.set(family, own[0]);
 }
+for (const [family, name] of defines) {
+  const entry = family.startsWith("ai/") ? ai : all;
+  if (typeof entry[name] !== "function") problems.push(`its entry does not carry ${name}`);
+}
+if (typeof all.defineAll !== "function") problems.push("missing defineAll");
+if (typeof ai.defineAllAi !== "function") problems.push("missing defineAllAi");
 
 function sources(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

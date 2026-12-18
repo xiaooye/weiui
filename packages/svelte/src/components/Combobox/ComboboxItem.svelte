@@ -1,27 +1,32 @@
+<!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 8ea1eb0727e6a192 -->
 <script lang="ts">
-import { comboboxContext } from "./context.ts";
-import type { ComboboxItemProps } from "./types.ts";
+import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { ComboboxContext, ComboboxItems } from "./context.ts";
+import { type ComboboxItemProps } from "./types.ts";
 
-let { value, label, disabled, class: className, children, ...rest }: ComboboxItemProps = $props();
-
-const combobox = comboboxContext.get("ComboboxItem");
-const option = {
-  get value() {
-    return value;
-  },
-  get label() {
-    return label;
-  },
-  get disabled() {
-    return disabled;
-  },
-};
-combobox.options.declare(option);
-
-// An option takes no focus: the field keeps it and points at the highlighted option.
-const item = $derived(combobox.part((c) => c.getItemProps(c.indexOf(value)), rest));
+let {
+  value,
+  disabled = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: ComboboxItemProps = $props();
+const root = ComboboxContext.get("ComboboxItem");
+const item = ComboboxItems.get("ComboboxItem").register(() => ({ value, disabled }));
 </script>
 
-<div {...item} {@attach combobox.options.attach(option)} class={["wui-combobox__item", className]}>
-  {@render children?.()}
-</div>
+{#if root.controller.indexOf(value) >= 0}
+  {#if child}
+    {@render child({ props: { ...partProps(root.controller.getItemProps(root.controller.indexOf(value)), rest), class: ["wui-combobox__item", className], ...attachment(item.attach) } })}
+  {:else}
+    <div
+      {...partProps(root.controller.getItemProps(root.controller.indexOf(value)), rest)}
+      class={["wui-combobox__item", className]}
+      {@attach item.attach}
+    >
+      {@render children?.()}
+    </div>
+  {/if}
+{/if}

@@ -49,7 +49,7 @@ export function TreeViewDemo() {
         nodes={NODES}
         defaultExpanded={["src", "src/components"]}
         selected={selected}
-        onSelect={setSelected}
+        onSelectedChange={setSelected}
       />
       <p
         style={{

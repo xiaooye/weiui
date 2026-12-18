@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { SidebarSubMenu } from "../../SidebarSubMenu";
 import {
   Sidebar,
   SidebarContent,
@@ -9,7 +10,6 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarItem,
-  SidebarSubMenu,
   SidebarTrigger,
 } from "../Sidebar";
 

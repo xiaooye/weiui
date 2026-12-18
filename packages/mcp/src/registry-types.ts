@@ -58,6 +58,12 @@ export interface RegistryComponentSchema {
   compound: string[];
   /** Every component the React source file exports, `compound` and the others (`Step`). */
   exports?: string[];
+  /**
+   * For a part that renders parts of its own around the consumer's content: those parts,
+   * outermost first, from Core's blueprint (`{ SpeedDial: ["SpeedDialMenu"] }`: an action written
+   * in the dial sits in its menu). Absent when no part does.
+   */
+  childrenIn?: Record<string, string[]>;
   /** Up to four code samples from the docs page. */
   examples: RegistryExampleSchema[];
   /** Keyboard and accessibility bullets from the docs page. */

@@ -10,7 +10,6 @@
     border: 2px dashed var(--wui-color-border-control);
     border-radius: var(--wui-shape-radius-lg);
     text-align: center;
-    cursor: pointer;
     min-block-size: 120px;
     box-shadow: inset 0 1px 2px 0 oklch(0 0 0 / 0.04);
   }
@@ -28,6 +27,26 @@
   .wui-file-upload[data-dragover] {
     border-color: var(--wui-color-primary);
     background-color: color-mix(in oklch, var(--wui-color-primary) 5%, transparent);
+  }
+  /* The button that opens the chooser: the zone's label and hint. The files' own buttons sit
+     beside it, in the zone, not in it. */
+  .wui-file-upload__dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wui-spacing-2);
+    align-self: stretch;
+    min-block-size: var(--wui-size-target);
+    border-radius: var(--wui-shape-radius-md);
+    cursor: pointer;
+  }
+  .wui-file-upload__dropzone:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  .wui-file-upload__dropzone[aria-disabled="true"] {
+    cursor: not-allowed;
   }
   .wui-file-upload__text {
     font-size: var(--wui-font-size-sm);

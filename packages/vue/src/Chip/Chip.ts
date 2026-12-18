@@ -1,0 +1,163 @@
+// Generated from packages/core/src/blueprint/components/chip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 434c56b37156a9e8
+import { removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  onMounted,
+  onUpdated,
+  type PropType,
+  ref,
+  type SlotsType,
+  type VNode,
+} from "vue";
+import { useListens, withListener, without } from "../binding/part-props";
+import { useWeiUI } from "../binding/provider";
+
+/** The classes of Chip's variants, by prop and value. */
+const chipVariants = {
+  color: {
+    default: "",
+    primary: "wui-chip--primary",
+    success: "wui-chip--success",
+    warning: "wui-chip--warning",
+    destructive: "wui-chip--destructive",
+  },
+  size: { sm: "wui-chip--sm", md: "", lg: "wui-chip--lg" },
+  variant: { filled: "", outlined: "wui-chip--outlined" },
+} as const;
+
+export const Chip = defineComponent({
+  name: "WuiChip",
+  inheritAttrs: false,
+  props: {
+    /** Out of reach: no press and no remove button. */
+    disabled: Boolean,
+    color: {
+      type: String as PropType<"default" | "primary" | "success" | "warning" | "destructive">,
+      default: "default",
+    },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    variant: { type: String as PropType<"filled" | "outlined">, default: "filled" },
+  },
+  emits: { remove: () => true },
+  slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
+  setup(props, { attrs, emit, slots }) {
+    const listens = useListens();
+    const env = useWeiUI();
+    const chip = ref<HTMLElement | null>(null);
+    const root = ref<HTMLElement | null>(null);
+    const label = ref<HTMLElement | null>(null);
+    const localLabel = ref("");
+    onMounted(() => {
+      localLabel.value = textContentOf(label.value);
+    });
+    onUpdated(() => {
+      localLabel.value = textContentOf(label.value);
+    });
+    return () => {
+      return listens("click")
+        ? h(
+            "span",
+            {
+              ...semanticPart("chip", "root"),
+              ...{ style: attrs.style },
+              "aria-disabled": props.disabled ? "true" : undefined,
+              "data-disabled": props.disabled ? "" : undefined,
+              ref: chip,
+              class: [
+                "wui-chip",
+                props.disabled && "wui-chip--disabled",
+                "wui-chip--clickable",
+                chipVariants.color[props.color],
+                chipVariants.size[props.size],
+                chipVariants.variant[props.variant],
+                attrs.class,
+              ],
+            },
+            [
+              h(
+                "button",
+                {
+                  ...without(attrs, ["class", "style"]),
+                  type: "button",
+                  disabled: props.disabled,
+                  ref: root,
+                  class: "wui-chip__action",
+                },
+                [
+                  slots.icon !== undefined
+                    ? h("span", { "aria-hidden": "true", class: "wui-chip__icon" }, slots.icon?.())
+                    : null,
+                  h("span", { ref: label, class: "wui-chip__label" }, slots.default?.()),
+                ],
+              ),
+              listens("remove") && !props.disabled
+                ? h(
+                    "button",
+                    {
+                      ...withListener(
+                        {
+                          type: "button",
+                          "aria-label": env.strings("chip")?.remove(localLabel.value),
+                        },
+                        "onClick",
+                        (event: Event) => {
+                          if (event.defaultPrevented) return;
+                          removeKeepingFocus(chip.value ?? root.value, () => emit("remove"));
+                        },
+                      ),
+                      class: "wui-chip__remove",
+                    },
+                    "×",
+                  )
+                : null,
+            ],
+          )
+        : h(
+            "span",
+            {
+              ...semanticPart("chip", "root"),
+              ...attrs,
+              "aria-disabled": props.disabled ? "true" : undefined,
+              "data-disabled": props.disabled ? "" : undefined,
+              ref: root,
+              class: [
+                "wui-chip",
+                props.disabled && "wui-chip--disabled",
+                chipVariants.color[props.color],
+                chipVariants.size[props.size],
+                chipVariants.variant[props.variant],
+                attrs.class,
+              ],
+            },
+            [
+              slots.icon !== undefined
+                ? h("span", { "aria-hidden": "true", class: "wui-chip__icon" }, slots.icon?.())
+                : null,
+              h("span", { ref: label, class: "wui-chip__label" }, slots.default?.()),
+              listens("remove") && !props.disabled
+                ? h(
+                    "button",
+                    {
+                      ...withListener(
+                        {
+                          type: "button",
+                          "aria-label": env.strings("chip")?.remove(localLabel.value),
+                        },
+                        "onClick",
+                        (event: Event) => {
+                          if (event.defaultPrevented) return;
+                          removeKeepingFocus(chip.value ?? root.value, () => emit("remove"));
+                        },
+                      ),
+                      class: "wui-chip__remove",
+                    },
+                    "×",
+                  )
+                : null,
+            ],
+          );
+    };
+  },
+});

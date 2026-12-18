@@ -12,6 +12,7 @@ import {
   createDomDriver,
   type Driver,
   type KeyOptions,
+  platformKeys,
   type RoleQuery,
   type RuntimeAdapter,
   ScenarioError,
@@ -32,10 +33,82 @@ const refs = () => {
 const ref = (element: Element) => refs().push(element) - 1;
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-const macrotask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+/** The next task, as a message (a timeout would wait on the clock, which stands still). */
+const macrotask = () =>
+  new Promise<void>((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => resolve();
+    channel.port2.postMessage(null);
+  });
+
+/**
+ * Playwright's clock in the page, which `tests/harness.ts` stands still: timeouts, intervals and
+ * `Date` move only as a scenario moves them. Absent on a page opened by hand.
+ */
+const clock = () =>
+  (
+    globalThis as {
+      __pwClock?: {
+        controller: { runFor(ms: number): Promise<void>; setSystemTime(time: number): void };
+      };
+    }
+  ).__pwClock?.controller;
+
+/**
+ * Moves `Date` on by a millisecond, and no timer: a real user action never comes in the same
+ * millisecond as the render before it, and a framework may tell the two apart by `Date` (Vue
+ * ignores an event no later than the handler it reaches was attached).
+ */
+const nextMillisecond = () => clock()?.setSystemTime(Date.now() + 1);
+
+/**
+ * Runs the timeouts due now, as the scenarios' test clock does as an action settles: a few
+ * rounds, for those that set another in turn.
+ */
+async function dueTimers() {
+  const controller = clock();
+  if (controller === undefined) return;
+  for (let round = 0; round < 3; round += 1) {
+    await controller.runFor(0);
+    await macrotask();
+  }
+}
+
+/**
+ * Whether this is WebKit (Safari's engine; Chromium's user agent names AppleWebKit too): what it
+ * does its own way is said once here, for the driver to follow.
+ */
+const WEBKIT =
+  typeof navigator !== "undefined" &&
+  /AppleWebKit/.test(navigator.userAgent) &&
+  !/Chrom(?:e|ium)/.test(navigator.userAgent);
+
+/**
+ * WebKit built for Windows and Linux — what Playwright runs here, calling itself Safari on a Mac —
+ * goes back in history on a Backspace that no editable field takes (a read-only input, a button),
+ * which Safari on macOS does not: the page under test would be gone. Seen on a plain page with one
+ * `<input readonly>` and no WeiUI. Such a Backspace, once every listener of the page has heard
+ * it and none prevented it, has its default prevented here, so that the engine behaves as the
+ * Safari it stands for.
+ */
+function keepBackspaceOnThePage() {
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Backspace" || event.defaultPrevented) return;
+    const target = event.target as Partial<HTMLInputElement> | null;
+    const typed =
+      target?.localName === "textarea" ||
+      (target?.localName === "input" &&
+        !/^(?:button|checkbox|color|file|image|radio|range|reset|submit)$/.test(target.type ?? ""));
+    const editable =
+      target?.isContentEditable === true ||
+      (typed && target?.readOnly !== true && target?.disabled !== true);
+    if (!editable) event.preventDefault();
+  });
+}
 
 /** A `KeyboardEvent.key` and its modifiers as Playwright names the press. */
-function chord(key: string, options: KeyOptions): string {
+function chord(key: string, given: KeyOptions): string {
+  const options = platformKeys(given);
   const named = key === " " ? "Space" : key;
   return [
     options.ctrl ? "Control" : undefined,
@@ -92,7 +165,9 @@ export interface BrowserDriver extends Driver {
 
 /** A driver for `adapter` on this page, whose input comes from Playwright. */
 export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
-  const dom = createDomDriver(adapter);
+  // Where the scenarios ask what a press focuses, WebKit's own answer (no button, no plain link).
+  const dom = createDomDriver(adapter, { pressFocus: WEBKIT ? "safari" : "any" });
+  if (WEBKIT) keepBackspaceOnThePage();
   let pending: QueryRecord[] = [];
   let label = "";
   let step = 0;
@@ -129,12 +204,17 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
   };
   const noop = () => {};
 
-  /** The runtime has rendered and run its effects, a frame has passed, nothing is animating. */
+  /**
+   * The runtime has rendered and run its effects, the timeouts due now have run, a frame has
+   * passed, nothing is animating.
+   */
   const settle = async () => {
     await adapter.settle(noop);
+    await dueTimers();
     await nextFrame();
     await macrotask();
     await animationsDone();
+    await dueTimers();
     await adapter.settle(noop);
   };
 
@@ -165,6 +245,7 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
   /** One user action: the queries before it checked, the action, the page settled and audited. */
   const act = async (action: () => Promise<unknown>) => {
     await flush();
+    nextMillisecond();
     await action();
     await settle();
     step += 1;
@@ -227,11 +308,11 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
   const driver: BrowserDriver = {
     ...dom,
     auditing: false,
-    async mount(fixture) {
+    async mount(fixture, options) {
       pending = [];
       refs().length = 0;
       step = 0;
-      await dom.mount(fixture);
+      await dom.mount(fixture, options);
       await settle();
       await audit(true);
     },

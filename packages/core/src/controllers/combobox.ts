@@ -1,8 +1,10 @@
 import { type CollectionItem, type CollectionStore, createCollection } from "../collection";
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
 import { createHiddenFormControl } from "../form";
+import { type ComboboxStrings, comboboxStrings, type LocalizedOptions, localized } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
+import { inputPurposeAttributes } from "./input-purpose";
 import {
   type ListboxContentOptions,
   listboxName,
@@ -29,7 +31,7 @@ export type ListboxFilter<Item extends CollectionItem = CollectionItem> = (
   inputValue: string,
   item: Item,
 ) => boolean;
-export interface ComboboxOptions extends SelectOptions {
+export interface ComboboxOptions extends SelectOptions, LocalizedOptions<ComboboxStrings> {
   /** The text at first. While absent, the label of the item chosen at first, if any. */
   defaultInputValue?: string;
   onInputValueChange?: (value: string) => void;
@@ -72,7 +74,10 @@ export interface ComboboxOptions extends SelectOptions {
 export interface ComboboxController extends Controller<ComboboxState> {
   readonly collection: CollectionStore;
   setItems(items: readonly CollectionItem[]): void;
-  /** See `SelectController.syncItems`. */
+  /**
+   * See `SelectController.syncItems`. The first items it is given also seed the text with the label
+   * of the value chosen at first, while the owner holds no text and none was given (2026-12-17).
+   */
   syncItems(items: readonly CollectionItem[]): void;
   /** The items the list shows now: the owner's or the collection's, narrowed by the filter. */
   getItems(): readonly CollectionItem[];
@@ -143,6 +148,7 @@ export function createItemMatcher<Item extends CollectionItem>(): (
 export function createComboboxController(options: ComboboxOptions): ComboboxController {
   const component = options.component ?? "combobox";
   const ids = createIds(component, options.id);
+  const text = localized(comboboxStrings, options);
   const collection = createCollection();
   const closedContent = options.closedContent ?? "hidden";
   const match = createItemMatcher<CollectionItem>();
@@ -198,6 +204,19 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
   const syncInputValue = (inputValue: string) => {
     if (inputValue !== store.getState().inputValue)
       store.setState({ ...store.getState(), inputValue });
+  };
+  /*
+   * The text shows the label of the value chosen at first, known only once the items are: the
+   * first items `syncItems` is given write it into the text, once, while the owner holds no text
+   * and none was given at first (added 2026-12-17).
+   */
+  let seeded = options.defaultInputValue !== undefined;
+  const seedInput = () => {
+    if (seeded || collection.items.length === 0) return;
+    seeded = true;
+    if (options.inputValue?.() !== undefined || store.getState().inputValue !== "") return;
+    const chosen = source().find((item) => item.value === currentValue());
+    if (chosen !== undefined) syncInputValue(chosen.label);
   };
   // Where the highlight starts as the text becomes `inputValue`.
   const startFor = (inputValue: string) => {
@@ -265,6 +284,10 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       if (!isOpen()) return;
       prevent(event);
       setOpen(false);
+    } else if (keyIs(event, "Tab")) {
+      // Tab takes focus out of the field, where the list has nothing more to offer: it closes,
+      // rather than stay open over what comes next. Focus moves on as usual.
+      if (isOpen()) setOpen(false);
     }
   };
   const state = () => (isOpen() ? "open" : "closed");
@@ -289,6 +312,7 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       if (items.length > 0) pendingStep = undefined;
       // A new state object even when the highlight stays put: the items changed.
       store.setState({ ...store.getState(), highlightedIndex: index });
+      seedInput();
     },
     getItems: () => shown(),
     indexOf: (value) => shown().findIndex((item) => item.value === value),
@@ -315,10 +339,10 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
     }),
     getInputProps: () => ({
       attributes: {
+        ...inputPurposeAttributes("suggestions"),
         ...semanticPart(component, "input", { state: state() }),
         id: ids.part("input"),
         role: "combobox",
-        autocomplete: "off",
         "aria-autocomplete": "list",
         "aria-expanded": isOpen(),
         "aria-controls": controls(),
@@ -342,7 +366,7 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       attributes: {
         ...semanticPart(component, "trigger", { state: state() }),
         type: "button",
-        "aria-label": "Toggle options",
+        "aria-label": text.strings().toggle,
       },
       listeners: {
         click: () => {
@@ -377,6 +401,9 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
           "aria-disabled": itemDisabled || undefined,
         },
         listeners: {
+          // A press on an option takes no focus from the field, as the combobox pattern has it:
+          // the field keeps focus and the keys, and points at the options.
+          mousedown: prevent,
           pointermove: () => {
             if (!itemDisabled) highlight(index);
           },
@@ -386,11 +413,11 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
         },
       };
     },
-    getClearTriggerProps: (label = "Clear") => ({
+    getClearTriggerProps: (label) => ({
       attributes: {
         ...semanticPart(component, "clearTrigger"),
         type: "button",
-        "aria-label": label,
+        "aria-label": label ?? text.strings().clear,
         tabindex: -1,
       },
       listeners: {
@@ -403,7 +430,14 @@ export function createComboboxController(options: ComboboxOptions): ComboboxCont
       attributes: { ...semanticPart(component, "empty"), role: "presentation" },
     }),
     getLoadingProps: () => ({
-      attributes: { ...semanticPart(component, "loading"), role: "status", "aria-live": "polite" },
+      // A status rendered empty, its words written after (see `createLiveText`): a region that
+      // arrives already holding them is never read.
+      attributes: {
+        ...semanticPart(component, "loading"),
+        role: "status",
+        "aria-live": "polite",
+        "aria-atomic": "true",
+      },
     }),
     getHiddenInputProps: (name, required = false, disabled = false) =>
       createHiddenFormControl({

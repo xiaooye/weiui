@@ -1,6 +1,7 @@
 "use client";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { domProps } from "../../utils/dom-props";
+import { useFieldValidity } from "../Form/use-field-validity";
 import { useSelectContext } from "./SelectContext";
 
 export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -8,10 +9,12 @@ export interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 export function SelectTrigger({ children, ...props }: SelectTriggerProps) {
-  const { controller, triggerRef } = useSelectContext();
+  const { controller, triggerRef, name } = useSelectContext();
+  // Where a person, and assistive technology, meet the select: its validity is shown here.
+  const validity = useFieldValidity(name);
 
   return (
-    <button ref={triggerRef} {...domProps(controller.getTriggerProps(), props)}>
+    <button ref={triggerRef} {...domProps(validity(controller.getTriggerProps()), props)}>
       {children}
     </button>
   );

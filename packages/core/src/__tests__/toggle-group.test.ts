@@ -45,7 +45,20 @@ describe("toggle group: pressing", () => {
     expect(controller.getState().value).toEqual(["b"]);
     controller.toggle("b");
     expect(controller.getState().value).toEqual([]);
-    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([["a"], ["b"], []]);
+    // Single mode reports one value, "" for none.
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["a", "b", ""]);
+    expect(controller.getValue()).toBe("");
+  });
+
+  it("takes either shape of value in either mode, and gives the shape of its mode", () => {
+    const single = createToggleGroupController({ id: "t", defaultValue: "b" });
+    expect(single.getValue()).toBe("b");
+    expect(single.getPressed()).toEqual(["b"]);
+    const multiple = createToggleGroupController({ id: "u", type: "multiple", value: () => "a" });
+    expect(multiple.getValue()).toEqual(["a"]);
+    expect(multiple.isPressed("a")).toBe(true);
+    multiple.syncValue("");
+    expect(multiple.getState().value).toEqual([]);
   });
 
   it("presses items independently in multiple mode, in the order they are pressed", () => {
@@ -102,7 +115,7 @@ describe("toggle group: pressing", () => {
     controller.getItemProps("a", true).listeners?.click?.({});
     expect(onValueChange).not.toHaveBeenCalled();
     controller.getItemProps("a").listeners?.click?.({});
-    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["a"]);
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("a");
   });
 });
 
@@ -189,6 +202,15 @@ describe("toggle group: keyboard", () => {
     expect(controller.getState().value).toEqual([]);
   });
 
+  it("runs the horizontal arrows the other way right to left", () => {
+    const { root, items } = page(3);
+    const controller = createToggleGroupController({ id: "t", direction: () => "rtl" });
+    pressOn(controller, root, "ArrowLeft", items[0]);
+    expect(items[1]?.focus).toHaveBeenCalledTimes(1);
+    pressOn(controller, root, "ArrowRight", items[0]);
+    expect(items[2]?.focus).toHaveBeenCalledTimes(1);
+  });
+
   it("takes the vertical arrows when it is laid out vertically", () => {
     const { root, items } = page(2);
     const controller = createToggleGroupController({ id: "t", orientation: () => "vertical" });
@@ -209,5 +231,22 @@ describe("toggle group: keyboard", () => {
     pressOn(controller, root, "ArrowRight", items[2]);
     expect(foreign[0]?.focus).not.toHaveBeenCalled();
     expect(items[0]?.focus).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("toggle-group: an owner's value read again", () => {
+  it("gives the same list while the owner's value says the same", () => {
+    let value: string | readonly string[] = ["a", "b"];
+    const group = createToggleGroupController({
+      id: "t",
+      type: "multiple",
+      value: () => [...value],
+    });
+    const first = group.getPressed();
+    expect(group.getPressed()).toBe(first);
+    expect(group.getValue()).toBe(first);
+    value = ["a"];
+    expect(group.getPressed()).toEqual(["a"]);
+    expect(group.getPressed()).not.toBe(first);
   });
 });

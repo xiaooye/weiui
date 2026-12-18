@@ -78,6 +78,11 @@ describe("createUsageMeterController", () => {
     );
   });
 
+  it("takes the default thresholds while its accessor answers nothing", () => {
+    const { controller } = meter(170_000, 200_000, { thresholds: () => undefined });
+    expect(controller.getState().level).toBe("warn");
+  });
+
   it("clamps a value outside 0…max and reports WUI209", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { controller } = meter(300_000);

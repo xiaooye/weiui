@@ -39,8 +39,8 @@ import {
 <Select defaultValue="b" name="letter">
   <SelectTrigger aria-label="Letter"><SelectValue /></SelectTrigger>
   <SelectContent>
-    <SelectItem value="a" label="A">A</SelectItem>
-    <SelectItem value="b" label="B">B</SelectItem>
+    <SelectItem value="a">A</SelectItem>
+    <SelectItem value="b">B</SelectItem>
   </SelectContent>
 </Select>
 <Combobox>

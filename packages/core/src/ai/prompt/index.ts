@@ -21,7 +21,10 @@ export {
   type PromptInputOptions,
   type PromptInputState,
   type PromptSelection,
+  type PromptSubmitDetails,
   type PromptSubmitState,
+  supportsFieldSizing,
+  writeEdit,
 } from "./prompt-input";
 export {
   createPromptSuggestionsController,

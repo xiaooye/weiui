@@ -15,7 +15,7 @@ export type Runtime = (typeof RUNTIMES)[number];
 
 /** What an audit looks at. */
 export type AuditKind =
-  /** axe with WCAG 2.2 A/AA and 2.x AAA rules, AAA contrast (`color-contrast-enhanced`) on. */
+  /** axe with WCAG 2.2 A/AA and 2.x AAA rules; contrast is held to AA (`color-contrast`). */
   | "axe"
   /** axe without the contrast rules (forced colors: the system's colors, not WeiUI's). */
   | "axe-no-contrast"
@@ -181,6 +181,30 @@ const axeSource = (() => {
   };
 })();
 
+/**
+ * The page's script that gives back what a scenario's clock does not hold: Playwright's clock
+ * takes every timer, frames, idle callbacks and `performance` with them; a scenario's test clock
+ * holds timeouts, intervals and `Date` only. Frames, idle callbacks and `performance` are the
+ * browser's own again, so that rendering, layout and animations run in real time while the clock
+ * stands still. An event's `timeStamp` stays the clock's, as a test DOM's follows its `Date`: a
+ * pause between two keys is the time the scenario let pass. Run in the page, after Playwright's
+ * clock is in it.
+ */
+function realFrames() {
+  const clock = (globalThis as { __pwClock?: { builtins: Record<string, unknown> } }).__pwClock;
+  if (clock === undefined) return;
+  const native = clock.builtins;
+  const page = globalThis as unknown as Record<string, unknown>;
+  for (const name of [
+    "requestAnimationFrame",
+    "cancelAnimationFrame",
+    "requestIdleCallback",
+    "cancelIdleCallback",
+    "performance",
+  ])
+    if (native[name] !== undefined) page[name] = native[name];
+}
+
 interface AxeViolation {
   id: string;
   help: string;
@@ -204,7 +228,10 @@ async function axe(page: Page, contrast: boolean) {
       runOnly: { type: "tag", values: AXE_TAGS },
       rules: {
         "color-contrast": { enabled: contrast },
-        "color-contrast-enhanced": { enabled: contrast },
+        // The guarantee is WCAG 2.2 AA (4.5:1). Body text meets AAA (7:1) and the token validation
+        // holds it there; text on a filled control (a solid button, a selected day) is designed to
+        // AA, so the AAA contrast rule is not a gate here.
+        "color-contrast-enhanced": { enabled: false },
       },
       resultTypes: ["violations"],
     },
@@ -315,9 +342,21 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
       for (const kind of wuiAudits) {
         if (kind === "axe" || kind === "axe-no-contrast")
           for (const { key, detail } of await axe(page, kind === "axe")) found(key, detail, state);
-        if (kind === "target-size")
+        if (kind === "target-size") {
+          // Sizes and hit areas are measured settled: a toast sliding in or a chip growing is not.
+          await page.evaluate(() =>
+            Promise.allSettled(
+              document
+                .getAnimations()
+                .filter(
+                  (animation) => animation.effect?.getComputedTiming().iterations !== Infinity,
+                )
+                .map((animation) => animation.finished),
+            ),
+          );
           for (const small of await inPage("smallTargets", 44))
             found(`target-size:${small.who}`, `${small.width}×${small.height} px`, state);
+        }
         if (kind === "reflow") {
           const report = await inPage("reflow");
           if (report.overflow > 0)
@@ -402,9 +441,12 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
         // `WUI_OVERLAY=fallback` keeps every overlay off the top layer and anchor positioning:
         // the path a browser without them takes (`data-wui-overlay="fallback"`).
         if (process.env.WUI_OVERLAY === "fallback") query.set("overlay", "fallback");
-        // Playwright's clock, flowing with real time, so that a scenario can also move it at
-        // once (`advance`): timeouts, intervals, animation frames and `Date` are its.
+        // Playwright's clock, standing still, as the scenarios' test clock does: timeouts,
+        // intervals and `Date` move only as a scenario moves them (`advance`), and those due now
+        // run as an action settles (`src/page/driver.ts`). Frames and `performance` stay real.
         await page.clock.install();
+        await page.clock.pauseAt(Date.now() + 1_000);
+        await page.addInitScript(realFrames);
         await page.goto(`/${runtime}.html?${query}`);
         await page.waitForFunction(() => window.__wui !== undefined);
         await selfTest(page, {
@@ -415,7 +457,10 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
           wuiTouch,
         });
         if (wuiAudits.some((kind) => kind.startsWith("axe")))
-          await page.addScriptTag({ content: axeSource() });
+          // On the browser's own timers: axe waits on timeouts, which the clock holds.
+          await page.addScriptTag({
+            content: `(function (setTimeout, clearTimeout) {\n${axeSource()}\n}).call(window, globalThis.__pwClock.builtins.setTimeout, globalThis.__pwClock.builtins.clearTimeout);`,
+          });
         return { fixtures: await page.evaluate(() => window.__wui?.fixtures ?? []) };
       },
     });

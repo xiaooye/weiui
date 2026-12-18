@@ -5,6 +5,7 @@ import {
   commandContains,
   createCommandPaletteController,
   matchesShortcut,
+  storedRecent,
   type WeiUIEvent,
 } from "../index";
 
@@ -132,12 +133,66 @@ describe("command palette: keyboard", () => {
     expect(controller.isOpen()).toBe(true);
   });
 
+  it("runs a command's own onSelect before the palette's", () => {
+    const calls: string[] = [];
+    const own: CommandPaletteItem = {
+      id: "save",
+      label: "Save",
+      onSelect: () => calls.push("own"),
+    };
+    const off: CommandPaletteItem = {
+      id: "off",
+      label: "Off",
+      disabled: true,
+      onSelect: () => calls.push("off"),
+    };
+    const controller = createCommandPaletteController({
+      id: "cp",
+      items: [own, off],
+      onSelect: () => calls.push("palette"),
+    });
+    controller.select(own);
+    controller.select(off);
+    expect(calls).toEqual(["own", "palette"]);
+  });
+
+  it("closes on a press outside, unless the owner prevents it", () => {
+    let open = true;
+    const controller = createCommandPaletteController({
+      id: "cp",
+      items,
+      open: () => open,
+      onOpenChange: (next) => {
+        open = next;
+      },
+    });
+    const event: WeiUIEvent = {
+      defaultPrevented: false,
+      preventDefault() {
+        event.defaultPrevented = true;
+      },
+    };
+    controller.interactOutside(event, (pressed) => pressed.preventDefault?.());
+    expect(open).toBe(true);
+    controller.interactOutside({});
+    expect(open).toBe(false);
+  });
+
   it("does not run a disabled command", () => {
     const { controller, onSelect } = palette({ open: () => true });
     controller.highlight(3);
     controller.getInputProps().listeners?.keydown?.({ key: "Enter" });
     controller.getItemProps(3).listeners?.click?.({});
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("keeps focus in the search field on a press on any command, a disabled one too", () => {
+    const { controller } = palette({ open: () => true });
+    for (const index of [0, 3]) {
+      const press = { preventDefault: vi.fn() };
+      controller.getItemProps(index).listeners?.mousedown?.(press);
+      expect(press.preventDefault).toHaveBeenCalled();
+    }
   });
 
   it("closes on Escape, leaving the key to the page", () => {
@@ -309,10 +364,56 @@ describe("command palette: ARIA", () => {
     });
   });
 
+  it("names each command by its label alone, its shortcut said as its key shortcut", () => {
+    const { controller } = palette();
+    // Listed: Settings (with a shortcut) first under Navigation, then Home.
+    expect(controller.getItemProps(1).attributes).toMatchObject({
+      "aria-label": "Settings",
+      "aria-keyshortcuts": "Meta+,",
+    });
+    expect(controller.getItemProps(0).attributes?.["aria-label"]).toBe("Home");
+    expect(controller.getItemProps(0).attributes?.["aria-keyshortcuts"]).toBeUndefined();
+    const other = createCommandPaletteController({
+      id: "cp",
+      items: [{ id: "save", label: "Save", shortcut: "mod+shift+s" }],
+      platform: "other",
+    });
+    expect(other.getItemProps(0).attributes?.["aria-keyshortcuts"]).toBe("Control+Shift+S");
+    const unknown = createCommandPaletteController({
+      id: "cp",
+      items: [{ id: "save", label: "Save", shortcut: "mod+enter" }],
+    });
+    // Either modifier runs it while the platform is not known: both are said.
+    expect(unknown.getItemProps(0).attributes?.["aria-keyshortcuts"]).toBe(
+      "Control+Enter Meta+Enter",
+    );
+  });
+
   it("names the dialog by default, and points at nothing when nothing matches", () => {
     const { controller } = palette();
     expect(controller.getContentProps().attributes?.["aria-label"]).toBe("Command palette");
     controller.setQuery("zzz");
     expect(controller.getInputProps().attributes?.["aria-activedescendant"]).toBeUndefined();
+  });
+});
+
+describe("command-palette: storedRecent", () => {
+  it("keeps the last five ids under its key, and reads nothing unreadable", () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => kept.get(key) ?? null,
+      setItem: (key: string, value: string) => kept.set(key, value),
+    });
+    const recent = storedRecent("palette");
+    expect(recent.read()).toEqual([]);
+    recent.write(["a", "b", "c", "d", "e", "f"]);
+    expect(localStorage.getItem("palette")).toBe(JSON.stringify(["a", "b", "c", "d", "e"]));
+    expect(storedRecent("palette").read()).toEqual(["a", "b", "c", "d", "e"]);
+    localStorage.setItem("palette", "{not json");
+    expect(recent.read()).toEqual([]);
+    vi.unstubAllGlobals();
+    // No storage (a server): nothing read, nothing thrown.
+    expect(storedRecent("palette").read()).toEqual([]);
+    storedRecent("palette").write(["a"]);
   });
 });

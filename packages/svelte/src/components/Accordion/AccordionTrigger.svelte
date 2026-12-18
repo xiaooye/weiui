@@ -1,26 +1,29 @@
+<!-- Generated from packages/core/src/blueprint/components/accordion.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated a133f64fd8dea6d1 -->
 <script lang="ts">
-import { accordionContext, accordionItemContext } from "./context.ts";
-import type { AccordionTriggerProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import Glyph from "../../binding/Glyph.svelte";
+import { AccordionContext, AccordionItemContext } from "./context.ts";
+import { type AccordionTriggerProps } from "./types.ts";
 
 let {
-  headingLevel = 3,
   disabled,
-  class: className,
+  headingLevel = 3,
   children,
+  class: className,
   ...rest
 }: AccordionTriggerProps = $props();
-
-const accordion = accordionContext.get("AccordionTrigger");
-const item = accordionItemContext.get("AccordionTrigger");
-
-const trigger = $derived(
-  accordion.part((c) => c.getTriggerProps(item.value, disabled ?? item.disabled), rest),
-);
+const root = AccordionContext.get("AccordionTrigger");
+const accordionItem = AccordionItemContext.get("AccordionTrigger");
 </script>
 
 <svelte:element this={`h${headingLevel}`}>
-  <button {...trigger} class={["wui-accordion__trigger", className]}>
-    {@render children?.()}
-    <span class="wui-accordion__icon" aria-hidden="true">▾</span>
+  <button
+    {...partProps(root.controller.getTriggerProps(accordionItem.value, disabled ?? accordionItem.disabled), rest)}
+    class={["wui-accordion__trigger", className]}
+  >
+    {@render children?.()}<span aria-hidden="true" class="wui-accordion__icon">
+      <Glyph name="chevron-down" />
+    </span>
   </button>
 </svelte:element>

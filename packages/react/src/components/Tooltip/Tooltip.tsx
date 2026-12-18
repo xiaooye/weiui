@@ -1,254 +1,215 @@
+// Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 6f933118d03c1a92
 "use client";
-import { createTooltipGroup, type TooltipController, type TooltipGroup } from "@weiui/core";
+import type { TooltipController } from "@weiui/core";
 import {
-  type CSSProperties,
+  type ComponentPropsWithoutRef,
   createContext,
-  type HTMLAttributes,
-  type MutableRefObject,
+  forwardRef,
   type ReactNode,
   useContext,
   useMemo,
   useRef,
-  useState,
 } from "react";
-import { useFloatingMenu } from "../../headless";
-import { TooltipTriggerElement } from "../../headless/components/Tooltip/TooltipTriggerElement";
 import { useTooltip } from "../../headless/components/Tooltip/use-tooltip";
-import {
-  anchoredArrow,
-  arrowSide,
-  useLayerSupport,
-  useOverlayLayer,
-} from "../../headless/hooks/use-overlay-layer";
-import type { FloatingAlign, FloatingSide } from "../../headless/use-floating-menu";
+import { useOverlayNameRef, useTooltipTriggerRef } from "../../headless/hooks/use-diagnostics";
+import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { Portal } from "../Portal";
+import { PopupPortal } from "../../headless/utils/popup-portal";
+import { Slot } from "../../headless/utils/slot";
+import { cn } from "../../utils/cn";
+import { TooltipProviderContext } from "../TooltipProvider/TooltipProvider";
 
-/** The side it opens on; `start` / `end` follow the writing direction. */
-type TooltipSide = FloatingSide;
-type TooltipAlign = FloatingAlign;
-/** The physical side the floating element ended up on. */
-type PhysicalSide = "top" | "right" | "bottom" | "left";
-
-interface TooltipProviderValue {
-  openDelay: number;
-  skipDelayDuration: number;
-  /** What the tooltips under the provider know of one another; none without a provider. */
-  group?: TooltipGroup;
-}
-
-// Default `openDelay: 0` when no provider is used keeps backward
-// compatibility with the pre-provider Tooltip behaviour (no open delay).
-const TooltipProviderContext = createContext<TooltipProviderValue>({
-  openDelay: 0,
-  skipDelayDuration: 300,
-});
-
-export interface TooltipProviderProps {
-  /** Subtree that shares the delay configuration. */
-  children: ReactNode;
-  /** Milliseconds to wait before opening on hover/focus. @default 700 */
-  openDelay?: number;
-  /** Window after closing during which another tooltip opens with no delay. @default 300 */
-  skipDelayDuration?: number;
-}
-
-export function TooltipProvider({
-  children,
-  openDelay = 700,
-  skipDelayDuration = 300,
-}: TooltipProviderProps) {
-  const latest = useRef(skipDelayDuration);
-  latest.current = skipDelayDuration;
-  const [group] = useState(() => createTooltipGroup({ skipDelayDuration: () => latest.current }));
-  return (
-    <TooltipProviderContext.Provider value={{ openDelay, skipDelayDuration, group }}>
-      {children}
-    </TooltipProviderContext.Provider>
-  );
-}
-TooltipProvider.displayName = "TooltipProvider";
-
-/**
- * A new object on every render of the tooltip, so that every part under it renders again and
- * reads the controller afresh.
- */
-interface TooltipContextValue {
-  controller: TooltipController;
-  refs: ReturnType<typeof useFloatingMenu>["refs"];
-  floatingStyles: CSSProperties;
-  arrowRef: MutableRefObject<HTMLElement | null>;
-  arrowData: { x?: number; y?: number } | undefined;
-  placement: string;
-  /** Where it was asked to go, for the browser's anchor positioning. */
-  side: TooltipSide;
-  align: TooltipAlign;
-  offset: number;
-}
-
-const TooltipContext = createContext<TooltipContextValue | null>(null);
-
-function useTooltipContext(): TooltipContextValue {
-  const ctx = useContext(TooltipContext);
-  return requireRoot(ctx, "Tooltip");
-}
+/** What Tooltip gives its parts: a new object each render, so that each reads the controller afresh. */
+const TooltipContext = /* @__PURE__ */ createContext<{
+  readonly controller: TooltipController;
+  readonly side: "top" | "bottom" | "start" | "end" | "left" | "right";
+  readonly align: "start" | "center" | "end";
+  readonly offset: number;
+} | null>(null);
 
 export interface TooltipProps {
-  /** TooltipTrigger / TooltipContent / TooltipArrow sub-components. */
-  children: ReactNode;
-  /** Milliseconds to wait before opening. Overrides the provider value. */
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
+  /**
+   * Milliseconds between the ask to open (hover, focus) and the opening. While it is nothing, the
+   * group's (`group.openDelay()`), else none.
+   */
   openDelay?: number;
-  /** Milliseconds to wait before closing after pointer leaves. @default 0 */
+  /** Milliseconds between the ask to close (leave, blur) and the closing. */
   closeDelay?: number;
-  /** Preferred side of the trigger to position the tooltip on. @default "top" */
-  side?: TooltipSide;
-  /** Alignment along the chosen side. @default "center" */
-  align?: TooltipAlign;
-  /** Distance in pixels between trigger and content. @default 8 */
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** Whether it starts open, while no owner holds its state. */
+  defaultOpen?: boolean;
+  /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
+  side?: "top" | "bottom" | "start" | "end" | "left" | "right";
+  /** Where it lines up along that side. */
+  align?: "start" | "center" | "end";
+  /** The gap between the trigger and it, in pixels. */
   offset?: number;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?: ReactNode | ((scope: { open: ReturnType<TooltipController["isOpen"]> }) => ReactNode);
 }
 
-export function Tooltip({
-  children,
-  openDelay,
-  closeDelay = 0,
-  side = "top",
-  align = "center",
-  offset = 8,
-}: TooltipProps) {
-  const providerValue = useContext(TooltipProviderContext);
-  const controller = useTooltip({
-    openDelay: openDelay ?? providerValue.openDelay,
-    closeDelay,
-    group: providerValue.group,
-  });
-  const arrowRef = useRef<HTMLElement | null>(null);
+export const Tooltip = /* @__PURE__ */ Object.assign(
+  function Tooltip({
+    openDelay,
+    closeDelay = 0,
+    open,
+    defaultOpen = false,
+    side = "top",
+    align = "center",
+    offset = 8,
+    onOpenChange,
+    children,
+    ...rest
+  }: TooltipProps) {
+    const tooltipProvider = useContext(TooltipProviderContext);
+    const controller = useTooltip({
+      id: rest.id,
+      openDelay,
+      closeDelay,
+      open,
+      defaultOpen,
+      onOpenChange,
+      group: tooltipProvider?.controller,
+    });
+    const content =
+      typeof children === "function" ? children({ open: controller.isOpen() }) : children;
+    return (
+      <TooltipContext.Provider value={{ controller, side: side, align: align, offset: offset }}>
+        {content}
+      </TooltipContext.Provider>
+    );
+  },
+  { displayName: "Tooltip" },
+);
 
-  const { refs, floatingStyles, middlewareData, placement } = useFloatingMenu({
-    open: controller.isOpen(),
-    side,
-    align,
-    offsetPx: offset,
-    collisionPadding: 8,
-    arrowRef,
-  });
-
-  return (
-    <TooltipContext.Provider
-      value={{
-        controller,
-        refs,
-        floatingStyles,
-        arrowRef,
-        arrowData: middlewareData.arrow,
-        placement,
-        side,
-        align,
-        offset,
-      }}
-    >
-      {children}
-    </TooltipContext.Provider>
-  );
-}
-Tooltip.displayName = "Tooltip";
-
-export interface TooltipTriggerProps {
-  /** Single child element the tooltip attaches to (hover/focus handlers are cloned onto it). */
-  children: ReactNode;
+/**
+ * The element the tooltip describes: the consumer's own single child (a button, a link), which
+ * takes the trigger's props.
+ */
+export interface TooltipTriggerProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  children?: ReactNode;
 }
 
-export function TooltipTrigger({ children }: TooltipTriggerProps) {
-  const { controller, refs } = useTooltipContext();
-  return (
-    <TooltipTriggerElement controller={controller} setReference={refs.setReference}>
-      {children}
-    </TooltipTriggerElement>
-  );
+/**
+ * The element the tooltip describes: the consumer's own single child (a button, a link), which
+ * takes the trigger's props.
+ */
+export const TooltipTrigger = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, TooltipTriggerProps>(function TooltipTrigger(
+    { "aria-describedby": attrAriaDescribedby, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TooltipContext), "Tooltip", "TooltipTrigger");
+    const controller = root.controller;
+    const triggerRef = useTooltipTriggerRef<HTMLElement>(ref);
+    return (
+      <Slot
+        ref={triggerRef}
+        {...domProps<ComponentPropsWithoutRef<"div">>(
+          controller.getTriggerProps({ describedBy: attrAriaDescribedby }),
+          rest,
+        )}
+        className={className}
+      >
+        {children}
+      </Slot>
+    );
+  }),
+  { displayName: "TooltipTrigger" },
+);
+
+export interface TooltipContentProps
+  extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children" | "inline" | "to"> {
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
+   * In the top layer it is rendered where it is written.
+   */
+  to?: string;
+  /** Render the open content where it is written instead of moving it to `to`. */
+  inline?: boolean;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
-TooltipTrigger.displayName = "TooltipTrigger";
 
-export interface TooltipContentProps extends HTMLAttributes<HTMLDivElement> {
-  /** Tooltip text/content. */
-  children: ReactNode;
-}
+export const TooltipContent = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLSpanElement, TooltipContentProps>(function TooltipContent(
+    { to = "body", inline = false, asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TooltipContext), "Tooltip", "TooltipContent");
+    const controller = root.controller;
+    const contentRef = useRef<HTMLSpanElement>(null);
+    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+      anchored: true,
+      measure: true,
+      side: root.side,
+      align: root.align,
+      offset: root.offset,
+    });
+    const setRef = useMemo(() => mergeRefs<HTMLSpanElement>(ref, contentRef), [ref]);
+    const nameRef = useOverlayNameRef<HTMLSpanElement>("Tooltip", undefined, setRef);
+    if (!controller.isOpen()) return null;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"span">>(controller.getContentProps(), rest),
+      className: cn("wui-tooltip__content", className),
+    } as const;
+    return (
+      <PopupPortal layer={{ native, container: null }}>
+        {asChild ? (
+          <Slot ref={nameRef} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <span ref={nameRef} {...elementProps}>
+            {children}
+          </span>
+        )}
+      </PopupPortal>
+    );
+  }),
+  { displayName: "TooltipContent" },
+);
 
-export function TooltipContent({ children, style, ...props }: TooltipContentProps) {
-  const { controller, refs, floatingStyles, side, align, offset } = useTooltipContext();
-  const isOpen = controller.isOpen();
-  const contentRef = useRef<HTMLDivElement | null>(null);
-  // In the top layer, anchored to the trigger, where the browser can; otherwise through a portal,
-  // placed by Floating UI.
-  const { native, anchored } = useOverlayLayer(contentRef, isOpen, {
-    anchor: () => refs.reference.current as Element | null,
-    side,
-    align,
-    offset,
-  });
-  const setRefs = useMemo(
-    () => mergeRefs<HTMLDivElement>(contentRef, anchored ? undefined : refs.setFloating),
-    [refs.setFloating, anchored],
-  );
-
-  if (!isOpen) return null;
-
-  const content = (
-    <div
-      ref={setRefs}
-      {...domProps(controller.getContentProps(), {
-        ...props,
-        style: anchored ? style : { ...floatingStyles, ...style },
-      })}
-    >
-      {children}
-    </div>
-  );
-  return native ? content : <Portal>{content}</Portal>;
-}
-TooltipContent.displayName = "TooltipContent";
-
-export interface TooltipArrowProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Arrow size in pixels. @default 8 */
+/** An arrow on the edge that faces the trigger, pointing at its middle. */
+export interface TooltipArrowProps
+  extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size"> {
+  /** Its size, in pixels. */
   size?: number;
+  children?: ReactNode;
 }
 
-export function TooltipArrow({ size = 8, style, ...props }: TooltipArrowProps) {
-  const { controller, refs, arrowRef, arrowData, placement, side: asked } = useTooltipContext();
-  const { anchor: anchored } = useLayerSupport();
-  // Anchored by the browser, the arrow points at the trigger's middle on the side asked for.
-  const side = (
-    anchored ? arrowSide(asked, refs.reference.current) : placement.split("-")[0]
-  ) as PhysicalSide;
-  const staticSide: PhysicalSide = (
-    { top: "bottom", right: "left", bottom: "top", left: "right" } as const
-  )[side];
-
-  return (
-    <span
-      ref={(el) => {
-        arrowRef.current = el;
-      }}
-      {...domProps(controller.getArrowProps(), {
-        ...props,
-        style: {
-          position: "absolute",
-          width: size,
-          height: size,
-          background: "inherit",
-          ...(anchored
-            ? anchoredArrow(side, size)
-            : {
-                left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
-                top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
-              }),
-          [staticSide]: `-${size / 2}px`,
-          transform: "rotate(45deg)",
-          ...style,
-        },
-      })}
-    />
-  );
-}
-TooltipArrow.displayName = "TooltipArrow";
+/** An arrow on the edge that faces the trigger, pointing at its middle. */
+export const TooltipArrow = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLSpanElement, TooltipArrowProps>(function TooltipArrow(
+    { size = 8, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TooltipContext), "Tooltip", "TooltipArrow");
+    const controller = root.controller;
+    return (
+      <span
+        ref={ref}
+        {...domProps<
+          ComponentPropsWithoutRef<"span"> & Record<`data-${string}`, string | number | undefined>
+        >(controller.getArrowProps(), { ...rest, "data-arrow-size": size })}
+        className={cn("wui-tooltip__arrow", className)}
+      />
+    );
+  }),
+  { displayName: "TooltipArrow" },
+);

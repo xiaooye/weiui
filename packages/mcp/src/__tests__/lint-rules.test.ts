@@ -84,6 +84,7 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       "<Dialog open={open} onOpenChange={setOpen} />",
       "<Tabs {...props} value={tab} />",
       "<Stepper activeStep={step} />",
+      '<Input aria-label="Code" readOnly value="WUI-42" />',
     ],
   },
   WUI007: {
@@ -163,6 +164,19 @@ describe("usage rules", () => {
     expect(
       lintCode("<Stepper><StepSeparator /></Stepper>", { exports: ["Stepper", "StepSeparator"] }),
     ).toEqual([]);
+  });
+
+  it("takes a part the component renders around its content as holding what is written in it", () => {
+    const dial = '<SpeedDial label="Create"><SpeedDialAction label="Copy" /></SpeedDial>';
+    const childrenIn = (tag: string) => (tag === "SpeedDial" ? ["SpeedDialMenu"] : undefined);
+    expect(lintCode(dial, { childrenIn }).map((w) => w.code)).not.toContain("WUI003");
+    // Without the registry's word for it, the specification's nesting is all the rule has.
+    expect(lintCode(dial).map((w) => w.code)).toContain("WUI003");
+    expect(
+      lintCode('<Tabs><TabsTrigger value="a">A</TabsTrigger></Tabs>', { childrenIn }).map(
+        (w) => w.code,
+      ),
+    ).toContain("WUI003");
   });
 });
 

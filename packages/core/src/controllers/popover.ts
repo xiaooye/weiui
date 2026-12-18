@@ -1,4 +1,5 @@
 import { isPartElement, partSelector, semanticPart, type WeiDOMProps } from "../dom";
+import { type LocalizedOptions, localized, type PopoverStrings, popoverStrings } from "../i18n";
 import { createIds } from "../ids";
 import type { DialogCloseOptions } from "./dialog";
 import {
@@ -8,7 +9,9 @@ import {
 } from "./disclosure";
 import { type Live, live } from "./shared";
 
-export interface PopoverOptions extends Omit<DisclosureOptions, "component"> {
+export interface PopoverOptions
+  extends Omit<DisclosureOptions, "component">,
+    LocalizedOptions<PopoverStrings> {
   /**
    * Whether the popover is modal: the runtime traps focus in its content while it is open. Give an
    * accessor when the owner can change its mind. @default false
@@ -34,6 +37,7 @@ export interface PopoverController extends DisclosureController {
 export function createPopoverController(options: PopoverOptions): PopoverController {
   const base = createDisclosureController({ ...options, component: "popover" });
   const ids = createIds("popover", options.id);
+  const text = localized(popoverStrings, options);
   /**
    * Whether a press landed on this popover's own trigger. The trigger is outside the content, but
    * a press on it is the trigger's: its click toggles the popover. Closing on the press as well
@@ -78,7 +82,7 @@ export function createPopoverController(options: PopoverOptions): PopoverControl
       };
     },
     getCloseProps: (close = {}) => {
-      const label = close.label === undefined ? "Close" : close.label;
+      const label = close.label === undefined ? text.strings().close : close.label;
       return {
         attributes: {
           ...semanticPart("popover", "close"),

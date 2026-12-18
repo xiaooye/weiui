@@ -57,7 +57,7 @@ describe("Popover", () => {
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
-  it("renders content to document.body via Portal", async () => {
+  it("renders content where it is written: the top layer, or fixed by its trigger, lifts it", async () => {
     const { container } = render(
       <Popover>
         <PopoverTrigger>Open</PopoverTrigger>
@@ -69,8 +69,7 @@ describe("Popover", () => {
     );
     await userEvent.setup().click(screen.getByText("Open"));
     const body = screen.getByTestId("body");
-    expect(container.contains(body)).toBe(false);
-    expect(document.body.contains(body)).toBe(true);
+    expect(container.contains(body)).toBe(true);
   });
 
   it("applies floating styles with requested placement", async () => {
@@ -84,8 +83,8 @@ describe("Popover", () => {
     );
     await userEvent.setup().click(screen.getByText("Open"));
     const content = screen.getByTestId("content");
-    // floating-ui assigns inline positioning styles
-    expect(content.style.position).toBe("absolute");
+    // Where the browser has no top layer, Core places it: fixed to the viewport, by its trigger.
+    expect(content.style.position).toBe("fixed");
   });
 });
 

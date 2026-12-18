@@ -57,12 +57,16 @@ jobs:
         run: pnpm check:package
       - name: Component specification matches the controllers
         run: pnpm check:spec
+      - name: Generated components match their blueprints
+        run: pnpm check:generated
       - name: Public API matches its snapshots
         run: pnpm check:api
       - name: Public props and options follow the naming rules
         run: pnpm check:consistency
       - name: Entry points within their size budgets
         run: pnpm check:size
+      - name: One import costs one component (tree-shaking budgets)
+        run: pnpm check:treeshake
       - name: Type-check every package and the docs app
         run: pnpm typecheck
       - name: Run unit, adapter contract and docs tests

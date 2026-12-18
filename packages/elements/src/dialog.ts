@@ -1,84 +1,225 @@
-import { type LayerOptions, layerSupport, lockPageScroll } from "@weiui/core";
-import { createDialogController, type DialogController } from "@weiui/core/controllers";
-import { define } from "./internal/element.js";
-import { OverlayElement, type WuiOverlayEventMap } from "./internal/overlay.js";
+// Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated 05861e97caf43b30
+import { dialogStrings } from "@weiui/core";
+import { createDialogController } from "@weiui/core/controllers";
+import { ask } from "./runtime/asks.js";
+import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { focus } from "./runtime/focus.js";
+import { closeIcon } from "./runtime/glyphs.js";
+import { layer } from "./runtime/layer.js";
+import { binding, ch, ov } from "./runtime/models.js";
+import { outsidePress } from "./runtime/outside.js";
+import { discover } from "./runtime/parts.js";
+import { locale } from "./runtime/provided.js";
+import { advance, el, make, slot, slotted } from "./runtime/render.js";
 
-/** The events `<wui-dialog>` dispatches. */
-export type WuiDialogEventMap = WuiOverlayEventMap;
+/** The events `<wui-dialog>` and its parts dispatch. */
+export interface WuiDialogEventMap extends HTMLElementEventMap {
+  /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
+  "open-change": CustomEvent<boolean>;
+  /**
+   * DialogContent asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
+  /**
+   * DialogContent asks before Escape closes it, dispatched on its element with the DOM event as
+   * its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "escape-key-down": CustomEvent<KeyboardEvent>;
+}
+
+/** Dialog's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "dialog",
+  root: {
+    n: "Dialog",
+    r: (x: X, pl: Place) => {
+      slot(x, pl, "default");
+    },
+    p: { modal: [1, true], id: [2], defaultOpen: [1, false, undefined, "open"] },
+    sl: { default: [] },
+  },
+  parts: {
+    trigger: {
+      n: "DialogTrigger",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "2",
+          { m: ["button", "trigger", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getTriggerProps?.(), ["wui-dialog__trigger"], { d: { type: "button" } });
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      sl: { default: [["button", "trigger", 1]] },
+    },
+    content: {
+      n: "DialogContent",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "4",
+          { m: ["dialog", "content", 1] },
+          (node: Element) => {
+            w(
+              x,
+              node,
+              x.c.getContentProps?.({ onEscapeKeyDown: ask(x, "escape-key-down") }),
+              [
+                "wui-dialog__content",
+                (
+                  {
+                    sm: "wui-dialog__content--sm",
+                    md: "wui-dialog__content--md",
+                    lg: "wui-dialog__content--lg",
+                    full: "wui-dialog__content--full",
+                  } as Record<string, string>
+                )[String(x.p("size") ?? "md")],
+              ],
+              { d: { tabindex: "-1" } },
+            );
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      p: { size: [2, "md"], to: [2, "body"], inline: [1, false] },
+      rf: [["content", 0]],
+      b: [
+        [
+          layer,
+          {
+            mo: (x: X) => x.c.isModal?.(),
+            ls: (x: X) => x.c.isModal?.(),
+            di:
+              (x: X) =>
+              (...a: unknown[]) =>
+                x.c.close?.(...a),
+            bd: "overlay",
+            bp: (x: X) => x.c.getOverlayProps?.(),
+            bc: "wui-dialog__overlay",
+            f: {},
+          },
+        ],
+        [focus, { t: (x: X) => x.c.isModal?.() }],
+        [outsidePress, { i: () => [], k: "interact-outside" }],
+      ],
+      when: (x: X) => x.c.isOpen?.(),
+      sl: { default: [["dialog", "content", 1]] },
+    },
+    overlay: {
+      n: "DialogOverlay",
+      r: (x: X, pl: Place) => {
+        el(x, pl, "6", { m: ["div", "overlay", 1] }, (node: Element) => {
+          w(x, node, x.c.getOverlayProps?.(), ["wui-dialog__overlay"]);
+        });
+      },
+    },
+    title: {
+      n: "DialogTitle",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "7",
+          { m: ["h2", "title", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getTitleProps?.(), ["wui-dialog__title"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      sl: { default: [["h2", "title", 1]] },
+    },
+    description: {
+      n: "DialogDescription",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "9",
+          { m: ["p", "description", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getDescriptionProps?.(), ["wui-dialog__description"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      sl: { default: [["p", "description", 1]] },
+    },
+    close: {
+      n: "DialogClose",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "11",
+          { m: ["button", "close", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getCloseProps?.({ label: slotted(x, "default") ? null : undefined }), [
+              "wui-dialog__close",
+            ]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default", (pl: Place) => {
+              advance(
+                pl,
+                make(x, pl, "13", () => closeIcon(x.s.h.ownerDocument)),
+              );
+            });
+          },
+        );
+      },
+      sl: { default: [["button", "close", 1]] },
+    },
+  },
+  k: ["close", "content", "description", "overlay", "title", "trigger"],
+  models: { open: [1, "open-change", (x: X) => x.c.isOpen?.(), "defaultOpen"] },
+  ctl: (x: X) =>
+    createDialogController({
+      modal: () => x.p("modal"),
+      id: x.s.id(),
+      open: () => ov(x.s, "open"),
+      defaultOpen: x.p("defaultOpen"),
+      onOpenChange: (v: unknown) => ch(x.s, undefined, "open", v),
+      closedContent: "unmounted",
+      locale: () => locale(x.s.h),
+      strings: () => dialogStrings,
+    } as never),
+  pd: discover,
+  cb: binding,
+};
 
 /**
- * `<wui-dialog>`: a trigger (`data-part="trigger"`) that opens a modal dialog
- * (`data-part="content"`), titled by `data-part="title"`, described by `data-part="description"`,
- * closed by `data-part="close"`, over an optional `data-part="overlay"`. Without JavaScript the
- * content shows in place, as an ordinary section of the page, and the trigger does nothing.
- *
- * Content written as a `<dialog data-part="content">` opens with `showModal()` in the top layer
- * where the browser has it: its `::backdrop` dims the page, which is inert behind it, and the
- * overlay stays hidden. Any other content, or a browser without it, opens over the overlay.
+ * `<wui-dialog>`: Dialog, upgraded in place from the HTML a consumer writes (see the README's
+ * reference).
  */
-export class WuiDialogElement extends OverlayElement<DialogController> {
-  protected readonly component = "dialog";
-  #unlock: (() => void) | undefined;
+export class WuiDialogElement extends WuiElement<WuiDialogEventMap> {
+  static override readonly family: Family = family;
 
-  /** Whether it is modal: Tab stays inside, and the page behind does not scroll. Default true. */
-  get modal(): boolean {
-    return this.getAttribute("modal") !== "false";
-  }
-  set modal(modal: boolean) {
-    this.setAttribute("modal", String(modal));
-  }
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
+  declare modal: boolean;
 
-  protected createController(): DialogController {
-    return createDialogController({
-      id: this.baseId,
-      open: () => this.open,
-      onOpenChange: (open) => this.requestOpen(open),
-      modal: () => this.modal,
-      // A nested dialog's Escape bubbles through this one's content, already handled.
-      ignoreHandledEscape: true,
-    });
-  }
-
-  protected render(): void {
-    const c = this.controller;
-    this.patch(this, "root", c.getRootProps());
-    this.patch(this.partOf("trigger"), "trigger", c.getTriggerProps());
-    // In the top layer the dialog's own ::backdrop stands for the overlay.
-    this.patch(
-      this.partOf("overlay"),
-      "overlay",
-      c.getOverlayProps(),
-      this.#topLayer() ? { attributes: { hidden: true } } : {},
-    );
-    this.patch(this.content, "content", c.getContentProps(), this.contentExtras());
-    this.patch(this.partOf("title"), "title", c.getTitleProps());
-    this.patch(this.partOf("description"), "description", c.getDescriptionProps());
-    for (const close of this.partsOf("close")) this.patch(close, "close", this.closeProps(close));
-  }
-
-  /** Whether the content opens as a modal `<dialog>` in the top layer. */
-  #topLayer(): boolean {
-    const content = this.content;
-    return this.modal && content?.localName === "dialog" && layerSupport(content).modal;
-  }
-
-  protected override layerOptions(): LayerOptions {
-    return { modal: this.modal };
-  }
-
-  protected override opened(): void {
-    if (this.modal) this.#unlock ??= lockPageScroll(this.ownerDocument);
-  }
-
-  protected override closed(): void {
-    this.#unlock?.();
-    this.#unlock = undefined;
-  }
-
-  protected override disconnect(): void {
-    this.closed();
-    super.disconnect();
-  }
+  /**
+   * The open now: setting it changes it without an event. Its attribute `open` is where it starts
+   * (the open at first, while it holds its own state).
+   */
+  declare open: boolean;
 }
 
 /** Registers `<wui-dialog>`; safe to call more than once. */

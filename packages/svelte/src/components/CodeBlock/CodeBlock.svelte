@@ -1,0 +1,77 @@
+<!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 84aa22dacf22c944 -->
+<!--
+@component
+Without content it renders the whole block: a header with the language, Copy and Wrap, then the code.
+-->
+<script lang="ts">
+import { createCodeBlockController } from "@weiui/core/ai";
+import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
+import { useWeiUI } from "../../binding/provider.svelte.ts";
+import CodeBlockCode from "./CodeBlockCode.svelte";
+import CodeBlockCopy from "./CodeBlockCopy.svelte";
+import CodeBlockHeader from "./CodeBlockHeader.svelte";
+import CodeBlockLanguage from "./CodeBlockLanguage.svelte";
+import CodeBlockWrap from "./CodeBlockWrap.svelte";
+import { CodeBlockContext } from "./context.ts";
+import { type CodeBlockProps } from "./types.ts";
+
+let {
+  id,
+  code,
+  language,
+  streaming = false,
+  wrap = $bindable(),
+  defaultWrap = false,
+  highlight,
+  copyText,
+  copiedDuration = 2000,
+  onWrapChange,
+  onCopy,
+  children,
+  class: className,
+  ...rest
+}: CodeBlockProps = $props();
+const env = useWeiUI();
+const generatedId = $props.id();
+const wrapModel = ownerModel(
+  () => wrap,
+  (next) => (wrap = next),
+);
+const binding = bindController(
+  () =>
+    createCodeBlockController({
+      id: id ?? generatedId,
+      code: () => code,
+      language: () => language,
+      streaming: () => streaming,
+      wrap: () => wrapModel.current,
+      defaultWrap: defaultWrap,
+      onWrapChange: (next) => {
+        const value = next;
+        wrapModel.set(value);
+        onWrapChange?.(value);
+      },
+      highlight: highlight,
+      copyText: copyText,
+      copiedDuration: copiedDuration,
+      onCopy: onCopy !== undefined ? (text: string) => onCopy?.(text) : undefined,
+      strings: () => env.strings("ai"),
+      locale: () => env.locale(),
+      announcer: env.announcer(),
+      reducedMotion: () => env.reducedMotion(),
+    }),
+  (controller) => controller.dispose(),
+);
+CodeBlockContext.set(binding);
+</script>
+
+<div {...partProps(binding.controller.getRootProps(), rest)} class={[className]}>
+  {#if children}
+    {@render children()}
+  {:else}
+    <CodeBlockHeader>
+      <CodeBlockLanguage /><CodeBlockCopy /><CodeBlockWrap />
+    </CodeBlockHeader><CodeBlockCode />
+  {/if}
+</div>

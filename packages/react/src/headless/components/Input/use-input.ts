@@ -1,8 +1,19 @@
-import { createInputController, type FieldController, type InputController } from "@weiui/core";
+import {
+  createInputController,
+  type FieldController,
+  type InputController,
+  type InputPurpose,
+} from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseInputOptions {
   type?: string;
+  /**
+   * What the input asks for, which picks the keyboard, the Enter key, autofill and correction
+   * for it; by default the one its `type` implies. An attribute given directly still wins.
+   */
+  purpose?: InputPurpose;
   defaultValue?: string;
   /** The value, when the owner holds it. */
   value?: string;
@@ -29,9 +40,12 @@ export interface UseInputOptions {
  */
 export function useInput(options: UseInputOptions): InputController {
   const latest = useLatest(options);
+  const text = useLocalizedOptions("input");
   const [controller] = useCoreController(() =>
     createInputController({
+      ...text,
       type: () => latest.current.type,
+      purpose: () => latest.current.purpose,
       defaultValue: options.defaultValue,
       value: () => latest.current.value,
       maxLength: () => latest.current.maxLength,

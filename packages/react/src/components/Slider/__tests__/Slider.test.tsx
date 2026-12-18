@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { Slider } from "../Slider";
+import { Slider, SliderMark } from "../Slider";
 
 describe("Slider", () => {
   it("renders with role=slider", () => {
@@ -112,14 +112,14 @@ describe("Slider", () => {
     expect(onChange).toHaveBeenCalledWith(0);
   });
 
-  describe("range mode", () => {
-    it("renders two thumbs when mode=range", () => {
-      render(<Slider mode="range" defaultValue={[20, 80]} />);
+  describe("range", () => {
+    it("renders two thumbs when given a pair", () => {
+      render(<Slider defaultValue={[20, 80]} />);
       expect(screen.getAllByRole("slider")).toHaveLength(2);
     });
 
-    it("uses [min, max] as the default range when no defaultValue given", () => {
-      render(<Slider mode="range" min={10} max={90} />);
+    it("takes its thumbs from the pair it is given, within min and max", () => {
+      render(<Slider defaultValue={[10, 90]} min={10} max={90} />);
       const thumbs = screen.getAllByRole("slider");
       expect(thumbs[0]).toHaveAttribute("aria-valuenow", "10");
       expect(thumbs[1]).toHaveAttribute("aria-valuenow", "90");
@@ -128,7 +128,7 @@ describe("Slider", () => {
     it("keyboard moves only the focused thumb and reports pair", async () => {
       const user = userEvent.setup();
       const onRangeChange = vi.fn();
-      render(<Slider mode="range" defaultValue={[20, 80]} onValueChange={onRangeChange} />);
+      render(<Slider defaultValue={[20, 80]} onValueChange={onRangeChange} />);
       const [low, high] = screen.getAllByRole("slider") as [HTMLElement, HTMLElement];
       low.focus();
       await user.keyboard("{ArrowRight}");
@@ -139,7 +139,7 @@ describe("Slider", () => {
     });
 
     it("thumbs use min/max labels when label is provided", () => {
-      render(<Slider mode="range" defaultValue={[10, 90]} label="Price" />);
+      render(<Slider defaultValue={[10, 90]} label="Price" />);
       const thumbs = screen.getAllByRole("slider");
       expect(thumbs[0]).toHaveAttribute("aria-label", "Price minimum");
       expect(thumbs[1]).toHaveAttribute("aria-label", "Price maximum");
@@ -163,8 +163,8 @@ describe("Slider", () => {
       expect(tip?.textContent).toBe("42");
     });
 
-    it("uses formatTooltip to format the displayed value", async () => {
-      render(<Slider defaultValue={42} showTooltip formatTooltip={(v) => `${v}%`} />);
+    it("uses formatValueText to format the displayed value", async () => {
+      render(<Slider defaultValue={42} showTooltip formatValueText={(v) => `${v}%`} />);
       const thumb = screen.getByRole("slider");
       await act(async () => {
         thumb.focus();
@@ -183,13 +183,10 @@ describe("Slider", () => {
 
     it("marks render tick marks with labels", () => {
       const { container } = render(
-        <Slider
-          defaultValue={50}
-          marks={[
-            { value: 0, label: "Low" },
-            { value: 100, label: "High" },
-          ]}
-        />,
+        <Slider defaultValue={50}>
+          <SliderMark value={0}>Low</SliderMark>
+          <SliderMark value={100}>High</SliderMark>
+        </Slider>,
       );
       expect(container.querySelectorAll(".wui-slider__mark").length).toBe(2);
       expect(screen.getByText("Low")).toBeInTheDocument();
@@ -216,8 +213,8 @@ describe("Slider", () => {
       expect(onChange).toHaveBeenCalledWith(30);
     });
 
-    it("aria-valuetext uses formatTooltip when provided", () => {
-      render(<Slider defaultValue={42} formatTooltip={(v) => `${v}%`} />);
+    it("aria-valuetext uses formatValueText when provided", () => {
+      render(<Slider defaultValue={42} formatValueText={(v) => `${v}%`} />);
       expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "42%");
     });
 
@@ -258,7 +255,10 @@ describe("Slider", () => {
     it("marks use logical insetInlineStart under RTL", () => {
       const { container } = render(
         <div dir="rtl">
-          <Slider defaultValue={50} marks={[{ value: 0 }, { value: 100 }]} />
+          <Slider defaultValue={50}>
+            <SliderMark value={0} />
+            <SliderMark value={100} />
+          </Slider>
         </div>,
       );
       const marks = container.querySelectorAll<HTMLElement>(".wui-slider__mark");

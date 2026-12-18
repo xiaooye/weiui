@@ -1,4 +1,5 @@
 import { createTreeViewController, type TreeViewController, type TreeViewNode } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics, useUniqueValues } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -17,7 +18,7 @@ export interface UseTreeViewOptions<Node extends TreeViewNode> {
   selectionMode?: "single" | "multiple";
   /** The chosen node of a single selection. */
   selected?: string;
-  onSelect?: (id: string) => void;
+  onSelectedChange?: (id: string) => void;
   /** The nodes chosen at first in a multiple selection, when the tree holds them itself. */
   defaultSelectedIds?: readonly string[];
   /** The nodes chosen in a multiple selection, when the owner holds them. */
@@ -26,7 +27,7 @@ export interface UseTreeViewOptions<Node extends TreeViewNode> {
   /** Each node carries a tri-state checkbox. */
   checkboxes?: boolean;
   /** Brings the children of a branch marked `hasChildren` when it first opens. */
-  loadChildren?: (node: Node) => Promise<Node[]>;
+  loadChildren?: (node: Node) => Promise<readonly Node[]>;
   /** The tree's accessible name. */
   label?: string;
 }
@@ -42,12 +43,14 @@ export function useTreeView<Node extends TreeViewNode>(
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("TreeView", options, [
     ["expanded", "onExpandedChange"],
-    ["selected", "onSelect"],
+    ["selected", "onSelectedChange"],
     ["selectedIds", "onSelectedIdsChange"],
   ]);
   useUniqueValues("TreeView", "node", options.nodes, nodeIds);
+  const text = useLocalizedOptions("treeView");
   const [controller] = useCoreController(() =>
     createTreeViewController<Node>({
+      ...text,
       id: options.id ?? generatedId,
       defaultExpanded: options.defaultExpanded,
       defaultSelectedIds: options.defaultSelectedIds,
@@ -56,7 +59,7 @@ export function useTreeView<Node extends TreeViewNode>(
       onExpandedChange: (next) => latest.current.onExpandedChange?.([...next]),
       selectionMode: () => latest.current.selectionMode ?? "single",
       selected: () => latest.current.selected,
-      onSelect: (id) => latest.current.onSelect?.(id),
+      onSelectedChange: (id) => latest.current.onSelectedChange?.(id),
       selectedIds: () => latest.current.selectedIds,
       onSelectedIdsChange: (next) => latest.current.onSelectedIdsChange?.([...next]),
       checkboxes: () => latest.current.checkboxes ?? false,

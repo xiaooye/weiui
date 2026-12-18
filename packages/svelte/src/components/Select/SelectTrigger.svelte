@@ -1,26 +1,32 @@
+<!-- Generated from packages/core/src/blueprint/components/select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 83ae8825c5adb3e6 -->
 <script lang="ts">
-import { createAttachmentKey } from "svelte/attachments";
-import { selectContext } from "./context.ts";
-import type { SelectTriggerProps } from "./types.ts";
+import { fieldValidityProps, formFieldInvalid } from "@weiui/core";
+import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { FieldContext } from "../Field/context.ts";
+import { FormContext } from "../Form/context.ts";
+import { SelectContext } from "./context.ts";
+import { type SelectTriggerProps } from "./types.ts";
 
-let { class: className, children, ...rest }: SelectTriggerProps = $props();
-
-const select = selectContext.get("SelectTrigger");
-const attach = createAttachmentKey();
-// One function for the life of the part: a new one would detach and attach again on every change.
-const register = (element: HTMLElement) => {
-  select.trigger = element;
-  return () => {
-    select.trigger = undefined;
-  };
-};
-
-// Focus stays here as the list opens (the APG combobox pattern): the trigger takes the keys and
-// points at the highlighted option with `aria-activedescendant`.
-const props = $derived({
-  ...select.part((c) => c.getTriggerProps(), rest),
-  [attach]: register,
-});
+let { children, child, class: className, ...rest }: SelectTriggerProps = $props();
+const root = SelectContext.get("SelectTrigger");
+const fieldContext = FieldContext.optional();
+const formContext = FormContext.optional();
 </script>
 
-<button {...props} class={["wui-select__trigger", className]}>{@render children?.()}</button>
+{#if child}
+  {@render child({ props: { ...partProps(fieldValidityProps(root.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, root.name)), { disabled: root.disabled, ...rest }), ...attachment((element) => {
+  root.triggerElement = element as HTMLElement;
+  return () => {
+  root.triggerElement = null;
+  };
+  }), class: ["wui-select__trigger", className] } })}
+{:else}
+  <button
+    {...partProps(fieldValidityProps(root.controller.getTriggerProps(), fieldContext?.controller, formFieldInvalid(formContext?.controller, root.name)), { disabled: root.disabled, ...rest })}
+    bind:this={root.triggerElement}
+    class={["wui-select__trigger", className]}
+  >
+    {@render children?.()}
+  </button>
+{/if}

@@ -14,6 +14,10 @@ Primitives for structuring movement through your app — in-page tabs, hierarchi
 
 ## Breadcrumb
 
+<Runtimes name="Breadcrumb" />
+
+<RuntimeTabs component="Breadcrumb" />
+
 Hierarchical "you are here" trail. The root renders as `<nav aria-label="Breadcrumb">`. Supports collapse via `<BreadcrumbEllipsis>` when a trail is too deep to fit.
 
 <Preview label="Breadcrumb">
@@ -52,12 +56,6 @@ For deep hierarchies, collapse everything except the first and last two segments
 
 The ellipsis accepts `onClick` and can expand into a Menu showing the collapsed crumbs.
 
-### Breadcrumb props
-
-| Component         | Prop      | Type       | Description                                     |
-|-------------------|-----------|------------|-------------------------------------------------|
-| `BreadcrumbItem`  | `active`  | `boolean`  | Current page — sets `aria-current="page"`       |
-
 ### Breadcrumb accessibility
 
 - Wrapped in `<nav aria-label="Breadcrumb">` for screen-reader discovery.
@@ -67,7 +65,13 @@ The ellipsis accepts `onClick` and can expand into a Menu showing the collapsed 
 
 ---
 
+<ApiReference component="Breadcrumb" />
+
 ## Tabs
+
+<Runtimes name="Tabs" />
+
+<RuntimeTabs component="Tabs" />
 
 In-page content switcher. Supports horizontal + vertical orientation, arrow-key roving focus with optional loop, and controlled / uncontrolled state.
 
@@ -95,8 +99,8 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 ```tsx
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@weiui/react";
 
-<Tabs defaultValue="profile">
-  <TabsList orientation="vertical">
+<Tabs defaultValue="profile" orientation="vertical">
+  <TabsList>
     <TabsTrigger value="profile">Profile</TabsTrigger>
     <TabsTrigger value="security">Security</TabsTrigger>
     <TabsTrigger value="billing">Billing</TabsTrigger>
@@ -111,13 +115,7 @@ Arrow-key axis follows orientation: Left/Right for horizontal, Up/Down for verti
 
 ### Tabs props
 
-| Component     | Prop              | Type                              | Default         | Description                                 |
-|---------------|-------------------|-----------------------------------|-----------------|---------------------------------------------|
-| `Tabs`        | `defaultValue`    | `string`                          | —               | Uncontrolled initial active tab             |
-| `Tabs`        | `value`           | `string`                          | —               | Controlled active tab                       |
-| `Tabs`        | `onValueChange`   | `(value: string) => void`         | —               | Fires when the active tab changes           |
-| `TabsList`    | `orientation`     | `"horizontal" \| "vertical"`      | `"horizontal"`  | Arrow-key axis                              |
-| `TabsList`    | `loop`            | `boolean`                         | `true`          | Arrow wrap at ends                          |
+<ApiReference component="Tabs" />
 
 ### Tabs keyboard + accessibility
 
@@ -131,7 +129,11 @@ Arrow-key axis follows orientation: Left/Right for horizontal, Up/Down for verti
 
 ## Menu
 
-Floating action menu anchored to a trigger. Rendered through a Portal with Floating UI positioning. Supports checkbox and radio items, separators, labels, and keyboard shortcuts.
+<Runtimes name="Menu" />
+
+<RuntimeTabs component="Menu" />
+
+Floating action menu anchored to a trigger. Shown in the top layer (portaled where there is none) and placed by Core. Supports checkbox and radio items, separators, labels, and keyboard shortcuts.
 
 <Preview label="Menu">
   <MenuDemo />
@@ -168,15 +170,11 @@ import { Menu, MenuTrigger, MenuContent, MenuItem } from "@weiui/react";
 </Menu>
 ```
 
-Menu falls back to another side if it collides with the viewport — Floating UI handles flip + shift out of the box.
+Menu falls back to another side if it collides with the viewport — flip and shift are built in.
 
 ### Menu props
 
-| Prop        | Type                                                    | Default      | Description                                    |
-|-------------|---------------------------------------------------------|--------------|------------------------------------------------|
-| `side`      | `"top" \| "bottom" \| "start" \| "end" \| "left" \| "right"` | `"bottom"` | Preferred placement; `start`/`end` follow the writing direction |
-| `align`     | `"start" \| "center" \| "end"`                          | `"start"`    | Alignment along the trigger edge               |
-| `offset`    | `number`                                                | `4`          | Gap between trigger and content in px          |
+<ApiReference component="Menu" />
 
 ### Menu accessibility + keyboard
 
@@ -185,11 +183,15 @@ Menu falls back to another side if it collides with the viewport — Floating UI
 - Typeahead: press any letter to jump to the next item whose label starts with it.
 - Disabled items are skipped.
 - Escape closes.
-- Content is rendered through `Portal` so it never clips inside scrolling ancestors.
+- Content is shown in the top layer (portaled where there is none) so it never clips inside scrolling ancestors.
 
 ---
 
 ## Pagination
+
+<Runtimes name="Pagination" />
+
+<RuntimeTabs component="Pagination" />
 
 Paged navigation for long lists. Supports controlled current page, configurable sibling + boundary counts, and compact / default variants.
 
@@ -208,13 +210,7 @@ const [page, setPage] = useState(1);
 
 ### Pagination props
 
-| Prop        | Type                         | Default  | Description                                           |
-|-------------|------------------------------|----------|-------------------------------------------------------|
-| `page`      | `number`                     | —        | Current 1-indexed page                                |
-| `totalPages`   | `number`                  | —        | Total number of pages                                 |
-| `onPageChange` | `(page: number) => void`  | —        | Fires when the user picks a page                      |
-| `siblingCount` | `number`                  | `1`      | Pages shown on each side of the current page          |
-| `showFirstLast` | `boolean`                | `false`  | Render first/last page jump buttons                   |
+<ApiReference component="Pagination" />
 
 ### Pagination accessibility
 
@@ -225,6 +221,10 @@ const [page, setPage] = useState(1);
 ---
 
 ## AppBar
+
+<Runtimes name="AppBar" />
+
+<RuntimeTabs component="AppBar" />
 
 Top-of-page chrome with a title, optional toolbar, and sticky behaviour. Renders as `<header role="banner">` when used as the page-level AppBar.
 
@@ -247,14 +247,15 @@ import { AppBar, Button } from "@weiui/react";
 
 ### AppBar props
 
-| Prop      | Type                                   | Default       | Description                                  |
-|-----------|----------------------------------------|---------------|----------------------------------------------|
-| `position` | `"static" \| "sticky" \| "fixed"`      | `"sticky"`    | Positioning mode                             |
-| `color`   | `"surface" \| "primary" \| "transparent"` | `"surface"` | Background treatment                          |
+<ApiReference component="AppBar" />
 
 ---
 
 ## BottomNav
+
+<Runtimes name="BottomNav" />
+
+<RuntimeTabs component="BottomNav" />
 
 Mobile-first bottom navigation. Five-icon limit, one active at a time, designed for thumb reach.
 
@@ -278,7 +279,13 @@ const [tab, setTab] = useState("home");
 
 ---
 
+<ApiReference component="BottomNav" />
+
 ## SpeedDial
+
+<Runtimes name="SpeedDial" />
+
+<RuntimeTabs component="SpeedDial" />
 
 A floating action button (FAB) that expands into a cluster of secondary actions. Ideal for "compose", "add new", or quick shortcuts on mobile.
 
@@ -287,21 +294,30 @@ A floating action button (FAB) that expands into a cluster of secondary actions.
 </Preview>
 
 ```tsx
-import { SpeedDial } from "@weiui/react";
+import { SpeedDial, SpeedDialAction } from "@weiui/react";
 import { Plus, Edit, Share } from "@weiui/icons/react";
 
-<SpeedDial
-  icon={<Plus />}
-  actions={[
-    { id: "edit", label: "Edit", icon: <Edit />, onClick: () => console.log("edit") },
-    { id: "share", label: "Share", icon: <Share />, onClick: () => console.log("share") },
-  ]}
-/>
+<SpeedDial icon={<Plus />}>
+  <SpeedDialAction label="Edit" onClick={() => console.log("edit")}>
+    <Edit />
+  </SpeedDialAction>
+  <SpeedDialAction label="Share" onClick={() => console.log("share")}>
+    <Share />
+  </SpeedDialAction>
+</SpeedDial>
+
+// Controlled: open / onOpenChange; closeDelay (ms) sets how long a hover dial waits before closing
 ```
 
 ---
 
+<ApiReference component="SpeedDial" />
+
 ## Link
+
+<Runtimes name="Link" />
+
+<RuntimeTabs component="Link" />
 
 Styled anchor with optional external-link semantics.
 
@@ -318,10 +334,7 @@ import { Link } from "@weiui/react";
 
 ### Link props
 
-| Prop        | Type         | Default | Description                                                 |
-|-------------|--------------|---------|-------------------------------------------------------------|
-| `external`  | `boolean`    | `false` | Adds `target="_blank"` and `rel="noopener noreferrer"`      |
-| `href`      | `string`     | —       | Destination                                                 |
+<ApiReference component="Link" />
 
 ---
 
@@ -346,7 +359,7 @@ import { NavLink } from "react-router-dom";
 </Button>
 ```
 
-The router controls navigation (prefetch, scroll restoration, nested layouts) while WeiUI contributes the visual and a11y contract.
+The router controls navigation (prefetch, scroll restoration, nested layouts) while WeiUI contributes the visual and a11y contract. With `asChild`, the child keeps its own content and no external-link icon is added; whether a link is external is told from `Link`'s own `href` only.
 
 ---
 

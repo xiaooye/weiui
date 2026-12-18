@@ -1,49 +1,59 @@
-import { behaviorScenarios, scenarioCases } from "@weiui/scenarios";
-import { afterEach, describe, expect, it } from "vitest";
-import { createElementsDriver } from "./driver";
-import { elementsFixtures } from "./fixtures";
-
-/** The components Elements ships: the scenarios it runs are theirs. */
-const SHIPPED = new Set([
-  "Accordion",
-  "Checkbox",
-  "Combobox",
-  "Dialog",
-  "Menu",
-  "Popover",
-  "Select",
-  "Switch",
-  "Tabs",
-  "Tooltip",
-]);
-
-/**
- * Scenarios Elements fails today for a reason outside this package, by `Component/id`, with one
- * line of reason. Each still runs, as a test expected to fail: once it passes, the run fails, and
- * the line comes out of this list.
+/*
+ * The shared behavior scenarios (`@weiui/scenarios`) run in each family's own file
+ * (`families/*.test.ts`, `html/*.test.ts`, through `run.ts`). This file checks they all run: every
+ * scenario component is an element or HTML, has its file, and has each fixture it mounts.
  */
-const knownFailures: Record<string, string> = {};
+import { behaviorScenarios } from "@weiui/scenarios";
+import { describe, expect, it } from "vitest";
+import { elementsFixtures } from "./fixtures";
+import { elementOf, PART_OF, TAGS } from "./run";
 
-const driver = createElementsDriver();
-afterEach(() => driver.cleanup());
+declare global {
+  interface ImportMeta {
+    /** Vite's: the text of the modules a pattern matches, by path. */
+    glob(
+      pattern: string,
+      options: { readonly query: "?raw"; readonly import: "default"; readonly eager: true },
+    ): Record<string, string>;
+  }
+}
 
-const cases = scenarioCases(knownFailures).filter((each) => SHIPPED.has(each.component));
+/** The text of each family's and each HTML component's test file, by path. */
+const files = {
+  families: import.meta.glob("./families/**/*.test.ts", {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  }),
+  html: import.meta.glob("./html/*.test.ts", { query: "?raw", import: "default", eager: true }),
+};
 
-for (const component of SHIPPED)
-  describe(`behavior: ${component}`, () => {
-    for (const { scenario, knownFailure } of cases.filter((each) => each.component === component)) {
-      if (knownFailure === undefined) it(scenario.title, () => scenario.run(driver));
-      else
-        it.fails(`${scenario.title} — known failure: ${knownFailure}`, () => scenario.run(driver));
-    }
-  });
+/** What each test file of `files[dir]` runs, by the call it makes: `familyTests("Accordion")`. */
+const runIn = (dir: keyof typeof files, call: string): string[] =>
+  Object.values(files[dir]).flatMap((text) =>
+    [...text.matchAll(new RegExp(`${call}\\("(\\w+)"\\)`, "g"))].map((found) => found[1] as string),
+  );
+
+const named = [...new Set(behaviorScenarios.map(({ component }) => component))];
 
 describe("behavior scenarios: wiring", () => {
-  it("every component Elements ships has scenarios, and Elements has each fixture they mount", () => {
-    const shipped = behaviorScenarios.filter(({ component }) => SHIPPED.has(component));
-    expect(shipped.map(({ component }) => component).sort()).toEqual([...SHIPPED].sort());
+  it("every scenario component is an element or HTML, and every element is in a scenario", () => {
+    const elements = named.map(elementOf);
+    expect(elements.filter((name) => name !== null && !(name in TAGS))).toEqual([]);
+    const covered = new Set([...elements, ...Object.keys(PART_OF)]);
+    expect(Object.keys(TAGS).filter((name) => !covered.has(name))).toEqual([]);
+  });
+
+  it("every element has its file, and every component written as HTML its own", () => {
+    expect(runIn("families", "familyTests").sort()).toEqual(Object.keys(TAGS).sort());
+    expect(runIn("html", "htmlTests").sort()).toEqual(
+      named.filter((name) => elementOf(name) === null).sort(),
+    );
+  });
+
+  it("Elements has each fixture the scenarios mount", () => {
     const mounted = new Set(
-      shipped.flatMap(({ scenarios }) => scenarios.map((each) => each.fixture)),
+      behaviorScenarios.flatMap(({ scenarios }) => scenarios.map((each) => each.fixture)),
     );
     expect([...mounted].filter((name) => !(name in elementsFixtures))).toEqual([]);
   });

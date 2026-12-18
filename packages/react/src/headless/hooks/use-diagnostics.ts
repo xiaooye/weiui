@@ -3,6 +3,7 @@ import { type Ref, useEffect, useMemo, useRef } from "react";
 import {
   checkAccessibleName,
   checkControlLabel,
+  checkOverlayName,
   checkTooltipTrigger,
   warnDuplicate,
   warnDuplicates,
@@ -192,6 +193,23 @@ export function useAccessibleNameRef<Node extends HTMLElement>(
   // With `asChild` the element is the consumer's own, and it checks itself if it is a WeiUI part.
   return useDiagnosticRef<Node>((element) => {
     if (!asChild) checkAccessibleName(element, component);
+  }, outer);
+}
+
+/**
+ * A ref for an overlay's content: WUI102 when a dialog (a `<dialog>`, or `role` dialog or
+ * alertdialog) is attached with no accessible name. `titlePart` is the part that names it, if the
+ * component has one. (Added 2026-12-17, for generated overlays.)
+ */
+export function useOverlayNameRef<Node extends HTMLElement>(
+  component: string,
+  titlePart: string | undefined,
+  outer?: Ref<Node>,
+): Ref<Node> | undefined {
+  return useDiagnosticRef<Node>((element) => {
+    const role = element.getAttribute("role");
+    if (element.tagName === "DIALOG" || role === "dialog" || role === "alertdialog")
+      checkOverlayName(element, component, titlePart);
   }, outer);
 }
 

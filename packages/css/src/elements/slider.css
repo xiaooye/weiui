@@ -5,6 +5,9 @@
     align-items: center;
     inline-size: 100%;
     min-block-size: var(--wui-size-target);
+    /* Room for the thumb's touch area (a --wui-size-target square centred on it) at either end of
+       the track, so it never sticks out of the slider, and so never widens the page. */
+    padding-inline: calc(var(--wui-size-target) / 2);
     touch-action: none;
     user-select: none;
     cursor: pointer;
@@ -40,10 +43,12 @@
       var(--wui-elevation-2),
       inset 0 1px 0 0 oklch(from var(--wui-color-primary-foreground) l c h / 0.15);
   }
+  /* The thumb's touch area: a --wui-size-target square centred on it, out of the layout. The
+     slider's padding along the track keeps it inside the slider at either end. */
   .wui-slider__thumb::before {
     content: "";
     position: absolute;
-    inset: -12px;
+    inset: min(0px, calc((100% - var(--wui-size-target)) / 2));
   }
   .wui-slider__thumb:focus-visible {
     outline: 3px solid var(--wui-color-ring);
@@ -100,6 +105,8 @@
     block-size: 160px;
     min-inline-size: var(--wui-size-target);
     min-block-size: auto;
+    padding-inline: 0;
+    padding-block: calc(var(--wui-size-target) / 2);
   }
   .wui-slider--vertical .wui-slider__track {
     inline-size: 6px;

@@ -24,7 +24,11 @@ describe("componentFacts", () => {
 
   it("takes stability, class and runtimes from the registry", () => {
     const facts = componentFacts("Heading");
-    expect(facts).toMatchObject({ status: "stable", portability: "A", runtimes: ["react"] });
+    expect(facts).toMatchObject({
+      status: "stable",
+      portability: "A",
+      runtimes: ["react", "vue", "svelte"],
+    });
     expect(componentFacts("Editor")?.status).toBe("ecosystem");
     expect(componentFacts("nope")).toBeUndefined();
   });

@@ -88,4 +88,17 @@ describe("buildRegistry", () => {
     expect(stepper?.exports).toEqual(expect.arrayContaining(["Stepper", "Step", "StepSeparator"]));
     rmSync(dir, { recursive: true, force: true });
   });
+
+  it("reads off the blueprints which parts a component renders around its content", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    buildRegistry({ outDir: dir });
+    const record = (name: string) =>
+      JSON.parse(readFileSync(join(dir, `${name}.json`), "utf-8")) as RegistryComponentSchema;
+    expect(record("SpeedDial").childrenIn).toEqual({ SpeedDial: ["SpeedDialMenu"] });
+    expect(record("Tabs").childrenIn).toBeUndefined();
+    // A component whose folder is named for its parts' prefix has its own record, not the folder's.
+    expect(record("Stepper").compound).toEqual(["Step", "StepSeparator"]);
+    expect(existsSync(join(dir, "Step.json"))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
 });

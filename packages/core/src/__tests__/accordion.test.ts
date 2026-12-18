@@ -125,12 +125,15 @@ describe("accordion: a closed panel", () => {
     expect(styled.getContentProps("one").attributes).toMatchObject({
       "data-state": "closed",
       inert: true,
+      // Out of the landmarks too: Firefox lists an inert region by its name.
+      "aria-hidden": "true",
     });
     expect(styled.getContentProps("one").attributes).not.toHaveProperty("hidden");
     styled.toggle("one");
     expect(styled.getContentProps("one").attributes).toMatchObject({
       "data-state": "open",
       inert: false,
+      "aria-hidden": undefined,
     });
   });
 
@@ -150,5 +153,29 @@ describe("ids", () => {
     expect(spaced).not.toMatch(/\s/);
     expect(spaced).not.toBe(ids.part("content", "billing%20address"));
     expect(ids.part("content", "plain")).toBe("a-content-plain");
+  });
+});
+
+describe("setItemOpen", () => {
+  it("opens or closes one item as its header would, and only when it changes", () => {
+    const onValueChange = vi.fn();
+    const accordion = createAccordionController({ id: "a", type: "multiple", onValueChange });
+    accordion.setItemOpen("one", undefined);
+    expect(onValueChange).not.toHaveBeenCalled();
+    accordion.setItemOpen("one", true);
+    expect(accordion.isExpanded("one")).toBe(true);
+    expect(onValueChange).toHaveBeenLastCalledWith(["one"]);
+    accordion.setItemOpen("one", true);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    accordion.setItemOpen("one", false);
+    expect(accordion.isExpanded("one")).toBe(false);
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+  });
+
+  it("in a single accordion, opening one closes the other", () => {
+    const accordion = createAccordionController({ id: "a", defaultValue: ["one"] });
+    accordion.setItemOpen("two", true);
+    expect(accordion.isExpanded("one")).toBe(false);
+    expect(accordion.isExpanded("two")).toBe(true);
   });
 });

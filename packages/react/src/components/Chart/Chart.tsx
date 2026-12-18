@@ -1,5 +1,5 @@
 "use client";
-import { forwardRef, type ReactNode, useEffect, useState } from "react";
+import { forwardRef, type ReactNode } from "react";
 import {
   Area,
   Bar,
@@ -23,6 +23,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useEnvironment } from "../../headless/hooks/use-environment";
+import { useStrings } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 import { EmptyState } from "../EmptyState";
 import { VisuallyHidden } from "../VisuallyHidden";
@@ -43,24 +45,31 @@ const AXIS_TICK_STYLE = { fill: "var(--wui-color-muted-foreground)", fontSize: 1
 const GRID_STROKE = "var(--wui-color-border)";
 const BRUSH_STROKE = "var(--wui-color-primary)";
 
-/** SSR-safe matchMedia hook for prefers-reduced-motion. */
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener?.("change", update);
-    return () => mq.removeEventListener?.("change", update);
-  }, []);
-  return reduced;
-}
+/** Whether the reader asked for less motion: `false` on the server and until hydrated. */
+const usePrefersReducedMotion = () => useEnvironment("reducedMotion");
 
 interface DataTableProps {
   columns: string[];
   rows: (string | number)[][];
   caption?: string;
+}
+
+/**
+ * Each item with a key from its name: the name, numbered by how many items of that name came
+ * before it, so that two points of one name stay apart and a point keeps its key as others are
+ * added or removed around it.
+ */
+function keyedByName<Item>(
+  items: readonly Item[],
+  nameOf: (item: Item) => unknown,
+): { key: string; item: Item }[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const name = String(nameOf(item));
+    const count = (seen.get(name) ?? 0) + 1;
+    seen.set(name, count);
+    return { key: `${count}:${name}`, item };
+  });
 }
 
 function ChartDataTable({ columns, rows, caption }: DataTableProps) {
@@ -78,12 +87,10 @@ function ChartDataTable({ columns, rows, caption }: DataTableProps) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-            <tr key={i}>
-              {row.map((cell, j) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                <td key={j}>{cell}</td>
+          {keyedByName(rows, (row) => row[0]).map(({ key, item: row }) => (
+            <tr key={key}>
+              {columns.map((column, j) => (
+                <td key={column}>{row[j]}</td>
               ))}
             </tr>
           ))}
@@ -161,7 +168,7 @@ export interface ChartProps {
   yAxisFormatter?: AxisFormatter;
   /** Render a Recharts Brush under the plot for zoom / pan. */
   showBrush?: boolean;
-  /** Node rendered when `data` is empty. Defaults to `<EmptyState title="No data" ... />`. */
+  /** Node rendered when `data` is empty. Defaults to an `EmptyState` with the strings table's `chart` text. */
   emptyState?: ReactNode;
   /** Replace the default tooltip. Pass `null` to remove it. */
   tooltip?: ReactNode;
@@ -197,18 +204,19 @@ interface EmptyShellProps {
   description?: ReactNode;
   className?: string;
   emptyState?: ReactNode;
-  defaultTitle: string;
-  defaultDescription: string;
 }
 
 const EmptyShell = forwardRef<HTMLDivElement, EmptyShellProps>(
-  ({ title, description, className, emptyState, defaultTitle, defaultDescription }, ref) => (
-    <div ref={ref} className={cn("wui-chart", className)}>
-      {title && <div className="wui-chart__title">{title}</div>}
-      {description && <div className="wui-chart__description">{description}</div>}
-      {emptyState ?? <EmptyState title={defaultTitle} description={defaultDescription} />}
-    </div>
-  ),
+  ({ title, description, className, emptyState }, ref) => {
+    const { strings } = useStrings("chart");
+    return (
+      <div ref={ref} className={cn("wui-chart", className)}>
+        {title && <div className="wui-chart__title">{title}</div>}
+        {description && <div className="wui-chart__description">{description}</div>}
+        {emptyState ?? <EmptyState title={strings.empty} description={strings.emptyDescription} />}
+      </div>
+    );
+  },
 );
 EmptyShell.displayName = "ChartEmptyShell";
 
@@ -252,15 +260,7 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
     const animated = !reduced;
     const stackId = resolveStackId(stacked);
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
@@ -324,15 +324,7 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
@@ -399,15 +391,7 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
     const animated = !reduced;
     const stackId = resolveStackId(stacked);
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, xKey)}>
@@ -483,15 +467,7 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper
@@ -517,9 +493,8 @@ export const PieChart = forwardRef<HTMLDivElement, PieChartProps>(
             label
             isAnimationActive={animated}
           >
-            {data.map((_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-              <Cell key={i} fill={colors[i % colors.length]} />
+            {keyedByName(data, (point) => point.name).map(({ key }, i) => (
+              <Cell key={key} fill={colors[i % colors.length]} />
             ))}
           </Pie>
           {resolveTooltip(tooltip, valueFormatter)}
@@ -574,15 +549,7 @@ export const RadarChart = forwardRef<HTMLDivElement, RadarChartProps>(
     const reduced = usePrefersReducedMotion();
     const animated = !reduced;
     if (!data || data.length === 0) {
-      return (
-        <EmptyShell
-          ref={ref}
-          {...rest}
-          emptyState={emptyState}
-          defaultTitle="No data"
-          defaultDescription="There is nothing to display in this chart yet."
-        />
-      );
+      return <EmptyShell ref={ref} {...rest} emptyState={emptyState} />;
     }
     return (
       <ChartWrapper ref={ref} {...rest} dataTable={buildTable(data, dataKeys, angleKey)}>

@@ -1,9 +1,1 @@
-{
-  "chromium-reflow": {
-    "react": {
-      "ai-source-card": {
-        "reflow:clipped:span (source-card host) \"docs.example.com\"": "text cut off [ai-source-card | SourceCard/button-when-no-url after step 1]"
-      }
-    }
-  }
-}
+{}

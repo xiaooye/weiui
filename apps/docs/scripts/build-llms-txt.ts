@@ -6,7 +6,15 @@ import {
   IMPORT_SUBPATHS,
   renderSpec,
 } from "../../../packages/mcp/src/component-facts";
+import { buildDocs } from "../../../packages/mcp/src/docs-build";
+import { describeServer } from "../../../packages/mcp/src/http";
 import { buildRegistryRecords } from "./build-registry";
+import { STATIC_ENDPOINTS } from "./build-static-endpoints";
+
+// `src` is CommonJS under tsx and this folder an ES-module scope: take the exports from either shape.
+const agentReadiness = await import("../src/lib/agent-readiness");
+const { AGENT_PATHS } =
+  (agentReadiness as { default?: typeof agentReadiness }).default ?? agentReadiness;
 
 /**
  * Build `llms.txt` (short index) and `llms-full.txt` (inlined docs) per
@@ -18,9 +26,11 @@ export interface BuildLlmsTxtOptions {
   outDir: string;
   /** Absolute URL root for generated links (e.g. "https://ui.wei-dev.com"). */
   siteUrl: string;
+  /** The MCP server's tool names, as `tools/list` gives them; without them the line names none. */
+  mcpTools?: readonly string[];
 }
 
-interface DocPage {
+export interface DocPage {
   title: string;
   description: string;
   body: string;
@@ -45,6 +55,10 @@ const FOUNDATION_SLUGS = new Set([
   "cli",
   "changelog",
   "ai-guide",
+  "theming",
+  "ai-components",
+  "accessibility-statement",
+  "browser-support",
 ]);
 
 function walk(dir: string): string[] {
@@ -98,10 +112,13 @@ function extractDescription(raw: string): string {
     .trim();
 }
 
-/** Strip MDX-specific JSX + imports so the body is plain markdown. */
+/** A fenced code block, whole: its text is code, not MDX, and stays as written. */
+const FENCE = /^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
+
+/** Strip MDX-specific JSX + imports so the body is plain markdown; fenced code is left alone. */
 function stripMdxJsx(raw: string): string {
-  return (
-    raw
+  const prose = (text: string) =>
+    text
       // Drop `import ... from "...";` lines.
       .replace(/^import\s+[^\n]*$/gm, "")
       // Drop multi-line `<Preview ...>...</Preview>` blocks (including
@@ -112,11 +129,16 @@ function stripMdxJsx(raw: string): string {
       .replace(/<[A-Z][A-Za-z0-9]*(?:\s[^<>]*?)?\/>/g, "")
       // Drop single-line `<Component ...>` / `</Component>` bracket noise for
       // capitalized tags the MDX compiler would render as React components.
-      .replace(/<\/?[A-Z][A-Za-z0-9]*(?:\s[^<>]*)?>/g, "")
-      // Collapse runs of blank lines.
-      .replace(/\n{3,}/g, "\n\n")
-      .trim()
-  );
+      .replace(/<\/?[A-Z][A-Za-z0-9]*(?:\s[^<>]*)?>/g, "");
+  let out = "";
+  let last = 0;
+  for (const fence of raw.matchAll(FENCE)) {
+    out += prose(raw.slice(last, fence.index)) + fence[0];
+    last = fence.index + fence[0].length;
+  }
+  out += prose(raw.slice(last));
+  // Collapse runs of blank lines.
+  return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
 /** The components a docs page is the source of: its own, or each `## Name` section of a grouped page. */
@@ -130,14 +152,15 @@ function coveredComponents(raw: string, segments: string[]): string[] {
     );
 }
 
-function readDocs(): DocPage[] {
+/** Every documentation page, read from its MDX source, sorted by URL. */
+export function readDocs(): DocPage[] {
   const files = walk(DOCS_ROOT);
   const pages: DocPage[] = [];
   for (const file of files) {
     const raw = readFileSync(file, "utf-8");
     const rel = relative(DOCS_ROOT, file)
       .replace(/\\/g, "/")
-      .replace(/\/page\.mdx$/, "");
+      .replace(/(^|\/)page\.mdx$/, "");
     const href = rel === "" ? "/docs" : `/docs/${rel}`;
     const title = extractTitle(raw);
     const description = extractDescription(raw);
@@ -151,27 +174,67 @@ function readDocs(): DocPage[] {
   return pages.sort((a, b) => a.href.localeCompare(b.href));
 }
 
-function renderSmall(pages: DocPage[], siteUrl: string): string {
+/** What each bundled offline file is, for the index the CLI's `docs` command and the MCP resources serve. */
+function offlineDocsSection(): string[] {
+  const names = [...buildDocs().keys()].sort();
+  const components = names.filter((name) => name.startsWith("components/"));
+  const others = names.filter((name) => !name.startsWith("components/"));
+  const out = [
+    "## Offline Markdown",
+    "",
+    `The command-line tool bundles one Markdown file per component and a few guides: no network needed. Print one with \`npx weiui docs <name>\`; the MCP server serves the same files as \`weiui://docs/...\` resources.`,
+    "",
+  ];
+  for (const name of others) {
+    const id = name.replace(/\.md$/, "");
+    out.push(`- \`npx weiui docs ${id}\` (${name})`);
+  }
+  out.push(
+    "",
+    `Components (${components.length}), each \`npx weiui docs <Name>\` (\`components/<Name>.md\`):`,
+    "",
+  );
+  out.push(
+    components.map((name) => name.replace(/^components\//, "").replace(/\.md$/, "")).join(", "),
+  );
+  out.push("");
+  return out;
+}
+
+function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly string[]): string {
   const components = pages.filter((p) => p.kind === "component");
   const foundations = pages.filter((p) => p.kind === "foundation");
+  const guides = pages.filter((p) => p.kind === "guide" && p.href !== "/docs");
+  const runtimeStarts = guides.filter((p) => p.href.startsWith("/docs/getting-started/"));
+  const otherGuides = guides.filter((p) => !p.href.startsWith("/docs/getting-started/"));
+  const line = (page: DocPage) => {
+    const desc = page.description ? ` — ${page.description}` : "";
+    return `- [${page.title}](${siteUrl}${page.href})${desc}`;
+  };
   const out: string[] = [];
 
   out.push("# WeiUI");
   out.push("");
   out.push(
-    "> Accessibility-first React component library with three consumption tiers (CSS-only, headless, styled). WCAG AAA enforced. OKLCH tokens. MIT license.",
+    "> An accessible design system for React, Vue, Svelte and Web Components on one framework-neutral core: components, CSS and design tokens, AI interface components, and machine-readable metadata for coding agents. One npm package, `@weiui/react` and the other runtimes as subpaths. WCAG-driven: contrast checked by construction, 44 px targets, keyboard behaviour tested in four runtimes. MIT license.",
   );
   out.push("");
   out.push("## Getting started");
   out.push("");
   out.push(`- [Installation](${siteUrl}/docs/installation)`);
   out.push(`- [Quick start](${siteUrl}/docs/getting-started)`);
+  for (const page of runtimeStarts) out.push(line(page));
   out.push(`- [Component overview](${siteUrl}/docs/components)`);
   out.push("");
   out.push("## Import rules");
   out.push("");
-  out.push('- Default: `import { Button } from "@weiui/react"`');
-  out.push("- Heavy components use subpaths:");
+  out.push(
+    '- React: `import { Button } from "@weiui/react"`; Vue: `@weiui/vue`; Svelte: `@weiui/svelte`; Web Components: `@weiui/elements`. One package, every runtime a subpath.',
+  );
+  out.push(
+    '- Styles: `import "@weiui/tokens/tokens.css"; import "@weiui/css";` once (AI components also `@weiui/css/ai.css`).',
+  );
+  out.push("- Heavy and AI components use subpaths:");
   const bySubpath = new Map<string, string[]>();
   for (const [name, subpath] of Object.entries(IMPORT_SUBPATHS))
     bySubpath.set(subpath, [...(bySubpath.get(subpath) ?? []), name]);
@@ -181,20 +244,36 @@ function renderSmall(pages: DocPage[], siteUrl: string): string {
     "- Style with `wui-*` class names or component variants. Never emit Tailwind utilities in consumer code.",
   );
   out.push("");
-  out.push(`## Components (${components.length})`);
+  out.push(`## Components (${components.length} pages)`);
   out.push("");
-  for (const page of components) {
-    const desc = page.description ? ` — ${page.description}` : "";
-    out.push(`- [${page.title}](${siteUrl}${page.href})${desc}`);
-  }
+  for (const page of components) out.push(line(page));
   out.push("");
   out.push("## Foundations");
   out.push("");
-  for (const page of foundations) {
-    const desc = page.description ? ` — ${page.description}` : "";
-    out.push(`- [${page.title}](${siteUrl}${page.href})${desc}`);
-  }
+  for (const page of foundations) out.push(line(page));
   out.push("");
+  out.push("## Guides");
+  out.push("");
+  for (const page of otherGuides) out.push(line(page));
+  out.push("");
+  out.push("## Machine-readable");
+  out.push("");
+  out.push(
+    `- [llms-full.txt](${siteUrl}/llms-full.txt) — every page above inlined, each component with its specification`,
+  );
+  out.push(
+    `- [registry index](${siteUrl}/registry/index.json) — one JSON record per component: \`${siteUrl}/registry/<Name>.json\``,
+  );
+  for (const endpoint of STATIC_ENDPOINTS)
+    out.push(`- [${endpoint.url.slice(1)}](${siteUrl}${endpoint.url}) — ${endpoint.about}`);
+  const tools = mcpTools.length > 0 ? ` (tools: ${mcpTools.join(", ")})` : "";
+  out.push(
+    `- MCP server: \`npx -y @weiui/mcp\`${tools}; the same server remotely, no sign-in: ${siteUrl}${AGENT_PATHS.mcp} (Streamable HTTP, described by ${siteUrl}${AGENT_PATHS.serverCard})`,
+    `- Every documentation page as Markdown: append \`.md\` to its URL (${siteUrl}/docs/installation.md) or request it with \`Accept: text/markdown\``,
+    `- [API catalog](${siteUrl}${AGENT_PATHS.apiCatalog}) — every machine-readable entry point above (RFC 9727); [agent skills](${siteUrl}${AGENT_PATHS.skillsIndex})`,
+  );
+  out.push("");
+  out.push(...offlineDocsSection());
   return out.join("\n");
 }
 
@@ -202,7 +281,7 @@ function renderSmall(pages: DocPage[], siteUrl: string): string {
  * The specification facts of each component the page documents, in one fixed layout, ahead of
  * the page text: status line, import line, parts tree, options.
  */
-function specBlocks(page: DocPage): string[] {
+export function specBlocks(page: DocPage): string[] {
   const records = new Map(buildRegistryRecords().map((record) => [record.name, record]));
   const out: string[] = [];
   for (const name of page.covers) {
@@ -262,7 +341,11 @@ export function buildLlmsTxt(opts: BuildLlmsTxtOptions): void {
   mkdirSync(outDir, { recursive: true });
   const pages = readDocs();
   // Written with the internal unit names like the pages; published with the public ones.
-  writeFileSync(join(outDir, "llms.txt"), publicText(renderSmall(pages, siteUrl)), "utf-8");
+  writeFileSync(
+    join(outDir, "llms.txt"),
+    publicText(renderSmall(pages, siteUrl, opts.mcpTools ?? [])),
+    "utf-8",
+  );
   writeFileSync(join(outDir, "llms-full.txt"), publicText(renderFull(pages, siteUrl)), "utf-8");
 }
 
@@ -275,6 +358,7 @@ const isMain =
 if (isMain) {
   const siteUrl = process.env.SITE_URL ?? "https://ui.wei-dev.com";
   const outDir = join(process.cwd(), "public");
-  buildLlmsTxt({ outDir, siteUrl });
+  const { tools } = await describeServer();
+  buildLlmsTxt({ outDir, siteUrl, mcpTools: tools.map((tool) => tool.name) });
   console.log(`Wrote llms.txt + llms-full.txt to ${outDir}`);
 }

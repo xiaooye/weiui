@@ -1,10 +1,10 @@
-import { Button, type CommandItem, CommandPalette } from "@weiui/react";
+import { Button, CommandPalette, type CommandPaletteItem } from "@weiui/react";
 import { useState } from "react";
 
 export default function App() {
   const [open, setOpen] = useState(false);
   const [ran, setRan] = useState("");
-  const items: CommandItem[] = ["Go to Home", "Open Settings", "Sign out"].map((label) => ({
+  const items: CommandPaletteItem[] = ["Go to Home", "Open Settings", "Sign out"].map((label) => ({
     id: label,
     label,
     group: "Commands",

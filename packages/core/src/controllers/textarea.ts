@@ -1,4 +1,5 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import { type LocalizedOptions, localized, type TextareaStrings, textareaStrings } from "../i18n";
 import { createStore } from "../store";
 import { type FieldController, fieldControlProps } from "./field";
 import { textValueOf } from "./input";
@@ -8,7 +9,7 @@ export interface TextareaState {
   /** What the textarea holds, as far as the controller has been told. */
   value: string;
 }
-export interface TextareaOptions {
+export interface TextareaOptions extends LocalizedOptions<TextareaStrings> {
   defaultValue?: string;
   /** The owner's value, for an owner that holds it: what is shown, whatever has been typed. */
   value?: () => string | undefined;
@@ -59,6 +60,7 @@ export interface TextareaController extends Controller<TextareaState> {
 
 export function createTextareaController(options: TextareaOptions = {}): TextareaController {
   const store = createStore<TextareaState>({ value: options.defaultValue ?? "" });
+  const text = localized(textareaStrings, options);
   const field = () => live(options.field);
   const getValue = () => options.value?.() ?? store.getState().value;
   const setValue = (value: string) => {
@@ -77,8 +79,7 @@ export function createTextareaController(options: TextareaOptions = {}): Textare
     isInvalid,
     isDisabled,
     getCountText: () => {
-      const max = live(options.maxLength);
-      return `${getValue().length}${max === undefined ? "" : ` / ${max}`}`;
+      return text.strings().count(getValue().length, live(options.maxLength), text.format());
     },
     fit: ({ scrollHeight, lineHeight, paddingY, borderY }) => {
       const least = minRows() * lineHeight + paddingY + borderY;

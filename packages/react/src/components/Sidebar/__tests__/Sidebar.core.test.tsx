@@ -1,14 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarItem,
-  SidebarSubMenu,
-  SidebarTrigger,
-} from "../Sidebar";
+import { SidebarSubMenu } from "../../SidebarSubMenu";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarTrigger } from "../Sidebar";
 
 describe("Sidebar on Core: what the runtime wires", () => {
   it("points its trigger at the sidebar it collapses", () => {
@@ -92,13 +86,15 @@ describe("Sidebar on Core: what the runtime wires", () => {
     expect(link).not.toHaveAttribute("type");
   });
 
-  it("renders items and groups outside any Sidebar, never collapsed", () => {
-    render(
-      <SidebarGroup>
-        <SidebarItem data-testid="item">Home</SidebarItem>
-      </SidebarGroup>,
-    );
-    expect(screen.getByRole("group")).toBeInTheDocument();
-    expect(screen.getByTestId("item")).not.toHaveAttribute("title");
+  it("asks for a Sidebar around its items and groups (WUI101)", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() =>
+      render(
+        <SidebarGroup>
+          <SidebarItem>Home</SidebarItem>
+        </SidebarGroup>,
+      ),
+    ).toThrow(/WUI101/);
+    vi.restoreAllMocks();
   });
 });

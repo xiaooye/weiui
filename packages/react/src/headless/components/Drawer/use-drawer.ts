@@ -5,6 +5,8 @@ import {
   type DrawerSide,
   type SwipeDismissController,
 } from "@weiui/core";
+import { readEnvironment } from "@weiui/core/environment";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -25,8 +27,7 @@ export interface UseDrawerOptions {
 
 /** Whether the reader asked for less motion: then nothing follows a drag. */
 export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+  return readEnvironment("reducedMotion");
 }
 
 /**
@@ -37,8 +38,10 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
   const generatedId = useId("drawer");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("Drawer", options, [["open", "onOpenChange"]]);
+  const text = useLocalizedOptions("dialog");
   const [controller] = useCoreController(() =>
     createDrawerController({
+      ...text,
       id: options.id ?? generatedId,
       defaultOpen: options.defaultOpen,
       open: () => latest.current.open,

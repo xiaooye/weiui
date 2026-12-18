@@ -36,7 +36,7 @@ export function MobileNav() {
         </TooltipTrigger>
         <TooltipContent>Menu</TooltipContent>
       </Tooltip>
-      <Drawer open={open} onOpenChange={setOpen} side="left">
+      <Drawer open={open} onOpenChange={setOpen} side="end">
         <DrawerContent aria-label="Navigation" className="wui-docs-mobile-nav">
           <DrawerHeader>
             <Heading level={2} className="wui-docs-mobile-nav__title">

@@ -3,6 +3,7 @@ import {
   createDatePickerController,
   type DatePickerController,
 } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useId } from "../../hooks/use-id";
 
@@ -12,9 +13,9 @@ export interface UseDatePickerOptions {
   /** "single" for a date, "range" for a span. @default "single" */
   mode?: "single" | "range";
   /** The chosen date at first, when the picker holds it itself. */
-  defaultValue?: Date;
+  defaultValue?: Date | null;
   /** The chosen date, when the owner holds it. */
-  value?: Date;
+  value?: Date | null;
   /** Called with the date a choice asks for; `null` when it is cleared. */
   onValueChange?: (date: Date | null) => void;
   /** The chosen span, when the owner holds it, in range mode. */
@@ -29,9 +30,9 @@ export interface UseDatePickerOptions {
   /** Offers a button that clears the date. */
   clearable?: boolean;
   /** The earliest date that can be chosen; typed dates are held to it too. */
-  minDate?: Date;
+  min?: Date;
   /** The latest date that can be chosen; typed dates are held to it too. */
-  maxDate?: Date;
+  max?: Date;
   /** Rules out any other date; typed dates are held to it too. */
   isDateDisabled?: (date: Date) => boolean;
 }
@@ -43,8 +44,10 @@ export interface UseDatePickerOptions {
 export function useDatePicker(options: UseDatePickerOptions): DatePickerController {
   const generatedId = useId("date-picker");
   const latest = useLatest(options);
+  const text = useLocalizedOptions("datePicker", options.locale);
   const [controller] = useCoreController(() =>
     createDatePickerController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       mode: () => latest.current.mode ?? "single",
@@ -55,10 +58,9 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,
-      locale: () => latest.current.locale,
       clearable: () => latest.current.clearable ?? false,
-      min: () => latest.current.minDate,
-      max: () => latest.current.maxDate,
+      min: () => latest.current.min,
+      max: () => latest.current.max,
       isDateDisabled: (date) => latest.current.isDateDisabled?.(date) === true,
     }),
   );

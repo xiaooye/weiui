@@ -1,4 +1,4 @@
-@layer wui-base {
+@layer wui-docs {
   .wui-preview {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-lg);
@@ -76,7 +76,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-color-swatch {
     inline-size: 100%;
     padding: var(--wui-spacing-3);
@@ -112,7 +112,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-pm-tabs {
     border: 1px solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);

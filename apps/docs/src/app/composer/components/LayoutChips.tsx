@@ -107,7 +107,7 @@ function StackChips({ node, onUpdate }: ChipsProps) {
   const gapRaw = typeof node.props.gap === "number" ? node.props.gap : Number(node.props.gap ?? 2);
   const gap = Number.isFinite(gapRaw) ? gapRaw : 2;
 
-  const onDirectionChange = (v: string | string[]) => {
+  const onDirectionChange = (v: string | readonly string[]) => {
     const next = Array.isArray(v) ? v[0] : v;
     if (next === "row" || next === "column") {
       onUpdate({ ...node.props, direction: next });

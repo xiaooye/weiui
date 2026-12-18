@@ -2,16 +2,13 @@ import type { CatalogEntry } from "../../registry-catalog";
 
 /**
  * Group C's registry catalog entries (`src/registry-catalog.ts` spreads them in): category,
- * portability, runtimes and status of each component, by its registry name (§5.2). React only this
- * round (D20); every one is a preview until the other runtimes follow.
+ * portability and status of each component, by its registry name (§5.2). Every one is a preview.
  */
-const reactOnly = { react: true, vue: false, svelte: false, elements: false } as const;
-
 const entry = (
   name: string,
   category: CatalogEntry["category"],
   portability: CatalogEntry["portability"],
-): CatalogEntry => ({ name, category, portability, frameworks: reactOnly, status: "preview" });
+): CatalogEntry => ({ name, category, portability, status: "preview" });
 
 export const activityCatalog: readonly CatalogEntry[] = [
   entry("ToolCall", "composite", "C"),

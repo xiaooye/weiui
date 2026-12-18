@@ -4,7 +4,6 @@ import {
   type PromptAttachment,
   type PromptAttachmentsController,
 } from "@weiui/core/ai";
-import { useEffect } from "react";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../../../headless/hooks/use-diagnostics";
 import { useId } from "../../../../headless/hooks/use-id";
@@ -62,9 +61,5 @@ export function usePromptAttachments(
       onRetry: (id) => latest.current.onRetry?.(id),
     }),
   );
-  const held = options.attachments;
-  useEffect(() => {
-    if (held !== undefined) controller.syncAttachments(held);
-  }, [controller, held]);
   return controller;
 }

@@ -1,0 +1,3 @@
+WuiSpeedDialElement	value
+WuiSpeedDialEventMap	type
+defineSpeedDial	value

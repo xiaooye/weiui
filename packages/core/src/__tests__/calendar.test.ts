@@ -412,6 +412,8 @@ describe("calendar: ARIA and data", () => {
       role: "grid",
       "aria-labelledby": title?.id,
     });
+    // The month shown is said as it turns, as the APG date picker's heading is.
+    expect(title).toMatchObject({ "aria-live": "polite" });
   });
 
   it("names the grid by the month itself where the header offers choices instead of a title", () => {
@@ -485,5 +487,36 @@ describe("calendar: ARIA and data", () => {
       scope: "col",
       abbr: "Sun",
     });
+  });
+});
+
+describe("calendar: following the owner's date", () => {
+  it("moves the tab stop and the month to a date the owner changed, and only then", () => {
+    let held: Date | undefined = day(2025, 2, 14);
+    const controller = calendar({ value: () => held });
+    expect(tabStop(controller)).toBe("2025-03-14");
+    // The keyboard moves the tab stop; the owner's unchanged date leaves it there.
+    controller.focusDay(day(2025, 2, 16));
+    controller.followValue();
+    expect(tabStop(controller)).toBe("2025-03-16");
+    // A date typed elsewhere, in another month: the calendar goes there.
+    held = day(2025, 4, 20);
+    controller.followValue();
+    expect(controller.getState()).toMatchObject({ year: 2025, month: 4 });
+    expect(tabStop(controller)).toBe("2025-05-20");
+    // No date: nothing to follow.
+    held = undefined;
+    controller.followValue();
+    expect(tabStop(controller)).toBe("2025-05-20");
+  });
+
+  it("follows the date a runtime hands over, as it would the owner's", () => {
+    const controller = calendar({ defaultValue: day(2025, 2, 14) });
+    controller.focusDay(day(2025, 2, 16));
+    controller.followValue(null);
+    expect(tabStop(controller)).toBe("2025-03-16");
+    controller.followValue(day(2025, 6, 4));
+    expect(controller.getState()).toMatchObject({ year: 2025, month: 6 });
+    expect(tabStop(controller)).toBe("2025-07-04");
   });
 });

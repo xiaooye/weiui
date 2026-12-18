@@ -21,6 +21,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
@@ -102,25 +103,32 @@ const MessageListInner = forwardRef<HTMLDivElement, MessageListProps>(
     const scroller = useRef<HTMLDivElement | null>(null);
     const content = useRef<HTMLDivElement | null>(null);
     const mergedRoot = useMemo(() => mergeRefs(ref, root), [ref]);
-    const controller = useMessageList(
-      {
-        id,
-        label,
-        labelledBy,
-        count,
-        total,
-        moreHistory,
-        loadingHistory,
-        historyThreshold,
-        stickThreshold,
-        announce,
-        onLoadHistory,
-        onStuckChange,
-        onRequestVisible,
-        onLeave,
-      },
-      (direction) => leaveFrom(root.current, direction),
-    );
+    const controller = useMessageList({
+      id,
+      label,
+      labelledBy,
+      count,
+      total,
+      moreHistory,
+      loadingHistory,
+      historyThreshold,
+      stickThreshold,
+      announce,
+      onLoadHistory,
+      onStuckChange,
+      onRequestVisible,
+      onLeave: onLeave ?? ((direction) => leaveFrom(root.current, direction)),
+    });
+
+    // After every render, once the messages' own effects have run; a sync only when what it
+    // compares changed, since a sync with nothing new would forget a pending `prepending()`.
+    const synced = useRef<string | undefined>(undefined);
+    useLayoutEffect(() => {
+      const now = `${count}\u0000${loadingHistory ?? false}`;
+      if (synced.current === now) return;
+      synced.current = now;
+      controller.sync();
+    });
 
     // Growth of the messages, and of the view: Core says where the scroller goes.
     useEffect(() => {

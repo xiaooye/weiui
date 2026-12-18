@@ -1,7 +1,17 @@
 import { semanticPart, type WeiAttributeValue, type WeiDOMProps } from "../dom";
 import { createIds } from "../ids";
+import { watchFormReset } from "../overlay";
 import { createStore } from "../store";
-import { baseController, type Controller, joinIds, keyIs, live, prevent } from "./shared";
+import type { FieldController } from "./field";
+import {
+  baseController,
+  type Controller,
+  joinIds,
+  keyIs,
+  type Live,
+  live,
+  prevent,
+} from "./shared";
 
 export interface ChoiceState {
   checked: boolean;
@@ -35,11 +45,20 @@ export interface ChoiceOptions {
    * A switch has no mixed state, and ignores this.
    */
   indeterminate?: () => boolean | undefined;
-  /** Give an accessor when the owner can change it. */
-  disabled?: boolean | (() => boolean);
-  /** Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes. */
-  invalid?: boolean | (() => boolean);
+  /** Give an accessor when the owner can change it. Without a say, its field's. */
+  disabled?: Live<boolean | undefined>;
+  /**
+   * Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes.
+   * Without a verdict, its field's.
+   */
+  invalid?: Live<boolean | undefined>;
   onCheckedChange?: (checked: boolean) => void;
+  /**
+   * The field the choice sits in: its input takes the field's control ID (the field's label points
+   * at it), its disabled state and validity while the owner says nothing of them, and the IDs that
+   * describe the field (`describedBy`).
+   */
+  field?: Live<FieldController | undefined>;
 }
 /** What else, besides the choice itself, describes its native input (`getInputProps`). */
 export interface ChoiceInputParts {
@@ -92,14 +111,15 @@ function checkedOf(target: unknown): boolean | undefined {
 
 export function createChoiceController(options: ChoiceOptions): ChoiceController {
   const { component } = options;
-  const ids = () => createIds(component, live(options.id) ?? "");
+  const field = () => live(options.field);
+  const ids = () => createIds(component, field()?.getIds().control ?? live(options.id) ?? "");
   const initial: ChoiceState = {
     checked: options.defaultChecked ?? false,
     indeterminate: options.defaultIndeterminate ?? false,
   };
   const store = createStore<ChoiceState>(initial);
-  const disabled = () => live(options.disabled) ?? false;
-  const invalid = () => live(options.invalid) ?? false;
+  const disabled = () => live(options.disabled) ?? field()?.getStatus().disabled ?? false;
+  const invalid = () => live(options.invalid) ?? field()?.getStatus().hasError ?? false;
   const isChecked = () => options.checked?.() ?? store.getState().checked;
   const isIndeterminate = () =>
     component === "checkbox" && (options.indeterminate?.() ?? store.getState().indeterminate);
@@ -181,7 +201,7 @@ export function createChoiceController(options: ChoiceOptions): ChoiceController
         parts.describedBy?.before,
         parts.description ? own.part("desc") : undefined,
         parts.error ? own.part("error") : undefined,
-        parts.describedBy?.after,
+        parts.describedBy?.after ?? field()?.describedBy(),
       );
       return {
         attributes: {
@@ -228,4 +248,55 @@ export function createSwitchController(
   options: Omit<ChoiceOptions, "component">,
 ): ChoiceController {
   return createChoiceController({ ...options, component: "switch" });
+}
+
+/** The native input a choice renders, as far as a reset of its form touches it. */
+export interface ChoiceInputElement extends Element {
+  checked: boolean;
+  defaultChecked: boolean;
+  indeterminate: boolean;
+}
+
+/**
+ * Keeps a checkbox or switch over a native input in step with a reset of the input's form. The
+ * controller renders the input's checked state, so the browser's own reset would not reach the
+ * controller: the form's `reset` puts the controller's own state back to its default, and the
+ * input with it. A state the owner holds stays as the owner has it, input included. A reset a
+ * listener before this one cancelled leaves both alone. Follows the form the input belongs to now;
+ * returns what stops it.
+ */
+export function watchChoiceReset(
+  controller: ChoiceController,
+  input: ChoiceInputElement | null | undefined,
+): () => void {
+  return watchFormReset(input, () =>
+    resetChoiceInput(controller.reset, controller.isChecked, controller.isIndeterminate, input),
+  );
+}
+
+/**
+ * What a form reset does to a checkbox or switch over a native input (the step `watchChoiceReset`
+ * takes on each reset; a blueprint's `formReset` calls it with the controller's methods, added
+ * 2026-12-17): the controller's own state goes back to its default, and the input shows what the
+ * choice shows after it. A state the owner holds stays, input included.
+ */
+export function resetChoiceInput(
+  reset: () => void,
+  isChecked: () => boolean,
+  isIndeterminate: () => boolean,
+  element: ChoiceInputElement | HTMLElement | null | undefined,
+): void {
+  // A runtime holds its elements as elements: the one given is the choice's input.
+  if (element === null || element === undefined || !("checked" in element)) return;
+  const input = element as ChoiceInputElement;
+  reset();
+  const checked = isChecked();
+  // The browser resets the input after this event, to its `checked` attribute: for a state the
+  // controller holds that is its default already, for one the owner holds the owner's first
+  // value, not its current one. So the attribute is set to what the choice shows, and the reset
+  // lands there; the input is set directly too, in case the reset has happened already.
+  if (input.defaultChecked !== checked) input.defaultChecked = checked;
+  input.checked = checked;
+  // A reset leaves the input's mixed state alone; the choice's may have changed.
+  input.indeterminate = isIndeterminate();
 }

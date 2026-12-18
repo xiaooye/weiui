@@ -1,4 +1,11 @@
-@layer wui-base {
+/*
+ * Layers. The library declares `wui-reset, wui-tokens, wui-theme, wui-base, wui-elements,
+ * wui-utilities`. The site's own chrome lives in `wui-docs`, which is declared after them and so
+ * wins over a component's defaults: an application styles the components it uses, as any consumer's
+ * CSS does. Only typography for raw content (`.wui-prose`, fonts, code blocks) stays in `wui-base`,
+ * below the components, so that a component placed inside prose keeps its own look.
+ */
+@layer wui-docs {
   /* Smooth anchor scrolling with header-aware offset */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -100,7 +107,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   /* Mobile nav drawer — shown via MobileNav on sub-768px */
   .wui-docs-mobile-nav {
     inline-size: min(20rem, 85vw);
@@ -117,6 +124,13 @@
     overflow-y: auto;
     padding-block: var(--wui-spacing-4);
   }
+  /* The primary links are a list of destinations, not a row of actions: start-aligned, in the
+     text colour, like the sidebar below them. */
+  .wui-docs-mobile-nav__primary .wui-button {
+    justify-content: flex-start;
+    color: var(--wui-color-foreground);
+    font-weight: var(--wui-font-weight-medium);
+  }
   .wui-docs-mobile-nav__primary {
     padding-inline: var(--wui-spacing-4);
     padding-block-end: var(--wui-spacing-4);
@@ -126,7 +140,7 @@
   /* mobile-nav body sidebar override moved to @layer wui-elements at end of file */
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-code-block {
     position: relative;
   }
@@ -164,7 +178,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   /* Shared shell for tool pages (Playground / Composer / Themes) */
   .wui-tool-shell {
     padding-inline: var(--wui-spacing-6);
@@ -513,6 +527,9 @@
   }
   .wui-docs-toc__list {
     border-inline-start: 1px solid var(--wui-color-border);
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
   .wui-docs-toc__link {
     display: block;
@@ -611,7 +628,6 @@
     letter-spacing: -0.015em;
   }
   .wui-prose h1 {
-    font-family: var(--wui-font-family-display);
     font-size: var(--wui-font-size-4xl);
     line-height: 1.15;
     margin-block: 0 var(--wui-spacing-6);
@@ -762,7 +778,7 @@
   }
 }
 
-@layer wui-base {
+@layer wui-docs {
   .wui-landing-hero {
     padding-block: calc(var(--wui-spacing-12) * 2) var(--wui-spacing-12);
     position: relative;
@@ -819,7 +835,7 @@
  * always apply and the docs sidebar renders at viewport top, always
  * visible, with chrome that doesn't match the grid layout.
  */
-@layer wui-elements {
+@layer wui-docs {
   .wui-docs-sidebar {
     position: sticky;
     inset-block-start: calc(var(--wui-spacing-3) * 2 + 36px + 1px);
@@ -912,5 +928,29 @@
   .wui-tool-palette__section--templates .wui-accordion__trigger[aria-expanded="true"] {
     color: var(--wui-color-primary);
     background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
+  }
+}
+
+/* The generated API reference and the per-runtime example tabs */
+@layer wui-docs {
+  .wui-api {
+    margin-block: var(--wui-spacing-6);
+  }
+  .wui-api__summary {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-api__required {
+    color: var(--wui-color-muted-foreground);
+    font-size: 0.85em;
+  }
+  .wui-api td[data-generated="true"] {
+    color: var(--wui-color-muted-foreground);
+  }
+  .wui-runtime-tabs {
+    margin-block: var(--wui-spacing-4);
+  }
+  .wui-runtime-tabs__origin {
+    color: var(--wui-color-muted-foreground);
+    font-size: var(--wui-font-size-sm);
   }
 }

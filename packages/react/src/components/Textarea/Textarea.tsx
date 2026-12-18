@@ -1,121 +1,198 @@
+// Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated b13406d0484234ef
 "use client";
-import { forwardRef, useEffect, useMemo, useRef } from "react";
+import type { TextareaController } from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
 import { useTextarea } from "../../headless/components/Textarea/use-textarea";
 import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useMeasure } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
-import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
-import { useFieldController } from "../Field/Field";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  /** Marks the textarea as invalid. Falls back to the parent `<Field>` error state when omitted. */
-  invalid?: boolean;
-  /** Visual size. Controls height, padding, and font size. @default "md" */
-  size?: "sm" | "md" | "lg";
-  /** Grow the textarea to fit its content, bounded by minRows/maxRows. */
+/** What Textarea gives its parts: a new object each render, so that each reads the controller afresh. */
+const TextareaContext = /* @__PURE__ */ createContext<{
+  readonly controller: TextareaController;
+} | null>(null);
+
+/** The classes of Textarea's variants, by prop and value. */
+const textareaVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
+
+export interface TextareaProps
+  extends Omit<
+    ComponentPropsWithoutRef<"textarea">,
+    | "autosize"
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "invalid"
+    | "maxLength"
+    | "maxRows"
+    | "minRows"
+    | "onValueChange"
+    | "showCount"
+    | "size"
+    | "value"
+  > {
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: string;
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  maxLength?: number;
+  /** The textarea grows with its content, between `minRows` and `maxRows`. */
   autosize?: boolean;
-  /** Minimum visible rows when autosize is enabled. Defaults to 2. */
   minRows?: number;
-  /** Maximum visible rows when autosize is enabled. Defaults to 10. */
   maxRows?: number;
-  /** Show a character counter. Pair with `maxLength` for "X / N" format. */
+  /** The owner's verdict on whether the textarea is invalid; without one, the field's. */
+  invalid?: boolean;
+  /** The owner's say on whether the textarea is disabled; without one, the field's. */
+  disabled?: boolean;
+  /** Shows a character count: the length against `maxLength`, when given. */
   showCount?: boolean;
+  size?: "sm" | "md" | "lg";
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  children?: ReactNode;
 }
 
-export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  (
+export const Textarea = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
     {
-      className,
-      invalid,
-      size = "md",
-      autosize,
-      minRows = 2,
-      maxRows = 10,
-      showCount,
       value,
       defaultValue,
       maxLength,
-      "aria-describedby": describedBy,
-      ...props
+      autosize = false,
+      minRows = 2,
+      maxRows = 10,
+      invalid,
+      disabled,
+      showCount = false,
+      size = "md",
+      onValueChange,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      style,
+      ...rest
     },
     ref,
-  ) => {
-    const field = useFieldController();
-    const textarea = useTextarea({
-      defaultValue: defaultValue === undefined ? undefined : String(defaultValue),
-      value: value === undefined ? undefined : String(value),
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const controller = useTextarea({
+      value,
+      defaultValue,
       maxLength,
       autosize,
       minRows,
       maxRows,
-      id: props.id,
-      describedBy,
+      id: rest.id,
+      describedBy: attrAriaDescribedby,
       invalid,
-      disabled: props.disabled,
+      disabled,
       field,
     });
-    const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
-
-    const innerRef = useRef<HTMLTextAreaElement | null>(null);
-    const setRefs = useMemo(() => mergeRefs<HTMLTextAreaElement>(innerRef, ref), [ref]);
-    const checkedRef = useControlLabelRef<HTMLTextAreaElement>("Textarea", setRefs);
-    // A native reset puts the textarea back to its default value: the count follows it. (A value
-    // the owner holds stays as the owner has it.)
-    useFormReset(innerRef, () => textarea.setValue(innerRef.current?.defaultValue ?? ""));
-
-    // Fits the height to the content, after every render: whatever changed the content, typing or
-    // an owner's new value, has been rendered by then. The page measures; Core decides the height.
-    useEffect(() => {
-      const ta = innerRef.current;
-      if (!ta || !textarea.isAutosize()) return;
-      const styles = typeof window !== "undefined" ? window.getComputedStyle(ta) : null;
-      ta.style.height = "auto";
-      const fit = textarea.fit({
-        scrollHeight: ta.scrollHeight,
-        lineHeight: styles ? parseFloat(styles.lineHeight) || 20 : 20,
-        paddingY: styles
-          ? (parseFloat(styles.paddingTop) || 0) + (parseFloat(styles.paddingBottom) || 0)
-          : 0,
-        borderY: styles
-          ? (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0)
-          : 0,
-      });
-      ta.style.height = `${fit.height}px`;
-      ta.style.overflowY = fit.overflowY;
+    useMeasure(textareaRef, "contentHeight", {
+      into: (reading) => controller.fit(reading),
+      while: controller.isAutosize(),
+      style: (measured) => ({
+        height: measured.height === undefined ? undefined : `${measured.height}px`,
+        "overflow-y": measured.overflowY,
+      }),
     });
-
-    const textareaEl = (
-      <textarea
-        {...domProps(textarea.getTextareaProps(), {
-          ref: checkedRef,
-          className: cn("wui-input", sizeClass, showCount ? "wui-textarea--with-count" : className),
-          value: value as string | undefined,
-          defaultValue: defaultValue as string | undefined,
-          maxLength,
-          // React asks a field that is given a value for an `onChange`; Core takes the typing from
-          // the input event.
-          onChange: value === undefined ? undefined : keepTyped,
-          ...props,
-        })}
-      />
-    );
-
-    if (!showCount) return textareaEl;
-
+    useFormReset(textareaRef, () => controller.setValue(defaultValue ?? ""));
+    const setRef = useMemo(() => mergeRefs<HTMLTextAreaElement>(ref, textareaRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLTextAreaElement>("Textarea", setRef);
     return (
-      <div
-        {...domProps(textarea.getWrapperProps(), {
-          className: cn("wui-textarea-wrapper", className),
-        })}
-      >
-        {textareaEl}
-        <span {...domProps(textarea.getCountProps(), { className: "wui-textarea__count" })}>
-          {textarea.getCountText()}
-        </span>
-      </div>
+      <TextareaContext.Provider value={{ controller }}>
+        {showCount ? (
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getWrapperProps(), {
+              style: { ...style },
+            })}
+            className={cn("wui-textarea-wrapper", className)}
+          >
+            <textarea
+              ref={labelRef}
+              {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getTextareaProps(), {
+                ...rest,
+                value: controller.getValue(),
+                maxLength,
+                onInput: (event: ReactInputEvent<HTMLTextAreaElement>) => {
+                  rest.onInput?.(event);
+                  if (event.defaultPrevented) return;
+                  onValueChange?.(
+                    (
+                      event.currentTarget as
+                        | HTMLInputElement
+                        | HTMLTextAreaElement
+                        | HTMLSelectElement
+                    ).value,
+                  );
+                },
+              })}
+              className={cn(
+                "wui-input",
+                showCount && "wui-textarea--with-count",
+                textareaVariants.size[size],
+              )}
+            />
+            <span
+              {...domProps<ComponentPropsWithoutRef<"span">>(controller.getCountProps())}
+              className="wui-textarea__count"
+            >
+              {controller.getCountText()}
+            </span>
+          </div>
+        ) : (
+          <textarea
+            ref={labelRef}
+            {...domProps<ComponentPropsWithoutRef<"textarea">>(controller.getTextareaProps(), {
+              ...rest,
+              value: controller.getValue(),
+              maxLength,
+              onInput: (event: ReactInputEvent<HTMLTextAreaElement>) => {
+                rest.onInput?.(event);
+                if (event.defaultPrevented) return;
+                onValueChange?.(
+                  (
+                    event.currentTarget as
+                      | HTMLInputElement
+                      | HTMLTextAreaElement
+                      | HTMLSelectElement
+                  ).value,
+                );
+              },
+              style: { ...style },
+            })}
+            className={cn(
+              "wui-input",
+              showCount && "wui-textarea--with-count",
+              textareaVariants.size[size],
+              className,
+            )}
+          />
+        )}
+      </TextareaContext.Provider>
     );
-  },
+  }),
+  { displayName: "Textarea" },
 );
-Textarea.displayName = "Textarea";

@@ -6,6 +6,7 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type CalendarStrings, calendarStrings, type LocalizedOptions, localized } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -50,7 +51,7 @@ export interface CalendarState {
   anchor: Date | null;
 }
 
-export interface CalendarOptions {
+export interface CalendarOptions extends LocalizedOptions<CalendarStrings> {
   id: string;
   /** @default "single" */
   mode?: Live<CalendarMode>;
@@ -66,8 +67,8 @@ export interface CalendarOptions {
   onValueChange?: (date: Date) => void;
   /** The owner's span, in range mode, for an owner that holds it itself. */
   range?: () => CalendarRange | undefined;
-  /** Called with a span once both of its ends are chosen, first to last. */
-  onRangeChange?: (range: readonly [Date, Date]) => void;
+  /** Called with a span once both of its ends are chosen, first to last: the consumer's to keep. */
+  onRangeChange?: (range: [Date, Date]) => void;
   /** The earliest day that can be chosen. Its time of day does not count. */
   min?: Live<Date | undefined>;
   /** The latest day that can be chosen. Its time of day does not count. */
@@ -78,9 +79,7 @@ export interface CalendarOptions {
   disabled?: Live<boolean>;
   /** The weekday the grid's rows start on. @default 0, Sunday */
   firstDayOfWeek?: Live<CalendarWeekday>;
-  /** The BCP 47 locale the month, the weekdays and the days are named in. @default "en-US" */
-  locale?: Live<string | undefined>;
-  /** Names the calendar. @default "Calendar" */
+  /** Names the calendar. @default the strings table's `calendar.label` */
   label?: Live<string | undefined>;
   /** The first and the last year the year choice offers. @default 50 years either side of the year on show */
   yearRange?: Live<readonly [number, number] | undefined>;
@@ -168,6 +167,14 @@ export interface CalendarController extends Controller<CalendarState> {
    * the calendar's root, or any element in it.
    */
   applyFocus(element: unknown): void;
+  /**
+   * The owner's date has changed — typed into a date picker's field, say: its day becomes the tab
+   * stop and its month is shown, without moving focus. A runtime calls it as the owner's value
+   * changes; a date that has not changed since the last call leaves the calendar as it is.
+   * `held` is the date as the runtime has it, for one that keeps a value in step by handing it
+   * over; without it, `value` is read.
+   */
+  followValue(held?: Date | null): void;
   getRootProps(): WeiDOMProps;
   getHeaderProps(): WeiDOMProps;
   getPreviousTriggerProps(): WeiDOMProps;
@@ -237,7 +244,8 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
   const mode = () => live(options.mode ?? "single");
   const disabled = () => live(options.disabled ?? false);
   const firstDayOfWeek = () => live(options.firstDayOfWeek ?? 0);
-  const locale = () => live(options.locale) ?? "en-US";
+  const text = localized(calendarStrings, options);
+  const locale = text.locale;
   const today = () => options.today?.() ?? new Date();
 
   const initial = dayOf(
@@ -296,6 +304,17 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     update({ year: shownYear, month: shownMonth, focused: makeDay(shownYear, shownMonth, day) });
   };
 
+  /** The owner's date the calendar last followed (by the day), or showed first. */
+  let followed = options.value?.() ?? null;
+  const followValue = (given?: Date | null) => {
+    const held = given !== undefined ? given : (options.value?.() ?? null);
+    const same = held === null ? followed === null : followed !== null && isSameDay(held, followed);
+    followed = held;
+    if (same || held === null) return;
+    const day = dayOf(held);
+    update({ focused: day, year: day.getFullYear(), month: day.getMonth() });
+  };
+
   const focusDay = (date: Date) => {
     const day = dayOf(date);
     update({ focused: day, year: day.getFullYear(), month: day.getMonth(), focusPending: true });
@@ -323,7 +342,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
         ? { anchor: null, focused: day, range: span }
         : { anchor: null, focused: day },
     );
-    options.onRangeChange?.(span);
+    options.onRangeChange?.([span[0], span[1]]);
   };
 
   /**
@@ -507,6 +526,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     showPreviousMonth,
     showNextMonth,
     focusDay,
+    followValue,
     applyFocus: (element) => {
       if (!store.getState().focusPending) return;
       const quiet = mounting;
@@ -525,19 +545,25 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
         ...semanticPart("calendar", "root", { disabled: disabled() }),
         id: ids.root,
         role: "group",
-        "aria-label": live(options.label) || "Calendar",
+        "aria-label": live(options.label) || text.strings().label,
       },
     }),
     getHeaderProps: () => ({ attributes: semanticPart("calendar", "header") }),
-    getPreviousTriggerProps: () => trigger("previousTrigger", "Previous month", showPreviousMonth),
-    getNextTriggerProps: () => trigger("nextTrigger", "Next month", showNextMonth),
+    getPreviousTriggerProps: () =>
+      trigger("previousTrigger", text.strings().previousMonth, showPreviousMonth),
+    getNextTriggerProps: () => trigger("nextTrigger", text.strings().nextMonth, showNextMonth),
     getTitleProps: () => ({
-      attributes: { ...semanticPart("calendar", "title"), id: ids.part("title") },
+      attributes: {
+        ...semanticPart("calendar", "title"),
+        id: ids.part("title"),
+        // On the page from the first month on, it says each month the buttons turn to.
+        "aria-live": "polite",
+      },
     }),
     getMonthSelectProps: () => ({
       attributes: {
         ...semanticPart("calendar", "monthSelect"),
-        "aria-label": "Select month",
+        "aria-label": text.strings().selectMonth,
         value: store.getState().month,
         disabled: disabled() || undefined,
       },
@@ -552,7 +578,7 @@ export function createCalendarController(options: CalendarOptions): CalendarCont
     getYearSelectProps: () => ({
       attributes: {
         ...semanticPart("calendar", "yearSelect"),
-        "aria-label": "Select year",
+        "aria-label": text.strings().selectYear,
         value: store.getState().year,
         disabled: disabled() || undefined,
       },

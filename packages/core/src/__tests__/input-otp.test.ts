@@ -121,6 +121,8 @@ describe("input-otp: typing", () => {
     const numeric = createInputOTPController({ length: 4, onValueChange });
     typeInto(numeric, slots, 0, "a");
     expect(onValueChange).not.toHaveBeenCalled();
+    // The field is left showing what the slot holds, not the character turned away.
+    expect(slots[0]?.value).toBe("");
     const custom = createInputOTPController({ length: 4, pattern: /^[A-F]$/, onValueChange });
     typeInto(custom, slots, 0, "z");
     expect(onValueChange).not.toHaveBeenCalled();
@@ -302,5 +304,29 @@ describe("input-otp: a slot is cleared and filled where it is", () => {
     typeInto(controller, slots, 1, "9");
     expect(controller.getValue()).toBe("193");
     expect(slots[2]?.focus).toHaveBeenCalled();
+  });
+});
+
+describe("input-otp: its name and its form", () => {
+  it("is named by its owner, or by the strings table", () => {
+    expect(
+      createInputOTPController({ label: "Verification code" }).getRootProps().attributes,
+    ).toMatchObject({
+      role: "group",
+      "aria-label": "Verification code",
+    });
+    expect(createInputOTPController().getRootProps().attributes?.["aria-label"]).toBe(
+      "One-time password",
+    );
+  });
+
+  it("goes back to its first code on reset", () => {
+    const { slots } = code(4);
+    const onValueChange = vi.fn();
+    const controller = createInputOTPController({ length: 4, defaultValue: "12", onValueChange });
+    typeInto(controller, slots, 2, "3");
+    controller.reset();
+    expect(controller.getValue()).toBe("12");
+    expect(onValueChange).toHaveBeenLastCalledWith("12");
   });
 });

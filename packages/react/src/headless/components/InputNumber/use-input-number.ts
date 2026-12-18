@@ -1,4 +1,5 @@
 import { createInputNumberController, type InputNumberController } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -27,6 +28,15 @@ export interface UseInputNumberOptions {
   formatOptions?: Intl.NumberFormatOptions;
   /** The words for a number, for `aria-valuetext`. */
   formatValueText?: (value: number) => string;
+  /**
+   * Names the spin button; `null` when a `<label>` for its input names it.
+   * @default the strings table's `inputNumber.label`
+   */
+  label?: string | null;
+  /** The IDs of the elements that name the spin button, instead of `label`. */
+  labelledBy?: string;
+  /** The input's ID, for a `<label>` to name it by. */
+  inputId?: string;
 }
 
 /**
@@ -38,8 +48,10 @@ export function useInputNumber(options: UseInputNumberOptions): InputNumberContr
   const generatedId = useId("input-number");
   const latest = useLatest(options);
   useOwnerHeldDiagnostics("InputNumber", options, [["value", "onValueChange"]]);
+  const text = useLocalizedOptions("inputNumber", options.locale);
   const [controller] = useCoreController(() =>
     createInputNumberController({
+      ...text,
       id: options.id ?? generatedId,
       defaultValue: options.defaultValue,
       min: () => latest.current.min ?? -Infinity,
@@ -48,9 +60,11 @@ export function useInputNumber(options: UseInputNumberOptions): InputNumberContr
       value: () => latest.current.value,
       onValueChange: (next) => latest.current.onValueChange?.(next),
       disabled: () => latest.current.disabled ?? false,
-      locale: () => latest.current.locale,
       formatOptions: () => latest.current.formatOptions,
       formatValueText: (value) => latest.current.formatValueText?.(value),
+      label: () => latest.current.label,
+      labelledBy: () => latest.current.labelledBy,
+      inputId: () => latest.current.inputId,
     }),
   );
   return controller;

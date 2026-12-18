@@ -1,5 +1,7 @@
 # WeiUI Multi-Runtime Architecture
 
+This is the contract between the layers. The workspace's `@weiui/*` packages are internal build units; what is published is the one package `@wx-dev/ui`, in which each is a subpath (`@weiui/react` is `@wx-dev/ui/react`), and the command line and MCP server beside it. See `README.md` and `VERSIONING.md`.
+
 ## Governing principle
 
 **One semantic design system, multiple native runtimes.** Share semantics, accessibility, state, anatomy and visual contracts; keep rendering native.
@@ -66,10 +68,11 @@ Vue is rendered through the official server renderer in CI. Svelte compiles ever
 
 ## Testing hierarchy
 
-1. Core behavior/state/ARIA/collection/controlled-state/form/focus/positioning tests.
-2. Native framework compiler/runtime SSR tests for Vue and Svelte plus Elements Node import safety.
-3. Adapter source/public-contract tests and required cross-runtime metadata parity.
-4. Package-boundary, SSR/import and public-consumption fixture gates.
-5. Existing canonical visual/a11y browser tests plus targeted runtime smoke fixtures.
+1. Core behavior/state/ARIA/collection/controlled-state/form/focus/positioning tests, run once.
+2. Behavior scenarios (`packages/scenarios`): one role-based description of what a user does and finds per component, run against React, Vue, Svelte and Elements through a driver each runtime provides. The scenarios, not byte-identical DOM, are the cross-runtime contract.
+3. Native framework compiler/runtime SSR tests for Vue and Svelte plus Elements Node import safety.
+4. Adapter source/public-contract tests and the generated component specification (`packages/core/src/spec`), against which `check:spec` and `check:parity` compare each runtime.
+5. Package-boundary, SSR/import, packed-tarball, public-API, size and tree-shaking gates, and public-consumption fixtures.
+6. Real-browser tests (`packages/browser-tests`, run by `pnpm test:browser`, outside `pnpm verify`): every scenario in every runtime with real input, and an axe, target-size, reflow, forced-colors and reduced-motion audit of every state they reach. There are no screenshot baselines yet.
 
-CI intentionally avoids multiplying every visual screenshot by every runtime while requiring each official runtime to prove a native executable path.
+CI intentionally avoids multiplying visual comparisons by every runtime while requiring each official runtime to prove a native executable path.

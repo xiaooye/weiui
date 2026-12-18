@@ -1,15 +1,21 @@
+<!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated dc8a7d840fb8f192 -->
 <script lang="ts">
-import { dialogContext } from "./context.ts";
-import type { DialogTriggerProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { DialogContext } from "./context.ts";
+import { type DialogTriggerProps } from "./types.ts";
 
-let { child, children, ...rest }: DialogTriggerProps = $props();
-
-const dialog = dialogContext.get("DialogTrigger");
-const props = $derived(dialog.part((c) => c.getTriggerProps(), { type: "button", ...rest }));
+let { children, child, class: className, ...rest }: DialogTriggerProps = $props();
+const root = DialogContext.get("DialogTrigger");
 </script>
 
 {#if child}
-  {@render child({ props })}
+  {@render child({ props: { ...partProps(root.controller.getTriggerProps(), rest), class: ["wui-dialog__trigger", className] } })}
 {:else}
-  <button {...props}>{@render children?.()}</button>
+  <button
+    {...partProps(root.controller.getTriggerProps(), { type: "button", ...rest })}
+    class={["wui-dialog__trigger", className]}
+  >
+    {@render children?.()}
+  </button>
 {/if}

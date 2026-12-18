@@ -1,0 +1,127 @@
+// Generated from packages/core/src/blueprint/components/breadcrumb.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated bd767c88648030ad
+import { semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
+import { defineComponent, h, ref, type SlotsType, type VNode } from "vue";
+import { createContext } from "../binding/context";
+import { useWeiUI } from "../binding/provider";
+import { createRegistry, type Registry, useRegistration } from "../binding/slots";
+
+export const BreadcrumbRegistry = createContext<Registry>("Breadcrumb registry");
+
+export const BreadcrumbContext = createContext<{ readonly maxItems: number | undefined }>(
+  "Breadcrumb",
+);
+
+export const Breadcrumb = defineComponent({
+  name: "WuiBreadcrumb",
+  inheritAttrs: false,
+  props: {
+    /** At most how many items it shows; the rest are put in one item. */
+    maxItems: Number,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const env = useWeiUI();
+    BreadcrumbContext.provide(props);
+    const registry = createRegistry();
+    BreadcrumbRegistry.provide(registry);
+    return () => {
+      return h(
+        "nav",
+        {
+          ...semanticPart("breadcrumb", "root"),
+          "aria-label": env.strings("breadcrumb")?.label,
+          ...attrs,
+          class: ["wui-breadcrumb", attrs.class],
+        },
+        h("ol", { class: "wui-breadcrumb__list" }, slots.default?.()),
+      );
+    };
+  },
+});
+
+/** A page of the trail: a link to it, or, for the current page, its name. */
+export const BreadcrumbItem = defineComponent({
+  name: "WuiBreadcrumbItem",
+  inheritAttrs: false,
+  props: {
+    /** Whether it is the current page. */
+    active: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const breadcrumb = BreadcrumbContext.optional();
+    const item = ref<HTMLElement | null>(null);
+    const registration = useRegistration(BreadcrumbRegistry.optional(), "item");
+    return () => {
+      return [
+        trailShows(registration.kinds(), registration.index(), breadcrumb?.maxItems)
+          ? h(
+              "li",
+              {
+                ...attrs,
+                "aria-current": props.active ? "page" : undefined,
+                ref: item,
+                class: ["wui-breadcrumb__item", attrs.class],
+              },
+              slots.default?.(),
+            )
+          : null,
+        trailEllipsisAfter(registration.kinds(), registration.index(), breadcrumb?.maxItems)
+          ? h(BreadcrumbEllipsis, null)
+          : null,
+      ];
+    };
+  },
+});
+
+/** What is drawn between two items: left out of the accessibility tree. */
+export const BreadcrumbSeparator = defineComponent({
+  name: "WuiBreadcrumbSeparator",
+  inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(_props, { attrs, slots }) {
+    const breadcrumb = BreadcrumbContext.optional();
+    const separator = ref<HTMLElement | null>(null);
+    const registration = useRegistration(BreadcrumbRegistry.optional(), "separator");
+    return () => {
+      return [
+        trailShows(registration.kinds(), registration.index(), breadcrumb?.maxItems)
+          ? h(
+              "span",
+              {
+                ...attrs,
+                "aria-hidden": "true",
+                ref: separator,
+                class: ["wui-breadcrumb__separator", attrs.class],
+              },
+              slots.default?.() ?? "/",
+            )
+          : null,
+        trailEllipsisAfter(registration.kinds(), registration.index(), breadcrumb?.maxItems)
+          ? h(BreadcrumbEllipsis, null)
+          : null,
+      ];
+    };
+  },
+});
+
+/** The item in place of those left out. */
+export const BreadcrumbEllipsis = defineComponent({
+  name: "WuiBreadcrumbEllipsis",
+  inheritAttrs: false,
+  setup(_props, { attrs }) {
+    const env = useWeiUI();
+    return () => {
+      return h(
+        "li",
+        {
+          "aria-label": env.strings("breadcrumb")?.more,
+          ...attrs,
+          class: ["wui-breadcrumb__ellipsis", attrs.class],
+        },
+        h("span", { "aria-hidden": "true" }, "…"),
+      );
+    };
+  },
+});

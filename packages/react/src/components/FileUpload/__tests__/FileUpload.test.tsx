@@ -44,20 +44,59 @@ describe("FileUpload", () => {
     expect(screen.getByText("PNG or JPG, up to 5MB")).toBeInTheDocument();
   });
 
-  it("sets data-disabled when disabled", () => {
+  it("sets data-disabled when disabled, and the drop zone button says so", () => {
     const { container } = render(<FileUpload disabled />);
-    const dropzone = container.querySelector(".wui-file-upload");
-    expect(dropzone).toHaveAttribute("data-disabled");
+    expect(container.querySelector(".wui-file-upload")).toHaveAttribute("data-disabled");
+    const dropzone = screen.getByRole("button");
     expect(dropzone).toHaveAttribute("tabindex", "-1");
+    expect(dropzone).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("shows drag-over state on dragOver", () => {
+  it("shows drag-over state while files are dragged over it", () => {
     const { container } = render(<FileUpload />);
     const dropzone = container.querySelector(".wui-file-upload")!;
-    fireEvent.dragOver(dropzone);
+    fireEvent.dragOver(dropzone, { dataTransfer: { types: ["Files"] } });
     expect(dropzone).toHaveAttribute("data-dragover");
-    fireEvent.dragLeave(dropzone);
+    fireEvent.dragLeave(dropzone, { dataTransfer: { types: ["Files"] } });
     expect(dropzone).not.toHaveAttribute("data-dragover");
+  });
+
+  it("leaves a drag of text alone", () => {
+    const { container } = render(<FileUpload />);
+    const dropzone = container.querySelector(".wui-file-upload")!;
+    const allowed = fireEvent.dragOver(dropzone, { dataTransfer: { types: ["text/plain"] } });
+    // Not prevented: the browser does not offer to drop text here.
+    expect(allowed).toBe(true);
+    expect(dropzone).not.toHaveAttribute("data-dragover");
+  });
+
+  it("keeps the drag-over state while the pointer crosses its own parts", () => {
+    const { container } = render(<FileUpload hint="Up to 5 MB" />);
+    const dropzone = container.querySelector(".wui-file-upload")!;
+    const hint = screen.getByText("Up to 5 MB");
+    const files = { types: ["Files"] };
+    fireEvent.dragEnter(dropzone, { dataTransfer: files });
+    // Onto the hint: its dragenter comes first, then the zone's dragleave towards it.
+    fireEvent.dragEnter(hint, { dataTransfer: files, relatedTarget: dropzone });
+    fireEvent.dragLeave(dropzone, { dataTransfer: files, relatedTarget: hint });
+    expect(dropzone).toHaveAttribute("data-dragover");
+    fireEvent.dragLeave(hint, { dataTransfer: files, relatedTarget: document.body });
+    expect(dropzone).not.toHaveAttribute("data-dragover");
+  });
+
+  it("takes one of several files dropped without multiple, and says why not the rest", () => {
+    const onError = vi.fn();
+    const onFilesChange = vi.fn();
+    const { container } = render(<FileUpload onError={onError} onFilesChange={onFilesChange} />);
+    const dropzone = container.querySelector(".wui-file-upload")!;
+    const fileA = new File(["a"], "a.txt", { type: "text/plain" });
+    const fileB = new File(["b"], "b.txt", { type: "text/plain" });
+    fireEvent.drop(dropzone, { dataTransfer: { files: [fileA, fileB] } });
+    expect(onFilesChange).toHaveBeenCalledWith([fileA]);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ reason: "count", file: fileB }));
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "b.txt is not added: only one file can be chosen.",
+    );
   });
 
   it("fires onError when dropping more than maxFiles", () => {

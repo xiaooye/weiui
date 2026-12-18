@@ -102,8 +102,12 @@ describe("splitter: collapsing", () => {
     });
     controller.getHandleProps(0).listeners?.dblclick?.({});
     expect(controller.getSizes()).toEqual([0, 100]);
+    // Out of sight, its content is out of reach: no Tab stop, nothing read, nothing to scroll.
+    expect(controller.getPanelProps(0).attributes?.inert).toBe(true);
+    expect(controller.getPanelProps(1).attributes?.inert).toBeUndefined();
     controller.getHandleProps(0).listeners?.dblclick?.({});
     expect(controller.getSizes()).toEqual([30, 70]);
+    expect(controller.getPanelProps(0).attributes?.inert).toBeUndefined();
   });
 
   it("collapses the panel after the separator when only it can, to its collapsed size", () => {
@@ -143,6 +147,25 @@ describe("splitter: collapsing", () => {
     expect(controller.getHandleProps(0).attributes).toMatchObject({
       "aria-orientation": "horizontal",
     });
+  });
+
+  it("names each separator after the panel it resizes, and says it controls that panel", () => {
+    const controller = splitter([plain({ label: "Navigation" }), plain(), plain()]);
+    const first = controller.getPanelProps(0).attributes?.id;
+    const second = controller.getPanelProps(1).attributes?.id;
+    expect(first).toBe("s-panel-0");
+    expect(second).toBe("s-panel-1");
+    expect(controller.getHandleProps(0).attributes).toMatchObject({
+      "aria-controls": first,
+      "aria-label": "Navigation",
+    });
+    expect(controller.getHandleProps(0).attributes?.["aria-labelledby"]).toBeUndefined();
+    // A panel with no label of its own names its separator by what it holds.
+    expect(controller.getHandleProps(1).attributes).toMatchObject({
+      "aria-controls": second,
+      "aria-labelledby": second,
+    });
+    expect(controller.getHandleProps(1).attributes?.["aria-label"]).toBeUndefined();
   });
 
   it("does nothing beside panels that cannot collapse", () => {

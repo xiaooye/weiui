@@ -3,6 +3,7 @@ dist/
 .turbo/
 *.tsbuildinfo
 .next/
+.next-view/
 .env*.local
 .superpowers/
 apps/docs/public/search-index.json

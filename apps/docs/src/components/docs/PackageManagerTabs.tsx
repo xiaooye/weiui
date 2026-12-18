@@ -85,7 +85,7 @@ export function PackageManagerTabs({ command }: Props) {
       {MANAGERS.map((m) => (
         <TabsContent key={m.id} value={m.id} className="wui-pm-tabs__panel">
           <pre className="wui-pm-tabs__cmd">
-            <Code>{`${m.prefix} ${command}`}</Code>
+            <Code>{publicText(`${m.prefix} ${command}`)}</Code>
           </pre>
         </TabsContent>
       ))}

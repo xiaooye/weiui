@@ -192,10 +192,13 @@ function template(key: string, values: AiTextValues | undefined, own: Table, loc
   const count = values?.count;
   const category = typeof count === "number" ? new Intl.PluralRules(locale).select(count) : "other";
   // The owner's `_other` comes before an English default of the exact form: a translation into a
-  // language with fewer forms than English is never patched with an English one.
+  // language with fewer forms than English is never patched with an English one. A form the owner
+  // holds only because its table starts from the English one (a provider's merged table) is
+  // English, not the owner's.
+  const owned = (form: string) => (own[form] === defaults[form] ? undefined : own[form]);
   return (
-    own[`${key}_${category}`] ??
-    own[`${key}_other`] ??
+    owned(`${key}_${category}`) ??
+    owned(`${key}_other`) ??
     defaults[`${key}_${category}`] ??
     defaults[`${key}_other`] ??
     key

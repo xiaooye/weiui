@@ -10,6 +10,10 @@ Components for communicating status, loading, and empty content. Each primitive 
 
 ## Alert
 
+<Runtimes name="Alert" />
+
+<RuntimeTabs component="Alert" />
+
 Inline messaging that is not time-sensitive — confirm, warn, or explain. Every variant ships a default icon (customisable or set to `null`), and all four variants pass WCAG AAA contrast.
 
 <Preview label="Alert variants">
@@ -75,13 +79,7 @@ import { Zap } from "@weiui/icons/react";
 
 ### Alert props
 
-| Prop          | Type                                                       | Default   | Description                                          |
-|---------------|------------------------------------------------------------|-----------|------------------------------------------------------|
-| `color`       | `"info" \| "success" \| "warning" \| "destructive"`        | `"info"`  | Intent + default icon                                |
-| `icon`        | `ReactNode \| null`                                        | default   | Replace icon or set `null` to hide                   |
-| `dismissible` | `boolean`                                                  | `false`   | Render a close "×" button                            |
-| `onDismiss`   | `() => void`                                               | —         | Fired when the close button is clicked               |
-| `action`      | `ReactNode`                                                | —         | Trailing action slot (usually a Button)              |
+<ApiReference component="Alert" />
 
 ### Alert accessibility
 
@@ -91,6 +89,10 @@ import { Zap } from "@weiui/icons/react";
 - The close button uses `aria-label="Dismiss"` and keyboard-dismisses on Enter/Space.
 
 ## Spinner
+
+<Runtimes name="Spinner" />
+
+<RuntimeTabs component="Spinner" />
 
 An indeterminate loading indicator. Reach for it when a short action is in-flight (loading a table, saving a form). For long or multi-step operations, prefer `<ProgressBar>`.
 
@@ -141,10 +143,7 @@ const ProjectList = ({ data }: { data: string[] }) => (
 
 ### Spinner props
 
-| Prop     | Type                              | Default      | Description                          |
-|----------|-----------------------------------|--------------|--------------------------------------|
-| `size`   | `"sm" \| "md" \| "lg"`            | `"md"`       | Diameter                             |
-| `label`  | `string`                          | `"Loading"`  | Screen-reader announcement           |
+<ApiReference component="Spinner" />
 
 ### Spinner accessibility
 
@@ -153,6 +152,10 @@ const ProjectList = ({ data }: { data: string[] }) => (
 - Spin animation is wrapped in `@media (prefers-reduced-motion: no-preference)` — users who prefer reduced motion see a static circle but still hear the status.
 
 ## EmptyState
+
+<Runtimes name="EmptyState" />
+
+<RuntimeTabs component="EmptyState" />
 
 Communicates absence of data with purpose — tell the user what's missing and what to do. Every empty state needs a title; description, illustration, and action are optional but recommended.
 
@@ -186,14 +189,7 @@ import { EmptyState, Button } from "@weiui/react";
 
 ### EmptyState props
 
-| Prop           | Type                                  | Default      | Description                                               |
-|----------------|---------------------------------------|--------------|-----------------------------------------------------------|
-| `title`        | `string`                              | —            | Heading text (required)                                   |
-| `description`  | `string`                              | —            | Supporting text                                           |
-| `icon`         | `ReactNode`                           | —            | Optional illustration above the title                     |
-| `action`       | `ReactNode`                           | —            | Optional call-to-action slot                              |
-| `size`         | `"sm" \| "md" \| "lg"`                | `"md"`       | Controls title size, illustration scale, and spacing     |
-| `orientation`  | `"vertical" \| "horizontal"`          | `"vertical"` | Horizontal layouts work well inside cards or sidebars    |
+<ApiReference component="EmptyState" />
 
 ### EmptyState accessibility
 

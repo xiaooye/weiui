@@ -1,4 +1,9 @@
-import { createTabsController, type TabsController } from "@weiui/core";
+import {
+  createTabsController,
+  type TabsActivationMode,
+  type TabsController,
+  type TabsOrientation,
+} from "@weiui/core";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
@@ -12,6 +17,12 @@ export interface UseTabsOptions {
   value?: string;
   /** Called with the tab an interaction asks for. */
   onValueChange?: (value: string) => void;
+  /** How the tabs are laid out, which the arrow keys follow. @default "horizontal" */
+  orientation?: TabsOrientation;
+  /** Whether the arrow keys wrap from the last tab to the first and back. @default true */
+  loop?: boolean;
+  /** Whether a tab is selected as focus reaches it, or only when activated. @default "automatic" */
+  activationMode?: TabsActivationMode;
 }
 
 /**
@@ -28,6 +39,9 @@ export function useTabs(options: UseTabsOptions): TabsController {
       defaultValue: options.defaultValue,
       value: () => latest.current.value,
       onValueChange: (next) => latest.current.onValueChange?.(next),
+      orientation: () => latest.current.orientation ?? "horizontal",
+      loop: () => latest.current.loop ?? true,
+      activationMode: () => latest.current.activationMode ?? "automatic",
     }),
   );
   return controller;

@@ -19,6 +19,10 @@ Slider, Rating, InputNumber, and InputOTP — specialized input controls for ran
 
 ## Slider
 
+<Runtimes name="Slider" />
+
+<RuntimeTabs component="Slider" />
+
 A range slider with min/max/step support and full keyboard navigation.
 
 <Preview label="Slider">
@@ -35,7 +39,7 @@ import { Slider } from "@weiui/react";
 
 ### Range mode
 
-Pass `mode="range"` with a `[low, high]` tuple and subscribe via `onValueChange`, which then gets the pair. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.
+Pass a `[low, high]` array as the value and the slider becomes a range: `onValueChange` then gets the pair. Each thumb is independently focusable and keyboard-controllable. Pair with `showTooltip` to surface the live value while dragging.
 
 <Preview label="Slider range + tooltip">
   <SliderRangeDemo />
@@ -45,35 +49,20 @@ Pass `mode="range"` with a `[low, high]` tuple and subscribe via `onValueChange`
 import { useState } from "react";
 import { Slider } from "@weiui/react";
 
-const [priceRange, setPriceRange] = useState<[number, number]>([20, 120]);
+const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 
 <Slider
-  mode="range"
   min={0}
   max={200}
   step={5}
   value={priceRange}
   onValueChange={setPriceRange}
   showTooltip
-  formatTooltip={(v) => `$${v}`}
+  formatValueText={(v) => `$${v}`}
 />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| min | `number` | `0` | Minimum value |
-| max | `number` | `100` | Maximum value |
-| step | `number` | `1` | Step increment |
-| mode | `"single" \| "range"` | `"single"` | Single thumb or two-thumb range |
-| value | `number \| [number, number]` | — | Controlled value (tuple in range mode) |
-| defaultValue | `number \| [number, number]` | `0` / `[min, max]` | Initial uncontrolled value |
-| onValueChange | `(value: number) => void` / `(value: [number, number]) => void` | — | Called on value change: a number, or the pair in range mode |
-| showTooltip | `boolean` | `false` | Shows a tooltip over the active thumb while hovered or dragged |
-| formatTooltip | `(value: number) => string` | — | Formats the tooltip text |
-| disabled | `boolean` | `false` | Disables the slider |
-| label | `string` | `"Slider"` | ARIA label for the thumb |
+<ApiReference component="Slider" />
 
 ### Accessibility
 
@@ -85,6 +74,10 @@ const [priceRange, setPriceRange] = useState<[number, number]>([20, 120]);
 ---
 
 ## Rating
+
+<Runtimes name="Rating" />
+
+<RuntimeTabs component="Rating" />
 
 Star rating component with keyboard and pointer support.
 
@@ -106,18 +99,7 @@ const [halfRating, setHalfRating] = useState(2.5);
 <Rating disabled defaultValue={2} />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| max | `number` | `5` | Number of stars |
-| value | `number` | — | Controlled value |
-| defaultValue | `number` | `0` | Initial uncontrolled value |
-| onValueChange | `(value: number) => void` | — | Called when a star is clicked |
-| allowHalf | `boolean` | `false` | Clicking the left half of a star sets value to `N - 0.5`; ArrowRight/ArrowLeft step by `0.5` |
-| disabled | `boolean` | `false` | Disables all interactions |
-| readOnly | `boolean` | `false` | Prevents changes, still focusable |
-| label | `string` | `"Rating"` | ARIA label for the group |
+<ApiReference component="Rating" />
 
 ### Accessibility
 
@@ -129,6 +111,10 @@ const [halfRating, setHalfRating] = useState(2.5);
 ---
 
 ## InputNumber
+
+<Runtimes name="InputNumber" />
+
+<RuntimeTabs component="InputNumber" />
 
 Numeric input with increment/decrement buttons and keyboard step control.
 
@@ -171,19 +157,7 @@ import { InputNumber } from "@weiui/react";
 />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| min | `number` | `-Infinity` | Minimum allowed value |
-| max | `number` | `Infinity` | Maximum allowed value |
-| step | `number` | `1` | Step for increment/decrement |
-| value | `number` | — | Controlled value |
-| defaultValue | `number` | `0` | Initial uncontrolled value |
-| onValueChange | `(value: number) => void` | — | Called on value change |
-| disabled | `boolean` | `false` | Disables the control |
-| formatOptions | `Intl.NumberFormatOptions` | — | Currency / percent / locale number formatting |
-| locale | `string` | `"en-US"` | BCP-47 locale tag passed to `Intl.NumberFormat` |
+<ApiReference component="InputNumber" />
 
 ### Accessibility
 
@@ -197,6 +171,10 @@ import { InputNumber } from "@weiui/react";
 ---
 
 ## InputOTP
+
+<Runtimes name="InputOTP" />
+
+<RuntimeTabs component="InputOTP" />
 
 One-time password input with separate boxes per digit and auto-advance.
 
@@ -219,15 +197,7 @@ const [otp, setOtp] = useState("");
 <InputOTP value={otp} onValueChange={setOtp} />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| length | `number` | `6` | Number of digit slots |
-| value | `string` | — | Controlled value |
-| defaultValue | `string` | `""` | Initial uncontrolled value |
-| onValueChange | `(value: string) => void` | — | Called when any slot changes |
-| disabled | `boolean` | `false` | Disables all slots |
+<ApiReference component="InputOTP" />
 
 ### Accessibility
 
@@ -244,7 +214,11 @@ const [otp, setOtp] = useState("");
 
 ## AutoComplete
 
-Text input with a filterable dropdown of suggestions. Anchored to the viewport via Floating UI so it can escape overflow clipping, and supports an async `loading` state.
+<Runtimes name="AutoComplete" />
+
+<RuntimeTabs component="AutoComplete" />
+
+Text input with a filterable dropdown of suggestions. The list is shown in the top layer where the browser has one, so it escapes overflow clipping; it supports an async `loading` state.
 
 <Preview
   label="AutoComplete"
@@ -282,28 +256,77 @@ const [isFetching, setIsFetching] = useState(false);
 <AutoComplete options={results} loading={isFetching} placeholder="Search packages..." />
 ```
 
-### Props
+`option` and `emptyState` are slots: `option` is a node or a function of `{ option }` that replaces what each row shows; `emptyState` is the node shown when nothing matches (`emptyText` changes the plain message instead). `openOnFocus`, `autoHighlight` and `loop` tune the list, and `open` / `onOpenChange` let you own whether it is open.
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| options | `{ value: string; label: string }[]` | — | Suggestion list |
-| value | `string` | — | Controlled selected option value |
-| onValueChange | `(value: string) => void` | — | Fires when a suggestion is picked |
-| onInputValueChange | `(input: string) => void` | — | Fires as the user types in the text box |
-| placeholder | `string` | — | Input placeholder |
-| emptyText | `string` | `"No results"` | Message shown when the filter has no matches |
-| loading | `boolean` | `false` | Shows a loading row inside the dropdown |
-| disabled | `boolean` | `false` | Disables the input |
+```tsx
+const options = [
+  { value: "js", label: "JavaScript" },
+  { value: "ts", label: "TypeScript" },
+];
+
+<AutoComplete
+  options={options}
+  option={({ option }) => <strong>{option.label}</strong>}
+  emptyState={<em>No language found</em>}
+/>
+```
+
+<ApiReference component="AutoComplete" />
 
 ### Accessibility
 
 - Input exposed as `role="combobox"` with `aria-expanded`, `aria-controls`, `aria-activedescendant`
 - Keyboard: ArrowDown opens the list, Arrow keys navigate, Enter selects, Escape closes
-- Dropdown anchored with Floating UI — flips and shifts to stay on-screen
+- Dropdown placed by Core — flips and shifts to stay on-screen
+
+---
+
+## Combobox
+
+<Runtimes name="Combobox" />
+
+<RuntimeTabs component="Combobox" />
+
+An editable combobox: a text field whose list of options narrows as you type. Unlike `AutoComplete`, which filters for you, `Combobox` is the unstyled building block: it owns the roles, the active option and the keyboard, and you decide which options are shown, so any matching rule or a remote search works. In React it is in the unstyled layer, `@weiui/react/headless`.
+
+```tsx
+import { useState } from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+} from "@weiui/react/headless";
+
+const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
+
+function FruitCombobox() {
+  const [query, setQuery] = useState("");
+  const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
+  return (
+    <Combobox>
+      <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
+      <ComboboxContent>
+        {shown.map((fruit) => (
+          <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>
+            {fruit}
+          </ComboboxItem>
+        ))}
+      </ComboboxContent>
+    </Combobox>
+  );
+}
+```
+
+<ApiReference component="Combobox" />
 
 ---
 
 ## MultiSelect
+
+<Runtimes name="MultiSelect" />
+
+<RuntimeTabs component="MultiSelect" />
 
 Pick multiple values from a list. The trigger shows selected chips and the dropdown ships with a built-in typeahead search input.
 
@@ -340,26 +363,21 @@ const [values, setValues] = useState<string[]>([]);
 <MultiSelect options={options} onValueChange={setValues} placeholder="Pick teams" />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| options | `{ value: string; label: string }[]` | — | Available options |
-| value | `string[]` | — | Controlled selected values |
-| defaultValue | `string[]` | `[]` | Initial uncontrolled values |
-| onValueChange | `(values: string[]) => void` | — | Called when selection changes |
-| placeholder | `string` | `"Select..."` | Text shown when nothing is selected |
-| disabled | `boolean` | `false` | Disables the control |
+<ApiReference component="MultiSelect" />
 
 ### Accessibility
 
 - Dropdown uses `role="listbox"` with `aria-multiselectable="true"`
 - Built-in search input at the top of the dropdown filters options as you type
-- Anchored via Floating UI for correct placement inside scrolling containers
+- Shown in the top layer where the browser has one, so scrolling containers do not clip it
 
 ---
 
 ## FileUpload
+
+<Runtimes name="FileUpload" />
+
+<RuntimeTabs component="FileUpload" />
 
 Drag-and-drop or click-to-browse file input with validation hooks.
 
@@ -384,19 +402,7 @@ import { FileUpload } from "@weiui/react";
 
 `onError` fires when a drop or selection is rejected — e.g. wrong `accept` MIME type (`reason: "type"`), exceeded `maxSize` (`"size"`), or exceeded `maxFiles` (`"count"`). The handler receives `{ reason, file, message }` so you can pick whether to toast, inline-render, or silently log. An inline error is also rendered inside the dropzone automatically.
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| accept | `string` | — | MIME types / extensions (same as `<input type="file">`) |
-| multiple | `boolean` | `false` | Allow multiple files |
-| maxSize | `number` | — | Max bytes per file |
-| maxFiles | `number` | — | Max file count when `multiple` is true |
-| onFilesChange | `(files: File[]) => void` | — | Called when files are added or removed |
-| onError | `(err: { reason: "type" \| "size" \| "count"; file: File; message: string }) => void` | — | Called when a file is rejected |
-| label | `string` | `"Click or drag files here"` | Dropzone label text |
-| hint | `string` | — | Optional helper text under the label |
-| disabled | `boolean` | `false` | Disables drop + browse |
+<ApiReference component="FileUpload" />
 
 ### Accessibility
 

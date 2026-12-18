@@ -28,6 +28,23 @@ read from source (`src/index.ts`): no build.
 - `src/components/ai-{conversation,prompt,activity}.ts`, `src/fixtures/ai-{conversation,prompt,activity}.ts`
   — the AI components' scenarios and fixture contracts, one file each per group
   (docs/design/ai-components.md §12.2), spread into `behaviorScenarios` and `fixtureContracts`.
+- The other components' scenarios and contracts, one file each per group: `pickers` (Calendar,
+  DatePicker, ColorPicker), `collections` (Autocomplete, MultiSelect, CommandPalette, Transfer),
+  `fields` (Field, Input, Textarea, InputNumber, InputOTP, FileUpload, FormValidation), `ranges`
+  (Slider, Rating, RadioGroup, ToggleGroup, Splitter, Pagination), `navigation` (Alert, Drawer,
+  Sidebar, SpeedDial, Stepper, Toast, TreeView), `actions` (AppBar, BottomNav, Breadcrumb, Button,
+  ButtonGroup, Chip, Link — no Core controller, so the specification does not record them).
+- `src/harness.ts` — `FORM_HARNESS`, the form a form control's fixture sits in (a submit and a
+  reset button, a status "Form data" reading what was submitted), and `submitted(t)` /
+  `resetForm(t)`.
+- More of the driver, for every runtime: `mount(name, { direction: "rtl" })` (lays the fixture
+  out right to left; a test DOM is taught to read `dir` as the computed `direction`), `spoken()`
+  (what any live region said — heard when its text changes, not when it arrives holding it, an
+  `alert` aside), `chooseFiles(files, open)` (the file chooser the action opens), and
+  `selectOption(select, name)` (a native select's picker); and the browser's defaults: Tab stops
+  once per group of native radios, typing and pasting stop at `maxlength`, a text field fires
+  `change` when an edit is committed (leaving it, or Enter), Enter in a form's field submits it,
+  a native range answers the arrow keys, Home and End.
 - `src/a11y.ts` — roles, accessible names and descriptions, states, accessibility-tree membership.
 - `src/index.ts` — `behaviorScenarios`, `scenarioCases(knownFailures)`, `requiredFixtures()`,
   `scenarioIds()`.
@@ -62,7 +79,8 @@ scenario means changing `facts.ts` too, then `pnpm spec:update`.
      (knownFailure ? it.fails : it)(key, () => scenario.run(driver));
    ```
 
-   React's run is `packages/react/src/__tests__/behavior/behavior.test.tsx`.
+   React's run is one file per component, `packages/react/src/__tests__/behavior/components/<Component>.test.tsx`,
+   each calling `runBehavior("<Component>")` from `../run.tsx`, where `knownFailures` is kept.
 5. **Known failures.** A scenario the runtime fails because the component is wrong stays in the
    run, listed in that runtime's `knownFailures` as `"Component/scenario-id": "one line of
    reason"`. Never bend a scenario or a fixture to an implementation. A listed key that names no

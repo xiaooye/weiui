@@ -1,15 +1,21 @@
+<!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 61474f15d6fa52ab -->
 <script lang="ts">
-import { popoverContext } from "./context.ts";
-import type { PopoverTriggerProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { PopoverContext } from "./context.ts";
+import { type PopoverTriggerProps } from "./types.ts";
 
-let { child, children, ...rest }: PopoverTriggerProps = $props();
-
-const popover = popoverContext.get("PopoverTrigger");
-const props = $derived(popover.part((c) => c.getTriggerProps(), { type: "button", ...rest }));
+let { children, child, class: className, ...rest }: PopoverTriggerProps = $props();
+const root = PopoverContext.get("PopoverTrigger");
 </script>
 
 {#if child}
-  {@render child({ props })}
+  {@render child({ props: { ...partProps(root.controller.getTriggerProps(), rest), class: ["wui-popover__trigger", className] } })}
 {:else}
-  <button {...props}>{@render children?.()}</button>
+  <button
+    {...partProps(root.controller.getTriggerProps(), { type: "button", ...rest })}
+    class={["wui-popover__trigger", className]}
+  >
+    {@render children?.()}
+  </button>
 {/if}

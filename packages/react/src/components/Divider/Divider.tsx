@@ -1,25 +1,36 @@
-import { forwardRef, type HTMLAttributes } from "react";
+// Generated from packages/core/src/blueprint/components/divider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated d14b3ca9be7e755e
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
-export interface DividerProps extends HTMLAttributes<HTMLHRElement> {
-  /** Axis along which the divider is drawn. @default "horizontal" */
+/** A rule between two pieces of content. */
+export interface DividerProps
+  extends Omit<ComponentPropsWithoutRef<"hr">, "children" | "orientation"> {
+  /** The axis it is drawn along. */
   orientation?: "horizontal" | "vertical";
+  children?: ReactNode;
 }
 
-export const Divider = forwardRef<HTMLHRElement, DividerProps>(
-  ({ orientation = "horizontal", className, ...props }, ref) => {
+/** A rule between two pieces of content. */
+export const Divider = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLHRElement, DividerProps>(function Divider(
+    { orientation = "horizontal", children, className, ...rest },
+    ref,
+  ) {
     return (
       <hr
         ref={ref}
+        {...semanticPart("divider", "root")}
+        {...rest}
+        aria-orientation={orientation}
         className={cn(
           "wui-divider",
           orientation === "vertical" && "wui-divider--vertical",
           className,
         )}
-        aria-orientation={orientation}
-        {...props}
       />
     );
-  },
+  }),
+  { displayName: "Divider" },
 );
-Divider.displayName = "Divider";

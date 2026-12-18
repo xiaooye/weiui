@@ -6,10 +6,17 @@ import {
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import {
+  type LocalizedOptions,
+  localized,
+  type MultiSelectStrings,
+  multiSelectStrings,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { createItemMatcher, type ListboxFilter, labelContains } from "./combobox";
 import type { DisclosureState } from "./disclosure";
+import { inputPurposeAttributes } from "./input-purpose";
 import { type ListboxClosedContent, stepListboxHighlight } from "./select";
 import {
   baseController,
@@ -22,14 +29,43 @@ import {
   updateStore,
 } from "./shared";
 
+/** An option of a multi-select: an item, with the group it is listed under. */
+export interface MultiSelectOption extends CollectionItem {
+  /** The heading it is listed under while the options are `grouped`. */
+  group?: string;
+}
+
+/** The options of one group, as a grouped list shows them: each with its place in `getItems()`. */
+export interface MultiSelectGroup<Item extends CollectionItem = CollectionItem> {
+  /** Its heading; `undefined` for the options of no group, or for every option while not grouped. */
+  readonly label: string | undefined;
+  readonly items: readonly { readonly item: Item; readonly index: number }[];
+}
+
+const groupOf = (item: CollectionItem): string | undefined => (item as MultiSelectOption).group;
+
+/** `items` with those of one group together, the groups in the order they first appear. */
+export function inGroupOrder<Item extends CollectionItem>(items: readonly Item[]): Item[] {
+  const buckets = new Map<string | undefined, Item[]>();
+  for (const item of items) {
+    const bucket = buckets.get(groupOf(item));
+    if (bucket) bucket.push(item);
+    else buckets.set(groupOf(item), [item]);
+  }
+  return [...buckets.values()].flat();
+}
+
 export interface MultiSelectState extends DisclosureState {
   value: readonly string[];
   /** The text typed into the list's search field. */
   inputValue: string;
   highlightedIndex: number;
 }
-export interface MultiSelectOptions<Item extends CollectionItem = CollectionItem> {
+export interface MultiSelectOptions<Item extends CollectionItem = CollectionItem>
+  extends LocalizedOptions<MultiSelectStrings> {
   id: string;
+  /** The control's label: the search field is named by it ("Search Frameworks"). */
+  label?: Live<string | undefined>;
   /** The items to choose from. Give an accessor when the owner can change them. */
   items: Live<readonly Item[]>;
   defaultValue?: readonly string[];
@@ -61,6 +97,12 @@ export interface MultiSelectOptions<Item extends CollectionItem = CollectionItem
   loading?: Live<boolean>;
   /** Whether the arrow keys wrap from the last item to the first and back. @default false */
   loop?: Live<boolean>;
+  /**
+   * Lists the items group by group (each item's `group`, see `MultiSelectOption`), the groups in
+   * the order they first appear, each under its heading (`getGroups`); the keys walk them in that
+   * order. @default false
+   */
+  grouped?: Live<boolean>;
   /** See `ListboxClosedContent`. @default "hidden" */
   closedContent?: ListboxClosedContent;
 }
@@ -68,6 +110,11 @@ export interface MultiSelectController<Item extends CollectionItem = CollectionI
   extends Controller<MultiSelectState> {
   /** The items the list shows now: narrowed by the search text, none while loading. */
   getItems(): readonly Item[];
+  /**
+   * The items the list shows now, by group: while `grouped`, one entry for each group in order;
+   * otherwise one entry, with no label, holding them all. None while no item is shown.
+   */
+  getGroups(): readonly MultiSelectGroup<Item>[];
   /** The chosen values: the owner's, when it holds them. */
   getValue(): readonly string[];
   isSelected(value: string): boolean;
@@ -108,6 +155,10 @@ export interface MultiSelectController<Item extends CollectionItem = CollectionI
   getItemProps(index: number): WeiDOMProps;
   /** The option that chooses every item, or none. */
   getSelectAllProps(): WeiDOMProps;
+  /** What that option says: "Select all", or "Deselect all" once every item is chosen. */
+  getSelectAllText(): string;
+  /** What the create option says: the search text, trimmed, as the strings table offers it. */
+  getCreateText(): string;
   /** The option that creates the search text; see `canCreate`. */
   getCreateProps(): WeiDOMProps;
   /** The heading of a group of items. */
@@ -124,6 +175,14 @@ export function createMultiSelectController<Item extends CollectionItem>(
   options: MultiSelectOptions<Item>,
 ): MultiSelectController<Item> {
   const ids = createIds("multi-select", options.id);
+  const text = localized(multiSelectStrings, options);
+  /** The search field's name: by the control's label, where it has one. */
+  const searchName = () => {
+    const label = live(options.label);
+    return label === undefined || label === ""
+      ? text.strings().search
+      : text.strings().searchIn(label);
+  };
   const closedContent = options.closedContent ?? "hidden";
   const match = createItemMatcher<Item>();
   const store = createStore<MultiSelectState>({
@@ -132,7 +191,14 @@ export function createMultiSelectController<Item extends CollectionItem>(
     inputValue: "",
     highlightedIndex: -1,
   });
-  const source = () => live(options.items);
+  // Grouped, the items are listed group by group: kept until the owner gives other items.
+  let ordered: { readonly from: readonly Item[]; readonly items: readonly Item[] } | undefined;
+  const source = () => {
+    const items = live(options.items);
+    if (!live(options.grouped ?? false)) return items;
+    if (ordered?.from !== items) ordered = { from: items, items: inGroupOrder(items) };
+    return ordered.items;
+  };
   const isOpen = () => store.getState().open;
   const current = () => options.value?.() ?? store.getState().value;
   const disabled = () => live(options.disabled ?? false);
@@ -206,6 +272,10 @@ export function createMultiSelectController<Item extends CollectionItem>(
       prevent(event);
       setOpen(true);
       move(event.key === "ArrowDown" ? 1 : -1);
+    } else if (!typing && isOpen() && keyIs(event, "Home", "End")) {
+      // The first and the last option; in the search field they stay the text's own keys.
+      prevent(event);
+      highlight(stepListboxHighlight(shown(), -1, event.key === "Home" ? 1 : -1));
     } else if (keyIs(event, "Enter") || (!typing && keyIs(event, " "))) {
       prevent(event);
       if (!isOpen()) {
@@ -235,6 +305,20 @@ export function createMultiSelectController<Item extends CollectionItem>(
   return {
     ...baseController(store),
     getItems: () => shown(),
+    getGroups: () => {
+      const items = shown();
+      if (items.length === 0) return [];
+      if (!live(options.grouped ?? false))
+        return [{ label: undefined, items: items.map((item, index) => ({ item, index })) }];
+      const groups: { label: string | undefined; items: { item: Item; index: number }[] }[] = [];
+      items.forEach((item, index) => {
+        const label = groupOf(item);
+        const last = groups[groups.length - 1];
+        if (last !== undefined && last.label === label) last.items.push({ item, index });
+        else groups.push({ label, items: [{ item, index }] });
+      });
+      return groups;
+    },
     getValue: current,
     isSelected,
     isAllSelected,
@@ -300,9 +384,10 @@ export function createMultiSelectController<Item extends CollectionItem>(
     }),
     getInputProps: () => ({
       attributes: {
+        ...inputPurposeAttributes("suggestions"),
         ...semanticPart("multi-select", "input"),
         type: "text",
-        "aria-label": "Search",
+        "aria-label": searchName(),
         "aria-controls": ids.part("content"),
         value: store.getState().inputValue,
         "aria-activedescendant": activeDescendant(),
@@ -343,6 +428,9 @@ export function createMultiSelectController<Item extends CollectionItem>(
         },
       };
     },
+    getCreateText: () => text.strings().create(store.getState().inputValue.trim()),
+    getSelectAllText: () =>
+      isAllSelected() ? text.strings().deselectAll : text.strings().selectAll,
     getSelectAllProps: () => {
       const all = isAllSelected();
       return {
@@ -378,6 +466,7 @@ export function createMultiSelectController<Item extends CollectionItem>(
         ...semanticPart("multi-select", "loading"),
         role: "status",
         "aria-live": "polite",
+        "aria-atomic": "true",
       },
     }),
     getValueProps: () => ({
@@ -387,7 +476,9 @@ export function createMultiSelectController<Item extends CollectionItem>(
       attributes: {
         ...semanticPart("multi-select", "valueRemove"),
         type: "button",
-        "aria-label": `Remove ${source().find((item) => item.value === value)?.label ?? value}`,
+        "aria-label": text
+          .strings()
+          .remove(source().find((item) => item.value === value)?.label ?? value),
         tabindex: -1,
       },
       listeners: {

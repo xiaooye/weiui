@@ -1,25 +1,45 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/container.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 41178036d80f7590
+"use client";
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
-  /** Container content. */
-  children: ReactNode;
-  /** Maximum inline size. Any CSS length (e.g. `"80ch"`, `"1200px"`). */
+/** Centres its content and bounds its width. */
+export interface ContainerProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "maxWidth"> {
+  /** Its greatest inline size: any CSS length ("80ch", "1200px"). */
   maxWidth?: string;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const Container = forwardRef<HTMLDivElement, ContainerProps>(
-  ({ children, className, maxWidth, style, ...props }, ref) => {
-    return (
-      <div
-        ref={ref}
-        className={cn("wui-container", className)}
-        style={maxWidth ? { ...style, maxInlineSize: maxWidth } : style}
-        {...props}
-      >
+/** Centres its content and bounds its width. */
+export const Container = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, ContainerProps>(function Container(
+    { maxWidth, asChild = false, children, className, style, ...rest },
+    ref,
+  ) {
+    const elementProps = {
+      ...semanticPart("container", "root"),
+      ...rest,
+      style: { ...style, ...(maxWidth === undefined ? {} : { maxInlineSize: maxWidth }) },
+      className: cn("wui-container", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
         {children}
       </div>
     );
-  },
+  }),
+  { displayName: "Container" },
 );
-Container.displayName = "Container";

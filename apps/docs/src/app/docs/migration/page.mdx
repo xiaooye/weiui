@@ -1,10 +1,10 @@
 # Migration Guides
 
-WeiUI is pre-1.0 so no breaking changes have shipped yet between our own versions. What this page *does* cover is **migrating in from other popular component libraries** — the common renames, contract differences, and a11y surprises you'll hit.
+This page covers **migrating in from other popular component libraries**: the common renames, contract differences, and accessibility surprises you will hit. For upgrading between WeiUI's own names, see [Upgrading](/docs/migration/upgrading).
 
 ## From shadcn/ui to WeiUI
 
-Closest cousin. shadcn/ui and WeiUI share the "copy-paste-to-own" ethos (`weiui add <component>` mirrors `npx shadcn add`). Big differences:
+Closest cousin in spirit, but not in distribution. shadcn/ui copies component source into your project; WeiUI does not. A styled WeiUI component is a thin layer over helpers of the library that are not public, so copied source could not compile, and `weiui add <component>` prints the import, the stylesheet import and a paste-ready example and writes nothing. You import the components from the package and change how they look with tokens and the `wui-*` classes. Big differences:
 
 - WeiUI ships a real CSS layer (`@weiui/css`) with cascade layers, OKLCH, AAA contrast — shadcn uses Tailwind utility classes.
 - WeiUI's headless layer (`@weiui/react/headless`) is its own; shadcn depends on Radix Primitives.
@@ -675,9 +675,9 @@ const handleEdit = () => console.log("edit");
 
 ---
 
-## Codemods (roadmap)
+## Codemods
 
-If you'd like automated renames, please file an issue with the lib you're migrating from — we plan to ship `@weiui/codemod` as a Post-1.0 milestone with shadcn / MUI / Radix preset transforms.
+There is no codemod from another library to WeiUI. The only codemod is for upgrading between WeiUI's own names, `weiui migrate`: see [Upgrading](/docs/migration/upgrading).
 
 ## Still stuck?
 

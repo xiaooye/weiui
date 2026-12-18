@@ -2,14 +2,16 @@
 @layer wui-elements {
   [data-wui-component="source-card"][data-part="root"] {
     display: inline-grid;
-    grid-template-columns: auto auto 1fr;
+    /* The text columns may shrink below their content: the title ellipsizes, the host wraps. */
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
     grid-template-areas:
       "icon title title"
       "icon kind host";
     align-items: center;
     column-gap: var(--wui-spacing-2);
     min-block-size: 44px;
-    max-inline-size: 20rem;
+    box-sizing: border-box;
+    max-inline-size: min(20rem, 100%);
     padding: var(--wui-spacing-2) var(--wui-spacing-3);
     border: var(--wui-shape-border-width-thin) solid var(--wui-color-border);
     border-radius: var(--wui-shape-radius-md);
@@ -54,16 +56,19 @@
 
   [data-wui-component="source-card"][data-part="kind"] {
     grid-area: kind;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
-  /* The host follows the kind on the same line. */
+  /*
+   * The host follows the kind on the same line, and wraps — anywhere, a host has no spaces —
+   * rather than being cut off: it is what tells the reader where the source is.
+   */
   [data-wui-component="source-card"][data-part="host"] {
     grid-area: host;
     min-inline-size: 0;
-    overflow: hidden;
     padding-inline-start: var(--wui-spacing-2);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   [data-wui-component="source-card"][data-part="newTab"] {

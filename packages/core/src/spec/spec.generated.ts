@@ -33,7 +33,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
           'How a closed panel is kept out of reach. `"hidden"` (the default) sets the `hidden` attribute: it needs no stylesheet, and cannot animate. `"inert"` leaves the panel rendered and `inert`, for a stylesheet that collapses it from `data-state` and so can animate it.',
       },
     ],
-    methods: [{ name: "toggle" }, { name: "isExpanded" }, { name: "syncValue" }],
+    methods: [
+      { name: "toggle" },
+      { name: "isExpanded" },
+      {
+        name: "setItemOpen",
+        description:
+          "Opens or closes the item of `value` as a press on its header would, if it is not so already (added 2026-12-17): an item whose `open` its owner sets. Nothing while `open` is nothing.",
+      },
+      { name: "syncValue" },
+    ],
     parts: [
       {
         name: "root",
@@ -79,6 +88,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getContentProps"],
         roles: ["region"],
         attributes: [
+          { name: "aria-hidden", values: ["true"] },
           { name: "aria-labelledby" },
           { name: "data-state", values: ["closed", "open"] },
           { name: "hidden", values: ["false", "true"] },
@@ -121,6 +131,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "() => void",
         optional: true,
         description: "Called when the reader closes the alert, before it is hidden.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -177,7 +200,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "is-an-alert-with-dismiss",
+        "dismiss-removes",
+        "keyboard-dismisses",
+        "new-alert-is-announced",
+      ],
+    },
   },
   {
     name: "Autocomplete",
@@ -281,10 +311,27 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "true",
         description: "Whether the arrow keys wrap from the last item to the first and back.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "setItems" },
-      { name: "syncItems", description: "See `SelectController.syncItems`." },
+      {
+        name: "syncItems",
+        description:
+          "See `SelectController.syncItems`. The first items it is given also seed the text with the label of the value chosen at first, while the owner holds no text and none was given (2026-12-17).",
+      },
       {
         name: "getItems",
         description:
@@ -340,8 +387,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-controls" },
           { name: "aria-expanded", values: ["false", "true"] },
           { name: "autocomplete", values: ["off"] },
+          { name: "autocorrect" },
           { name: "data-state", values: ["closed", "open"] },
+          { name: "enterkeyhint" },
           { name: "id" },
+          { name: "spellcheck" },
           { name: "value" },
         ],
         listeners: ["focus", "keydown"],
@@ -385,7 +435,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-selected", values: [""] },
           { name: "id" },
         ],
-        listeners: ["click", "pointermove"],
+        listeners: ["click", "mousedown", "pointermove"],
         style: [],
       },
       {
@@ -415,7 +465,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
-        attributes: [{ name: "aria-live", values: ["polite"] }],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+        ],
         listeners: [],
         style: [],
       },
@@ -433,7 +486,25 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "field-with-list-autocomplete",
+        "focus-opens-every-option",
+        "typing-filters-and-highlights-best-match",
+        "arrows-move-and-stop-at-ends",
+        "arrow-down-reopens",
+        "enter-chooses",
+        "click-chooses",
+        "chosen-option-reads-selected",
+        "escape-closes-and-keeps-text",
+        "no-match-says-so",
+        "clear-empties-and-keeps-focus",
+        "outside-press-closes",
+        "form-value-and-reset",
+        "disabled-is-inert",
+        "loading-is-announced",
+      ],
+    },
   },
   {
     name: "Calendar",
@@ -470,9 +541,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onRangeChange",
-        type: "(range: readonly [Date, Date]) => void",
+        type: "(range: [Date, Date]) => void",
         optional: true,
-        description: "Called with a span once both of its ends are chosen, first to last.",
+        description:
+          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep.",
       },
       {
         name: "min",
@@ -506,17 +578,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The weekday the grid's rows start on.",
       },
       {
-        name: "locale",
-        type: "Live<string | undefined>",
-        optional: true,
-        default: '"en-US"',
-        description: "The BCP 47 locale the month, the weekdays and the days are named in.",
-      },
-      {
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
-        default: '"Calendar"',
+        default: "the strings table's `calendar.label`",
         description: "Names the calendar.",
       },
       {
@@ -554,6 +619,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "left to right",
         description:
           "Reads the writing direction an element is laid out in. Right to left, the left and right arrows follow what the eye sees: the right arrow goes back a day.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -594,6 +672,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "applyFocus",
         description:
           "The runtime has rendered the focused day: puts focus on it, if focus is pending. `element` is the calendar's root, or any element in it.",
+      },
+      {
+        name: "followValue",
+        description:
+          "The owner's date has changed — typed into a date picker's field, say: its day becomes the tab stop and its month is shown, without moving focus. A runtime calls it as the owner's value changes; a date that has not changed since the last call leaves the calendar as it is. `held` is the date as the runtime has it, for one that keeps a value in step by handing it over; without it, `value` is read.",
       },
     ],
     parts: [
@@ -650,7 +733,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         parent: "header",
         methods: ["getTitleProps"],
         roles: [],
-        attributes: [{ name: "id" }],
+        attributes: [{ name: "aria-live", values: ["polite"] }, { name: "id" }],
         listeners: [],
         style: [],
       },
@@ -734,7 +817,28 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "structure",
+        "one-tab-stop-on-chosen-day",
+        "arrows-move-by-day-and-week",
+        "arrows-cross-into-another-month",
+        "home-end-move-to-week-start-and-end",
+        "page-keys-move-by-month",
+        "shift-page-keys-move-by-year",
+        "enter-and-space-choose",
+        "click-chooses",
+        "month-buttons-change-month",
+        "month-and-year-choices-show-month",
+        "month-change-is-announced",
+        "disabled-day-is-inert",
+        "right-to-left-mirrors-arrows",
+        "bounds-rule-out-days-and-hold-focus",
+        "disabled-calendar-is-inert",
+        "range-chooses-both-ends",
+        "range-keyboard-chooses-both-ends",
+      ],
+    },
   },
   {
     name: "Checkbox",
@@ -744,9 +848,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       {
         name: "disabled",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
-        description: "Give an accessor when the owner can change it.",
+        description: "Give an accessor when the owner can change it. Without a say, its field's.",
       },
       {
         name: "id",
@@ -785,12 +889,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "invalid",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
         description:
-          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes.",
+          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes. Without a verdict, its field's.",
       },
       { name: "onCheckedChange", type: "(checked: boolean) => void", optional: true },
+      {
+        name: "field",
+        type: "Live<FieldController | undefined>",
+        optional: true,
+        description:
+          "The field the choice sits in: its input takes the field's control ID (the field's label points at it), its disabled state and validity while the owner says nothing of them, and the IDs that describe the field (`describedBy`).",
+      },
     ],
     methods: [
       { name: "toggle" },
@@ -947,18 +1058,25 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "disabled",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
-        description: "Give an accessor when the owner can change it.",
+        description: "Give an accessor when the owner can change it. Without a say, its field's.",
       },
       {
         name: "invalid",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
         description:
-          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes.",
+          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes. Without a verdict, its field's.",
       },
       { name: "onCheckedChange", type: "(checked: boolean) => void", optional: true },
+      {
+        name: "field",
+        type: "Live<FieldController | undefined>",
+        optional: true,
+        description:
+          "The field the choice sits in: its input takes the field's control ID (the field's label points at it), its disabled state and validity while the owner says nothing of them, and the IDs that describe the field (`describedBy`).",
+      },
     ],
     methods: [
       { name: "toggle" },
@@ -1486,7 +1604,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
-        default: '"Color picker"',
+        default: "the strings table's `colorPicker.label`",
         description: "The picker's accessible name.",
       },
       {
@@ -1525,6 +1643,26 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "the page's timers",
         description: "How the live region waits before it falls quiet.",
       },
+      {
+        name: "swatches",
+        type: "Live<readonly string[] | undefined>",
+        optional: true,
+        description:
+          "The swatches' colors, in the order they are shown: the swatch list is then one tab stop (the chosen swatch, else the first) whose arrow keys, Home and End choose another.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "getValue", description: "The color: the owner's while it holds it." },
@@ -1541,6 +1679,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "What the text field shows: a hex color written in the output format, or the color as is.",
       },
       {
+        name: "getFormats",
+        description:
+          "The output formats the format group offers, in order (`COLOR_PICKER_FORMATS`).",
+      },
+      {
         name: "setValue",
         description:
           "Asks for a color: kept unless the owner holds it, reported, and announced. Not while disabled.",
@@ -1551,6 +1694,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "Sets the opacity, and reports the color with it, written in the output format.",
       },
       { name: "setFormat" },
+      {
+        name: "input",
+        description:
+          "The text field's text, as typed: kept as it is, and not taken for a color yet.",
+      },
+      {
+        name: "commitText",
+        description:
+          "Takes the text typed into the field: a whole color (`#rrggbb`, `oklch(…)`) is set and announced; other text sets nothing and stays in the field to be put right.",
+      },
       {
         name: "pickAt",
         description: "Asks for the color at a point of the saturation and brightness area.",
@@ -1628,7 +1781,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "type", values: ["range"] },
           { name: "value" },
         ],
-        listeners: ["change"],
+        listeners: ["change", "keydown"],
         style: [],
       },
       {
@@ -1647,10 +1800,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: ["radio"],
         attributes: [
           { name: "aria-checked", values: ["false", "true"] },
+          { name: "data-disabled", values: [""] },
           { name: "data-selected", values: [""] },
+          { name: "disabled", values: ["false", "true"] },
+          { name: "tabindex" },
           { name: "type", values: ["button"] },
         ],
-        listeners: ["click"],
+        listeners: ["click", "keydown"],
         style: [],
       },
       {
@@ -1666,7 +1822,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "type", values: ["text"] },
           { name: "value" },
         ],
-        listeners: ["change"],
+        listeners: ["blur", "input", "keydown"],
         style: [],
       },
       {
@@ -1712,11 +1868,31 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "disabled", values: ["false", "true"] },
           { name: "type", values: ["button"] },
         ],
-        listeners: ["click"],
+        listeners: ["click", "keydown"],
         style: ["background-color"],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "structure",
+        "area-arrows-move-saturation-and-value",
+        "area-shift-arrows-move-by-ten",
+        "area-stops-at-its-ends",
+        "area-home-end-move-to-ends",
+        "change-is-announced",
+        "hue-keys-turn-the-hue",
+        "hue-right-to-left-mirrors-arrows",
+        "alpha-keys-set-opacity",
+        "field-enter-commits-typed-color",
+        "field-leaving-commits-typed-color",
+        "field-refuses-text-that-is-no-color",
+        "format-radio-writes-color",
+        "format-radios-are-one-tab-stop-with-arrows",
+        "swatch-click-chooses",
+        "swatches-are-one-tab-stop-with-arrows",
+        "disabled-is-inert",
+      ],
+    },
   },
   {
     name: "Combobox",
@@ -1827,10 +2003,27 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "true",
         description: "Whether the arrow keys wrap from the last item to the first and back.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "setItems" },
-      { name: "syncItems", description: "See `SelectController.syncItems`." },
+      {
+        name: "syncItems",
+        description:
+          "See `SelectController.syncItems`. The first items it is given also seed the text with the label of the value chosen at first, while the owner holds no text and none was given (2026-12-17).",
+      },
       {
         name: "getItems",
         description:
@@ -1889,9 +2082,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-controls" },
           { name: "aria-expanded", values: ["false", "true"] },
           { name: "autocomplete", values: ["off"] },
+          { name: "autocorrect" },
           { name: "data-state", values: ["closed", "open"] },
           { name: "disabled", values: ["true"] },
+          { name: "enterkeyhint" },
           { name: "id" },
+          { name: "spellcheck" },
           { name: "value" },
         ],
         listeners: ["keydown"],
@@ -1937,7 +2133,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-selected", values: [""] },
           { name: "id" },
         ],
-        listeners: ["click", "pointermove"],
+        listeners: ["click", "mousedown", "pointermove"],
         style: [],
       },
       {
@@ -1967,7 +2163,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
-        attributes: [{ name: "aria-live", values: ["polite"] }],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+        ],
         listeners: [],
         style: [],
       },
@@ -2052,8 +2251,29 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
-        default: '"Command palette"',
+        default: "the strings table's `commandPalette.label`",
         description: "The dialog's accessible name.",
+      },
+      {
+        name: "platform",
+        type: "Live<ShortcutPlatform | undefined>",
+        optional: true,
+        default: '"unknown"',
+        description:
+          'The platform shortcuts are matched for (`readEnvironment("platform")`): `mod` is ⌘ on `"apple"`, Ctrl on `"other"`, and either while `"unknown"`.',
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -2092,6 +2312,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "A key pressed anywhere on the page, for a runtime to pass on from its document-level listener. Cmd/Ctrl+K opens or closes the palette; while it is open, a command's own shortcut runs it.",
       },
+      {
+        name: "interactOutside",
+        description:
+          "A press outside the palette, as the runtime detects it (a press on the backdrop of a palette in the top layer). `onInteractOutside` is asked first; unless it prevents `event`, it closes.",
+      },
     ],
     parts: [
       {
@@ -2127,7 +2352,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-autocomplete", values: ["list"] },
           { name: "aria-controls" },
           { name: "aria-expanded", values: ["false", "true"] },
+          { name: "autocomplete", values: ["off"] },
+          { name: "autocorrect" },
+          { name: "enterkeyhint" },
           { name: "id" },
+          { name: "spellcheck" },
           { name: "value" },
         ],
         listeners: ["keydown"],
@@ -2167,12 +2396,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: ["option"],
         attributes: [
           { name: "aria-disabled", values: ["true"] },
+          { name: "aria-keyshortcuts" },
+          { name: "aria-label" },
           { name: "aria-selected", values: ["false", "true"] },
           { name: "data-disabled", values: [""] },
           { name: "data-highlighted", values: [""] },
           { name: "id" },
         ],
-        listeners: ["click"],
+        listeners: ["click", "mousedown"],
         style: [],
       },
       {
@@ -2188,13 +2419,34 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "loading",
         parent: "list",
         methods: ["getLoadingProps"],
-        roles: [],
-        attributes: [{ name: "aria-live", values: ["polite"] }],
+        roles: ["status"],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+        ],
         listeners: [],
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "closed-initially",
+        "opens-with-focus-in-search",
+        "shortcut-toggles",
+        "commands-under-headings",
+        "commands-named-by-their-labels",
+        "typing-filters-and-activates-first",
+        "arrows-move-past-disabled",
+        "enter-runs-and-returns-focus",
+        "click-runs",
+        "disabled-command-is-inert",
+        "escape-closes-and-returns-focus",
+        "command-shortcut-runs-while-open",
+        "tab-stays-inside",
+        "reopens-blank",
+        "loading-is-announced",
+      ],
+    },
   },
   {
     name: "Confirmation",
@@ -2522,9 +2774,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onRangeChange",
-        type: "(range: readonly [Date, Date]) => void",
+        type: "(range: [Date, Date]) => void",
         optional: true,
-        description: "Called with a span once both of its ends are chosen, first to last.",
+        description:
+          "Called with a span once both of its ends are chosen, first to last: the consumer's to keep.",
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
       {
@@ -2532,13 +2785,6 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<string | undefined>",
         optional: true,
         description: "Names the trigger, or the field.",
-      },
-      {
-        name: "locale",
-        type: "Live<string | undefined>",
-        optional: true,
-        default: '"en-US"',
-        description: "The BCP 47 locale the date is shown in.",
       },
       {
         name: "clearable",
@@ -2566,6 +2812,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "A rule ruling out any other date: typed text for one is not taken either.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "getValue", description: "The chosen date: the owner's while it holds it." },
@@ -2573,7 +2832,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "getText",
         description:
-          "What the field shows: the text being typed, or the date formatted; nothing for no date.",
+          'What the field shows: the text being typed, or the date formatted; in range mode the span, as the locale writes one ("Jan 10 – 14, 2025"), or its start while it has no end. Nothing for no date.',
       },
       {
         name: "format",
@@ -2587,7 +2846,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "choose",
         description:
-          "A day is picked in the calendar: it becomes the date, shown, and the popup closes.",
+          "A day is picked in the calendar: it becomes the date, shown, and the popup closes. `null`, a calendar's model reporting no day, changes nothing.",
       },
       {
         name: "chooseRange",
@@ -2599,6 +2858,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "clear", description: "Clears the date and the text." },
       {
+        name: "reset",
+        description:
+          "Its form was reset: the date and the span go back to where they started, the text with them, and the popup closes. What the owner holds stays as the owner has it.",
+      },
+      {
         name: "input",
         description:
           "Text typed into the field. It stays on screen as typed, and is read as a date on `commitText`.",
@@ -2607,6 +2871,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "commitText",
         description:
           'Typing is over (the field is left, or Enter is pressed): text that reads as a date — `MM/DD/YYYY`, `YYYY-MM-DD`, or the date as the picker shows it in its locale ("Jan 15, 2025"), a day the month has, one that is not ruled out — sets it. Other text is left as typed.',
+      },
+      {
+        name: "applyFocus",
+        description:
+          "Moves focus where `focusPending` asks, once the page has rendered it; `element` is the picker's root, or any element in it. Into the calendar: to its day with the tab stop. Back to the control (the field, or the trigger): only when focus went with the popup — to the page itself — and not when a press took it elsewhere; the field taking it back does not open the popup again.",
       },
       { name: "open" },
       { name: "close" },
@@ -2670,10 +2939,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "input",
         parent: "root",
         methods: ["getInputProps"],
-        roles: [],
+        roles: ["combobox"],
         attributes: [
+          { name: "aria-controls" },
+          { name: "aria-expanded", values: ["false", "true"] },
+          { name: "aria-haspopup", values: ["dialog"] },
           { name: "data-disabled", values: [""] },
           { name: "disabled", values: ["false", "true"] },
+          { name: "id" },
           { name: "type", values: ["text"] },
           { name: "value" },
         ],
@@ -2721,7 +2994,33 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "closed-initially",
+        "button-reads-the-date",
+        "click-opens-with-focus-on-date",
+        "enter-and-space-open",
+        "grid-keys-work-in-the-dialog",
+        "enter-chooses-and-returns-focus",
+        "click-chooses-and-returns-focus",
+        "preset-chooses-and-returns-focus",
+        "escape-closes-without-choosing",
+        "outside-press-closes",
+        "escape-closes-only-the-picker-in-a-dialog",
+        "form-value-is-the-date",
+        "form-reset-restores-first-date",
+        "clear-empties-and-keeps-focus",
+        "disabled-is-inert",
+        "field-is-a-combobox-popping-up-a-dialog",
+        "field-focus-opens-and-keeps-focus",
+        "field-arrow-down-enters-grid",
+        "field-escape-closes-and-keeps-focus",
+        "field-escape-from-grid-returns-to-field",
+        "field-takes-typed-date",
+        "field-takes-typed-date-when-left",
+        "field-refuses-text-that-is-no-date",
+      ],
+    },
   },
   {
     name: "Dialog",
@@ -2775,6 +3074,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Leave alone an Escape that something inside the content has already handled — its default is prevented: a nested dialog that closed on it, an open listbox — instead of closing as well. Off by default, where the content closes on every Escape that reaches it.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -3018,6 +3330,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: '"hidden"',
         description: "See `DisclosureClosedContent`.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
       { name: "defaultOpen", type: "boolean", optional: true },
       {
         name: "ignoreHandledEscape",
@@ -3116,7 +3441,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "closed-initially",
+        "click-opens-with-focus-inside",
+        "enter-and-space-open",
+        "escape-closes-and-returns-focus",
+        "close-button-returns-focus",
+        "tab-stays-inside",
+        "escape-closes-the-innermost-layer-first",
+      ],
+    },
   },
   {
     name: "Field",
@@ -3162,8 +3497,55 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "The field renders a description, which then describes its control.",
       },
+      {
+        name: "announceError",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        default: "true",
+        description:
+          'The error interrupts as it appears (`role="alert"`). A field whose form announces its errors itself, once and politely, turns this off.',
+      },
+      {
+        name: "form",
+        type: "Live<FormValidationController<unknown> | null | undefined>",
+        optional: true,
+        description:
+          "The form the field is in (added 2026-12-17): the field shows the error and the pending check the form has for its `name`, and the form checks the field's `validate` with its own.",
+      },
+      {
+        name: "name",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The `name` of the field's control: what its form's values and errors are keyed by.",
+      },
+      {
+        name: "validate",
+        type: "Live<StandardSchemaV1 | undefined>",
+        optional: true,
+        description:
+          "What the field's value must be: a Standard Schema (Zod, Valibot, ArkType …). In a form, it is checked with the form; a lone field checks it itself, first as focus leaves the control, then as it changes once it shows an error. An `error` given directly still wins.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<FormStrings> | undefined>",
+        optional: true,
+        description:
+          "The strings a lone field's own check words its messages with (the `form` group).",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: "The locale a lone field's own check follows.",
+      },
     ],
     methods: [
+      {
+        name: "connect",
+        description:
+          "Puts the field's `validate` and its control's ID in its form's checks, or in its own while it has no form; the returned function takes them away again. Call it once the field is on the page, and again (after the previous one's) as its form or its `name` changes.",
+      },
       { name: "getIds" },
       { name: "getStatus" },
       {
@@ -3184,7 +3566,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-success", values: [""] },
           { name: "data-validating", values: [""] },
         ],
-        listeners: [],
+        listeners: ["focusout", "input"],
         style: [],
       },
       {
@@ -3221,11 +3603,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "aria-describedby" },
+          { name: "aria-errormessage" },
           { name: "aria-invalid", values: ["true"] },
           { name: "data-disabled", values: [""] },
           { name: "data-invalid", values: [""] },
           { name: "disabled", values: ["true"] },
           { name: "id" },
+          { name: "required", values: ["true"] },
         ],
         listeners: [],
         style: [],
@@ -3258,7 +3642,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "label-names-control",
+        "description-describes-control",
+        "required-control-says-so",
+        "error-marks-invalid-and-describes",
+        "error-appears-announced-after-description",
+        "fixed-error-leaves",
+        "disabled-field-disables-control",
+      ],
+    },
   },
   {
     name: "FileUpload",
@@ -3276,7 +3670,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "multiple",
         type: "Live<boolean | undefined>",
         optional: true,
-        description: "Several files may be selected; otherwise a new selection replaces the file.",
+        description:
+          "Several files may be selected; otherwise a new file replaces the one held, and the others given with it are turned away (`count`).",
       },
       {
         name: "maxSize",
@@ -3293,8 +3688,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "disabled", type: "Live<boolean | undefined>", optional: true },
       {
         name: "label",
-        type: "Live<string>",
+        type: "Live<string | undefined>",
         optional: true,
+        default: "the strings table's `fileUpload.dropzone`",
         description: "The drop zone's accessible name.",
       },
       {
@@ -3323,11 +3719,38 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Called with each file that was turned away.",
       },
       {
+        name: "onFilesAdd",
+        type: "(accepted: Item[], details: { rejections: readonly FileRejection<Item>[] }) => void",
+        optional: true,
+        description:
+          "Called after each attempt to add files — picked, dropped or given to `addFiles` — with the files it took, and those it turned away in the details.",
+      },
+      {
         name: "openPicker",
         type: "() => void",
         optional: true,
         description:
           "Called when the drop zone asks for the file picker: the runtime opens its own.",
+      },
+      {
+        name: "thumbnails",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        description:
+          "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held. (Added 2026-12-17.)",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -3343,22 +3766,57 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "removeFile" },
       {
+        name: "reset",
+        description:
+          "Empties the list (the files the owner holds are only asked to go) and forgets the rejections, as the form's reset does.",
+      },
+      {
         name: "getProgress",
         description: "The upload progress of the file at `index`, if the owner reports any.",
       },
+      {
+        name: "getPreviewUrl",
+        description:
+          "The thumbnail of the file at `index` while `thumbnails` holds: an object URL of an image file (one per file, made the first time it is asked for), else `undefined`. (Added 2026-12-17.)",
+      },
+      {
+        name: "releasePreviews",
+        description:
+          "Lets go of the thumbnails of files no longer held (all of them while `thumbnails` is off).",
+      },
+      { name: "dispose", description: "Lets go of every thumbnail: the component goes." },
     ],
     parts: [
+      {
+        name: "dropTarget",
+        methods: ["getDropTargetProps"],
+        unmarked: true,
+        roles: [],
+        attributes: [],
+        listeners: ["dragenter", "dragleave", "dragover", "drop"],
+        style: [],
+      },
       {
         name: "root",
         parent: null,
         methods: ["getRootProps"],
+        roles: [],
+        attributes: [{ name: "data-disabled", values: [""] }],
+        listeners: ["dragenter", "dragleave", "dragover", "drop"],
+        style: [],
+      },
+      {
+        name: "dropzone",
+        parent: "root",
+        methods: ["getDropzoneProps"],
         roles: ["button"],
         attributes: [
+          { name: "aria-disabled", values: ["true"] },
           { name: "aria-label" },
           { name: "data-disabled", values: [""] },
           { name: "tabindex" },
         ],
-        listeners: ["click", "dragleave", "dragover", "drop", "keydown"],
+        listeners: ["click", "keydown"],
         style: [],
       },
       {
@@ -3382,7 +3840,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getListProps"],
         roles: [],
         attributes: [],
-        listeners: ["click"],
+        listeners: [],
         style: [],
       },
       {
@@ -3432,11 +3890,193 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getErrorsProps"],
         roles: ["alert"],
         attributes: [{ name: "aria-live", values: ["polite"] }],
-        listeners: ["click"],
+        listeners: [],
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "drop-zone-is-a-button",
+        "click-chooses-files",
+        "enter-and-space-open-chooser",
+        "drop-adds-files",
+        "wrong-type-turned-away-and-said",
+        "too-large-turned-away-and-said",
+        "too-many-turned-away-and-said",
+        "remove-takes-file-away",
+        "remove-keeps-focus-in-place",
+        "remove-buttons-beside-drop-zone",
+        "form-value",
+        "form-reset",
+        "disabled-is-inert",
+      ],
+    },
+  },
+  {
+    name: "FormValidation",
+    factory: "createFormValidationController",
+    component: "form",
+    stability: "preview",
+    options: [
+      {
+        name: "id",
+        type: "Live<string>",
+        optional: false,
+        description: "The form's ID; the IDs of its summary and status are derived from it.",
+      },
+      {
+        name: "schema",
+        type: "Live<StandardSchemaV1<unknown, Output> | undefined>",
+        optional: true,
+        description:
+          "What the whole form's values must be. Its output is what `onValidSubmit` receives.",
+      },
+      {
+        name: "nativeConstraints",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        default: "true",
+        description: "Also check the platform's constraints (`required`, `pattern`, `type` …).",
+      },
+      {
+        name: "firstCheck",
+        type: "Live<FormFirstCheck | undefined>",
+        optional: true,
+        default: '"submit"',
+        description: "When a field is first checked.",
+      },
+      {
+        name: "values",
+        type: "Live<unknown>",
+        optional: true,
+        description:
+          "The values, when the owner holds them; read from the form's controls (`FormData`) otherwise. A name given more than once (checkboxes) reads as a list.",
+      },
+      {
+        name: "onValidSubmit",
+        type: "(values: Output, details: { submitter: unknown }) => void",
+        optional: true,
+        description:
+          "Called with the values once a submit passes every check: the schema's output, when there is one. Without it, a form that passes is submitted as the platform would.",
+      },
+      {
+        name: "onInvalidSubmit",
+        type: "(errors: Readonly<Record<string, string>>) => void",
+        optional: true,
+        description: "Called with the errors, by name, after a submit fails.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
+    ],
+    methods: [
+      {
+        name: "registerField",
+        description:
+          "Adds a field's own check and control ID; the returned function takes them away again, and with them the error and the pending check the field showed under that name. The registration is read at each check: a `schema` getter follows a field whose schema comes and goes.",
+      },
+      { name: "getFieldError", description: "The field's error, when it shows one." },
+      { name: "getFieldPending", description: "Whether the field's check has yet to answer." },
+      {
+        name: "getErrors",
+        description: "Every error, in the form's order, as a summary lists them.",
+      },
+      {
+        name: "getSummaryText",
+        description:
+          "The summary's heading, and what a failed submit announces: how many problems there are.",
+      },
+      {
+        name: "checkField",
+        description:
+          "Checks the field `name` for `reason`, as the form's own listeners do, reading its value from `event`'s control (or `value`, when given); a check the policy does not ask for is skipped.",
+      },
+      {
+        name: "validate",
+        description:
+          "Checks the whole form now (`form`, the element, when no event has shown it yet), without submitting it, and shows what it finds: the values (the schema's output) when it passes.",
+      },
+      { name: "reset", description: "Forgets every error and the failed submit." },
+    ],
+    parts: [
+      {
+        name: "root",
+        parent: null,
+        methods: ["getFormProps"],
+        roles: [],
+        attributes: [{ name: "id" }, { name: "novalidate", values: ["true"] }],
+        listeners: ["focusout", "input", "reset", "submit"],
+        style: [],
+      },
+      {
+        name: "summary",
+        parent: "root",
+        methods: ["getSummaryProps"],
+        roles: ["group"],
+        attributes: [
+          { name: "aria-labelledby" },
+          { name: "hidden", values: ["true"] },
+          { name: "id" },
+          { name: "tabindex" },
+        ],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "summaryTitle",
+        parent: "root",
+        methods: ["getSummaryTitleProps"],
+        roles: [],
+        attributes: [{ name: "id" }],
+        listeners: [],
+        style: [],
+      },
+      {
+        name: "summaryLink",
+        parent: "root",
+        methods: ["getSummaryLinkProps"],
+        roles: [],
+        attributes: [{ name: "href" }],
+        listeners: ["click"],
+        style: [],
+      },
+      {
+        name: "status",
+        parent: "root",
+        methods: ["getStatusProps"],
+        roles: ["status"],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+          { name: "id" },
+        ],
+        listeners: [],
+        style: [],
+      },
+    ],
+    facts: {
+      scenarios: [
+        "quiet-while-filling",
+        "submit-marks-invalid-fields",
+        "submit-focuses-first-invalid",
+        "submit-announces-count-politely",
+        "summary-links-to-fields",
+        "fixing-clears-error-as-typed",
+        "valid-submit-sends",
+        "enter-in-field-submits",
+        "reset-clears-errors",
+      ],
+    },
   },
   {
     name: "Input",
@@ -3449,6 +4089,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: "Live<string | undefined>",
         optional: true,
         description: "The input's type. Give an accessor when it can change.",
+      },
+      {
+        name: "purpose",
+        type: "Live<InputPurpose | undefined>",
+        optional: true,
+        default: "what `type` implies: `email`, `tel`, `url`, `search`, a password a current one",
+        description:
+          'What the input is for, which sets its keyboard, Enter key and autofill defaults (`INPUT_PURPOSES`): `"new-password"` for a password being chosen, `"one-time-code"`, `"numeric"`…',
       },
       { name: "defaultValue", type: "string", optional: true },
       {
@@ -3516,6 +4164,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "Called when the clear button is pressed. The page's own input has to be emptied and told of it, as a typed deletion would: that is the runtime's to do.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       {
@@ -3563,9 +4224,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "aria-invalid", values: ["true"] },
+          { name: "autocapitalize" },
+          { name: "autocomplete", values: ["current-password"] },
+          { name: "autocorrect" },
           { name: "data-disabled", values: [""] },
           { name: "data-invalid", values: [""] },
           { name: "disabled", values: ["true"] },
+          { name: "spellcheck" },
           { name: "type", values: ["password", "text"] },
         ],
         listeners: ["input"],
@@ -3607,7 +4272,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "clear-shows-with-text",
+        "clear-empties-and-returns-focus",
+        "reveal-toggle-shows-password",
+        "reveal-toggle-keeps-its-name",
+        "reveal-toggle-by-keyboard",
+        "count-reads-and-announces",
+        "typing-stops-at-limit",
+        "read-only-keeps-value",
+        "disabled-is-inert",
+        "form-value",
+        "form-reset",
+      ],
+    },
   },
   {
     name: "InputNumber",
@@ -3616,8 +4295,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
     stability: "stable",
     options: [
       { name: "id", type: "string", optional: false },
-      { name: "min", type: "Live<number>", optional: true, default: "-Infinity" },
-      { name: "max", type: "Live<number>", optional: true, default: "Infinity" },
+      {
+        name: "min",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "-Infinity",
+        description: "No bound below while it gives none.",
+      },
+      {
+        name: "max",
+        type: "Live<number | undefined>",
+        optional: true,
+        default: "Infinity",
+        description: "No bound above while it gives none.",
+      },
       {
         name: "step",
         type: "Live<number>",
@@ -3647,13 +4338,6 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
       {
-        name: "locale",
-        type: "Live<string | undefined>",
-        optional: true,
-        default: '"en-US"',
-        description: "The BCP 47 locale the number is formatted for.",
-      },
-      {
         name: "formatOptions",
         type: "Live<Intl.NumberFormatOptions | undefined>",
         optional: true,
@@ -3666,6 +4350,41 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "The words for a number, for `aria-valuetext`; none uses the formatted number, if formatted.",
+      },
+      {
+        name: "label",
+        type: "Live<string | null | undefined>",
+        optional: true,
+        default: "the strings table's `inputNumber.label`",
+        description:
+          "Names the spin button; `null` when a `<label>` for its input names it (a field's, through `inputId`).",
+      },
+      {
+        name: "labelledBy",
+        type: "Live<string | undefined>",
+        optional: true,
+        description:
+          "The IDs of the elements that name the spin button: given, it is named by them alone, and not by `label`.",
+      },
+      {
+        name: "inputId",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "derived from `id`",
+        description: "The input's ID, for a `<label>` to name it by (a field's).",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -3696,6 +4415,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "endEditing",
         description: "Typing is over: the field shows the number again, formatted.",
       },
+      {
+        name: "reset",
+        description:
+          "Goes back to the first number (`defaultValue`), as its form's reset does, and drops what was being typed. A number the owner holds stays the owner's: the first number is only asked for.",
+      },
     ],
     parts: [
       {
@@ -3719,7 +4443,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-valuenow" },
           { name: "data-disabled", values: [""] },
           { name: "disabled", values: ["false", "true"] },
-          { name: "inputmode", values: ["decimal"] },
+          { name: "id" },
+          { name: "inputmode", values: ["numeric"] },
           { name: "type", values: ["text"] },
           { name: "value" },
         ],
@@ -3757,7 +4482,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "named-spinbutton-with-range",
+        "arrows-step",
+        "page-keys-step-further",
+        "home-end-go-to-bounds",
+        "stays-within-bounds",
+        "typed-value",
+        "typed-out-of-range-is-clamped",
+        "step-buttons",
+        "form-value",
+        "form-reset",
+        "disabled-is-inert",
+      ],
+    },
   },
   {
     name: "InputOTP",
@@ -3765,6 +4504,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
     component: "input-otp",
     stability: "stable",
     options: [
+      {
+        name: "id",
+        type: "string",
+        optional: true,
+        description: "The group's ID: what a form sends a person back to. (Added 2026-12-17.)",
+      },
       {
         name: "length",
         type: "Live<number>",
@@ -3801,6 +4546,26 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "Called with the whole value when an entry fills every slot.",
       },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the strings table's `inputOTP.label`",
+        description: "Names the group of slots.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       {
@@ -3812,6 +4577,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "hasSeparatorAfter",
         description: "Whether a separator is drawn after the slot at `index`.",
+      },
+      {
+        name: "reset",
+        description:
+          "Goes back to the first code (`defaultValue`), as its form's reset does. A code the owner holds stays the owner's: the first code is only asked for.",
       },
     ],
     parts: [
@@ -3840,11 +4610,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "aria-label" },
+          { name: "autocapitalize" },
           { name: "autocomplete", values: ["one-time-code"] },
+          { name: "autocorrect" },
           { name: "data-disabled", values: [""] },
           { name: "disabled", values: ["true"] },
           { name: "inputmode", values: ["numeric"] },
           { name: "maxlength" },
+          { name: "spellcheck" },
           { name: "type", values: ["text"] },
           { name: "value" },
         ],
@@ -3852,7 +4625,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "named-group-of-slots",
+        "typing-advances",
+        "last-slot-keeps-focus",
+        "rejects-other-characters",
+        "backspace-clears-then-goes-back",
+        "arrows-move-between-slots",
+        "paste-fills",
+        "form-value",
+        "form-reset",
+        "disabled-is-inert",
+      ],
+    },
   },
   {
     name: "Menu",
@@ -3862,6 +4648,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       { name: "id", type: "string", optional: false },
       { name: "loop", type: "boolean", optional: true },
+      {
+        name: "open",
+        type: "() => boolean | undefined",
+        optional: true,
+        description:
+          "The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a value, the menu shows exactly that: an ask to open or close only reports the state it asks for, through `onOpenChange`.",
+      },
+      {
+        name: "defaultOpen",
+        type: "boolean",
+        optional: true,
+        default: "false",
+        description: "Whether it starts open, while no owner holds its state.",
+      },
       { name: "onOpenChange", type: "(open: boolean) => void", optional: true },
       {
         name: "highlightOnOpen",
@@ -4051,6 +4851,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The list's announce mode (§4.2).",
       },
       {
+        name: "list",
+        type: "Live<MessageListController | undefined>",
+        optional: true,
+        description:
+          "The list it is in: its root carries the list's props for its place (`index`), and `placed` asks the list whether it arrived live.",
+      },
+      {
+        name: "index",
+        type: "Live<number | undefined>",
+        optional: true,
+        description: "Its place among the list's loaded messages, from 0.",
+      },
+      {
         name: "strings",
         type: "Live<Partial<AiStrings>>",
         optional: true,
@@ -4076,6 +4889,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "arrived",
         description:
           "Says the message arrived live, appended to the conversation, rather than loaded as history: its current status is spoken as a change from nothing. Once; before or after the first `syncStatus`.",
+      },
+      {
+        name: "placed",
+        description:
+          "Once on the page, in its list: registers its ID with the list (WUI202 for one ID twice) and, when the list says a message at its place arrived live, tells the list (`messageAppended`) and says so itself (`arrived`). Gives back the unregister.",
+      },
+      {
+        name: "whenArrived",
+        description:
+          'Calls `listener` once the message has arrived live — at once when it already has (the text inside it, spoken whole in the `"sentences"` and `"complete"` modes). Gives back the stop.',
       },
       { name: "getAuthorName", description: "The author's name as shown and read." },
       {
@@ -4444,7 +5267,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         type: '(direction: "before" | "after") => void',
         optional: true,
         description:
-          "Ctrl+End / Ctrl+Home: the binding moves focus out of the list, after or before it.",
+          "Ctrl+End / Ctrl+Home: moves focus out of the list, after or before it. Without it, focus goes to the page's first tab stop after the list, or its last before it.",
       },
       {
         name: "strings",
@@ -4499,7 +5322,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "arrival",
         description:
-          "Whether a message that mounts now at `index` arrived live (not history, not first render).",
+          "Whether a message that mounts now at `index` arrived live (not history, not first render): asked before or after the `sync` that counted it, so a runtime may run either first.",
+      },
+      {
+        name: "register",
+        description:
+          "Registers a message's ID; two alike report WUI202. Gives back the unregister.",
+      },
+      {
+        name: "observe",
+        description:
+          "Follows the scroller's size and its content's, from now on: each change is handed to `resized` and the instruction it answers is carried out. Gives back the stop.",
       },
       {
         name: "getHistoryStatusText",
@@ -4531,6 +5364,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-label" },
           { name: "aria-live", values: ["off"] },
           { name: "id" },
+          { name: "tabindex" },
         ],
         listeners: ["focusin", "focusout", "keydown", "scroll", "touchmove", "touchstart", "wheel"],
         style: [],
@@ -4605,6 +5439,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       { name: "id", type: "string", optional: false },
       {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        description: 'The control\'s label: the search field is named by it ("Search Frameworks").',
+      },
+      {
         name: "items",
         type: "Live<readonly Item[]>",
         optional: false,
@@ -4668,11 +5508,32 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Whether the arrow keys wrap from the last item to the first and back.",
       },
       {
+        name: "grouped",
+        type: "Live<boolean>",
+        optional: true,
+        default: "false",
+        description:
+          "Lists the items group by group (each item's `group`, see `MultiSelectOption`), the groups in the order they first appear, each under its heading (`getGroups`); the keys walk them in that order.",
+      },
+      {
         name: "closedContent",
         type: "ListboxClosedContent",
         optional: true,
         default: '"hidden"',
         description: "See `ListboxClosedContent`.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -4680,6 +5541,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "getItems",
         description:
           "The items the list shows now: narrowed by the search text, none while loading.",
+      },
+      {
+        name: "getGroups",
+        description:
+          "The items the list shows now, by group: while `grouped`, one entry for each group in order; otherwise one entry, with no label, holding them all. None while no item is shown.",
       },
       { name: "getValue", description: "The chosen values: the owner's, when it holds them." },
       { name: "isSelected" },
@@ -4722,6 +5588,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "setInputValue" },
       { name: "syncValue" },
       { name: "highlight" },
+      {
+        name: "getSelectAllText",
+        description:
+          'What that option says: "Select all", or "Deselect all" once every item is chosen.',
+      },
+      {
+        name: "getCreateText",
+        description:
+          "What the create option says: the search text, trimmed, as the strings table offers it.",
+      },
     ],
     parts: [
       {
@@ -4774,6 +5650,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         attributes: [
           { name: "aria-controls" },
           { name: "aria-label" },
+          { name: "autocomplete", values: ["off"] },
+          { name: "autocorrect" },
+          { name: "enterkeyhint" },
+          { name: "spellcheck" },
           { name: "type", values: ["text"] },
           { name: "value" },
         ],
@@ -4828,7 +5708,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         parent: "content",
         methods: ["getLoadingProps"],
         roles: ["status"],
-        attributes: [{ name: "aria-live", values: ["polite"] }],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+        ],
         listeners: [],
         style: [],
       },
@@ -4855,7 +5738,29 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "closed-initially",
+        "click-toggles-listbox",
+        "arrow-down-opens-on-first-option",
+        "enter-and-space-open",
+        "arrows-move-past-disabled",
+        "home-end-move-to-first-and-last",
+        "enter-and-space-toggle-and-keep-open",
+        "click-option-toggles-and-keeps-open",
+        "disabled-option-is-inert",
+        "escape-closes-and-keeps-choices",
+        "remove-button-unchooses-without-opening",
+        "search-narrows-options",
+        "backspace-in-empty-search-unchooses-last",
+        "outside-press-closes",
+        "form-value-and-reset",
+        "select-all-toggles-every-enabled-option",
+        "disabled-is-inert",
+        "max-limits-choices",
+        "loading-is-announced",
+      ],
+    },
   },
   {
     name: "Pagination",
@@ -4906,7 +5811,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "The size variant, as `data-size` on the root.",
       },
-      { name: "labels", type: "Partial<PaginationLabels>", optional: true },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "getPage", description: "The page shown: the owner's, when it holds it." },
@@ -4933,6 +5850,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "getShownRange",
         description:
           "The first and last record of the page shown, 1-based; known once `total` and the page size are.",
+      },
+      {
+        name: "getRangeText",
+        description:
+          'The records shown against the total, as text ("1–10 of 95"); known as `getShownRange` is.',
       },
     ],
     parts: [
@@ -5008,6 +5930,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: [],
         attributes: [
           { name: "aria-current", values: ["page"] },
+          { name: "aria-label" },
           { name: "data-active", values: [""] },
           { name: "type", values: ["button"] },
         ],
@@ -5048,7 +5971,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "navigation-of-page-buttons",
+        "gaps-are-hidden",
+        "click-goes-to-page",
+        "next-and-previous",
+        "first-and-last",
+        "keyboard-activates-and-keeps-focus",
+        "jump-to-page",
+        "page-size-choice",
+      ],
+    },
   },
   {
     name: "Popover",
@@ -5095,6 +6029,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description:
           "Leave alone an Escape that something inside the content has already handled — its default is prevented: a nested dialog that closed on it, an open listbox — instead of closing as well. Off by default, where the content closes on every Escape that reaches it.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -5314,6 +6261,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "isPending",
         description: "Whether an upload is still running: the prompt waits for it before sending.",
       },
+      {
+        name: "getRejectionMessages",
+        description: "Why the latest files were turned away, each reason once, in order.",
+      },
       { name: "getProgressText", description: "The text a progress bar reads, for `id`." },
       {
         name: "getErrorText",
@@ -5504,10 +6455,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "onSubmit",
-        type: "(value: string) => unknown",
+        type: "(value: string, details: PromptSubmitDetails) => unknown",
         optional: false,
         description:
-          "Sends the text. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send.",
+          "Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send.",
       },
       {
         name: "onStop",
@@ -5537,16 +6488,16 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "attached",
-        type: "Live<boolean>",
+        type: "Live<boolean | undefined>",
         optional: true,
-        default: "false",
+        default: "whether its `attachments` hold any, else false",
         description: "Files are attached: a prompt with no text may be sent.",
       },
       {
         name: "attachmentsPending",
-        type: "Live<boolean>",
+        type: "Live<boolean | undefined>",
         optional: true,
-        default: "false",
+        default: "its `attachments`' uploads, else false",
         description: "Attachments are still uploading: sending waits.",
       },
       { name: "minRows", type: "Live<number>", optional: true, default: "1" },
@@ -5565,6 +6516,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: "true",
         description: "The text is emptied once it is sent.",
+      },
+      {
+        name: "attachments",
+        type: "Live<PromptAttachmentsController | undefined>",
+        optional: true,
+        description:
+          "The attachments around the prompt: the form takes dropped files, the textarea pasted ones, sending waits for their uploads, and the attachments go with the text (cleared once sent).",
+      },
+      {
+        name: "trigger",
+        type: "Live<PromptTriggerController | undefined>",
+        optional: true,
+        description:
+          "The prompt trigger around the prompt: its textarea opens the command and mention lists.",
       },
       {
         name: "strings",
@@ -5597,6 +6562,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "insertText",
         description:
           "Writes `text` over `selection` (the end of the text without one) and returns the edit.",
+      },
+      {
+        name: "applyEdit",
+        description:
+          "Writes `edit` into the prompt's textarea, found by its ID on the page `from` (an element) is on, as the user's own edit (`writeEdit`), and focuses it; with no textarea on the page, as the value.",
       },
       {
         name: "fit",
@@ -5710,6 +6680,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "A suggestion was chosen, and what is to be done with it.",
       },
       {
+        name: "prompt",
+        type: "Live<PromptInputController | undefined>",
+        optional: true,
+        description:
+          'The prompt the suggestions sit in: a press carries the choice out itself — "fill" writes it into the prompt\'s textarea as the user\'s edit and focuses it, "send" sends it. Without one, the runtime carries out what `select` answers.',
+      },
+      {
         name: "strings",
         type: "Live<Partial<AiStrings>>",
         optional: true,
@@ -5728,6 +6705,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     methods: [
       { name: "getItems" },
+      { name: "getItem", description: "The item at `index`." },
       { name: "getAction" },
       {
         name: "select",
@@ -5804,8 +6782,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "write",
         type: "(edit: PromptEdit) => void",
         optional: true,
+        default:
+          "into the textarea the trigger last heard from, as the user's own edit (`writeEdit`)",
         description:
-          "How the runtime writes an item chosen by key or by pointer into the textarea (`PromptEdit`): as a user's edit where it can, so that undo takes it back in one step.",
+          "How an item chosen by key or by pointer is written into the textarea (`PromptEdit`).",
+      },
+      {
+        name: "measureCaret",
+        type: "CaretMeasure",
+        optional: true,
+        default: "caretRect",
+        description: "Where the caret is drawn, for `placeAt`.",
       },
       {
         name: "strings",
@@ -5840,6 +6827,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "place",
         description: "Places the popup from the caret's box, the popup's size and the viewport's.",
       },
+      {
+        name: "placeAt",
+        description:
+          "Places `popup` (its element) at the caret of the textarea the trigger last heard from, measured with `measureCaret`, in the viewport of its page. Nothing while closed or unmeasured.",
+      },
+      { name: "getItem", description: "The item at `index` of the shown items." },
       {
         name: "syncResults",
         description:
@@ -6011,6 +7004,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "Marks the group invalid (`aria-invalid` on the radiogroup, `data-invalid` on the items).",
       },
+      {
+        name: "direction",
+        type: '(element: unknown) => "ltr" | "rtl"',
+        optional: true,
+        default: "left to right",
+        description:
+          "Reads the writing direction an element is laid out in. Right to left, ArrowLeft moves to the next radio and ArrowRight to the previous.",
+      },
     ],
     methods: [{ name: "select" }, { name: "isSelected" }, { name: "syncValue" }],
     parts: [
@@ -6068,7 +7069,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "named-group-of-radios",
+        "arrows-move-and-check",
+        "arrows-wrap",
+        "home-end-check-first-and-last",
+        "tab-enters-on-the-checked-radio",
+        "space-checks-the-focused-radio",
+        "click-checks",
+        "disabled-radio-is-inert",
+        "right-to-left-mirrors-horizontal-arrows",
+        "form-value-and-reset",
+      ],
+    },
   },
   {
     name: "Rating",
@@ -6119,7 +7133,12 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "Picking the current rating again clears it to 0.",
       },
-      { name: "label", type: "Live<string | undefined>", optional: true, default: '"Rating"' },
+      {
+        name: "label",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the strings table's `rating.label`",
+      },
       {
         name: "measure",
         type: "(element: unknown) => RatingRect | undefined",
@@ -6134,6 +7153,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         default: "left to right",
         description:
           "Reads the writing direction an element is laid out in. Right to left, the left arrow raises the rating, as it moves towards the higher stars.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -6164,6 +7196,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         roles: ["radiogroup"],
         attributes: [
           { name: "aria-label" },
+          { name: "aria-readonly", values: ["true"] },
           { name: "data-disabled", values: [""] },
           { name: "data-readonly", values: [""] },
           { name: "id" },
@@ -6190,7 +7223,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "radio-group-of-stars",
+        "one-tab-stop-on-the-checked-star",
+        "arrows-change-the-rating",
+        "home-end-and-the-top",
+        "click-picks",
+        "read-only-says-so",
+        "read-only-ignores-input",
+        "disabled-is-inert",
+        "right-to-left-mirrors-arrows",
+        "form-value-and-reset",
+      ],
+    },
   },
   {
     name: "Reasoning",
@@ -6777,7 +7823,18 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "structure",
+        "toggle-collapses-and-expands",
+        "toggle-by-keyboard",
+        "tab-visits-items-in-order",
+        "choosing-item-makes-it-current",
+        "submenu-closed-initially",
+        "submenu-click-toggles",
+        "submenu-by-keyboard",
+      ],
+    },
   },
   {
     name: "SidebarSubmenu",
@@ -6898,24 +7955,25 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "defaultValue",
-        type: "readonly number[]",
+        type: "SliderValue",
         optional: true,
-        default: "[min]",
+        default: "min (one thumb)",
         description:
-          "The thumbs' values at first, one per thumb, when the slider holds them itself.",
+          "The value at first, when the slider holds it itself: a number for one thumb, a list for one thumb per value. Its shape is the shape `onValueChange` reports in.",
       },
       {
         name: "value",
-        type: "() => readonly number[] | undefined",
+        type: "() => Value | undefined",
         optional: true,
         description:
-          "The owner's values, for an owner that holds them itself. While this returns an array, the slider shows exactly that and changes nothing on its own: a move only reports the values it asks for, through `onValueChange`.",
+          "The owner's value, for an owner that holds it itself: a number for one thumb, a list for one thumb per value. While this returns one, the slider shows exactly that and changes nothing on its own: a move only reports the value it asks for, through `onValueChange`.",
       },
       {
         name: "onValueChange",
-        type: "(value: readonly number[]) => void",
+        type: "(value: Value) => void",
         optional: true,
-        description: "Called with all the thumbs' values, low to high, whenever a thumb is moved.",
+        description:
+          "Called with the value a move asks for, in the shape the slider was given (`value`, else `defaultValue`): a number for a single slider, every thumb's value, low to high, for a list.",
       },
       { name: "disabled", type: "Live<boolean>", optional: true },
       {
@@ -6952,6 +8010,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "Reads the writing direction an element is laid out in. Right to left mirrors a horizontal slider: its start is on the right, and the left and right arrow keys follow what the eye sees.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       {
@@ -6959,14 +8030,23 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The thumbs' values, low to high: the owner's while it holds them.",
       },
       {
+        name: "getValue",
+        description:
+          "The value in the shape the slider was given: a number for a single slider, else the list.",
+      },
+      {
+        name: "isSingle",
+        description: "Whether the slider was given a single number (or nothing), not a list.",
+      },
+      {
         name: "syncValue",
         description:
-          "Puts the values the controller holds to `values`, as the runtime learns them from elsewhere (a form's reset). It reports nothing, and keeps them as given.",
+          "Puts the value the controller holds to `value`, as the runtime learns it from elsewhere (a form's reset). It reports nothing, and keeps it as given.",
       },
       {
         name: "setThumbValue",
         description:
-          "Moves one thumb to `value`, kept within bounds. The thumbs stay in order: a thumb moved past its neighbour changes places with it. Returns where the moved value landed.",
+          "Moves one thumb towards `value`, kept within bounds. The thumbs never cross: a thumb stops at its neighbour, whose value bounds it. Returns the thumb's index (-1 for no such thumb).",
       },
       {
         name: "valueAt",
@@ -7073,7 +8153,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "thumbs-are-named-sliders-with-values",
+        "arrows-move-by-a-step",
+        "page-keys-move-by-ten-steps",
+        "home-end-move-to-min-and-max",
+        "value-stays-within-bounds",
+        "range-thumbs-move-on-their-own",
+        "range-thumbs-bound-each-other",
+        "vertical-arrows",
+        "disabled-is-inert",
+        "right-to-left-mirrors-horizontal-arrows",
+        "form-value-and-reset",
+      ],
+    },
   },
   {
     name: "SourceCard",
@@ -7219,9 +8313,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "onOpenChange", type: "(open: boolean) => void", optional: true },
       {
         name: "label",
-        type: "Live<string>",
+        type: "Live<string | undefined>",
         optional: true,
-        default: '"Speed dial"',
+        default: "the strings table's `speedDial.label`",
         description: "The accessible name of the dial and of its menu of actions.",
       },
       { name: "direction", type: "Live<SpeedDialDirection>", optional: true, default: '"up"' },
@@ -7240,6 +8334,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: "the page's `setTimeout`",
         description: "How the close delay is waited out.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -7331,7 +8438,24 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: ["--wui-speed-dial-index"],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "closed-initially",
+        "click-toggles-menu",
+        "enter-and-space-open-on-first-action",
+        "arrow-down-opens-on-first-action",
+        "arrow-up-opens-on-last-action",
+        "arrows-move-and-wrap",
+        "home-end-move-to-first-and-last",
+        "menu-is-one-tab-stop",
+        "enter-chooses-and-returns-focus",
+        "click-chooses-and-returns-focus",
+        "escape-closes-and-returns-focus",
+        "escape-on-trigger-closes",
+        "outside-press-closes",
+        "hover-opens-and-leaving-closes-after-delay",
+      ],
+    },
   },
   {
     name: "Splitter",
@@ -7427,6 +8551,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-collapsible", values: [""] },
           { name: "data-orientation", values: ["horizontal", "vertical"] },
           { name: "data-panel-index" },
+          { name: "id" },
+          { name: "inert", values: ["true"] },
         ],
         listeners: [],
         style: ["height", "width"],
@@ -7437,6 +8563,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getHandleProps"],
         roles: ["separator"],
         attributes: [
+          { name: "aria-controls" },
+          { name: "aria-labelledby" },
           { name: "aria-orientation", values: ["horizontal", "vertical"] },
           { name: "aria-valuemax" },
           { name: "aria-valuemin" },
@@ -7456,7 +8584,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "separator-reads-the-pane-size",
+        "separator-names-and-controls-its-pane",
+        "arrows-resize",
+        "size-stays-within-bounds",
+        "enter-collapses-and-restores",
+        "right-to-left-mirrors-arrows",
+        "vertical-arrows",
+      ],
+    },
   },
   {
     name: "Stepper",
@@ -7549,7 +8687,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "current-step-is-marked",
+        "click-picks-a-step",
+        "tab-visits-steps-in-order",
+        "enter-and-space-pick",
+        "static-steps-are-not-controls",
+      ],
+    },
   },
   {
     name: "StreamingText",
@@ -7689,6 +8835,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
           'Says the text arrived live, as part of a new response, rather than as history: in the `"sentences"` and `"complete"` modes a text that is already complete is spoken whole.',
       },
       { name: "getBlocks", description: "The blocks now (parsing what is pending)." },
+      {
+        name: "getCaretBlock",
+        description:
+          "The block the caret is drawn at the end of while the text streams: the last, when it is a paragraph or a heading. `undefined` otherwise: the caret then follows the blocks.",
+      },
       { name: "getSource", description: "The Markdown, as given: what Copy copies." },
       { name: "getPlainText", description: "The text as a screen reader is told it (§4.3)." },
       { name: "getImageText", description: 'The text of an image shown as text: "Image: {alt}".' },
@@ -7852,9 +9003,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
     options: [
       {
         name: "disabled",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
-        description: "Give an accessor when the owner can change it.",
+        description: "Give an accessor when the owner can change it. Without a say, its field's.",
       },
       {
         name: "id",
@@ -7893,12 +9044,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "invalid",
-        type: "boolean | (() => boolean)",
+        type: "Live<boolean | undefined>",
         optional: true,
         description:
-          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes.",
+          "Marks the control invalid (`aria-invalid`, `data-invalid`). Give an accessor when it changes. Without a verdict, its field's.",
       },
       { name: "onCheckedChange", type: "(checked: boolean) => void", optional: true },
+      {
+        name: "field",
+        type: "Live<FieldController | undefined>",
+        optional: true,
+        description:
+          "The field the choice sits in: its input takes the field's control ID (the field's label points at it), its disabled state and validity while the owner says nothing of them, and the IDs that describe the field (`describedBy`).",
+      },
     ],
     methods: [
       { name: "toggle" },
@@ -8346,6 +9504,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         description: "The field the textarea sits in.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       { name: "getValue" },
@@ -8397,7 +9568,17 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "enter-adds-line",
+        "count-reads-and-announces",
+        "typing-stops-at-limit",
+        "read-only-keeps-value",
+        "disabled-is-inert",
+        "form-value",
+        "form-reset",
+      ],
+    },
   },
   {
     name: "Toast",
@@ -8448,6 +9629,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "Whether the toast interrupts: an error or a warning, announced at once as an `alert`. Any other toast waits its turn, a `status` announced politely.",
       },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
     methods: [
       {
@@ -8466,13 +9660,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         methods: ["getRootProps"],
         roles: ["alert", "status"],
         attributes: [
-          { name: "aria-live", values: ["polite"] },
+          { name: "aria-live", values: ["off"] },
           { name: "data-paused", values: [""] },
           { name: "data-state", values: ["paused", "running"] },
         ],
         listeners: [
-          "blur",
-          "focus",
+          "focusin",
+          "focusout",
           "mouseenter",
           "mouseleave",
           "pointercancel",
@@ -8528,7 +9722,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "region-empty-initially",
+        "polite-toast-is-a-status",
+        "urgent-toast-is-an-alert",
+        "toasts-stack-in-order",
+        "close-button-dismisses",
+        "dismissed-after-its-duration",
+        "hover-pauses-the-timer",
+        "focus-pauses-the-timer",
+        "action-runs-and-dismisses",
+      ],
+    },
   },
   {
     name: "Toaster",
@@ -8537,9 +9743,58 @@ export const componentSpecs: readonly ComponentSpec[] = [
     stability: "stable",
     options: [
       { name: "position", type: "Live<ToastPosition>", optional: true, default: '"bottom-right"' },
+      {
+        name: "queue",
+        type: "ToastQueue<PageToast<unknown>>",
+        optional: true,
+        default: "the page's, `toastQueue`, which `toast()` writes to",
+        description: "The toasts it shows.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
+      },
     ],
-    methods: [],
+    methods: [
+      { name: "getToasts", description: "The toasts it shows, oldest first." },
+      {
+        name: "getPlacement",
+        description:
+          "Where the toast `id` sits in the stack: its place, how many there are, whether spread out.",
+      },
+      { name: "dismiss", description: "Takes the toast `id` away." },
+      {
+        name: "dismissalOf",
+        description: "What takes the toast `id` away, for that toast's `onDismiss`.",
+      },
+      {
+        name: "announce",
+        description:
+          "Says a polite toast's words (its title and description) through the announcer, as it is shown. A toast added to the page already holding its words is not read as a live region; the announcer, on the page from the start, is. The same words twice are said twice. An urgent toast is an alert, read as it arrives: it is not announced here. Returns what takes the words back as the toast goes: the announcer is emptied, unless it says another toast's words by then.",
+      },
+    ],
     parts: [
+      {
+        name: "announcer",
+        parent: "root",
+        methods: ["getAnnouncerProps"],
+        roles: [],
+        attributes: [
+          { name: "aria-atomic", values: ["true"] },
+          { name: "aria-live", values: ["polite"] },
+        ],
+        listeners: [],
+        style: [],
+      },
       {
         name: "viewport",
         parent: "root",
@@ -8570,15 +9825,26 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "How many items may be pressed at once. Give an accessor when the owner can change its mind.",
       },
-      { name: "defaultValue", type: "readonly string[]", optional: true },
+      {
+        name: "defaultValue",
+        type: "ToggleGroupValue",
+        optional: true,
+        description: "The value at first: one value or a list, either mode.",
+      },
       {
         name: "value",
-        type: "() => readonly string[] | undefined",
+        type: "() => ToggleGroupValue | undefined",
         optional: true,
         description:
           "The owner's value, for an owner that holds the state itself. While this returns a value, the controller shows exactly that and changes nothing on its own: a toggle only reports the value it asks for, through `onValueChange`. `getState()` stays the controller's own state.",
       },
-      { name: "onValueChange", type: "(value: readonly string[]) => void", optional: true },
+      {
+        name: "onValueChange",
+        type: "(value: ToggleGroupValue) => void",
+        optional: true,
+        description:
+          "Called with the value a toggle asks for, in the shape of the mode: a string in `single`, a list in `multiple`.",
+      },
       {
         name: "disabled",
         type: "boolean | (() => boolean)",
@@ -8605,8 +9871,29 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description:
           "The value of the first item, in the order the owner renders them. While nothing is pressed, that item is the group's one stop in the Tab order.",
       },
+      {
+        name: "direction",
+        type: '(element: unknown) => "ltr" | "rtl"',
+        optional: true,
+        default: "left to right",
+        description:
+          "Reads the writing direction an element is laid out in. Right to left, ArrowLeft moves to the next item and ArrowRight to the previous.",
+      },
     ],
-    methods: [{ name: "toggle" }, { name: "isPressed" }, { name: "syncValue" }],
+    methods: [
+      { name: "toggle" },
+      { name: "isPressed" },
+      {
+        name: "getValue",
+        description:
+          'The value in the shape of the mode: one value (`""` for none) in `single`, the list in `multiple`.',
+      },
+      {
+        name: "getPressed",
+        description: "The pressed items' values, whatever the mode: what a form submits.",
+      },
+      { name: "syncValue" },
+    ],
     parts: [
       {
         name: "root",
@@ -8639,7 +9926,19 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "named-group-of-toggle-buttons",
+        "single-presses-one",
+        "multiple-presses-several",
+        "one-tab-stop-per-group",
+        "arrows-move-focus-only",
+        "enter-and-space-toggle",
+        "disabled-button-is-inert",
+        "right-to-left-mirrors-arrows",
+        "form-value-and-reset",
+      ],
+    },
   },
   {
     name: "ToolCall",
@@ -8973,10 +10272,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
       { name: "id", type: "string", optional: false },
       {
         name: "openDelay",
-        type: "Live<number>",
+        type: "Live<number | undefined>",
         optional: true,
         default: "0",
-        description: "Milliseconds between the ask to open (hover, focus) and the opening.",
+        description:
+          "Milliseconds between the ask to open (hover, focus) and the opening. While it is nothing, the group's (`group.openDelay()`), else none.",
       },
       {
         name: "closeDelay",
@@ -8984,6 +10284,20 @@ export const componentSpecs: readonly ComponentSpec[] = [
         optional: true,
         default: "0",
         description: "Milliseconds between the ask to close (leave, blur) and the closing.",
+      },
+      {
+        name: "open",
+        type: "() => boolean | undefined",
+        optional: true,
+        description:
+          "The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a value, the tooltip shows exactly that: an ask to open or close only reports the state it asks for, through `onOpenChange`, once its delay is waited out.",
+      },
+      {
+        name: "defaultOpen",
+        type: "boolean",
+        optional: true,
+        default: "false",
+        description: "Whether it starts open, while no owner holds its state.",
       },
       { name: "onOpenChange", type: "(open: boolean) => void", optional: true },
       {
@@ -9085,6 +10399,51 @@ export const componentSpecs: readonly ComponentSpec[] = [
     },
   },
   {
+    name: "TooltipGroup",
+    factory: "createTooltipGroupController",
+    component: null,
+    stability: "preview",
+    options: [
+      {
+        name: "openDelay",
+        type: "Live<number>",
+        optional: true,
+        default: "700",
+        description:
+          "Milliseconds a tooltip of the group waits before it opens, where it gives no delay of its own.",
+      },
+      {
+        name: "skipDelayDuration",
+        type: "Live<number>",
+        optional: true,
+        default: "300",
+        description: "Milliseconds after the last tooltip closed in which the next opens at once.",
+      },
+      {
+        name: "now",
+        type: "() => number",
+        optional: true,
+        default: "the page's `Date.now`",
+        description: "The time, in milliseconds.",
+      },
+    ],
+    methods: [
+      { name: "opened", description: "A tooltip of the group opened." },
+      { name: "closed", description: "A tooltip of the group closed." },
+      {
+        name: "skipsDelay",
+        description: "Whether a tooltip asking to open now does so without waiting.",
+      },
+      {
+        name: "openDelay",
+        description:
+          "The open delay of a tooltip of the group that gives none of its own, if the group sets one (added 2026-12-17).",
+      },
+    ],
+    parts: [],
+    facts: {},
+  },
+  {
     name: "Transfer",
     factory: "createTransferController",
     component: "transfer",
@@ -9105,9 +10464,10 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "targetItems",
-        type: "Live<readonly Item[]>",
+        type: "Live<readonly Item[] | undefined>",
         optional: true,
-        description: "Items that may be on the target side without being among `sourceItems`.",
+        description:
+          "Items that may be on the target side without being among `sourceItems`. While the transfer holds its own target values and is given no `defaultTargetValues`, they start on the target side.",
       },
       {
         name: "targetValues",
@@ -9139,17 +10499,30 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "sourceTitle",
-        type: "Live<string>",
+        type: "Live<string | undefined>",
         optional: true,
-        default: '"Available"',
+        default: "the strings table's `transfer.sourceTitle`",
         description: "The source list's heading, which also names its select-all box and search.",
       },
       {
         name: "targetTitle",
-        type: "Live<string>",
+        type: "Live<string | undefined>",
         optional: true,
-        default: '"Selected"',
+        default: "the strings table's `transfer.targetTitle`",
         description: "The target list's heading.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -9280,7 +10653,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "aria-hidden", values: ["true"] },
           { name: "checked", values: ["false", "true"] },
           { name: "disabled", values: ["false"] },
-          { name: "tabindex" },
+          { name: "inert", values: ["true"] },
           { name: "type", values: ["checkbox"] },
         ],
         listeners: ["change"],
@@ -9312,7 +10685,23 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "structure",
+        "tab-focuses-list-on-active-item",
+        "arrows-home-end-move",
+        "space-and-enter-toggle-selection",
+        "click-toggles-selection",
+        "click-makes-item-active",
+        "disabled-item-says-so",
+        "disabled-item-is-inert",
+        "move-selected-to-target",
+        "move-selected-to-source",
+        "move-all-leaves-disabled-items",
+        "select-all-selects-enabled-items",
+        "search-narrows-list",
+      ],
+    },
   },
   {
     name: "TreeView",
@@ -9354,7 +10743,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The chosen node of a single selection. Only the owner holds it.",
       },
       {
-        name: "onSelect",
+        name: "onSelectedChange",
         type: "(id: string) => void",
         optional: true,
         description:
@@ -9393,8 +10782,21 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "label",
         type: "Live<string | undefined>",
         optional: true,
-        default: '"Tree view"',
+        default: "the strings table's `treeView.label`",
         description: "The tree's accessible name.",
+      },
+      {
+        name: "locale",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: '"en-US"',
+        description: "The BCP 47 locale its numbers, dates and plurals follow.",
+      },
+      {
+        name: "strings",
+        type: "Live<Partial<Strings> | undefined>",
+        optional: true,
+        description: "Its strings over the English defaults: a provider's, then the owner's own.",
       },
     ],
     methods: [
@@ -9451,8 +10853,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-selected", values: [""] },
           { name: "data-state", values: ["closed", "open"] },
           { name: "data-tree-node-id" },
+          { name: "tabindex" },
         ],
-        listeners: [],
+        listeners: ["click", "keydown"],
         style: [],
       },
       {
@@ -9464,11 +10867,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-depth" },
           { name: "data-disabled", values: [""] },
           { name: "data-selected", values: [""] },
-          { name: "disabled", values: ["false", "true"] },
-          { name: "tabindex" },
-          { name: "type", values: ["button"] },
         ],
-        listeners: ["click", "keydown"],
+        listeners: [],
         style: ["--wui-tree-depth"],
       },
       {
@@ -9509,7 +10909,25 @@ export const componentSpecs: readonly ComponentSpec[] = [
         style: [],
       },
     ],
-    facts: {},
+    facts: {
+      scenarios: [
+        "structure",
+        "one-tab-stop",
+        "tab-returns-to-selected-item",
+        "focus-is-on-the-treeitem",
+        "arrows-move-between-visible-items",
+        "right-expands-then-enters",
+        "left-collapses-then-goes-to-parent",
+        "home-end-move-to-first-and-last",
+        "type-ahead",
+        "enter-and-space-select",
+        "click-selects-and-toggles",
+        "disabled-item-is-inert",
+        "multiple-selection-toggles",
+        "checkbox-checks-the-branch",
+        "lazy-branch-loads-its-items",
+      ],
+    },
   },
   {
     name: "UsageMeter",
@@ -9528,7 +10946,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "thresholds",
-        type: "Live<UsageThresholds>",
+        type: "Live<UsageThresholds | undefined>",
         optional: true,
         default: "{ warn: 0.8, critical: 0.95 }",
       },

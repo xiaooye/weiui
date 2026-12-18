@@ -133,7 +133,7 @@ function CardDemo() {
               WeiUI Shipped
             </Text>
             <Text as="span" size="xs" color="muted">
-              v0.0.1 {"\u00B7"} 2 days ago
+              v0.1.0 {"\u00B7"} 2 days ago
             </Text>
           </Stack>
         </Stack>

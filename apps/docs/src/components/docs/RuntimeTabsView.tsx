@@ -1,0 +1,50 @@
+"use client";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
+import { useEffect, useState } from "react";
+import { CodeBlock } from "../mdx/CodeBlock";
+
+export interface RuntimeTab {
+  runtime: string;
+  label: string;
+  code: string;
+  language: string;
+  origin: string;
+}
+
+const STORAGE_KEY = "wui-runtime";
+
+/** The primary example of one component, a tab per runtime; the choice follows the reader across pages. */
+export function RuntimeTabsView({ component, tabs }: { component: string; tabs: RuntimeTab[] }) {
+  const [active, setActive] = useState(tabs[0]?.runtime ?? "react");
+
+  useEffect(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && tabs.some((tab) => tab.runtime === stored)) setActive(stored);
+  }, [tabs]);
+
+  const choose = (runtime: string) => {
+    setActive(runtime);
+    localStorage.setItem(STORAGE_KEY, runtime);
+  };
+
+  return (
+    <Tabs value={active} onValueChange={choose} className="wui-runtime-tabs">
+      <TabsList aria-label={`${component} in each runtime`}>
+        {tabs.map((tab) => (
+          <TabsTrigger key={tab.runtime} value={tab.runtime}>
+            {tab.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {tabs.map((tab) => (
+        <TabsContent key={tab.runtime} value={tab.runtime}>
+          <CodeBlock>
+            <code data-language={tab.language}>{tab.code}</code>
+          </CodeBlock>
+          <p className="wui-runtime-tabs__origin">From {tab.origin}.</p>
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}

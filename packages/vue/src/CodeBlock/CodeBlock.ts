@@ -1,0 +1,234 @@
+// Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 70fb9c092f86843d
+import {
+  type CodeBlockController,
+  createCodeBlockController,
+  type HighlightToken,
+} from "@weiui/core/ai";
+import {
+  defineComponent,
+  Fragment,
+  h,
+  type PropType,
+  ref,
+  type SlotsType,
+  useId,
+  type VNode,
+} from "vue";
+import { createContext } from "../binding/context";
+import { useMeasure } from "../binding/page";
+import { partProps, useListens } from "../binding/part-props";
+import { useWeiUI } from "../binding/provider";
+import { asChild } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
+
+export const CodeBlockContext = createContext<BindingOf<CodeBlockController>>("CodeBlock");
+
+/**
+ * Without content it renders the whole block: a header with the language, Copy and Wrap, then the
+ * code.
+ */
+export const CodeBlock = defineComponent({
+  name: "WuiCodeBlock",
+  inheritAttrs: false,
+  props: {
+    /** The ID its parts' IDs are derived from. Generated when absent. */
+    id: String,
+    code: { type: String, required: true },
+    /** Kept only when it matches `[A-Za-z0-9+#._-]{1,32}`. */
+    language: String,
+    /** Whether more code is coming. */
+    streaming: { type: Boolean, default: false },
+    /**
+     * The owner's wrap, while it holds one: shown as given, and changes are only reported.
+     * `v-model:wrap`.
+     */
+    wrap: { type: Boolean, default: undefined },
+    /** The wrap at first, while it holds its own state. */
+    defaultWrap: { type: Boolean, default: false },
+    /**
+     * An outside highlighter: one token array per line. Called once streaming has ended, and
+     * again when the code changes after that; synchronous, so the server renders highlighted
+     * code.
+     */
+    highlight: {
+      type: Function as PropType<
+        (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]
+      >,
+    },
+    /** Writes the code to the clipboard; one that returns nothing has finished. */
+    copyText: { type: [Function, Object] as PropType<(text: string) => Promise<void> | void> },
+    /** How long Copy says "Copied", in milliseconds. */
+    copiedDuration: { type: Number, default: 2000 },
+  },
+  emits: { "update:wrap": (_value: boolean) => true, copy: (_text: string) => true },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, emit, slots }) {
+    const listens = useListens();
+    const env = useWeiUI();
+    const generatedId = useId();
+    const binding = bindController(
+      () =>
+        createCodeBlockController({
+          id: props.id ?? generatedId,
+          code: () => props.code,
+          language: () => props.language,
+          streaming: () => props.streaming,
+          wrap: () => props.wrap,
+          defaultWrap: props.defaultWrap,
+          onWrapChange: (value) => emit("update:wrap", value),
+          highlight: props.highlight,
+          copyText: props.copyText,
+          copiedDuration: props.copiedDuration,
+          onCopy: listens("copy") ? (text: string) => emit("copy", text) : undefined,
+          strings: () => env.strings("ai"),
+          locale: () => env.locale(),
+          announcer: env.announcer(),
+          reducedMotion: () => env.reducedMotion(),
+        }),
+      (controller) => controller.dispose(),
+    );
+    CodeBlockContext.provide(binding);
+    return () => {
+      const controller = binding.read();
+      return h(
+        "div",
+        { ...partProps(controller.getRootProps(), attrs), class: [attrs.class] },
+        slots.default?.() ?? [
+          h(CodeBlockHeader, null, () => [
+            h(CodeBlockLanguage, null),
+            h(CodeBlockCopy, null),
+            h(CodeBlockWrap, null),
+          ]),
+          h(CodeBlockCode, null),
+        ],
+      );
+    };
+  },
+});
+
+export const CodeBlockHeader = defineComponent({
+  name: "WuiCodeBlockHeader",
+  inheritAttrs: false,
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = CodeBlockContext.use("CodeBlockHeader");
+    return () => {
+      const controller = root.read();
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getHeaderProps(), attrs),
+            class: [attrs.class],
+          })
+        : h(
+            "div",
+            { ...partProps(controller.getHeaderProps(), attrs), class: [attrs.class] },
+            slots.default?.(),
+          );
+    };
+  },
+});
+
+/** The language's name; nothing when the block has none. */
+export const CodeBlockLanguage = defineComponent({
+  name: "WuiCodeBlockLanguage",
+  inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(_props, { attrs, slots }) {
+    const root = CodeBlockContext.use("CodeBlockLanguage");
+    return () => {
+      const controller = root.read();
+      if (!(slots.default !== undefined || controller.getLanguage() !== undefined)) return null;
+      return h(
+        "span",
+        { ...partProps(controller.getLanguageProps(), attrs), class: [attrs.class] },
+        slots.default?.() ?? controller.getLanguage(),
+      );
+    };
+  },
+});
+
+/** Named "Copy code" throughout; its visible label says "Copied" for a moment. */
+export const CodeBlockCopy = defineComponent({
+  name: "WuiCodeBlockCopy",
+  inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(_props, { attrs, slots }) {
+    const root = CodeBlockContext.use("CodeBlockCopy");
+    return () => {
+      const controller = root.read();
+      return h(
+        "button",
+        { ...partProps(controller.getCopyProps(), attrs), class: [attrs.class] },
+        slots.default?.() ?? controller.getCopyLabel(),
+      );
+    };
+  },
+});
+
+/** A toggle button: wrap long lines, or scroll them. */
+export const CodeBlockWrap = defineComponent({
+  name: "WuiCodeBlockWrap",
+  inheritAttrs: false,
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(_props, { attrs, slots }) {
+    const env = useWeiUI();
+    const root = CodeBlockContext.use("CodeBlockWrap");
+    return () => {
+      const controller = root.read();
+      return h(
+        "button",
+        { ...partProps(controller.getWrapProps(), attrs), class: [attrs.class] },
+        slots.default?.() ?? env.strings("ai")?.["codeBlock.wrap"],
+      );
+    };
+  },
+});
+
+/** The code, one line per `span`; a focusable, named region while it overflows without wrapping. */
+export const CodeBlockCode = defineComponent({
+  name: "WuiCodeBlockCode",
+  inheritAttrs: false,
+  setup(_props, { attrs }) {
+    const root = CodeBlockContext.use("CodeBlockCode");
+    const code = ref<HTMLElement | null>(null);
+    useMeasure(() => code.value, "overflow", {
+      into: (reading) => root.controller.measured(reading),
+      resize: true,
+    });
+    return () => {
+      const controller = root.read();
+      return h(
+        "pre",
+        { ...partProps(controller.getCodeProps(), attrs), ref: code, class: [attrs.class] },
+        h(
+          "code",
+          null,
+          controller
+            .getLines()
+            .map((line, at) =>
+              h(Fragment, { key: line?.key }, [
+                h("span", { ...partProps(controller.getLineProps(at)) }, [
+                  line?.tokens !== undefined
+                    ? (line?.tokens ?? []).map((token) =>
+                        h(Fragment, { key: token?.key }, [
+                          h("span", { ...partProps(controller.getTokenProps(token)) }, token?.text),
+                        ]),
+                      )
+                    : line?.text,
+                ]),
+                at < controller.getLines()?.length - 1 ? "\n" : null,
+              ]),
+            ),
+        ),
+      );
+    };
+  },
+});

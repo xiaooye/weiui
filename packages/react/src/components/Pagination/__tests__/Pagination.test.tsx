@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { WeiUIProvider } from "../../../provider/WeiUIProvider";
 import { Pagination } from "../Pagination";
 
 describe("Pagination", () => {
@@ -134,16 +135,24 @@ describe("Pagination", () => {
       expect(screen.getByText(/11–20 of 42/)).toBeInTheDocument();
     });
 
-    it("renders a custom total label via function", () => {
+    it("renders a custom total label through the strings table", () => {
       render(
-        <Pagination
-          page={2}
-          totalPages={5}
-          onPageChange={vi.fn()}
-          pageSize={10}
-          total={42}
-          showTotal={(total, [s, e]) => `Showing ${s}..${e} (total ${total})`}
-        />,
+        <WeiUIProvider
+          strings={{
+            pagination: {
+              range: (start, end, total) => `Showing ${start}..${end} (total ${total})`,
+            },
+          }}
+        >
+          <Pagination
+            page={2}
+            totalPages={5}
+            onPageChange={vi.fn()}
+            pageSize={10}
+            total={42}
+            showTotal
+          />
+        </WeiUIProvider>,
       );
       expect(screen.getByText(/Showing 11..20 \(total 42\)/)).toBeInTheDocument();
     });

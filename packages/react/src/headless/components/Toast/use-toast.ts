@@ -1,24 +1,8 @@
-import {
-  createToastController,
-  createToasterController,
-  type ToastController,
-  type ToasterController,
-  type ToastPosition,
-} from "@weiui/core";
+import { createToastController, type ToastController } from "@weiui/core";
+import { readEnvironment } from "@weiui/core/environment";
 import { useEffect } from "react";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
-
-/**
- * Core's toaster, bound to the calling component: it renders again when the stack spreads out or
- * gathers, and the controller always reads the position of the latest render.
- */
-export function useToaster(position: ToastPosition = "bottom-right"): ToasterController {
-  const latest = useLatest(position);
-  const [controller] = useCoreController(() =>
-    createToasterController({ position: () => latest.current }),
-  );
-  return controller;
-}
 
 export interface UseToastOptions {
   /** How long the toast stays once shown, in milliseconds; 0 or less stays until dismissed. */
@@ -30,10 +14,7 @@ export interface UseToastOptions {
 }
 
 /** Whether the reader asked for less motion. Read when a swipe starts, never during render. */
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-}
+const prefersReducedMotion = () => readEnvironment("reducedMotion");
 
 /**
  * Core's toast, bound to the calling component. The toast's timer runs while it is on the page:
@@ -41,8 +22,10 @@ function prefersReducedMotion(): boolean {
  */
 export function useToast(options: UseToastOptions): ToastController {
   const latest = useLatest(options);
+  const text = useLocalizedOptions("toast");
   const [controller] = useCoreController(() =>
     createToastController({
+      ...text,
       duration: () => latest.current.duration,
       onDismiss: () => latest.current.onDismiss(),
       reducedMotion: prefersReducedMotion,

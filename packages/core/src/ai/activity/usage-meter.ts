@@ -42,7 +42,7 @@ export interface UsageMeterOptions extends AiControllerOptions {
   /** @default "Context used" */
   label?: Live<string | undefined>;
   /** @default { warn: 0.8, critical: 0.95 } */
-  thresholds?: Live<UsageThresholds>;
+  thresholds?: Live<UsageThresholds | undefined>;
   /** What assistive technology reads for the value. @default "{used} of {max} tokens used, {percent}" */
   valueText?: Live<string | undefined>;
   /** Whether the visible value is short ("12K / 200K"). @default true */
@@ -88,7 +88,7 @@ export function createUsageMeterController(options: UsageMeterOptions): UsageMet
     const safeMax = max > 0 && Number.isFinite(max) ? max : 1;
     const safeUsed = clamp(Number.isFinite(used) ? used : 0, 0, safeMax);
     const ratio = safeUsed / safeMax;
-    const { warn, critical } = live(options.thresholds ?? { warn: 0.8, critical: 0.95 });
+    const { warn, critical } = live(options.thresholds) ?? { warn: 0.8, critical: 0.95 };
     const level: UsageLevel = ratio >= critical ? "critical" : ratio >= warn ? "warn" : "ok";
     return { level, percent: ratio * 100, used: safeUsed, max: safeMax };
   };

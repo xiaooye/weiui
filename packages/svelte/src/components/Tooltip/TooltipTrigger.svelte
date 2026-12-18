@@ -1,28 +1,22 @@
+<!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 6f9156c10d1604c8 -->
+<!--
+@component
+The element the tooltip describes: the consumer's own single child (a button, a link), which takes the trigger's props.
+-->
 <script lang="ts">
-import { tooltipContext } from "./context.ts";
-import type { TooltipTriggerProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { TooltipContext } from "./context.ts";
+import { type TooltipTriggerProps } from "./types.ts";
 
 let {
-  child,
-  "aria-describedby": describedBy,
-  class: className,
   children,
+  child,
+  "aria-describedby": ariaDescribedbyAttribute,
+  class: className,
   ...rest
 }: TooltipTriggerProps = $props();
-
-const tooltip = tooltipContext.get("TooltipTrigger");
-// The trigger's own describing IDs are kept: Core adds the tooltip's to them while it shows.
-const props = $derived(
-  tooltip.part((c) => c.getTriggerProps({ describedBy: describedBy ?? undefined }), {
-    type: "button",
-    ...rest,
-    class: ["wui-tooltip__trigger", className],
-  }),
-);
+const root = TooltipContext.get("TooltipTrigger");
 </script>
 
-{#if child}
-  {@render child({ props })}
-{:else}
-  <button {...props}>{@render children?.()}</button>
-{/if}
+{@render child?.({ props: { ...partProps(root.controller.getTriggerProps({ describedBy: (ariaDescribedbyAttribute ?? undefined) }), rest), class: [className] } })}

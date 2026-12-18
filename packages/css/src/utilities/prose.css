@@ -1,5 +1,7 @@
-/* Prose styles for MDX documentation content */
-@layer wui-utilities {
+/* Prose: typography for raw content (headings, paragraphs, lists, links written as plain HTML).
+   It sits in the base layer so that a WeiUI component placed inside prose keeps its own styles:
+   a breadcrumb in an article is a breadcrumb, not a numbered list of underlined links. */
+@layer wui-base {
   .wui-prose {
     line-height: var(--wui-font-lineHeight-relaxed);
     color: var(--wui-color-foreground);

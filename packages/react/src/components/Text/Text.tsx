@@ -1,39 +1,46 @@
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/text.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 12c248e5107decc5
+import { semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
-export interface TextProps extends HTMLAttributes<HTMLParagraphElement> {
-  /** Font size token. @default "base" */
+/** Body text in one of the type scale's sizes and colours. */
+export interface TextProps
+  extends Omit<ComponentPropsWithoutRef<"p">, "as" | "children" | "color" | "size" | "weight"> {
+  /** Its size on the type scale. */
   size?: "xs" | "sm" | "base" | "lg" | "xl";
-  /** Foreground color token. @default "foreground" */
+  /** Its colour token. */
   color?: "foreground" | "muted" | "primary" | "destructive" | "success";
-  /** Font weight. */
+  /** Its weight. */
   weight?: "regular" | "medium" | "semibold" | "bold";
-  /** Element tag to render. @default "p" */
+  /** The element it is. */
   as?: "p" | "span" | "div";
-  /** Text content. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
-export const Text = forwardRef<HTMLParagraphElement, TextProps>(
-  (
-    { size = "base", color = "foreground", weight, as: Tag = "p", children, className, ...props },
+/** Body text in one of the type scale's sizes and colours. */
+export const Text = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLParagraphElement, TextProps>(function Text(
+    { size = "base", color = "foreground", weight, as = "p", children, className, ...rest },
     ref,
-  ) => {
+  ) {
+    const Tag = `${as}` as const;
     return (
       <Tag
         ref={ref}
+        {...semanticPart("text", "root")}
+        {...rest}
         className={cn(
           "wui-text",
-          `wui-text--${size}`,
-          color !== "foreground" && `wui-text--${color}`,
-          weight && `wui-text--weight-${weight}`,
+          size !== undefined && `wui-text--${size}`,
+          weight !== undefined && `wui-text--weight-${weight}`,
+          !(color === "foreground") && color !== undefined && `wui-text--${color}`,
           className,
         )}
-        {...props}
       >
         {children}
       </Tag>
     );
-  },
+  }),
+  { displayName: "Text" },
 );
-Text.displayName = "Text";

@@ -1,4 +1,4 @@
-@layer wui-base {
+@layer wui-docs {
   /* Composer WYSIWYG canvas — frame around the stage. Checkerboard artboard
      bg reads immediately as "design surface". */
   .wui-composer__canvas {

@@ -1,0 +1,178 @@
+// Generated from packages/core/src/blueprint/components/ai/message-list.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 588c3dfc44887483
+"use client";
+import type { MessageListController } from "@weiui/core/ai";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from "react";
+import { useMessageList } from "../../../ai/headless/conversation/MessageList/use-message-list";
+import { AiProviderWhenAlone } from "../../../ai/headless/shared/ai-provider-when-alone";
+import { useFollowing } from "../../../headless/hooks/use-page";
+import { domProps } from "../../../headless/utils/dom-props";
+import { useWeiUI } from "../../../provider/WeiUIProvider";
+
+/** What MessageList gives its parts: a new object each render, so that each reads the controller afresh. */
+export const MessageListContext = /* @__PURE__ */ createContext<{
+  readonly controller: MessageListController;
+} | null>(null);
+
+/**
+ * Its content is the messages: a `Message` each, given its `index`. The `jumpToLatest` slot
+ * replaces the jump button's visible label.
+ */
+export interface MessageListProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "announce"
+    | "children"
+    | "count"
+    | "historyThreshold"
+    | "jumpToLatest"
+    | "label"
+    | "labelledBy"
+    | "loadingHistory"
+    | "moreHistory"
+    | "onLeave"
+    | "onLoadHistory"
+    | "onRequestVisible"
+    | "onStuckChange"
+    | "stickThreshold"
+    | "total"
+  > {
+  /** The list's name. */
+  label?: string;
+  /** The id of the element that names the list. */
+  labelledBy?: string;
+  /** How many messages are loaded. */
+  count: number;
+  /** How many messages the whole conversation has, when known. */
+  total?: number;
+  /** Whether earlier messages can still be loaded. */
+  moreHistory?: boolean;
+  /** Whether earlier messages are being loaded now. */
+  loadingHistory?: boolean;
+  /** How close to the start, in pixels, asks for history. */
+  historyThreshold?: number;
+  /** How close to the end, in pixels, still counts as at the end. */
+  stickThreshold?: number;
+  /**
+   * How much of a response is spoken; the provider's when absent (the provider it renders is given
+   * it).
+   */
+  announce?: "status" | "sentences" | "complete";
+  /** Called as it is loadHistoryed. */
+  onLoadHistory?: () => void;
+  /** Called as it is stuckChangeed. */
+  onStuckChange?: (stuck: boolean) => void;
+  /** Called as it is requestVisibleed. */
+  onRequestVisible?: (index: number) => void;
+  /** Called as it is leaveed. */
+  onLeave?: (direction: "before" | "after") => void;
+  /** The content of its `jumpToLatest` slot. */
+  jumpToLatest?: ReactNode;
+  children?: ReactNode;
+}
+
+const MessageListOwn = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, MessageListProps>(function MessageListOwn(
+    {
+      label,
+      labelledBy,
+      count,
+      total,
+      moreHistory = false,
+      loadingHistory = false,
+      historyThreshold = 400,
+      stickThreshold = 48,
+      announce,
+      onLoadHistory,
+      onStuckChange,
+      onRequestVisible,
+      onLeave,
+      jumpToLatest,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const weiui = useWeiUI();
+    const scrollerRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+    const controller = useMessageList({
+      id: rest.id,
+      label,
+      labelledBy,
+      count,
+      total,
+      moreHistory,
+      loadingHistory,
+      historyThreshold,
+      stickThreshold,
+      announce: announce ?? weiui.announce,
+      onLoadHistory: () => onLoadHistory?.(),
+      onStuckChange: (stuck: boolean) => onStuckChange?.(stuck),
+      onRequestVisible: (index: number) => onRequestVisible?.(index),
+      onLeave:
+        onLeave !== undefined ? (direction: "before" | "after") => onLeave?.(direction) : undefined,
+    });
+    useEffect(() => {
+      const release: unknown = controller.observe(scrollerRef.current, contentRef.current);
+      return typeof release === "function" ? (release as () => void) : undefined;
+    }, [controller]);
+    const effect1 = [count, loadingHistory];
+    useFollowing(effect1, () => controller.sync());
+    return (
+      <MessageListContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={className}
+        >
+          <div
+            ref={scrollerRef}
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getScrollerProps())}
+          >
+            <div
+              ref={contentRef}
+              {...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps())}
+            >
+              <div
+                {...domProps<ComponentPropsWithoutRef<"div">>(controller.getHistoryStatusProps())}
+              >
+                {controller.getHistoryStatusText()}
+              </div>
+              {children}
+            </div>
+          </div>
+          <button
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getJumpToLatestProps())}
+          >
+            {jumpToLatest ?? controller.getJumpToLatestLabel()}
+          </button>
+        </div>
+      </MessageListContext.Provider>
+    );
+  }),
+  { displayName: "MessageList" },
+);
+
+/**
+ * Its content is the messages: a `Message` each, given its `index`. The `jumpToLatest` slot
+ * replaces the jump button's visible label.
+ */
+export const MessageList = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, MessageListProps>(function MessageList(props, ref) {
+    return (
+      <AiProviderWhenAlone announce={props.announce}>
+        <MessageListOwn {...props} ref={ref} />
+      </AiProviderWhenAlone>
+    );
+  }),
+  { displayName: "MessageList" },
+);

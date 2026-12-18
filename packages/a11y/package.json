@@ -40,7 +40,7 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "node ../../scripts/vitest-guard.mjs"
   },
   "dependencies": {
     "colorjs.io": "^0.5"

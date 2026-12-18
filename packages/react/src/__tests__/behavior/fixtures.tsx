@@ -42,9 +42,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../headless";
+import { actionsFixtures } from "./fixtures-actions";
 import { aiActivityFixtures } from "./fixtures-ai-activity";
 import { aiConversationFixtures } from "./fixtures-ai-conversation";
 import { aiPromptFixtures } from "./fixtures-ai-prompt";
+import { collectionsFixtures } from "./fixtures-collections";
+import { fieldsFixtures } from "./fixtures-fields";
+import { navigationFixtures } from "./fixtures-navigation";
+import { pickersFixtures } from "./fixtures-pickers";
+import { rangesFixtures } from "./fixtures-ranges";
 
 function AccordionFixture({ type }: { type: "single" | "multiple" }) {
   return (
@@ -236,6 +242,12 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   combobox: ComboboxFixture,
   tabs: TabsFixture,
   tooltip: TooltipFixture,
+  ...pickersFixtures,
+  ...collectionsFixtures,
+  ...fieldsFixtures,
+  ...rangesFixtures,
+  ...navigationFixtures,
+  ...actionsFixtures,
   ...aiConversationFixtures,
   ...aiPromptFixtures,
   ...aiActivityFixtures,

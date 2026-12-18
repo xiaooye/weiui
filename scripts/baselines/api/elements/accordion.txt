@@ -1,4 +1,3 @@
 WuiAccordionElement	value
 WuiAccordionEventMap	type
-WuiAccordionItemElement	value
 defineAccordion	value

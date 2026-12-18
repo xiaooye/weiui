@@ -12,7 +12,7 @@ describe("DatePicker", () => {
   it("clicking trigger opens calendar dropdown", async () => {
     const user = userEvent.setup();
     render(<DatePicker placeholder="Pick date" label="Date" />);
-    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /^Date\b/ }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByRole("grid")).toBeInTheDocument();
   });
@@ -21,7 +21,7 @@ describe("DatePicker", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<DatePicker placeholder="Pick date" label="Date" onValueChange={onChange} />);
-    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /^Date\b/ }));
     // Find a day button inside the dialog and click it
     const dialog = screen.getByRole("dialog");
     const dayButton = within(dialog).getByText("15", {
@@ -50,7 +50,7 @@ describe("DatePicker", () => {
   it("aria-expanded reflects open state", async () => {
     const user = userEvent.setup();
     render(<DatePicker placeholder="Pick date" label="Date" />);
-    const trigger = screen.getByRole("button", { name: "Date" });
+    const trigger = screen.getByRole("button", { name: /^Date\b/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
@@ -83,7 +83,7 @@ describe("DatePicker", () => {
   it("passes locale through to Calendar dropdown", async () => {
     const user = userEvent.setup();
     render(<DatePicker placeholder="Pick date" label="Date" locale="fr-FR" />);
-    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /^Date\b/ }));
     // Dialog is open; month label should be in French
     const dialog = screen.getByRole("dialog");
     // Look for any French month substring in the dialog header
@@ -93,22 +93,21 @@ describe("DatePicker", () => {
   });
 
   // Wave 5d P0: floating placement via Floating UI
-  it("uses Floating UI for dropdown positioning (dropdown is portaled)", async () => {
+  it("is an overlay on the fallback path where the browser has no top layer: measured by Core", async () => {
     const user = userEvent.setup();
     render(<DatePicker placeholder="Pick date" label="Date" />);
-    await user.click(screen.getByRole("button", { name: "Date" }));
+    await user.click(screen.getByRole("button", { name: /^Date\b/ }));
     const dialog = screen.getByRole("dialog");
-    // Dropdown must be portaled into body, not a child of the trigger container
-    expect(dialog.parentElement).toBe(document.body);
-    // And must have inline positioning from Floating UI (position: absolute)
-    const style = dialog.getAttribute("style") || "";
-    expect(style).toMatch(/position\s*:\s*absolute/i);
+    // Where it is written, as every listbox popup's (Select's), placed fixed by Core's measuring.
+    expect(dialog).toHaveAttribute("data-wui-layer", "fallback");
+    expect(dialog).toHaveAttribute("data-wui-position", "measured");
+    expect(dialog.style.position).toBe("fixed");
   });
 
   describe("P1 features", () => {
-    it("typed input variant exposes a text input", () => {
+    it("typed input variant exposes a field, a combobox popping up the calendar", () => {
       render(<DatePicker variant="input" placeholder="MM/DD/YYYY" label="Date" />);
-      const inputs = screen.getAllByRole("textbox");
+      const inputs = screen.getAllByRole("combobox");
       expect(inputs.length).toBeGreaterThan(0);
     });
 
@@ -138,6 +137,18 @@ describe("DatePicker", () => {
       expect(call[1]).toBeInstanceOf(Date);
     });
 
+    it("range mode shows the chosen span on the trigger, and names the trigger by it", () => {
+      render(
+        <DatePicker
+          mode="range"
+          label="Stay"
+          range={[new Date(2025, 0, 10), new Date(2025, 0, 14)]}
+        />,
+      );
+      const trigger = screen.getByRole("button", { name: /^Stay, Jan 10\s*–\s*14, 2025$/ });
+      expect(trigger).toHaveTextContent(/Jan 10\s*–\s*14, 2025/);
+    });
+
     it("presets render clickable chips and clicking sets the value", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
@@ -149,15 +160,15 @@ describe("DatePicker", () => {
           presets={[{ label: "Jun 1", value: preset }]}
         />,
       );
-      await user.click(screen.getByRole("button", { name: "Date" }));
+      await user.click(screen.getByRole("button", { name: /^Date\b/ }));
       await user.click(screen.getByRole("button", { name: "Jun 1" }));
       expect(onChange).toHaveBeenCalledWith(preset);
     });
 
     it("year/month dropdowns render and can change the view", async () => {
       const user = userEvent.setup();
-      render(<DatePicker label="Date" showYearMonthDropdowns />);
-      await user.click(screen.getByRole("button", { name: "Date" }));
+      render(<DatePicker label="Date" monthChoice />);
+      await user.click(screen.getByRole("button", { name: /^Date\b/ }));
       const dialog = screen.getByRole("dialog");
       const monthSelect = within(dialog).getByLabelText(/select month/i) as HTMLSelectElement;
       const yearSelect = within(dialog).getByLabelText(/select year/i) as HTMLSelectElement;
@@ -178,7 +189,7 @@ describe("DatePicker", () => {
       render(
         <DatePicker defaultValue={new Date(2024, 0, 15)} placeholder="Pick date" label="Date" />,
       );
-      const trigger = screen.getByRole("button", { name: "Date" });
+      const trigger = screen.getByRole("button", { name: /^Date\b/ });
       expect(trigger).toHaveTextContent("Jan 15, 2024");
     });
 
@@ -188,7 +199,7 @@ describe("DatePicker", () => {
       render(
         <DatePicker defaultValue={new Date(2024, 0, 15)} onValueChange={onChange} label="Date" />,
       );
-      const trigger = screen.getByRole("button", { name: "Date" });
+      const trigger = screen.getByRole("button", { name: /^Date\b/ });
       expect(trigger).toHaveTextContent("Jan 15, 2024");
       await user.click(trigger);
       const dialog = screen.getByRole("dialog");
@@ -197,7 +208,7 @@ describe("DatePicker", () => {
       // Internal state advanced without consumer holding `value`.
       expect(onChange).toHaveBeenCalledTimes(1);
       expect(onChange.mock.calls[0]![0]).toBeInstanceOf(Date);
-      const triggerAfter = screen.getByRole("button", { name: "Date" });
+      const triggerAfter = screen.getByRole("button", { name: /^Date\b/ });
       expect(triggerAfter).toHaveTextContent("Jan 20, 2024");
     });
   });
@@ -210,12 +221,12 @@ describe("DatePicker", () => {
         <DatePicker
           variant="input"
           label="Date"
-          minDate={new Date(2025, 0, 10)}
-          maxDate={new Date(2025, 0, 20)}
+          min={new Date(2025, 0, 10)}
+          max={new Date(2025, 0, 20)}
           onValueChange={onChange}
         />,
       );
-      const input = screen.getByRole("textbox", { name: "Date" });
+      const input = screen.getByRole("combobox", { name: "Date" });
       await user.type(input, "01/25/2025");
       await user.tab();
       expect(onChange).not.toHaveBeenCalled();
@@ -233,7 +244,7 @@ describe("DatePicker", () => {
     it("ArrowDown in the field moves focus into the calendar, and Escape returns it", async () => {
       const user = userEvent.setup();
       render(<DatePicker variant="input" label="Date" defaultValue={new Date(2025, 0, 15)} />);
-      const input = screen.getByRole("textbox", { name: "Date" });
+      const input = screen.getByRole("combobox", { name: "Date" });
       await user.click(input);
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       await user.keyboard("{ArrowDown}");

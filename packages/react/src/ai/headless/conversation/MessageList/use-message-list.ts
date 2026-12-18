@@ -3,7 +3,6 @@ import {
   createMessageListController,
   type MessageListController,
 } from "@weiui/core/ai";
-import { useLayoutEffect, useRef } from "react";
 import { useCoreController, useLatest } from "../../../../headless/hooks/use-core-controller";
 import { useId } from "../../../../headless/hooks/use-id";
 import { useAiConfig, useReducedMotion } from "../../shared/ai-provider";
@@ -39,17 +38,14 @@ export interface UseMessageListOptions {
 }
 
 /**
- * Core's message list, bound to the calling component and to the nearest `AiProvider`. It syncs
- * after every render, once the messages' own effects have run: a message knows whether it
- * arrived live by comparing its place with the count the list last saw.
+ * Core's message list, bound to the calling component and to the nearest `AiProvider`. Its
+ * caller tells it `sync()` after the messages have rendered (a message knows whether it arrived
+ * live by comparing its place with the count the list last saw), and gives it the page to
+ * `observe`.
  */
-export function useMessageList(
-  options: UseMessageListOptions,
-  leave: (direction: "before" | "after") => void,
-): MessageListController {
+export function useMessageList(options: UseMessageListOptions): MessageListController {
   const generatedId = useId("message-list");
   const latest = useLatest(options);
-  const latestLeave = useLatest(leave);
   const config = useAiConfig();
   const latestConfig = useLatest(config);
   const reduced = useLatest(useReducedMotion());
@@ -68,21 +64,15 @@ export function useMessageList(
       onLoadHistory: () => latest.current.onLoadHistory?.(),
       onStuckChange: (stuck) => latest.current.onStuckChange?.(stuck),
       onRequestVisible: (index) => latest.current.onRequestVisible?.(index),
-      onLeave: (direction) => (latest.current.onLeave ?? latestLeave.current)(direction),
+      onLeave:
+        options.onLeave === undefined
+          ? undefined
+          : (direction) => latest.current.onLeave?.(direction),
       strings: () => latestConfig.current.strings,
       locale: () => latestConfig.current.locale,
       announcer: config.announcer,
       reducedMotion: () => reduced.current,
     }),
   );
-  // After every render, once the messages' own effects have run; a sync only when what it
-  // compares changed, since a sync with nothing new would forget a pending `prepending()`.
-  const synced = useRef<string | undefined>(undefined);
-  useLayoutEffect(() => {
-    const now = `${latest.current.count}\u0000${latest.current.loadingHistory ?? false}`;
-    if (synced.current === now) return;
-    synced.current = now;
-    controller.sync();
-  });
   return controller;
 }

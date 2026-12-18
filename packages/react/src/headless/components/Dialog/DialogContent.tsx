@@ -1,16 +1,9 @@
 "use client";
-import {
-  type HTMLAttributes,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { focusOrigin } from "@weiui/core";
+import { type HTMLAttributes, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { useDiagnosticRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
-import { LayerContext, useLayer } from "../../hooks/use-layer";
-import { useOutsidePress } from "../../hooks/use-outside-press";
+import { OverlayContext, useOutsidePress } from "../../hooks/use-outside-press";
 import { useOverlayLayer } from "../../hooks/use-overlay-layer";
 import { checkOverlayName } from "../../utils/diagnostics";
 import { domProps } from "../../utils/dom-props";
@@ -36,21 +29,12 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen);
-  // Of nested dialogs only the topmost answers a press outside.
-  const { layer, isTop } = useLayer(isOpen);
-  const gate = useMemo(
-    () => ({
-      interactOutside: (...args: Parameters<typeof controller.interactOutside>) => {
-        if (isTop()) controller.interactOutside(...args);
-      },
-    }),
-    [controller, isTop],
-  );
-  useOutsidePress(contentRef, gate, isOpen);
+  // Of overlays open at once only the topmost answers a press outside: Core's stack decides.
+  const overlay = useOutsidePress(contentRef, controller, isOpen);
 
   // Where focus was, before the dialog opens and `showModal()` moves it in.
   useLayoutEffect(() => {
-    if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
+    if (isOpen) previousFocusRef.current = focusOrigin(contentRef.current);
   }, [isOpen]);
   useOverlayLayer(contentRef, isOpen, {
     modal: true,
@@ -72,7 +56,7 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
 
   return (
     <dialog ref={checkedRef} {...domProps(controller.getContentProps(), props)}>
-      <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
+      <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>
     </dialog>
   );
 }

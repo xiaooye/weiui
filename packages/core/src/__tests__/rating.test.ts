@@ -184,7 +184,14 @@ describe("rating: ARIA and data", () => {
     });
     expect(
       rating({ label: "Quality", disabled: true, readOnly: true }).getRootProps().attributes,
-    ).toMatchObject({ "aria-label": "Quality", "data-disabled": "", "data-readonly": "" });
+    ).toMatchObject({
+      "aria-label": "Quality",
+      "aria-readonly": true,
+      "data-disabled": "",
+      "data-readonly": "",
+    });
+    // Read-only is said to assistive technology only while it holds.
+    expect(rating({}).getRootProps().attributes?.["aria-readonly"]).toBeUndefined();
   });
 
   it("names each star by its rating, and lets the rated one take focus", () => {

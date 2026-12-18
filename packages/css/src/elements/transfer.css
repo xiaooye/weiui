@@ -85,6 +85,7 @@
   .wui-transfer__header-label {
     display: inline-flex;
     align-items: center;
+    min-block-size: var(--wui-size-target);
     gap: var(--wui-spacing-2);
     cursor: pointer;
   }

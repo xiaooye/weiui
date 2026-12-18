@@ -1,35 +1,60 @@
+// Generated from packages/core/src/blueprint/components/checkbox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated dabac00a1e3d9ef7
 import type { Snippet } from "svelte";
-import type { HTMLInputAttributes } from "svelte/elements";
+import type { SvelteHTMLElements } from "svelte/elements";
 
-/** What a checkbox and a switch share: Core's choice, over a native checkbox input. */
-export interface ChoiceProps
-  extends Omit<HTMLInputAttributes, "type" | "size" | "checked" | "defaultChecked" | "children"> {
-  /** Whether it is checked, when the owner holds the state: `bind:checked`. */
-  checked?: boolean;
-  /** Whether it is checked at first, when it holds its own state. */
-  defaultChecked?: boolean;
-  /** Called with the checked state an interaction asks for. */
-  onCheckedChange?: (checked: boolean) => void;
-  /** The visible label, as text. */
-  label?: string;
-  /** The visible label, as markup: takes the place of `label`. */
-  children?: Snippet;
-  /** Marks the input invalid. @default false */
-  invalid?: boolean;
-  /** Visual size. @default "md" */
-  size?: "sm" | "md" | "lg";
-}
-
-export interface CheckboxProps extends ChoiceProps {
+export interface CheckboxProps
+  extends Omit<
+    SvelteHTMLElements["input"],
+    | "children"
+    | "id"
+    | "checked"
+    | "defaultChecked"
+    | "defaultIndeterminate"
+    | "indeterminate"
+    | "disabled"
+    | "label"
+    | "invalid"
+    | "description"
+    | "error"
+    | "size"
+    | "color"
+    | "onCheckedChange"
+  > {
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
   /**
-   * The mixed state, held by the owner (`bind:indeterminate`): a click asks for "checked", and
-   * clears it.
+   * The owner's checked, while it holds one: shown as given, and changes are only reported.
+   * `bind:checked`.
+   */
+  checked?: boolean;
+  /** The checked at first, while it holds its own state. */
+  defaultChecked?: boolean;
+  /** A checkbox's mixed state at first, while the controller holds it. */
+  defaultIndeterminate?: boolean;
+  /**
+   * The owner's mixed state, for an owner that holds it. A toggle leaves the mixed state for
+   * "checked", and reports that through `onCheckedChange`: clearing it is then the owner's to do.
+   * A switch has no mixed state, and ignores this.
    */
   indeterminate?: boolean;
-  /** Token-driven color of the checked box. @default "primary" */
-  color?: "primary" | "success" | "warning" | "destructive";
-  /** Helper text under the label, wired to `aria-describedby`. */
-  description?: string;
-  /** When truthy, marks the input invalid; a string is shown, wired to `aria-describedby`. */
+  /** Without a say, its field's. */
+  disabled?: boolean;
+  /** The visible label; the default slot can stand in for it. */
+  label?: string;
+  /** Marks the checkbox invalid. Without it, its Field's error state, else its own `error`. */
+  invalid?: boolean;
+  /**
+   * Text under the label that describes the checkbox; the `description` slot can stand in for it.
+   * A snippet can stand in for the text.
+   */
+  description?: string | Snippet;
+  /** Marks the checkbox invalid; a message is shown under the label and describes the checkbox. */
   error?: boolean | string;
+  size?: "sm" | "md" | "lg";
+  color?: "primary" | "success" | "warning" | "destructive";
+  /** Called with the checked an interaction asks for. */
+  onCheckedChange?: (checked: boolean) => void;
+  /** The content. */
+  children?: Snippet<[{ checked: boolean; indeterminate: boolean }]>;
 }

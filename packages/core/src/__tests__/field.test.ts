@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createFieldController } from "../index";
+import {
+  createChoiceController,
+  createFieldController,
+  createFormValidationController,
+  flagOf,
+  messageOf,
+  type StandardSchemaV1,
+} from "../index";
 
 describe("field: IDs and relationships", () => {
   it("derives the IDs of the control, description and messages from the field's ID", () => {
@@ -118,5 +125,82 @@ describe("field: parts", () => {
     expect(field.getStatus().required).toBe(true);
     expect(field.getRequiredMarkProps().attributes?.["aria-hidden"]).toBe(true);
     expect(field.getValidatingProps().attributes?.["aria-live"]).toBe("polite");
+  });
+
+  it("makes the control of a required field required, unless its owner says otherwise", () => {
+    const field = createFieldController({ id: "f", required: true });
+    expect(field.getControlProps().attributes?.required).toBe(true);
+    expect(field.getControlProps({ required: false }).attributes?.required).toBeUndefined();
+    const optional = createFieldController({ id: "g" });
+    expect(optional.getControlProps().attributes?.required).toBeUndefined();
+  });
+});
+
+/** A schema that wants a value: what the field's own check reads. */
+const filled: StandardSchemaV1<unknown, string> = {
+  "~standard": {
+    version: 1,
+    vendor: "test",
+    validate: (value) =>
+      value === "" ? { issues: [{ message: "Required" }] } : { value: value as string },
+  },
+};
+
+/** An input-like target an event comes from. */
+const control = (value: string) => ({ tagName: "INPUT", value });
+
+describe("field: its own check, and its form's", () => {
+  it("checks a lone field's value as focus leaves its control, and says so to subscribers", async () => {
+    const field = createFieldController({ id: "f", validate: filled });
+    const release = field.connect();
+    let heard = 0;
+    field.subscribe(() => heard++);
+    const target = control("");
+    field.getRootProps().listeners?.focusout?.({ target, currentTarget: {} });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(field.getStatus().hasError).toBe(true);
+    expect(field.getControlProps().attributes?.["aria-invalid"]).toBe(true);
+    expect(heard).toBeGreaterThan(0);
+    // An error its owner gives wins; taking the check away leaves nothing behind.
+    release();
+    expect(field.getStatus().hasError).toBe(false);
+  });
+
+  it("shows its form's error for its name, which the form announces itself", () => {
+    const form = createFormValidationController({ id: "form" });
+    const field = createFieldController({ id: "f", form, name: "email" });
+    const release = field.connect();
+    expect(field.getErrorProps().attributes?.role).toBeUndefined();
+    expect(field.getStatus().hasError).toBe(false);
+    release();
+  });
+
+  it("gives its control ID, state and describing IDs to a choice inside it", () => {
+    const field = createFieldController({ id: "f", error: "Wrong", disabled: true });
+    const choice = createChoiceController({
+      id: "c",
+      component: "checkbox",
+      control: "input",
+      field,
+    });
+    const input = choice.getInputProps().attributes;
+    expect(input?.id).toBe("f-input");
+    expect(input?.disabled).toBe(true);
+    expect(input?.["aria-invalid"]).toBe(true);
+    expect(input?.["aria-describedby"]).toBe("f-error");
+  });
+});
+
+describe("a validity given as a flag or a message", () => {
+  it("reads the flag and the message", () => {
+    expect(flagOf(true)).toBe(true);
+    expect(flagOf(false)).toBe(false);
+    expect(flagOf("Wrong")).toBe(true);
+    expect(flagOf("")).toBeUndefined();
+    expect(flagOf(undefined)).toBeUndefined();
+    expect(messageOf("Wrong")).toBe("Wrong");
+    expect(messageOf(true)).toBeUndefined();
+    expect(messageOf("")).toBeUndefined();
   });
 });

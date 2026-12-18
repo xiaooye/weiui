@@ -1,132 +1,186 @@
-import { type AccordionController, createAccordionController } from "@weiui/core/controllers";
-import { define, ElementBase, isMarkedDisabled, WuiElement } from "./internal/element.js";
+// Generated from packages/core/src/blueprint/components/accordion.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
+// @generated 5252f3c165b9dc8b
+import type { AccordionType } from "@weiui/core";
+import { createAccordionController } from "@weiui/core/controllers";
+import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
+import { chevronDownIcon } from "./runtime/glyphs.js";
+import { it } from "./runtime/item.js";
+import { binding, ch, ov } from "./runtime/models.js";
+import { discover } from "./runtime/parts.js";
+import { advance, el, make, slot } from "./runtime/render.js";
+import { syncs } from "./runtime/syncs.js";
 
-/** The events `<wui-accordion>` dispatches. */
+/** The events `<wui-accordion>` and its parts dispatch. */
 export interface WuiAccordionEventMap extends HTMLElementEventMap {
-  /** The values of the open items, after a header asked to change them. Cancelable. */
-  "value-change": CustomEvent<string[]>;
+  /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
+  "value-change": CustomEvent<readonly string[]>;
 }
 
-/**
- * One item of an accordion: a header button (`data-part="trigger"`, inside a heading) and its
- * panel (`data-part="content"`). Its `open` attribute is whether the panel shows.
- */
-export class WuiAccordionItemElement extends ElementBase {
-  /** The item's value; its position among the items when absent. */
-  get value(): string {
-    return this.getAttribute("value") ?? "";
-  }
-  set value(value: string) {
-    this.setAttribute("value", value);
-  }
-  /** Whether the panel shows. */
-  get open(): boolean {
-    return this.hasAttribute("open");
-  }
-  set open(open: boolean) {
-    this.toggleAttribute("open", open);
-  }
-  /** Whether the header can be used. */
-  get disabled(): boolean {
-    return this.hasAttribute("disabled");
-  }
-  set disabled(disabled: boolean) {
-    this.toggleAttribute("disabled", disabled);
-  }
-}
+/** Accordion's plan, compiled: its parts, its models and its controller. */
+const family: Family = {
+  t: "accordion",
+  root: {
+    n: "Accordion",
+    r: (x: X, pl: Place) => {
+      el(
+        x,
+        pl,
+        "1",
+        { m: ["div", "root", 1] },
+        (node: Element) => {
+          w(x, node, x.c.getRootProps?.(), ["wui-accordion"]);
+        },
+        (pl: Place) => {
+          slot(x, pl, "default");
+        },
+      );
+    },
+    p: { id: [2], type: [2, "single"], defaultValue: [8, undefined, undefined, "value"] },
+    sl: { default: [["div", "root", 1]] },
+  },
+  parts: {
+    item: {
+      n: "AccordionItem",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "3",
+          { m: ["div", "item", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getItemProps?.(x.p("value"), x.p("disabled")), ["wui-accordion__item"]);
+          },
+          (pl: Place) => {
+            slot(x, pl, "default");
+          },
+        );
+      },
+      p: { value: [2], disabled: [1, false], open: [1] },
+      pv: ["value", "disabled"],
+      b: [[syncs, [["setItemOpen", (x: X) => [x.p("value"), x.p("open")], 1]]]],
+      sl: { default: [["div", "item", 1]] },
+    },
+    trigger: {
+      n: "AccordionTrigger",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "5",
+          { t: (x: X) => `h${x.p("headingLevel") ?? ""}`, m: ["h{headingLevel}"], ho: 1 },
+          undefined,
+          (pl: Place) => {
+            el(
+              x,
+              pl,
+              "6",
+              { m: ["button", "trigger", 1] },
+              (node: Element) => {
+                w(
+                  x,
+                  node,
+                  x.c.getTriggerProps?.(it(x, "value"), x.p("disabled") ?? it(x, "disabled")),
+                  ["wui-accordion__trigger"],
+                );
+              },
+              (pl: Place) => {
+                slot(x, pl, "default");
+                el(
+                  x,
+                  pl,
+                  "8",
+                  { m: ["span"] },
+                  (node: Element) => {
+                    w(x, node, undefined, ["wui-accordion__icon"], {
+                      a: { "aria-hidden": "true" },
+                    });
+                  },
+                  (pl: Place) => {
+                    advance(
+                      pl,
+                      make(x, pl, "9", () => chevronDownIcon(x.s.h.ownerDocument)),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        );
+      },
+      p: { disabled: [1], headingLevel: [4, 3] },
+      w: "AccordionItem",
+      sl: { default: [["button", "trigger", 1]] },
+    },
+    content: {
+      n: "AccordionContent",
+      r: (x: X, pl: Place) => {
+        el(
+          x,
+          pl,
+          "10",
+          { m: ["div", "content", 1] },
+          (node: Element) => {
+            w(x, node, x.c.getContentProps?.(it(x, "value")), ["wui-accordion__content"]);
+          },
+          (pl: Place) => {
+            el(
+              x,
+              pl,
+              "11",
+              { m: ["div"], sl: ["default"] },
+              (node: Element) => {
+                w(x, node, undefined, ["wui-accordion__content-inner"]);
+              },
+              (pl: Place) => {
+                slot(x, pl, "default");
+              },
+            );
+          },
+        );
+      },
+      w: "AccordionItem",
+      sl: { default: [["div", "content", 1]] },
+    },
+  },
+  k: ["content", "item", "root", "trigger"],
+  models: { value: [8, "value-change", (x: X) => x.c.getState?.().expanded, "defaultValue"] },
+  ctl: (x: X) =>
+    createAccordionController({
+      id: x.s.id(),
+      type: () => x.p("type"),
+      value: () => ov(x.s, "value"),
+      defaultValue: x.p("defaultValue"),
+      onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
+      closedContent: "inert",
+    } as never),
+  pd: discover,
+  cb: binding,
+};
 
 /**
- * `<wui-accordion>`: headers that each show and hide a panel. Without JavaScript every panel
- * shows and the headers are plain buttons. The open items are the state: each item's `open`
- * attribute, read and written as they change.
+ * `<wui-accordion>`: Accordion, upgraded in place from the HTML a consumer writes (see the
+ * README's reference).
  */
 export class WuiAccordionElement extends WuiElement<WuiAccordionEventMap> {
-  static readonly observedAttributes = ["type"];
-  protected readonly component = "accordion";
-  #controller: AccordionController | undefined;
-  #items: Element[] = [];
-  /** A value set before the items were there, to open them by once they are. */
-  #pending: readonly string[] | undefined;
+  static override readonly family: Family = family;
 
-  /** `single`: opening one item closes the others; `multiple`: any number stay open. */
-  get type(): "single" | "multiple" {
-    return this.getAttribute("type") === "multiple" ? "multiple" : "single";
-  }
-  set type(type: "single" | "multiple") {
-    this.setAttribute("type", type);
-  }
-  /** The values of the open items. Setting it opens exactly those. */
-  get value(): string[] {
-    return this.#items
-      .filter((item) => item.hasAttribute("open"))
-      .map((item) => this.#valueOf(item));
-  }
-  set value(value: readonly string[]) {
-    if (this.#items.length === 0) this.#pending = value;
-    this.#open(value);
-  }
+  /** How many items may be open at once. */
+  declare type: AccordionType;
 
-  /** Opens exactly the items of `value`, through their attributes: an item may not be upgraded yet. */
-  #open(value: readonly string[]): void {
-    for (const item of this.#items)
-      item.toggleAttribute("open", value.includes(this.#valueOf(item)));
-    this.update();
-  }
-
-  protected override connect(): void {
-    this.upgradeProperty("value");
-    this.#controller ??= createAccordionController({
-      id: this.baseId,
-      type: () => this.type,
-      value: () => this.value,
-      onValueChange: (value) => {
-        if (this.emit("value-change", [...value], true)) this.#open(value);
-      },
-    });
-  }
-
-  protected override scan(): void {
-    this.#items = Array.from(this.querySelectorAll("wui-accordion-item")).filter(
-      (item) => item.closest("wui-accordion") === this,
-    );
-    const pending = this.#pending;
-    if (pending !== undefined && this.#items.length > 0) {
-      this.#pending = undefined;
-      this.#open(pending);
-    }
-  }
-
-  #valueOf(item: Element): string {
-    return item.getAttribute("value") ?? String(this.#items.indexOf(item));
-  }
-
-  protected render(): void {
-    const controller = this.#controller;
-    if (controller === undefined) return;
-    this.patch(this, "root", controller.getRootProps());
-    for (const item of this.#items) {
-      const value = this.#valueOf(item);
-      const disabled = isMarkedDisabled(item);
-      this.patch(item, "item", controller.getItemProps(value, disabled));
-      this.patch(
-        this.partOf("trigger", item, item),
-        "trigger",
-        controller.getTriggerProps(value, disabled),
-      );
-      this.patch(this.partOf("content", item, item), "content", controller.getContentProps(value));
-    }
-  }
+  /**
+   * The value now: setting it changes it without an event. Its attribute `value` is where it
+   * starts (the value at first, while it holds its own state).
+   */
+  declare value: readonly string[];
 }
 
-/** Registers `<wui-accordion>` and `<wui-accordion-item>`; safe to call more than once. */
+/** Registers `<wui-accordion>`; safe to call more than once. */
 export function defineAccordion(): void {
-  define("wui-accordion-item", WuiAccordionItemElement);
   define("wui-accordion", WuiAccordionElement);
 }
 
 declare global {
   interface HTMLElementTagNameMap {
     "wui-accordion": WuiAccordionElement;
-    "wui-accordion-item": WuiAccordionItemElement;
   }
 }

@@ -1,90 +1,147 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { getComponentMetadata } from "@weiui/core/registry";
+import { unknownComponentMessage } from "@weiui/mcp/component-facts";
+import { findDoc } from "@weiui/mcp/docs";
 import { Command } from "commander";
+import { bundledDocs } from "../docs-source.js";
 import { type CliFramework, detectFramework, packageFor, parseFramework } from "../framework.js";
-import { packageName } from "../package-name.js";
+import { cliPackageName, packageName, publicText } from "../package-name.js";
+
+/**
+ * `weiui add <Name>`: how to use a component in this project — the import, the stylesheet import
+ * and a minimal example, as one file to paste. It writes nothing.
+ *
+ * It does not copy the component's source into the project, as shadcn's `add` does: a styled
+ * WeiUI component is a thin layer over the headless one and over helpers of the library that are
+ * not public (diagnostics, overlay layering, form reset, `domProps`), so a copy would either not
+ * compile or freeze a private copy of those helpers that no longer gets fixes. The components are
+ * styled by `@wx-dev/ui/css` and its tokens; to change how one looks, override the tokens or the
+ * `wui-*` classes; to build a different one, start from `@wx-dev/ui/react/headless`.
+ */
 export interface AddOptions {
-  cwd: string;
-  projectRoot: string;
   framework?: CliFramework;
 }
+
 function pascal(value: string): string {
-  return (
-    value
-      .split(/[-_\s]+/)
-      // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-      .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : ""))
-      .join("")
+  return value
+    .split(/[-_\s]+/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+function kebab(value: string): string {
+  return value.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+const CSS_IMPORT = `import "${packageName}/css";`;
+const IMPORT_STATEMENT =
+  /^import\s[\s\S]*?from\s*["'][^"']+["'];?[ \t]*$|^import\s*["'][^"']+["'];?[ \t]*$/gm;
+
+/** The first `tsx` block under the docs page's "Example" heading, and its spec's import line. */
+function fromDocs(name: string): { importLine?: string; example?: string } {
+  const page = findDoc(bundledDocs(), name)?.text;
+  if (page === undefined) return {};
+  const importLine = /^import \{[^}]*\} from "[^"]+";$/m.exec(page)?.[0];
+  const section = page.split(/^## Example\s*$/m)[1];
+  const example = section && /```tsx\n([\s\S]*?)\n```/.exec(section)?.[1];
+  return { importLine, example: example?.trim() };
+}
+
+/** A docs example (imports, perhaps a hook call, then markup) as a React component to paste. */
+function reactExample(name: string, importLine: string, example: string | undefined): string {
+  const body = example ?? `<${name} />`;
+  const imports = body.match(IMPORT_STATEMENT) ?? [];
+  const rest = body.replace(IMPORT_STATEMENT, "").trim();
+  const ownImport = imports.some((line) => line.includes(`"${packageFor("react")}`));
+  const head = [CSS_IMPORT, ...(ownImport ? [] : [importLine]), ...imports].join("\n");
+  // An example that is a whole module already (it declares a component) is printed as it is.
+  if (/^(?:export\s+)?(?:default\s+)?(?:function|const\s+\w+\s*=\s*\()/m.test(rest))
+    return `${head}\n\n${rest}\n`;
+  const lines = rest.split("\n");
+  const markupStart = lines.findIndex((line) => line.trimStart().startsWith("<"));
+  const statements = markupStart > 0 ? lines.slice(0, markupStart) : [];
+  const markup = markupStart >= 0 ? lines.slice(markupStart) : lines;
+  const indent = (text: string[], by: string) =>
+    text.map((line) => (line.trim() === "" ? "" : `${by}${line}`));
+  return [
+    head,
+    "",
+    `export function ${name}Example() {`,
+    ...indent(
+      statements.filter((line) => line.trim() !== ""),
+      "  ",
+    ),
+    "  return (",
+    "    <>",
+    ...indent(markup, "      "),
+    "    </>",
+    "  );",
+    "}",
+    "",
+  ].join("\n");
+}
+
+function runtimeExample(name: string, framework: Exclude<CliFramework, "react">): string {
+  const module = packageFor(framework);
+  if (framework === "vue")
+    return `<script setup lang="ts">\nimport { ${name} } from "${module}";\n${CSS_IMPORT}\n</script>\n\n<template>\n  <${name} />\n</template>\n`;
+  if (framework === "svelte")
+    return `<script lang="ts">\n  import { ${name} } from "${module}";\n  ${CSS_IMPORT}\n</script>\n\n<${name} />\n`;
+  const tag = `wui-${kebab(name)}`;
+  const define = `define${name}`;
+  return `// Once, where the app starts: registers <${tag}> (safe to call twice).\nimport { ${define} } from "${module}";\n${CSS_IMPORT}\n\n${define}();\n\n// Then, in the page's HTML:\n// <${tag}></${tag}>\n`;
+}
+
+/** What `weiui add <component>` prints. Throws for a component WeiUI does not have here. */
+export function runAdd(componentName: string, opts: AddOptions = {}): string {
+  const name = pascal(componentName);
+  const metadata = getComponentMetadata(name);
+  if (!metadata) throw new Error(publicText(unknownComponentMessage(name)));
+  const framework = opts.framework ?? "react";
+  // A purely visual component has no custom element: without a framework it is its CSS class.
+  if (framework === "elements" && !metadata.frameworks.elements && metadata.category === "visual")
+    return `<!-- ${name} is a CSS class, not a custom element: no script to register. -->\n${CSS_IMPORT}\n\n<div class="wui-${kebab(name)}"></div>\n`;
+  if (!metadata.frameworks[framework]) {
+    const elsewhere = Object.entries(metadata.frameworks)
+      .filter(([, available]) => available)
+      .map(([runtime]) => runtime);
+    throw new Error(
+      `${name} is not available for ${framework} (portability class ${metadata.portability}); it is for ${elsewhere.join(", ")}.`,
+    );
+  }
+  const code =
+    framework === "react"
+      ? (() => {
+          const docs = fromDocs(name);
+          return reactExample(
+            name,
+            docs.importLine ?? `import { ${name} } from "${packageFor("react")}";`,
+            docs.example,
+          );
+        })()
+      : runtimeExample(name, framework);
+  return publicText(
+    [
+      `${name} (${framework}) comes from ${packageName}: import it, nothing is copied into your project.`,
+      `Install: npm install ${packageName}`,
+      "",
+      code.trimEnd(),
+      "",
+      `More: npx ${cliPackageName} docs ${name}`,
+    ].join("\n"),
   );
 }
-export async function runAdd(componentName: string, opts: AddOptions): Promise<string> {
-  const name = pascal(componentName),
-    framework = opts.framework ?? detectFramework(opts.cwd) ?? "react",
-    metadata = getComponentMetadata(name);
-  if (!metadata) throw new Error(`WeiUI component "${name}" was not found.`);
-  if (!metadata.frameworks[framework])
-    throw new Error(
-      `${name} is not available in ${packageFor(framework)}; portability class ${metadata.portability}.`,
-    );
-  const targetDir = join(opts.cwd, "src", "components", "ui");
-  mkdirSync(targetDir, { recursive: true });
-  if (framework !== "react") {
-    const targetFile = join(targetDir, `${name}.ts`);
-    const source =
-      framework === "elements"
-        ? `export { define${name} } from "${packageFor("elements")}";\n`
-        : `export { ${name} } from "${packageFor(framework)}";\n`;
-    writeFileSync(targetFile, source);
-    return targetFile;
-  }
-  const monorepoSrc = join(
-      opts.projectRoot,
-      "packages",
-      "react",
-      "src",
-      "components",
-      name,
-      `${name}.tsx`,
-    ),
-    installedSrc = join(
-      opts.projectRoot,
-      "node_modules",
-      "@weiui",
-      "react",
-      "src",
-      "components",
-      name,
-      `${name}.tsx`,
-    ),
-    sourceFile = existsSync(monorepoSrc)
-      ? monorepoSrc
-      : existsSync(installedSrc)
-        ? installedSrc
-        : null;
-  if (!sourceFile)
-    throw new Error(
-      `React source for "${name}" was not found. Install ${packageName} and import it from ${packageFor("react")}, or run from the WeiUI monorepo.`,
-    );
-  const targetFile = join(targetDir, `${name}.tsx`);
-  writeFileSync(targetFile, readFileSync(sourceFile, "utf8"));
-  return targetFile;
-}
+
 export const addCommand = new Command("add")
-  .description("Scaffold a WeiUI component for the detected native runtime")
+  .description(
+    "Print how to use a component: its import, the stylesheet import and a minimal example (writes nothing)",
+  )
   .argument("<component>")
-  .option("--framework <framework>", "react | vue | svelte | elements")
-  .action(async (componentName: string, options: { framework?: string }) => {
+  .option("--framework <framework>", "react | vue | svelte | elements (default: detected)")
+  .action((componentName: string, options: { framework?: string }) => {
     try {
-      const framework = parseFramework(options.framework) ?? detectFramework(process.cwd());
-      if (!framework) throw new Error("Could not detect framework; pass --framework explicitly.");
-      const target = await runAdd(componentName, {
-        cwd: process.cwd(),
-        projectRoot: process.cwd(),
-        framework,
-      });
-      console.log(`Added ${componentName} (${framework}) to ${target}`);
-      console.log(`Install: pnpm add ${packageName}`);
+      const framework =
+        parseFramework(options.framework) ?? detectFramework(process.cwd()) ?? "react";
+      console.log(runAdd(componentName, { framework }));
     } catch (error) {
       console.error((error as Error).message);
       process.exitCode = 1;

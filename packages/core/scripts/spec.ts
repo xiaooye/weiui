@@ -96,6 +96,17 @@ function declared(factory: string): Declared {
   const signature = checker.getSignatureFromDeclaration(declaration);
   if (signature === undefined) throw new Error(`${factory} has no signature`);
 
+  // An option whose whole type is a type parameter (`defaultValue?: Value`) is written as what the
+  // parameter may be, its constraint (`SliderValue`): the bare name says nothing to a reader of
+  // the specification. A parameter inside a larger type (`readonly Item[]`) stays: the runtimes'
+  // generators give it the runtime's own item type.
+  const constraints = new Map<string, string>();
+  for (const typeParameter of declaration.typeParameters ?? []) {
+    if (typeParameter.constraint !== undefined)
+      constraints.set(typeParameter.name.text, typeParameter.constraint.getText());
+  }
+  const constrained = (text: string): string => constraints.get(text) ?? text;
+
   const options: SpecOption[] = [];
   const parameter = signature.parameters[0];
   if (parameter !== undefined) {
@@ -111,7 +122,7 @@ function declared(factory: string): Declared {
       const defaultValue = fallback && flat(ts.displayPartsToString(fallback.text));
       options.push({
         name: option.name,
-        type: flat(written),
+        type: constrained(flat(written)),
         optional: (option.flags & ts.SymbolFlags.Optional) !== 0,
         ...(defaultValue ? { default: defaultValue } : {}),
         ...(description ? { description } : {}),

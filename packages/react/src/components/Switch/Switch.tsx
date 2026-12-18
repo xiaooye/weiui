@@ -1,134 +1,178 @@
+// Generated from packages/core/src/blueprint/components/switch.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated e961a560624b501c
 "use client";
+import { type ChoiceController, resetChoiceInput } from "@weiui/core";
 import {
+  type ComponentPropsWithoutRef,
+  createContext,
   forwardRef,
-  type InputHTMLAttributes,
-  type LabelHTMLAttributes,
   type ReactNode,
+  useContext,
   useMemo,
   useRef,
 } from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
 import { useSwitch } from "../../headless/components/Switch/use-switch";
-import { useChoiceFormReset } from "../../headless/hooks/use-choice-form-reset";
 import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useDomProperties } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
-import { computeFieldDescribedBy, useFieldContext } from "../Field/Field";
 
-export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
-  /** Visible label rendered next to the switch. */
-  label?: string;
-  /** Marks the switch as invalid. Falls back to the parent `<Field>` error state when omitted. */
-  invalid?: boolean;
-  /** Visual size. Controls the track and thumb dimensions. @default "md" */
-  size?: "sm" | "md" | "lg";
-  /** Decorative label rendered inside the track when the switch is on. */
-  onLabel?: ReactNode;
-  /** Decorative label rendered inside the track when the switch is off. */
-  offLabel?: ReactNode;
+/** What Switch gives its parts: a new object each render, so that each reads the controller afresh. */
+const SwitchContext = /* @__PURE__ */ createContext<{
+  readonly controller: ChoiceController;
+} | null>(null);
+
+/** The classes of Switch's variants, by prop and value. */
+const switchVariants = { size: { sm: "wui-switch--sm", md: "", lg: "wui-switch--lg" } } as const;
+
+export interface SwitchProps
+  extends Omit<
+    ComponentPropsWithoutRef<"input">,
+    | "checked"
+    | "children"
+    | "defaultChecked"
+    | "disabled"
+    | "invalid"
+    | "label"
+    | "offLabel"
+    | "onCheckedChange"
+    | "onLabel"
+    | "size"
+  > {
   /**
-   * Called with the checked state a click asks for. The platform's `onChange` (the input's own
-   * event) is accepted too.
+   * The owner's checked, while it holds one: shown as given, and changes are only reported. With
+   * `onCheckedChange`, the owner holds it.
    */
+  checked?: boolean;
+  /** The checked at first, while it holds its own state. */
+  defaultChecked?: boolean;
+  /** Without a say, its field's. */
+  disabled?: boolean;
+  /** Marks the control invalid (`aria-invalid`, `data-invalid`). Without a verdict, its field's. */
+  invalid?: boolean;
+  /** The visible label; the default slot can stand in for it. */
+  label?: string;
+  size?: "sm" | "md" | "lg";
+  /** Called with the checked an interaction asks for. */
   onCheckedChange?: (checked: boolean) => void;
+  /** The content of its `onLabel` slot. */
+  onLabel?: ReactNode;
+  /** The content of its `offLabel` slot. */
+  offLabel?: ReactNode;
+  /** Its content, or a function of what it gives its content. */
+  children?:
+    | ReactNode
+    | ((scope: { checked: ReturnType<ChoiceController["isChecked"]> }) => ReactNode);
 }
 
-export const Switch = forwardRef<HTMLInputElement, SwitchProps>(
-  (
+export const Switch = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLInputElement, SwitchProps>(function Switch(
     {
-      label,
-      className,
-      id,
+      checked,
+      defaultChecked = false,
+      disabled,
       invalid,
+      label,
       size = "md",
+      onCheckedChange,
       onLabel,
       offLabel,
-      checked,
-      defaultChecked,
-      onCheckedChange,
-      disabled,
-      "aria-describedby": describedBy,
-      ...props
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      style,
+      ...rest
     },
     ref,
-  ) => {
-    const ctx = useFieldContext();
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const inputRef = useRef<HTMLInputElement>(null);
     useOwnerHeldDiagnostics(
       "Switch",
-      { checked, onChange: props.onChange, onCheckedChange, disabled },
+      { checked, onChange: rest.onChange, onCheckedChange, disabled },
       [["checked", ["onChange", "onCheckedChange"]]],
     );
     const controller = useSwitch({
       diagnostics: false,
-      id: id ?? ctx?.fieldId,
-      defaultChecked,
+      id: rest.id,
       checked,
+      defaultChecked,
       onCheckedChange,
-      disabled: disabled ?? ctx?.disabled,
-      // An explicit `invalid` first, then the enclosing field's error.
-      invalid: Boolean(invalid ?? ctx?.hasError),
+      disabled,
+      invalid,
+      field,
     });
-    const innerRef = useRef<HTMLInputElement | null>(null);
-    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, innerRef), [ref]);
-    const checkedRef = useControlLabelRef<HTMLInputElement>("Switch", setRef);
-    useChoiceFormReset(controller, innerRef);
-    // The label's `htmlFor` is Core's, and is also written out on the element below: a linter
-    // cannot see it inside a spread.
-    const labelProps = domProps<LabelHTMLAttributes<HTMLLabelElement>>(controller.getLabelProps());
-    const sizeClass = size === "sm" ? "wui-switch--sm" : size === "lg" ? "wui-switch--lg" : "";
-    const hasTrackLabels = onLabel != null || offLabel != null;
-    return (
-      <div
-        {...domProps(controller.getRootProps())}
-        className={cn(
-          "wui-switch",
-          sizeClass,
-          hasTrackLabels && "wui-switch--with-track-labels",
-          className,
-        )}
-      >
-        <span className="wui-switch__control">
-          <input
-            ref={checkedRef}
-            {...domProps(
-              controller.getInputProps({
-                describedBy: {
-                  before: describedBy,
-                  after: computeFieldDescribedBy(ctx, undefined),
-                },
-              }),
-              props,
-            )}
-            className="wui-switch__input"
-          />
-          {hasTrackLabels && (
-            <>
-              {onLabel != null && (
-                <span
-                  className="wui-switch__track-label wui-switch__track-label--on"
-                  aria-hidden="true"
-                >
-                  {onLabel}
-                </span>
-              )}
-              {offLabel != null && (
-                <span
-                  className="wui-switch__track-label wui-switch__track-label--off"
-                  aria-hidden="true"
-                >
-                  {offLabel}
-                </span>
-              )}
-            </>
-          )}
-        </span>
-        {label && (
-          <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-switch__label">
-            {label}
-          </label>
-        )}
-      </div>
+    useDomProperties(inputRef, {
+      checked: controller.isChecked(),
+      indeterminate: controller.isIndeterminate(),
+    });
+    useFormReset(inputRef, () =>
+      resetChoiceInput(
+        controller.reset,
+        controller.isChecked,
+        controller.isIndeterminate,
+        inputRef.current,
+      ),
     );
-  },
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLInputElement>("Switch", setRef);
+    const content =
+      typeof children === "function" ? children({ checked: controller.isChecked() }) : children;
+    const labelProps = domProps<ComponentPropsWithoutRef<"label">>(controller.getLabelProps());
+    return (
+      <SwitchContext.Provider value={{ controller }}>
+        <div
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), {
+            style: { ...style },
+          })}
+          className={cn(
+            "wui-switch",
+            (onLabel != null || offLabel != null) && "wui-switch--with-track-labels",
+            switchVariants.size[size],
+            className,
+          )}
+        >
+          <span className="wui-switch__control">
+            <input
+              ref={labelRef}
+              {...domProps<ComponentPropsWithoutRef<"input">>(
+                controller.getInputProps({ describedBy: { before: attrAriaDescribedby } }),
+                rest,
+              )}
+              className="wui-switch__input"
+            />
+            {onLabel != null ? (
+              <span
+                aria-hidden="true"
+                className={cn("wui-switch__track-label", "wui-switch__track-label--on")}
+              >
+                {onLabel}
+              </span>
+            ) : null}
+            {offLabel != null ? (
+              <span
+                aria-hidden="true"
+                className={cn("wui-switch__track-label", "wui-switch__track-label--off")}
+              >
+                {offLabel}
+              </span>
+            ) : null}
+          </span>
+          {children != null || label != null ? (
+            <label {...labelProps} htmlFor={labelProps.htmlFor} className="wui-switch__label">
+              {content ?? label}
+            </label>
+          ) : null}
+        </div>
+      </SwitchContext.Provider>
+    );
+  }),
+  { displayName: "Switch" },
 );
-Switch.displayName = "Switch";

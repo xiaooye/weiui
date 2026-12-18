@@ -4,7 +4,7 @@
  */
 import type { AnnounceMode, MessageRole, MessageStatus } from "@weiui/core/ai";
 import type { AiConversationFixtureName } from "@weiui/scenarios";
-import { type ComponentType, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentType, useRef, useState } from "react";
 import {
   AiProvider,
   CodeBlock,
@@ -197,19 +197,35 @@ function StreamingTextFixture() {
   );
 }
 
+/**
+ * A test DOM lays nothing out: a code block's code gets the widths a browser would give it from
+ * the moment it is on the page (the code measures itself in its own layout effect, before any
+ * effect around it runs). Every other element keeps the test DOM's widths. A browser lays the
+ * page out (its root has a width): there the code's own widths stand.
+ */
+let wideCode = false;
+function widenCode(): void {
+  if (wideCode || document.documentElement.getBoundingClientRect().width > 0) return;
+  wideCode = true;
+  const widths = { scrollWidth: 900, clientWidth: 400 };
+  for (const [name, value] of Object.entries(widths)) {
+    const own = Object.getOwnPropertyDescriptor(Element.prototype, name);
+    Object.defineProperty(HTMLPreElement.prototype, name, {
+      configurable: true,
+      get(this: HTMLPreElement) {
+        return this.matches('[data-wui-component="code-block"]')
+          ? value
+          : (own?.get?.call(this) as number);
+      },
+    });
+  }
+}
+
 function CodeBlockFixture() {
-  const root = useRef<HTMLDivElement>(null);
-  // A test DOM lays nothing out: give the code the widths a browser would, before it is measured.
-  useLayoutEffect(() => {
-    const code = root.current?.querySelector("pre");
-    if (code === null || code === undefined || code.scrollWidth > 0) return;
-    Object.defineProperty(code, "scrollWidth", { configurable: true, value: 900 });
-    Object.defineProperty(code, "clientWidth", { configurable: true, value: 400 });
-  }, []);
+  widenCode();
   return (
     <AiProvider>
       <CodeBlock
-        ref={root}
         language="typescript"
         code={`const greeting = "hello";\nconsole.log(${JSON.stringify("x".repeat(600))});`}
         copyText={() => {}}

@@ -51,7 +51,7 @@ for (const file of files) {
   const data = { name, viewBox, nodes };
   await writeFile(
     join(dataDir, `${name}.js`),
-    `export const ${variable} = Object.freeze(${JSON.stringify(data)});\nexport default ${variable};\n`,
+    `export const ${variable} = /* @__PURE__ */ Object.freeze(${JSON.stringify(data)});\nexport default ${variable};\n`,
   );
   await writeFile(
     join(svelteDir, `${component}.svelte`),
@@ -74,9 +74,9 @@ await writeFile(
     )
     .join("\n")}\n`,
 );
-const react = `${imports}\nimport { createElement, forwardRef } from "react";\nconst reactAttrs = attrs => Object.fromEntries(Object.entries(attrs).map(([key,value]) => [({"stroke-width":"strokeWidth","stroke-linecap":"strokeLinecap","stroke-linejoin":"strokeLinejoin","fill-rule":"fillRule","clip-rule":"clipRule"}[key] ?? key), value]));\nexport function createReactIcon(data){const Icon=forwardRef(function WeiIcon({size=24,width,height,...props},ref){return createElement("svg",{ref,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round",width:width??size,height:height??size,...props},data.nodes.map((node,index)=>createElement(node.tag,{key:index,...reactAttrs(node.attrs)})))});Icon.displayName=data.name;return Icon;}\n${records.map((record) => `export const ${record.component} = createReactIcon(${record.component}IconData);`).join("\n")}\n`;
+const react = `${imports}\nimport { createElement, forwardRef } from "react";\nconst reactAttrs = attrs => Object.fromEntries(Object.entries(attrs).map(([key,value]) => [({"stroke-width":"strokeWidth","stroke-linecap":"strokeLinecap","stroke-linejoin":"strokeLinejoin","fill-rule":"fillRule","clip-rule":"clipRule"}[key] ?? key), value]));\nexport function createReactIcon(data){const Icon=forwardRef(function WeiIcon({size=24,width,height,...props},ref){return createElement("svg",{ref,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round",width:width??size,height:height??size,...props},data.nodes.map((node,index)=>createElement(node.tag,{key:index,...reactAttrs(node.attrs)})))});Icon.displayName=data.name;return Icon;}\n${records.map((record) => `export const ${record.component} = /* @__PURE__ */ createReactIcon(${record.component}IconData);`).join("\n")}\n`;
 await writeFile(join(out, "react.js"), react);
-const vue = `${imports}\nimport { defineComponent, h } from "vue";\nexport function createVueIcon(data){return defineComponent({name:${JSON.stringify("WeiIcon")},inheritAttrs:false,props:{size:{type:[Number,String],default:24}},setup(props,{attrs}){return()=>h("svg",{...attrs,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round",width:attrs.width??props.size,height:attrs.height??props.size},data.nodes.map(node=>h(node.tag,node.attrs)))}})}\n${records.map((record) => `export const ${record.component} = createVueIcon(${record.component}IconData);`).join("\n")}\n`;
+const vue = `${imports}\nimport { defineComponent, h } from "vue";\nexport function createVueIcon(data){return defineComponent({name:${JSON.stringify("WeiIcon")},inheritAttrs:false,props:{size:{type:[Number,String],default:24}},setup(props,{attrs}){return()=>h("svg",{...attrs,xmlns:"http://www.w3.org/2000/svg",viewBox:data.viewBox,fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round",width:attrs.width??props.size,height:attrs.height??props.size},data.nodes.map(node=>h(node.tag,node.attrs)))}})}\n${records.map((record) => `export const ${record.component} = /* @__PURE__ */ createVueIcon(${record.component}IconData);`).join("\n")}\n`;
 await writeFile(join(out, "vue.js"), vue);
 await writeFile(
   join(out, "svelte.js"),

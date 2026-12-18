@@ -15,6 +15,10 @@ Container, Stack, Grid, Divider, Spacer, AspectRatio, and Splitter — seven lay
 
 ## Container
 
+<Runtimes name="Container" />
+
+<RuntimeTabs component="Container" />
+
 Centers content horizontally with a max-width and horizontal padding.
 
 <Preview label="Container — default, narrow, reading width">
@@ -34,16 +38,15 @@ import { Container } from "@weiui/react";
 </Container>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| maxWidth | `string` | `"1200px"` | CSS length for the inline max-size |
-| children | `ReactNode` | — | Content |
+<ApiReference component="Container" />
 
 ---
 
 ## Stack
+
+<Runtimes name="Stack" />
+
+<RuntimeTabs component="Stack" />
 
 A flex container that stacks children vertically (default) or horizontally.
 
@@ -75,19 +78,15 @@ import { Stack } from "@weiui/react";
 </Stack>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| direction | `"row" \| "column"` | `"column"` | Flex direction |
-| gap | `number` | `0` | Token-indexed spacing between children |
-| align | `"start" \| "center" \| "end" \| "stretch"` | — | `align-items` value |
-| justify | `"start" \| "center" \| "end" \| "between"` | — | `justify-content` value |
-| wrap | `boolean` | `false` | Allow children to wrap to new rows |
+<ApiReference component="Stack" />
 
 ---
 
 ## Grid
+
+<Runtimes name="Grid" />
+
+<RuntimeTabs component="Grid" />
 
 A CSS grid container with configurable columns and gap.
 
@@ -112,17 +111,15 @@ import { Grid } from "@weiui/react";
 </Grid>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| columns | `number \| string` | `1` | Number of equal columns, or a raw `grid-template-columns` string |
-| rows | `number \| string` | — | Number of equal rows, or a raw `grid-template-rows` string |
-| gap | `number` | `0` | Token-indexed gap between cells |
+<ApiReference component="Grid" />
 
 ---
 
 ## Divider
+
+<Runtimes name="Divider" />
+
+<RuntimeTabs component="Divider" />
 
 A horizontal or vertical separator line.
 
@@ -144,16 +141,15 @@ import { Divider } from "@weiui/react";
 </Stack>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| orientation | `"horizontal" \| "vertical"` | `"horizontal"` | Divider axis |
-| decorative | `boolean` | `true` | When `true`, sets `role="none"`; when `false`, renders as a semantic `role="separator"` |
+<ApiReference component="Divider" />
 
 ---
 
 ## Spacer
+
+<Runtimes name="Spacer" />
+
+<RuntimeTabs component="Spacer" />
 
 A flexible space element that fills available flex space.
 
@@ -177,7 +173,13 @@ Spacer takes no props — it renders a `<div>` with `flex: 1 1 auto` to absorb l
 
 ---
 
+<ApiReference component="Spacer" />
+
 ## AspectRatio
+
+<Runtimes name="AspectRatio" />
+
+<RuntimeTabs component="AspectRatio" />
 
 Constrains children to a given aspect ratio.
 
@@ -204,36 +206,35 @@ import { AspectRatio } from "@weiui/react";
 </AspectRatio>
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| ratio | `number` | `16 / 9` | Target aspect ratio as `width / height` |
-| children | `ReactNode` | — | Media or content to constrain |
+<ApiReference component="AspectRatio" />
 
 ---
 
 ## Splitter
 
-Resizable split panes, horizontal or vertical, driven by a draggable handle with arrow-key support. Use for code editors, dashboards with a side rail you want the user to widen, or previews paired with source.
+<Runtimes name="Splitter" />
+
+<RuntimeTabs component="Splitter" />
+
+Resizable split panes, horizontal or vertical. Every pane is a `SplitterPanel`; a draggable handle sits after each pane but the last, driven by a draggable handle with arrow-key support. Use for code editors, dashboards with a side rail you want the user to widen, or previews paired with source.
 
 <Preview label="Splitter — horizontal panes">
   <SplitterDemo />
 </Preview>
 
 ```tsx
-import { Splitter } from "@weiui/react";
+import { Splitter, SplitterPanel } from "@weiui/react";
 
 <div style={{ height: 400 }}>
   <Splitter defaultSizes={[60, 40]}>
-    <div>Left panel</div>
-    <div>Right panel</div>
+    <SplitterPanel>Left panel</SplitterPanel>
+    <SplitterPanel>Right panel</SplitterPanel>
   </Splitter>
 </div>
 
-<Splitter orientation="vertical" minSize={20}>
-  <div>Top</div>
-  <div>Bottom</div>
+<Splitter orientation="vertical">
+  <SplitterPanel minSize={20}>Top</SplitterPanel>
+  <SplitterPanel>Bottom</SplitterPanel>
 </Splitter>
 ```
 
@@ -243,31 +244,25 @@ Both panes can be driven from outside via `sizes` + `onSizesChange`. Sizes are a
 
 ```tsx
 import { useState } from "react";
-import { Splitter } from "@weiui/react";
+import { Splitter, SplitterPanel } from "@weiui/react";
 
 const [sizes, setSizes] = useState<number[]>([30, 70]);
 
 <Splitter sizes={sizes} onSizesChange={setSizes}>
-  <nav>Navigation</nav>
-  <main>Editor</main>
+  <SplitterPanel>Navigation</SplitterPanel>
+  <SplitterPanel>Editor</SplitterPanel>
 </Splitter>
 ```
 
 ### Splitter props
 
-| Prop             | Type                                  | Default         | Description                                          |
-|------------------|---------------------------------------|-----------------|------------------------------------------------------|
-| `orientation`    | `"horizontal" \| "vertical"`          | `"horizontal"`  | Axis                                                 |
-| `sizes`          | `[number, number]`                    | —               | Controlled pane sizes (percentages, sum to 100)      |
-| `defaultSizes`   | `[number, number]`                    | `[50, 50]`      | Initial uncontrolled sizes                           |
-| `onSizesChange`  | `(sizes: [number, number]) => void`   | —               | Fires when the user drags or keyboard-resizes        |
-| `minSize`        | `number`                              | `10`            | Minimum percentage per pane                          |
+<ApiReference component="Splitter" />
 
 ### Splitter accessibility
 
 - Handle carries `role="separator"` with `aria-orientation`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax`.
 - Arrow keys resize in 5% steps (Left/Right for horizontal; Up/Down for vertical).
-- `minSize` bounds both sides — the separator stops at the permitted range.
+- Each `SplitterPanel`'s `minSize` (default 10) and `maxSize` bound its size — the separator stops at the permitted range.
 - Focus ring renders on the handle so keyboard users can see the drag target.
 
 ---
@@ -275,7 +270,7 @@ const [sizes, setSizes] = useState<number[]>([30, 70]);
 ## Accessibility
 
 - All seven primitives render semantic HTML and forward `...props`, so you can pass `role`, `aria-*`, and `data-*` attributes straight through.
-- `Divider` with `decorative={false}` exposes `role="separator"` and supports `aria-orientation`; the decorative default hides it from assistive tech so layout dividers don't clutter announcements.
+- `Divider` is an `<hr>`: it has the `separator` role and `aria-orientation` follows `orientation`. To keep a purely visual rule out of the accessibility tree, pass `role="presentation"` (props go through to the element).
 - Layout primitives use logical CSS properties (`padding-inline-*`, `margin-block-*`), so RTL documents mirror correctly with no extra configuration.
 - `AspectRatio` uses the native `aspect-ratio` CSS property rather than a padding hack, so media inside stays sharp at any zoom level.
 - `Splitter` is keyboard-resizable; non-mouse users are never stuck with the default split.

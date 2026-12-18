@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join } from "node:path";
 import { publicPackage, publicText } from "@weiui/core/distribution";
 import { Project, SyntaxKind } from "ts-morph";
+import { type Node as BlueprintNode, blueprints } from "../../../packages/core/src/blueprint";
 import {
   componentFacts,
   componentNames,
@@ -27,7 +28,7 @@ export interface BuildRegistryOptions {
 }
 
 /** Package version label recorded in `index.json`. */
-const REGISTRY_VERSION = "0.0.1";
+const REGISTRY_VERSION = "0.1.0";
 
 /** Relative to process.cwd() (which is `apps/docs` at runtime). */
 const REACT_COMPONENTS_DIR = join(
@@ -127,15 +128,33 @@ const CATEGORY_MAP: Record<string, string> = {
   Editor: "interactive",
 };
 
-/** Every component with a record: each React component folder, and each component Core's registry knows. */
-function listComponentNames(): string[] {
+/**
+ * Every component with a record, and its React folder: each component folder, and each component
+ * Core's registry knows. A generated folder is named for its blueprint, the prefix the parts share,
+ * which may not be the component's name (Stepper's is `Step`): a folder named for no component of
+ * the registry whose `index.ts` exports one is that component's.
+ */
+function componentFolders(): Map<string, string> {
   const folders = existsSync(REACT_COMPONENTS_DIR)
     ? readdirSync(REACT_COMPONENTS_DIR).filter((name) =>
         statSync(join(REACT_COMPONENTS_DIR, name)).isDirectory(),
       )
     : [];
-  const known = componentNames();
-  return [...new Set([...folders, ...known])].sort();
+  const known = new Set(componentNames());
+  const out = new Map<string, string>();
+  for (const folder of folders) {
+    const index = join(REACT_COMPONENTS_DIR, folder, "index.ts");
+    const exported =
+      known.has(folder) || !existsSync(index)
+        ? []
+        : [...readFileSync(index, "utf8").matchAll(/export\s*\{([^}]*)\}/g)].flatMap((match) =>
+            (match[1] ?? "").split(",").map((item) => item.trim()),
+          );
+    const owner = exported.find((name) => known.has(name) && !folders.includes(name));
+    out.set(owner ?? folder, folder);
+  }
+  for (const name of known) if (!out.has(name)) out.set(name, name);
+  return new Map([...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
 /** Strip `import("..../foo").Bar` noise from a ts-morph-rendered type string. */
@@ -367,21 +386,60 @@ function extractDescriptionFromMdx(source: string): string {
     .trim();
 }
 
-/** Find exported compound sub-components named `<Name>Foo`. */
-function extractCompound(project: Project, tsxPath: string, name: string): string[] {
+/**
+ * The parts each part renders around the consumer's content, outermost first, read off Core's
+ * blueprints: the `use`s that enclose its default slot (SpeedDial renders its children inside
+ * its own `SpeedDialMenu`). By part name; only the parts that render any.
+ */
+const childrenInParts: ReadonlyMap<string, readonly string[]> = (() => {
+  const out = new Map<string, readonly string[]>();
+  const find = (
+    nodes: readonly BlueprintNode[],
+    around: readonly string[],
+  ): string[] | undefined => {
+    for (const node of nodes) {
+      if (typeof node === "string") continue;
+      let found: string[] | undefined;
+      if (node.$ === "slot")
+        found = node.name === undefined || node.name === "default" ? [...around] : undefined;
+      else if (node.$ === "use") found = find(node.children ?? [], [...around, node.part]);
+      else if (node.$ === "el" || node.$ === "each") found = find(node.children ?? [], around);
+      else if (node.$ === "when")
+        found = find(node.show, around) ?? find(node.otherwise ?? [], around);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  for (const blueprint of blueprints)
+    for (const [name, part] of Object.entries(blueprint.parts)) {
+      const around = find(part.render ?? part.children ?? [], []);
+      if (around !== undefined && around.length > 0) out.set(name, around);
+    }
+  return out;
+})();
+
+/**
+ * Find exported compound sub-components: named `<Prefix>Foo`, the prefix the folder is named for
+ * (the component's name, or its blueprint's: Stepper's parts are `Step` and `StepSeparator`).
+ */
+function extractCompound(
+  project: Project,
+  tsxPath: string,
+  prefix: string,
+  name: string,
+): string[] {
   if (!existsSync(tsxPath)) return [];
   const source = project.getSourceFile(tsxPath) ?? project.addSourceFileAtPath(tsxPath);
   const found = new Set<string>();
   for (const decl of source.getVariableDeclarations()) {
     const declName = decl.getName();
-    if (declName.startsWith(name) && declName !== name && decl.isExported()) {
+    if (declName.startsWith(prefix) && declName !== name && decl.isExported()) {
       found.add(declName);
     }
   }
   for (const fn of source.getFunctions()) {
     const fnName = fn.getName();
-    // biome-ignore lint/complexity/useOptionalChain: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    if (fnName && fnName.startsWith(name) && fnName !== name && fn.isExported()) {
+    if (fnName?.startsWith(prefix) && fnName !== name && fn.isExported()) {
       found.add(fnName);
     }
   }
@@ -413,19 +471,27 @@ function importedParts(examples: RegistryExampleSchema[], name: string): string[
   return [...found].sort();
 }
 
-function buildComponent(project: Project, name: string): RegistryComponentSchema {
-  const tsxPath = join(REACT_COMPONENTS_DIR, name, `${name}.tsx`);
+function buildComponent(project: Project, name: string, folder: string): RegistryComponentSchema {
+  const tsxPath = join(REACT_COMPONENTS_DIR, folder, `${folder}.tsx`);
   const mdx = findMdxSource(name);
   const description = mdx ? extractDescriptionFromMdx(mdx.section) : "";
   const examples = mdx ? extractExamples(mdx.section, name) : [];
   const accessibility = mdx ? extractAccessibility(mdx.section) : [];
-  const compound = extractCompound(project, tsxPath, name);
+  const compound = extractCompound(project, tsxPath, folder, name);
   if (compound.length === 0) compound.push(...importedParts(examples, name));
 
   // The specification's options say what Core takes; the React types add only what it does not.
   const specified = new Set(componentFacts(name)?.options.map((option) => option.name));
   const props = extractProps(project, tsxPath, `${name}Props`).filter(
     (prop) => !specified.has(prop.name),
+  );
+
+  const exports = [...new Set([...extractExports(project, tsxPath), ...compound])].sort();
+  const childrenIn = Object.fromEntries(
+    exports.flatMap((part) => {
+      const around = childrenInParts.get(part);
+      return around === undefined ? [] : [[part, [...around]]];
+    }),
   );
 
   const subpath = IMPORT_SUBPATHS[name] ?? null;
@@ -440,7 +506,8 @@ function buildComponent(project: Project, name: string): RegistryComponentSchema
     dependencies: ["@weiui/react", "@weiui/css", "@weiui/tokens"],
     props,
     compound,
-    exports: [...new Set([...extractExports(project, tsxPath), ...compound])].sort(),
+    exports,
+    ...(Object.keys(childrenIn).length > 0 ? { childrenIn } : {}),
     examples,
     accessibility,
     ...(mdx ? { docs: `/docs/components/${mdx.page}${mdx.anchor}` } : {}),
@@ -458,7 +525,9 @@ export function buildRegistryRecords(): RegistryComponentSchema[] {
     skipAddingFilesFromTsConfig: true,
     compilerOptions: { allowJs: false, jsx: 4 /* ReactJSX */ },
   });
-  recordCache = listComponentNames().map((name) => buildComponent(project, name));
+  recordCache = [...componentFolders()].map(([name, folder]) =>
+    buildComponent(project, name, folder),
+  );
   return recordCache;
 }
 

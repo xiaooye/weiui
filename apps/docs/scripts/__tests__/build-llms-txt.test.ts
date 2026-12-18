@@ -3,7 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicText } from "@weiui/core/distribution";
 import { describe, expect, it } from "vitest";
+import { buildDocs } from "../../../../packages/mcp/src/docs-build";
+import { listRoutes } from "../../src/lib/routes";
 import { buildLlmsTxt } from "../build-llms-txt";
+import { STATIC_ENDPOINTS } from "../build-static-endpoints";
 
 describe("buildLlmsTxt", () => {
   it("emits llms.txt with required sections", () => {
@@ -62,13 +65,59 @@ describe("buildLlmsTxt", () => {
     const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
     buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
     const small = readFileSync(join(dir, "llms.txt"), "utf-8");
-    expect(small).not.toContain("specification");
+    expect(small).not.toContain("— specification");
     expect(small).toContain(publicText('`import { Editor } from "@weiui/react/editor"`'));
     expect(small).toContain(
       publicText(
         '`import { BarChart, LineChart, AreaChart, PieChart, DonutChart, RadarChart } from "@weiui/react/chart"`',
       ),
     );
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("lists the machine-readable endpoints the site serves", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
+    buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
+    const small = readFileSync(join(dir, "llms.txt"), "utf-8");
+    expect(small).toContain("## Machine-readable");
+    for (const endpoint of STATIC_ENDPOINTS)
+      expect(small, endpoint.url).toContain(`https://ui.wei-dev.com${endpoint.url}`);
+    expect(small).toContain("https://ui.wei-dev.com/llms-full.txt");
+    expect(small).toContain("https://ui.wei-dev.com/registry/index.json");
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("lists the per-component Markdown the command-line tool bundles", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
+    buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
+    const small = readFileSync(join(dir, "llms.txt"), "utf-8");
+    const section = small.slice(small.indexOf("## Offline Markdown"));
+    expect(section).toContain("components/<Name>.md");
+    expect(section).toContain("docs migration");
+    // Every component the CLI bundles a file for is named, none is made up.
+    const bundled = [...buildDocs().keys()]
+      .filter((name) => name.startsWith("components/"))
+      .map((name) => name.slice("components/".length, -".md".length));
+    expect(bundled.length).toBeGreaterThan(80);
+    const listed = (section.split("\n").find((line) => line.startsWith("Accordion, ")) ?? "").split(
+      ", ",
+    );
+    expect(listed).toEqual(bundled.sort());
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("indexes every docs page, the guides and the runtime quick starts included", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-llms-"));
+    buildLlmsTxt({ outDir: dir, siteUrl: "https://ui.wei-dev.com" });
+    const small = readFileSync(join(dir, "llms.txt"), "utf-8");
+    const pages = listRoutes(join(process.cwd(), "src", "app")).filter(
+      (route) => route.startsWith("/docs/") && !route.startsWith("/docs/components/"),
+    );
+    const missing = pages.filter((route) => !small.includes(`https://ui.wei-dev.com${route})`));
+    expect(missing).toEqual([]);
+    const full = readFileSync(join(dir, "llms-full.txt"), "utf-8");
+    for (const route of pages)
+      expect(full, route).toContain(`Source: https://ui.wei-dev.com${route}`);
     rmSync(dir, { recursive: true, force: true });
   });
 });

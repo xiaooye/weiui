@@ -1,59 +1,79 @@
+<!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated fa9add89e8dfaac9 -->
 <script lang="ts">
-import { focusables, modalInTopLayer, showLayer, trapTab } from "../../dom.ts";
-import { dialogContext } from "./context.ts";
-import type { DialogContentProps } from "./types.ts";
+import { trapFocus } from "@weiui/core";
+import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import {
+  askOnEscape,
+  portal,
+  useFocusMoves,
+  useOutsidePress,
+  useTopLayer,
+} from "../../binding/page.svelte.ts";
+import { DialogContext } from "./context.ts";
+import { type DialogContentProps } from "./types.ts";
 
-let { size = "md", class: className, children, ...rest }: DialogContentProps = $props();
-
-const dialog = dialogContext.get("DialogContent");
-const isOpen = $derived(dialog.state && dialog.controller.isOpen());
-const overlay = $derived(dialog.part((c) => c.getOverlayProps()));
-const content = $derived(dialog.part((c) => c.getContentProps(), rest));
-
-let element: HTMLDialogElement | undefined = $state();
-// The top layer, known once on the page: the server, and hydration, render the fallback.
-let native = $state(false);
-$effect(() => {
-  native = dialog.controller.isModal() && modalInTopLayer();
+let {
+  onInteractOutside,
+  onEscapeKeyDown,
+  size = "md",
+  to = "body",
+  inline = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: DialogContentProps = $props();
+const root = DialogContext.get("DialogContent");
+let contentElement: HTMLElement | null = $state(null);
+// Where the browser has no top layer, the open content moves to the end of the page.
+const topLayer = useTopLayer(() => root.controller.isModal());
+const target = $derived(inline || topLayer.current ? undefined : to);
+useOutsidePress(
+  () => [contentElement],
+  root.controller,
+  () => root.controller.isOpen(),
+  () => onInteractOutside,
+);
+useFocusMoves({
+  open: () => root.controller.isOpen(),
+  content: () => contentElement,
+  layer: () => ({
+    modal: root.controller.isModal(),
+    lockScroll: root.controller.isModal(),
+    onDismiss: () => root.controller.close(),
+  }),
 });
-
-// As the dialog opens: where focus was is noted, the `<dialog>` is shown (with `showModal()` in
-// the top layer where the browser can; the page behind does not scroll), and focus moves in. As
-// it closes, focus goes back.
-$effect(() => {
-  if (!isOpen || !element) return;
-  const previous = document.activeElement;
-  const modal = dialog.controller.isModal();
-  const hide = showLayer(element, {
-    modal,
-    lockScroll: modal,
-    onDismiss: () => dialog.controller.close(),
-  });
-  (focusables(element)[0] ?? element).focus();
-  return () => {
-    hide();
-    if (previous instanceof HTMLElement || previous instanceof SVGElement) previous.focus();
-  };
-});
-
-// While modal, Tab stays inside.
-$effect(() => {
-  const content = element;
-  if (!isOpen || !content || !dialog.controller.isModal()) return;
-  const trap = (event: KeyboardEvent) => trapTab(event, content);
-  content.addEventListener("keydown", trap);
-  return () => content.removeEventListener("keydown", trap);
-});
+/** The classes of its variants, by prop and value. */
+const variants = {
+  size: {
+    sm: "wui-dialog__content--sm",
+    md: "wui-dialog__content--md",
+    lg: "wui-dialog__content--lg",
+    full: "wui-dialog__content--full",
+  },
+} as const;
 </script>
 
-{#if isOpen}
-  <!-- In the top layer the dialog's own ::backdrop stands for the overlay. -->
-  {#if !native}<div {...overlay} class="wui-dialog__overlay"></div>{/if}
+<!-- In the top layer the content's own ::backdrop stands for it. -->{#if root.controller.isOpen() && !topLayer.current}
+  <div {...partProps(root.controller.getOverlayProps())} class="wui-dialog__overlay" {@attach portal(target)}></div>
+{/if}{#if root.controller.isOpen() && child}
+  {@render child({ props: { ...partProps(root.controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {
+if (root.controller.isModal()) trapFocus(event as KeyboardEvent, contentElement);
+})), ...attachment((element) => {
+contentElement = element as HTMLElement;
+return () => {
+contentElement = null;
+};
+}), class: ["wui-dialog__content", variants.size[size], className] } })}
+{/if}{#if root.controller.isOpen() && !child}
   <dialog
-    bind:this={element}
-    tabindex="-1"
-    {...content}
-    class={["wui-dialog__content", `wui-dialog__content--${size}`, className]}
+    {...partProps(root.controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {
+    if (root.controller.isModal()) trapFocus(event as KeyboardEvent, contentElement);
+    }))}
+    bind:this={contentElement}
+    class={["wui-dialog__content", variants.size[size], className]}
+    {@attach portal(target)}
   >
     {@render children?.()}
   </dialog>

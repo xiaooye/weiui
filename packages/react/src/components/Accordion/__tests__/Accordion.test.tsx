@@ -3,6 +3,25 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../Accordion";
 
+function ThreeItems() {
+  return (
+    <Accordion type="single">
+      <AccordionItem value="a">
+        <AccordionTrigger>Trigger A</AccordionTrigger>
+        <AccordionContent>Content A</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="b">
+        <AccordionTrigger>Trigger B</AccordionTrigger>
+        <AccordionContent>Content B</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="c">
+        <AccordionTrigger>Trigger C</AccordionTrigger>
+        <AccordionContent>Content C</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  );
+}
+
 describe("Accordion", () => {
   it("renders triggers", () => {
     render(
@@ -288,26 +307,6 @@ describe("Accordion", () => {
   });
 
   describe("arrow key navigation (P0)", () => {
-    // biome-ignore lint/correctness/noComponentHookFactories: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-    function ThreeItems() {
-      return (
-        <Accordion type="single">
-          <AccordionItem value="a">
-            <AccordionTrigger>Trigger A</AccordionTrigger>
-            <AccordionContent>Content A</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="b">
-            <AccordionTrigger>Trigger B</AccordionTrigger>
-            <AccordionContent>Content B</AccordionContent>
-          </AccordionItem>
-          <AccordionItem value="c">
-            <AccordionTrigger>Trigger C</AccordionTrigger>
-            <AccordionContent>Content C</AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      );
-    }
-
     it("ArrowDown moves focus to next trigger", async () => {
       const user = userEvent.setup();
       render(<ThreeItems />);
@@ -403,5 +402,32 @@ describe("Accordion", () => {
       );
       expect(screen.getByTestId("item-b")).toHaveAttribute("data-disabled");
     });
+  });
+});
+
+describe("AccordionItem open", () => {
+  it("opens and closes the item as its open prop says, the rest left alone", () => {
+    const items = (open: boolean | undefined) => (
+      <Accordion type="multiple" defaultValue={["b"]}>
+        <AccordionItem value="a" open={open}>
+          <AccordionTrigger>Trigger A</AccordionTrigger>
+          <AccordionContent>Content A</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Trigger B</AccordionTrigger>
+          <AccordionContent>Content B</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    );
+    const view = render(items(true));
+    const a = screen.getByRole("button", { name: "Trigger A" });
+    const b = screen.getByRole("button", { name: "Trigger B" });
+    expect(a).toHaveAttribute("aria-expanded", "true");
+    expect(b).toHaveAttribute("aria-expanded", "true");
+    view.rerender(items(false));
+    expect(a).toHaveAttribute("aria-expanded", "false");
+    expect(b).toHaveAttribute("aria-expanded", "true");
+    view.rerender(items(undefined));
+    expect(a).toHaveAttribute("aria-expanded", "false");
   });
 });

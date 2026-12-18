@@ -1,12 +1,13 @@
+// Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
+// @generated c5d34ca8068c6061
 import type { ComboboxController } from "@weiui/core";
-import { type CoreBinding, defineContext } from "../../binding.svelte.ts";
-import type { ListboxOptions } from "../../listbox.svelte.ts";
+import type { Collection } from "../../binding/collection.svelte.ts";
+import { type CoreBinding, defineContext } from "../../binding/core.svelte.ts";
 
-export interface ComboboxContext extends CoreBinding<ComboboxController> {
-  /** The options rendered in the list, for Core's collection. */
-  readonly options: ListboxOptions;
-  /** The field: its own events drive the list, so a press on it is not one outside. */
-  input: HTMLElement | undefined;
-}
+/** What Combobox shares with its parts. */
+export const ComboboxContext = defineContext<
+  CoreBinding<ComboboxController> & { inputElement: HTMLElement | null }
+>("Combobox");
 
-export const comboboxContext = defineContext<ComboboxContext>("Combobox");
+/** Combobox's items, which tell it of themselves. */
+export const ComboboxItems = defineContext<Collection>("Combobox");

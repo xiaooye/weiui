@@ -4,6 +4,31 @@ import { describe, expect, it, vi } from "vitest";
 import { RadioGroup, RadioGroupItem } from "../RadioGroup";
 
 describe("RadioGroup", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <RadioGroup aria-label="Own" defaultValue="a">
+          <RadioGroupItem value="a" label="Own A" />
+          <RadioGroupItem value="b" label="Own B" />
+        </RadioGroup>,
+      );
+      render(
+        <RadioGroup aria-label="Held" value="b" onValueChange={() => {}}>
+          <RadioGroupItem value="a" label="Held A" />
+          <RadioGroupItem value="b" label="Held B" />
+        </RadioGroup>,
+      );
+      expect(screen.getByLabelText("Own A")).toBeChecked();
+      expect(screen.getByLabelText("Held B")).toBeChecked();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("has role='radiogroup'", () => {
     render(
       <RadioGroup aria-label="options">

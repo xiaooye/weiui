@@ -72,7 +72,7 @@ describe("Calendar", () => {
     const onChange = vi.fn();
     const minDate = new Date(2025, 0, 10);
     render(
-      <Calendar defaultValue={new Date(2025, 0, 15)} onValueChange={onChange} minDate={minDate} />,
+      <Calendar defaultValue={new Date(2025, 0, 15)} onValueChange={onChange} min={minDate} />,
     );
     // Use aria-label to target January 5 specifically (before minDate)
     const day5 = screen.getByLabelText(/Sunday, January 5, 2025/);
@@ -213,15 +213,15 @@ describe("Calendar", () => {
   });
 
   describe("P1 features", () => {
-    it("showYearMonthDropdowns renders month and year selects", () => {
-      render(<Calendar defaultValue={new Date(2025, 5, 1)} showYearMonthDropdowns />);
+    it("monthChoice renders month and year selects", () => {
+      render(<Calendar defaultValue={new Date(2025, 5, 1)} monthChoice />);
       expect(screen.getByLabelText(/select month/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/select year/i)).toBeInTheDocument();
     });
 
     it("year dropdown switches the view year", async () => {
       const user = userEvent.setup();
-      render(<Calendar defaultValue={new Date(2025, 5, 1)} showYearMonthDropdowns />);
+      render(<Calendar defaultValue={new Date(2025, 5, 1)} monthChoice />);
       const yearSelect = screen.getByLabelText(/select year/i) as HTMLSelectElement;
       await user.selectOptions(yearSelect, "2024");
       expect(yearSelect).toHaveValue("2024");
@@ -244,12 +244,12 @@ describe("Calendar", () => {
       expect(end.getDate()).toBe(10);
     });
 
-    it("renderDay customizes day cell content", () => {
+    it("the day slot customizes day cell content", () => {
       render(
         <Calendar
           defaultValue={new Date(2025, 0, 1)}
-          renderDay={(d, info) => (
-            <span data-testid={`dc-${d.getDate()}`} data-selected={info.isSelected}>
+          day={({ date: d, state }) => (
+            <span data-testid={`dc-${d.getDate()}`} data-selected={state.selected}>
               {d.getDate()}
             </span>
           )}

@@ -10,6 +10,10 @@ Calendar grid and date picker dropdown components.
 
 ## Calendar
 
+<Runtimes name="Calendar" />
+
+<RuntimeTabs component="Calendar" />
+
 Month view grid with day selection, navigation, and min/max constraints.
 
 <Preview label="Calendar">
@@ -24,7 +28,7 @@ const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
 <Calendar onValueChange={(date) => console.log(date)} />
 <Calendar value={selectedDate} onValueChange={setSelectedDate} />
-<Calendar minDate={new Date(2026, 0, 1)} maxDate={new Date(2026, 11, 31)} />
+<Calendar min={new Date(2026, 0, 1)} max={new Date(2026, 11, 31)} />
 ```
 
 ### Locale & first day of week
@@ -37,6 +41,15 @@ Month name and weekday headers come from `Intl.DateTimeFormat` — pass a BCP-47
 <Calendar locale="ar-EG" firstDayOfWeek={6} />
 ```
 
+### Month and year choice, custom days
+
+`monthChoice` replaces the month title with a month and a year choice (`yearRange={[1990, 2040]}` sets the years offered). The `day` slot replaces what a day cell shows: a node, or a function of `{ date, state }`, where `state` has `today`, `selected`, `outside`, `disabled`, `inRange`, `rangeStart` and `rangeEnd`.
+
+```tsx
+<Calendar monthChoice yearRange={[1990, 2040]} />
+<Calendar day={({ date, state }) => <span data-today={state.today}>{date.getDate()}</span>} />
+```
+
 ### Keyboard
 
 The full month grid supports keyboard navigation:
@@ -47,21 +60,9 @@ The full month grid supports keyboard navigation:
 - PageUp / PageDown switch to the previous / next month
 - Shift+PageUp / Shift+PageDown switch year
 - Enter / Space selects the focused day
-- Dates outside `minDate` / `maxDate` are skipped during navigation
+- Dates outside `min` / `max` are skipped during navigation
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| value | `Date` | — | Selected date |
-| defaultValue | `Date` | — | Initial date |
-| onValueChange | `(date: Date) => void` | — | Date selection handler |
-| minDate | `Date` | — | Earliest selectable date |
-| maxDate | `Date` | — | Latest selectable date |
-| isDateDisabled | `(date: Date) => boolean` | — | Predicate for disabling arbitrary dates (e.g. weekends, blackout days) |
-| locale | `string` | `"en-US"` | BCP-47 locale tag for month / weekday names |
-| firstDayOfWeek | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | `0` | Index of the first column (0 = Sunday) |
-| disabled | `boolean` | `false` | Disables all interaction |
+<ApiReference component="Calendar" />
 
 ### Accessibility
 
@@ -70,13 +71,17 @@ The full month grid supports keyboard navigation:
 - Previous/Next month navigation buttons have `aria-label="Previous month"` / `"Next month"`.
 - Roving focus — only the focused day is tabbable, matching the ARIA grid pattern.
 - All day buttons and nav arrows meet the 44×44px minimum touch target.
-- Dates outside `minDate` / `maxDate` or rejected by `isDateDisabled` are skipped during keyboard navigation.
+- Dates outside `min` / `max` or rejected by `isDateDisabled` are skipped during keyboard navigation.
 
 ---
 
 ## DatePicker
 
-Calendar inside a dropdown triggered by a button. The popover is anchored with Floating UI and rendered through a Portal, so it flips when close to the viewport edge and can't be clipped by scrolling ancestors.
+<Runtimes name="DatePicker" />
+
+<RuntimeTabs component="DatePicker" />
+
+Calendar inside a dropdown triggered by a button. Where the browser has a top layer the popup is shown there and cannot be clipped by scrolling ancestors; elsewhere it stays where it is written and is placed by measuring, so it flips when close to the viewport edge. It is not moved to the body, so inside a dialog it stays within the dialog's focus trap. `monthChoice`, `min`, `max`, `locale` and `topSlot` (content above the presets) are props of the picker too.
 
 <Preview
   label="DatePicker"
@@ -86,7 +91,7 @@ import { DatePicker } from "@weiui/react";
 const [date, setDate] = useState<Date | undefined>(new Date());
 
 <DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
-<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
+<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
 
 {/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />`}
@@ -101,25 +106,13 @@ import { DatePicker } from "@weiui/react";
 const [date, setDate] = useState<Date | undefined>(new Date());
 
 <DatePicker placeholder="Pick a date" onValueChange={(date) => console.log(date)} />
-<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} minDate={new Date()} />
+<DatePicker value={date} onValueChange={(next) => setDate(next ?? undefined)} min={new Date()} />
 
 {/* Localised */}
 <DatePicker locale="fr-FR" firstDayOfWeek={1} placeholder="Choisir une date" />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| value | `Date` | — | Selected date |
-| onValueChange | `(date: Date) => void` | — | Date selection handler |
-| placeholder | `string` | `"Select date..."` | Trigger button text |
-| minDate | `Date` | — | Earliest selectable date |
-| maxDate | `Date` | — | Latest selectable date |
-| isDateDisabled | `(date: Date) => boolean` | — | Forwarded to the embedded Calendar for arbitrary date disabling |
-| locale | `string` | `"en-US"` | BCP-47 locale tag forwarded to the Calendar |
-| firstDayOfWeek | `0 \| 1 \| … \| 6` | `0` | First column of the week grid |
-| disabled | `boolean` | `false` | Disables the picker |
+<ApiReference component="DatePicker" />
 
 ### Accessibility
 

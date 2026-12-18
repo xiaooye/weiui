@@ -13,6 +13,10 @@ Full-featured editor powered by TipTap with a formatting toolbar, image upload h
 
 ## Editor
 
+<Runtimes name="Editor" />
+
+<RuntimeTabs component="Editor" />
+
 ```tsx
 import { useState } from "react";
 import { Editor } from "@weiui/react/editor";
@@ -130,23 +134,7 @@ import Table from "@tiptap/extension-table";
 />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| value | `string` | — | Controlled HTML content |
-| defaultValue | `string` | `""` | Initial content |
-| onValueChange | `(html: string) => void` | — | HTML change handler |
-| onMarkdownChange | `(md: string) => void` | — | Markdown change handler (fires alongside `onValueChange`) |
-| placeholder | `string` | `"Write something..."` | Placeholder text |
-| disabled | `boolean` | `false` | Disables editing |
-| label | `string` | `"Rich text editor"` | ARIA label |
-| extensions | `Extensions` | — | Extra TipTap extensions |
-| toolbar | `ToolbarItem[] \| "default" \| "minimal"` | `"default"` | Toolbar item list or preset |
-| onImageUpload | `(file: File) => Promise<string>` | — | File-picker upload hook; without it, the image button prompts for a URL |
-| bubbleMenu | `boolean` | `false` | Show floating toolbar on selection |
-| codeHighlighting | `boolean` | `true` | Upgrade StarterKit code block with lowlight syntax highlighting |
-| showCount | `boolean` | `false` | Show character/word count under the editor |
+<ApiReference component="Editor" />
 
 ### Ref handle
 

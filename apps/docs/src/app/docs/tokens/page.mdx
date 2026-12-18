@@ -39,7 +39,7 @@ Assign meaning to primitives. These change value between light and dark mode.
 }
 
 /* Dark mode */
-[data-theme="dark"] {
+.dark {
   --wui-color-background: var(--wui-primitive-neutral-950);
   --wui-color-foreground: var(--wui-primitive-neutral-50);
   --wui-color-primary: var(--wui-primitive-blue-400);
@@ -95,18 +95,14 @@ Benefits over HSL/RGB:
 
 ## Dark Mode
 
-Dark mode is applied by adding `data-theme="dark"` to the `<html>` element. Semantic tokens automatically resolve to dark-mode values — no additional CSS needed.
+Dark mode is the `.dark` class on `<html>` or on any subtree. The semantic tokens resolve to their dark values under it, and `color-scheme` follows, so native fields and scrollbars match. Nothing follows `prefers-color-scheme` by itself; to follow the system, set the class from a script that runs before first paint.
 
-```tsx
-// Toggle dark mode
-document.documentElement.dataset.theme = "dark";
-
-// Or respect system preference
+```ts
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+document.documentElement.classList.toggle("dark", prefersDark);
 ```
 
-WeiUI also ships a `prefers-color-scheme` media query fallback so dark mode works even without JavaScript.
+See [Theming](/docs/theming) for generating a whole theme.
 
 ## Motion tokens
 

@@ -116,9 +116,15 @@ const [q, setQ] = useState("");
 <SearchInput aria-label="Search components" placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
 ```
 
+<ApiReference component="SearchInput" />
+
 Both variants compose with `<Field>` for label / hint / error wiring exactly like the base `Input`.
 
 ## Textarea
+
+<Runtimes name="Textarea" />
+
+<RuntimeTabs component="Textarea" />
 
 A multi-line field with the same `size` variants and state props as `Input`.
 
@@ -160,27 +166,13 @@ const errors: { email?: string } = {};
 
 ## Input props
 
-| Prop          | Type                              | Default  | Description                                       |
-|---------------|-----------------------------------|----------|---------------------------------------------------|
-| `size`        | `"sm" \| "md" \| "lg"`            | `"md"`   | Height variant                                    |
-| `invalid`     | `boolean`                         | `false`  | Error state — sets `aria-invalid="true"`          |
-| `clearable`   | `boolean`                         | `false`  | Show a clear button when the value is non-empty   |
-| `revealable`  | `boolean`                         | `false`  | Show a built-in show/hide toggle for `type="password"` |
-| `prefix`      | `ReactNode`                       | —        | Content inside the input, before the value        |
-| `suffix`      | `ReactNode`                       | —        | Content inside the input, after the value         |
-| `startAddon`  | `ReactNode`                       | —        | Joined block before the input                     |
-| `endAddon`    | `ReactNode`                       | —        | Joined block after the input                      |
-| `showCount`   | `boolean`                         | `false`  | Render `value.length / maxLength` in the suffix   |
-| `maxLength`   | `number`                          | —        | Native max length (drives `showCount` denominator)|
+<ApiReference component="Input" />
 
 All standard `<input>` attributes (`type`, `placeholder`, `value`, `defaultValue`, `onChange`, `disabled`, `readOnly`, `required`, etc.) are supported.
 
 ## Textarea props
 
-| Prop     | Type                              | Default  | Description          |
-|----------|-----------------------------------|----------|----------------------|
-| `size`   | `"sm" \| "md" \| "lg"`            | `"md"`   | Height variant       |
-| `invalid`| `boolean`                         | `false`  | Error state          |
+<ApiReference component="Textarea" />
 
 All standard `<textarea>` attributes are supported.
 

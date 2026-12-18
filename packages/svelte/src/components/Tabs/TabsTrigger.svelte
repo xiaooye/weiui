@@ -1,17 +1,28 @@
+<!-- Generated from packages/core/src/blueprint/components/tabs.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
+<!-- @generated 7b0e7924acdba415 -->
 <script lang="ts">
-import { tabsContext, tabsListContext } from "./context.ts";
-import type { TabsTriggerProps } from "./types.ts";
+import { partProps } from "../../binding/core.svelte.ts";
+import { TabsContext } from "./context.ts";
+import { type TabsTriggerProps } from "./types.ts";
 
-let { value, disabled, class: className, children, ...rest }: TabsTriggerProps = $props();
-
-const tabs = tabsContext.get("TabsTrigger");
-const list = tabsListContext.get("TabsTrigger");
-
-const trigger = $derived(
-  tabs.part((c) => c.getTriggerProps(value, disabled ?? undefined, list), rest),
-);
+let {
+  value,
+  disabled = false,
+  children,
+  child,
+  class: className,
+  ...rest
+}: TabsTriggerProps = $props();
+const root = TabsContext.get("TabsTrigger");
 </script>
 
-<button {...trigger} class={["wui-tabs__trigger", className]}>
-  {@render children?.()}
-</button>
+{#if child}
+  {@render child({ props: { ...partProps(root.controller.getTriggerProps(value, disabled), rest), class: ["wui-tabs__trigger", className] } })}
+{:else}
+  <button
+    {...partProps(root.controller.getTriggerProps(value, disabled), rest)}
+    class={["wui-tabs__trigger", className]}
+  >
+    {@render children?.()}
+  </button>
+{/if}

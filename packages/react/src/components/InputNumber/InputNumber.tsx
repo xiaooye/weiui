@@ -1,67 +1,132 @@
+// Generated from packages/core/src/blueprint/components/input-number.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated c968d245ef07ad89
 "use client";
-import { forwardRef, type HTMLAttributes, type ReactNode } from "react";
+import {
+  announceFormValue,
+  fieldValidityProps,
+  formFieldInvalid,
+  type InputNumberController,
+} from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  useContext,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
+import {
+  FormValidationContext,
+  useFormValidationState,
+} from "../../headless/components/Form/form-context";
 import { useInputNumber } from "../../headless/components/InputNumber/use-input-number";
-import { useControlLabelRef, useOwnerHeldDiagnostics } from "../../headless/hooks/use-diagnostics";
+import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
+import { keepTyped } from "../../headless/utils/keep-typed";
+import { useWeiUI } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
+/** What InputNumber gives its parts: a new object each render, so that each reads the controller afresh. */
+const InputNumberContext = /* @__PURE__ */ createContext<{
+  readonly controller: InputNumberController;
+} | null>(null);
+
 export interface InputNumberProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "prefix"> {
-  /** Minimum value. @default -Infinity */
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "children"
+    | "defaultValue"
+    | "disabled"
+    | "form"
+    | "formatOptions"
+    | "formatValueText"
+    | "locale"
+    | "max"
+    | "min"
+    | "name"
+    | "onValueChange"
+    | "prefix"
+    | "required"
+    | "step"
+    | "suffix"
+    | "value"
+  > {
+  /** No bound below while it gives none. */
   min?: number;
-  /** Maximum value. @default Infinity */
+  /** No bound above while it gives none. */
   max?: number;
-  /** Step increment for +/- buttons and arrow keys. @default 1 */
+  /** How far the arrow keys and the triggers move the number. */
   step?: number;
-  /** Controlled value. Pair with onValueChange. */
-  value?: number;
-  /** Initial value for uncontrolled mode. @default 0 */
-  defaultValue?: number;
-  /** Called when the value changes. */
-  onValueChange?: (value: number) => void;
-  /** Disables interaction and applies the disabled styling. */
-  disabled?: boolean;
-  /** Intl.NumberFormat options applied when formatting the displayed value. */
-  formatOptions?: Intl.NumberFormatOptions;
-  /** BCP 47 locale used by Intl.NumberFormat for display. */
-  locale?: string;
-  /** Text/node rendered inline before the number input. */
-  prefix?: ReactNode;
-  /** Text/node rendered inline after the number input. */
-  suffix?: ReactNode;
   /**
-   * Returns a human-readable string used for `aria-valuetext`. Overrides the
-   * formatter-derived default so SRs can announce "5 dollars" instead of "5".
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
    */
+  value?: number;
+  /** The number at first, when the control holds it itself. */
+  defaultValue?: number;
+  disabled?: boolean;
+  /** How the number is formatted: `Intl.NumberFormat`'s options. None shows the plain number. */
+  formatOptions?: Intl.NumberFormatOptions;
+  /** The words for a number, for `aria-valuetext`; none uses the formatted number, if formatted. */
   formatValueText?: (value: number) => string;
+  /** The name the value is submitted under with a form: a hidden input carries it. */
+  name?: string;
+  /** The form is invalid while no value is chosen. */
+  required?: boolean;
+  /** The ID of the form the value is submitted with, when not the one it is in. */
+  form?: string;
+  /** The locale it writes numbers in (BCP 47). Default: its provider's. */
+  locale?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: number) => void;
+  /** The content of its `prefix` slot. */
+  prefix?: ReactNode;
+  /** The content of its `suffix` slot. */
+  suffix?: ReactNode;
+  children?: ReactNode;
 }
 
-export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
-  (
+export const InputNumber = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, InputNumberProps>(function InputNumber(
     {
-      min = -Infinity,
-      max = Infinity,
+      min,
+      max,
       step = 1,
       value,
       defaultValue = 0,
-      onValueChange,
-      disabled,
+      disabled = false,
       formatOptions,
-      locale = "en-US",
+      formatValueText,
+      name,
+      required = false,
+      form,
+      locale,
+      onValueChange,
       prefix,
       suffix,
-      formatValueText,
+      "aria-label": attrAriaLabel,
+      "aria-labelledby": attrAriaLabelledby,
+      children,
       className,
-      ...props
+      ...rest
     },
     ref,
-  ) => {
-    useOwnerHeldDiagnostics("InputNumber", { value, onValueChange, disabled }, [
-      ["value", "onValueChange"],
-    ]);
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const weiui = useWeiUI();
+    const formContext = useContext(FormValidationContext);
+    useFormValidationState(formContext);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const formAnchorRef = useRef<HTMLInputElement>(null);
     const controller = useInputNumber({
-      diagnostics: false,
-      id: props.id,
+      id: rest.id,
       min,
       max,
       step,
@@ -70,40 +135,92 @@ export const InputNumber = forwardRef<HTMLDivElement, InputNumberProps>(
       onValueChange,
       disabled,
       formatOptions,
-      locale,
       formatValueText,
+      label: attrAriaLabel ?? (field ? null : undefined),
+      labelledBy: attrAriaLabelledby,
+      inputId: field?.getIds()?.control,
+      locale: locale ?? weiui.locale,
     });
-
-    const inputRef = useControlLabelRef<HTMLInputElement>("InputNumber");
+    useFormReset(inputRef, () => controller.reset());
+    const effect0 = controller.getValue() === undefined ? undefined : `${controller.getValue()}`;
+    useFollowing(effect0, () => announceFormValue(formAnchorRef.current));
     return (
-      <div
-        ref={ref}
-        {...domProps(controller.getRootProps(), props)}
-        className={cn("wui-input-number", className)}
-      >
-        <button
-          {...domProps(controller.getDecrementTriggerProps())}
-          className="wui-input-number__btn"
+      <InputNumberContext.Provider value={{ controller }}>
+        <div
+          ref={ref}
+          {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
+          className={cn("wui-input-number", className)}
         >
-          −
-        </button>
-        {prefix && <span className="wui-input-number__affix">{prefix}</span>}
-        <input
-          ref={inputRef}
-          {...domProps(controller.getInputProps())}
-          className="wui-input-number__input"
-          // React names the event of each keystroke `onChange`; Core keeps what was typed.
-          onChange={(event) => controller.input(event.currentTarget.value)}
-        />
-        {suffix && <span className="wui-input-number__affix">{suffix}</span>}
-        <button
-          {...domProps(controller.getIncrementTriggerProps())}
-          className="wui-input-number__btn"
-        >
-          +
-        </button>
-      </div>
+          <button
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getDecrementTriggerProps())}
+            className="wui-input-number__btn"
+          >
+            {"−"}
+          </button>
+          {prefix != null ? <span className="wui-input-number__affix">{prefix}</span> : null}
+          <input
+            ref={inputRef}
+            {...domProps<ComponentPropsWithoutRef<"input">>(
+              fieldValidityProps(
+                controller.getInputProps(),
+                field,
+                formFieldInvalid(formContext, name),
+              ),
+              {
+                onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                  controller.input(
+                    (
+                      event.currentTarget as
+                        | HTMLInputElement
+                        | HTMLTextAreaElement
+                        | HTMLSelectElement
+                    ).value,
+                  );
+                },
+              },
+            )}
+            className="wui-input-number__input"
+          />
+          {suffix != null ? <span className="wui-input-number__affix">{suffix}</span> : null}
+          <button
+            {...domProps<ComponentPropsWithoutRef<"button">>(controller.getIncrementTriggerProps())}
+            className="wui-input-number__btn"
+          >
+            {"+"}
+          </button>
+          {name != null ? (
+            <input
+              data-wui-component="input-number"
+              data-part="hiddenInput"
+              type="hidden"
+              name={name}
+              form={form}
+              value={controller.getValue() === undefined ? undefined : `${controller.getValue()}`}
+              disabled={disabled}
+              onChange={keepTyped}
+            />
+          ) : null}
+          <input
+            ref={formAnchorRef}
+            data-wui-component="input-number"
+            data-part="hiddenInput"
+            data-wui-name={name}
+            data-wui-control={controller.getInputProps()?.attributes?.id}
+            data-required={required ? "" : undefined}
+            type={required ? "text" : "hidden"}
+            form={form}
+            tabIndex={-1}
+            aria-hidden="true"
+            autoComplete="off"
+            required={required}
+            disabled={disabled}
+            value={controller.getValue() === undefined ? undefined : `${controller.getValue()}`}
+            onChange={keepTyped}
+            className={cn(required && "wui-sr-only") || undefined}
+          />
+        </div>
+      </InputNumberContext.Provider>
     );
-  },
+  }),
+  { displayName: "InputNumber" },
 );
-InputNumber.displayName = "InputNumber";

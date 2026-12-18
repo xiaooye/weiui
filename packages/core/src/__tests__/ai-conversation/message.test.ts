@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMessageController, type MessageOptions, messagePartKeys } from "../../ai";
+import {
+  createMessageController,
+  createMessageListController,
+  type MessageOptions,
+  messagePartKeys,
+} from "../../ai";
 import { resetDiagnostics } from "../../diagnostics";
 import { recordingAnnouncer } from "./helpers";
 
@@ -148,5 +153,43 @@ describe("messagePartKeys", () => {
         { type: "file", mediaType: "image/png" },
       ]),
     ).toEqual(["text:0", "tool-call:call-1", "text:1", "source:s1", "source:s1#1", "file:0"]);
+  });
+});
+
+describe("createMessageController: in a list", () => {
+  it("its root carries the list's props for its place", () => {
+    const list = createMessageListController({ id: "log", count: 2 });
+    const { controller } = setup({ list, index: 1 });
+    const attributes = controller.getRootProps().attributes ?? {};
+    expect(attributes["aria-posinset"]).toBe(2);
+    expect(attributes.tabindex).toBe(0);
+    expect(attributes["aria-labelledby"]).toBe("m1-author");
+  });
+
+  it("placed: a message appended live says so, and tells what waits for it", () => {
+    const state = { count: 1 };
+    const list = createMessageListController({ id: "log", count: () => state.count });
+    list.sync();
+    state.count = 2;
+    list.sync();
+    const { controller, said } = setup({ list, index: 1, status: "streaming" });
+    const heard: string[] = [];
+    controller.whenArrived(() => heard.push("text"));
+    controller.syncStatus("streaming");
+    const unregister = controller.placed();
+    expect(said).toEqual(["polite/status: Responding"]);
+    expect(heard).toEqual(["text"]);
+    controller.whenArrived(() => heard.push("later"));
+    expect(heard).toEqual(["text", "later"]);
+    unregister();
+  });
+
+  it("placed: a message from history says nothing", () => {
+    const list = createMessageListController({ id: "log", count: 2 });
+    list.sync();
+    const { controller, said } = setup({ list, index: 1 });
+    controller.syncStatus("complete");
+    controller.placed();
+    expect(said).toEqual([]);
   });
 });

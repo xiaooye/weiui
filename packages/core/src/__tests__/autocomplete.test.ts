@@ -40,6 +40,16 @@ describe("autocomplete", () => {
     expect(controller.getItems().map((item) => item.value)).toEqual(["angular"]);
   });
 
+  it("keeps the usual filter while the owner's filter accessor gives none", () => {
+    const controller = createAutocompleteController({
+      id: "a",
+      items: frameworks,
+      filter: () => undefined,
+    });
+    controller.setInputValue("rea");
+    expect(controller.getItems().map((item) => item.value)).toEqual(["react"]);
+  });
+
   it("stops at the ends of the list", () => {
     const controller = createAutocompleteController({ id: "a", items: frameworks });
     const press = (name: string) => controller.getInputProps().listeners?.keydown?.(key(name));

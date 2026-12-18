@@ -20,6 +20,16 @@ export const showcase = defineComponent({
       <Skeleton />
       <Spinner />
       <Container><Stack><Grid><AspectRatio>Box</AspectRatio></Grid></Stack></Container>
+      <AvatarGroup :max="2">
+        <Avatar name="Ada Lovelace" />
+        <Avatar name="Grace Hopper" src="/grace.png" />
+        <Avatar name="Alan Turing" />
+      </AvatarGroup>
+      <Chip @remove="() => {}">Design</Chip>
+      <Heading :level="3">Heading</Heading>
+      <Text>Text</Text>
+      <Kbd shortcut="Mod+K" />
+      <Link href="https://example.com">Docs</Link>
       <Accordion :default-value="['shipping']">
         <AccordionItem value="shipping">
           <AccordionTrigger>Shipping</AccordionTrigger>
@@ -76,9 +86,34 @@ export const showcase = defineComponent({
         <TabsContent value="billing">Billing panel</TabsContent>
       </Tabs>
       <Tooltip :open-delay="200">
-        <TooltipTrigger>Help</TooltipTrigger>
+        <TooltipTrigger><button type="button">Help</button></TooltipTrigger>
         <TooltipContent>Opens the guide</TooltipContent>
       </Tooltip>
+      <Drawer default-open side="left">
+        <DrawerTrigger>Filters</DrawerTrigger>
+        <DrawerContent to="#overlays" aria-label="Filters"><DrawerClose>Close</DrawerClose></DrawerContent>
+      </Drawer>
+      <Sidebar>
+        <SidebarTrigger />
+        <SidebarItem active>Dashboard</SidebarItem>
+        <SidebarSubMenu label="Reports" default-open><SidebarItem>Monthly</SidebarItem></SidebarSubMenu>
+      </Sidebar>
+      <SpeedDial label="Quick actions" default-open>
+        <SpeedDialAction label="Share">S</SpeedDialAction>
+      </SpeedDial>
+      <Stepper :default-active-step="1">
+        <Step label="Account" />
+        <StepSeparator :index="0" />
+        <Step label="Shipping" description="Where it goes" />
+      </Stepper>
+      <TreeView
+        label="Files"
+        checkboxes
+        selection-mode="multiple"
+        :default-expanded="['docs']"
+        :default-selected-ids="['q1']"
+        :nodes="[{ id: 'docs', label: 'Docs', children: [{ id: 'q1', label: 'Q1' }, { id: 'q2', label: 'Q2' }] }]"
+      />
     </main>
   `,
 });

@@ -15,7 +15,7 @@ The token system is designed so semantic color pairings meet these ratios in bot
 
 ## Touch Targets
 
-All interactive elements meet the WCAG 2.2 Success Criterion 2.5.8 (Target Size) minimum of 24×24 CSS pixels. Buttons and form controls default to a minimum height of 44px to align with Apple and Google platform guidelines.
+Every interactive element is at least 44×44 CSS pixels on every pointer (`--wui-size-target`), which meets WCAG 2.5.5 (AAA) and so 2.5.8. A page can opt a subtree into the 24 px minimum of 2.5.8 with `data-wui-density="compact"`, and only where no touch input exists. See [Theming](/docs/theming#density-and-the-44-px-target). What is guaranteed and how it is tested is in the [accessibility statement](/docs/accessibility-statement).
 
 ```css
 /* Built into every interactive component */
@@ -130,7 +130,7 @@ Before shipping a component or page, verify:
 - [ ] Focus is visible at all times during keyboard navigation
 - [ ] Screen reader announces correct role, state, and name for each interactive element
 - [ ] Animations are suppressed under `prefers-reduced-motion: reduce`
-- [ ] Touch targets are at least 24×24px (44×44px recommended)
+- [ ] Touch targets are at least 44×44px (24×24px only inside an opted-in compact area)
 - [ ] Form fields have associated labels and error messages linked via `aria-describedby`
 
 ## Per-component testing checklist

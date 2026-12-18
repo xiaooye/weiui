@@ -95,6 +95,11 @@ export interface StreamingTextController extends Controller<StreamingTextState> 
   arrived(): void;
   /** The blocks now (parsing what is pending). */
   getBlocks(): readonly Block[];
+  /**
+   * The block the caret is drawn at the end of while the text streams: the last, when it is a
+   * paragraph or a heading. `undefined` otherwise: the caret then follows the blocks.
+   */
+  getCaretBlock(): Block | undefined;
   /** The Markdown, as given: what Copy copies. */
   getSource(): string;
   /** The text as a screen reader is told it (§4.3). */
@@ -474,6 +479,12 @@ export function createStreamingTextController(
       if (!streaming) speakEnd();
     },
     getBlocks: current,
+    getCaretBlock() {
+      if (!store.getState().streaming) return undefined;
+      const blocks = current();
+      const last = blocks[blocks.length - 1];
+      return last?.kind === "paragraph" || last?.kind === "heading" ? last : undefined;
+    },
     getSource: () => source,
     getPlainText: () => plainText(current()),
     getImageText: (alt) => text("streamingText.image", { alt }),

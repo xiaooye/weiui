@@ -13,14 +13,18 @@ import {
  */
 export type AutocompleteOptions = Omit<ComboboxOptions, "component">;
 
-export function createAutocompleteController(options: AutocompleteOptions): ComboboxController {
+/** An autocomplete's controller: a combobox's. */
+export type AutocompleteController = ComboboxController;
+
+export function createAutocompleteController(options: AutocompleteOptions): AutocompleteController {
   const base = createComboboxController({
     ...options,
     component: "autocomplete",
     openOnFocus: options.openOnFocus ?? true,
     autoHighlight: options.autoHighlight ?? true,
     loop: options.loop ?? false,
-    filter: options.filter ?? (() => labelContains),
+    // A filter accessor that gives none (a runtime's prop left unset) leaves the usual one.
+    filter: () => options.filter?.() ?? labelContains,
   });
   return {
     ...base,

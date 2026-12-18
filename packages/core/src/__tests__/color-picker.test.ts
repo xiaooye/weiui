@@ -9,6 +9,7 @@ import {
   isColorInput,
   isHexColor,
   isOklchColor,
+  parseColor,
   rgbToHsl,
 } from "../index";
 
@@ -119,6 +120,10 @@ describe("color picker: value", () => {
     expect(timers.pending.size).toBe(0);
   });
 
+  it("offers the output formats in order", () => {
+    expect(picker().getFormats()).toEqual(["hex", "rgb", "hsl", "oklch"]);
+  });
+
   it("writes the text field's color in the output format, which the owner may hold", () => {
     const onFormatChange = vi.fn();
     const controller = picker({ defaultValue: "#ff0000", onFormatChange });
@@ -213,6 +218,32 @@ describe("color picker: area, sliders, field and swatches", () => {
     });
   });
 
+  it("moves a channel by a horizontal arrow key itself, the other way laid out right to left", () => {
+    const controller = createColorPickerController({ id: "c", defaultValue: "#ff0000" });
+    const range = (direction: string) => ({
+      ownerDocument: { defaultView: { getComputedStyle: () => ({ direction }) } },
+    });
+    const press = (props: "getHueProps" | "getAlphaProps", key: string, direction: string) => {
+      const event = { key, currentTarget: range(direction), preventDefault: vi.fn() };
+      controller[props]().listeners?.keydown?.(event);
+      return event.preventDefault.mock.calls.length;
+    };
+    expect(press("getHueProps", "ArrowRight", "ltr")).toBe(1);
+    expect(controller.getValue()).toBe("#ff0400");
+    expect(press("getHueProps", "ArrowLeft", "ltr")).toBe(1);
+    expect(controller.getValue()).toBe("#ff0000");
+    expect(press("getHueProps", "ArrowLeft", "rtl")).toBe(1);
+    expect(controller.getValue()).toBe("#ff0400");
+    // The other keys are the browser's own.
+    expect(press("getHueProps", "ArrowUp", "ltr")).toBe(0);
+    expect(press("getAlphaProps", "ArrowLeft", "ltr")).toBe(1);
+    expect(controller.getAlpha()).toBe(0.99);
+    expect(press("getAlphaProps", "ArrowRight", "ltr")).toBe(1);
+    expect(controller.getAlpha()).toBe(1);
+    expect(press("getAlphaProps", "ArrowRight", "rtl")).toBe(1);
+    expect(controller.getAlpha()).toBe(0.99);
+  });
+
   it("sets the hue, keeping saturation and brightness, or full ones for a color with none", () => {
     const onValueChange = vi.fn();
     const controller = picker({ defaultValue: hsvToHex(0, 0.5, 0.5), onValueChange });
@@ -224,13 +255,125 @@ describe("color picker: area, sliders, field and swatches", () => {
     expect(onValueChange).toHaveBeenLastCalledWith("#0000ff");
   });
 
-  it("takes from the text field only what is on its way to a color", () => {
+  it("keeps the text field's typing as typed, and sets its color only once it is committed", () => {
     const onValueChange = vi.fn();
-    const change = picker({ onValueChange }).getInputProps().listeners?.change;
-    change?.({ currentTarget: { value: "#11" } });
-    change?.({ currentTarget: { value: "nope" } });
-    change?.({ currentTarget: { value: "oklch(0.5 0.1 20)" } });
-    expect(onValueChange.mock.calls).toEqual([["#11"], ["oklch(0.5 0.1 20)"]]);
+    const controller = picker({ defaultValue: "#ff0000", onValueChange });
+    const listeners = controller.getInputProps().listeners ?? {};
+    for (const text of ["#0", "#00ff0", "#00ff00"])
+      listeners.input?.({ currentTarget: { value: text } });
+    expect(controller.getInputProps().attributes?.value).toBe("#00ff00");
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(controller.getState().announcement).toBe("");
+    const enter = { key: "Enter", preventDefault: vi.fn() };
+    listeners.keydown?.(enter);
+    expect(onValueChange.mock.calls).toEqual([["#00ff00"]]);
+    expect(controller.getValue()).toBe("#00ff00");
+    expect(controller.getState().announcement).toBe("Color changed to #00ff00");
+    // The field shows the color again, in the output format.
+    expect(controller.getInputProps().attributes?.value).toBe("#00ff00");
+  });
+
+  it("commits as focus leaves the field, an oklch color too", () => {
+    const onValueChange = vi.fn();
+    const controller = picker({ onValueChange });
+    const listeners = controller.getInputProps().listeners ?? {};
+    listeners.input?.({ currentTarget: { value: "oklch(0.5 0.1 20)" } });
+    listeners.blur?.({});
+    expect(onValueChange.mock.calls).toEqual([["oklch(0.5 0.1 20)"]]);
+  });
+
+  it("sets nothing for committed text that is no color, and shows the color again as focus leaves", () => {
+    const onValueChange = vi.fn();
+    const controller = picker({ defaultValue: "#ff0000", onValueChange });
+    const listeners = controller.getInputProps().listeners ?? {};
+    for (const text of ["red", "#11"]) {
+      listeners.input?.({ currentTarget: { value: text } });
+      listeners.keydown?.({ key: "Enter", preventDefault: vi.fn() });
+      // Still there to be put right.
+      expect(controller.getInputProps().attributes?.value).toBe(text);
+    }
+    listeners.blur?.({});
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(controller.getState().announcement).toBe("");
+    expect(controller.getInputProps().attributes?.value).toBe("#ff0000");
+  });
+
+  it("goes to the least and the most saturation with Home and End on the area", () => {
+    const controller = picker({ defaultValue: "#ff0000" });
+    const keydown = controller.getAreaProps().listeners?.keydown;
+    keydown?.({ key: "Home", preventDefault: vi.fn() });
+    expect(controller.getAreaProps().attributes?.["aria-valuenow"]).toBe(0);
+    keydown?.({ key: "End", preventDefault: vi.fn() });
+    expect(controller.getAreaProps().attributes?.["aria-valuenow"]).toBe(100);
+  });
+
+  it("makes the format radios one tab stop, the arrow keys checking and focusing the next", () => {
+    const buttons = ["hex", "rgb", "hsl", "oklch"].map(() => ({
+      focus: vi.fn(),
+      closest: (): unknown => root,
+      querySelectorAll: () => [] as unknown[],
+    }));
+    const root = {
+      closest: () => root,
+      focus: vi.fn(),
+      querySelectorAll: (selector: string) => (selector.includes('"format"') ? buttons : []),
+    };
+    const controller = picker();
+    expect(controller.getFormatProps("hex").attributes?.tabindex).toBe(0);
+    expect(controller.getFormatProps("rgb").attributes?.tabindex).toBe(-1);
+    const press = (format: "hex" | "rgb" | "hsl" | "oklch", key: string, at: number) =>
+      controller
+        .getFormatProps(format)
+        .listeners?.keydown?.({ key, currentTarget: buttons[at], preventDefault: vi.fn() });
+    press("hex", "ArrowRight", 0);
+    expect(controller.getFormat()).toBe("rgb");
+    expect(buttons[1]?.focus).toHaveBeenCalled();
+    expect(controller.getFormatProps("rgb").attributes?.tabindex).toBe(0);
+    press("rgb", "ArrowUp", 1);
+    expect(controller.getFormat()).toBe("hex");
+    press("hex", "ArrowLeft", 0);
+    expect(controller.getFormat()).toBe("oklch");
+    expect(buttons[3]?.focus).toHaveBeenCalled();
+    press("oklch", "ArrowDown", 3);
+    expect(controller.getFormat()).toBe("hex");
+  });
+
+  it("makes the swatches one tab stop, the arrow keys choosing and focusing the next", () => {
+    const swatches = ["#ff0000", "#00ff00", "#0000ff"];
+    const buttons = swatches.map(() => ({
+      focus: vi.fn(),
+      closest: (): unknown => root,
+      querySelectorAll: () => [] as unknown[],
+    }));
+    const root = {
+      closest: () => root,
+      focus: vi.fn(),
+      querySelectorAll: (selector: string) => (selector.includes('"swatch"') ? buttons : []),
+    };
+    const controller = picker({ defaultValue: "#ff0000", swatches });
+    expect(swatches.map((color) => controller.getSwatchProps(color).attributes?.tabindex)).toEqual([
+      0, -1, -1,
+    ]);
+    const press = (at: number, key: string) =>
+      controller
+        .getSwatchProps(swatches[at] as string)
+        .listeners?.keydown?.({ key, currentTarget: buttons[at], preventDefault: vi.fn() });
+    press(0, "ArrowDown");
+    expect(controller.getValue()).toBe("#00ff00");
+    expect(buttons[1]?.focus).toHaveBeenCalled();
+    press(1, "End");
+    expect(controller.getValue()).toBe("#0000ff");
+    press(2, "ArrowDown");
+    expect(controller.getValue()).toBe("#0000ff");
+    press(2, "Home");
+    expect(controller.getValue()).toBe("#ff0000");
+    // A color no swatch holds: the first swatch is the tab stop.
+    const other = picker({ defaultValue: "#123456", swatches });
+    expect(other.getSwatchProps("#ff0000").attributes?.tabindex).toBe(0);
+  });
+
+  it("disables the format radios with the picker", () => {
+    expect(picker({ disabled: true }).getFormatProps("rgb").attributes?.disabled).toBe(true);
   });
 
   it("marks the chosen swatch and format, and chooses on a click", () => {
@@ -257,5 +400,49 @@ describe("color picker: area, sliders, field and swatches", () => {
       "aria-live": "polite",
       "aria-atomic": "true",
     });
+  });
+});
+
+describe("color picker: its own output comes back in", () => {
+  it("reads rgb(a) and hsl(a) as the picker writes them, keeping the alpha they carry", () => {
+    expect(parseColor("#3366CC")).toEqual({ hex: "#3366CC" });
+    expect(parseColor("rgba(51, 102, 204, 0.5)")).toEqual({ hex: "#3366cc", alpha: 0.5 });
+    expect(parseColor("rgb(51 102 204 / 25%)")).toEqual({ hex: "#3366cc", alpha: 0.25 });
+    expect(parseColor(formatColor("#3366cc", 0.4, "hsl", true))).toEqual({
+      hex: "#3366cc",
+      alpha: 0.4,
+    });
+    expect(parseColor("oklch(0.5 0.1 0)")).toBeUndefined();
+  });
+
+  it("lets an owner holding the reported value set the alpha twice", () => {
+    let value = "#3366cc";
+    const onValueChange = vi.fn((next: string) => {
+      value = next;
+    });
+    const controller = createColorPickerController({
+      id: "c",
+      showAlpha: true,
+      format: () => "rgb",
+      value: () => value,
+      onValueChange,
+    });
+    controller.setAlpha(0.5);
+    expect(value).toBe("rgba(51, 102, 204, 0.5)");
+    expect(controller.getAlpha()).toBe(0.5);
+    expect(controller.getHsv()).toEqual(hexToHsv("#3366cc"));
+    controller.setAlpha(0.25);
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(value).toBe("rgba(51, 102, 204, 0.25)");
+    expect(controller.getOutput()).toBe("rgba(51, 102, 204, 0.25)");
+  });
+
+  it("takes a first value with an alpha as the color and its alpha", () => {
+    const controller = createColorPickerController({
+      id: "c",
+      defaultValue: "rgba(255, 0, 0, 0.3)",
+    });
+    expect(controller.getValue()).toBe("#ff0000");
+    expect(controller.getAlpha()).toBe(0.3);
   });
 });

@@ -82,9 +82,10 @@
   .wui-calendar__day-btn[data-today] {
     border: 1px solid var(--wui-color-primary);
   }
+  /* A day of the month before or after: told apart by the muted text color alone, which holds its
+     contrast (a fade would take it under). */
   .wui-calendar__day-btn[data-outside] {
     color: var(--wui-color-muted-foreground);
-    opacity: 0.5;
   }
   .wui-calendar__day-btn[data-disabled] {
     opacity: 0.3;

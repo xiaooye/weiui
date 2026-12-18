@@ -163,6 +163,13 @@ describe("pagination: page size and totals", () => {
       controller({ defaultPage: 5, pageSize: () => 10, total: () => 42 }).getShownRange(),
     ).toEqual([41, 42]);
   });
+
+  it("says the records shown against the total, once both are known", () => {
+    expect(controller({ defaultPage: 2, defaultPageSize: 10 }).getRangeText()).toBeUndefined();
+    expect(controller({ defaultPage: 2, pageSize: () => 10, total: 42 }).getRangeText()).toBe(
+      "11–20 of 42",
+    );
+  });
 });
 
 describe("pagination: semantics", () => {
@@ -185,8 +192,16 @@ describe("pagination: semantics", () => {
     expect(pagination.getEllipsisProps().attributes).toMatchObject({ "aria-hidden": true });
   });
 
-  it("takes other words for its labels", () => {
-    const pagination = controller({ labels: { root: "Seiten", next: "Weiter" } });
+  it("takes other words for its labels, and names each page in the locale", () => {
+    const pagination = controller({
+      strings: {
+        label: "Seiten",
+        next: "Weiter",
+        page: (page, format) => `Seite ${format.number(page)}`,
+      },
+      locale: "ar-EG",
+    });
+    expect(pagination.getItemProps(3).attributes).toMatchObject({ "aria-label": "Seite ٣" });
     expect(pagination.getRootProps().attributes).toMatchObject({ "aria-label": "Seiten" });
     expect(pagination.getNextProps().attributes).toMatchObject({ "aria-label": "Weiter" });
     expect(pagination.getLastProps().attributes).toMatchObject({ "aria-label": "Last page" });

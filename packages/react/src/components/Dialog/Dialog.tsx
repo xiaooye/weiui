@@ -1,246 +1,374 @@
+// Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 5fdde4299a965bdf
 "use client";
-import type { WeiDOMProps } from "@weiui/core";
+import type { DialogController } from "@weiui/core";
 import {
-  type ButtonHTMLAttributes,
+  type ComponentPropsWithoutRef,
   createContext,
   forwardRef,
-  type HTMLAttributes,
   type ReactNode,
   useContext,
-  useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
 } from "react";
-import { getFirstFocusable, type UseDisclosureProps, useFocusTrap } from "../../headless";
-import { DialogContext, useDialogContext } from "../../headless/components/Dialog/DialogContext";
 import { useDialog } from "../../headless/components/Dialog/use-dialog";
-import { useAccessibleNameRef, useDiagnosticRef } from "../../headless/hooks/use-diagnostics";
-import { LayerContext, useLayer } from "../../headless/hooks/use-layer";
-import { useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
+import { useFocusTrap } from "../../headless/hooks/use-focus-trap";
+import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
+import { useFocusMoves } from "../../headless/hooks/use-page";
 import { askOnEscape } from "../../headless/utils/ask-on-escape";
-import { checkOverlayName } from "../../headless/utils/diagnostics";
+import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
+import { mergeRefs } from "../../headless/utils/merge-refs";
+import { PopupPortal } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
-import { Portal } from "../Portal";
 
-/**
- * How deep the dialog being rendered is nested in others: on the fallback path it stacks above
- * each of them by z-index. In the top layer the order of opening stacks them.
- */
-const DialogStackContext = createContext<number>(0);
+/** The values of the prop typed by it. */
+export type DialogSize = "sm" | "md" | "lg" | "full";
 
-export interface DialogProps extends UseDisclosureProps {
-  /** DialogTrigger / DialogContent / DialogOverlay sub-components. */
-  children: ReactNode;
-  /** When true, renders a modal overlay and traps focus inside the dialog. @default true */
+/** What Dialog gives its parts: a new object each render, so that each reads the controller afresh. */
+const DialogContext = /* @__PURE__ */ createContext<{
+  readonly controller: DialogController;
+} | null>(null);
+
+/** The classes of DialogContent's variants, by prop and value. */
+const dialogContentVariants = {
+  size: {
+    sm: "wui-dialog__content--sm",
+    md: "wui-dialog__content--md",
+    lg: "wui-dialog__content--lg",
+    full: "wui-dialog__content--full",
+  },
+} as const;
+
+export interface DialogProps {
+  /** The ID its parts' IDs are derived from. Generated when absent. */
+  id?: string;
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
   modal?: boolean;
+  /**
+   * The owner's open, while it holds one: shown as given, and changes are only reported. With
+   * `onOpenChange`, the owner holds it.
+   */
+  open?: boolean;
+  /** The open at first, while it holds its own state. */
+  defaultOpen?: boolean;
+  /** Called with the open an interaction asks for. */
+  onOpenChange?: (open: boolean) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?:
+    | ReactNode
+    | ((scope: {
+        open: ReturnType<DialogController["isOpen"]>;
+        close: DialogController["close"];
+      }) => ReactNode);
 }
 
-export function Dialog({ children, modal = true, ...disclosureProps }: DialogProps) {
-  const controller = useDialog({ ...disclosureProps, modal });
-  const depth = useContext(DialogStackContext) + 1;
+export const Dialog = /* @__PURE__ */ Object.assign(
+  function Dialog({
+    modal = true,
+    open,
+    defaultOpen = false,
+    onOpenChange,
+    children,
+    ...rest
+  }: DialogProps) {
+    const controller = useDialog({ modal, id: rest.id, open, defaultOpen, onOpenChange });
+    const content =
+      typeof children === "function"
+        ? children({ open: controller.isOpen(), close: controller.close })
+        : children;
+    return <DialogContext.Provider value={{ controller }}>{content}</DialogContext.Provider>;
+  },
+  { displayName: "Dialog" },
+);
 
-  return (
-    <DialogStackContext.Provider value={depth}>
-      <DialogContext.Provider value={{ controller }}>{children}</DialogContext.Provider>
-    </DialogStackContext.Provider>
-  );
-}
-
-export interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Trigger content (typically a `<Button>`). */
-  children: ReactNode;
-  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+export interface DialogTriggerProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
   asChild?: boolean;
 }
 
-export const DialogTrigger = forwardRef<HTMLButtonElement, DialogTriggerProps>(
-  ({ children, asChild, ...props }, ref) => {
-    const { controller } = useDialogContext();
-    const nameRef = useAccessibleNameRef("DialogTrigger", asChild, ref);
-    const dom = domProps(controller.getTriggerProps(), { type: "button" as const, ...props });
-
+export const DialogTrigger = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLButtonElement, DialogTriggerProps>(function DialogTrigger(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogTrigger");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DialogTrigger", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(controller.getTriggerProps(), {
+        type: asChild ? undefined : "button",
+        ...rest,
+      }),
+      className: cn("wui-dialog__trigger", className),
+    } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...dom}>
+      <Slot ref={nameRef} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <button ref={nameRef} {...dom}>
+      <button ref={nameRef} {...elementProps}>
         {children}
       </button>
     );
-  },
+  }),
+  { displayName: "DialogTrigger" },
 );
-DialogTrigger.displayName = "DialogTrigger";
 
-export interface DialogOverlayProps extends HTMLAttributes<HTMLDivElement> {}
-
-/** An overlay rendered outside any dialog only dims the page: there is nothing in it to read. */
-const DETACHED_OVERLAY: WeiDOMProps = { attributes: { "aria-hidden": true } };
-
-export const DialogOverlay = forwardRef<HTMLDivElement, DialogOverlayProps>(
-  ({ className, style, ...props }, ref) => {
-    const ctx = useContext(DialogContext);
-    const stackDepth = useContext(DialogStackContext);
-    const depth = ctx ? stackDepth : 1;
-    return (
-      <div
-        ref={ref}
-        {...domProps(ctx?.controller.getOverlayProps() ?? DETACHED_OVERLAY, {
-          ...props,
-          style: { zIndex: 50 + depth * 10, ...style },
-        })}
-        className={cn("wui-dialog__overlay", className)}
-      />
-    );
-  },
-);
-DialogOverlay.displayName = "DialogOverlay";
-
-export type DialogSize = "sm" | "md" | "lg" | "full";
-
-export interface DialogContentProps extends HTMLAttributes<HTMLDialogElement> {
-  /** Dialog body — typically includes `DialogTitle`, `DialogDescription`, and `DialogClose`. */
-  children: ReactNode;
-  /** Width preset for the dialog panel. @default "md" */
-  size?: DialogSize;
-  /** Called when a pointerdown fires outside the dialog content. Call `event.preventDefault()` to keep it open. */
+export interface DialogContentProps
+  extends Omit<
+    ComponentPropsWithoutRef<"dialog">,
+    "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "size" | "to"
+  > {
+  /**
+   * Called when a press lands outside the dialog content. Call `event.preventDefault()` to keep it
+   * open.
+   */
   onInteractOutside?: (event: MouseEvent) => void;
   /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
-}
-
-export function DialogContent({
-  children,
-  className,
-  size = "md",
-  onInteractOutside,
-  onEscapeKeyDown,
-  style,
-  ...props
-}: DialogContentProps) {
-  const { controller } = useDialogContext();
-  const depth = useContext(DialogStackContext);
-  const isOpen = controller.isOpen();
-  const modal = controller.isModal();
-  const contentRef = useRef<HTMLDialogElement>(null);
-  const checkedRef = useDiagnosticRef<HTMLDialogElement>(
-    (element) => checkOverlayName(element, "Dialog", "DialogTitle"),
-    contentRef,
-  );
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useFocusTrap(contentRef, isOpen && modal);
-  // Of nested dialogs only the topmost answers a press outside.
-  const { layer, isTop } = useLayer(isOpen);
-  const gate = useMemo(
-    () => ({
-      interactOutside: (...args: Parameters<typeof controller.interactOutside>) => {
-        if (isTop()) controller.interactOutside(...args);
-      },
-    }),
-    [controller, isTop],
-  );
-  useOutsidePress(contentRef, gate, isOpen, onInteractOutside);
-
-  // Where focus was, before the dialog opens and `showModal()` moves it in.
-  useLayoutEffect(() => {
-    if (isOpen) previousFocusRef.current = document.activeElement as HTMLElement | null;
-  }, [isOpen]);
-  // In the top layer where the browser has it (then `::backdrop` dims the page, and the page
-  // behind is inert); otherwise through a portal, over an overlay. The page does not scroll.
-  const { native } = useOverlayLayer(contentRef, isOpen, {
-    modal,
-    lockScroll: modal,
-    onDismiss: () => controller.close(),
-  });
-
-  useEffect(() => {
-    if (isOpen) {
-      const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
-      if (firstFocusable) {
-        firstFocusable.focus();
-      } else if (contentRef.current) {
-        // Fallback: focus the dialog itself so Escape/keydown reaches it
-        contentRef.current.focus();
-      }
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  const content = (
-    <dialog
-      ref={checkedRef}
-      {...domProps(controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), {
-        // Focusable itself, for when nothing inside is.
-        tabIndex: -1,
-        ...props,
-        // Stacked by z-index only on the fallback path: the top layer stacks by opening.
-        style: native ? style : { zIndex: 51 + depth * 10, ...style },
-      })}
-      className={cn("wui-dialog__content", `wui-dialog__content--${size}`, className)}
-    >
-      <LayerContext.Provider value={layer}>{children}</LayerContext.Provider>
-    </dialog>
-  );
-  if (native) return content;
-  return (
-    <Portal>
-      {modal && <DialogOverlay />}
-      {content}
-    </Portal>
-  );
-}
-
-export interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** Title text. Rendered in an `<h2>` wired to the dialog's `aria-labelledby`. */
-  children: ReactNode;
-}
-
-export function DialogTitle({ children, ...props }: DialogTitleProps) {
-  const { controller } = useDialogContext();
-  return <h2 {...domProps(controller.getTitleProps(), props)}>{children}</h2>;
-}
-
-export interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {
-  /** Description text. Rendered in a `<p>` wired to the dialog's `aria-describedby`. */
-  children: ReactNode;
-}
-
-export function DialogDescription({ children, ...props }: DialogDescriptionProps) {
-  const { controller } = useDialogContext();
-  return <p {...domProps(controller.getDescriptionProps(), props)}>{children}</p>;
-}
-
-export interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Button content (text or icon). */
-  children: ReactNode;
-  /** Render the single child element in place of this part's own `<button>`, with the part's props merged onto it. */
+  size?: DialogSize;
+  /**
+   * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
+   * In the top layer it is rendered where it is written.
+   */
+  to?: string;
+  /** Render the open content where it is written instead of moving it to `to`. */
+  inline?: boolean;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
   asChild?: boolean;
 }
 
-export const DialogClose = forwardRef<HTMLButtonElement, DialogCloseProps>(
-  ({ children, asChild, ...props }, ref) => {
-    const { controller } = useDialogContext();
-    const nameRef = useAccessibleNameRef("DialogClose", asChild, ref);
-    // Its children name the button: Core's default name would hide a label like "Cancel".
-    const dom = domProps(controller.getCloseProps({ label: null }), props);
+export const DialogContent = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDialogElement, DialogContentProps>(function DialogContent(
+    {
+      onInteractOutside,
+      onEscapeKeyDown,
+      size = "md",
+      to = "body",
+      inline = false,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogContent");
+    const controller = root.controller;
+    const contentRef = useRef<HTMLDialogElement>(null);
+    const overlay = useOutsidePress(
+      [contentRef],
+      controller,
+      controller.isOpen(),
+      onInteractOutside,
+    );
+    useFocusMoves(controller.isOpen(), contentRef);
+    const overlayRef = useRef<HTMLDivElement>(null);
+    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+      modal: controller.isModal(),
+      lockScroll: controller.isModal(),
+      onDismiss: () => controller.close(),
+      backdrop: overlayRef,
+    });
+    useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
+    const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
+    const nameRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", setRef);
+    const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
+    if (!controller.isOpen()) return null;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"dialog">>(
+        controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }),
+        { tabIndex: -1, ...rest },
+      ),
+      className: cn("wui-dialog__content", dialogContentVariants.size[size], className),
+    } as const;
+    return (
+      <PopupPortal layer={{ native, container: null }}>
+        {native ? null : (
+          <div
+            ref={overlayRef}
+            {...domProps(controller.getOverlayProps())}
+            className="wui-dialog__overlay"
+          />
+        )}
+        {asChild ? (
+          <Slot ref={nameRef} {...elementProps}>
+            {content}
+          </Slot>
+        ) : (
+          <dialog ref={nameRef} {...elementProps}>
+            {content}
+          </dialog>
+        )}
+      </PopupPortal>
+    );
+  }),
+  { displayName: "DialogContent" },
+);
+
+/**
+ * The layer that dims the page behind a modal dialog. The content renders one itself where the
+ * browser has no top layer (where it has one, `::backdrop` dims the page).
+ */
+export interface DialogOverlayProps extends Omit<ComponentPropsWithoutRef<"div">, "children"> {
+  children?: ReactNode;
+}
+
+/**
+ * The layer that dims the page behind a modal dialog. The content renders one itself where the
+ * browser has no top layer (where it has one, `::backdrop` dims the page).
+ */
+export const DialogOverlay = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, DialogOverlayProps>(function DialogOverlay(
+    { children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogOverlay");
+    const controller = root.controller;
+    return (
+      <div
+        ref={ref}
+        {...domProps<ComponentPropsWithoutRef<"div">>(controller.getOverlayProps(), rest)}
+        className={cn("wui-dialog__overlay", className)}
+      />
+    );
+  }),
+  { displayName: "DialogOverlay" },
+);
+
+export interface DialogTitleProps
+  extends Omit<ComponentPropsWithoutRef<"h2">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const DialogTitle = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLHeadingElement, DialogTitleProps>(function DialogTitle(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogTitle");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"h2">>(controller.getTitleProps(), rest),
+      className: cn("wui-dialog__title", className),
+    } as const;
     return asChild ? (
-      <Slot ref={nameRef} {...dom}>
+      <Slot ref={ref} {...elementProps}>
         {children}
       </Slot>
     ) : (
-      <button ref={nameRef} {...dom}>
+      <h2 ref={ref} {...elementProps}>
         {children}
+      </h2>
+    );
+  }),
+  { displayName: "DialogTitle" },
+);
+
+export interface DialogDescriptionProps
+  extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const DialogDescription = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLParagraphElement, DialogDescriptionProps>(function DialogDescription(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogDescription");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"p">>(controller.getDescriptionProps(), rest),
+      className: cn("wui-dialog__description", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <p ref={ref} {...elementProps}>
+        {children}
+      </p>
+    );
+  }),
+  { displayName: "DialogDescription" },
+);
+
+export interface DialogCloseProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const DialogClose = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLButtonElement, DialogCloseProps>(function DialogClose(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(DialogContext), "Dialog", "DialogClose");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("DialogClose", asChild, ref);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(
+        controller.getCloseProps({ label: children != null ? null : undefined }),
+        rest,
+      ),
+      className: cn("wui-dialog__close", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {children ?? (
+          <svg
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        )}
       </button>
     );
-  },
+  }),
+  { displayName: "DialogClose" },
 );
-DialogClose.displayName = "DialogClose";

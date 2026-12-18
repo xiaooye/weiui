@@ -18,6 +18,19 @@
     min-block-size: var(--wui-size-target);
     cursor: pointer;
   }
+  /* Elements writes the control and its label straight into the item, with no row around them:
+     the item lays them out as a row itself, and the description takes a line of its own. */
+  .wui-radio:has(> .wui-radio__input) {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-content: start;
+    column-gap: var(--wui-spacing-2);
+    row-gap: var(--wui-spacing-1);
+  }
+  .wui-radio:has(> .wui-radio__input) > .wui-radio__description {
+    grid-column: 1 / -1;
+  }
   .wui-radio__row {
     display: inline-flex;
     align-items: center;

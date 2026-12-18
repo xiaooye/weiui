@@ -1,3 +1,4 @@
+import { defineAllAi } from "../ai/index";
 import { defineAll } from "../index";
 
 // jsdom has `ElementInternals`, but not its form half. A page has both; the stand-ins record what
@@ -21,3 +22,4 @@ if (internals !== undefined) {
 }
 
 defineAll();
+defineAllAi();

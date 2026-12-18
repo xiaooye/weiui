@@ -213,10 +213,10 @@ configureDiagnostics({ silence: ["WUI107"] });
 
 <h2 id="wui108">WUI108</h2>
 
-{DIAGNOSTIC_CODES.WUI108}. A tooltip opens on hover and on focus; if the trigger is text, a disabled button or any element the keyboard cannot reach, a keyboard user never sees it. Make the trigger a button or link, or give it `tabIndex={0}`.
+{DIAGNOSTIC_CODES.WUI108}. A tooltip opens on hover and on focus; if the trigger is a disabled button or any element the keyboard cannot reach, a keyboard user never sees it. `TooltipTrigger` puts its props and ref on its single element child, so make that child a button or link, or give it `tabIndex={0}`. A text child is not accepted: it throws.
 
 ```tsx
-// Bad: text is not focusable
+// Bad: a text child throws, and text is not focusable
 <TooltipTrigger>Hover me</TooltipTrigger>
 ```
 
@@ -253,7 +253,7 @@ The codes from WUI201 on belong to the AI interface components (`@weiui/core/ai`
 
 <h2 id="wui204">WUI204</h2>
 
-{DIAGNOSTIC_CODES.WUI204}. A part whose `type` no renderer handles shows nothing. Map the part to a component in your message renderer, or drop it before rendering.
+{DIAGNOSTIC_CODES.WUI204}. A part whose `type` no renderer handles shows nothing. Reported by the unstyled `MessageBody` of `@weiui/react/ai/headless`, whose `render` map has no entry for the type; the styled `MessageBody` takes a `part` prop and does not report it. Map the part to a component in your message renderer, or drop it before rendering.
 
 <h2 id="wui205">WUI205</h2>
 

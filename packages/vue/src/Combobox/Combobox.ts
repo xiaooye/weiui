@@ -1,87 +1,137 @@
-import { type ComboboxController, createComboboxController, labelOf } from "@weiui/core";
-import { defineComponent, h, type Ref, ref, type SlotsType, useId, type VNode } from "vue";
+// Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 86768824adec4689
+import {
+  type ComboboxController,
+  createComboboxController,
+  type ListboxFilter,
+  labelOf,
+} from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  type Ref,
+  ref,
+  type SlotsType,
+  useId,
+  type VNode,
+} from "vue";
 import { createContext } from "../binding/context";
 import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { declaredItems } from "../binding/slots";
-import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
+import { useWeiUI } from "../binding/provider";
+import { asChild, declaredItems } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-interface ComboboxContextValue extends CoreBinding<ComboboxController> {
-  /** The field: a press on it is not one outside the list. */
-  readonly input: Ref<HTMLInputElement | null>;
-}
-const ComboboxContext = createContext<ComboboxContextValue>("Combobox");
-
-/** A press in the list keeps focus in the field. */
-const keepFocus = (event: Event) => event.preventDefault();
+export const ComboboxContext = createContext<
+  BindingOf<ComboboxController> & { readonly input: Ref<HTMLElement | null> }
+>("Combobox");
 
 export const Combobox = defineComponent({
   name: "WuiCombobox",
   inheritAttrs: false,
   props: {
-    /** The chosen value (`v-model`), when the owner holds it. */
-    modelValue: { type: String, default: undefined },
-    /** The value chosen at first, when the combobox holds its own state. */
-    defaultValue: { type: String, default: "" },
-    /** The text in the field (`v-model:inputValue`), when the owner holds it: to filter by. */
-    inputValue: { type: String, default: undefined },
-    /** Open the list as the field takes focus. */
+    /**
+     * The owner's inputValue, while it holds one: shown as given, and changes are only reported.
+     * `v-model:inputValue`.
+     */
+    inputValue: String,
+    /** The text at first. While absent, the label of the item chosen at first, if any. */
+    defaultInputValue: String,
+    /**
+     * The filter that narrows the items to those the text asks for, read each time it is needed
+     * (`labelContains` is the usual one). While there is none, every item is shown.
+     */
+    filter: { type: Function as PropType<ListboxFilter> },
+    /** Open as the input takes focus. */
     openOnFocus: { type: Boolean, default: true },
+    /**
+     * As the text changes, highlight the first item it leaves, so that Enter takes the best
+     * match. While the list is empty, its first place stays highlighted for the items still to
+     * come. Without it, typing leaves nothing highlighted.
+     */
+    autoHighlight: { type: Boolean, default: false },
+    /** Disables the whole control: the input, and every key and press. */
+    disabled: Boolean,
+    /** The ID its parts' IDs are derived from. Generated when absent. */
+    id: String,
+    /**
+     * The owner's value, while it holds one: shown as given, and changes are only reported.
+     * `v-model`.
+     */
+    modelValue: String,
+    /** The value at first, while it holds its own state. */
+    defaultValue: String,
+    /**
+     * The owner's open, while it holds one: shown as given, and changes are only reported.
+     * `v-model:open`.
+     */
+    open: { type: Boolean, default: undefined },
+    /** Whether the arrow keys wrap from the last item to the first and back. */
+    loop: { type: Boolean, default: true },
     /** The name the value is submitted under with a form: a hidden input carries it. */
     name: String,
     /** The form is invalid while no value is chosen. */
     required: Boolean,
-    disabled: Boolean,
-    /** The combobox's ID; its parts' IDs are derived from it. Generated when absent. */
-    id: String,
+    /** The ID of the form the value is submitted with, when not the one it is in. */
+    form: String,
   },
   emits: {
-    "update:modelValue": (_value: string) => true,
     "update:inputValue": (_value: string) => true,
+    "update:modelValue": (_value: string) => true,
+    "update:open": (_value: boolean) => true,
   },
   slots: Object as SlotsType<{
-    default?: (state: { value: string; inputValue: string; open: boolean }) => VNode[];
+    default?: (scope: { value: string; inputValue: string; open: boolean }) => VNode[];
   }>,
   setup(props, { attrs, emit, slots }) {
+    const env = useWeiUI();
     const generatedId = useId();
-    const binding = useCoreController(() =>
+    const input = ref<HTMLElement | null>(null);
+    const binding = bindController(() =>
       createComboboxController({
-        id: props.id ?? generatedId,
-        defaultValue: props.defaultValue,
-        value: () => props.modelValue,
         inputValue: () => props.inputValue,
-        onValueChange: (value) => emit("update:modelValue", value),
+        defaultInputValue: props.defaultInputValue,
         onInputValueChange: (value) => emit("update:inputValue", value),
+        filter: () => props.filter,
         openOnFocus: () => props.openOnFocus,
+        autoHighlight: () => props.autoHighlight,
         disabled: () => props.disabled,
-        // The list is rendered only while open.
+        id: props.id ?? generatedId,
+        value: () => props.modelValue,
+        defaultValue: props.defaultValue,
+        onValueChange: (value) => emit("update:modelValue", value),
+        open: () => props.open,
+        onOpenChange: (value) => emit("update:open", value),
         closedContent: "unmounted",
+        loop: () => props.loop,
+        locale: () => env.locale(),
+        strings: () => env.strings("combobox"),
       }),
     );
-    ComboboxContext.provide({ ...binding, input: ref(null) });
-    let seeded = false;
+    ComboboxContext.provide({ ...binding, input });
     return () => {
       const controller = binding.read();
-      const { value, inputValue } = binding.state.value;
       const children = slots.default?.({
-        value: props.modelValue ?? value,
-        inputValue: props.inputValue ?? inputValue,
+        value: props.modelValue ?? binding.state.value.value,
+        inputValue: props.inputValue ?? binding.state.value.inputValue,
         open: controller.isOpen(),
       });
-      // The options as rendered now — the owner narrows them to the text — before any part.
       controller.syncItems(declaredItems(children, ComboboxItem));
-      // The field reads the label of the value chosen at first: known only once the items are.
-      if (!seeded) {
-        seeded = true;
-        const chosen = controller.getSelectedItem();
-        if (chosen !== undefined && props.inputValue === undefined && inputValue === "")
-          controller.syncInputValue(chosen.label);
-      }
-      const hidden = controller.getHiddenInputProps(props.name, props.required, props.disabled);
       return h(
         "div",
         { ...partProps(controller.getRootProps(), attrs), class: ["wui-combobox", attrs.class] },
-        [children, props.name === undefined ? null : h("input", partProps(hidden))],
+        [
+          children,
+          props.name !== undefined
+            ? h("input", {
+                ...partProps(
+                  controller.getHiddenInputProps(props.name, props.required, props.disabled),
+                  { form: props.form },
+                ),
+              })
+            : null,
+        ],
       );
     };
   },
@@ -91,58 +141,73 @@ export const ComboboxInput = defineComponent({
   name: "WuiComboboxInput",
   inheritAttrs: false,
   setup(_props, { attrs }) {
-    const { controller, read, input } = ComboboxContext.use("ComboboxInput");
-    const typed = (event: Event) => {
-      if (!event.defaultPrevented)
-        controller.setInputValue((event.currentTarget as HTMLInputElement).value);
-    };
-    return () =>
-      h("input", {
+    const root = ComboboxContext.use("ComboboxInput");
+    return () => {
+      const controller = root.read();
+      return h("input", {
         ...partProps(
-          read().getInputProps(),
-          withListener({ type: "text", ...attrs }, "onInput", typed),
+          controller.getInputProps(),
+          withListener({ type: "text", ...attrs }, "onInput", (event: Event) => {
+            if (event.defaultPrevented) return;
+            controller.setInputValue((event.currentTarget as HTMLInputElement).value);
+          }),
         ),
-        ref: input,
+        ref: root.input,
         class: ["wui-combobox__input", attrs.class],
       });
+    };
   },
 });
 
 export const ComboboxContent = defineComponent({
   name: "WuiComboboxContent",
   inheritAttrs: false,
-  setup(_props, { attrs, slots }) {
-    const { controller, read, input } = ComboboxContext.use("ComboboxContent");
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = ComboboxContext.use("ComboboxContent");
     const content = ref<HTMLElement | null>(null);
-    const open = () => read().isOpen();
-    useOutsidePress(() => [content.value, input.value], controller, open);
-    // In the top layer, below the field and at least as wide, where the browser can; measured
-    // otherwise.
-    useOverlayLayer(
-      open,
-      () => content.value,
-      () => ({
-        anchor: input.value,
-        offset: 4,
-        matchWidth: true,
-      }),
+    useOutsidePress(
+      () => [content.value, root.input.value],
+      root.controller,
+      () => root.read().isOpen(),
     );
-    return () =>
-      open()
-        ? h(
+    useOverlayLayer(
+      () => root.read().isOpen(),
+      () => content.value,
+      () => ({ anchor: root.input.value, offset: 4, matchWidth: true }),
+    );
+    return () => {
+      const controller = root.read();
+      if (!controller.isOpen()) return null;
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(
+              controller.getContentProps(labelOf(root.input.value)),
+              withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
+            ),
+            ref: content,
+            class: ["wui-combobox__content", attrs.class],
+          })
+        : h(
             "div",
             {
-              // Named as the field is named, never by the text in it.
               ...partProps(
-                read().getContentProps(labelOf(input.value)),
-                withListener(attrs, "onMousedown", keepFocus),
+                controller.getContentProps(labelOf(root.input.value)),
+                withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
               ),
               ref: content,
               class: ["wui-combobox__content", attrs.class],
             },
             slots.default?.(),
-          )
-        : null;
+          );
+    };
   },
 });
 
@@ -150,22 +215,35 @@ export const ComboboxItem = defineComponent({
   name: "WuiComboboxItem",
   inheritAttrs: false,
   props: {
+    /** The option's value. */
     value: { type: String, required: true },
     /** Out of reach: the arrows pass over it, and a click chooses nothing. */
     disabled: Boolean,
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
   },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
-    const { read } = ComboboxContext.use("ComboboxItem");
+    const root = ComboboxContext.use("ComboboxItem");
     return () => {
-      const controller = read();
-      return h(
-        "div",
-        {
-          ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
-          class: ["wui-combobox__item", attrs.class],
-        },
-        slots.default?.(),
-      );
+      const controller = root.read();
+      if (!(controller.indexOf(props.value) >= 0)) return null;
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
+            class: ["wui-combobox__item", attrs.class],
+          })
+        : h(
+            "div",
+            {
+              ...partProps(controller.getItemProps(controller.indexOf(props.value)), attrs),
+              class: ["wui-combobox__item", attrs.class],
+            },
+            slots.default?.(),
+          );
     };
   },
 });
@@ -174,19 +252,32 @@ export const ComboboxItem = defineComponent({
 export const ComboboxEmpty = defineComponent({
   name: "WuiComboboxEmpty",
   inheritAttrs: false,
-  setup(_props, { attrs, slots }) {
-    const { read } = ComboboxContext.use("ComboboxEmpty");
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = ComboboxContext.use("ComboboxEmpty");
     return () => {
-      const controller = read();
-      if (controller.getItems().length > 0) return null;
-      return h(
-        "div",
-        {
-          ...partProps(controller.getEmptyProps(), attrs),
-          class: ["wui-combobox__empty", attrs.class],
-        },
-        slots.default?.(),
-      );
+      const controller = root.read();
+      if (!(controller.getItems().length === 0)) return null;
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getEmptyProps(), attrs),
+            class: ["wui-combobox__empty", attrs.class],
+          })
+        : h(
+            "div",
+            {
+              ...partProps(controller.getEmptyProps(), attrs),
+              class: ["wui-combobox__empty", attrs.class],
+            },
+            slots.default?.(),
+          );
     };
   },
 });

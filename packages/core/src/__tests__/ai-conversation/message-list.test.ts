@@ -36,10 +36,11 @@ afterEach(() => {
 });
 
 describe("createMessageListController: parts", () => {
-  it("the scroller is a named log that is not live, busy while history loads", () => {
+  it("the scroller is a named log that is not live, busy while history loads, no Tab stop", () => {
     const { controller, state } = setup();
     expect(controller.getScrollerProps().attributes).toMatchObject({
       role: "log",
+      tabindex: -1,
       "aria-live": "off",
       "aria-label": "Conversation",
     });
@@ -158,6 +159,23 @@ describe("createMessageListController: sticking to the end", () => {
     expect(controller.resized(at(1200, 3000))).toBeNull();
   });
 
+  it("the history status and the history it loads move nothing, the page resized before sync too", () => {
+    const { controller, state } = setup();
+    controller.resized(at(0, 2000));
+    controller.scrolled(at(1600, 2000));
+    // The status appears at the start: rendered, resized, then synced.
+    state.loading = true;
+    expect(controller.resized(at(1600, 2034))).toBeNull();
+    controller.sync();
+    // History arrives and the status changes in one render, measured before the sync again.
+    state.loading = false;
+    state.count = 7;
+    expect(controller.resized(at(1600, 2160))).toBeNull();
+    controller.sync();
+    // Growth at the end after that is the end's: the text being read keeps its place.
+    expect(controller.resized(at(1600, 2200))).toEqual({ distanceFromEnd: 1640 });
+  });
+
   it("jump to latest: sticks, clears unseen, glides unless motion is reduced", () => {
     const onStuckChange = vi.fn();
     let reduced = false;
@@ -237,6 +255,34 @@ describe("createMessageListController: history", () => {
     expect(controller.arrival(5)).toBe(false);
     const fresh = createMessageListController({ id: "x", count: 3 });
     expect(fresh.arrival(3)).toBe(false);
+  });
+
+  it("a message asked about after the sync that counted it still arrived live, once", () => {
+    const { controller, state } = setup();
+    state.count = 6;
+    controller.sync();
+    expect(controller.arrival(5)).toBe(true);
+    expect(controller.arrival(5)).toBe(false);
+    expect(controller.arrival(4)).toBe(false);
+  });
+
+  it("reports WUI202 for one message ID registered twice", () => {
+    const { controller } = setup();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const first = controller.register("m1");
+    controller.register("m2");
+    expect(warn).not.toHaveBeenCalled();
+    controller.register("m1");
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("WUI202"));
+    first();
+  });
+
+  it("observe: measures the scroller at once and carries out the instruction", () => {
+    const { controller } = setup();
+    const scroller = { scrollTop: -300, scrollHeight: 2000, clientHeight: 400 };
+    const stop = controller.observe(scroller);
+    expect(scroller.scrollTop).toBe(-0);
+    stop();
   });
 
   it("the newest message stays the Tab stop as messages arrive", () => {

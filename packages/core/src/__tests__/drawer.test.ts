@@ -134,9 +134,10 @@ describe("drawer: drag to dismiss", () => {
     const target = element();
     const at = (clientY: number) => ({ pointerId: 7, clientX: 0, clientY, currentTarget: target });
     content().listeners?.pointerdown?.(at(100));
-    expect(target.setPointerCapture).toHaveBeenCalledWith(7);
+    expect(target.setPointerCapture).not.toHaveBeenCalled();
 
     content().listeners?.pointermove?.(at(130));
+    expect(target.setPointerCapture).toHaveBeenCalledWith(7);
     expect(content().style).toEqual({ transform: "translateY(30px)" });
     expect(controller.getState()).toEqual({ open: true, dragOffset: 30 });
     expect(listener).toHaveBeenLastCalledWith({ open: true, dragOffset: 30 });
@@ -148,6 +149,18 @@ describe("drawer: drag to dismiss", () => {
     content().listeners?.pointercancel?.(at(60));
     expect(target.releasePointerCapture).toHaveBeenCalledWith(7);
     expect(controller.isOpen()).toBe(true);
+  });
+
+  it("leaves a press that does not move a press: the pointer is not taken, so its click lands where it was", () => {
+    const { onOpenChange, content } = drawer("bottom");
+    const target = element();
+    const at = (clientY: number) => ({ pointerId: 7, clientX: 0, clientY, currentTarget: target });
+    content().listeners?.pointerdown?.(at(100));
+    content().listeners?.pointermove?.(at(101));
+    content().listeners?.pointerup?.(at(101));
+    expect(target.setPointerCapture).not.toHaveBeenCalled();
+    expect(target.releasePointerCapture).not.toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("keeps one snapshot of its state until something changes", () => {

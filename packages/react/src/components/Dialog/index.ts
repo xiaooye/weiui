@@ -1,3 +1,5 @@
+// Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 58eddcc6876edd86
 export {
   Dialog,
   DialogClose,

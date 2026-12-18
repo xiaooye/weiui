@@ -47,6 +47,10 @@ const stateExceptions = new Map([
   // A text field's value changes through the element's own `input` event, which the runtime
   // forwards as the platform's `onChange`: Core never sees a keystroke to report.
   ["core:Input.value", "native input event reports it"],
+  // The runtimes report the typed value by one name everywhere (`onValueChange`, Vue's
+  // `update:value`): the blueprint's model of the field, over the same native event.
+  ["react:InputProps.onValueChange", "the blueprint's value model, every runtime has it"],
+  ["react:TextareaProps.onValueChange", "the blueprint's value model, every runtime has it"],
   ["core:Textarea.value", "native input event reports it"],
   ["react/headless:UseInputOptions.value", "native input event reports it"],
   ["react/headless:UseTextareaOptions.value", "native input event reports it"],
@@ -106,6 +110,9 @@ const colorExceptions = new Map([
   // An app bar is painted with a surface, not an intent.
   ["react:AppBarProps.surface", "surface, not intent"],
   ["react:AppBarProps.transparent", "surface, not intent"],
+  // A toast shows one record of the toast store, whose field has been `variant` since `toast()`
+  // took `{ variant }`: the part repeats the record's name.
+  ["react:ToastProps.variant", "the toast record's field"],
 ]);
 
 /** `placement`: a prop that places something but is not side + align. */
@@ -347,7 +354,10 @@ function checkSurface(surface, props, checker, coreStates) {
             "color",
             `\`${value}\`: default | primary | success | warning | destructive | info`,
           );
-    } else if (literals.filter((value) => intents.includes(value)).length >= 2)
+    } else if (
+      literals.filter((value) => intents.includes(value)).length >= 2 &&
+      !colorExceptions.has(key)
+    )
       report(surface, name, "color", "an intent is called `color`");
 
     /* time */
@@ -372,7 +382,7 @@ function checkSurface(surface, props, checker, coreStates) {
       const defaulted = /^default([A-Z]\w*)$/.exec(name);
       const state = changed ? lower(changed[1]) : defaulted ? lower(defaulted[1]) : undefined;
       if (state === undefined) continue;
-      if (!coreStates.all.has(name))
+      if (!coreStates.all.has(name) && !stateExceptions.has(`${surface}.${name}`))
         report(
           surface,
           name,

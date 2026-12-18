@@ -6,5 +6,5 @@ let mixed = $state(true);
 </script>
 
 <Checkbox label="Accept terms" />
-<Checkbox label="Select all" bind:indeterminate={mixed} />
+<Checkbox label="Select all" indeterminate={mixed} onCheckedChange={() => (mixed = false)} />
 <Checkbox label="Subscribe" disabled />

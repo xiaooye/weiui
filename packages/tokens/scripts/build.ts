@@ -6,6 +6,12 @@ import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 import { toDtcg } from "../src/dtcg";
 import { generateCss, generateDarkCss } from "../src/generate-css";
+import {
+  buildNativeModel,
+  generateKotlin,
+  generateSwift,
+  generateXaml,
+} from "../src/generate-native";
 import { generateDts, generateJs, generateTs } from "../src/generate-ts";
 import { createTheme, DEFAULT_THEME_INPUT } from "../src/theme";
 
@@ -51,6 +57,12 @@ writeFileSync(
   `${JSON.stringify(toDtcg(theme.dark, "WeiUI design tokens, dark scheme"), null, 2)}\n`,
 );
 
+// The same tokens for native platforms: Swift, Kotlin (Compose) and XAML data files.
+const native = buildNativeModel(light, theme.dark);
+writeFileSync(join(DIST, "WeiTokens.swift"), generateSwift(native));
+writeFileSync(join(DIST, "WeiTokens.kt"), generateKotlin(native));
+writeFileSync(join(DIST, "WeiTokens.xaml"), generateXaml(native));
+
 compileTheme(join(DIST, "theme"));
 
 const failing = theme.pairs.filter((p) => p.ratio < p.target);
@@ -64,6 +76,7 @@ for (const a of theme.adjustments) {
   console.log(`  ${a.scheme} ${a.token}: ${a.from} → ${a.to} (${a.reason})`);
 }
 console.log("  dist/{tokens.css, tokens.json, tokens.dtcg.json, tokens.dtcg.dark.json}");
+console.log("  dist/{WeiTokens.swift, WeiTokens.kt, WeiTokens.xaml}");
 console.log("  dist/{index.ts, index.js, index.d.ts}, dist/theme/");
 
 /**

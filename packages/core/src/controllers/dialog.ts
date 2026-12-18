@@ -1,4 +1,5 @@
 import { semanticPart, type WeiDOMProps } from "../dom";
+import { type DialogStrings, dialogStrings, type LocalizedOptions, localized } from "../i18n";
 import { createIds } from "../ids";
 import {
   createDisclosureController,
@@ -9,7 +10,9 @@ import {
 import { live } from "./shared";
 
 export interface DialogState extends DisclosureState {}
-export interface DialogOptions extends Omit<DisclosureOptions, "component"> {
+export interface DialogOptions
+  extends Omit<DisclosureOptions, "component">,
+    LocalizedOptions<DialogStrings> {
   /** The component its parts belong to, for a dialog by another name: a drawer. @default "dialog" */
   component?: string;
   /**
@@ -27,8 +30,9 @@ export interface DialogOptions extends Omit<DisclosureOptions, "component"> {
 }
 export interface DialogCloseOptions {
   /**
-   * The close button's accessible name. `"Close"` by default, for a button that shows only an
-   * icon; `null` for a button whose own content names it.
+   * The close button's accessible name. The strings table's by default (`dialog.close`,
+   * `popover.close`), for a button that shows only an icon; `null` for a button whose own content
+   * names it.
    */
   label?: string | null;
 }
@@ -43,6 +47,7 @@ export function createDialogController(options: DialogOptions): DialogController
   const component = options.component ?? "dialog";
   const base = createDisclosureController({ ...options, component });
   const ids = createIds(component, options.id);
+  const text = localized(dialogStrings, options);
   const isModal = () => live(options.modal ?? true);
   return {
     ...base,
@@ -82,7 +87,7 @@ export function createDialogController(options: DialogOptions): DialogController
       attributes: { ...semanticPart(component, "description"), id: ids.part("description") },
     }),
     getCloseProps: (close = {}) => {
-      const label = close.label === undefined ? "Close" : close.label;
+      const label = close.label === undefined ? text.strings().close : close.label;
       return {
         attributes: {
           ...semanticPart(component, "close"),

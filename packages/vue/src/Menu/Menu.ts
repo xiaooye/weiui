@@ -1,63 +1,95 @@
+// Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated 6a0be0ad943a77ee
 import {
-  type CollectionItem,
   createMenuController,
+  formatShortcut,
+  isShortcutDefinition,
+  layerSupport,
   type MenuController,
-  partSelector,
 } from "@weiui/core";
 import {
   defineComponent,
-  Fragment,
   h,
-  isVNode,
+  onMounted,
+  type PropType,
   type Ref,
   ref,
   type SlotsType,
+  Teleport,
   useId,
   type VNode,
-  watchPostEffect,
 } from "vue";
 import { createContext } from "../binding/context";
-import { useFocusMoves, useOutsidePress } from "../binding/page";
+import { glyph } from "../binding/glyphs";
+import { tabFrom, useFocusFollowsHighlight, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
-import { isOn } from "../binding/slots";
-import { type CoreBinding, useCoreController } from "../binding/use-core-controller";
+import { useWeiUI } from "../binding/provider";
+import { asChild, createItemIndex } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
 
-interface MenuContextValue extends CoreBinding<MenuController> {
-  /** The trigger: focus returns to it as the menu closes. */
-  readonly trigger: Ref<HTMLElement | null>;
-}
-const MenuContext = createContext<MenuContextValue>("Menu");
-/** An item's place among the content's items, which Core's keys walk. */
-const ItemIndex = createContext<() => number>("MenuContent");
+export const MenuContext = createContext<
+  BindingOf<MenuController> & {
+    readonly trigger: Ref<HTMLElement | null>;
+    readonly side: () => "top" | "bottom" | "start" | "end" | "left" | "right";
+    readonly align: () => "start" | "center" | "end";
+    readonly offset: () => number;
+  }
+>("Menu");
+
+const MenuGroupContext = createContext<{ readonly key: string }>("MenuGroup");
+
+/** An item's place among MenuContent's items, which Core's keys walk. */
+const MenuContentItems = createItemIndex("MenuContent");
 
 export const Menu = defineComponent({
   name: "WuiMenu",
   inheritAttrs: false,
   props: {
-    /** The menu's ID; its parts' IDs are derived from it. Generated when absent. */
+    /** The ID its parts' IDs are derived from. Generated when absent. */
     id: String,
+    /**
+     * The owner's open, while it holds one: shown as given, and changes are only reported.
+     * `v-model:open`.
+     */
+    open: { type: Boolean, default: undefined },
+    /** Whether it starts open, while no owner holds its state. */
+    defaultOpen: { type: Boolean, default: false },
+    /** The side of its trigger it opens on; `start` and `end` follow the writing direction. */
+    side: {
+      type: String as PropType<"top" | "bottom" | "start" | "end" | "left" | "right">,
+      default: "bottom",
+    },
+    /** Where it lines up along that side. */
+    align: { type: String as PropType<"start" | "center" | "end">, default: "start" },
+    /** The gap between the trigger and it, in pixels. */
+    offset: { type: Number, default: 4 },
   },
-  slots: Object as SlotsType<{ default?: (state: { open: boolean }) => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ default?: (scope: { open: boolean }) => VNode[] }>,
+  setup(props, { emit, slots }) {
     const generatedId = useId();
-    const binding = useCoreController(() =>
+    const trigger = ref<HTMLElement | null>(null);
+    const binding = bindController(() =>
       createMenuController({
         id: props.id ?? generatedId,
-        // Focus follows the highlighted item, so the first one takes it as the menu opens.
+        open: () => props.open,
+        defaultOpen: props.defaultOpen,
+        onOpenChange: (value) => emit("update:open", value),
         highlightOnOpen: "first",
-        // A press outside the content, the trigger's included, closes it; a click only opens it.
         triggerAction: "open",
         closedContent: "unmounted",
       }),
     );
-    MenuContext.provide({ ...binding, trigger: ref(null) });
+    MenuContext.provide({
+      ...binding,
+      trigger,
+      side: () => props.side,
+      align: () => props.align,
+      offset: () => props.offset,
+    });
     return () => {
       const controller = binding.read();
-      return h(
-        "div",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-menu", attrs.class] },
-        slots.default?.({ open: controller.isOpen() }),
-      );
+      return slots.default?.({ open: controller.isOpen() });
     };
   },
 });
@@ -65,89 +97,131 @@ export const Menu = defineComponent({
 export const MenuTrigger = defineComponent({
   name: "WuiMenuTrigger",
   inheritAttrs: false,
-  setup(_props, { attrs, slots }) {
-    const { read, trigger } = MenuContext.use("MenuTrigger");
-    return () =>
-      h(
-        "button",
-        {
-          ...partProps(read().getTriggerProps(), attrs),
-          ref: trigger,
-          class: ["wui-menu__trigger", attrs.class],
-        },
-        slots.default?.(),
-      );
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = MenuContext.use("MenuTrigger");
+    return () => {
+      const controller = root.read();
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getTriggerProps(), attrs),
+            ref: root.trigger,
+            class: ["wui-menu__trigger", attrs.class],
+          })
+        : h(
+            "button",
+            {
+              ...partProps(controller.getTriggerProps(), attrs),
+              ref: root.trigger,
+              class: ["wui-menu__trigger", attrs.class],
+            },
+            slots.default?.(),
+          );
+    };
   },
 });
-
-/** Gives the item inside it its place among the content's items. */
-const Numbered = defineComponent({
-  props: { index: { type: Number, required: true } },
-  setup(props, { slots }) {
-    ItemIndex.provide(() => props.index);
-    return () => slots.default?.();
-  },
-});
-
-function flatten(rendered: unknown): unknown[] {
-  if (Array.isArray(rendered)) return rendered.flatMap(flatten);
-  if (isVNode(rendered) && rendered.type === Fragment && Array.isArray(rendered.children))
-    return flatten(rendered.children);
-  return [rendered];
-}
-
-const HIGHLIGHTED = `${partSelector("menu", "item")}[data-highlighted]`;
 
 export const MenuContent = defineComponent({
   name: "WuiMenuContent",
   inheritAttrs: false,
-  setup(_props, { attrs, slots }) {
-    const { controller, read, state, trigger } = MenuContext.use("MenuContent");
+  props: {
+    /**
+     * Where the open content is rendered (a CSS selector) where the browser has no top layer for
+     * it. In the top layer it is rendered where it is written.
+     */
+    to: { type: String, default: "body" },
+    /** Render the open content where it is written instead of moving it to `to`. */
+    inline: Boolean,
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = MenuContext.use("MenuContent");
     const content = ref<HTMLElement | null>(null);
-    const open = () => read().isOpen();
-    useOutsidePress(() => [content.value], controller, open);
-    // Focus follows the highlight: to the highlighted item, or the content itself while none is.
-    watchPostEffect(() => {
-      const element = content.value;
-      if (!open() || !element) return;
-      const item = state.value.highlightedIndex < 0 ? null : element.querySelector(HIGHLIGHTED);
-      ((item as HTMLElement | null) ?? element).focus();
-    });
+    useOutsidePress(
+      () => [content.value],
+      root.controller,
+      () => root.read().isOpen(),
+    );
+    useFocusFollowsHighlight(
+      () => root.read().isOpen(),
+      () => content.value,
+      "menu",
+      () => root.state.value,
+    );
     useFocusMoves({
-      open,
+      open: () => root.read().isOpen(),
       content: () => content.value,
       enter: false,
-      back: () => trigger.value,
+      back: () => root.trigger.value,
       onlyWhenLost: true,
-      // In the top layer, anchored below its trigger, where the browser can; measured otherwise.
-      layer: () => ({ anchor: trigger.value, offset: 4 }),
+      layer: () => ({
+        anchor: root.trigger.value,
+        side: root.side(),
+        align: root.align(),
+        offset: root.offset(),
+      }),
     });
-    // Tab leaves the menu from its trigger, not from an item about to be gone.
-    const tab = (event: Event) => {
-      if ((event as KeyboardEvent).key === "Tab") trigger.value?.focus();
-    };
+    // The top layer, known once on the page: the server, and hydration, render the fallback.
+    const native = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = support.popover;
+    });
     return () => {
-      // The items are numbered, and handed to Core, even while closed: the keys that open the
-      // menu highlight the first or the last one that can be chosen.
-      const items: CollectionItem[] = [];
-      const children = flatten(slots.default?.()).map((node) => {
-        if (!isVNode(node) || (node.type !== MenuItem && node.type !== MenuCheckboxItem))
-          return node;
-        const index = items.length;
-        items.push({ value: String(index), label: "", disabled: isOn(node.props?.disabled) });
-        return h(Numbered, { index, key: node.key ?? `wui-item-${index}` }, () => node);
-      });
-      controller.setItems(items);
-      if (!open()) return null;
-      return h(
-        "div",
-        {
-          ...partProps(read().getContentProps(), withListener(attrs, "onKeydown", tab)),
-          ref: content,
-          class: ["wui-menu__content", attrs.class],
-        },
-        children as VNode[],
+      const controller = root.read();
+      const { nodes, items } = MenuContentItems.number(
+        slots.default?.(),
+        [MenuItem, MenuCheckboxItem, MenuRadioItem],
+        [],
+        [MenuGroup],
       );
+      controller.setItems(items);
+      const open = controller.isOpen()
+        ? [
+            props.asChild
+              ? asChild(nodes, {
+                  ...partProps(
+                    controller.getContentProps(),
+                    withListener(
+                      attrs,
+                      "onKeydown",
+                      tabFrom(() => root.trigger.value),
+                    ),
+                  ),
+                  ref: content,
+                  class: ["wui-menu__content", attrs.class],
+                })
+              : h(
+                  "div",
+                  {
+                    ...partProps(
+                      controller.getContentProps(),
+                      withListener(
+                        attrs,
+                        "onKeydown",
+                        tabFrom(() => root.trigger.value),
+                      ),
+                    ),
+                    ref: content,
+                    class: ["wui-menu__content", attrs.class],
+                  },
+                  nodes,
+                ),
+          ]
+        : [];
+      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
     };
   },
 });
@@ -155,20 +229,70 @@ export const MenuContent = defineComponent({
 export const MenuItem = defineComponent({
   name: "WuiMenuItem",
   inheritAttrs: false,
-  props: { disabled: Boolean },
+  props: {
+    /** Out of reach: the arrows pass over it, and it cannot be chosen. */
+    disabled: Boolean,
+    /**
+     * A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other
+     * text as it is.
+     */
+    shortcut: String,
+  },
   emits: { select: () => true },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const { read } = MenuContext.use("MenuItem");
-    const index = ItemIndex.use("MenuItem");
+    const env = useWeiUI();
+    const root = MenuContext.use("MenuItem");
+    const index = MenuContentItems.use("MenuItem");
     return () => {
-      const dom = read().getItemProps(index(), {
-        disabled: props.disabled,
-        onSelect: () => emit("select"),
-      });
+      const controller = root.read();
       return h(
         "div",
-        { ...partProps(dom, attrs), class: ["wui-menu__item", attrs.class] },
-        slots.default?.(),
+        {
+          ...partProps(
+            controller.getItemProps(index(), {
+              disabled: props.disabled,
+              onSelect: () => emit("select"),
+            }),
+            attrs,
+          ),
+          class: ["wui-menu__item", attrs.class],
+        },
+        [
+          props.shortcut !== undefined
+            ? [
+                h("span", { class: "wui-menu__label" }, slots.default?.()),
+                props.shortcut !== undefined
+                  ? h("span", { class: "wui-menu__shortcut" }, [
+                      isShortcutDefinition(props.shortcut)
+                        ? [
+                            h(
+                              "span",
+                              { "aria-hidden": "true" },
+                              formatShortcut(
+                                props.shortcut,
+                                env.platform(),
+                                env.strings("kbd"),
+                                env.format(),
+                              )?.text,
+                            ),
+                            h(
+                              "span",
+                              { class: "wui-sr-only" },
+                              formatShortcut(
+                                props.shortcut,
+                                env.platform(),
+                                env.strings("kbd"),
+                                env.format(),
+                              )?.label,
+                            ),
+                          ]
+                        : props.shortcut,
+                    ])
+                  : null,
+              ]
+            : slots.default?.(),
+        ],
       );
     };
   },
@@ -178,38 +302,243 @@ export const MenuCheckboxItem = defineComponent({
   name: "WuiMenuCheckboxItem",
   inheritAttrs: false,
   props: {
-    /** Whether it is checked (`v-model:checked`), when the owner holds it. */
-    checked: { type: Boolean, default: undefined },
-    /** Checked at first, when the item holds its own state. */
-    defaultChecked: Boolean,
+    /** Out of reach: the arrows pass over it, and it cannot be chosen. */
     disabled: Boolean,
+    /**
+     * A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other
+     * text as it is.
+     */
+    shortcut: String,
+    /** Whether it is checked. `v-model:checked`. */
+    checked: { type: Boolean, default: undefined },
+    /** The checked at first, while it holds its own state. */
+    defaultChecked: Boolean,
   },
   emits: { "update:checked": (_checked: boolean) => true, select: () => true },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
-    const { read } = MenuContext.use("MenuCheckboxItem");
-    const index = ItemIndex.use("MenuCheckboxItem");
-    const own = ref(props.defaultChecked);
+    const env = useWeiUI();
+    const root = MenuContext.use("MenuCheckboxItem");
+    const index = MenuContentItems.use("MenuCheckboxItem");
+    const ownChecked = ref(props.defaultChecked);
     return () => {
-      const controller = read();
-      const checked = props.checked ?? own.value;
-      const dom = controller.getItemProps(index(), {
-        type: "checkbox",
-        checked,
-        disabled: props.disabled,
-        onSelect: () => emit("select"),
-        onCheckedChange: (next) => {
-          own.value = next;
-          emit("update:checked", next);
+      const controller = root.read();
+      return h(
+        "div",
+        {
+          ...partProps(
+            controller.getItemProps(index(), {
+              type: "checkbox",
+              checked: props.checked ?? ownChecked.value,
+              disabled: props.disabled,
+              onSelect: () => emit("select"),
+              onCheckedChange: (next: boolean) => {
+                ownChecked.value = next;
+                emit("update:checked", next);
+              },
+            }),
+            attrs,
+          ),
+          class: ["wui-menu__item", attrs.class],
         },
-      });
-      return h("div", { ...partProps(dom, attrs), class: ["wui-menu__item", attrs.class] }, [
-        h(
-          "span",
-          { ...partProps(controller.getItemIndicatorProps(checked)), class: "wui-menu__indicator" },
-          checked ? "✓" : "",
-        ),
-        slots.default?.(),
-      ]);
+        [
+          h(
+            "span",
+            {
+              ...partProps(controller.getItemIndicatorProps(props.checked ?? ownChecked.value)),
+              class: "wui-menu__indicator",
+            },
+            [(props.checked ?? ownChecked.value) ? glyph("check") : null],
+          ),
+          props.shortcut !== undefined
+            ? [
+                h("span", { class: "wui-menu__label" }, slots.default?.()),
+                props.shortcut !== undefined
+                  ? h("span", { class: "wui-menu__shortcut" }, [
+                      isShortcutDefinition(props.shortcut)
+                        ? [
+                            h(
+                              "span",
+                              { "aria-hidden": "true" },
+                              formatShortcut(
+                                props.shortcut,
+                                env.platform(),
+                                env.strings("kbd"),
+                                env.format(),
+                              )?.text,
+                            ),
+                            h(
+                              "span",
+                              { class: "wui-sr-only" },
+                              formatShortcut(
+                                props.shortcut,
+                                env.platform(),
+                                env.strings("kbd"),
+                                env.format(),
+                              )?.label,
+                            ),
+                          ]
+                        : props.shortcut,
+                    ])
+                  : null,
+              ]
+            : slots.default?.(),
+        ],
+      );
+    };
+  },
+});
+
+/** One choice of several: checked while it is the one chosen. */
+export const MenuRadioItem = defineComponent({
+  name: "WuiMenuRadioItem",
+  inheritAttrs: false,
+  props: {
+    /** Out of reach: the arrows pass over it, and it cannot be chosen. */
+    disabled: Boolean,
+    /**
+     * A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other
+     * text as it is.
+     */
+    shortcut: String,
+    /** The value it stands for. */
+    value: { type: String, required: true },
+    /** Whether it is the one chosen. */
+    checked: Boolean,
+  },
+  emits: { select: (_value: string) => true },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, emit, slots }) {
+    const env = useWeiUI();
+    const root = MenuContext.use("MenuRadioItem");
+    const index = MenuContentItems.use("MenuRadioItem");
+    return () => {
+      const controller = root.read();
+      return h(
+        "div",
+        {
+          ...partProps(
+            controller.getItemProps(index(), {
+              type: "radio",
+              checked: props.checked,
+              disabled: props.disabled,
+              onSelect: () => emit("select", props.value),
+            }),
+            attrs,
+          ),
+          class: ["wui-menu__item", attrs.class],
+        },
+        [
+          h(
+            "span",
+            {
+              ...partProps(controller.getItemIndicatorProps(props.checked)),
+              class: "wui-menu__indicator",
+            },
+            [props.checked ? "●" : null],
+          ),
+          h("span", { class: "wui-menu__label" }, slots.default?.()),
+          props.shortcut !== undefined
+            ? h("span", { class: "wui-menu__shortcut" }, [
+                isShortcutDefinition(props.shortcut)
+                  ? [
+                      h(
+                        "span",
+                        { "aria-hidden": "true" },
+                        formatShortcut(
+                          props.shortcut,
+                          env.platform(),
+                          env.strings("kbd"),
+                          env.format(),
+                        )?.text,
+                      ),
+                      h(
+                        "span",
+                        { class: "wui-sr-only" },
+                        formatShortcut(
+                          props.shortcut,
+                          env.platform(),
+                          env.strings("kbd"),
+                          env.format(),
+                        )?.label,
+                      ),
+                    ]
+                  : props.shortcut,
+              ])
+            : null,
+        ],
+      );
+    };
+  },
+});
+
+/** A group of items, labelled by the MenuLabel inside it. */
+export const MenuGroup = defineComponent({
+  name: "WuiMenuGroup",
+  inheritAttrs: false,
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = MenuContext.use("MenuGroup");
+    MenuGroupContext.provide({
+      get key() {
+        return localKey.value;
+      },
+    });
+    const partId = useId();
+    const localKey = ref(partId);
+    return () => {
+      const controller = root.read();
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getGroupProps(localKey.value), attrs),
+            class: [attrs.class],
+          })
+        : h(
+            "div",
+            { ...partProps(controller.getGroupProps(localKey.value), attrs), class: [attrs.class] },
+            slots.default?.(),
+          );
+    };
+  },
+});
+
+/**
+ * A heading over a group of items: not an item, the keys pass over it. Inside a MenuGroup, it
+ * names the group.
+ */
+export const MenuLabel = defineComponent({
+  name: "WuiMenuLabel",
+  inheritAttrs: false,
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = MenuContext.use("MenuLabel");
+    const menuGroup = MenuGroupContext.optional();
+    return () => {
+      const controller = root.read();
+      return props.asChild
+        ? asChild(slots.default?.(), {
+            ...partProps(controller.getLabelProps(menuGroup?.key), attrs),
+            class: [attrs.class],
+          })
+        : h(
+            "div",
+            { ...partProps(controller.getLabelProps(menuGroup?.key), attrs), class: [attrs.class] },
+            slots.default?.(),
+          );
     };
   },
 });
@@ -218,11 +547,13 @@ export const MenuSeparator = defineComponent({
   name: "WuiMenuSeparator",
   inheritAttrs: false,
   setup(_props, { attrs }) {
-    const { read } = MenuContext.use("MenuSeparator");
-    return () =>
-      h("div", {
-        ...partProps(read().getSeparatorProps(), attrs),
+    const root = MenuContext.use("MenuSeparator");
+    return () => {
+      const controller = root.read();
+      return h("div", {
+        ...partProps(controller.getSeparatorProps(), attrs),
         class: ["wui-menu__separator", attrs.class],
       });
+    };
   },
 });

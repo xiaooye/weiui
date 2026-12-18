@@ -76,7 +76,14 @@ ids and inline positions, not seen before) is audited — open, closed, and ever
   `Accessibility.queryAXTree`; Playwright's `getByRole` on the other engines); a disagreement fails
   the scenario. A scroll is a real one, as far as the scroller goes. An input method, a clipboard and
   a file drop have no real input here yet: those stay the DOM driver's synthetic events.
-  `advance(ms)` moves Playwright's `page.clock`, installed on every page.
+  `advance(ms)` moves Playwright's `page.clock`, installed on every page and standing still, as
+  the scenarios' test clock does: timeouts, intervals and `Date` move only by `advance`, and those
+  due now run as an action settles; frames, `performance` and axe's own timers stay real.
+  On WebKit the driver says what the engine does its own way, so the scenarios can ask rather than
+  assume: `pressFocus(target)` answers as Safari does (a press gives a button, checkbox, radio,
+  range or link no focus unless it has a `tabindex`), `{ mod: true }` is ⌘ (it reports an Apple
+  platform), and a Backspace that no editable field takes is kept from going back in history (the
+  Windows and Linux builds do that; Safari on macOS does not).
 - **Audits** (`src/page/audits.ts`, `tests/harness.ts`): axe through `@axe-core/playwright`;
   target sizes measured from layout (a form control's target joins its labels' boxes; a link in
   a sentence is exempt, as WCAG 2.5.5 exempts it); reflow

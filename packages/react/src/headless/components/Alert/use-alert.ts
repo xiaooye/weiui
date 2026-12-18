@@ -1,4 +1,5 @@
 import { type AlertController, type AlertVariant, createAlertController } from "@weiui/core";
+import { useLocalizedOptions } from "../../../provider/WeiUIProvider";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 
 export interface UseAlertOptions {
@@ -14,8 +15,10 @@ export interface UseAlertOptions {
  */
 export function useAlert(options: UseAlertOptions): AlertController {
   const latest = useLatest(options);
+  const text = useLocalizedOptions("alert");
   const [controller] = useCoreController(() =>
     createAlertController({
+      ...text,
       color: () => latest.current.color ?? "info",
       onDismiss: () => latest.current.onDismiss?.(),
     }),

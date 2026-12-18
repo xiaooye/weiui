@@ -5,6 +5,21 @@ import { describe, expect, it, vi } from "vitest";
 import { Checkbox } from "../Checkbox";
 
 describe("Checkbox", () => {
+  // First in the file: React warns of a control given its value and its default together only
+  // once per page, so a later test could not see it.
+  it("renders uncontrolled and controlled without a React warning", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(<Checkbox label="Own" defaultChecked />);
+      render(<Checkbox label="Held" checked={false} onCheckedChange={() => {}} />);
+      expect(screen.getByLabelText("Own")).toBeChecked();
+      expect(screen.getByLabelText("Held")).not.toBeChecked();
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+    }
+  });
+
   it("renders a checkbox input", () => {
     render(<Checkbox aria-label="accept" />);
     expect(screen.getByRole("checkbox")).toBeInTheDocument();

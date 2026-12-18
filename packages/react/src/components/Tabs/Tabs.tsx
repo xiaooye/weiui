@@ -1,43 +1,220 @@
+// Generated from packages/core/src/blueprint/components/tabs.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 38e5074650e3ae54
 "use client";
-import { forwardRef } from "react";
+import type { TabsActivationMode, TabsController, TabsOrientation } from "@weiui/core";
 import {
-  Tabs as HeadlessTabs,
-  TabsContent as HeadlessTabsContent,
-  type TabsContentProps as HeadlessTabsContentProps,
-  TabsList as HeadlessTabsList,
-  type TabsListProps as HeadlessTabsListProps,
-  type TabsProps as HeadlessTabsProps,
-  TabsTrigger as HeadlessTabsTrigger,
-  type TabsTriggerProps as HeadlessTabsTriggerProps,
-} from "../../headless";
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type ReactNode,
+  useContext,
+} from "react";
+import { useTabs } from "../../headless/components/Tabs/use-tabs";
+import { useAccessibleNameRef, useUniqueValue } from "../../headless/hooks/use-diagnostics";
+import { requireRoot } from "../../headless/utils/diagnostics";
+import { domProps } from "../../headless/utils/dom-props";
+import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
-export interface TabsProps extends HeadlessTabsProps {}
-export interface TabsListProps extends HeadlessTabsListProps {}
-export interface TabsTriggerProps extends HeadlessTabsTriggerProps {}
-export interface TabsContentProps extends HeadlessTabsContentProps {}
+/** What Tabs gives its parts: a new object each render, so that each reads the controller afresh. */
+const TabsContext = /* @__PURE__ */ createContext<{ readonly controller: TabsController } | null>(
+  null,
+);
 
-export function Tabs({ className, ...props }: TabsProps) {
-  return <HeadlessTabs className={cn("wui-tabs", className)} {...props} />;
+export interface TabsProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    | "activationMode"
+    | "asChild"
+    | "children"
+    | "defaultValue"
+    | "loop"
+    | "onValueChange"
+    | "orientation"
+    | "value"
+  > {
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: string;
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  orientation?: TabsOrientation;
+  /** Whether the arrow keys wrap from the last tab to the first and back. */
+  loop?: boolean;
+  activationMode?: TabsActivationMode;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** Its content, or a function of what it gives its content. */
+  children?: ReactNode | ((scope: { value: string }) => ReactNode);
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const TabsList = forwardRef<HTMLDivElement, TabsListProps>(
-  ({ className, ...props }, ref) => (
-    <HeadlessTabsList ref={ref} className={cn("wui-tabs__list", className)} {...props} />
-  ),
+export const Tabs = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, TabsProps>(function Tabs(
+    {
+      value,
+      defaultValue,
+      orientation = "horizontal",
+      loop = true,
+      activationMode = "automatic",
+      onValueChange,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const controller = useTabs({
+      id: rest.id,
+      value,
+      defaultValue,
+      onValueChange,
+      orientation,
+      loop,
+      activationMode,
+    });
+    const content =
+      typeof children === "function"
+        ? children({ value: value ?? controller.getState().value })
+        : children;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest),
+      className: cn("wui-tabs", className),
+    } as const;
+    return (
+      <TabsContext.Provider value={{ controller }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {content}
+          </Slot>
+        ) : (
+          <div ref={ref} {...elementProps}>
+            {content}
+          </div>
+        )}
+      </TabsContext.Provider>
+    );
+  }),
+  { displayName: "Tabs" },
 );
-TabsList.displayName = "TabsList";
 
-export const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
-  ({ className, ...props }, ref) => (
-    <HeadlessTabsTrigger ref={ref} className={cn("wui-tabs__trigger", className)} {...props} />
-  ),
-);
-TabsTrigger.displayName = "TabsTrigger";
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+export interface TabsListProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
 
-export const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, ...props }, ref) => (
-    <HeadlessTabsContent ref={ref} className={cn("wui-tabs__content", className)} {...props} />
-  ),
+/** The list of tabs: name it with `aria-label` or `aria-labelledby`. */
+export const TabsList = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, TabsListProps>(function TabsList(
+    { asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TabsContext), "Tabs", "TabsList");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getListProps(), rest),
+      className: cn("wui-tabs__list", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "TabsList" },
 );
-TabsContent.displayName = "TabsContent";
+
+export interface TabsTriggerProps
+  extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "disabled" | "value"> {
+  /** The value of the tab, unique in its tabs. */
+  value: string;
+  disabled?: boolean;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const TabsTrigger = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
+    { value, disabled = false, asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TabsContext), "Tabs", "TabsTrigger");
+    const controller = root.controller;
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("TabsTrigger", asChild, ref);
+    useUniqueValue(controller, "Tabs", "TabsTrigger", value);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"button">>(
+        controller.getTriggerProps(value, disabled),
+        rest,
+      ),
+      className: cn("wui-tabs__trigger", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={nameRef} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <button ref={nameRef} {...elementProps}>
+        {children}
+      </button>
+    );
+  }),
+  { displayName: "TabsTrigger" },
+);
+
+export interface TabsContentProps
+  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "value"> {
+  /** The value of the tab whose panel it is. */
+  value: string;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
+}
+
+export const TabsContent = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, TabsContentProps>(function TabsContent(
+    { value, asChild = false, children, className, ...rest },
+    ref,
+  ) {
+    const root = requireRoot(useContext(TabsContext), "Tabs", "TabsContent");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(value), rest),
+      className: cn("wui-tabs__content", className),
+    } as const;
+    return asChild ? (
+      <Slot ref={ref} {...elementProps}>
+        {children}
+      </Slot>
+    ) : (
+      <div ref={ref} {...elementProps}>
+        {children}
+      </div>
+    );
+  }),
+  { displayName: "TabsContent" },
+);

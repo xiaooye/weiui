@@ -1,91 +1,75 @@
-import { Fragment, forwardRef, type HTMLAttributes, type ReactNode } from "react";
+// Generated from packages/core/src/blueprint/components/skeleton.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated 041d1bac6db9c4f0
+import { cssLength, semanticPart } from "@weiui/core";
+import { type ComponentPropsWithoutRef, Fragment, forwardRef, type ReactNode } from "react";
 import { cn } from "../../utils/cn";
 
-export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
-  /** Shape variant. @default "rect" */
+/**
+ * Where content is still loading: one block, or `count` of them; its content once `visible` is
+ * off.
+ */
+export interface SkeletonProps
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "children" | "count" | "height" | "variant" | "visible" | "width"
+  > {
+  /** Its shape. */
   variant?: "text" | "circle" | "rect";
-  /**
-   * When `visible` is false, renders `children` instead of the skeleton —
-   * convenient for `<Skeleton visible={loading}>actual content</Skeleton>`.
-   * Defaults to `true`.
-   */
+  /** Shown while on; the content stands in its place once it is off. */
   visible?: boolean;
-  /** CSS width. Accepts a number (px) or any CSS length. Maps to `inline-size`. */
+  /** Its inline size: any CSS length, or a number of pixels. */
   width?: string | number;
-  /** CSS height. Accepts a number (px) or any CSS length. Maps to `block-size`. */
+  /** Its block size: any CSS length, or a number of pixels. */
   height?: string | number;
-  /** Render `count` identical skeleton blocks (stacked). Defaults to 1. */
+  /** How many blocks, one above another. */
   count?: number;
-  /** Content rendered in place of the skeleton when `visible` is false. */
   children?: ReactNode;
 }
 
-function toCssLength(v: string | number | undefined): string | undefined {
-  if (v == null) return undefined;
-  return typeof v === "number" ? `${v}px` : v;
-}
-
-export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
-  (
+/**
+ * Where content is still loading: one block, or `count` of them; its content once `visible` is
+ * off.
+ */
+export const Skeleton = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLDivElement, SkeletonProps>(function Skeleton(
     {
       variant = "rect",
       visible = true,
       width,
       height,
       count = 1,
-      style,
       children,
       className,
-      ...props
+      style,
+      ...rest
     },
     ref,
-  ) => {
-    if (!visible) return <>{children}</>;
-
-    const mergedStyle = {
-      inlineSize: toCssLength(width),
-      blockSize: toCssLength(height),
-      ...style,
-    };
-
-    if (count <= 1) {
-      return (
-        <div
-          ref={ref}
-          aria-hidden="true"
-          className={cn(
-            "wui-skeleton",
-            variant === "text" && "wui-skeleton--text",
-            variant === "circle" && "wui-skeleton--circle",
-            className,
-          )}
-          style={mergedStyle}
-          {...props}
-        />
-      );
-    }
-
-    // Render N siblings. Only attach the ref to the first; forwardRef contract
-    // preserves single-ref semantics. Consumers needing per-item refs should
-    // map over their own data.
-    const items = Array.from({ length: count }, (_, i) => (
-      <div
-        // biome-ignore lint/suspicious/noArrayIndexKey: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-        key={i}
-        ref={i === 0 ? ref : undefined}
-        aria-hidden="true"
-        className={cn(
-          "wui-skeleton",
-          variant === "text" && "wui-skeleton--text",
-          variant === "circle" && "wui-skeleton--circle",
-          className,
-        )}
-        style={mergedStyle}
-        {...props}
-      />
-    ));
-
-    return <Fragment>{items}</Fragment>;
-  },
+  ) {
+    const inlineSizeStyle = cssLength(width);
+    const blockSizeStyle = cssLength(height);
+    return !visible
+      ? children
+      : Array.from({ length: count }, (_, at) => at + 1).map((line) => (
+          <Fragment key={line}>
+            <div
+              ref={ref}
+              {...semanticPart("skeleton", "root")}
+              {...rest}
+              aria-hidden="true"
+              style={{
+                ...style,
+                ...(inlineSizeStyle === undefined ? {} : { inlineSize: inlineSizeStyle }),
+                ...(blockSizeStyle === undefined ? {} : { blockSize: blockSizeStyle }),
+              }}
+              className={cn(
+                "wui-skeleton",
+                variant === "text" && "wui-skeleton--text",
+                variant === "circle" && "wui-skeleton--circle",
+                className,
+              )}
+            />
+          </Fragment>
+        ));
+  }),
+  { displayName: "Skeleton" },
 );
-Skeleton.displayName = "Skeleton";

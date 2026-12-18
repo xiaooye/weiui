@@ -1560,3 +1560,27 @@ export function parseMarkdown(text: string, settings: MarkdownSettings = {}): re
   stream.append(sanitizeSource(text));
   return stream.blocks();
 }
+
+/* ── Rendering helpers ─────────────────────────────────────────────────────────────────────── */
+
+/** A table column's alignment, for its cells' `text-align`: `undefined` when it has none. */
+export function tableCellAlign(table: TableBlock, column: number): TableAlign {
+  return table.align[column];
+}
+
+/** The fence's code as one text, its lines joined: what a code block shows and copies. */
+export function fenceCode(block: CodeFenceBlock): string {
+  return block.lines.join("\n");
+}
+
+/**
+ * The text of a tight list's item that is one paragraph, rendered in the item without a
+ * paragraph around it; `undefined` for any other item, whose blocks render as they are.
+ */
+export function tightItemInlines(
+  list: ListBlock,
+  item: ListItem,
+): readonly InlineNode[] | undefined {
+  const [only, ...rest] = item.blocks;
+  return list.tight && rest.length === 0 && only?.kind === "paragraph" ? only.inlines : undefined;
+}

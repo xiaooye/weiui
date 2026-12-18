@@ -1,4 +1,10 @@
 import { semanticPart, type WeiDOMProps, type WeiUIEvent } from "../dom";
+import {
+  type InputNumberStrings,
+  inputNumberStrings,
+  type LocalizedOptions,
+  localized,
+} from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import {
@@ -23,12 +29,12 @@ export interface InputNumberState {
   draft: string | null;
 }
 
-export interface InputNumberOptions {
+export interface InputNumberOptions extends LocalizedOptions<InputNumberStrings> {
   id: string;
-  /** @default -Infinity */
-  min?: Live<number>;
-  /** @default Infinity */
-  max?: Live<number>;
+  /** No bound below while it gives none. @default -Infinity */
+  min?: Live<number | undefined>;
+  /** No bound above while it gives none. @default Infinity */
+  max?: Live<number | undefined>;
   /** How far the arrow keys and the triggers move the number. @default 1 */
   step?: Live<number>;
   /** The number at first, when the control holds it itself. @default 0 */
@@ -42,12 +48,22 @@ export interface InputNumberOptions {
   /** Called with the number an interaction asks for, kept within bounds. */
   onValueChange?: (value: number) => void;
   disabled?: Live<boolean>;
-  /** The BCP 47 locale the number is formatted for. @default "en-US" */
-  locale?: Live<string | undefined>;
   /** How the number is formatted: `Intl.NumberFormat`'s options. None shows the plain number. */
   formatOptions?: Live<Intl.NumberFormatOptions | undefined>;
   /** The words for a number, for `aria-valuetext`; none uses the formatted number, if formatted. */
   formatValueText?: (value: number) => string | undefined;
+  /**
+   * Names the spin button; `null` when a `<label>` for its input names it (a field's, through
+   * `inputId`). @default the strings table's `inputNumber.label`
+   */
+  label?: Live<string | null | undefined>;
+  /**
+   * The IDs of the elements that name the spin button: given, it is named by them alone, and not
+   * by `label`.
+   */
+  labelledBy?: Live<string | undefined>;
+  /** The input's ID, for a `<label>` to name it by (a field's). @default derived from `id` */
+  inputId?: Live<string | undefined>;
 }
 
 export interface InputNumberController extends Controller<InputNumberState> {
@@ -69,6 +85,11 @@ export interface InputNumberController extends Controller<InputNumberState> {
   input(text: string): void;
   /** Typing is over: the field shows the number again, formatted. */
   endEditing(): void;
+  /**
+   * Goes back to the first number (`defaultValue`), as its form's reset does, and drops what was
+   * being typed. A number the owner holds stays the owner's: the first number is only asked for.
+   */
+  reset(): void;
   getRootProps(): WeiDOMProps;
   getInputProps(): WeiDOMProps;
   getIncrementTriggerProps(): WeiDOMProps;
@@ -85,12 +106,35 @@ function isWholeNumber(text: string): boolean {
   return Number.isFinite(Number(text));
 }
 
+/**
+ * The keyboard a number field asks for: whole numbers get the digits alone (`numeric`); a step
+ * with a fraction, or a format that writes one in `locale`, gets the locale's decimal separator
+ * too (`decimal`). The field stays `type="text"`: a number input would reformat what is typed.
+ */
+export function numberInputMode(
+  step: number,
+  formatOptions: Intl.NumberFormatOptions | undefined,
+  locale: string,
+): "numeric" | "decimal" {
+  if (!Number.isInteger(step)) return "decimal";
+  if (formatOptions === undefined) return "numeric";
+  const { maximumFractionDigits } = new Intl.NumberFormat(locale, formatOptions).resolvedOptions();
+  return (maximumFractionDigits ?? 0) > 0 ? "decimal" : "numeric";
+}
+
 export function createInputNumberController(options: InputNumberOptions): InputNumberController {
   const ids = createIds("input-number", options.id);
-  const min = () => live(options.min ?? -Infinity);
-  const max = () => live(options.max ?? Infinity);
+  const text = localized(inputNumberStrings, options);
+  const min = () => live(options.min) ?? -Infinity;
+  const max = () => live(options.max) ?? Infinity;
   const step = () => live(options.step ?? 1);
   const disabled = () => live(options.disabled ?? false);
+  /** The spin button's own name: none while it is named by reference or by its `<label>`. */
+  const ownName = () => {
+    if (live(options.labelledBy) !== undefined) return undefined;
+    const label = live(options.label);
+    return label === null ? undefined : (label ?? text.strings().label);
+  };
   const store = createStore<InputNumberState>({ value: options.defaultValue ?? 0, draft: null });
   const getValue = () => options.value?.() ?? store.getState().value;
   const clampToRange = (value: number) => clamp(value, min(), max());
@@ -102,7 +146,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
   const format = (value: number) => {
     const formatOptions = live(options.formatOptions);
     if (formatOptions === undefined) return String(value);
-    const locale = live(options.locale) ?? "en-US";
+    const locale = text.locale();
     if (formatter?.locale !== locale || formatter.options !== formatOptions)
       formatter = {
         locale,
@@ -180,6 +224,7 @@ export function createInputNumberController(options: InputNumberOptions): InputN
     decrement: (steps = 1) => increment(-steps),
     input,
     endEditing: () => update({ draft: null }),
+    reset: () => commit(options.defaultValue ?? 0, null),
     getRootProps: () => ({
       attributes: {
         ...semanticPart("input-number", "root"),
@@ -195,11 +240,13 @@ export function createInputNumberController(options: InputNumberOptions): InputN
         attributes: {
           ...semanticPart("input-number", "input", { disabled: disabled() }),
           type: "text",
-          inputmode: "decimal",
+          inputmode: numberInputMode(step(), live(options.formatOptions), text.locale()),
           value: store.getState().draft ?? format(value),
           disabled: disabled(),
+          id: live(options.inputId) ?? ids.part("input"),
           role: "spinbutton",
-          "aria-label": "Number input",
+          "aria-labelledby": live(options.labelledBy),
+          "aria-label": ownName(),
           "aria-valuenow": value,
           "aria-valuemin": Number.isFinite(min()) ? min() : undefined,
           "aria-valuemax": Number.isFinite(max()) ? max() : undefined,
@@ -217,11 +264,11 @@ export function createInputNumberController(options: InputNumberOptions): InputN
       };
     },
     getIncrementTriggerProps: () =>
-      trigger("incrementTrigger", "Increment", disabled() || getValue() >= max(), () =>
+      trigger("incrementTrigger", text.strings().increment, disabled() || getValue() >= max(), () =>
         increment(1),
       ),
     getDecrementTriggerProps: () =>
-      trigger("decrementTrigger", "Decrement", disabled() || getValue() <= min(), () =>
+      trigger("decrementTrigger", text.strings().decrement, disabled() || getValue() <= min(), () =>
         increment(-1),
       ),
   };

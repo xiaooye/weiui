@@ -1,17 +1,20 @@
 import type { CollectionItem } from "../collection";
 import {
   isPartElement,
+  type PartElement,
   partSelector,
   semanticPart,
   type WeiDOMProps,
   type WeiUIEvent,
 } from "../dom";
+import { type LocalizedOptions, localized, type TransferStrings, transferStrings } from "../i18n";
 import { createIds } from "../ids";
 import { createStore } from "../store";
 import { createItemMatcher, type ListboxFilter, labelContains } from "./combobox";
 import { baseController, type Controller, keyIs, type Live, live, prevent } from "./shared";
 
 const component = "transfer";
+const listSelector = partSelector(component, "list");
 const EMPTY: readonly string[] = [];
 const NO_ITEMS: readonly never[] = [];
 
@@ -37,13 +40,17 @@ export interface TransferChangeDetails<Item extends CollectionItem = CollectionI
   readonly target: Item[];
 }
 
-export interface TransferOptions<Item extends CollectionItem = CollectionItem> {
+export interface TransferOptions<Item extends CollectionItem = CollectionItem>
+  extends LocalizedOptions<TransferStrings> {
   /** The transfer's ID; its parts' IDs are derived from it. */
   id: string;
   /** Every item, on either side. An item is on the target side while its value is a target value. */
   sourceItems: Live<readonly Item[]>;
-  /** Items that may be on the target side without being among `sourceItems`. */
-  targetItems?: Live<readonly Item[]>;
+  /**
+   * Items that may be on the target side without being among `sourceItems`. While the transfer
+   * holds its own target values and is given no `defaultTargetValues`, they start on the target side.
+   */
+  targetItems?: Live<readonly Item[] | undefined>;
   /** The owner's target values, for an owner that holds them: while this returns a list, it rules. */
   targetValues?: () => readonly string[] | undefined;
   /** The target values at first, while the transfer holds its own. */
@@ -55,10 +62,13 @@ export interface TransferOptions<Item extends CollectionItem = CollectionItem> {
    * @default labelContains
    */
   filter?: () => ListboxFilter<Item> | undefined;
-  /** The source list's heading, which also names its select-all box and search. @default "Available" */
-  sourceTitle?: Live<string>;
-  /** The target list's heading. @default "Selected" */
-  targetTitle?: Live<string>;
+  /**
+   * The source list's heading, which also names its select-all box and search. @default the
+   * strings table's `transfer.sourceTitle`
+   */
+  sourceTitle?: Live<string | undefined>;
+  /** The target list's heading. @default the strings table's `transfer.targetTitle` */
+  targetTitle?: Live<string | undefined>;
 }
 
 export interface TransferController<Item extends CollectionItem = CollectionItem>
@@ -99,30 +109,29 @@ export interface TransferController<Item extends CollectionItem = CollectionItem
   getMoveTriggerProps(from: TransferSide, which: TransferMove): WeiDOMProps;
 }
 
-const MOVE_LABELS: Readonly<Record<TransferSide, Readonly<Record<TransferMove, string>>>> = {
-  source: { all: "Move all to target", checked: "Move selected to target" },
-  target: { all: "Move all to source", checked: "Move selected to source" },
-};
-const LIST_LABELS: Readonly<Record<TransferSide, string>> = {
-  source: "Available items",
-  target: "Selected items",
-};
-
 export function createTransferController<Item extends CollectionItem>(
   options: TransferOptions<Item>,
 ): TransferController<Item> {
   const ids = createIds(component, options.id);
   const store = createStore<TransferState>({
-    targetValues: options.defaultTargetValues ?? EMPTY,
+    targetValues:
+      options.defaultTargetValues ?? live(options.targetItems)?.map((item) => item.value) ?? EMPTY,
     checked: { source: EMPTY, target: EMPTY },
     search: { source: "", target: "" },
     focused: { source: 0, target: 0 },
   });
   const targetValues = () => options.targetValues?.() ?? store.getState().targetValues;
+  const text = localized(transferStrings, options);
   const title = (side: TransferSide) =>
     side === "source"
-      ? live(options.sourceTitle ?? "Available")
-      : live(options.targetTitle ?? "Selected");
+      ? live(options.sourceTitle) || text.strings().sourceTitle
+      : live(options.targetTitle) || text.strings().targetTitle;
+  const moveLabel = (from: TransferSide, which: TransferMove) => {
+    const strings = text.strings();
+    if (from === "source")
+      return which === "all" ? strings.moveAllToTarget : strings.moveSelectedToTarget;
+    return which === "all" ? strings.moveAllToSource : strings.moveSelectedToSource;
+  };
 
   // Every part asks for its list as it renders: the lists are worked out once per change.
   let pooled:
@@ -130,7 +139,8 @@ export function createTransferController<Item extends CollectionItem>(
     | undefined;
   const pool = () => {
     const source = live(options.sourceItems);
-    const extra = options.targetItems === undefined ? NO_ITEMS : live(options.targetItems);
+    // An accessor that gives none (a runtime's prop left unset) is no extra items.
+    const extra = live(options.targetItems) ?? NO_ITEMS;
     if (pooled?.source !== source || pooled.extra !== extra) {
       const map = new Map<string, Item>();
       for (const item of source) map.set(item.value, item);
@@ -274,7 +284,7 @@ export function createTransferController<Item extends CollectionItem>(
         ...semanticPart(component, "root"),
         id: ids.root,
         role: "group",
-        "aria-label": "Transfer list",
+        "aria-label": text.strings().label,
       },
     }),
     getPanelProps: (side) => ({
@@ -287,7 +297,7 @@ export function createTransferController<Item extends CollectionItem>(
           ...semanticPart(component, "selectAll"),
           "data-side": side,
           type: "checkbox",
-          "aria-label": `Select all ${title(side).toLowerCase()}`,
+          "aria-label": text.strings().selectAll(title(side)),
           checked: state === true,
           disabled: movable(side).length === 0,
         },
@@ -300,7 +310,7 @@ export function createTransferController<Item extends CollectionItem>(
         ...semanticPart(component, "search"),
         "data-side": side,
         type: "text",
-        "aria-label": `Search ${title(side).toLowerCase()}`,
+        "aria-label": text.strings().search(title(side)),
         value: store.getState().search[side],
       },
     }),
@@ -313,7 +323,7 @@ export function createTransferController<Item extends CollectionItem>(
           "data-side": side,
           id: ids.part(`${side}-list`),
           role: "listbox",
-          "aria-label": LIST_LABELS[side],
+          "aria-label": side === "source" ? text.strings().sourceList : text.strings().targetList,
           "aria-multiselectable": "true",
           "aria-activedescendant": focused === undefined ? undefined : itemId(side, focused),
           tabindex: 0,
@@ -333,9 +343,16 @@ export function createTransferController<Item extends CollectionItem>(
           id: item === undefined ? undefined : itemId(side, item),
           role: "option",
           "aria-selected": isChecked,
+          "aria-disabled": disabled || undefined,
         },
         listeners: {
           click: (event) => {
+            // The item pressed is the list's active one, and the list takes focus, as the arrow
+            // keys would leave it.
+            focusItem(side, index);
+            const at = event.currentTarget as Partial<PartElement> | null | undefined;
+            const list = typeof at?.closest === "function" ? at.closest(listSelector) : null;
+            (list as Partial<PartElement> | null)?.focus?.();
             // A press on the item's own box: its change has toggled the item already.
             if (isItemCheckbox(event.target)) return;
             if (item !== undefined) toggle(side, item.value);
@@ -351,11 +368,14 @@ export function createTransferController<Item extends CollectionItem>(
           type: "checkbox",
           checked: item !== undefined && checked(side).includes(item.value),
           disabled: item?.disabled ?? false,
-          tabindex: -1,
+          // A picture of the item's state, not a control of its own: an option holds nothing that
+          // takes focus. A press on it is the item's.
+          inert: true,
           "aria-hidden": "true",
         },
         listeners: {
           change: () => {
+            focusItem(side, index);
             if (item !== undefined) toggle(side, item.value);
           },
         },
@@ -371,7 +391,7 @@ export function createTransferController<Item extends CollectionItem>(
           "data-move": which,
           type: "button",
           disabled,
-          "aria-label": MOVE_LABELS[from][which],
+          "aria-label": moveLabel(from, which),
         },
         listeners: {
           click: () => {

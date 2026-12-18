@@ -39,10 +39,36 @@ describe("Menu", () => {
     expect(document.body.contains(menu)).toBe(true);
   });
 
-  it("applies floating styles (position: absolute) on MenuContent", async () => {
+  it("places MenuContent where Core measures it (position: fixed) with no anchor positioning", async () => {
     render(<TestMenu />);
     await userEvent.setup().click(screen.getByText("Actions"));
-    expect(screen.getByRole("menu").style.position).toBe("absolute");
+    expect(screen.getByRole("menu").style.position).toBe("fixed");
+  });
+
+  it("labels a group by the MenuLabel inside it, and walks the group's items with the rest", async () => {
+    render(
+      <Menu>
+        <MenuTrigger>Edit</MenuTrigger>
+        <MenuContent>
+          <MenuItem>Undo</MenuItem>
+          <MenuGroup>
+            <MenuLabel>Clipboard</MenuLabel>
+            <MenuItem>Copy</MenuItem>
+            <MenuItem>Paste</MenuItem>
+          </MenuGroup>
+          <MenuLabel>Loose</MenuLabel>
+        </MenuContent>
+      </Menu>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByText("Edit"));
+    expect(screen.getByRole("group", { name: "Clipboard" })).toBeInTheDocument();
+    expect(screen.getByText("Loose")).not.toHaveAttribute("id");
+    expect(screen.getByText("Undo")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Copy")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByText("Paste")).toHaveFocus();
   });
 
   it("skips disabled items during ArrowDown navigation", async () => {

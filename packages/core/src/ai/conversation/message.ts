@@ -13,12 +13,13 @@ import {
   live,
   updateStore,
 } from "../../controllers/shared";
-import { semanticPart, type WeiDOMProps } from "../../dom";
+import { mergeDOMProps, semanticPart, type WeiDOMProps } from "../../dom";
 import { createIds } from "../../ids";
 import { createStore } from "../../store";
 import { type AnnounceMode, announceThrough } from "../announcer";
 import type { MessagePart, MessageRole, MessageStatus } from "../model";
 import { type AiControllerOptions, aiTextFor } from "../options";
+import type { MessageListController } from "./message-list";
 
 export interface MessageState {
   status: MessageStatus;
@@ -35,6 +36,13 @@ export interface MessageOptions extends AiControllerOptions {
   error?: Live<{ message: string } | undefined>;
   /** The list's announce mode (§4.2). @default "status" */
   announce?: Live<AnnounceMode>;
+  /**
+   * The list it is in: its root carries the list's props for its place (`index`), and `placed`
+   * asks the list whether it arrived live.
+   */
+  list?: Live<MessageListController | undefined>;
+  /** Its place among the list's loaded messages, from 0. */
+  index?: Live<number | undefined>;
 }
 
 export interface MessageController extends Controller<MessageState> {
@@ -46,6 +54,17 @@ export interface MessageController extends Controller<MessageState> {
    * `syncStatus`.
    */
   arrived(): void;
+  /**
+   * Once on the page, in its list: registers its ID with the list (WUI202 for one ID twice) and,
+   * when the list says a message at its place arrived live, tells the list (`messageAppended`)
+   * and says so itself (`arrived`). Gives back the unregister.
+   */
+  placed(): () => void;
+  /**
+   * Calls `listener` once the message has arrived live — at once when it already has (the text
+   * inside it, spoken whole in the `"sentences"` and `"complete"` modes). Gives back the stop.
+   */
+  whenArrived(listener: () => void): () => void;
   /** The author's name as shown and read. */
   getAuthorName(): string;
   /** The visible text for `pending`, `stopped` and `error`; `undefined` otherwise. */
@@ -69,6 +88,7 @@ export function createMessageController(options: MessageOptions): MessageControl
   const store = createStore<MessageState>({ status: live(options.status ?? "complete") });
   let baseline = true;
   let arrivedOnce = false;
+  const listeners = new Set<() => void>();
 
   const role = () => live(options.role);
 
@@ -106,6 +126,22 @@ export function createMessageController(options: MessageOptions): MessageControl
     return name === undefined || name === "" ? text(`message.author.${role()}`) : name;
   };
 
+  const arrived = () => {
+    // Before or after the baseline (a binding may sync the status first): once, at mount.
+    if (arrivedOnce) return;
+    arrivedOnce = true;
+    baseline = false;
+    speak(undefined, store.getState().status);
+    for (const listener of [...listeners]) listener();
+    listeners.clear();
+  };
+
+  const place = () => {
+    const list = live(options.list);
+    const index = live(options.index);
+    return list === undefined || index === undefined ? undefined : { list, index };
+  };
+
   return {
     ...baseController(store),
     syncStatus(status) {
@@ -118,12 +154,27 @@ export function createMessageController(options: MessageOptions): MessageControl
       updateStore(store, { status });
       speak(before, status);
     },
-    arrived() {
-      // Before or after the baseline (a binding may sync the status first): once, at mount.
-      if (arrivedOnce) return;
-      arrivedOnce = true;
-      baseline = false;
-      speak(undefined, store.getState().status);
+    arrived,
+    placed() {
+      const list = live(options.list);
+      if (list === undefined) return () => {};
+      const unregister = list.register(ids.root);
+      const at = place();
+      if (at?.list.arrival(at.index)) {
+        at.list.messageAppended(role());
+        arrived();
+      }
+      return unregister;
+    },
+    whenArrived(listener) {
+      if (arrivedOnce) {
+        listener();
+        return () => {};
+      }
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
     getAuthorName,
     getStatusText: () => {
@@ -134,7 +185,8 @@ export function createMessageController(options: MessageOptions): MessageControl
     },
     getRootProps: () => {
       const status = store.getState().status;
-      return {
+      const at = place();
+      const own: WeiDOMProps = {
         attributes: {
           ...semanticPart("message", "root", { state: status }),
           id: ids.root,
@@ -143,6 +195,7 @@ export function createMessageController(options: MessageOptions): MessageControl
           "aria-busy": status === "streaming" ? "true" : undefined,
         },
       };
+      return at === undefined ? own : mergeDOMProps(own, at.list.getItemProps(at.index));
     },
     getAuthorProps: () => ({
       attributes: { ...semanticPart("message", "author"), id: ids.part("author") },

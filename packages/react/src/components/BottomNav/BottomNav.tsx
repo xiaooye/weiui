@@ -1,90 +1,159 @@
+// Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated f10c741e5e61acb3
 "use client";
-import { createContext, forwardRef, type HTMLAttributes, type ReactNode, useContext } from "react";
+import { semanticPart } from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
+import { useAccessibleNameRef } from "../../headless/hooks/use-diagnostics";
+import { Slot } from "../../headless/utils/slot";
+import { useStrings } from "../../provider/WeiUIProvider";
 import { cn } from "../../utils/cn";
 
-interface BottomNavContextValue {
-  value?: string;
-  onValueChange?: (value: string) => void;
-  showLabels: "always" | "active" | "never";
-}
+/** What BottomNav gives the parts inside it. */
+const BottomNavContext = /* @__PURE__ */ createContext<{
+  readonly value: string | undefined;
+  readonly setValue: (next: string) => void;
+} | null>(null);
 
-const BottomNavContext = createContext<BottomNavContextValue | null>(null);
-
-export interface BottomNavProps extends HTMLAttributes<HTMLElement> {
-  /** Bottom-nav items — typically BottomNavItem. */
-  children: ReactNode;
-  /** Controlled active item value. */
-  value?: string;
-  /** Called when a BottomNavItem with a `value` prop is clicked. */
-  onValueChange?: (value: string) => void;
-  /** Label display mode. `always` (default), `active` (only active item shows label), `never`. */
+export interface BottomNavProps
+  extends Omit<
+    ComponentPropsWithoutRef<"nav">,
+    "asChild" | "children" | "defaultValue" | "onValueChange" | "showLabels" | "value"
+  > {
+  /** When the items show their labels. */
   showLabels?: "always" | "active" | "never";
-}
-
-export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(
-  ({ className, children, value, onValueChange, showLabels = "always", ...props }, ref) => (
-    <BottomNavContext.Provider value={{ value, onValueChange, showLabels }}>
-      <nav
-        ref={ref}
-        className={cn("wui-bottom-nav", className)}
-        data-show-labels={showLabels}
-        aria-label="Bottom navigation"
-        {...props}
-      >
-        {children}
-      </nav>
-    </BottomNavContext.Provider>
-  ),
-);
-BottomNav.displayName = "BottomNav";
-
-export interface BottomNavItemProps extends HTMLAttributes<HTMLButtonElement> {
-  /** Marks the item as the current page. Applies active styling and sets aria-current. */
-  active?: boolean;
-  /** Icon node rendered above the label. */
-  icon?: ReactNode;
-  /** Text label rendered below the icon. */
-  label: string;
-  /** Value for controlled BottomNav `onValueChange`. When provided, parent drives `active`. */
+  /** The value of the current page's item. With `onValueChange`, the owner holds it. */
   value?: string;
-  /** Badge slot (e.g. a number or dot indicator). */
-  badge?: ReactNode;
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  children?: ReactNode;
+  /**
+   * Render the single child element in place of this part's own element, with the part's props
+   * merged onto it; what the part would render inside it is the child's own.
+   */
+  asChild?: boolean;
 }
 
-export const BottomNavItem = forwardRef<HTMLButtonElement, BottomNavItemProps>(
-  ({ active, icon, label, value, badge, className, onClick, ...props }, ref) => {
-    const ctx = useContext(BottomNavContext);
-    const resolvedActive = active ?? (ctx?.value !== undefined && ctx.value === value);
+export const BottomNav = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLElement, BottomNavProps>(function BottomNav(
+    {
+      showLabels = "always",
+      value,
+      defaultValue,
+      onValueChange,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
+    ref,
+  ) {
+    const { strings: bottomNavStrings } = useStrings("bottomNav");
+    const [ownValue, setOwnValue] = useState(defaultValue);
+    const elementProps = {
+      ...semanticPart("bottom-nav", "root"),
+      "aria-label": bottomNavStrings?.label,
+      ...rest,
+      "data-show-labels": showLabels,
+      className: cn("wui-bottom-nav", className),
+    } as const;
+    return (
+      <BottomNavContext.Provider
+        value={{
+          value: value ?? ownValue,
+          setValue: (next: string) => {
+            setOwnValue(next);
+            onValueChange?.(next);
+          },
+        }}
+      >
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <nav ref={ref} {...elementProps}>
+            {children}
+          </nav>
+        )}
+      </BottomNavContext.Provider>
+    );
+  }),
+  { displayName: "BottomNav" },
+);
+
+/** A page: a button named by its label, its icon and badge drawn only. */
+export interface BottomNavItemProps
+  extends Omit<
+    ComponentPropsWithoutRef<"button">,
+    "active" | "badge" | "children" | "icon" | "label" | "value"
+  > {
+  /** Its name. */
+  label: string;
+  /** Which page it is. */
+  value?: string;
+  /** Whether it is the current page. Default: whether its value is the nav's. */
+  active?: boolean;
+  /** The content of its `icon` slot. */
+  icon?: ReactNode;
+  /** The content of its `badge` slot. */
+  badge?: ReactNode;
+  children?: ReactNode;
+}
+
+/** A page: a button named by its label, its icon and badge drawn only. */
+export const BottomNavItem = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLButtonElement, BottomNavItemProps>(function BottomNavItem(
+    { label, value, active, icon, badge, children, className, ...rest },
+    ref,
+  ) {
+    const bottomNav = useContext(BottomNavContext);
+    const nameRef = useAccessibleNameRef<HTMLButtonElement>("BottomNavItem", false, ref);
     return (
       <button
-        ref={ref}
+        ref={nameRef}
         type="button"
-        className={cn("wui-bottom-nav__item", className)}
-        data-active={resolvedActive ? "" : undefined}
-        aria-current={resolvedActive ? "page" : undefined}
-        onClick={(e) => {
-          if (value !== undefined) ctx?.onValueChange?.(value);
-          onClick?.(e);
+        {...rest}
+        data-active={(active ?? (value != null && bottomNav?.value === value)) ? "" : undefined}
+        aria-current={
+          (active ?? (value != null && bottomNav?.value === value)) ? "page" : undefined
+        }
+        onClick={(event: ReactMouseEvent<HTMLButtonElement>) => {
+          rest.onClick?.(event);
+          if (event.defaultPrevented) return;
+          value != null ? bottomNav?.setValue(value) : undefined;
         }}
-        {...props}
+        className={cn("wui-bottom-nav__item", className)}
       >
-        {icon && (
+        {icon != null ? (
           <span className="wui-bottom-nav__icon-wrapper">
-            <span className="wui-bottom-nav__icon" aria-hidden="true">
+            <span aria-hidden="true" className="wui-bottom-nav__icon">
               {icon}
             </span>
-            {badge !== undefined && badge !== null && badge !== false && (
-              <span className="wui-bottom-nav__badge" aria-hidden="true">
+            {badge != null ? (
+              <span aria-hidden="true" className="wui-bottom-nav__badge">
                 {badge}
               </span>
-            )}
+            ) : null}
           </span>
-        )}
-        <span className="wui-bottom-nav__label" data-active={resolvedActive ? "" : undefined}>
+        ) : null}
+        <span
+          data-active={(active ?? (value != null && bottomNav?.value === value)) ? "" : undefined}
+          className="wui-bottom-nav__label"
+        >
           {label}
         </span>
       </button>
     );
-  },
+  }),
+  { displayName: "BottomNavItem" },
 );
-BottomNavItem.displayName = "BottomNavItem";

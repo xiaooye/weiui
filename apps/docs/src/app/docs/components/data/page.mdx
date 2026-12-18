@@ -15,6 +15,10 @@ DataTable, Charts, TreeView, Pagination, and Transfer for data-heavy interfaces.
 
 ## DataTable
 
+<Runtimes name="DataTable" />
+
+<RuntimeTabs component="DataTable" />
+
 Powered by `@tanstack/react-table` — sort, filter, paginate, and select rows.
 
 <Preview
@@ -145,26 +149,7 @@ const fetchSearch = (query: string) => console.log(query);
 />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| data | `TData[]` | — | Table data array |
-| columns | `ColumnDef<TData>[]` | — | Column definitions |
-| searchable | `boolean` | `false` | Shows global search input |
-| selectable | `boolean` | `false` | Enables row selection checkboxes |
-| pageSize | `number` | `10` | Rows per page |
-| pageSizeOptions | `number[]` | — | Shows a page-size dropdown |
-| loading | `boolean` | `false` | Shows skeleton rows while data is fetching |
-| emptyText | `string` | `"No results."` | Empty state message |
-| rowCount | `number` | — | Total row count (required for `manualPagination`) |
-| manualPagination | `boolean` | `false` | Delegate pagination to server |
-| manualSorting | `boolean` | `false` | Delegate sorting to server |
-| manualFiltering | `boolean` | `false` | Delegate global filter to server |
-| onPaginationChange | `OnChangeFn<PaginationState>` | — | Fires when page/pageSize changes |
-| onSortingChange | `OnChangeFn<SortingState>` | — | Fires when column sort changes |
-| onGlobalFilterChange | `OnChangeFn<string>` | — | Fires when the search box changes |
-| onRowSelectionChange | `OnChangeFn<RowSelectionState>` | — | Fires when row selection changes |
+<ApiReference component="DataTable" />
 
 ### Accessibility
 
@@ -219,24 +204,7 @@ const pieData = [
 <DonutChart data={pieData} title="Traffic (Donut)" />
 ```
 
-### Chart Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| data | `Record<string, unknown>[]` | — | Data array. When empty, the chart renders an `EmptyState` instead of the plot. |
-| dataKeys | `string[]` | — | Keys to chart (Bar/Line/Area/Radar) |
-| xKey | `string` | `"name"` | X-axis data key |
-| title | `ReactNode` | — | Chart title |
-| description | `ReactNode` | — | Chart description |
-| height | `number` | `300` | Chart height in px |
-| colors | `string[]` | design tokens | Custom color palette |
-| stacked | `boolean \| string` | — | BarChart/AreaChart: share a stackId across series. Pass a string to set a custom id. |
-| showBrush | `boolean` | — | BarChart/LineChart/AreaChart: render a Recharts `<Brush>` for zoom / pan. |
-| xAxisFormatter | `(value: unknown) => string` | — | Formatter for x-axis ticks (e.g. dates). |
-| yAxisFormatter | `(value: unknown) => string` | — | Formatter for y-axis ticks + tooltip values (e.g. currency, %). |
-| emptyState | `ReactNode` | default `EmptyState` | Replace the empty-data slot. |
-| legend | `ReactNode \| null` | `<Legend />` | Replace the default Recharts legend, or pass `null` to hide it. |
-| tooltip | `ReactNode \| null` | `<Tooltip />` | Replace the default Recharts tooltip, or pass `null` to hide it. |
+<ApiReference component="Chart" />
 
 ### Axis formatters
 
@@ -311,7 +279,7 @@ import { LineChart } from "@weiui/react/chart";
 
 ### Dark mode
 
-Axis tick labels, grid lines, and polar axes are wired to `var(--wui-color-muted-foreground)` / `var(--wui-color-border)`, so they flip automatically when the theme switches to `data-theme="dark"`. No chart-specific dark CSS is required.
+Axis tick labels, grid lines, and polar axes are wired to `var(--wui-color-muted-foreground)` / `var(--wui-color-border)`, so they flip automatically when the theme switches to the `.dark` class. No chart-specific dark CSS is required.
 
 ### Accessibility
 
@@ -331,6 +299,10 @@ Bar / Line / Area chart entrance and tween animations are wrapped in `@media (pr
 ---
 
 ## TreeView
+
+<Runtimes name="TreeView" />
+
+<RuntimeTabs component="TreeView" />
 
 Recursive tree with expand/collapse, keyboard navigation, and selection.
 
@@ -356,7 +328,7 @@ const nodes: TreeNode[] = [
   { id: "package.json", label: "package.json" },
 ];
 
-<TreeView nodes={nodes} onSelect={(id) => console.log(id)} />
+<TreeView nodes={nodes} onSelectedChange={(id) => console.log(id)} />
 ```
 
 ### Controlled expanded state
@@ -374,20 +346,11 @@ const [expanded, setExpanded] = useState<string[]>(["src"]);
   nodes={nodes}
   expanded={expanded}
   onExpandedChange={setExpanded}
-  onSelect={(id) => console.log(id)}
+  onSelectedChange={(id) => console.log(id)}
 />
 ```
 
-### Props
-
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| nodes | `TreeNode[]` | — | Tree data structure |
-| selected | `string` | — | Currently selected node ID |
-| expanded | `string[]` | — | Controlled list of expanded node IDs |
-| defaultExpanded | `string[]` | `[]` | Initially expanded node IDs (uncontrolled) |
-| onExpandedChange | `(ids: string[]) => void` | — | Fires when a branch toggles |
-| onSelect | `(id: string) => void` | — | Selection callback |
+<ApiReference component="TreeView" />
 
 ### Accessibility
 
@@ -399,6 +362,10 @@ const [expanded, setExpanded] = useState<string[]>(["src"]);
 ---
 
 ## Pagination
+
+<Runtimes name="Pagination" />
+
+<RuntimeTabs component="Pagination" />
 
 Paginate long lists with ellipsis for large page counts. Works standalone or paired with `<DataTable manualPagination>` for server-driven tables.
 
@@ -418,12 +385,7 @@ const [page, setPage] = useState(3);
 
 ### Pagination props
 
-| Prop            | Type                            | Default  | Description                          |
-|-----------------|---------------------------------|----------|--------------------------------------|
-| `page`          | `number`                        | —        | Current 1-indexed page               |
-| `totalPages`    | `number`                        | —        | Total page count                     |
-| `onPageChange`  | `(page: number) => void`        | —        | Page change handler                  |
-| `siblingCount`  | `number`                        | `1`      | Pages shown around the current one   |
+<ApiReference component="Pagination" />
 
 ### Pagination accessibility
 
@@ -435,6 +397,10 @@ const [page, setPage] = useState(3);
 ---
 
 ## Transfer
+
+<Runtimes name="Transfer" />
+
+<RuntimeTabs component="Transfer" />
 
 Dual-list with items moved between a source and target. Use for multi-select when both the pool and the selection must stay visible (permissions, playlist, feature pickers).
 
@@ -479,14 +445,7 @@ const [selected, setSelected] = useState<string[]>(["react"]);
 
 ### Transfer props
 
-| Prop                    | Type                               | Default       | Description                                            |
-|-------------------------|------------------------------------|---------------|--------------------------------------------------------|
-| `sourceItems`           | `TransferItem[]`                   | —             | Full set of items available                            |
-| `targetItems`           | `TransferItem[]`                   | `[]`          | Initial items on the target side (uncontrolled only)   |
-| `targetValues`          | `string[]`                         | —             | Controlled target values                               |
-| `onTargetValuesChange`  | `(values, { source, target }) => void` | —         | Fires when target changes, with both lists after it    |
-| `sourceTitle`           | `string`                           | `"Available"` | Heading over source list                               |
-| `targetTitle`           | `string`                           | `"Selected"`  | Heading over target list                               |
+<ApiReference component="Transfer" />
 
 ### Transfer accessibility
 

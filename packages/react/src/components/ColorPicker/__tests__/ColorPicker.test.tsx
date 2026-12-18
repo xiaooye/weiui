@@ -11,11 +11,16 @@ describe("ColorPicker", () => {
     expect(screen.getByLabelText("Color value (hex or oklch)")).toBeInTheDocument();
   });
 
-  it("typing a hex calls onChange", () => {
+  it("a hex typed in sets the color once Enter commits it, not while it is typed", async () => {
+    const user = userEvent.setup();
     const onChange = vi.fn();
     render(<ColorPicker defaultValue="#000000" onValueChange={onChange} />);
     const input = screen.getByLabelText("Color value (hex or oklch)") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "#112233" } });
+    await user.clear(input);
+    await user.type(input, "#112233");
+    expect(input.value).toBe("#112233");
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledWith("#112233");
   });
 

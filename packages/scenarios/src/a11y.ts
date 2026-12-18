@@ -44,6 +44,14 @@ export function roleOf(element: Element): string | undefined {
       return "navigation";
     case "main":
       return "main";
+    case "header":
+    case "footer":
+      // A page's own header and footer, not one inside a sectioning element or `main`.
+      return element.parentElement?.closest("article, aside, main, nav, section") === null
+        ? tag === "header"
+          ? "banner"
+          : "contentinfo"
+        : undefined;
     case "output":
       return "status";
     case "hr":
@@ -387,6 +395,36 @@ export function tabbables(root: ParentNode): HTMLElement[] {
   positive.sort((left, right) => left.tabIndex - right.tabIndex);
   return [...positive, ...all.filter((element) => element.tabIndex === 0)];
 }
+
+/**
+ * The order Tab moves focus in: `tabbables`, where a group of native radios (one `name`, one
+ * form) is one stop, as in a browser — its checked radio; with none checked, its first, going
+ * either way (WAI-ARIA APG, Radio Group; Chromium and Firefox do so, WebKit takes the last going
+ * back); or the radio focus is on (`from`), so Tab leaves it.
+ */
+export function tabOrder(root: ParentNode, options: { from?: Element | null } = {}): HTMLElement[] {
+  const order = tabbables(root);
+  const groups = new Map<string, HTMLInputElement[]>();
+  const forms = new Map<HTMLFormElement | null, number>();
+  for (const element of order) {
+    if (!isRadio(element) || element.name === "") continue;
+    if (!forms.has(element.form)) forms.set(element.form, forms.size);
+    const key = `${forms.get(element.form)}\u0000${element.name}`;
+    groups.set(key, [...(groups.get(key) ?? []), element]);
+  }
+  const left = new Set<HTMLElement>();
+  for (const radios of groups.values()) {
+    const kept =
+      radios.find((radio) => radio === options.from) ??
+      radios.find((radio) => radio.checked) ??
+      radios[0];
+    for (const radio of radios) if (radio !== kept) left.add(radio);
+  }
+  return order.filter((element) => !left.has(element));
+}
+
+const isRadio = (element: Element): element is HTMLInputElement =>
+  element.localName === "input" && (element as HTMLInputElement).type === "radio";
 
 /** A short, readable description of an element as assistive technology sees it. */
 export function describe(element: Element | null): string {

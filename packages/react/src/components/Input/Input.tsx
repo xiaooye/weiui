@@ -1,205 +1,316 @@
+// Generated from packages/core/src/blueprint/components/input.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
+// @generated cdf11f5e45b0189b
 "use client";
-import { forwardRef, type ReactNode, useCallback, useMemo, useRef } from "react";
+import type { InputController, InputPurpose } from "@weiui/core";
+import {
+  type ComponentPropsWithoutRef,
+  createContext,
+  forwardRef,
+  type InputEvent as ReactInputEvent,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+} from "react";
+import {
+  FieldControllerContext,
+  FieldContext as SharedFieldContext,
+} from "../../headless/components/Field/field-context";
 import { useInput } from "../../headless/components/Input/use-input";
 import { useControlLabelRef } from "../../headless/hooks/use-diagnostics";
 import { useFormReset } from "../../headless/hooks/use-form-reset";
+import { clearInput } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
-import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
 import { cn } from "../../utils/cn";
-import { useFieldController } from "../Field/Field";
+
+/** What Input gives its parts: a new object each render, so that each reads the controller afresh. */
+const InputContext = /* @__PURE__ */ createContext<{ readonly controller: InputController } | null>(
+  null,
+);
+
+/** The classes of Input's variants, by prop and value. */
+const inputVariants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } as const;
 
 export interface InputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
-  /** Marks the input as invalid. Falls back to the parent `<Field>` error state when omitted. */
-  invalid?: boolean;
-  /** Visual size. Controls height, padding, and font size. */
-  size?: "sm" | "md" | "lg";
-  /** Content rendered inside the input wrapper, before the input (prefix, icon, unit). */
-  startAddon?: ReactNode;
-  /** Content rendered inside the input wrapper, after the input (suffix, button, unit). */
-  endAddon?: ReactNode;
-  /** Shows an inline clear button when the input has content. */
-  clearable?: boolean;
-  /** Text/node rendered inline before the input (e.g. "$"). */
-  prefix?: ReactNode;
-  /** Text/node rendered inline after the input (e.g. ".00"). */
-  suffix?: ReactNode;
-  /** Shows a character counter when `maxLength` is set. */
-  showCount?: boolean;
+  extends Omit<
+    ComponentPropsWithoutRef<"input">,
+    | "children"
+    | "clearable"
+    | "defaultValue"
+    | "disabled"
+    | "endAddon"
+    | "invalid"
+    | "maxLength"
+    | "onValueChange"
+    | "prefix"
+    | "purpose"
+    | "readOnly"
+    | "revealable"
+    | "showCount"
+    | "size"
+    | "startAddon"
+    | "suffix"
+    | "type"
+    | "value"
+  > {
+  /** The input's type. */
+  type?: string;
   /**
-   * When `type="password"`, renders a show/hide toggle button inside the input.
-   * Toggle announces with `aria-pressed` and swaps `aria-label` between
-   * "Show password" / "Hide password".
+   * What the input is for, which sets its keyboard, Enter key and autofill defaults
+   * (`INPUT_PURPOSES`): `"new-password"` for a password being chosen, `"one-time-code"`,
+   * `"numeric"`…
    */
+  purpose?: InputPurpose;
+  /**
+   * The owner's value, while it holds one: shown as given, and changes are only reported. With
+   * `onValueChange`, the owner holds it.
+   */
+  value?: string;
+  /** The value at first, while it holds its own state. */
+  defaultValue?: string;
+  maxLength?: number;
+  /** Shows a clear button while the input has content. */
+  clearable?: boolean;
+  /** Shows a character count. */
+  showCount?: boolean;
+  /** A password input may show its text. */
   revealable?: boolean;
+  /** The owner's verdict on whether the input is invalid; without one, the field's. */
+  invalid?: boolean;
+  /** The owner's say on whether the input is disabled; without one, the field's. */
+  disabled?: boolean;
+  readOnly?: boolean;
+  size?: "sm" | "md" | "lg";
+  /** Called with the value an interaction asks for. */
+  onValueChange?: (value: string) => void;
+  /** The content of its `startAddon` slot. */
+  startAddon?: ReactNode;
+  /** The content of its `prefix` slot. */
+  prefix?: ReactNode;
+  /** The content of its `suffix` slot. */
+  suffix?: ReactNode;
+  /** The content of its `endAddon` slot. */
+  endAddon?: ReactNode;
+  children?: ReactNode;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  (
+export const Input = /* @__PURE__ */ Object.assign(
+  forwardRef<HTMLInputElement, InputProps>(function Input(
     {
-      className,
-      invalid,
-      size = "md",
-      startAddon,
-      endAddon,
-      clearable,
-      prefix,
-      suffix,
-      showCount,
-      revealable,
       type,
+      purpose,
       value,
       defaultValue,
       maxLength,
-      "aria-describedby": describedBy,
-      ...props
+      clearable = false,
+      showCount = false,
+      revealable = false,
+      invalid,
+      disabled,
+      readOnly = false,
+      size = "md",
+      onValueChange,
+      startAddon,
+      prefix,
+      suffix,
+      endAddon,
+      "aria-describedby": attrAriaDescribedby,
+      children,
+      className,
+      style,
+      ...rest
     },
     ref,
-  ) => {
-    const field = useFieldController();
-    const innerRef = useRef<HTMLInputElement | null>(null);
-    const setRefs = useMemo(() => mergeRefs<HTMLInputElement>(innerRef, ref), [ref]);
-    const checkedRef = useControlLabelRef<HTMLInputElement>("Input", setRefs);
-
-    const handleClear = useCallback(() => {
-      const input = innerRef.current;
-      if (!input) return;
-      // Use native setter so controlled consumers receive a proper event.
-      const proto = Object.getPrototypeOf(input) as typeof HTMLInputElement.prototype;
-      const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-      if (setter) setter.call(input, "");
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      // Synthesize change for React consumers that listen via onChange.
-      const event = new Event("change", { bubbles: true });
-      input.dispatchEvent(event);
-      input.focus();
-    }, []);
-
-    const input = useInput({
+  ) {
+    const field = useContext(FieldControllerContext);
+    useContext(SharedFieldContext);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const controller = useInput({
       type,
-      defaultValue: defaultValue === undefined ? undefined : String(defaultValue),
-      value: value === undefined ? undefined : String(value),
+      purpose,
+      value,
+      defaultValue,
       maxLength,
       clearable,
       showCount,
       revealable,
-      id: props.id,
-      describedBy,
+      id: rest.id,
+      describedBy: attrAriaDescribedby,
       invalid,
-      disabled: props.disabled,
-      readOnly: props.readOnly,
+      disabled,
+      readOnly,
       field,
-      onClear: handleClear,
+      onClear: () => clearInput(inputRef.current),
     });
-
-    // A native reset puts the input back to its default value: the count and the clear button
-    // follow it. (A value the owner holds stays as the owner has it.)
-    useFormReset(innerRef, () => input.setValue(innerRef.current?.defaultValue ?? ""));
-
-    const sizeClass = size === "sm" ? "wui-input--sm" : size === "lg" ? "wui-input--lg" : "";
-    const hasAddons = Boolean(startAddon || endAddon);
-    const showReveal = input.hasRevealToggle();
-    const hasGroupChrome = Boolean(
-      hasAddons || clearable || prefix || suffix || showCount || showReveal,
-    );
-    const resolvedDisabled = input.isDisabled();
-
-    const inputEl = (
-      <input
-        {...domProps(input.getInputProps(), {
-          ref: checkedRef,
-          className: cn(
-            "wui-input",
-            sizeClass,
-            resolvedDisabled && "wui-input--disabled",
-            (hasAddons || hasGroupChrome) && "wui-input--with-addons",
-            !hasGroupChrome && className,
-          ),
-          value: value as string | undefined,
-          defaultValue: defaultValue as string | undefined,
-          maxLength,
-          // React asks a field that is given a value for an `onChange`; Core takes the typing from
-          // the input event.
-          onChange: value === undefined ? undefined : keepTyped,
-          ...props,
-        })}
-      />
-    );
-
-    if (!hasGroupChrome) return inputEl;
-
+    useFormReset(inputRef, () => controller.setValue(defaultValue ?? ""));
+    const setRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, inputRef), [ref]);
+    const labelRef = useControlLabelRef<HTMLInputElement>("Input", setRef);
     return (
-      <div
-        {...domProps(input.getGroupProps(), {
-          className: cn("wui-input-group", sizeClass, className),
-        })}
-      >
-        {startAddon && <span className="wui-input-group__addon">{startAddon}</span>}
-        {prefix && <span className="wui-input-group__prefix">{prefix}</span>}
-        {inputEl}
-        {showCount && (
-          <span {...domProps(input.getCountProps(), { className: "wui-input-group__count" })}>
-            {input.getCountText()}
-          </span>
-        )}
-        {input.hasClearButton() && (
-          <button {...domProps(input.getClearProps(), { className: "wui-input-group__clear" })}>
-            <svg
-              viewBox="0 0 24 24"
-              width="14"
-              height="14"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
-        )}
-        {showReveal && (
-          <button {...domProps(input.getRevealProps(), { className: "wui-input-group__reveal" })}>
-            {input.isRevealed() ? (
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+      <InputContext.Provider value={{ controller }}>
+        {clearable ||
+        showCount ||
+        controller.hasRevealToggle() ||
+        startAddon != null ||
+        prefix != null ||
+        suffix != null ||
+        endAddon != null ? (
+          <div
+            {...domProps<ComponentPropsWithoutRef<"div">>(controller.getGroupProps(), {
+              style: { ...style },
+            })}
+            className={cn("wui-input-group", inputVariants.size[size], className)}
+          >
+            {startAddon != null ? (
+              <span className="wui-input-group__addon">{startAddon}</span>
+            ) : null}
+            {prefix != null ? <span className="wui-input-group__prefix">{prefix}</span> : null}
+            <input
+              ref={labelRef}
+              {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
+                ...rest,
+                value: controller.getValue(),
+                maxLength,
+                readOnly,
+                onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                  rest.onInput?.(event);
+                  if (event.defaultPrevented) return;
+                  onValueChange?.(
+                    (
+                      event.currentTarget as
+                        | HTMLInputElement
+                        | HTMLTextAreaElement
+                        | HTMLSelectElement
+                    ).value,
+                  );
+                },
+              })}
+              className={cn(
+                "wui-input",
+                controller.isDisabled() && "wui-input--disabled",
+                (clearable ||
+                  showCount ||
+                  controller.hasRevealToggle() ||
+                  startAddon != null ||
+                  prefix != null ||
+                  suffix != null ||
+                  endAddon != null) &&
+                  "wui-input--with-addons",
+                inputVariants.size[size],
+              )}
+            />
+            {showCount ? (
+              <span
+                {...domProps<ComponentPropsWithoutRef<"span">>(controller.getCountProps())}
+                className="wui-input-group__count"
               >
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                <line x1="1" x2="23" y1="1" y2="23" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                {controller.getCountText()}
+              </span>
+            ) : null}
+            {controller.hasClearButton() ? (
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getClearProps())}
+                className="wui-input-group__clear"
               >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
+                {
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                }
+              </button>
+            ) : null}
+            {controller.hasRevealToggle() ? (
+              <button
+                {...domProps<ComponentPropsWithoutRef<"button">>(controller.getRevealProps())}
+                className="wui-input-group__reveal"
+              >
+                {controller.isRevealed() ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" x2="23" y1="1" y2="23" />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            ) : null}
+            {suffix != null ? <span className="wui-input-group__suffix">{suffix}</span> : null}
+            {endAddon != null ? <span className="wui-input-group__addon">{endAddon}</span> : null}
+          </div>
+        ) : (
+          <input
+            ref={labelRef}
+            {...domProps<ComponentPropsWithoutRef<"input">>(controller.getInputProps(), {
+              ...rest,
+              value: controller.getValue(),
+              maxLength,
+              readOnly,
+              onInput: (event: ReactInputEvent<HTMLInputElement>) => {
+                rest.onInput?.(event);
+                if (event.defaultPrevented) return;
+                onValueChange?.(
+                  (
+                    event.currentTarget as
+                      | HTMLInputElement
+                      | HTMLTextAreaElement
+                      | HTMLSelectElement
+                  ).value,
+                );
+              },
+              style: { ...style },
+            })}
+            className={cn(
+              "wui-input",
+              controller.isDisabled() && "wui-input--disabled",
+              (clearable ||
+                showCount ||
+                controller.hasRevealToggle() ||
+                startAddon != null ||
+                prefix != null ||
+                suffix != null ||
+                endAddon != null) &&
+                "wui-input--with-addons",
+              inputVariants.size[size],
+              className,
             )}
-          </button>
+          />
         )}
-        {suffix && <span className="wui-input-group__suffix">{suffix}</span>}
-        {endAddon && <span className="wui-input-group__addon">{endAddon}</span>}
-      </div>
+      </InputContext.Provider>
     );
-  },
+  }),
+  { displayName: "Input" },
 );
-Input.displayName = "Input";

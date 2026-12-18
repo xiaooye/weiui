@@ -1,0 +1,203 @@
+// Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
+// @generated bdb0f5a8e08e9779
+import {
+  createSpeedDialController,
+  type SpeedDialController,
+  type SpeedDialDirection,
+  type SpeedDialTriggerMode,
+  speedDialMenuSide,
+} from "@weiui/core";
+import {
+  defineComponent,
+  h,
+  type PropType,
+  type Ref,
+  ref,
+  type SlotsType,
+  useId,
+  type VNode,
+} from "vue";
+import { createContext } from "../binding/context";
+import { useOutsidePress, useOverlayLayer, whileOn } from "../binding/page";
+import { partProps } from "../binding/part-props";
+import { useWeiUI } from "../binding/provider";
+import { asChild, createItemIndex } from "../binding/slots";
+import { type BindingOf, bindController } from "../binding/use-core-controller";
+
+export const SpeedDialContext = createContext<
+  BindingOf<SpeedDialController> & {
+    readonly root: Ref<HTMLElement | null>;
+    readonly trigger: Ref<HTMLElement | null>;
+    readonly direction: () => SpeedDialDirection;
+  }
+>("SpeedDial");
+
+/** A SpeedDialAction's place among SpeedDialMenu's SpeedDialAction parts. */
+const SpeedDialActionPlaces = createItemIndex("SpeedDialMenu");
+
+/** The dial: its trigger, then its menu of the actions in its default slot. */
+export const SpeedDial = defineComponent({
+  name: "WuiSpeedDial",
+  inheritAttrs: false,
+  props: {
+    /** The ID its parts' IDs are derived from. Generated when absent. */
+    id: String,
+    /**
+     * The owner's open, while it holds one: shown as given, and changes are only reported.
+     * `v-model:open`.
+     */
+    open: { type: Boolean, default: undefined },
+    /** The open at first, while it holds its own state. */
+    defaultOpen: Boolean,
+    /** The accessible name of the dial and of its menu of actions. */
+    label: String,
+    direction: { type: String as PropType<SpeedDialDirection>, default: "up" },
+    trigger: { type: String as PropType<SpeedDialTriggerMode>, default: "click" },
+    /**
+     * Milliseconds the dial stays open after the pointer leaves it, when it opens on hover: a
+     * grace period for a pointer that strays and comes back.
+     */
+    closeDelay: { type: Number, default: 200 },
+  },
+  emits: { "update:open": (_value: boolean) => true },
+  slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
+  setup(props, { attrs, emit, slots }) {
+    const env = useWeiUI();
+    const generatedId = useId();
+    const root = ref<HTMLElement | null>(null);
+    const trigger = ref<HTMLElement | null>(null);
+    const binding = bindController(
+      () =>
+        createSpeedDialController({
+          id: props.id ?? generatedId,
+          open: () => props.open,
+          defaultOpen: props.defaultOpen,
+          onOpenChange: (value) => emit("update:open", value),
+          label: () => props.label,
+          direction: () => props.direction,
+          trigger: () => props.trigger,
+          closeDelay: () => props.closeDelay,
+          locale: () => env.locale(),
+          strings: () => env.strings("speedDial"),
+        }),
+      (controller) => controller.cancelPending(),
+    );
+    SpeedDialContext.provide({ ...binding, root, trigger, direction: () => props.direction });
+    return () => {
+      const controller = binding.read();
+      return h(
+        "div",
+        {
+          ...partProps(controller.getRootProps(), attrs),
+          ref: root,
+          class: [
+            "wui-speed-dial",
+            props.direction !== undefined && `wui-speed-dial--${props.direction}`,
+            attrs.class,
+          ],
+        },
+        [
+          h(
+            "button",
+            {
+              ...partProps(controller.getTriggerProps()),
+              ref: trigger,
+              class: "wui-speed-dial__trigger",
+            },
+            slots.icon?.() ?? "+",
+          ),
+          h(SpeedDialMenu, null, () => slots.default?.()),
+        ],
+      );
+    };
+  },
+});
+
+/** The menu of actions, shown while the dial is open; the dial renders it. */
+export const SpeedDialMenu = defineComponent({
+  name: "WuiSpeedDialMenu",
+  inheritAttrs: false,
+  props: {
+    /**
+     * Render the single child element in place of this part's own element, with the part's props
+     * merged onto it; what the part would render inside it is the child's own.
+     */
+    asChild: Boolean,
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = SpeedDialContext.use("SpeedDialMenu");
+    const menu = ref<HTMLElement | null>(null);
+    useOutsidePress(
+      () => [menu.value, root.root.value],
+      root.controller,
+      () => root.read().isOpen(),
+    );
+    useOverlayLayer(
+      () => root.read().isOpen(),
+      () => menu.value,
+      () => ({
+        anchor: root.trigger.value,
+        side: speedDialMenuSide(root.direction()),
+        align: "center",
+      }),
+    );
+    whileOn(
+      () => root.read().isOpen(),
+      () => root.read().menuShown(menu.value),
+    );
+    return () => {
+      const controller = root.read();
+      const { nodes } = SpeedDialActionPlaces.number(slots.default?.(), [SpeedDialAction]);
+      if (!controller.isOpen()) return null;
+      return props.asChild
+        ? asChild(nodes, {
+            ...partProps(controller.getMenuProps(), attrs),
+            ref: menu,
+            class: ["wui-speed-dial__menu", attrs.class],
+          })
+        : h(
+            "div",
+            {
+              ...partProps(controller.getMenuProps(), attrs),
+              ref: menu,
+              class: ["wui-speed-dial__menu", attrs.class],
+            },
+            nodes,
+          );
+    };
+  },
+});
+
+/** An action: a menu item named by its label, its icon in its default slot. */
+export const SpeedDialAction = defineComponent({
+  name: "WuiSpeedDialAction",
+  inheritAttrs: false,
+  props: {
+    /** Its name. */
+    label: { type: String, required: true },
+  },
+  slots: Object as SlotsType<{ default?: () => VNode[] }>,
+  setup(props, { attrs, slots }) {
+    const root = SpeedDialContext.use("SpeedDialAction");
+    const index = SpeedDialActionPlaces.use("SpeedDialAction");
+    return () => {
+      const controller = root.read();
+      return h(
+        "span",
+        { class: "wui-speed-dial__action-wrap" },
+        h(
+          "button",
+          {
+            ...partProps(controller.getActionProps(index(), props.label), {
+              title: props.label,
+              ...attrs,
+            }),
+            class: ["wui-speed-dial__action", attrs.class],
+          },
+          slots.default?.(),
+        ),
+      );
+    };
+  },
+});
