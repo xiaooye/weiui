@@ -110,7 +110,9 @@
 @wx-dev/ui/elements/ai	276100
 @wx-dev/ui/genui	210300
 @wx-dev/ui/genui/react	351900
+@wx-dev/ui/genui/extended	7000
 @wx-dev/ui/genui/react/standard	399500
+@wx-dev/ui/genui/react/extended	413000
 @wx-dev/ui/icons	15300
 @wx-dev/ui/icons/react	16300
 @wx-dev/ui/icons/vue	16200

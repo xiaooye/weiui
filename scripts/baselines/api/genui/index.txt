@@ -108,7 +108,6 @@ parsePointer	value
 parseRef	value
 parseVersion	value
 patchSchema	value
-planPart	value
 readBinding	value
 readHeader	value
 readList	value
