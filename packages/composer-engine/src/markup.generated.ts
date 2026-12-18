@@ -176,7 +176,8 @@ const VOID = new Set(["input", "img", "br", "hr"]);
 const kebab = (text: string) => text.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "-").toLowerCase();
 const escapeText = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const quote = (text: string) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const quote = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Properties a printed example sets by script: on the element of each `id`. */
 export type Assignments = Readonly<Record<string, Readonly<Record<string, unknown>>>>;

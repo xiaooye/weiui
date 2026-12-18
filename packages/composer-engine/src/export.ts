@@ -40,10 +40,15 @@ function expression(value: Json): string {
   return entries.length ? `{ ${entries.join(", ")} }` : "{}";
 }
 
-function attribute(target: Runtime, name: string, value: Json): string {
+/** A prop becomes an attribute name: a plain name, and never an event handler (`on*`). */
+function propName(name: string): void {
   if (!/^[a-z][a-zA-Z0-9-]*$/.test(name) || /^on/i.test(name)) {
     throw new Error(`Invalid prop name: ${name}`);
   }
+}
+
+function attribute(target: Runtime, name: string, value: Json): string {
+  propName(name);
   if (typeof value === "string" && /^[\w -]+$/.test(value)) return ` ${name}="${value}"`;
   if (value === true) return ` ${name}`;
   if (target === "vue") return ` :${name}='${expression(value).replaceAll("'", "&#39;")}'`;
@@ -124,6 +129,7 @@ function elements(plan: PlanNode): string {
   const collect = (each: PlanChild) => {
     if (typeof each === "string") return;
     families.add(each.family);
+    for (const name of Object.keys(each.props)) propName(name);
     for (const list of Object.values(each.slots ?? {})) list.forEach(collect);
     each.children.forEach(collect);
   };

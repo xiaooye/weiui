@@ -1,0 +1,408 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createDocument, type Document, exportJson, revisionOf } from "@weiui/composer-engine";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createServer } from "../server.js";
+
+/** What a design tool answers: every field is optional, as a refusal leaves most of them out. */
+interface Answer {
+  readonly ok?: boolean;
+  readonly revision?: string;
+  readonly file?: string;
+  readonly code?: string;
+  readonly components?: Readonly<Record<string, unknown>>;
+  readonly commands?: Readonly<Record<string, unknown>>;
+  readonly notInCatalog?: unknown;
+  readonly changes?: unknown;
+  readonly cut?: unknown;
+  readonly path?: unknown;
+  readonly document?: Document;
+  readonly nodes?: readonly { readonly id: string }[];
+  readonly issues?: readonly {
+    readonly code?: string;
+    readonly message?: string;
+    readonly path?: string;
+    readonly allowed?: readonly unknown[];
+  }[];
+}
+const DESIGN_TOOLS = ["describe_design", "read_design", "edit_design", "export_design"];
+
+async function connect(options: { designFiles?: boolean }) {
+  const server = createServer(options);
+  const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "test", version: "0" });
+  await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+  return client;
+}
+/** Calls a design tool and returns its JSON answer and whether it was reported as an error. */
+async function call(client: Client, name: string, args: Record<string, unknown> = {}) {
+  const result = await client.callTool({ name, arguments: args });
+  const content = result.content as Array<{ type: string; text: string }>;
+  const answer = JSON.parse(content.map((part) => part.text).join("")) as Answer;
+  return { answer, error: result.isError === true };
+}
+const insert = (component: string, index: number, id: string) => ({
+  type: "insert",
+  component,
+  at: { parent: "root", index },
+  id,
+});
+
+describe("design tools with files", () => {
+  let client: Client;
+  let dir: string;
+  beforeAll(async () => {
+    client = await connect({ designFiles: true });
+  });
+  afterAll(async () => {
+    await client.close();
+  });
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "weiui-design-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const file = (name = "design.json") => join(dir, name);
+  const seed = (name = "design.json") => {
+    const path = file(name);
+    writeFileSync(path, exportJson(createDocument()));
+    return { path, revision: revisionOf(createDocument()) };
+  };
+
+  it("describe_design lists the components and the commands", async () => {
+    const { answer, error } = await call(client, "describe_design");
+    expect(error).toBe(false);
+    expect(answer.ok).toBe(true);
+    expect(Object.keys(answer.components ?? {})).toContain("Alert");
+    expect(Object.keys(answer.commands ?? {}).sort()).toEqual([
+      "graft",
+      "insert",
+      "load",
+      "move",
+      "prop",
+      "remove",
+      "text",
+    ]);
+    expect(answer.notInCatalog).toBeDefined();
+  });
+
+  it("describe_design gives only the components asked for", async () => {
+    const { answer } = await call(client, "describe_design", { components: ["Alert"] });
+    expect(Object.keys(answer.components ?? {})).toEqual(["Alert"]);
+    expect(answer.notInCatalog).toBeUndefined();
+  });
+
+  it("describe_design refuses a name that is not in the catalog", async () => {
+    const { answer, error } = await call(client, "describe_design", { components: ["Nope"] });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.allowed).toContain("Alert");
+  });
+
+  it("edit_design makes a file from nothing", async () => {
+    const path = file();
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("Heading", 0, "title")],
+    });
+    expect(error).toBe(false);
+    expect(answer).toMatchObject({ ok: true, file: path });
+    expect(answer.changes).toEqual([
+      { type: "added", id: "title", component: "Heading", parent: "root", index: 0 },
+    ]);
+    const written = JSON.parse(readFileSync(path, "utf8"));
+    expect(written.nodes.map((node: { id: string }) => node.id)).toEqual(["root", "title"]);
+    expect(revisionOf(written)).toBe(answer.revision);
+  });
+
+  it("edit_design refuses to change a file that exists without a base, and leaves it", async () => {
+    const { path } = seed();
+    const before = readFileSync(path, "utf8");
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]).toMatchObject({ code: "stale-revision", path: "base" });
+    expect(readFileSync(path, "utf8")).toBe(before);
+  });
+
+  it("edit_design refuses a stale base and says the current revision", async () => {
+    const { path, revision } = seed();
+    const before = readFileSync(path, "utf8");
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      base: "0000000000000000",
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.code).toBe("stale-revision");
+    expect(answer.revision).toBe(revision);
+    expect(readFileSync(path, "utf8")).toBe(before);
+  });
+
+  it("edit_design changes a file when the base is the revision read", async () => {
+    const { path } = seed();
+    const read = await call(client, "read_design", { file: path });
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      base: read.answer.revision,
+      commands: [{ type: "text", id: "title", value: "Hello" }],
+    });
+    expect(error).toBe(false);
+    expect(answer.changes).toEqual([
+      { type: "text", id: "title", before: "Weekly digest", after: "Hello" },
+    ]);
+    expect(
+      JSON.parse(readFileSync(path, "utf8")).nodes.find(
+        (node: { id: string }) => node.id === "title",
+      ).children,
+    ).toBe("Hello");
+    expect(answer.revision).not.toBe(read.answer.revision);
+  });
+
+  it("edit_design leaves the file byte for byte as it was when a batch is refused", async () => {
+    const { path, revision } = seed();
+    const before = readFileSync(path);
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      base: revision,
+      commands: [insert("Divider", 0, "rule"), { type: "remove", id: "root" }],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]).toMatchObject({ command: 1, path: "commands.1.id" });
+    expect(readFileSync(path).equals(before)).toBe(true);
+  });
+
+  it("edit_design does not rewrite a file for a batch that changes nothing", async () => {
+    const { path, revision } = seed();
+    writeFileSync(path, `${exportJson(createDocument())}\n\n`);
+    const before = readFileSync(path);
+    const { answer } = await call(client, "edit_design", {
+      file: path,
+      base: revision,
+      commands: [{ type: "select", id: "title" }],
+    });
+    expect(answer).toMatchObject({ ok: true, changes: [] });
+    expect(readFileSync(path).equals(before)).toBe(true);
+  });
+
+  it("edit_design refuses a file that is not a design, and does not overwrite it", async () => {
+    const path = file("other.json");
+    writeFileSync(path, '{"name": "package", "version": "1.0.0"}');
+    const before = readFileSync(path);
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.length).toBeGreaterThan(0);
+    expect(readFileSync(path).equals(before)).toBe(true);
+  });
+
+  it("edit_design refuses a file that is not JSON, and does not overwrite it", async () => {
+    const path = file();
+    writeFileSync(path, "not json");
+    const { error } = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(error).toBe(true);
+    expect(readFileSync(path, "utf8")).toBe("not json");
+  });
+
+  it.each(["design.txt", "design", "design.json.bak"])(
+    "refuses the path %s: a design is a .json file",
+    async (name) => {
+      for (const tool of ["read_design", "edit_design", "export_design"]) {
+        const { answer, error } = await call(client, tool, {
+          file: file(name),
+          commands: [insert("Divider", 0, "rule")],
+          target: "json",
+        });
+        expect(error, tool).toBe(true);
+        expect(answer.issues?.[0], tool).toMatchObject({
+          path: "file",
+          message: expect.stringContaining(".json"),
+        });
+      }
+    },
+  );
+
+  it("read_design reads the whole design with its revision", async () => {
+    const { path, revision } = seed();
+    const { answer, error } = await call(client, "read_design", { file: path });
+    expect(error).toBe(false);
+    expect(answer.revision).toBe(revision);
+    expect(answer.nodes?.map((node: { id: string }) => node.id)).toEqual([
+      "root",
+      "title",
+      "detail",
+      "updates",
+      "save",
+    ]);
+    expect(answer.cut).toEqual([]);
+  });
+
+  it("read_design reads one node, or the levels asked for, naming what it cut", async () => {
+    const { path } = seed();
+    const node = await call(client, "read_design", { file: path, id: "detail" });
+    expect(node.answer.nodes?.map((item: { id: string }) => item.id)).toEqual(["detail"]);
+    expect(node.answer.path).toEqual([{ id: "root", component: "Stack" }]);
+    const top = await call(client, "read_design", { file: path, depth: 0 });
+    expect(top.answer.nodes?.map((item: { id: string }) => item.id)).toEqual(["root"]);
+    expect(top.answer.cut).toEqual(["root"]);
+  });
+
+  it("read_design says a file that does not exist is not there", async () => {
+    const { answer, error } = await call(client, "read_design", { file: file("missing.json") });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.message).toContain("does not exist");
+  });
+
+  it("read_design refuses a node that is not in the design", async () => {
+    const { path } = seed();
+    const { answer, error } = await call(client, "read_design", { file: path, id: "ghost" });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.path).toBe("id");
+  });
+
+  it("refuses `file` and `document` together, and neither", async () => {
+    const { path } = seed();
+    for (const args of [{ file: path, document: createDocument() }, {}]) {
+      const { error } = await call(client, "read_design", args);
+      expect(error).toBe(true);
+    }
+  });
+
+  it.each(["react", "vue", "svelte", "elements", "json"])(
+    "export_design gives the design as %s",
+    async (target) => {
+      const { path, revision } = seed();
+      const { answer, error } = await call(client, "export_design", { file: path, target });
+      expect(error).toBe(false);
+      expect(answer.revision).toBe(revision);
+      expect(answer.code).toContain("Weekly digest");
+      if (target === "json") expect(answer.code).toBe(exportJson(createDocument()));
+      else
+        expect(answer.code).toContain(target === "elements" ? "defineStack()" : "import { Stack");
+    },
+  );
+
+  it("export_design refuses a missing file", async () => {
+    const { error } = await call(client, "export_design", {
+      file: file("missing.json"),
+      target: "react",
+    });
+    expect(error).toBe(true);
+  });
+
+  it("writes into a subdirectory that exists", async () => {
+    mkdirSync(join(dir, "sub"));
+    const { answer } = await call(client, "edit_design", {
+      file: join(dir, "sub", "d.json"),
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(answer.ok).toBe(true);
+  });
+});
+
+describe("design tools without files", () => {
+  let client: Client;
+  beforeAll(async () => {
+    client = await connect({});
+  });
+  afterAll(async () => {
+    await client.close();
+  });
+
+  it("reports readOnlyHint on all four tools", async () => {
+    const { tools } = await client.listTools();
+    for (const name of DESIGN_TOOLS) {
+      expect(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, name).toBe(true);
+    }
+  });
+
+  it("refuses `file` in every tool that takes one", async () => {
+    for (const [tool, args] of [
+      ["read_design", {}],
+      ["edit_design", { commands: [insert("Divider", 0, "rule")] }],
+      ["export_design", { target: "react" }],
+    ] as const) {
+      const { answer, error } = await call(client, tool, { file: "design.json", ...args });
+      expect(error, tool).toBe(true);
+      expect(answer.issues?.[0], tool).toMatchObject({
+        path: "file",
+        message: expect.stringContaining("no files"),
+      });
+    }
+  });
+
+  it("takes the document in and gives the new document out, storing nothing", async () => {
+    const doc = createDocument();
+    const { answer, error } = await call(client, "edit_design", {
+      document: doc,
+      commands: [{ type: "text", id: "title", value: "Hello" }],
+    });
+    expect(error).toBe(false);
+    expect(answer.ok).toBe(true);
+    if (!answer.document) throw new Error("no document in the answer");
+    expect(answer.document.nodes.find((node) => node.id === "title")?.children).toBe("Hello");
+    expect(answer.revision).toBe(revisionOf(answer.document));
+    expect(answer.file).toBeUndefined();
+  });
+
+  it("takes the document as JSON text, too", async () => {
+    const { answer } = await call(client, "read_design", {
+      document: JSON.stringify(createDocument()),
+    });
+    expect(answer.ok).toBe(true);
+    expect(answer.nodes).toHaveLength(5);
+  });
+
+  it("applies a batch to a document that names its revision as base", async () => {
+    const doc = createDocument();
+    const { answer } = await call(client, "edit_design", {
+      document: doc,
+      base: revisionOf(doc),
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(answer.ok).toBe(true);
+    expect(answer.changes).toHaveLength(1);
+  });
+
+  it("refuses a stale base for a document", async () => {
+    const { answer, error } = await call(client, "edit_design", {
+      document: createDocument(),
+      base: "0000000000000000",
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.code).toBe("stale-revision");
+  });
+
+  it("refuses a document that is not valid, with every issue", async () => {
+    const bad = { ...createDocument(), nodes: [{ id: "root", component: "Nope" }] };
+    const { answer, error } = await call(client, "read_design", { document: bad });
+    expect(error).toBe(true);
+    expect(answer.issues?.length).toBeGreaterThan(0);
+  });
+
+  it("refuses text that is not JSON", async () => {
+    const { answer, error } = await call(client, "read_design", { document: "{" });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.message).toBe("Not JSON.");
+  });
+
+  it("exports a document as code", async () => {
+    const { answer, error } = await call(client, "export_design", {
+      document: createDocument(),
+      target: "svelte",
+    });
+    expect(error).toBe(false);
+    expect(answer.code).toContain("@wx-dev/ui/svelte");
+  });
+});

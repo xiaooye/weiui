@@ -108,7 +108,7 @@ export function createDocument(
  * what, and what to write instead. GenUI's own errors pass through as they are.
  */
 export type Issue = Omit<GenError, "code"> & {
-  readonly code: GenError["code"] | "invalid-command" | "stale-revision" | "unknown-field";
+  readonly code: GenError["code"] | "invalid-command" | "stale-revision";
   /** Everything that may be written at `path`, when that is a closed list. */
   readonly allowed?: readonly (string | number)[];
   /** The position, in a batch, of the command that caused it. */
@@ -122,8 +122,6 @@ export class DocumentError extends Error {
     this.issues = issues;
   }
 }
-const DOCUMENT_KEYS = ["version", "locale", "root", "nodes"];
-const NODE_KEYS = ["component", "id", "props", "children", "slot"];
 
 /** No silent data loss: report every feature a design cannot edit or export. Never throws. */
 export function checkDocument(input: unknown): { doc?: Document; issues: Issue[] } {
@@ -166,31 +164,10 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
       "A node is listed twice or is not reached from the root.",
       "List every node once, under one parent.",
     );
-  for (const key of Object.keys(raw)) {
-    if (!DOCUMENT_KEYS.includes(key))
-      add(
-        "unknown-field",
-        key,
-        `"${key}" cannot be edited or exported here.`,
-        "Leave it out.",
-        DOCUMENT_KEYS,
-      );
-  }
   const containers = components.filter((name) => isContainer(name) && !catalog[name].part);
   for (const node of raw.nodes) {
     const at = `nodes.${node.id}`;
     if (!isComponent(node.component)) continue;
-    for (const key of Object.keys(node)) {
-      if (!NODE_KEYS.includes(key))
-        add(
-          "unknown-field",
-          `${at}.${key}`,
-          `"${key}" cannot be edited or exported here.`,
-          "Leave it out.",
-          NODE_KEYS,
-          node.id,
-        );
-    }
     const entry = catalog[node.component];
     if (node.id === raw.root && !containers.includes(node.component))
       add(

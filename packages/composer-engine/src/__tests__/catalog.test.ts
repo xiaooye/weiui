@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest";
+import { anatomies, jsxExports, slotNames } from "../bindings.js";
+import {
+  catalog,
+  components,
+  holdsText,
+  isComponent,
+  isContainer,
+  notInCatalog,
+  slotFor,
+  takes,
+} from "../catalog.js";
+
+interface Inner {
+  slot?: string;
+  children?: readonly Inner[];
+}
+const slotsIn = (nodes: readonly Inner[] = []): string[] =>
+  nodes.flatMap((node) => (node.slot !== undefined ? [node.slot] : slotsIn(node.children)));
+/** Every named slot an element family has, in its root and in all of its parts. */
+function slotsOfFamily(name: string): string[] {
+  const anatomy = anatomies[name] as unknown as {
+    own?: Inner;
+    inner?: Inner[];
+    parts: Record<string, { inner?: Inner[] }>;
+  };
+  return [
+    ...slotsIn(anatomy.own ? [anatomy.own] : anatomy.inner),
+    ...Object.values(anatomy.parts).flatMap((part) => slotsIn(part.inner)),
+  ];
+}
+
+describe("the catalog's rendering data", () => {
+  it.each(components)("%s is an element family and a JSX export", (name) => {
+    const entry = catalog[name];
+    expect(Object.hasOwn(anatomies, entry.family), `family ${entry.family}`).toBe(true);
+    expect(jsxExports).toContain(entry.export);
+  });
+
+  it("knows every name it lists, and nothing else", () => {
+    expect(components.every(isComponent)).toBe(true);
+    expect(isComponent("Nope")).toBe(false);
+    expect(isComponent("toString")).toBe(false);
+  });
+
+  it("names a slot of the entry's family for every prop that goes to a slot", () => {
+    const targets = components.flatMap((name) =>
+      Object.entries(catalog[name].to).flatMap(([key, to]) =>
+        "slot" in to ? [{ name, key, slot: to.slot }] : [],
+      ),
+    );
+    expect(targets.length).toBeGreaterThan(0);
+    for (const { name, key, slot } of targets) {
+      expect(slotsOfFamily(catalog[name].family), `${name}.${key}`).toContain(slot);
+      expect(slotNames).toContain(slot);
+    }
+  });
+
+  it("names a part of the entry's family for every prop that goes around the children", () => {
+    for (const name of components) {
+      for (const [key, to] of Object.entries(catalog[name].to)) {
+        if (!("on" in to)) continue;
+        const anatomy = anatomies[catalog[name].family];
+        expect(Object.keys(anatomy?.parts ?? {}), `${name}.${key}`).toContain(to.on);
+      }
+    }
+  });
+
+  it("renders a prop that starts with `on` only through a slot", () => {
+    for (const name of components) {
+      for (const field of catalog[name].fields) {
+        if (/^on/i.test(field.key))
+          expect(catalog[name].to[field.key], `${name}.${field.key}`).toHaveProperty("slot");
+      }
+    }
+  });
+
+  it("gives every name its owner, and parts their parent in the catalog", () => {
+    for (const name of components) {
+      const entry = catalog[name];
+      if (!entry.part) {
+        expect(entry.parent).toBeUndefined();
+        expect(entry.owner).toBe(name);
+        continue;
+      }
+      expect(name).toBe(`${entry.owner}.${entry.part}`);
+      expect(isComponent(entry.parent ?? ""), `${name}'s parent`).toBe(true);
+      expect(takes(entry.parent as (typeof components)[number], name), name).toBe(true);
+    }
+  });
+
+  it("lists registry components it leaves out, each with a reason", () => {
+    const reasons = Object.entries(notInCatalog);
+    expect(reasons.length).toBeGreaterThan(0);
+    for (const [name, reason] of reasons) {
+      expect(isComponent(name)).toBe(false);
+      expect(reason.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe("what a component holds", () => {
+  it("isContainer is true for components that hold child nodes", () => {
+    expect(isContainer("Stack")).toBe(true);
+    expect(isContainer("Alert")).toBe(true);
+    expect(isContainer("Text")).toBe(true);
+    expect(isContainer("Tabs.list")).toBe(true);
+  });
+
+  it("isContainer is false for text-only and empty components", () => {
+    expect(isContainer("Button")).toBe(false);
+    expect(isContainer("Heading")).toBe(false);
+    expect(isContainer("Slider")).toBe(false);
+  });
+
+  it("holdsText covers text and text-or-nodes", () => {
+    expect(holdsText("Button")).toBe(true);
+    expect(holdsText("Text")).toBe(true);
+    expect(holdsText("Tabs.trigger")).toBe(true);
+    expect(holdsText("Stack")).toBe(false);
+    expect(holdsText("Slider")).toBe(false);
+  });
+
+  it("takes is true for ordinary children and for slot fillers", () => {
+    expect(takes("Stack", "Button")).toBe(true);
+    expect(takes("Alert", "Text")).toBe(true);
+    expect(takes("Alert", "Button")).toBe(true);
+    expect(takes("Tabs", "Tabs.list")).toBe(true);
+  });
+
+  it("takes is false for what the parent does not accept", () => {
+    expect(takes("Button", "Text")).toBe(false);
+    expect(takes("Stack", "Tabs.trigger")).toBe(false);
+    expect(takes("Alert", "Card")).toBe(false);
+  });
+
+  it("slotFor names the slot only for a child that is not an ordinary one", () => {
+    expect(slotFor("Alert", "Button")).toBe("action");
+    expect(slotFor("Alert", "Text")).toBeUndefined();
+    expect(slotFor("Stack", "Button")).toBeUndefined();
+    expect(slotFor("Button", "Alert")).toBeUndefined();
+  });
+
+  it("gives a field its default only where the rendering says so", () => {
+    const withDefault = components.flatMap((name) =>
+      catalog[name].fields.filter((field) => field.default !== undefined),
+    );
+    for (const field of withDefault)
+      expect(["boolean", "string", "number"]).toContain(typeof field.default);
+  });
+});

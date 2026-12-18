@@ -1,0 +1,386 @@
+import { describe, expect, it } from "vitest";
+import { type Component, catalog, components, slotFor, type Value } from "../catalog.js";
+import {
+  createDocument,
+  type DesignNode,
+  type Document,
+  makeNode,
+  readDocument,
+} from "../document.js";
+import { exportCode } from "../export.js";
+import { type PlanNode, type Runtime, renderPlan } from "../plan.js";
+
+const TARGETS: Runtime[] = ["react", "vue", "svelte", "elements"];
+interface Spec {
+  c: Component;
+  id?: string;
+  props?: Record<string, Value>;
+  text?: string;
+  kids?: Spec[];
+  slot?: string;
+}
+function build(top: Spec): Document {
+  const nodes: Record<string, unknown>[] = [];
+  let serial = 0;
+  const visit = (spec: Spec, isRoot = false): string => {
+    const id = spec.id ?? (isRoot ? "root" : `n${++serial}`);
+    const node: Record<string, unknown> = { id, component: spec.c };
+    if (spec.props) node.props = spec.props;
+    if (spec.slot) node.slot = spec.slot;
+    nodes.push(node);
+    if (spec.text !== undefined) node.children = spec.text;
+    else if (spec.kids) node.children = spec.kids.map((kid) => visit(kid));
+    return id;
+  };
+  visit(top, true);
+  return readDocument({ ...createDocument("en", "blank"), nodes });
+}
+const code = (top: Spec, target: Runtime) => exportCode(renderPlan(build(top)), target);
+const stack = (...kids: Spec[]): Spec => ({ c: "Stack", kids });
+const button: PlanNode = { family: "Button", export: "Button", props: {}, children: ["Go"] };
+
+/** Names an import brings in, from the line that imports from the given module. */
+function imported(source: string, module: string): string[] {
+  const line = new RegExp(`import \\{([^}]*)\\} from "[^"]*${module}";`).exec(source);
+  return (line?.[1] ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+const tagsUsed = (source: string) => [
+  ...new Set([...source.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].map((match) => match[1] as string)),
+];
+/** The code with its string literals taken out. */
+const outsideLiterals = (source: string) => source.replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
+
+describe("exportCode imports", () => {
+  const doc = stack(
+    { c: "Heading", text: "Hi" },
+    {
+      c: "Select",
+      props: { label: "x" },
+      kids: [{ c: "Select.item", props: { value: "a" }, text: "A" }],
+    },
+    { c: "Alert", kids: [{ c: "Button", text: "Undo", slot: "action" }] },
+    {
+      c: "Stepper",
+      kids: [
+        { c: "Stepper.step", props: { label: "a" } },
+        { c: "Stepper.step", props: { label: "b" } },
+      ],
+    },
+  );
+
+  it.each(["react", "vue", "svelte"] as const)(
+    "%s imports exactly the exports it uses, once each",
+    (target) => {
+      const source = code(doc, target);
+      const names = imported(source, target);
+      expect(names.slice().sort()).toEqual(tagsUsed(source).sort());
+      expect(new Set(names).size).toBe(names.length);
+      expect(names).toEqual(
+        expect.arrayContaining([
+          "SelectTrigger",
+          "SelectValue",
+          "SelectContent",
+          "SelectItem",
+          "StepSeparator",
+        ]),
+      );
+      expect(source).toContain('import "@wx-dev/ui/css";');
+    },
+  );
+
+  it("elements defines exactly the families it uses", () => {
+    const source = code(doc, "elements");
+    const defined = [...source.matchAll(/^define(\w+)\(\);$/gm)].map((match) => match[1]);
+    expect(defined).toEqual(["Stack", "Heading", "Select", "Alert", "Button", "Step"]);
+    const imports = [...source.matchAll(/import \{ define(\w+) \} from "([^"]+)";/g)];
+    expect(imports.map((match) => match[1])).toEqual(defined);
+    expect(imports.every((match) => /\/elements\/[a-z0-9-]+$/.test(match[2] as string))).toBe(true);
+  });
+
+  it("elements defines a family once, however many nodes use it", () => {
+    const source = code(stack({ c: "Divider" }, { c: "Divider" }, { c: "Divider" }), "elements");
+    expect(source.match(/defineDivider\(\);/g)).toHaveLength(1);
+  });
+});
+
+describe("exportCode slots", () => {
+  const alert: Spec = stack({
+    c: "Alert",
+    kids: [
+      { c: "Text", text: "hi" },
+      { c: "Button", text: "Undo", slot: "action" },
+    ],
+  });
+  const text: Spec = stack({ c: "Switch", props: { label: "L", onLabel: "On" } });
+
+  it("react writes a slot as a prop holding an element or a string", () => {
+    expect(code(alert, "react")).toContain('<Alert action={<Button>{"Undo"}</Button>}>');
+    expect(code(text, "react")).toContain('onLabel={"On"}');
+  });
+
+  it("vue writes a slot as a <template #name>", () => {
+    const source = code(alert, "vue");
+    expect(source).toContain("<template #action>");
+    expect(source).toContain("</template>");
+    expect(code(text, "vue")).toContain('<template #onLabel>{{ "On" }}</template>');
+  });
+
+  it("svelte writes a slot as a {#snippet name()}", () => {
+    expect(code(alert, "svelte")).toMatch(
+      /\{#snippet action\(\)\}[\s\S]*<Button>[\s\S]*\{\/snippet\}/,
+    );
+    expect(code(text, "svelte")).toContain('{#snippet onLabel()}{"On"}{/snippet}');
+  });
+
+  it("elements writes a text slot as an element with slot=…", () => {
+    expect(code(text, "elements")).toContain('<span slot="on-label"');
+  });
+
+  it("elements writes an element slot as the part that holds it", () => {
+    const source = code(alert, "elements");
+    expect(source).toMatch(/<div data-part="action">\s*<wui-button>/);
+    expect(source).toMatch(/<div data-part="body">\s*<wui-text>/);
+  });
+
+  it("refuses a slot that no family has", () => {
+    const plan: PlanNode = { ...button, slots: { "x y": [button] } };
+    for (const target of ["react", "vue", "svelte"] as const)
+      expect(() => exportCode(plan, target)).toThrow(/Invalid slot/);
+  });
+});
+
+describe("exportCode data props", () => {
+  const data = stack(
+    {
+      c: "Combobox",
+      props: { label: "C" },
+      kids: [{ c: "Combobox.item", props: { value: "a", label: "A" } }],
+    },
+    { c: "Calendar", props: { value: "2026-03-04" } },
+    { c: "Slider", props: { value: [30] } },
+  );
+
+  it("react, vue and svelte write data as expressions and dates as Date", () => {
+    expect(code(data, "react")).toContain('options={[{ value: "a", label: "A" }]}');
+    expect(code(data, "react")).toContain("defaultValue={new Date(2026, 2, 4)}");
+    expect(code(data, "vue")).toContain(`:options='[{ value: "a", label: "A" }]'`);
+    expect(code(data, "vue")).toContain(":defaultValue='new Date(2026, 2, 4)'");
+    expect(code(data, "svelte")).toContain("defaultValue={new Date(2026, 2, 4)}");
+  });
+
+  it("elements assigns data to the element's property, and writes a date as an attribute", () => {
+    const source = code(data, "elements");
+    expect(source).toMatch(/<wui-auto-complete id="n1" label="C"><\/wui-auto-complete>/);
+    expect(source).toContain(
+      'document.getElementById("n1").options = [{ value: "a", label: "A" }];',
+    );
+    expect(source).toContain('<wui-calendar value="2026-03-04" locale="en">');
+  });
+
+  it("writes a true prop bare and a number as an expression", () => {
+    expect(code(stack({ c: "Switch", props: { checked: true } }), "react")).toContain(
+      "<Switch defaultChecked />",
+    );
+    expect(code(stack({ c: "Stack", kids: [] }), "react")).toContain("<Stack>");
+    expect(code({ c: "Stack", props: { gap: 4 }, kids: [] }, "react")).toContain(
+      "<Stack gap={4} />",
+    );
+    expect(code({ c: "Stack", props: { gap: 4 }, kids: [] }, "vue")).toContain(":gap='4'");
+  });
+});
+
+describe("exportCode with hostile strings", () => {
+  const dollarBrace = ["$", "{x}"].join("");
+  const hostile = `</script><img src=x onerror=1> {{x}} "q" 'a' \`b\` ${dollarBrace} \\ \u2028`;
+  const doc: Spec = stack(
+    { c: "Text", text: hostile },
+    { c: "Input", props: { label: hostile, placeholder: hostile } },
+    {
+      c: "Select",
+      props: { label: "x", value: "a" },
+      kids: [{ c: "Select.item", props: { value: "a" }, text: hostile }],
+    },
+  );
+  const MARKERS = ["<img", "onerror", "{{x}}", dollarBrace, "`", "</script><"];
+
+  it.each(["react", "vue", "svelte"] as const)("%s keeps it inside string literals", (target) => {
+    const source = code(doc, target);
+    const bare = outsideLiterals(source);
+    for (const marker of MARKERS) expect(bare, marker).not.toContain(marker);
+    expect(source).not.toContain("</script><img");
+    // The script block closes once, where the template says.
+    expect(source.match(/<\/script>/g) ?? []).toHaveLength(target === "react" ? 0 : 1);
+  });
+
+  it.each(["react", "vue", "svelte"] as const)(
+    "%s writes the text as a literal that reads back as the original",
+    (target) => {
+      const source = code(doc, target);
+      const literal = /<Text>(?:\{\{ |\{)("(?:[^"\\\n]|\\.)*")(?: \}\}|\})<\/Text>/.exec(
+        source,
+      )?.[1];
+      expect(JSON.parse(literal ?? "null")).toBe(hostile);
+      const label = /aria-label=\{?'?("(?:[^"\\\n]|\\.)*")/.exec(source)?.[1];
+      expect(JSON.parse(label ?? "null")).toBe(hostile);
+    },
+  );
+
+  it("vue keeps a quote of the attribute out of a single-quoted prop", () => {
+    const source = code(stack({ c: "Input", props: { label: "it's" } }), "vue");
+    expect(source).not.toMatch(/'[^']*it's/);
+  });
+
+  it("elements escapes text, and no tag but the design's own appears", () => {
+    const source = code(doc, "elements");
+    expect(source).toContain("&lt;/script&gt;&lt;img src=x onerror=1&gt;");
+    const html = source.replace(/<script[^>]*>[\s\S]*?<\/script>/g, "");
+    const tags = new Set(
+      [...html.matchAll(/<\/?([A-Za-z][\w-]*)(?:"[^"]*"|[^">])*>/g)].map((match) => match[1]),
+    );
+    expect([...tags].sort()).toEqual([
+      "button",
+      "div",
+      "input",
+      "p",
+      "span",
+      "wui-input",
+      "wui-select",
+      "wui-stack",
+      "wui-text",
+    ]);
+  });
+
+  it("elements keeps it out of the script that sets properties", () => {
+    const source = code(
+      stack({
+        c: "Combobox",
+        kids: [{ c: "Combobox.item", props: { value: "a", label: hostile } }],
+      }),
+      "elements",
+    );
+    expect(source.match(/<\/script>/g)).toHaveLength(2);
+    expect(source.match(/<script/g)).toHaveLength(2);
+    const script = source.slice(source.lastIndexOf('<script type="module">'));
+    expect(script).not.toContain("<img");
+    expect(script).toContain('.options = [{ value: "a", label: "\\u003c/script>');
+  });
+
+  // The page printer cuts a tag at each `>`: a `>` followed by a `<` inside an attribute value
+  // starts a new line there, and the newline and indent become part of the value.
+  it("elements writes an attribute value that reads back as the original", () => {
+    const source = code(stack({ c: "Input", props: { label: "x><y" } }), "elements");
+    const written = /<input[^"]*aria-label="([^"]*)"/.exec(source)?.[1];
+    expect(written).toBe("x&gt;&lt;y");
+    expect(written).not.toContain("\n");
+    expect(written?.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")).toBe(
+      "x><y",
+    );
+  });
+
+  it("elements keeps a quote out of the attribute it is in", () => {
+    const source = code(stack({ c: "Input", props: { label: 'say "hi"' } }), "elements");
+    expect(source).toContain('aria-label="say &quot;hi&quot;"');
+  });
+});
+
+describe("exportCode prop names", () => {
+  it.each(["react", "vue", "svelte"] as const)(
+    "%s rejects a prop that starts with on",
+    (target) => {
+      for (const name of ["onclick", "onClick", "onerror", "ONLOAD"])
+        expect(() => exportCode({ ...button, props: { [name]: "x" } }, target), name).toThrow(
+          /Invalid prop name/,
+        );
+    },
+  );
+
+  it.each(["react", "vue", "svelte"] as const)("%s rejects a name that is not a name", (target) => {
+    for (const name of ["a b", "x=y", '"', "1a", "A", ""])
+      expect(() => exportCode({ ...button, props: { [name]: "x" } }, target), name).toThrow();
+  });
+
+  it.each(["react", "vue", "svelte"] as const)(
+    "%s rejects a component name that is not a name",
+    (target) => {
+      expect(() => exportCode({ ...button, export: "bad name" }, target)).toThrow(
+        /Invalid component/,
+      );
+      expect(() => exportCode({ ...button, export: "A><script" }, target)).toThrow(
+        /Invalid component/,
+      );
+    },
+  );
+
+  // A plan from a document cannot hold such a prop (no catalog field starts with `on` and is not a
+  // slot), but a plan is data: Elements refuses the names the other targets refuse.
+  it("elements rejects a prop that starts with on", () => {
+    for (const name of ["onclick", "onClick", "onerror", "ONLOAD"])
+      expect(() => exportCode({ ...button, props: { [name]: "x" } }, "elements"), name).toThrow(
+        /Invalid prop name/,
+      );
+    const nested = { ...button, props: {}, children: [{ ...button, props: { onclick: "x" } }] };
+    expect(() => exportCode(nested, "elements")).toThrow(/Invalid prop name/);
+  });
+
+  it("elements rejects an element family that does not exist", () => {
+    expect(() => exportCode({ ...button, family: "Nope" }, "elements")).toThrow();
+  });
+});
+
+describe("exportCode", () => {
+  /** One node of every catalog name, each under the parents it needs, all in one document. */
+  function everything(): Document {
+    const nodes: DesignNode[] = [{ id: "root", component: "Stack", children: [] }];
+    const rootChildren: string[] = [];
+    for (const [index, name] of components.entries()) {
+      const chain: Component[] = [];
+      for (let at: Component | undefined = name; at; at = catalog[at].parent) chain.unshift(at);
+      let before: Component = "Stack";
+      for (const [depth, component] of chain.entries()) {
+        const id = `n${index}x${depth}`;
+        const node = makeNode(id, component, "en");
+        const slot = slotFor(before, component);
+        if (slot !== undefined) node.slot = slot;
+        if (depth < chain.length - 1) node.children = [`n${index}x${depth + 1}`];
+        if (depth === 0) rootChildren.push(id);
+        nodes.push(node);
+        before = component;
+      }
+    }
+    (nodes[0] as DesignNode).children = rootChildren;
+    return readDocument({ ...createDocument("en", "blank"), nodes });
+  }
+
+  it("exports a document holding every catalog name to all four targets", () => {
+    const doc = everything();
+    expect(doc.nodes.length).toBeGreaterThan(components.length);
+    const plan = renderPlan(doc);
+    for (const target of TARGETS) {
+      const source = exportCode(plan, target);
+      expect(source.length, target).toBeGreaterThan(components.length);
+    }
+  });
+
+  it("gives the same code for the same plan", () => {
+    const plan = renderPlan(everything());
+    for (const target of TARGETS) expect(exportCode(plan, target)).toBe(exportCode(plan, target));
+  });
+
+  it("ends the React component with a return of the markup", () => {
+    const source = code(stack({ c: "Divider" }), "react");
+    expect(source).toContain("export default function App()");
+    expect(source).toContain("<Stack>");
+  });
+
+  it("makes a Vue and a Svelte file with the script before the markup", () => {
+    expect(code(stack({ c: "Divider" }), "vue")).toMatch(
+      /^<script setup lang="ts">[\s\S]*<template>[\s\S]*<\/template>\n$/,
+    );
+    expect(code(stack({ c: "Divider" }), "svelte")).toMatch(
+      /^<script lang="ts">[\s\S]*<\/script>\n\n<Stack>/,
+    );
+  });
+});
