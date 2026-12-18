@@ -32,6 +32,41 @@ Without it, that engine's project is skipped with the command in the skip reason
 Playwright's own Chromium build is missing but another Playwright's is on the machine, that one is
 used (the run says so at the start).
 
+## Only what a change affects
+
+Everything is ten projects and about 14,600 tests: 52 minutes. While working on a component, run
+what your change can affect instead (from the repository root):
+
+```bash
+pnpm test:browser:plan                       # what would run for the uncommitted changes, and why
+pnpm test:browser:plan --base main --json    # since a ref; one line of JSON, for an agent
+pnpm test:browser:plan --files packages/css/src/elements/calendar.css
+pnpm test:browser:affected                   # run it, a project at a time
+pnpm test:browser:affected --port 4644 --project chromium,firefox --project-timeout 20 -- --workers=4
+```
+
+`scripts/browser-affected.mjs` takes the changed files (`git diff --name-only <base>...` plus the
+working tree; `--base` defaults to `HEAD`; or `--files a,b`) and gives one `--grep` per project.
+Nothing in it is a hand-written table: test titles come from `playwright test --list`, components
+and their fixtures from `@weiui/scenarios`, what a fixture is built of from the blueprints' parts
+and Vue's fixture templates, and what depends on a source file from the import graph of
+`packages/*/src`, followed name by name. A component's stylesheet, blueprint, controller, scenario
+file or generated file selects that component's fixtures (and those of the components that use
+it: `calendar.css` also runs the date picker's) on every project; shared code selects the
+components that import it; what a page loads outside any component selects the whole runtime, or
+everything; a file no page loads, documentation and other packages select nothing. A path it
+does not recognise under core, css, scenarios, browser-tests, tokens or a11y runs everything, and
+the plan says why (`fullReasons`). The rules are listed at the top of the script; its tests are
+`node --test scripts/__tests__/browser-affected.test.mjs`.
+
+The plan's `projects[].argv` is the command for each project, run from `cwd`; `tests` is
+Playwright's own count for that grep, `total` what is saved against everything. The run starts
+one page server for the whole plan, gives each project a time limit (`--project-timeout`, minutes,
+default 30), prints `PASS` / `FAIL` / `TIMEOUT` per project and a last line of JSON, and exits 1 when
+any project did not pass, 0 with "无需运行" when nothing is affected. A CSS or tokens change needs
+`pnpm --filter @weiui/tokens --filter @weiui/css build` first (the plan lists it under
+`prerequisites`): the pages load both from `dist`. The full run stays the gate before a commit.
+
 ## What runs where
 
 | Project                   | Emulates                                                | Runs                                                                                                   |

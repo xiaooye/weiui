@@ -71,12 +71,18 @@ jobs:
         run: pnpm typecheck
       - name: Run unit, adapter contract and docs tests
         run: pnpm test
+      - name: Repository script tests
+        run: pnpm test:scripts
+      - name: Evaluation grader self-test
+        run: pnpm evals:test
       - name: Verify required cross-runtime parity
         run: pnpm check:parity
       - name: Verify SSR/import safety
         run: pnpm check:ssr
       - name: Verify public consumption fixtures
         run: pnpm check:fixtures
+      - name: Agent readiness of the built docs site
+        run: pnpm check:agents
       - name: Validate token contrast (WCAG AAA/AA)
         run: pnpm --filter @weiui/tokens validate
       - name: Report bundle sizes

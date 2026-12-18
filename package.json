@@ -6,8 +6,11 @@
     "build": "turbo run build",
     "test": "turbo run test --concurrency=2",
     "evals:grade": "tsx evals/src/grade.ts",
+    "test:scripts": "node --test scripts/__tests__/",
     "evals:test": "node scripts/vitest-guard.mjs --root evals",
     "test:browser": "pnpm --filter @weiui/browser-tests test:browser",
+    "test:browser:affected": "node scripts/browser-affected.mjs run",
+    "test:browser:plan": "node scripts/browser-affected.mjs plan",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
@@ -36,7 +39,7 @@
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "check:generated": "tsx packages/vue/scripts/generate.ts --check && tsx packages/svelte/scripts/generate.ts --check && tsx packages/react/scripts/generate.ts --check && tsx packages/elements/scripts/generate.ts --check",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
+    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
