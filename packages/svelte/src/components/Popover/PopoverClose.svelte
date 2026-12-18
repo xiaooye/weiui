@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 34e3ed78298aeafa -->
+<!-- @generated ad6b084a2decee03 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { PopoverContext } from "./context.ts";
 import { type PopoverCloseProps } from "./types.ts";
@@ -16,6 +17,7 @@ const root = PopoverContext.get("PopoverClose");
   <button
     {...partProps(root.controller.getCloseProps({ label: children !== undefined ? null : undefined }), rest)}
     class={["wui-popover__close", className]}
+    {@attach diagnosed({"name":"PopoverClose"}, child !== undefined)}
   >
     {#if children}
       {@render children()}

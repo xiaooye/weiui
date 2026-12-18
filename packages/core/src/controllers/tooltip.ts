@@ -23,10 +23,14 @@ export type TooltipScheduler = Scheduler;
  * its delay for as long as one is open, and for `skipDelayDuration` after the last one closed.
  */
 export interface TooltipGroup {
-  /** A tooltip of the group opened. */
-  opened(): void;
-  /** A tooltip of the group closed. */
-  closed(): void;
+  /**
+   * A tooltip of the group opened. `dismiss` closes it at once: the group calls it when another
+   * of its tooltips opens, so that one shows at a time (one the pointer has just left stays open
+   * for its close delay, and would otherwise overlap the next).
+   */
+  opened(dismiss?: () => void): void;
+  /** A tooltip of the group closed; `dismiss` is what it gave as it opened. */
+  closed(dismiss?: () => void): void;
   /** Whether a tooltip asking to open now does so without waiting. */
   skipsDelay(): boolean;
   /**
@@ -50,11 +54,16 @@ export function createTooltipGroup(options: TooltipGroupOptions = {}): TooltipGr
   const now = options.now ?? (() => Date.now());
   let openCount = 0;
   let closedAt = Number.NEGATIVE_INFINITY;
+  let showing: (() => void) | undefined;
   return {
-    opened: () => {
+    opened: (dismiss) => {
+      const before = showing;
+      showing = dismiss;
       openCount += 1;
+      if (before !== undefined && before !== dismiss) before();
     },
-    closed: () => {
+    closed: (dismiss) => {
+      if (showing === dismiss) showing = undefined;
       openCount = Math.max(0, openCount - 1);
       closedAt = now();
     },
@@ -97,12 +106,12 @@ export function createTooltipGroupController(
   });
   return {
     ...baseController(store),
-    opened: () => {
-      group.opened();
+    opened: (dismiss) => {
       store.setState({ showing: store.getState().showing + 1 });
+      group.opened(dismiss);
     },
-    closed: () => {
-      group.closed();
+    closed: (dismiss) => {
+      group.closed(dismiss);
       store.setState({ showing: Math.max(0, store.getState().showing - 1) });
     },
     skipsDelay: () => group.skipsDelay(),
@@ -118,7 +127,11 @@ export interface TooltipOptions {
    * group's (`group.openDelay()`), else none. @default 0
    */
   openDelay?: Live<number | undefined>;
-  /** Milliseconds between the ask to close (leave, blur) and the closing. @default 0 */
+  /**
+   * Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to
+   * cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).
+   * @default 150
+   */
   closeDelay?: Live<number>;
   /**
    * The owner's open state, for an owner that holds it (added 2026-12-17). While this returns a
@@ -164,6 +177,9 @@ export interface TooltipController extends Controller<TooltipState> {
   getArrowProps(): WeiDOMProps;
 }
 
+/** Long enough to cross the gap to the tooltip, short enough not to be felt as lingering. */
+const DEFAULT_CLOSE_DELAY = 150;
+
 export function createTooltipController(options: TooltipOptions): TooltipController {
   const ids = createIds("tooltip", options.id);
   const store = createStore<TooltipState>({ open: options.defaultOpen ?? false });
@@ -176,18 +192,23 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
   };
   const ownsOpen = () => options.open?.() !== undefined;
   const isOpen = () => options.open?.() ?? store.getState().open;
+  // What the group calls when another of its tooltips opens: closed at once, no delay.
+  const leave = () => {
+    cancelPending();
+    setOpen(false);
+  };
   const syncOpen = (open: boolean) => {
     if (store.getState().open === open) return;
     store.setState({ open });
-    if (open) options.group?.opened();
-    else options.group?.closed();
+    if (open) options.group?.opened(leave);
+    else options.group?.closed(leave);
   };
   const setOpen = (open: boolean) => {
     if (isOpen() === open) return;
     // What the owner holds stays as the owner has it; the group still hears of the change.
     if (ownsOpen()) {
-      if (open) options.group?.opened();
-      else options.group?.closed();
+      if (open) options.group?.opened(leave);
+      else options.group?.closed(leave);
     } else syncOpen(open);
     options.onOpenChange?.(open);
   };
@@ -213,11 +234,8 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
         ? 0
         : (live(options.openDelay) ?? options.group?.openDelay?.() ?? 0),
     );
-  const close = () => ask(false, live(options.closeDelay ?? 0));
-  const dismiss = () => {
-    cancelPending();
-    setOpen(false);
-  };
+  const close = () => ask(false, live(options.closeDelay ?? DEFAULT_CLOSE_DELAY));
+  const dismiss = leave;
   const state = () => (isOpen() ? "open" : "closed");
   return {
     ...baseController(store),
@@ -258,6 +276,9 @@ export function createTooltipController(options: TooltipOptions): TooltipControl
         role: "tooltip",
         hidden: !isOpen(),
       },
+      // Hoverable (WCAG 1.4.13): a pointer that comes onto the tooltip calls off the closing its
+      // leaving the trigger asked for; leaving the tooltip asks again.
+      listeners: { pointerenter: open, pointerleave: close },
     }),
     getArrowProps: () => ({
       // A pointer drawn at the trigger: nothing in it to read.

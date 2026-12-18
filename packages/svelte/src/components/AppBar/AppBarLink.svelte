@@ -1,10 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/app-bar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9c81a3497bf4e814 -->
+<!-- @generated a405fd1af9c8ff88 -->
 <!--
 @component
 A page of its navigation, as a button.
 -->
 <script lang="ts">
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { type AppBarLinkProps } from "./types.ts";
 
 let { active = false, children, child, class: className, ...rest }: AppBarLinkProps = $props();
@@ -19,6 +20,7 @@ let { active = false, children, child, class: className, ...rest }: AppBarLinkPr
     data-active={active ? "" : undefined}
     aria-current={active ? "page" : undefined}
     class={["wui-app-bar__link", className]}
+    {@attach diagnosed({"name":"AppBarLink"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

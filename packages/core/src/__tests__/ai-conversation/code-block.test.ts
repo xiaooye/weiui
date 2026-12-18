@@ -25,7 +25,7 @@ describe("createCodeBlockController", () => {
     expect(setup({ language: "x".repeat(33) }).controller.getLanguage()).toBeUndefined();
   });
 
-  it("Copy is named once; its visible label changes, its name does not", async () => {
+  it("Copy is named by what it shows: the name follows the visible label", async () => {
     const copyText = vi.fn(async () => {});
     const onCopy = vi.fn();
     const { controller, clock, said } = setup({ copyText, onCopy });
@@ -40,7 +40,7 @@ describe("createCodeBlockController", () => {
     expect(controller.getState().copied).toBe("copied");
     expect(controller.getCopyLabel()).toBe("Copied");
     expect(controller.getCopyProps().attributes).toMatchObject({
-      "aria-label": "Copy code",
+      "aria-label": "Copied",
       "data-state": "copied",
     });
     expect(said).toEqual(["polite/status: Copied"]);

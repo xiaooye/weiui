@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 607bf8763c7e5c16
+// @generated 37b629642b012d14
 import {
   announceFormValue,
   type CalendarMode,
@@ -13,6 +13,7 @@ import {
 } from "@weiui/core";
 import { createDatePickerController } from "@weiui/core/controllers";
 import { defineCalendar } from "./calendar.js";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { days } from "./runtime/day.js";
 import { effects } from "./runtime/effects.js";
@@ -101,7 +102,7 @@ const family: Family = {
                         ),
                         ["wui-date-picker__input"],
                         {
-                          a: { placeholder: x.p("placeholder") ?? datePickerStrings.placeholder },
+                          a: { placeholder: x.c.getPlaceholder?.() },
                           on: {
                             input: (v: Event) =>
                               x.c.input?.(
@@ -182,12 +183,7 @@ const family: Family = {
                               w(x, node, undefined, ["wui-date-picker__placeholder"]);
                             },
                             (pl: Place) => {
-                              text(
-                                x,
-                                pl,
-                                "14",
-                                x.p("placeholder") ?? datePickerStrings.placeholder,
-                              );
+                              text(x, pl, "14", x.c.getPlaceholder?.());
                             },
                           );
                         }
@@ -270,12 +266,12 @@ const family: Family = {
       onRangeChange: [16],
       disabled: [1, false],
       label: [2],
+      placeholder: [2],
       clearable: [1, false],
       min: [32],
       max: [32],
       isDateDisabled: [16],
       variant: [2, "trigger"],
-      placeholder: [2],
       presets: [24],
       firstDayOfWeek: [4, 0],
       monthChoice: [1, false],
@@ -435,6 +431,7 @@ const family: Family = {
           },
         ],
         [outsidePress, { i: (x: X) => [x.ref("control")] }],
+        [checks, { c: { overlay: ["DatePicker"] } }],
       ],
       sl: { default: [["div", "content", 1]] },
       pe: [
@@ -458,6 +455,7 @@ const family: Family = {
       },
       disabled: () => x.p("disabled"),
       label: () => x.p("label"),
+      placeholder: () => x.p("placeholder"),
       clearable: () => x.p("clearable"),
       min: () => x.p("min"),
       max: () => x.p("max"),
@@ -493,6 +491,9 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
   /** Names the trigger, or the field. */
   declare label: string | undefined;
 
+  /** What the trigger, or the field, reads with no date. */
+  declare placeholder: string | undefined;
+
   /** Offers a button that clears the date. */
   declare clearable: boolean;
 
@@ -510,9 +511,6 @@ export class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap> 
    * calendar as it takes focus.
    */
   declare variant: "trigger" | "input";
-
-  /** What the button or the field reads with no date. Default: the strings table's. */
-  declare placeholder: string | undefined;
 
   /** Dates (or spans) offered above the calendar, each a button that sets it. */
   declare presets: readonly DatePickerPreset[] | undefined;

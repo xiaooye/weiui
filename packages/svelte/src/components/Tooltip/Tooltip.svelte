@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9df8dfea87c540dd -->
+<!-- @generated 2188f2216ea76947 -->
 <script lang="ts">
 import { createTooltipController } from "@weiui/core";
 import { bindController, ownerModel, share } from "../../binding/core.svelte.ts";
@@ -11,7 +11,7 @@ import { type TooltipProps } from "./types.ts";
 let {
   id,
   openDelay,
-  closeDelay = 0,
+  closeDelay = 150,
   open = $bindable(),
   defaultOpen = false,
   side = "top",

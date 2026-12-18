@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 734ed76177885c58
+// @generated a33c13ae5255134c
 import {
   announceFormValue,
   type ColorPickerController,
@@ -12,6 +12,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -69,6 +70,7 @@ export const ColorPicker = /* @__PURE__ */ defineComponent({
     const field = FieldContext.optional();
     const form = FormContext.optional();
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("ColorPicker", props, ["modelValue"]);
     const binding = bindController(
       () =>
         createColorPickerController({

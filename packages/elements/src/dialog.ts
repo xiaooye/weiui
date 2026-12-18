@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cc87e24a1f5e44da
+// @generated 9a78f664b1f2a4e8
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
+import { checks } from "./runtime/checks.js";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { focus } from "./runtime/focus.js";
 import { closeIcon } from "./runtime/glyphs.js";
@@ -57,6 +58,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "DialogTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     content: {
@@ -111,6 +113,7 @@ const family: Family = {
         ],
         [focus, { t: (x: X) => x.c.isModal?.() }],
         [outsidePress, { i: () => [], k: "interact-outside" }],
+        [checks, { c: { overlay: ["Dialog", "DialogTitle"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["dialog", "content", 1]] },
@@ -182,6 +185,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "DialogClose" } }]],
       sl: { default: [["button", "close", 1]] },
     },
   },

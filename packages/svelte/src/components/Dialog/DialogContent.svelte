@@ -1,8 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c6118596763c9789 -->
+<!-- @generated 60c8a40645914b88 -->
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
   askOnEscape,
   portal,
@@ -75,6 +76,7 @@ contentElement = null;
     bind:this={contentElement}
     class={["wui-dialog__content", variants.size[size], className]}
     {@attach portal(target)}
+    {@attach diagnosed({"overlay":["Dialog","DialogTitle"]})}
   >
     {@render children?.()}
   </dialog>

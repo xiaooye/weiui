@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c84daacd805e6cb4
+// @generated c19b2cfa4decfbf8
 "use client";
 import {
   announceFormValue,
@@ -8,7 +8,6 @@ import {
   type CalendarWeekday,
   type DatePickerController,
   type DatePickerPreset,
-  datePickerStrings as datePickerDefaults,
   fieldValidityProps,
   formFieldInvalid,
   formValueText,
@@ -43,7 +42,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useGroupStrings, useProvided } from "../../provider/config";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { Calendar } from "../Calendar/Calendar";
 
@@ -105,6 +104,8 @@ export interface DatePickerProps
   disabled?: boolean;
   /** Names the trigger, or the field. */
   label?: string;
+  /** What the trigger, or the field, reads with no date. */
+  placeholder?: string;
   /** Offers a button that clears the date. */
   clearable?: boolean;
   /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
@@ -118,8 +119,6 @@ export interface DatePickerProps
    * calendar as it takes focus.
    */
   variant?: "trigger" | "input";
-  /** What the button or the field reads with no date. Default: the strings table's. */
-  placeholder?: string;
   /** Dates (or spans) offered above the calendar, each a button that sets it. */
   presets?: readonly DatePickerPreset[];
   /** The weekday the calendar's rows start on. Default: Sunday. */
@@ -149,12 +148,12 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       onRangeChange,
       disabled = false,
       label,
+      placeholder,
       clearable = false,
       min,
       max,
       isDateDisabled,
       variant = "trigger",
-      placeholder,
       presets,
       firstDayOfWeek = 0,
       monthChoice = false,
@@ -170,7 +169,6 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
     ref,
   ) {
     const weiui = useProvided();
-    const datePickerStrings = useGroupStrings("datePicker", datePickerDefaults);
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);
@@ -190,6 +188,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
       onRangeChange,
       disabled,
       label,
+      placeholder,
       clearable,
       min,
       max,
@@ -237,7 +236,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
                       formFieldInvalid(formContext, name),
                     ),
                     {
-                      placeholder: placeholder ?? datePickerStrings.placeholder,
+                      placeholder: controller.getPlaceholder(),
                       onInput: (event: ReactInputEvent<HTMLInputElement>) => {
                         controller.input(
                           (
@@ -278,7 +277,7 @@ export const DatePicker = /* @__PURE__ */ Object.assign(
                     controller.getText()
                   ) : (
                     <span className="wui-date-picker__placeholder">
-                      {placeholder ?? datePickerStrings.placeholder}
+                      {controller.getPlaceholder()}
                     </span>
                   )}
                 </button>

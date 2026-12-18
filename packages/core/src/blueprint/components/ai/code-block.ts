@@ -75,7 +75,7 @@ export const codeBlock = blueprint({
       children: [slot({ fallback: [text(call("getLanguage"))] })],
     },
     CodeBlockCopy: {
-      description: 'Named "Copy code" throughout; its visible label says "Copied" for a moment.',
+      description: 'Named by what it shows: "Copy code", and "Copied" for a moment after copying.',
       tag: "button",
       part: "copy",
       children: [slot({ fallback: [text(call("getCopyLabel"))] })],

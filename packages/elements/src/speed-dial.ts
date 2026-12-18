@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated deb4e2ab3b5f6f2f
+// @generated 62df91538cee39a0
 import {
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
@@ -7,6 +7,7 @@ import {
   speedDialStrings,
 } from "@weiui/core";
 import { createSpeedDialController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { number } from "./runtime/collect.js";
 import { dispose } from "./runtime/dispose.js";
 import { effects } from "./runtime/effects.js";
@@ -124,6 +125,7 @@ const family: Family = {
         ],
         [outsidePress, { i: (x: X) => [x.ref("root")] }],
         [effects, [{ w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.menuShown?.(x.n.o) }]],
+        [checks, { c: { overlay: ["SpeedDial"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["div", "menu", 1]] },
@@ -158,6 +160,7 @@ const family: Family = {
         );
       },
       p: { label: [2] },
+      b: [[checks, { c: { name: "SpeedDialAction" } }]],
       sl: { default: [["button", "action", 1]] },
     },
   },

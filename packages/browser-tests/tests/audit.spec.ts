@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { requiredFixtures } from "@weiui/scenarios";
+import { INTEGRATION_FIXTURES, INTEGRATION_RUNTIME } from "../src/page/integrations";
 import { engineMissing, expect, RUNTIMES, test } from "./harness";
 
 const here = fileURLToPath(new URL("..", import.meta.url));
@@ -24,7 +25,11 @@ test.skip(({ browserName }) => engineMissing(browserName) !== undefined, "engine
 
 for (const runtime of RUNTIMES)
   test.describe(runtime, () => {
-    for (const fixture of requiredFixtures())
+    // The shared scenarios' fixtures, and for React the pages of its integrations.
+    for (const fixture of [
+      ...requiredFixtures(),
+      ...(runtime === INTEGRATION_RUNTIME ? INTEGRATION_FIXTURES : []),
+    ])
       test(fixture, async ({ page, wui, browserName }, testInfo) => {
         test.skip(engineMissing(browserName) !== undefined, engineMissing(browserName));
         const { fixtures } = await wui.open(runtime);

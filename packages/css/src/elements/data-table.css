@@ -46,7 +46,20 @@
     align-items: center;
     gap: var(--wui-spacing-1);
   }
-  .wui-data-table th[data-sortable] .wui-data-table__th-content {
+  /* The sort button fills its header cell's height: a press anywhere on the label sorts. */
+  .wui-data-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wui-spacing-1);
+    min-block-size: var(--wui-size-target);
+    min-inline-size: var(--wui-size-target);
+    margin-block: calc(-1 * var(--wui-spacing-3));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
     cursor: pointer;
   }
   @media (hover: hover) {
@@ -124,6 +137,7 @@
   }
   .wui-data-table__toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--wui-spacing-3);
     padding-block: var(--wui-spacing-3);
@@ -195,6 +209,9 @@
   }
   .wui-data-table__pagination {
     display: flex;
+    /* On a narrow page the page size, the count and the buttons take a line each. */
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-2) var(--wui-spacing-4);
     align-items: center;
     justify-content: space-between;
     padding-block: var(--wui-spacing-3);
@@ -206,6 +223,7 @@
   }
   .wui-data-table__page-btns {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--wui-spacing-1);
   }
   .wui-data-table__page-btn {
@@ -249,6 +267,7 @@
   }
   .wui-data-table__page-size {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--wui-spacing-2);
   }

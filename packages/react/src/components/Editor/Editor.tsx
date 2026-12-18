@@ -92,7 +92,7 @@ export interface EditorProps {
   disabled?: boolean;
   /** Additional CSS classes merged onto the editor root. */
   className?: string;
-  /** Accessible label for the editor surface. */
+  /** The editor's accessible name: of the group around it and of the editable area itself. */
   label?: string;
   /** Additional Tiptap extensions to merge with the built-ins. */
   extensions?: Extensions;
@@ -134,7 +134,8 @@ function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: T
         if (!disabled) action();
       }}
     >
-      {children}
+      {/* A glyph ("H1", "1.", "B") standing for the name: the name is the label's, in words. */}
+      <span aria-hidden="true">{children}</span>
     </button>
   );
 }
@@ -158,6 +159,13 @@ function resolveToolbar(toolbar: ToolbarItem[] | "default" | "minimal" | undefin
   if (toolbar === "minimal") return MINIMAL_TOOLBAR;
   return toolbar;
 }
+
+/** What the editable area says of itself: a multi-line textbox with the editor's name. */
+const editableAttributes = (name: string) => ({
+  role: "textbox",
+  "aria-multiline": "true",
+  "aria-label": name,
+});
 
 export const Editor = forwardRef<EditorHandle, EditorProps>(
   (
@@ -202,10 +210,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       ];
     }, [codeHighlighting, placeholder, showCount]);
 
+    // The editable area is the textbox a person types in: the name goes on it, not only on the
+    // group around it and its toolbar.
+    const name = label || "Rich text editor";
     const editor = useEditor({
       extensions: [...builtInExtensions, ...(extensions ?? [])],
       content: value ?? defaultValue ?? "",
       editable: !disabled,
+      editorProps: { attributes: editableAttributes(name) },
       onUpdate: ({ editor: e }) => {
         onValueChange?.(e.getHTML());
         if (onMarkdownChange) {
@@ -225,6 +237,11 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         editor.setEditable(!disabled);
       }
     }, [editor, disabled]);
+
+    // A label that changes renames the editable area.
+    useEffect(() => {
+      editor?.setOptions({ editorProps: { attributes: editableAttributes(name) } });
+    }, [editor, name]);
 
     // Force re-render on selection / state change so toolbar active states update.
     useEffect(() => {
@@ -479,7 +496,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
         className={cn("wui-editor", className)}
         data-disabled={disabled ? "" : undefined}
         role="group"
-        aria-label={label || "Rich text editor"}
+        aria-label={name}
       >
         <div className="wui-editor__toolbar" role="toolbar" aria-label={strings.toolbar}>
           {items.map((item, idx) => renderToolbarItem(item, idx))}

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5cf538f94c9078b0
+// @generated 333c77ba045546b7
 import {
   announceFormValue,
   createSliderController,
@@ -15,6 +15,7 @@ import {
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -72,6 +73,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
     const field = FieldContext.optional();
     const form = FormContext.optional();
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("Slider", props, ["modelValue"]);
     const binding = bindController(() =>
       createSliderController({
         id: props.id ?? generatedId,

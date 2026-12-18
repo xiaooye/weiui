@@ -1271,7 +1271,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "hidden", values: ["false", "true"] },
           { name: "id" },
         ],
-        listeners: [],
+        listeners: ["pointerenter", "pointerleave"],
         style: [],
       },
       {
@@ -1383,6 +1383,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "marker-is-link-named-source-n",
         "focus-shows-preview-as-description",
         "escape-hides-preview-and-keeps-focus",
+        "pointer-can-move-onto-preview",
         "enter-moves-focus-to-source",
         "sources-list-named",
         "missing-source-is-text",
@@ -1468,7 +1469,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "getCopyLabel",
-        description: 'What Copy shows now: "Copy code", "Copied", "Couldn\'t copy".',
+        description: 'What Copy shows now, and is named: "Copy code", "Copied", "Couldn\'t copy".',
       },
       { name: "dispose", description: "Cancels the pending return of Copy's label." },
     ],
@@ -1875,6 +1876,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     facts: {
       scenarios: [
         "structure",
+        "press-on-area-picks",
         "area-arrows-move-saturation-and-value",
         "area-shift-arrows-move-by-ten",
         "area-stops-at-its-ends",
@@ -2787,6 +2789,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "Names the trigger, or the field.",
       },
       {
+        name: "placeholder",
+        type: "Live<string | undefined>",
+        optional: true,
+        default: "the strings table's",
+        description: "What the trigger, or the field, reads with no date.",
+      },
+      {
         name: "clearable",
         type: "Live<boolean>",
         optional: true,
@@ -2833,6 +2842,11 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "getText",
         description:
           'What the field shows: the text being typed, or the date formatted; in range mode the span, as the locale writes one ("Jan 10 – 14, 2025"), or its start while it has no end. Nothing for no date.',
+      },
+      {
+        name: "getPlaceholder",
+        description:
+          "What the trigger, or the field, reads with no date: the option's, or the strings table's.",
       },
       {
         name: "format",
@@ -2998,6 +3012,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       scenarios: [
         "closed-initially",
         "button-reads-the-date",
+        "empty-button-name-holds-its-placeholder",
         "click-opens-with-focus-on-date",
         "enter-and-space-open",
         "grid-keys-work-in-the-dialog",
@@ -3498,6 +3513,13 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The field renders a description, which then describes its control.",
       },
       {
+        name: "labelled",
+        type: "Live<boolean>",
+        optional: true,
+        description:
+          "The field renders a label, which then names a control that no `<label for>` can name: a composite control's trigger, field or group (`fieldValidityProps`).",
+      },
+      {
         name: "announceError",
         type: "Live<boolean | undefined>",
         optional: true,
@@ -3574,7 +3596,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         parent: "root",
         methods: ["getLabelProps"],
         roles: [],
-        attributes: [{ name: "for" }],
+        attributes: [{ name: "for" }, { name: "id" }],
         listeners: [],
         style: [],
       },
@@ -3645,6 +3667,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
     facts: {
       scenarios: [
         "label-names-control",
+        "label-names-select-trigger",
+        "label-names-composite-controls",
         "description-describes-control",
         "required-control-says-so",
         "error-marks-invalid-and-describes",
@@ -8117,6 +8141,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "data-disabled", values: [""] },
           { name: "data-orientation", values: ["horizontal", "vertical"] },
           { name: "data-thumb" },
+          { name: "id" },
           { name: "tabindex" },
         ],
         listeners: ["blur", "focus", "keydown", "pointerenter", "pointerleave"],
@@ -8160,6 +8185,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "page-keys-move-by-ten-steps",
         "home-end-move-to-min-and-max",
         "thumb-is-placed-at-its-value",
+        "press-on-track-sets-value",
         "value-stays-within-bounds",
         "range-thumbs-move-on-their-own",
         "range-thumbs-bound-each-other",
@@ -8575,6 +8601,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "tabindex" },
         ],
         listeners: [
+          "click",
           "dblclick",
           "keydown",
           "pointercancel",
@@ -8589,6 +8616,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       scenarios: [
         "separator-reads-the-pane-size",
         "separator-names-and-controls-its-pane",
+        "press-beside-the-separator-steps",
         "arrows-resize",
         "size-stays-within-bounds",
         "enter-collapses-and-restores",
@@ -10283,8 +10311,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "closeDelay",
         type: "Live<number>",
         optional: true,
-        default: "0",
-        description: "Milliseconds between the ask to close (leave, blur) and the closing.",
+        default: "150",
+        description:
+          "Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).",
       },
       {
         name: "open",
@@ -10375,7 +10404,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
           { name: "hidden", values: ["false", "true"] },
           { name: "id" },
         ],
-        listeners: [],
+        listeners: ["pointerenter", "pointerleave"],
         style: [],
       },
       {
@@ -10393,6 +10422,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "hidden-initially",
         "hover-shows-and-describes",
         "pointer-leave-hides",
+        "pointer-can-move-onto-content",
+        "escape-hides-a-hovered-tooltip-without-moving-focus",
         "focus-shows",
         "blur-hides",
         "escape-hides-and-keeps-focus",
@@ -10429,8 +10460,15 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
     ],
     methods: [
-      { name: "opened", description: "A tooltip of the group opened." },
-      { name: "closed", description: "A tooltip of the group closed." },
+      {
+        name: "opened",
+        description:
+          "A tooltip of the group opened. `dismiss` closes it at once: the group calls it when another of its tooltips opens, so that one shows at a time (one the pointer has just left stays open for its close delay, and would otherwise overlap the next).",
+      },
+      {
+        name: "closed",
+        description: "A tooltip of the group closed; `dismiss` is what it gave as it opened.",
+      },
       {
         name: "skipsDelay",
         description: "Whether a tooltip asking to open now does so without waiting.",

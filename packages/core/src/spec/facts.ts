@@ -128,6 +128,8 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "hidden-initially",
       "hover-shows-and-describes",
       "pointer-leave-hides",
+      "pointer-can-move-onto-content",
+      "escape-hides-a-hovered-tooltip-without-moving-focus",
       "focus-shows",
       "blur-hides",
       "escape-hides-and-keeps-focus",
@@ -185,6 +187,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   ColorPicker: {
     scenarios: [
       "structure",
+      "press-on-area-picks",
       "area-arrows-move-saturation-and-value",
       "area-shift-arrows-move-by-ten",
       "area-stops-at-its-ends",
@@ -226,6 +229,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
     scenarios: [
       "closed-initially",
       "button-reads-the-date",
+      "empty-button-name-holds-its-placeholder",
       "click-opens-with-focus-on-date",
       "enter-and-space-open",
       "grid-keys-work-in-the-dialog",
@@ -263,6 +267,8 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   Field: {
     scenarios: [
       "label-names-control",
+      "label-names-select-trigger",
+      "label-names-composite-controls",
       "description-describes-control",
       "required-control-says-so",
       "error-marks-invalid-and-describes",
@@ -427,6 +433,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "page-keys-move-by-ten-steps",
       "home-end-move-to-min-and-max",
       "thumb-is-placed-at-its-value",
+      "press-on-track-sets-value",
       "value-stays-within-bounds",
       "range-thumbs-move-on-their-own",
       "range-thumbs-bound-each-other",
@@ -458,6 +465,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
     scenarios: [
       "separator-reads-the-pane-size",
       "separator-names-and-controls-its-pane",
+      "press-beside-the-separator-steps",
       "arrows-resize",
       "size-stays-within-bounds",
       "enter-collapses-and-restores",

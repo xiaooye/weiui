@@ -204,6 +204,22 @@ describe("Chart", () => {
       expect(container.querySelector(".recharts-brush")).toBeInTheDocument();
     });
 
+    it("a plot with a brush is a named group, so its focusable handles are not inside an image", () => {
+      const { container } = render(
+        <LineChart data={data} dataKeys={["sales"]} title="Sales" showBrush />,
+      );
+      const plot = container.querySelector('svg[aria-label="Sales"]');
+      expect(plot).toHaveAttribute("role", "group");
+      const handles = container.querySelectorAll('.recharts-brush [role="slider"]');
+      expect(handles.length).toBe(2);
+      for (const handle of handles) expect(handle.closest('[role="img"]')).toBeNull();
+    });
+
+    it("a plot without a brush stays one image", () => {
+      const { container } = render(<LineChart data={data} dataKeys={["sales"]} title="Sales" />);
+      expect(container.querySelector('svg[aria-label="Sales"]')).toHaveAttribute("role", "img");
+    });
+
     it("does not render a Brush by default", () => {
       const { container } = render(<LineChart data={data} dataKeys={["sales"]} />);
       expect(container.querySelector(".recharts-brush")).not.toBeInTheDocument();

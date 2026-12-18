@@ -41,17 +41,42 @@ function tooltip(options: Partial<TooltipOptions> = {}) {
 }
 
 describe("tooltip: hover and focus", () => {
-  it("opens on hover or focus and closes on leave or blur, at once by default", () => {
-    const { controller, trigger, onOpenChange } = tooltip();
+  it("opens on hover or focus at once, and closes on leave or blur after the default close delay", () => {
+    const { controller, clock, trigger, onOpenChange } = tooltip();
     trigger().pointerenter?.({});
     expect(controller.isOpen()).toBe(true);
     trigger().pointerleave?.({});
+    clock.advance(149);
+    expect(controller.isOpen()).toBe(true);
+    clock.advance(1);
     expect(controller.isOpen()).toBe(false);
     trigger().focus?.({});
     expect(controller.isOpen()).toBe(true);
     trigger().blur?.({});
+    clock.advance(150);
     expect(controller.isOpen()).toBe(false);
     expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+  });
+
+  it("stays while the pointer is on its content: hoverable (WCAG 1.4.13)", () => {
+    const { controller, clock, trigger } = tooltip();
+    const content = () => controller.getContentProps().listeners ?? {};
+    trigger().pointerenter?.({});
+    // Off the trigger, and onto the tooltip before the close delay is out.
+    trigger().pointerleave?.({});
+    clock.advance(100);
+    content().pointerenter?.({});
+    clock.advance(5000);
+    expect(controller.isOpen()).toBe(true);
+    // Leaving the tooltip closes it, after the same delay; back on the trigger keeps it.
+    content().pointerleave?.({});
+    clock.advance(100);
+    trigger().pointerenter?.({});
+    clock.advance(5000);
+    expect(controller.isOpen()).toBe(true);
+    trigger().pointerleave?.({});
+    clock.advance(150);
+    expect(controller.isOpen()).toBe(false);
   });
 
   it("waits out the open delay, and a leave before it calls the opening off", () => {
@@ -125,11 +150,13 @@ describe("tooltip: a group's skip delay", () => {
     first.clock.advance(700);
     expect(first.controller.isOpen()).toBe(true);
     first.trigger().pointerleave?.({});
+    first.clock.advance(150);
     time = 200;
     second.trigger().pointerenter?.({});
     expect(second.controller.isOpen()).toBe(true);
     // After the window, and with nothing open, the delay is back.
     second.trigger().pointerleave?.({});
+    second.clock.advance(150);
     time = 200 + 300;
     second.trigger().pointerenter?.({});
     expect(second.controller.isOpen()).toBe(false);
@@ -229,6 +256,27 @@ describe("tooltip: the page's timers", () => {
 });
 
 describe("createTooltipGroupController", () => {
+  it("shows one tooltip at a time: the next one's opening closes the one still on its close delay", () => {
+    vi.useFakeTimers();
+    try {
+      const group = createTooltipGroupController({ openDelay: 0, now: () => 0 });
+      const first = createTooltipController({ id: "a", group });
+      const second = createTooltipController({ id: "b", group });
+      first.getTriggerProps().listeners?.pointerenter?.(new Event("pointerenter"));
+      expect(first.isOpen()).toBe(true);
+      // The pointer leaves the first (it stays for its close delay) and enters the second.
+      first.getTriggerProps().listeners?.pointerleave?.(new Event("pointerleave"));
+      expect(first.isOpen()).toBe(true);
+      second.getTriggerProps().listeners?.pointerenter?.(new Event("pointerenter"));
+      expect([first.isOpen(), second.isOpen()]).toEqual([false, true]);
+      expect(group.getState().showing).toBe(1);
+      vi.advanceTimersByTime(500);
+      expect([first.isOpen(), second.isOpen()]).toEqual([false, true]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("is a group: the delay is skipped while one shows, and just after", () => {
     let time = 0;
     const group = createTooltipGroupController({ skipDelayDuration: 300, now: () => time });

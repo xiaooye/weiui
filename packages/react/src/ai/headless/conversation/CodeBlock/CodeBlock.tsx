@@ -121,7 +121,7 @@ CodeBlockLanguage.displayName = "CodeBlockLanguage";
 
 export interface CodeBlockCopyProps extends ButtonHTMLAttributes<HTMLButtonElement> {}
 
-/** Copy: named "Copy code" throughout; its visible label says "Copied" for a moment. */
+/** Copy: named by what it shows, "Copy code", and "Copied" for a moment after copying. */
 export const CodeBlockCopy = forwardRef<HTMLButtonElement, CodeBlockCopyProps>(
   ({ children, ...props }, ref) => {
     const { controller } = useCodeBlockContext("CodeBlockCopy");

@@ -155,19 +155,26 @@ function anchorNameOf(anchor: HTMLElement): string {
   return name;
 }
 
-/** `position-area` for a side and an alignment: the same placement the measured path computes. */
+/**
+ * `position-area` for a side and an alignment: the same placement the measured path computes.
+ *
+ * Centered, it spans the whole of the other axis (`span-all`), where the browser centers it on the
+ * anchor and keeps it inside the viewport. The one track of `center` is only as wide as the
+ * anchor: content wider than its anchor (most tooltips) overflows it on every side it could flip
+ * to, so the browser finds no fallback that fits and never flips.
+ */
 export function positionArea(side: FloatingSide, align: FloatingAlign): string {
   if (side === "top" || side === "bottom") {
     const inline =
-      align === "center" ? "center" : align === "start" ? "span-inline-end" : "span-inline-start";
+      align === "center" ? "span-all" : align === "start" ? "span-inline-end" : "span-inline-start";
     return `${side === "top" ? "block-start" : "block-end"} ${inline}`;
   }
   if (side === "start" || side === "end") {
     const block =
-      align === "center" ? "center" : align === "start" ? "span-block-end" : "span-block-start";
+      align === "center" ? "span-all" : align === "start" ? "span-block-end" : "span-block-start";
     return `${side === "start" ? "inline-start" : "inline-end"} ${block}`;
   }
-  const block = align === "center" ? "center" : align === "start" ? "span-bottom" : "span-top";
+  const block = align === "center" ? "span-all" : align === "start" ? "span-bottom" : "span-top";
   return `${side} ${block}`;
 }
 

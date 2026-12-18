@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d0942f5a4ee125e9
+// @generated d3b3d782b212028e
 import {
   type ChoiceController,
   createChoiceController,
@@ -9,6 +9,7 @@ import {
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -79,6 +80,7 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);
+    ownerHeld("Checkbox", props, ["checked"]);
     const binding = bindController(() =>
       createChoiceController({
         id: () => props.id ?? generatedId,
@@ -139,6 +141,7 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
                 without(attrs, ["class", "style", "aria-describedby"]),
               ),
               ref: input,
+              ...diagnosed({ label: "Checkbox" }),
               class: "wui-checkbox__input",
             }),
             slots.default !== undefined || props.label !== undefined

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/field.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 52cc3ee45210f8ad
+// @generated a053f472cc179c6d
 import { fieldStrings, formStrings, messageOf, type StandardSchemaV1 } from "@weiui/core";
 import { createFieldController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
@@ -193,6 +193,7 @@ const family: Family = {
       required: () => x.p("required"),
       disabled: () => x.p("disabled"),
       hasDescription: () => of(x.s, "FieldDescription").length > 0,
+      labelled: () => of(x.s, "FieldLabel").length > 0,
       form: () => ctx(x, "wui-form"),
       name: () => x.p("name"),
       validate: () => x.p("validate"),

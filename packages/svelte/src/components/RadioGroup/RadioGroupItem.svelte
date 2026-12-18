@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/radio-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 44fe33e15e9f4878 -->
+<!-- @generated 3e0ab4959ba46492 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { useDomProperties } from "../../binding/page.svelte.ts";
 import { RadioGroupContext } from "./context.ts";
 import { type RadioGroupItemProps } from "./types.ts";
@@ -19,6 +20,7 @@ let {
   ...rest
 }: RadioGroupItemProps = $props();
 const root = RadioGroupContext.get("RadioGroupItem");
+uniqueValue(root, "RadioGroup", "RadioGroupItem", () => value);
 let radioElement: HTMLElement | null = $state(null);
 useDomProperties(
   () => radioElement,
@@ -32,6 +34,7 @@ useDomProperties(
       {...partProps(root.controller.getItemProps(value, { id: (idAttribute ?? undefined), disabled: disabled, description: typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined), describedBy: (ariaDescribedbyAttribute ?? undefined) }), rest)}
       bind:this={radioElement}
       class="wui-radio__input"
+      {@attach diagnosed({"label":"RadioGroupItem"})}
     />{#if children !== undefined || (label !== undefined)}
       <label
         {...partProps(root.controller.getLabelProps(value, { id: (idAttribute ?? undefined), disabled: disabled, description: typeof description === "function" || ((typeof description === "function" ? undefined : description) !== undefined), describedBy: (ariaDescribedbyAttribute ?? undefined) }))}

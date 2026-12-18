@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated c1f0b2508265dc5e
+// @generated 20380d2d274dbf1a
 import {
   announceFormValue,
   createRadioGroupController,
@@ -11,6 +11,7 @@ import {
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -59,6 +60,7 @@ export const RadioGroup = /* @__PURE__ */ defineComponent({
     const form = FormContext.optional();
     const element = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("RadioGroup", props, ["modelValue"]);
     const binding = bindController(() =>
       createRadioGroupController({
         id: () => props.id ?? generatedId,
@@ -142,6 +144,7 @@ export const RadioGroupItem = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[]; description?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = RadioGroupContext.use("RadioGroupItem");
+    uniqueValue(root, "RadioGroup", "RadioGroupItem", () => props.value);
     const radio = ref<HTMLElement | null>(null);
     useDomProperties(
       () => radio.value,
@@ -162,6 +165,7 @@ export const RadioGroupItem = /* @__PURE__ */ defineComponent({
               without(attrs, ["class", "style", "id", "aria-describedby"]),
             ),
             ref: radio,
+            ...diagnosed({ label: "RadioGroupItem" }),
             class: "wui-radio__input",
           }),
           slots.default !== undefined || props.label !== undefined

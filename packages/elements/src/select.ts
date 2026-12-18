@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/select.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6eaafba2aac9a75f
+// @generated 61dfc33021fb4090
 import {
   announceFormValue,
   fieldValidityProps,
@@ -8,6 +8,7 @@ import {
   selectStrings,
 } from "@weiui/core";
 import { createSelectController } from "@weiui/core/controllers";
+import { checks, unique } from "./runtime/checks.js";
 import { collect } from "./runtime/collect.js";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
@@ -140,6 +141,7 @@ const family: Family = {
         );
       },
       rf: [["trigger", 0]],
+      b: [[checks, { c: { name: "SelectTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
     },
     value: {
@@ -197,6 +199,7 @@ const family: Family = {
       b: [
         [layer, { an: (x: X) => x.ref("trigger"), of: 4, mw: 1 }],
         [outsidePress, { i: (x: X) => [x.ref("trigger")] }],
+        [checks, { c: { overlay: ["Select"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),
       sl: { default: [["div", "content", 1]] },
@@ -218,6 +221,7 @@ const family: Family = {
         );
       },
       p: { value: [2], disabled: [1, false] },
+      b: [[unique, ["Select", "SelectItem"]]],
       sl: { default: [["div", "item", 1]] },
     },
   },

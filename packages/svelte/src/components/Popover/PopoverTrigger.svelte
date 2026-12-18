@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 61474f15d6fa52ab -->
+<!-- @generated f36f38c18b894aa2 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { PopoverContext } from "./context.ts";
 import { type PopoverTriggerProps } from "./types.ts";
 
@@ -15,6 +16,7 @@ const root = PopoverContext.get("PopoverTrigger");
   <button
     {...partProps(root.controller.getTriggerProps(), { type: "button", ...rest })}
     class={["wui-popover__trigger", className]}
+    {@attach diagnosed({"name":"PopoverTrigger"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

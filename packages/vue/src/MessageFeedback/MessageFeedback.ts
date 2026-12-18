@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 248aa5a90a5b500d
+// @generated 0a59e435234196cb
 import type { CollectionItem } from "@weiui/core";
 import {
   createMessageFeedbackController,
@@ -18,6 +18,7 @@ import {
 } from "vue";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -61,6 +62,7 @@ export const MessageFeedback = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("MessageFeedback", props, ["modelValue"]);
     const binding = bindController(() =>
       createMessageFeedbackController({
         id: props.id ?? generatedId,

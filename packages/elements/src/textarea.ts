@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ce2efa945c7c0d68
+// @generated 73b2a62cfa39cdbf
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import {
   attr,
@@ -147,6 +148,7 @@ const family: Family = {
           },
         },
       ],
+      [checks, { c: { label: "Textarea" }, f: 1 }],
     ],
   },
   k: ["count", "textarea", "wrapper"],

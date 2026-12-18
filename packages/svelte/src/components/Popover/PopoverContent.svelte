@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/popover.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 35eab72cb5f7ea8f -->
+<!-- @generated 6f84b89cc3cf27e9 -->
 <!--
 @component
 The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`.
@@ -7,6 +7,7 @@ The popover's content, a dialog: name it with `aria-label` or `aria-labelledby`.
 <script lang="ts">
 import { showOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
   askOnEscape,
   useFocusMoves,
@@ -72,6 +73,7 @@ useFocusMoves({
       }))}
       bind:this={contentElement}
       class={["wui-popover__content", className]}
+      {@attach diagnosed({"overlay":["Popover"]})}
     >
       {@render children?.()}
     </div>

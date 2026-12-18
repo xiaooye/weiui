@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-otp.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d2b61eaf346016a6
+// @generated cd1507fede843eb2
 import {
   announceFormValue,
   createInputOTPController,
@@ -11,6 +11,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
 import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -55,6 +56,7 @@ export const InputOTP = /* @__PURE__ */ defineComponent({
     const field = FieldContext.optional();
     const form = FormContext.optional();
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("InputOTP", props, ["modelValue"]);
     const binding = bindController(() =>
       createInputOTPController({
         id: props.id ?? generatedId,

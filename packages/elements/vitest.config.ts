@@ -23,5 +23,9 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     environment: "jsdom",
     setupFiles: ["./src/__tests__/setup.ts"],
+    // A scenario that types a date key by key takes 2 to 3.5 s here on a free machine (each key
+    // re-renders the calendar in jsdom); beside the other packages' runs it passed 5 s. The cost
+    // itself is on the list in SUBAGENT-PLAN.md (G: per-file timings).
+    testTimeout: 20_000,
   },
 });

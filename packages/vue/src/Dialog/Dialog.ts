@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 031b60f43d617f03
+// @generated 0b6dc01a58809bd3
 import {
   createDialogController,
   type DialogController,
@@ -20,6 +20,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { askOnEscape, trapFocus, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
@@ -63,6 +64,7 @@ export const Dialog = /* @__PURE__ */ defineComponent({
   setup(props, { emit, slots }) {
     const env = useConfig();
     const generatedId = useId();
+    ownerHeld("Dialog", props, ["open"]);
     const binding = bindController(() =>
       createDialogController({
         modal: () => props.modal,
@@ -103,6 +105,7 @@ export const DialogTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), { type: "button", ...attrs }),
+        ...diagnosed({ name: "DialogTrigger" }, props.asChild),
         class: ["wui-dialog__trigger", attrs.class],
       });
     };
@@ -183,6 +186,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
                 }),
               ),
               ref: content,
+              ...diagnosed({ overlay: ["Dialog", "DialogTitle"] }),
               class: ["wui-dialog__content", dialogContentVariants.size[props.size], attrs.class],
             }),
           ]
@@ -286,6 +290,7 @@ export const DialogClose = /* @__PURE__ */ defineComponent({
           controller.getCloseProps({ label: slots.default !== undefined ? null : undefined }),
           attrs,
         ),
+        ...diagnosed({ name: "DialogClose" }, props.asChild),
         class: ["wui-dialog__close", attrs.class],
       });
     };

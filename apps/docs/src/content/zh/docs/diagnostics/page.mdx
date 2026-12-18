@@ -2,7 +2,7 @@ import { DIAGNOSTIC_CODES } from "@weiui/core";
 
 # 诊断信息
 
-组件用错了的时候，WeiUI 会在开发环境的控制台里说出来，每个问题只说一次。消息的格式是 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`（AI 组件用 `WUI2xx`）。代码是稳定的：一个代码绝不会被挪给另一种错误。在生产环境里，所有诊断都不出声，并且会被移除；唯一的例外是渲染在根组件之外的部件（`WUI101`），它仍然会抛出错误，只带代码本身。`WUI101` 到 `WUI108` 目前只有 React 运行时会报：Vue、Svelte 和 Elements 还不会。
+组件用错了的时候，WeiUI 会在开发环境的控制台里说出来，每个问题只说一次。消息的格式是 `[WeiUI WUI1xx] what is wrong. How to fix it: … See /docs/diagnostics#wui1xx`（AI 组件用 `WUI2xx`）。代码是稳定的：一个代码绝不会被挪给另一种错误。在生产环境里，所有诊断都不出声，并且会被移除；唯一的例外是渲染在根组件之外的部件（`WUI101`），它仍然会抛出错误，只带代码本身。`WUI102`、`WUI103`、`WUI104`、`WUI107` 和 `WUI108` 四个运行时都会报，用的是 Core 里的同一套检查。`WUI101` 由 React、Vue 和 Svelte 抛出（Elements 的部件写在元素之外时只是没有被升级的普通 HTML，没有可抛的地方）。`WUI105` 和 `WUI106` 由 React 和 Vue 报：只有这两个运行时要求持有值的一方同时监听它的变化（在 Vue 里 `v-model` 两件事都做了）；Svelte 组件和 Elements 元素在只给值的情况下仍然正常工作。下面的例子用 React 写。Elements 读取 `process.env.NODE_ENV`，由打包器替换：页面不经打包器直接加载它们时，诊断不出声。
 
 下表和各节开头的说明文字来自库本身，是英文。
 

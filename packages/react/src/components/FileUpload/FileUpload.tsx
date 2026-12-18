@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 08bc3d3f03d98bb3
+// @generated 16a2a60d1da8827e
 "use client";
 import {
   announceFormValue,
@@ -199,11 +199,10 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
           <div
             {...domProps<ComponentPropsWithoutRef<"div">>(
               fieldValidityProps(
-                controller.getDropzoneProps(),
+                controller.getDropzoneProps(partId),
                 field,
                 formFieldInvalid(formContext, name),
               ),
-              { id: partId },
             )}
             className="wui-file-upload__dropzone"
           >

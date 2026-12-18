@@ -10,7 +10,7 @@ describe("Tooltip on Core", () => {
     render(
       <>
         <p id="hint">Hint</p>
-        <Tooltip>
+        <Tooltip closeDelay={0}>
           <TooltipTrigger>
             <button ref={ref} aria-describedby="hint" onFocus={onFocus}>
               Save

@@ -506,6 +506,26 @@ const written = {
       };
     },
   ),
+  "field-composite": fixture([
+    family("Field", {}, part("label", {}, "Volume"), family("Slider", { value: [40] })),
+    family("Field", {}, part("label", {}, "Due date"), family("DatePicker", {})),
+    family(
+      "Field",
+      {},
+      part("label", {}, "Role"),
+      family(
+        "Select",
+        {},
+        part("trigger", {}, part("value", { placeholder: "Pick one…" }, "Pick one…")),
+        part(
+          "content",
+          {},
+          part("item", { value: "designer" }, "Designer"),
+          part("item", { value: "developer" }, "Developer"),
+        ),
+      ),
+    ),
+  ]),
   field: fixture(
     [
       example("Field"),
@@ -1186,6 +1206,11 @@ const written = {
       ),
       example("Stack"),
     ),
+    button("After"),
+  ]),
+  "code-forms": fixture([
+    tag("p", {}, "Run ", family("Code", {}, "npm install"), " first."),
+    family("Code", { inline: false }, "pnpm add @weiui/core\npnpm build"),
     button("After"),
   ]),
   typography: fixture([

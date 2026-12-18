@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated eb2ceec82337d14f
+// @generated d37a8b2d98e06946
 import { AI_STRINGS, createToolCallController, type ToolCallStatus } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import {
   type Dyn,
   define,
@@ -117,6 +118,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "ToolCallTrigger" } }]],
       sl: { default: [["button", "trigger", 1]] },
       pe: [
         ["span", "name"],

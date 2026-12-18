@@ -1,4 +1,4 @@
-import { describe as describeElement, isFocusable } from "../a11y";
+import { describe as describeElement, isFocusable, nameOf } from "../a11y";
 import type { Driver } from "../driver";
 import { resetForm, submitted } from "../harness";
 import { defineScenarios, expect } from "../scenario";
@@ -49,6 +49,39 @@ export const fieldScenarios = defineScenarios("Field", [
       textbox(t, "Username");
       textbox(t, "Email");
       textbox(t, "Plan");
+    },
+  },
+  {
+    id: "label-names-select-trigger",
+    title: "A field's label names the select in it, whose trigger is no native form control",
+    fixture: "field-composite",
+    async run(t) {
+      await t.mount("field-composite");
+      const role = t.getByRole("combobox", { name: "Role" });
+      expect.equal((role.textContent ?? "").trim(), "Pick one…", "what the trigger shows");
+      await t.click(role);
+      await t.click(t.getByRole("option", { name: "Developer" }));
+      expect.equal(
+        (t.getByRole("combobox", { name: "Role" }).textContent ?? "").trim(),
+        "Developer",
+        "what the trigger shows once chosen; its name is still the label",
+      );
+    },
+  },
+  {
+    id: "label-names-composite-controls",
+    title:
+      "A field's label names a date picker's button, with what the button shows, and a slider's thumb",
+    fixture: "field-composite",
+    async run(t) {
+      await t.mount("field-composite");
+      const due = t.getByRole("button", { name: /^Due date\b/ });
+      const shown = (due.textContent ?? "").trim();
+      expect.that(
+        shown !== "" && nameOf(due).includes(shown),
+        `the button's name holds what it shows ("${shown}"); it is "${nameOf(due)}"`,
+      );
+      t.getByRole("slider", { name: "Volume" });
     },
   },
   {

@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 22f0bcc3aef5f243
+// @generated 742e75242db98e47
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset, useMeasure } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -46,6 +47,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const field = FieldContext.optional();
     const textarea = ref<HTMLElement | null>(null);
+    ownerHeld("Textarea", props, ["modelValue"]);
     const binding = bindController(() =>
       createTextareaController({
         value: () => props.modelValue,
@@ -107,6 +109,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
                   ),
                 ),
                 ref: textarea,
+                ...diagnosed({ label: "Textarea" }),
                 class: [
                   "wui-input",
                   props.showCount && "wui-textarea--with-count",
@@ -137,6 +140,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
               ),
             ),
             ref: textarea,
+            ...diagnosed({ label: "Textarea" }),
             class: [
               "wui-input",
               props.showCount && "wui-textarea--with-count",

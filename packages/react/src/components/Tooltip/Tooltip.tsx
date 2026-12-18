@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated a32d18cb78494886
+// @generated 63b06810e6f298c9
 "use client";
 import type { TooltipController } from "@weiui/core";
 import {
@@ -38,7 +38,10 @@ export interface TooltipProps {
    * group's (`group.openDelay()`), else none.
    */
   openDelay?: number;
-  /** Milliseconds between the ask to close (leave, blur) and the closing. */
+  /**
+   * Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has to
+   * cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).
+   */
   closeDelay?: number;
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported. With
@@ -62,7 +65,7 @@ export interface TooltipProps {
 export const Tooltip = /* @__PURE__ */ Object.assign(
   function Tooltip({
     openDelay,
-    closeDelay = 0,
+    closeDelay = 150,
     open,
     defaultOpen = false,
     side = "top",

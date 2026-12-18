@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ca76b77a7a4f720d
+// @generated 33d54c49ead4760c
 import { AI_STRINGS, createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { dispose } from "../runtime/dispose.js";
 import {
   type Dyn,
@@ -130,6 +131,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "CodeBlockCopy" } }]],
       sl: { default: [["button", "copy", 1]] },
     },
     wrap: {
@@ -150,6 +152,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "CodeBlockWrap" } }]],
       sl: { default: [["button", "wrap", 1]] },
     },
     code: {

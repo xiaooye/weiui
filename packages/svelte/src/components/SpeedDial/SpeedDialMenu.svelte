@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b029624c04ffc451 -->
+<!-- @generated 9a031451cabdb4f1 -->
 <!--
 @component
 The menu of actions, shown while the dial is open; the dial renders it.
@@ -8,6 +8,7 @@ The menu of actions, shown while the dial is open; the dial renders it.
 import { showOverlay, speedDialMenuSide } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
 import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useOutsidePress, useOverlayLayer, whileOn } from "../../binding/page.svelte.ts";
 import { SpeedDialContext, SpeedDialMenuItems } from "./context.ts";
 import { type SpeedDialMenuProps } from "./types.ts";
@@ -47,6 +48,7 @@ whileOn(
       {...partProps(root.controller.getMenuProps(), rest)}
       bind:this={menuElement}
       class={["wui-speed-dial__menu", className]}
+      {@attach diagnosed({"overlay":["SpeedDial"]})}
     >
       {@render children?.()}
     </div>

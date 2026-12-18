@@ -42,6 +42,23 @@ const buttonScenarios = defineScenarios("Button", [
     },
   },
   {
+    id: "press-moved-off-does-not-activate",
+    title:
+      "A press that leaves the button before it is released does nothing; one released on it activates (WCAG 2.5.2)",
+    fixture: "button",
+    async run(t) {
+      await t.mount("button");
+      await t.pointerDown(button(t, "Save"));
+      expect.equal(activity(t), "Saves: 0, uploads: 0", "the activity while the button is held");
+      await t.unhover();
+      await t.pointerUp();
+      expect.equal(activity(t), "Saves: 0, uploads: 0", "the activity after a release off it");
+      await t.pointerDown(button(t, "Save"));
+      await t.pointerUp();
+      expect.equal(activity(t), "Saves: 1, uploads: 0", "the activity after a release on it");
+    },
+  },
+  {
     id: "enter-and-space-activate",
     title: "Enter and Space on the focused button activate it, and focus stays on it",
     fixture: "button",

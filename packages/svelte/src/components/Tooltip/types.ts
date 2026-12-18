@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 281b71db5d7aa00d
+// @generated a8b81942e0250c51
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -11,7 +11,10 @@ export interface TooltipProps {
    * group's (`group.openDelay()`), else none.
    */
   openDelay?: number;
-  /** Milliseconds between the ask to close (leave, blur) and the closing. */
+  /**
+   * Milliseconds between the ask to close (leave, blur) and the closing: the time a pointer has
+   * to cross from the trigger onto the tooltip, which stays while it is hovered (WCAG 1.4.13).
+   */
   closeDelay?: number;
   /**
    * The owner's open, while it holds one: shown as given, and changes are only reported.

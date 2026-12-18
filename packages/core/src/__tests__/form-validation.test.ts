@@ -545,6 +545,36 @@ describe("form validation", () => {
     expect(fieldValidityProps(own, null, true).attributes?.["aria-invalid"]).toBe(true);
     expect(fieldValidityProps(own, null).attributes?.["aria-invalid"]).toBeUndefined();
   });
+
+  it("names a composite control by its field's label: a button with what it shows, others alone", () => {
+    const field = createFieldController({ id: "x", labelled: true });
+    const named = (own: Parameters<typeof fieldValidityProps>[0]) =>
+      fieldValidityProps(own, field).attributes?.["aria-labelledby"];
+    // A trigger shows its value: the label, then the trigger's own content.
+    expect(named({ attributes: { id: "t", type: "button" } })).toBe("x-label t");
+    expect(named({ attributes: { id: "t", role: "button" } })).toBe("x-label t");
+    // A part with a name of its own that says more (a date field's segment) keeps it, after the label.
+    expect(named({ attributes: { id: "s", role: "spinbutton", "aria-label": "Month" } })).toBe(
+      "x-label s",
+    );
+    // A name that was only the component's default (a slider's "Value") gives way to the label.
+    expect(
+      named({ attributes: { id: "s", role: "slider", "aria-label": "Value" }, defaultName: true }),
+    ).toBe("x-label");
+    // A control with no name of its own, and one with no ID to refer to.
+    expect(named({ attributes: { id: "c", role: "combobox" } })).toBe("x-label");
+    expect(named({ attributes: { role: "spinbutton", "aria-label": "Month" } })).toBeUndefined();
+    // The consumer's own aria-labelledby stays, and a field with no label names nothing.
+    expect(named({ attributes: { id: "t", type: "button", "aria-labelledby": "mine" } })).toBe(
+      "mine",
+    );
+    expect(
+      fieldValidityProps(
+        { attributes: { id: "t", type: "button" } },
+        createFieldController({ id: "y" }),
+      ).attributes?.["aria-labelledby"],
+    ).toBeUndefined();
+  });
 });
 
 type FormValuesLike = Record<string, unknown>;

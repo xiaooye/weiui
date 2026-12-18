@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-attachments.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3d05b6458b5fdb85
+// @generated f8eab288ffcd0bb3
 import type { FileRejection } from "@weiui/core";
 import {
   type PromptAttachment as CorePromptAttachment,
@@ -19,6 +19,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { useSync } from "../binding/page";
 import { partProps, useListens } from "../binding/part-props";
@@ -70,6 +71,7 @@ export const PromptAttachments = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("PromptAttachments", props, ["attachments"]);
     const binding = bindController(() =>
       createPromptAttachmentsController({
         id: props.id ?? generatedId,
@@ -122,7 +124,12 @@ export const PromptAttachmentsPick = /* @__PURE__ */ defineComponent({
       return [
         h(
           "button",
-          { ...partProps(controller.getPickProps(), attrs), ref: pick, class: [attrs.class] },
+          {
+            ...partProps(controller.getPickProps(), attrs),
+            ref: pick,
+            ...diagnosed({ name: "PromptAttachmentsPick" }),
+            class: [attrs.class],
+          },
           slots.default?.() ?? glyph("attach"),
         ),
         h("input", {
@@ -281,6 +288,7 @@ export const PromptAttachmentRetry = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getItemRetryProps(promptAttachment.attachment?.id), attrs),
+          ...diagnosed({ name: "PromptAttachmentRetry" }),
           class: [attrs.class],
         },
         slots.default?.() ?? glyph("retry"),
@@ -306,6 +314,7 @@ export const PromptAttachmentRemove = /* @__PURE__ */ defineComponent({
         "button",
         {
           ...partProps(controller.getItemRemoveProps(promptAttachment.attachment?.id), attrs),
+          ...diagnosed({ name: "PromptAttachmentRemove" }),
           class: [attrs.class],
         },
         slots.default?.() ?? glyph("remove"),

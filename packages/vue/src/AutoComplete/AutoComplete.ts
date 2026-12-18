@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/autocomplete.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b18ed728c295a6ba
+// @generated 51a3c733c59b0a44
 import {
   type AutocompleteController,
   announceFormValue,
@@ -27,6 +27,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import {
   focusAfterRender,
@@ -136,6 +137,7 @@ export const AutoComplete = /* @__PURE__ */ defineComponent({
     const wrapper = ref<HTMLElement | null>(null);
     const status = ref<HTMLElement | null>(null);
     const formAnchor = ref<HTMLElement | null>(null);
+    ownerHeld("AutoComplete", props, ["modelValue", "open"]);
     const binding = bindController(() =>
       createAutocompleteController({
         inputValue: () => props.inputValue,
@@ -339,6 +341,7 @@ export const AutoCompleteList = /* @__PURE__ */ defineComponent({
           : h("div", ownProps, slots.default?.()))({
         ...withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
         ref: element,
+        ...diagnosed({ overlay: ["AutoComplete"] }),
         class: ["wui-autocomplete__list", attrs.class],
       });
     };

@@ -61,6 +61,21 @@ export const datePickerScenarios = defineScenarios("DatePicker", [
     },
   },
   {
+    id: "empty-button-name-holds-its-placeholder",
+    title: "With no date, the button's accessible name holds the placeholder it shows",
+    fixture: "date-picker",
+    async run(t) {
+      await t.mount("date-picker");
+      const button = trigger(t, "Start date");
+      const shown = (button.textContent ?? "").trim();
+      expect.that(shown !== "", "the empty button shows a placeholder");
+      expect.that(
+        nameOf(button).includes(shown),
+        `the button's name holds "${shown}"; it is "${nameOf(button)}"`,
+      );
+    },
+  },
+  {
     id: "click-opens-with-focus-on-date",
     title:
       "A click opens the dialog, the button reads expanded, and focus goes to the picker's date in the grid",

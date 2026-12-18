@@ -243,6 +243,80 @@ describe("splitter: pointer", () => {
   });
 });
 
+describe("splitter: a click on a separator", () => {
+  const rootBox = { left: 0, top: 0, width: 400, height: 200 };
+  const handleBox = { left: 198, top: 0, width: 4, height: 200 };
+  function clickable(panels?: readonly SplitterPanelConstraints[], direction?: "rtl") {
+    const rootElement: PartElement = {
+      focus: vi.fn(),
+      closest: () => rootElement,
+      querySelectorAll: () => [],
+    };
+    const handle: PartElement = {
+      focus: vi.fn(),
+      closest: () => rootElement,
+      querySelectorAll: () => [],
+    };
+    const controller = splitter(panels, {
+      measure: (element) => (element === handle ? handleBox : rootBox),
+      ...(direction ? { direction: () => direction } : {}),
+    });
+    const listeners = controller.getHandleProps(0).listeners;
+    const at = (x: number, detail = 1) => ({
+      currentTarget: handle,
+      clientX: x,
+      clientY: 100,
+      detail,
+      pointerId: 1,
+    });
+    return { controller, listeners, at };
+  }
+
+  it("steps towards the side that was pressed; the very middle is no side", () => {
+    const { controller, listeners, at } = clickable();
+    listeners?.click?.(at(215));
+    expect(controller.getSizes()).toEqual([55, 45]);
+    listeners?.click?.(at(185));
+    listeners?.click?.(at(185));
+    expect(controller.getSizes()).toEqual([45, 55]);
+    listeners?.click?.(at(200));
+    expect(controller.getSizes()).toEqual([45, 55]);
+  });
+
+  it("right to left, the sides swap", () => {
+    const { controller, listeners, at } = clickable(undefined, "rtl");
+    listeners?.click?.(at(215));
+    expect(controller.getSizes()).toEqual([45, 55]);
+  });
+
+  it("the release of a drag is no click", () => {
+    const { controller, listeners, at } = clickable();
+    listeners?.pointerdown?.(at(200));
+    listeners?.pointermove?.(at(240));
+    listeners?.pointerup?.(at(240));
+    listeners?.click?.(at(240));
+    expect(controller.getSizes()).toEqual([60, 40]);
+    // A press that hardly moved is still a click.
+    listeners?.pointerdown?.(at(241));
+    listeners?.pointermove?.(at(242));
+    listeners?.pointerup?.(at(242));
+    listeners?.click?.(at(242));
+    expect(controller.getSizes()[0]).toBeCloseTo(65.25);
+  });
+
+  it("a double click beside a collapsible panel collapses it, and does not also resize", () => {
+    const { controller, listeners, at } = clickable([plain({ collapsible: true }), plain()]);
+    listeners?.click?.(at(215, 1));
+    expect(controller.getSizes()).toEqual([55, 45]);
+    listeners?.click?.(at(215, 2));
+    expect(controller.getSizes()).toEqual([50, 50]);
+    listeners?.dblclick?.(at(215, 2));
+    expect(controller.getSizes()).toEqual([0, 100]);
+    listeners?.dblclick?.(at(215, 2));
+    expect(controller.getSizes()).toEqual([50, 50]);
+  });
+});
+
 describe("splitter: who holds the sizes", () => {
   it("shows the owner's sizes and only asks, when the owner holds them", () => {
     let held: readonly number[] = [30, 70];

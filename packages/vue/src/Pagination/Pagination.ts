@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/pagination.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7f65d43c3efbb82b
+// @generated 046d7135770a8e25
 import {
   createPaginationController,
   formatFor,
@@ -9,6 +9,7 @@ import {
 import { defineComponent, Fragment, h, type PropType, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -55,6 +56,7 @@ export const Pagination = /* @__PURE__ */ defineComponent({
   setup(props, { attrs, emit }) {
     const env = useConfig();
     const generatedId = useId();
+    ownerHeld("Pagination", props, ["page"]);
     const binding = bindController(() =>
       createPaginationController({
         id: props.id ?? generatedId,

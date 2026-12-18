@@ -183,6 +183,7 @@ export function createRatingController(options: RatingOptions): RatingController
         "data-disabled": disabled() ? "" : undefined,
         "data-readonly": readOnly() ? "" : undefined,
       },
+      defaultName: !live(options.label),
     }),
     getItemProps: (star) => {
       const state = getItemState(star);

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5d502e55a53b1c67 -->
+<!-- @generated c882e4c4ed798c61 -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -9,6 +9,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig } from "../../binding/config.svelte.ts";
 import { refuse } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { onRise, whileOn } from "../../binding/page.svelte.ts";
 import { ButtonGroupContext } from "../ButtonGroup/context.ts";
 import Spinner from "../Spinner/Spinner.svelte";
@@ -88,6 +89,7 @@ const variants = {
       fullWidth && "wui-button--full-width",
       className,
     ]}
+    {@attach diagnosed({"name":"Button"}, child !== undefined)}
   >
     {#if loading}
       <span aria-hidden="true" class="wui-button-icon">

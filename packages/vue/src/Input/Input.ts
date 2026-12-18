@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 635e9954368ebf56
+// @generated f7d9e61886b4f0b5
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { clearInput, useDomProperties, useFormReset } from "../binding/page";
 import { partProps, withListener, without } from "../binding/part-props";
@@ -61,6 +62,7 @@ export const Input = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);
+    ownerHeld("Input", props, ["modelValue"]);
     const binding = bindController(() =>
       createInputController({
         type: () => props.type,
@@ -131,6 +133,7 @@ export const Input = /* @__PURE__ */ defineComponent({
                   ),
                 ),
                 ref: input,
+                ...diagnosed({ label: "Input" }),
                 class: [
                   "wui-input",
                   controller.isDisabled() && "wui-input--disabled",
@@ -192,6 +195,7 @@ export const Input = /* @__PURE__ */ defineComponent({
               ),
             ),
             ref: input,
+            ...diagnosed({ label: "Input" }),
             class: [
               "wui-input",
               controller.isDisabled() && "wui-input--disabled",

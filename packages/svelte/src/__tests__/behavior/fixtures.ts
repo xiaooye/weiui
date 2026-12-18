@@ -26,6 +26,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   combobox: [() => import("./fixtures/ComboboxFixture.svelte")],
   tabs: [() => import("./fixtures/TabsFixture.svelte")],
   field: [() => import("./fixtures/FieldFixture.svelte")],
+  "field-composite": [() => import("./fixtures/FieldCompositeFixture.svelte")],
   input: [() => import("./fixtures/InputFixture.svelte")],
   "radio-group": [() => import("./fixtures/RadioGroupFixture.svelte")],
   tooltip: [() => import("./fixtures/TooltipFixture.svelte")],
@@ -41,6 +42,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   // Display.
   card: [() => import("./fixtures/display/Card.svelte")],
   layout: [() => import("./fixtures/display/Layout.svelte")],
+  "code-forms": [() => import("./fixtures/display/CodeForms.svelte")],
   typography: [() => import("./fixtures/display/Typography.svelte")],
   status: [() => import("./fixtures/display/Status.svelte")],
   timeline: [() => import("./fixtures/display/Timeline.svelte")],

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1bdb04a4e0da5d0a
+// @generated 272fda0836443d69
 import { focusPart } from "@weiui/core";
 import {
   type ConfirmationController,
@@ -19,6 +19,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed } from "../binding/diagnostics";
 import { trapFocus, useSync } from "../binding/page";
 import { partProps, useListens, withListener } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -263,7 +264,11 @@ export const ConfirmationDeny = /* @__PURE__ */ defineComponent({
       if (!controller.isPending()) return null;
       return h(
         "button",
-        { ...partProps(controller.getDenyProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getDenyProps(), attrs),
+          ...diagnosed({ name: "ConfirmationDeny" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? controller.getLabels()?.deny,
       );
     };
@@ -282,7 +287,11 @@ export const ConfirmationEdit = /* @__PURE__ */ defineComponent({
       if (!(controller.isPending() && controller.canEdit())) return null;
       return h(
         "button",
-        { ...partProps(controller.getEditProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getEditProps(), attrs),
+          ...diagnosed({ name: "ConfirmationEdit" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? controller.getLabels()?.edit,
       );
     };
@@ -301,7 +310,11 @@ export const ConfirmationApprove = /* @__PURE__ */ defineComponent({
       if (!controller.isPending()) return null;
       return h(
         "button",
-        { ...partProps(controller.getApproveProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getApproveProps(), attrs),
+          ...diagnosed({ name: "ConfirmationApprove" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? controller.getLabels()?.approve,
       );
     };

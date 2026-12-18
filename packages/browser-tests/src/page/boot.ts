@@ -11,7 +11,7 @@ import "@weiui/tokens/tokens.css";
 import "@weiui/css";
 import "@weiui/css/ai.css";
 import "./page.css";
-import { a11y, type RuntimeAdapter, scenarioCases } from "@weiui/scenarios";
+import { a11y, type Driver, type RuntimeAdapter, scenarioCases } from "@weiui/scenarios";
 import type { FixturePage, RunResult } from "./api";
 import { boundaryless, reflow, smallTargets, snapshot, textSpacing } from "./audits";
 import { lowContrast } from "./contrast";
@@ -32,8 +32,22 @@ function applyTextSize(factor: number): boolean {
   return Math.abs(body - 16 * factor) < 0.5;
 }
 
-/** Starts the page for `adapter`, whose runtime has the fixtures named `fixtures`. */
-export function boot(adapter: RuntimeAdapter, fixtures: readonly string[]): void {
+/** A scenario as the page runs it: one of the shared ones, or one of a runtime's own pages. */
+interface PageCase {
+  readonly key: string;
+  readonly scenario: { readonly fixture: string; run(t: Driver): Promise<void> };
+}
+
+/**
+ * Starts the page for `adapter`, whose runtime has the fixtures named `fixtures`. `own`: the
+ * scenarios of pages only this runtime has (React's integrations), run and audited as the shared
+ * ones are.
+ */
+export function boot(
+  adapter: RuntimeAdapter,
+  fixtures: readonly string[],
+  own: readonly PageCase[] = [],
+): void {
   const params = new URLSearchParams(location.search);
   const root = document.documentElement;
   if (params.get("theme") === "dark") root.classList.add("dark");
@@ -44,7 +58,7 @@ export function boot(adapter: RuntimeAdapter, fixtures: readonly string[]): void
   const textFollowsBrowser = factor === 1 ? true : applyTextSize(factor);
 
   const driver = createBrowserDriver(adapter);
-  const cases = scenarioCases();
+  const cases: readonly PageCase[] = [...scenarioCases(), ...own];
 
   const run = async (key: string, audit: boolean): Promise<RunResult> => {
     const found = cases.find((each) => each.key === key);

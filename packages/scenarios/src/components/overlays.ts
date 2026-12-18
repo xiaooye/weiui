@@ -179,6 +179,9 @@ export const popoverScenarios = defineScenarios("Popover", [
   },
 ]);
 
+/** The tooltip's default close delay (Core's `DEFAULT_CLOSE_DELAY`), in milliseconds. */
+const CLOSE_DELAY = 150;
+
 export const tooltipScenarios = defineScenarios("Tooltip", [
   {
     id: "hidden-initially",
@@ -215,9 +218,49 @@ export const tooltipScenarios = defineScenarios("Tooltip", [
       await t.hover(t.getByRole("button", { name: "Save" }));
       await t.frame();
       await t.unhover();
+      // It waits out its close delay: the time a pointer has to reach the tooltip.
+      await t.advance(CLOSE_DELAY);
       await t.frame();
       expect.absent(t, "tooltip");
       expect.description(t.getByRole("button", { name: "Save" }), "");
+    },
+  },
+  {
+    id: "pointer-can-move-onto-content",
+    title:
+      "The pointer can move from the trigger onto the tooltip, which stays while it is hovered and hides once the pointer leaves it",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      const save = t.getByRole("button", { name: "Save" });
+      await t.hover(save);
+      await t.frame();
+      await t.hover(t.getByRole("tooltip", { name: "Save changes" }));
+      await t.advance(10 * CLOSE_DELAY);
+      await t.frame();
+      t.getByRole("tooltip", { name: "Save changes" });
+      expect.description(save, "Save changes");
+      await t.unhover();
+      await t.advance(CLOSE_DELAY);
+      await t.frame();
+      expect.absent(t, "tooltip");
+    },
+  },
+  {
+    id: "escape-hides-a-hovered-tooltip-without-moving-focus",
+    title: "Escape hides a tooltip shown by hover, wherever focus is, and focus does not move",
+    fixture: "tooltip",
+    async run(t) {
+      await t.mount("tooltip");
+      await t.tab({ times: 2 });
+      expect.focusedOn(t, "button", "Other", "before the hover");
+      await t.advance(CLOSE_DELAY);
+      await t.hover(t.getByRole("button", { name: "Save" }));
+      await t.frame();
+      t.getByRole("tooltip", { name: "Save changes" });
+      await t.press("Escape");
+      expect.absent(t, "tooltip");
+      expect.focusedOn(t, "button", "Other", "after Escape");
     },
   },
   {
@@ -241,6 +284,7 @@ export const tooltipScenarios = defineScenarios("Tooltip", [
       await t.mount("tooltip");
       await t.tab();
       await t.tab();
+      await t.advance(CLOSE_DELAY);
       await t.frame();
       expect.focusedOn(t, "button", "Other", "after the second Tab");
       expect.absent(t, "tooltip");

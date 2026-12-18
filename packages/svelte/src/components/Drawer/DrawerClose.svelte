@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated f9720ae1b853a824 -->
+<!-- @generated 2156e4f31bbaf802 -->
 <script lang="ts">
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import Glyph from "../../binding/Glyph.svelte";
 import { DrawerContext } from "./context.ts";
 import { type DrawerCloseProps } from "./types.ts";
@@ -16,6 +17,7 @@ const root = DrawerContext.get("DrawerClose");
   <button
     {...partProps(root.controller.getCloseProps({ label: children !== undefined ? null : undefined }), rest)}
     class={[className]}
+    {@attach diagnosed({"name":"DrawerClose"}, child !== undefined)}
   >
     {#if children}
       {@render children()}

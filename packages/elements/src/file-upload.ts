@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9b934ed05a299ffd
+// @generated e2dfc4dd408b83c2
 import {
   announceFormValue,
   type FileRejection,
@@ -85,12 +85,11 @@ const family: Family = {
                 x,
                 node,
                 fieldValidityProps(
-                  (x.c.getDropzoneProps?.() ?? {}) as never,
+                  (x.c.getDropzoneProps?.(pid(x)) ?? {}) as never,
                   ctx(x, "wui-field") as never,
                   formFieldInvalid(ctx(x, "wui-form") as never, x.p("name") as never) as never,
                 ),
                 ["wui-file-upload__dropzone"],
-                { a: { id: pid(x) } },
               );
             },
             (pl: Place) => {

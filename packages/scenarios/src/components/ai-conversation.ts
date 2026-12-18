@@ -508,7 +508,7 @@ const streamingTextScenarios = defineScenarios("StreamingText", [
 const codeBlockScenarios = defineScenarios("CodeBlock", [
   {
     id: "copy-button-named-and-announces-copied",
-    title: "Copy is named Copy code; copying says Copied, and the name stays",
+    title: "Copy is named Copy code; copying says Copied, and the name follows what it shows",
     fixture: "ai-code-block",
     async run(t) {
       await t.mount("ai-code-block");
@@ -516,8 +516,8 @@ const codeBlockScenarios = defineScenarios("CodeBlock", [
       await t.click(copy);
       await settleAnnouncer(t);
       expect.equal(said(t, "Copied").length, 1, "times Copied was heard");
-      expect.name(copy, "Copy code");
       expect.equal(copy.textContent, "Copied", "the visible label");
+      expect.name(copy, "Copied");
     },
   },
   {

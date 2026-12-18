@@ -68,6 +68,18 @@ function LayoutFixture() {
   );
 }
 
+function CodeFormsFixture() {
+  return (
+    <>
+      <p>
+        Run <Code>npm install</Code> first.
+      </p>
+      <Code inline={false}>{"pnpm add @weiui/core\npnpm build"}</Code>
+      <button type="button">After</button>
+    </>
+  );
+}
+
 function TypographyFixture() {
   return (
     <>
@@ -151,6 +163,7 @@ function PortalFixture() {
 export const displayFixtures: Record<DisplayFixtureName, ComponentType> = {
   card: CardFixture,
   layout: LayoutFixture,
+  "code-forms": CodeFormsFixture,
   typography: TypographyFixture,
   status: StatusFixture,
   timeline: TimelineFixture,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 01ec9317d6b807f8
+// @generated a6f620a9c33fb1aa
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -14,6 +14,7 @@ import {
   spinnerStrings,
 } from "@weiui/core";
 import { createCommandPaletteController } from "@weiui/core/controllers";
+import { checks } from "./runtime/checks.js";
 import { effects } from "./runtime/effects.js";
 import {
   type Dyn,
@@ -507,6 +508,7 @@ const family: Family = {
           },
         ],
       ],
+      [checks, { c: { overlay: ["CommandPalette"] } }],
     ],
     when: (x: X) => x.c.isOpen?.(),
     sl: { emptyState: [["dialog", "root", 1]] },

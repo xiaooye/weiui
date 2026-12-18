@@ -2,7 +2,8 @@
  * A label, a control and what the field says of it. The field holds no state of its own: what it
  * says is what its owner says, else what its `Form` finds for its `name`, else what its own check
  * of `validate` finds. The control wires itself to it: Input, Checkbox and Switch read their field
- * (`context("Field")`); any other control is wired by `FieldControl`.
+ * (`context("Field")`); a composite control (Select, DatePicker, Slider …) takes its validity and
+ * its name from it through `formValidity`; any other control is wired by `FieldControl`.
  */
 import {
   and,
@@ -38,6 +39,8 @@ export const field = blueprint({
     disabled: asProp(),
     // Whether the consumer wrote a FieldDescription: it then describes the control.
     hasDescription: from(has("FieldDescription")),
+    // Whether the consumer wrote a FieldLabel: it then names a control no `<label for>` can name.
+    labelled: from(has("FieldLabel")),
     // In a form, the form says how many problems there are, once: the field's error is no alert.
     announceError: omit("Core's default: no alert while the field is in a form, which announces."),
     form: from(context("Form")),

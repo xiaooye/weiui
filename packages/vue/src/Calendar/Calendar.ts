@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5b9d2ec072fd3c95
+// @generated 2bbc3ad439f9b612
 import {
   type CalendarController,
   type CalendarDayState,
@@ -22,6 +22,7 @@ import {
 } from "vue";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { ownerHeld } from "../binding/diagnostics";
 import { useFocusApply, useSync } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -97,6 +98,7 @@ export const Calendar = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const generatedId = useId();
     const element = ref<HTMLElement | null>(null);
+    ownerHeld("Calendar", props, ["modelValue"]);
     const binding = bindController(() =>
       createCalendarController({
         id: props.id ?? generatedId,

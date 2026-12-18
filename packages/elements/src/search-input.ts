@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 53735b10b272ca02
+// @generated 6ee5932f3ae633b9
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
+import { checks } from "./runtime/checks.js";
 import { ctx } from "./runtime/context.js";
 import { attr, define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { closeIcon, eyeIcon, eyeOffIcon, searchIcon } from "./runtime/glyphs.js";
@@ -213,6 +214,7 @@ const family: Family = {
     },
     fw: ["input", "input"],
     rf: [["input", ["input", "input"]]],
+    b: [[checks, { c: { label: "Input" }, f: 1 }]],
     sl: {
       startAddon: [["div", "group", 1]],
       prefix: [["div", "group", 1]],

@@ -25,6 +25,7 @@ import {
   type Expr,
   exprType,
   isRef,
+  isUniqueValuePart,
   type ModelPlan,
   type PartPlan,
   type PlanElement,
@@ -32,6 +33,7 @@ import {
   type PlanNode,
   type PropPlan,
   type ProvidedName,
+  partChecks,
   planBlueprints,
 } from "../../core/src/blueprint/index";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
@@ -924,6 +926,14 @@ class PartPrinter {
     if (node.own && this.itemOf !== undefined) lines.push("{@attach item.attach}");
     if (node.own && part.registers !== undefined) lines.push("{@attach registration.attach}");
     if (extra.attach !== undefined) lines.push(`{@attach ${extra.attach}}`);
+    // Development checks of the mounted element (WUI102, 103, 104, 108): Core's, by the plan.
+    const diagnostics = partChecks(this.plan, part);
+    if (diagnostics?.elements.includes(node)) {
+      this.binding("diagnostics.svelte.ts", "diagnosed");
+      lines.push(
+        `{@attach diagnosed(${JSON.stringify(diagnostics.checks)}${diagnostics.unlessAsChild ? ", child !== undefined" : ""})}`,
+      );
+    }
     return lines;
   }
 
@@ -1223,6 +1233,13 @@ class PartPrinter {
     ) {
       this.context(component.rootContext);
       script.push(`const root = ${component.rootContext}.get(${JSON.stringify(part.name)});`);
+      // One choice of its group, told apart by its value (WUI107).
+      if (isUniqueValuePart(part)) {
+        this.binding("diagnostics.svelte.ts", "uniqueValue");
+        script.push(
+          `uniqueValue(root, ${JSON.stringify(plan.name)}, ${JSON.stringify(part.name)}, () => value);`,
+        );
+      }
     }
     for (const [provider, names] of Object.entries(part.uses.items)) {
       this.context(`${provider}Context`);

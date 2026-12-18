@@ -26,6 +26,7 @@ export type { RoleQuery } from "./a11y";
 export * as a11y from "./a11y";
 export {
   type AnnouncePriority,
+  type BoxPoint,
   type ComposeOptions,
   createDomDriver,
   type DomDriverOptions,

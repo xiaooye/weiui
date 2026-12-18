@@ -2,7 +2,7 @@
 
 > **先读这一节。** 它是 2026-12-17 的最新状态和修订后的规则，与下文冲突时以这一节为准。
 
-## 现在的状态（2026-12-18 夜）
+## 现在的状态（2026-12-18 中午）
 
 - 分支 `refactor/core-behavior`。远端（`xiaooye/weiui`）仍停在 `cbc61e0`（2026-12-17 那一次经用户放行的推送）；之后的提交只在本地。没有 PR，`main` 未动（`b661c0d`）。**再推送需要用户新的明确指示。**
 - 2026-12-18 夜：生成组件这一整波已过闸门并本地提交（提交说明以 "feat: every runtime component generated from Core blueprints" 开头）。闸门由主会话独立跑：`pnpm verify` 全部步骤通过；浏览器测试十个项目 14641 条里 14525 过、116 败——chromium、firefox、webkit、chromium-touch、reduced-motion、dark、contrast-more 七个项目全过，败的全在 reflow（66）、forced-colors（48）、rtl（2）三个审计项目，见 ROADMAP 的对应条目。
@@ -11,7 +11,11 @@
 - 2026-12-18 凌晨后：I-6（引入体积）与 I-3（文档站双语）已完成并提交，结果见 ROADMAP。I-3 的路由与本文件下面 I-3 一节的字面写法不同，以实际为准：英文无前缀（旧地址不变、给代理的入口不变），中文 `/zh`，`/en/*` 308；语言记忆走 `/locale?to=&from=`（服务端设 cookie `wui-locale`，303 回原页）。
 - I-4 新增的组件层问题（文档站全页扫描发现）：Editor 可编辑区无名称、Chart brush 嵌套可聚焦、Field 不给 Select 触发器命名、Tooltip 贴顶不翻转；Editor / Chart 在 browser-tests 里没有测试页，要补。规范里的选项说明与场景标题需要中文（供文档站 API 表格），与 E-2 一起做。
 - 2026-12-18 上午：I-5（运行时补齐）与 I-4 的审计部分已完成并提交；主会话独立跑：`verify` 通过，浏览器十个项目 15473 条全过（10 条按设计跳过）。genui 的 `notExposed` 加了 Toaster、TooltipProvider、AvatarGroup、SidebarSubMenu（子代理定的，待用户确认）。
-- 接下来的顺序：I-4 余下的 Core 缺陷（见 ROADMAP 该条与 `wcag.md`，修完清空 `known/findings.json`） → I-3、I-4 → G 组、D-1 及其余 → 里程碑一核对 → 里程碑二。
+- 2026-12-18 中午：I-4 余下的 Core 缺陷这一批已过闸门并本地提交（提交说明以 "fix(a11y): the component-level defects of the AA guarantee" 开头）。新主会话独立跑：`verify` 通过（Elements 的 `testTimeout` 20 秒后 DatePicker 三条不再超时）；浏览器十个项目 15912 条，15902 过、10 条按设计跳过、0 败（57.8 分钟，期间组合器会话也在本机跑它自己的 e2e）。`known/findings.json` 为空；`wcag.md`：28 条保证 22 full / 5 partial / 1 none，缺口剩 16 条（检查 6、诊断 10）。组合器会话可以把本分支合过去了。
+- 这批留下的三处要做完（不留遗留项）：Tooltip 被浏览器翻转后 `data-side` 与箭头不跟着变；InputOTP 的组名不取 Field 标签；Combobox 的蓝图没接 Field 的校验状态。
+- 用户 2026-12-18 的新决定：(1) **里程碑一完成后把 refactor/core-behavior 快进推到 main**（main 落后 30 个提交、无分叉；推送触发 CI 与发布工作流，仓库有两份待处理的变更记录所以只会开 “version packages” PR、不发布）；用户随后自己去 Cloudflare 更新文档站，然后再开始里程碑二。不着急，等里程碑一全部做完。(2) **组合器由另一个会话重做**：工作树 `C:\\Code\\weiui-composer`，分支 `feat/composer`，起点 `185434a1`，方案已确认（引擎 `packages/composer-engine`，文档即 GenUI 文档，共享渲染计划，所见即所得拖放）；本会话**不要动** `apps/docs/src/app/(en)/composer`。它要改 Core / 蓝图 / genui 时会经用户来问；这批提交后要告诉用户，让它把本分支合过去（诊断进 Core、Driver 的按坐标点击它都要用）。(3) **演练场和主题页归本会话**：用户说现有的演练场“约等于不能使用”，要重做成由规范驱动（组件清单来自注册表，属性面板来自规范，四个运行时真实预览，自己渲染、不用 StackBlitz，StackBlitz 只作导出按钮），有真实浏览器里的端到端测试、中英双语、axe 零违规；主题页（约 400 行，无测试）先在浏览器里核对能不能用再定。这两页目前没有中文版、没被 axe 扫过、没在浏览器里验证过。
+- G 组要查的一条：Elements 的 DatePicker“逐键输入日期”场景在 jsdom 里单跑 2–3.5 秒（每个键重渲染日历？），并行时超过 5 秒；现把 Elements 的 `testTimeout` 提到 20 秒（与 Svelte 相同），原因要在做按文件计时时查清，若是运行时每键全量重渲染就修运行时。
+- 接下来的顺序：上面三处收尾 → 演练场重做与主题页核对（见上面用户决定的第 3 点） → G 组加 H-3（含 Elements DatePicker 逐键慢的原因） → D-1 及同批（F-3、F-5、H-6） → H-1、H-2、H-4 → F-1、F-2、F-4、E-2 → `wcag.md` 剩余缺口 → 逐条核对 ROADMAP、关闭里程碑一 → 经用户已同意的那一次快进推送到 main（只这一个动作，推送前重读 `.github/workflows`） → 用户更新文档站后开始里程碑二。
 - `refs/backup/wave10-pre-integration`（`78bf1b9`）和 stash "parked: hand-written runtime ports" 都已无用：前者在本次提交后可删，后者作废不要恢复。删除属于破坏性操作，留给用户点头后做。
 - 已发布的包名定为 `@wx-dev/ui`（配套 `@wx-dev/ui-cli`、`@wx-dev/ui-mcp`），版本 0.1.0，首次发布步骤在 `RELEASING.md`。
 - Firefox 148 和 WebKit 26.4 已装好（Playwright 自带的解压在本机 Node 26 上会卡死，是用 Windows 的 `tar.exe` 手工解压到 `ms-playwright` 缓存的；以后重装照此办）。

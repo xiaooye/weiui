@@ -25,6 +25,8 @@ export interface UseDatePickerOptions {
   disabled?: boolean;
   /** Names the trigger, or the field. */
   label?: string;
+  /** What the trigger, or the field, reads with no date. @default the strings table's */
+  placeholder?: string;
   /** @default "en-US" */
   locale?: string;
   /** Offers a button that clears the date. */
@@ -58,6 +60,7 @@ export function useDatePicker(options: UseDatePickerOptions): DatePickerControll
       onRangeChange: ([start, end]) => latest.current.onRangeChange?.([start, end]),
       disabled: () => latest.current.disabled ?? false,
       label: () => latest.current.label,
+      placeholder: () => latest.current.placeholder,
       clearable: () => latest.current.clearable ?? false,
       min: () => latest.current.min,
       max: () => latest.current.max,

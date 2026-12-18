@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fe4cb4e1823d6313
+// @generated f424a22a1ee1abc1
 import {
   createMenuController,
   formatFor,
@@ -25,6 +25,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig, usePlatform } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { tabFrom, useFocusFollowsHighlight, useFocusMoves, useOutsidePress } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
@@ -73,6 +74,7 @@ export const Menu = /* @__PURE__ */ defineComponent({
   setup(props, { emit, slots }) {
     const generatedId = useId();
     const trigger = ref<HTMLElement | null>(null);
+    ownerHeld("Menu", props, ["open"]);
     const binding = bindController(() =>
       createMenuController({
         id: props.id ?? generatedId,
@@ -119,6 +121,7 @@ export const MenuTrigger = /* @__PURE__ */ defineComponent({
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(), attrs),
         ref: root.trigger,
+        ...diagnosed({ name: "MenuTrigger" }, props.asChild),
         class: ["wui-menu__trigger", attrs.class],
       });
     };
@@ -198,6 +201,7 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
                 ),
               ),
               ref: content,
+              ...diagnosed({ overlay: ["Menu"] }),
               class: ["wui-menu__content", attrs.class],
             }),
           ]
@@ -303,6 +307,7 @@ export const MenuCheckboxItem = /* @__PURE__ */ defineComponent({
     const readPlatform = usePlatform();
     const root = MenuContext.use("MenuCheckboxItem");
     const index = MenuContentItems.use("MenuCheckboxItem");
+    ownerHeld("MenuCheckboxItem", props, ["checked"]);
     const ownChecked = ref(props.defaultChecked);
     return () => {
       const controller = root.read();
@@ -395,6 +400,7 @@ export const MenuRadioItem = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readPlatform = usePlatform();
     const root = MenuContext.use("MenuRadioItem");
+    uniqueValue(root, "Menu", "MenuRadioItem", () => props.value);
     const index = MenuContentItems.use("MenuRadioItem");
     return () => {
       const controller = root.read();

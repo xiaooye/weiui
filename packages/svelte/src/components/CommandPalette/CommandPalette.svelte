@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cbfd720068750062 -->
+<!-- @generated cf35eeb5f974c7c8 -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -19,6 +19,7 @@ import {
 } from "@weiui/core";
 import { stringsOf, useConfig, usePlatform } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
   portal,
   useDocumentKeys,
@@ -123,6 +124,7 @@ whileOn(
     bind:this={elementElement}
     class={["wui-command", className]}
     {@attach portal(target)}
+    {@attach diagnosed({"overlay":["CommandPalette"]})}
   >
     <div class="wui-command__input-wrapper">
       <span aria-hidden="true" class="wui-command__icon">

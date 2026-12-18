@@ -4,12 +4,21 @@
  */
 import type { FieldsFixtureName } from "@weiui/scenarios";
 import { type ComponentType, useState } from "react";
+import { DatePicker } from "../../components/DatePicker";
 import { Field, FieldDescription, FieldLabel } from "../../components/Field";
 import { FileUpload } from "../../components/FileUpload";
 import { Form, FormErrorSummary } from "../../components/Form";
 import { Input } from "../../components/Input";
 import { InputNumber } from "../../components/InputNumber";
 import { InputOTP } from "../../components/InputOTP";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/Select";
+import { Slider } from "../../components/Slider";
 import { Textarea } from "../../components/Textarea";
 import { FormHarness } from "./fixtures-harness";
 
@@ -36,6 +45,33 @@ function FieldFixture() {
       <Field disabled>
         <FieldLabel>Plan</FieldLabel>
         <Input />
+      </Field>
+    </>
+  );
+}
+
+function FieldCompositeFixture() {
+  return (
+    <>
+      <Field>
+        <FieldLabel>Volume</FieldLabel>
+        <Slider defaultValue={40} />
+      </Field>
+      <Field>
+        <FieldLabel>Due date</FieldLabel>
+        <DatePicker />
+      </Field>
+      <Field>
+        <FieldLabel>Role</FieldLabel>
+        <Select>
+          <SelectTrigger>
+            <SelectValue placeholder="Pick one…" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="designer">Designer</SelectItem>
+            <SelectItem value="developer">Developer</SelectItem>
+          </SelectContent>
+        </Select>
       </Field>
     </>
   );
@@ -161,6 +197,7 @@ function FormValidationFixture() {
 
 export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
   field: FieldFixture,
+  "field-composite": FieldCompositeFixture,
   input: InputFixture,
   textarea: TextareaFixture,
   "input-number": InputNumberFixture,

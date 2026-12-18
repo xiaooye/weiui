@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/combobox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 0a3fae77c5ff5621
+// @generated dd88bb76a9b89739
 import {
   type ComboboxController,
   createComboboxController,
@@ -20,6 +20,7 @@ import {
 import { asChild } from "../binding/as-child";
 import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useOutsidePress, useOverlayLayer } from "../binding/page";
 import { partProps, withListener } from "../binding/part-props";
 import { declaredItems } from "../binding/slots";
@@ -90,6 +91,7 @@ export const Combobox = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const generatedId = useId();
     const input = ref<HTMLElement | null>(null);
+    ownerHeld("Combobox", props, ["modelValue", "open"]);
     const binding = bindController(() =>
       createComboboxController({
         inputValue: () => props.inputValue,
@@ -155,6 +157,7 @@ export const ComboboxInput = /* @__PURE__ */ defineComponent({
           }),
         ),
         ref: root.input,
+        ...diagnosed({ label: "ComboboxInput" }),
         class: ["wui-combobox__input", attrs.class],
       });
     };
@@ -198,6 +201,7 @@ export const ComboboxContent = /* @__PURE__ */ defineComponent({
           withListener(attrs, "onMousedown", (event: Event) => event.preventDefault()),
         ),
         ref: content,
+        ...diagnosed({ overlay: ["Combobox"] }),
         class: ["wui-combobox__content", attrs.class],
       });
     };
@@ -221,6 +225,7 @@ export const ComboboxItem = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = ComboboxContext.use("ComboboxItem");
+    uniqueValue(root, "Combobox", "ComboboxItem", () => props.value);
     return () => {
       const controller = root.read();
       if (!(controller.indexOf(props.value) >= 0)) return null;

@@ -23,6 +23,11 @@ export interface Inner {
   readonly forward?: true;
   /** Written only when the example gives it attributes: the plan renders it on a condition. */
   readonly optional?: true;
+  /**
+   * Written only while a root prop that is on by default is on, or is off (`["inline", false]`:
+   * a block of code's `<pre>`): the plan renders one element or another by it.
+   */
+  readonly given?: readonly [prop: string, on: boolean];
   readonly children?: readonly InnerNode[];
 }
 
@@ -417,11 +422,17 @@ class Printer {
     const filled = (slot: string) => content(slot) !== "";
     const holds = (each: InnerNode): boolean =>
       "slot" in each ? filled(each.slot) : (each.children ?? []).some(holds);
+    // An element the plan renders by a prop on by default: written while the example has it so.
+    const chosen = (each: Inner) =>
+      each.given === undefined || (rest[each.given[0]] ?? true) === each.given[1];
+    const choosing = new Set<string>();
     // The forward element the consumer's attributes go to: the first one printed.
     const forwards: Inner[] = [];
     const find = (list: readonly InnerNode[]) => {
       for (const each of list)
         if (!("slot" in each)) {
+          if (each.given !== undefined) choosing.add(each.given[0]);
+          if (!chosen(each)) continue;
           if (each.forward && (!each.optional || Object.keys(rest).length > 0)) forwards.push(each);
           find(each.children ?? []);
         }
@@ -432,7 +443,9 @@ class Printer {
     for (const [name, value] of Object.entries(rest)) {
       const attribute = attributes[name];
       const native = target !== undefined && (NATIVE[target.tag] ?? []).includes(name);
-      if (attribute !== undefined && !native) host[attribute] = value;
+      // A prop on by default is turned off in words: an absent attribute would leave it on.
+      if (attribute !== undefined && !native)
+        host[attribute] = value === false && choosing.has(name) ? "false" : value;
       else if (target !== undefined)
         placed.set(target, {
           ...placed.get(target),
@@ -460,7 +473,8 @@ class Printer {
           }
           const given = placed.get(each);
           const wanted =
-            each === target || (!each.optional && (each.forward === true || holds(each)));
+            chosen(each) &&
+            (each === target || (!each.optional && (each.forward === true || holds(each))));
           if (!wanted) return "";
           // A textarea's value is its text, as the page shows it before any script.
           const text =

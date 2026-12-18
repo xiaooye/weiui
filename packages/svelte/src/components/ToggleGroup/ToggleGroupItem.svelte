@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 88107d978cd3e1a8 -->
+<!-- @generated d160ea61a3b728ae -->
 <script lang="ts">
 import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed, uniqueValue } from "../../binding/diagnostics.svelte.ts";
 import { ToggleGroupContext, ToggleGroupItems } from "./context.ts";
 import { type ToggleGroupItemProps } from "./types.ts";
 
@@ -14,6 +15,7 @@ let {
   ...rest
 }: ToggleGroupItemProps = $props();
 const root = ToggleGroupContext.get("ToggleGroupItem");
+uniqueValue(root, "ToggleGroup", "ToggleGroupItem", () => value);
 const item = ToggleGroupItems.get("ToggleGroupItem").register(() => ({ value }));
 </script>
 
@@ -24,6 +26,7 @@ const item = ToggleGroupItems.get("ToggleGroupItem").register(() => ({ value }))
     {...partProps(root.controller.getItemProps(value, disabled), rest)}
     class={["wui-toggle-group__item", className]}
     {@attach item.attach}
+    {@attach diagnosed({"name":"ToggleGroupItem"}, child !== undefined)}
   >
     {@render children?.()}
   </button>

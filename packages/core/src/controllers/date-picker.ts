@@ -76,6 +76,8 @@ export interface DatePickerOptions extends LocalizedOptions<DatePickerStrings> {
   disabled?: Live<boolean>;
   /** Names the trigger, or the field. */
   label?: Live<string | undefined>;
+  /** What the trigger, or the field, reads with no date. @default the strings table's */
+  placeholder?: Live<string | undefined>;
   /** Offers a button that clears the date. @default false */
   clearable?: Live<boolean>;
   /** The earliest date that can be chosen, by the day: typed text before it is not taken either. */
@@ -108,6 +110,8 @@ export interface DatePickerController
    * date.
    */
   getText(): string;
+  /** What the trigger, or the field, reads with no date: the option's, or the strings table's. */
+  getPlaceholder(): string;
   /** A date as the picker shows it, in its locale: "Jan 15, 2025". */
   format(date: Date): string;
   /** Whether the clear button is offered: it is wanted, and there is something to clear. */
@@ -320,11 +324,14 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
       commit(date, { text: draft.text, base: date });
   };
 
+  const getPlaceholder = () => live(options.placeholder) ?? text.strings().placeholder;
+
   const triggerName = () => {
     const label = live(options.label);
     if (label === undefined) return undefined;
+    // What it shows with no date is in its name too (WCAG 2.5.3).
     const shown = getText();
-    return shown === "" ? label : `${label}, ${shown}`;
+    return `${label}, ${shown === "" ? getPlaceholder() : shown}`;
   };
 
   /** The day as an HTML date string, in the calendar it is shown in: no time, no time zone. */
@@ -401,6 +408,7 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
       if (!disabled()) update({ draft: { text, base: getValue() } });
     },
     commitText,
+    getPlaceholder,
     getRootProps: () => ({
       attributes: semanticPart("date-picker", "root", {
         state: disclosure.isOpen() ? "open" : "closed",
@@ -413,7 +421,8 @@ export function createDatePickerController(options: DatePickerOptions): DatePick
         type: "button",
         disabled: disabled(),
         "aria-haspopup": "dialog",
-        // Its label, then the date it shows: a name that replaced what it shows would hide the date.
+        // Its label, then what it shows (the date, or the placeholder): a name that replaced what it
+        // shows would hide the date.
         "aria-label": triggerName(),
       },
       listeners: {

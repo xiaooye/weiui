@@ -20,6 +20,12 @@ export interface WeiDOMProps {
   attributes?: Readonly<Record<string, WeiAttributeValue>>;
   listeners?: Readonly<Record<string, WeiEventHandler>>;
   style?: Readonly<Record<string, WeiStyleValue>>;
+  /**
+   * The element's `aria-label` is the component's own default (the strings table's "Slider",
+   * "Rating"), which nobody chose: a field's label takes its place (`fieldValidityProps`). Not an
+   * attribute; a runtime renders nothing for it.
+   */
+  defaultName?: boolean;
 }
 
 export interface SemanticPartOptions {
@@ -149,3 +155,7 @@ export function gridColumns(columns: string | number | null | undefined): string
 export function textContentOf(element: { textContent: string | null } | null | undefined): string {
   return element?.textContent?.trim() ?? "";
 }
+
+// The development checks of a mounted part's element (WUI102–104, 107, 108): with the DOM entry,
+// so that a binding takes them without the rest of the root entry.
+export * from "./diagnostics-checks";

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a30c8d3e61a67dfb
+// @generated b3e7dc345bbff60c
 import {
   createPromptInputController,
   type PromptInputController,
@@ -10,6 +10,7 @@ import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNo
 import { asChild } from "../binding/as-child";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { glyph } from "../binding/glyphs";
 import { useMeasure } from "../binding/page";
 import { partProps } from "../binding/part-props";
@@ -78,6 +79,7 @@ export const PromptInput = /* @__PURE__ */ defineComponent({
     const generatedId = useId();
     const promptAttachments = PromptAttachmentsContext.optional();
     const promptTrigger = PromptTriggerContext.optional();
+    ownerHeld("PromptInput", props, ["modelValue"]);
     const binding = bindController(() =>
       createPromptInputController({
         id: props.id ?? generatedId,
@@ -147,6 +149,7 @@ export const PromptInputTextarea = /* @__PURE__ */ defineComponent({
         h("textarea", {
           ...partProps(controller.getTextareaProps(), attrs),
           ref: textarea,
+          ...diagnosed({ label: "PromptInputTextarea" }),
           class: [attrs.class],
         }),
         props.hint ? h(PromptInputHint, null) : null,
@@ -217,7 +220,11 @@ export const PromptInputSubmit = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getSubmitProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getSubmitProps(), attrs),
+          ...diagnosed({ name: "PromptInputSubmit" }),
+          class: [attrs.class],
+        },
         slots.default?.() ?? [
           controller.getSubmitState() === "streaming" ? glyph("stop") : glyph("send"),
         ],

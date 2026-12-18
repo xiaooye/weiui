@@ -167,6 +167,50 @@ const codeScenarios = defineScenarios("Code", [
       expect.equal(holderOf("npm install").localName, "code", "the element the code is in");
     },
   },
+  {
+    id: "inline-code-stays-in-its-line",
+    title: "Inline code is part of the paragraph it is written in",
+    fixture: "code-forms",
+    async run(t) {
+      await t.mount("code-forms");
+      const code = holderOf("npm install");
+      expect.equal(code.localName, "code", "the element the code is in");
+      const paragraph = code.closest("p");
+      expect.equal(
+        (paragraph?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        "Run npm install first.",
+        "the paragraph around the code",
+      );
+      expect.that(code.closest("pre") === null, "inline code is in no pre");
+    },
+  },
+  {
+    id: "block-is-preformatted-code",
+    title:
+      "A block of code is a `code` element in a `pre`: its lines stay lines, and one `code` holds them all",
+    fixture: "code-forms",
+    async run(t) {
+      await t.mount("code-forms");
+      const pre = document.querySelector("pre");
+      if (pre === null) throw new Error("Expected a pre element for the block of code, found none");
+      const inside = pre.querySelectorAll("code");
+      expect.equal(inside.length, 1, "code elements in the pre");
+      expect.equal(inside[0]?.parentElement, pre, "the parent of the code element");
+      expect.equal(
+        (inside[0]?.textContent ?? "").trim(),
+        "pnpm add @weiui/core\npnpm build",
+        "the text of the block, line break and all",
+      );
+      expect.equal(rolesAround(pre).join(", "), "", "the roles around the block");
+      expect.that(
+        pre.classList.contains("wui-code-block"),
+        `the pre is styled as a block of code (wui-code-block); its classes are "${pre.className}"`,
+      );
+      // The block is no stop of its own: Tab goes by it to what follows.
+      await t.tab();
+      expect.focusedOn(t, "button", "After", "after Tab");
+    },
+  },
 ]);
 
 const kbdScenarios = defineScenarios("Kbd", [

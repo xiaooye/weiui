@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tabs.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7e95719729a7e875
+// @generated 43760fa29224d3c3
 import {
   createTabsController,
   type TabsActivationMode,
@@ -9,6 +9,7 @@ import {
 import { defineComponent, h, type PropType, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 
@@ -41,6 +42,7 @@ export const Tabs = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: (scope: { value: string }) => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const generatedId = useId();
+    ownerHeld("Tabs", props, ["modelValue"]);
     const binding = bindController(() =>
       createTabsController({
         id: props.id ?? generatedId,
@@ -116,6 +118,7 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = TabsContext.use("TabsTrigger");
+    uniqueValue(root, "Tabs", "TabsTrigger", () => props.value);
     return () => {
       const controller = root.read();
       return ((ownProps) =>
@@ -123,6 +126,7 @@ export const TabsTrigger = /* @__PURE__ */ defineComponent({
           ? asChild(slots.default?.(), ownProps)
           : h("button", ownProps, slots.default?.()))({
         ...partProps(controller.getTriggerProps(props.value, props.disabled), attrs),
+        ...diagnosed({ name: "TabsTrigger" }, props.asChild),
         class: ["wui-tabs__trigger", attrs.class],
       });
     };

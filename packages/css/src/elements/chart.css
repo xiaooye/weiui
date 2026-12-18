@@ -6,6 +6,11 @@
     font-size: var(--wui-font-size-xs);
     color: var(--wui-color-foreground);
   }
+  /* An axis label at the plot's edge is drawn past it rather than cut off, as when a reader's
+     own text spacing makes it wider (WCAG 1.4.12). */
+  .wui-chart .recharts-surface {
+    overflow: visible;
+  }
   .wui-chart__title {
     font-size: var(--wui-font-size-base);
     font-weight: var(--wui-font-weight-semibold);

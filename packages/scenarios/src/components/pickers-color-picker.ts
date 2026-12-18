@@ -75,6 +75,31 @@ export const colorPickerScenarios = defineScenarios("ColorPicker", [
     },
   },
   {
+    id: "press-on-area-picks",
+    title:
+      "A single press on the area picks the saturation and value at that point: no drag is needed (WCAG 2.5.7)",
+    fixture: "color-picker",
+    async run(t) {
+      await t.mount("color-picker");
+      // Where the page is laid out (a browser): a test DOM has no point of the area to press.
+      if (t.inlinePosition(area(t), area(t)) === undefined) return;
+      await t.clickAt(area(t), { inline: 0.25, block: 0.25 });
+      const words = area(t).getAttribute("aria-valuetext") ?? "";
+      const [saturation, value] = (words.match(/\d+/g) ?? []).map(Number);
+      expect.that(
+        saturation !== undefined &&
+          value !== undefined &&
+          Math.abs(saturation - 25) <= 3 &&
+          Math.abs(value - 75) <= 3,
+        `after a press a quarter in from the inline start and from the top, the area reads "${words}", not about saturation 25%, value 75%`,
+      );
+      expect.that(
+        (output(t) as HTMLInputElement).value !== "#ff0000",
+        "the color field shows the picked color",
+      );
+    },
+  },
+  {
     id: "area-arrows-move-saturation-and-value",
     title:
       "On the area, ArrowLeft and ArrowRight move the saturation and ArrowUp and ArrowDown the value by 1%, and the color follows",

@@ -5,6 +5,7 @@
  */
 import { scenarioCases } from "@weiui/scenarios";
 import { knownFailuresOf } from "../known/failures";
+import { INTEGRATION_RUNTIME, integrationCases } from "../src/page/integrations";
 import { engineMissing, RUNTIMES, test } from "./harness";
 
 test.skip(({ browserName }) => engineMissing(browserName) !== undefined, "engine not installed");
@@ -27,4 +28,13 @@ for (const runtime of RUNTIMES)
         const result = await page.evaluate((each) => window.__wui!.run(each), key);
         if (!result.ok) throw new Error(result.error);
       });
+    // The pages only this runtime has (React's Editor, charts and DataTable).
+    if (runtime === INTEGRATION_RUNTIME)
+      for (const { key } of integrationCases())
+        test(key, async ({ page, wui, browserName }) => {
+          test.skip(engineMissing(browserName) !== undefined, engineMissing(browserName));
+          await wui.open(runtime);
+          const result = await page.evaluate((each) => window.__wui!.run(each), key);
+          if (!result.ok) throw new Error(result.error);
+        });
   });

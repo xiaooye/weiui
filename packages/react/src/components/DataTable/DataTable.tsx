@@ -27,6 +27,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useCallback,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -154,6 +155,8 @@ function DataTableInner<TData>(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const strings = useGroupStrings("dataTable", dataTableStrings);
+  // Its own on each table: two tables on a page do not share one ID.
+  const pageSizeId = useId();
   const format = useFormat();
   const searchPlaceholder = ownSearchPlaceholder ?? strings.searchPlaceholder;
   const emptyText = ownEmptyText ?? strings.empty;
@@ -470,21 +473,31 @@ function DataTableInner<TData>(
                             ? "descending"
                             : undefined
                       }
+                      // A press anywhere in the cell sorts; the button inside is what the
+                      // keyboard reaches, and its click arrives here.
                       onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
                       style={enableColumnResizing ? { inlineSize: header.getSize() } : undefined}
                     >
                       <div className="wui-data-table__th-content">
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())}
-                        {canSort && (
-                          <span
-                            className="wui-data-table__sort-icon"
-                            data-active={sorted ? "" : undefined}
-                            aria-hidden="true"
-                          >
-                            {sorted === "asc" ? "\u2191" : sorted === "desc" ? "\u2193" : "\u2195"}
-                          </span>
+                        {header.isPlaceholder ? null : canSort ? (
+                          // A button, so the keyboard sorts too; the header cell says how
+                          // (`aria-sort`), and the arrow is decoration.
+                          <button type="button" className="wui-data-table__sort">
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <span
+                              className="wui-data-table__sort-icon"
+                              data-active={sorted ? "" : undefined}
+                              aria-hidden="true"
+                            >
+                              {sorted === "asc"
+                                ? "\u2191"
+                                : sorted === "desc"
+                                  ? "\u2193"
+                                  : "\u2195"}
+                            </span>
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
                         )}
                         {enableColumnPinning && !isSelectCol && (
                           <span className="wui-data-table__pin-actions">
@@ -590,9 +603,9 @@ function DataTableInner<TData>(
       </div>
       <div className="wui-data-table__pagination">
         <div className="wui-data-table__page-size">
-          <label htmlFor="wui-data-table-page-size">{strings.rowsPerPage}</label>
+          <label htmlFor={pageSizeId}>{strings.rowsPerPage}</label>
           <select
-            id="wui-data-table-page-size"
+            id={pageSizeId}
             className="wui-data-table__page-size-select"
             value={table.getState().pagination.pageSize}
             onChange={(e) => {

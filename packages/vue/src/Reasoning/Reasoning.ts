@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/ai/reasoning.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5809381653987b86
+// @generated b4dfb58d3c69a3b0
 import { createReasoningController, type ReasoningController } from "@weiui/core/ai";
 import { defineComponent, h, type SlotsType, useId, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { useConfig, useReducedMotion } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { whileActive } from "../binding/page";
 import { partProps } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
@@ -45,6 +46,7 @@ export const Reasoning = /* @__PURE__ */ defineComponent({
     const env = useConfig();
     const readReducedMotion = useReducedMotion();
     const generatedId = useId();
+    ownerHeld("Reasoning", props, ["open"]);
     const binding = bindController(() =>
       createReasoningController({
         id: props.id ?? generatedId,
@@ -96,7 +98,11 @@ export const ReasoningTrigger = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       return h(
         "button",
-        { ...partProps(controller.getTriggerProps(), attrs), class: [attrs.class] },
+        {
+          ...partProps(controller.getTriggerProps(), attrs),
+          ...diagnosed({ name: "ReasoningTrigger" }),
+          class: [attrs.class],
+        },
         [
           controller.getLabel(),
           !(controller.getElapsedText() === "")

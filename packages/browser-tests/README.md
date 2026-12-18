@@ -97,6 +97,18 @@ options this Playwright version does not apply them.
 fixture, mounts it, then runs every scenario on it; every state that is new (the markup, without
 ids and inline positions, not seen before) is audited — open, closed, and every step between.
 
+React's three ecosystem integrations (Editor, the charts, DataTable) have no Core controller and so
+no shared scenario: their pages are `src/adapters/react-integrations.tsx`, their names and scenarios
+`src/page/integrations.ts`. Both specs run them for React as they run any other page.
+
+`tests/placement.spec.ts` (`chromium`, `firefox`, `webkit`) puts a tooltip's trigger against the
+top of the viewport: the tooltip opens below it and leaves it pressable.
+
+A scenario presses at a point of an element with `t.clickAt(target, { inline, block })` and splits
+a press with `t.pointerDown(target)` / `t.pointerUp()`. On the touch project a held finger is sent
+through the browser's protocol, and two taps on one spot are kept apart in time so that they stay
+two presses and never a double tap.
+
 ## How it works
 
 - **Pages** (`pages/*.html`, `src/adapters/*`, `src/page/boot.ts`): one per runtime, mounting the

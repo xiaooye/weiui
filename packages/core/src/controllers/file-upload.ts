@@ -113,9 +113,10 @@ export interface FileUploadController<Item extends FileInfo = FileInfo>
   getRootProps(): WeiDOMProps;
   /**
    * The drop zone button, named by the label: it opens the picker by click, Enter and Space. A
-   * button's content is read as plain text, so the files' own buttons are not in it.
+   * button's content is read as plain text, so the files' own buttons are not in it. `id`, when
+   * its owner gives it one, is what a field's label names it by.
    */
-  getDropzoneProps(): WeiDOMProps;
+  getDropzoneProps(id?: string): WeiDOMProps;
   /**
    * What makes an element a drop target for files: it answers only a drag that carries files (not
    * text, not a link), is marked `data-dragover` while one is over it — crossing its own children
@@ -386,9 +387,10 @@ export function createFileUploadController<Item extends FileInfo = FileInfo>(
         listeners: target.listeners,
       };
     },
-    getDropzoneProps: () => ({
+    getDropzoneProps: (id) => ({
       attributes: {
         ...semanticPart("file-upload", "dropzone", { disabled: disabled() }),
+        id,
         role: "button",
         tabindex: disabled() ? -1 : 0,
         "aria-label": live(options.label) || text.strings().dropzone,

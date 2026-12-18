@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/ai/confirmation.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2fda8623c4cd37be
+// @generated f7fc579f718b96a0
 import { focusPart } from "@weiui/core";
 import { AI_STRINGS, type ConfirmationStatus, createConfirmationController } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
+import { checks } from "../runtime/checks.js";
 import { effects } from "../runtime/effects.js";
 import {
   type Dyn,
@@ -243,6 +244,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "ConfirmationDeny" } }]],
       when: (x: X) => x.c.isPending?.(),
       sl: { default: [["button", "deny", 1]] },
     },
@@ -264,6 +266,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "ConfirmationEdit" } }]],
       when: (x: X) => x.c.isPending?.() && x.c.canEdit?.(),
       sl: { default: [["button", "edit", 1]] },
     },
@@ -285,6 +288,7 @@ const family: Family = {
           },
         );
       },
+      b: [[checks, { c: { name: "ConfirmationApprove" } }]],
       when: (x: X) => x.c.isPending?.(),
       sl: { default: [["button", "approve", 1]] },
     },

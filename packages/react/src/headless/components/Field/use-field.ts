@@ -20,6 +20,8 @@ export interface UseFieldOptions {
   disabled?: boolean;
   /** The field renders a description. */
   hasDescription?: boolean;
+  /** The field renders a label: it names a control that is not a native one. */
+  labelled?: boolean;
   /** The error interrupts as it appears (`role="alert"`); by default, while no form announces it. */
   announceError?: boolean;
   /** The form it is checked by, whose errors for its `name` it shows. */
@@ -50,6 +52,7 @@ export function useField(options: UseFieldOptions): FieldController {
       required: () => latest.current.required ?? false,
       disabled: () => latest.current.disabled ?? false,
       hasDescription: () => latest.current.hasDescription ?? false,
+      labelled: () => latest.current.labelled ?? false,
       announceError: () => latest.current.announceError,
       form: () => latest.current.form,
       name: () => latest.current.name,

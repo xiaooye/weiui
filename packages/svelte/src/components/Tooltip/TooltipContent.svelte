@@ -1,8 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e945040e8547fb91 -->
+<!-- @generated 45427d6cee72af3b -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { attachment, partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { portal, useOverlayLayer, useTopLayer } from "../../binding/page.svelte.ts";
 import { TooltipContext } from "./context.ts";
 import { type TooltipContentProps } from "./types.ts";
@@ -41,6 +42,7 @@ contentElement = null;
     bind:this={contentElement}
     class={["wui-tooltip__content", className]}
     {@attach portal(target)}
+    {@attach diagnosed({"overlay":["Tooltip"]})}
   >
     {@render children?.()}
   </span>

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 606bd58941536919 -->
+<!-- @generated 37973ab08155e8b1 -->
 <!--
 @component
 The popup, which the date picker renders itself while open: its presets, then the calendar.
@@ -7,6 +7,7 @@ The popup, which the date picker renders itself while open: its presets, then th
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { partProps } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import Calendar from "../Calendar/Calendar.svelte";
 import { DatePickerContext } from "./context.ts";
@@ -35,6 +36,7 @@ useOverlayLayer(
   {...partProps(root.controller.getContentProps(), rest)}
   bind:this={contentElement}
   class={["wui-date-picker__dropdown", className]}
+  {@attach diagnosed({"overlay":["DatePicker"]})}
 >
   {@render children?.()}{#if !((root.presets ?? []).length === 0)}
     <div {...partProps(root.controller.getPresetsProps())} class="wui-date-picker__presets">

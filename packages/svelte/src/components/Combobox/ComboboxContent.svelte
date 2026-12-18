@@ -1,8 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/combobox.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a0423cc1d1fb6493 -->
+<!-- @generated 5b4f3a521c7936cc -->
 <script lang="ts">
 import { labelOf, showOverlay } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
+import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useOutsidePress, useOverlayLayer } from "../../binding/page.svelte.ts";
 import { ComboboxContext } from "./context.ts";
 import { type ComboboxContentProps } from "./types.ts";
@@ -35,6 +36,7 @@ useOverlayLayer(
     {...(root.controller.isOpen() ? partProps(root.controller.getContentProps(labelOf(root.inputElement)), withListener(rest, "onmousedown", (event: Event) => event.preventDefault())) : { hidden: true })}
     bind:this={contentElement}
     class={root.controller.isOpen() ? ["wui-combobox__content", className] : undefined}
+    {@attach diagnosed({"overlay":["Combobox"]})}
   >
     {@render children?.()}
   </div>

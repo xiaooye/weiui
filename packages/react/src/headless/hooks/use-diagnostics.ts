@@ -1,11 +1,10 @@
-import { describeDiagnostic, warnOnce } from "@weiui/core";
+import { describeDiagnostic, registerUniqueValue, warnOnce } from "@weiui/core";
 import { type Ref, useEffect, useMemo, useRef } from "react";
 import {
   checkAccessibleName,
   checkControlLabel,
   checkOverlayName,
   checkTooltipTrigger,
-  warnDuplicate,
   warnDuplicates,
 } from "../utils/diagnostics";
 import { mergeRefs } from "../utils/merge-refs";
@@ -108,22 +107,11 @@ export const useOwnerHeldDiagnostics: (
   props: readonly OwnerHeldProp[],
 ) => void = process.env.NODE_ENV === "production" ? nothing : useOwnerHeldDev;
 
-/** The values each group's mounted items hold, and how many items hold each. */
-const mounted = new WeakMap<object, Map<string, number>>();
-
 function useUniqueValueDev(group: object, component: string, item: string, value: string): void {
-  useEffect(() => {
-    const values = mounted.get(group) ?? new Map<string, number>();
-    mounted.set(group, values);
-    const count = (values.get(value) ?? 0) + 1;
-    values.set(value, count);
-    if (count > 1) warnDuplicate(component, item, value);
-    return () => {
-      const left = (values.get(value) ?? 1) - 1;
-      if (left > 0) values.set(value, left);
-      else values.delete(value);
-    };
-  }, [group, component, item, value]);
+  useEffect(
+    () => registerUniqueValue(group, component, item, value),
+    [group, component, item, value],
+  );
 }
 
 /**

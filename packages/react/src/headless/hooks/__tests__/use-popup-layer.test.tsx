@@ -79,6 +79,6 @@ describe("popups in the top layer", () => {
     await user.click(screen.getByRole("button", { name: "Open actions" }));
     const menu = screen.getByRole("menu");
     expectAnchoredPopover(menu, container);
-    expect(menu.style.getPropertyValue("position-area")).toBe("block-start center");
+    expect(menu.style.getPropertyValue("position-area")).toBe("block-start span-all");
   });
 });

@@ -26,6 +26,11 @@ export interface FieldOptions {
   /** The field renders a description, which then describes its control. */
   hasDescription?: Live<boolean>;
   /**
+   * The field renders a label, which then names a control that no `<label for>` can name: a
+   * composite control's trigger, field or group (`fieldValidityProps`).
+   */
+  labelled?: Live<boolean>;
+  /**
    * The error interrupts as it appears (`role="alert"`). A field whose form announces its errors
    * itself, once and politely, turns this off. @default true
    */
@@ -51,12 +56,16 @@ export interface FieldOptions {
 export interface FieldIds {
   /** The ID of the control the label points at. */
   control: string;
+  /** The label's own ID: what names a control that is not a native one. */
+  label: string;
   description: string;
   error: string;
   success: string;
 }
 export interface FieldStatus {
   hasDescription: boolean;
+  /** The field renders a label. */
+  labelled: boolean;
   hasError: boolean;
   /** The error shown: its owner's, else its form's or its own check's. */
   error: string | undefined;
@@ -175,6 +184,7 @@ export function createFieldController(options: FieldOptions): FieldController {
     const own = createIds("field", live(options.id));
     return {
       control: own.part("input"),
+      label: own.part("label"),
       description: own.part("desc"),
       error: own.part("error"),
       success: own.part("success"),
@@ -188,6 +198,7 @@ export function createFieldController(options: FieldOptions): FieldController {
     const hasSuccessMessage = typeof success === "string" && success.length > 0;
     return {
       hasDescription: live(options.hasDescription) ?? false,
+      labelled: live(options.labelled) ?? false,
       hasError,
       error: hasError ? error : undefined,
       hasSuccess: !hasError && (success === true || hasSuccessMessage),
@@ -270,7 +281,7 @@ export function createFieldController(options: FieldOptions): FieldController {
       };
     },
     getLabelProps: () => ({
-      attributes: { ...semanticPart("field", "label"), for: ids().control },
+      attributes: { ...semanticPart("field", "label"), id: ids().label, for: ids().control },
     }),
     getRequiredMarkProps: () => ({
       attributes: { ...semanticPart("field", "required"), "aria-hidden": true },
@@ -359,6 +370,13 @@ export function fieldControlProps(
  * of its validity, on top of `props`, its own: in a field, the field's verdict and what describes
  * it (the error, `aria-errormessage`); outside one, `invalid` (its form's verdict) alone. The
  * element's own ID and disabled state stay its own, and the IDs that already describe it come first.
+ *
+ * And of its name: such an element is not one a `<label for>` names, so in a field that renders a
+ * label it is named by that label (`aria-labelledby`), unless it already says what names it.
+ * It names itself after the label where it has something of its own to say: a button by the text
+ * it shows (so its name holds what is visible, WCAG 2.5.3), a part by its own `aria-label` (a
+ * range slider's "Minimum" thumb). A name that is only the component's default
+ * (`props.defaultName`: "Slider", "Rating") gives way to the label.
  */
 export function fieldValidityProps(
   props: WeiDOMProps,
@@ -375,6 +393,15 @@ export function fieldValidityProps(
     wired["aria-describedby"] = field.describedBy(existing);
     wired["aria-invalid"] = hasError || own["aria-invalid"] || undefined;
     wired["aria-errormessage"] = status.hasError ? field.getIds().error : undefined;
+    if (status.labelled && own["aria-labelledby"] === undefined) {
+      const label = field.getIds().label;
+      const ownName = typeof own["aria-label"] === "string" && props.defaultName !== true;
+      const buttonLike = own.role === "button" || (own.type === "button" && own.role === undefined);
+      if (typeof own.id === "string" && (ownName || buttonLike))
+        wired["aria-labelledby"] = `${label} ${own.id}`;
+      // A part with a name of its own and no ID to point at keeps that name.
+      else if (!ownName) wired["aria-labelledby"] = label;
+    }
   } else {
     wired["aria-invalid"] = invalid === true || own["aria-invalid"] || undefined;
   }

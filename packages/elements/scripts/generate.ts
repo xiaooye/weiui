@@ -25,10 +25,12 @@ import {
   blueprintFiles,
   type ComponentPlan,
   isRef,
+  isUniqueValuePart,
   type PartPlan,
   type PlanElement,
   type PlanNode,
   type PropPlan,
+  partChecks,
   planBlueprints,
   walk,
 } from "../../core/src/blueprint/index";
@@ -825,6 +827,7 @@ const RUNTIME = "./runtime";
 
 /** The runtime module of each page behavior, where it is not the behavior's own name. */
 const BEHAVIOR_MODULES: Readonly<Record<string, string>> = {
+  unique: "checks",
   outsidePress: "outside",
   scrollOutside: "outside",
   documentKeys: "keys",
@@ -1708,7 +1711,9 @@ class Compiler {
           opt("si", layer.side, q),
           opt("sf", layer.sideFrom),
           opt("al", layer.align, q),
+          opt("af", layer.alignFrom),
           opt("of", layer.offset, q),
+          opt("ff", layer.offsetFrom),
           layer.matchWidth ? "mw: 1" : undefined,
           opt("mo", layer.modal),
           opt("ls", layer.lockScroll),
@@ -1815,6 +1820,15 @@ class Compiler {
           )
           .join(", ")}]`,
       );
+    // Development checks (`checks.ts`): the element's (WUI102, 103, 104, 108) and, for one choice
+    // of a group, its value's (WUI107). Core's, by the plan, as in every runtime.
+    const diagnostics = partChecks(this.family.plan, part);
+    if (diagnostics !== undefined)
+      add(
+        "checks",
+        `{ c: ${JSON.stringify(diagnostics.checks)}${diagnostics.element.own ? "" : ", f: 1"} }`,
+      );
+    if (isUniqueValuePart(part)) add("unique", `[${q(this.family.plan.name)}, ${q(part.name)}]`);
     return out;
   }
 
@@ -2404,12 +2418,12 @@ function anatomyOf(family: Family): Anatomy {
             ?.default === true;
         for (const each of [...show, ...otherwise.filter((b) => !both.has(key(b)))])
           out.push(
-            "slot" in each ||
-              both.has(key(each)) ||
-              !each.forward ||
-              (byDefault && show.includes(each))
+            "slot" in each || both.has(key(each)) || !each.forward
               ? each
-              : { ...each, optional: true },
+              : byDefault && test?.name !== undefined
+                ? // Written while the prop is as this branch has it: on (its default), or off.
+                  { ...each, given: [test.name, show.includes(each)] as const }
+                : { ...each, optional: true },
           );
       } else if (node.$ === "el") {
         const element = node as PlanElement;

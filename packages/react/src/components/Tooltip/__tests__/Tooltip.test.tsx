@@ -7,7 +7,7 @@ import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../Toolti
 describe("Tooltip", () => {
   it("opens on pointer enter and closes on pointer leave", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Hover</button>
         </TooltipTrigger>
@@ -24,7 +24,7 @@ describe("Tooltip", () => {
 
   it("opens on focus and closes on blur", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Focus</button>
         </TooltipTrigger>
@@ -40,7 +40,7 @@ describe("Tooltip", () => {
 
   it("wires aria-describedby on trigger when open, clears on close", () => {
     render(
-      <Tooltip>
+      <Tooltip closeDelay={0}>
         <TooltipTrigger>
           <button>Describe</button>
         </TooltipTrigger>
@@ -113,13 +113,13 @@ describe("Tooltip P1 additions", () => {
   it("TooltipProvider's skipDelayDuration opens the next tooltip at once after one closed", async () => {
     render(
       <TooltipProvider openDelay={200} skipDelayDuration={5000}>
-        <Tooltip>
+        <Tooltip closeDelay={0}>
           <TooltipTrigger>
             <button>One</button>
           </TooltipTrigger>
           <TooltipContent>First tip</TooltipContent>
         </Tooltip>
-        <Tooltip>
+        <Tooltip closeDelay={0}>
           <TooltipTrigger>
             <button>Two</button>
           </TooltipTrigger>

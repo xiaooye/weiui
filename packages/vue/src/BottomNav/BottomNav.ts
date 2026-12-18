@@ -1,10 +1,11 @@
 // Generated from packages/core/src/blueprint/components/bottom-nav.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 26de34132d4378b1
+// @generated c59715b4636a2083
 import { bottomNavStrings, semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
+import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { withListener } from "../binding/part-props";
 
 export const BottomNavContext = /* @__PURE__ */ createContext<{
@@ -32,6 +33,7 @@ export const BottomNav = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const env = useConfig();
+    ownerHeld("BottomNav", props, ["modelValue"]);
     const ownValue = ref(props.defaultValue);
     BottomNavContext.provide({
       get value() {
@@ -93,6 +95,7 @@ export const BottomNavItem = /* @__PURE__ */ defineComponent({
               props.value !== undefined ? bottomNav?.setValue(props.value) : undefined;
             },
           ),
+          ...diagnosed({ name: "BottomNavItem" }),
           class: ["wui-bottom-nav__item", attrs.class],
         },
         [
