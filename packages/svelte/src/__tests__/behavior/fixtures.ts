@@ -34,6 +34,9 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   tooltip: [() => import("./fixtures/TooltipFixture.svelte")],
   "tooltip-open-initially": [() => import("./fixtures/TooltipOpenInitially.svelte")],
   "dialog-open-initially": [() => import("./fixtures/DialogOpenInitially.svelte")],
+  "dialog-in-container": [() => import("./fixtures/DialogInContainer.svelte")],
+  "overlays-not-modal": [() => import("./fixtures/OverlaysNotModal.svelte")],
+  "overlays-interact-outside": [() => import("./fixtures/OverlaysInteractOutside.svelte")],
   "popover-open-initially": [() => import("./fixtures/PopoverOpenInitially.svelte")],
   "menu-open-initially": [() => import("./fixtures/MenuOpenInitially.svelte")],
   "menu-open-initially-as-child": [
@@ -52,6 +55,8 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   // Display.
   card: [() => import("./fixtures/display/Card.svelte")],
   layout: [() => import("./fixtures/display/Layout.svelte")],
+  "stack-layout": [() => import("./fixtures/display/StackLayout.svelte")],
+  "grid-layout": [() => import("./fixtures/display/GridLayout.svelte")],
   "code-forms": [() => import("./fixtures/display/CodeForms.svelte")],
   typography: [() => import("./fixtures/display/Typography.svelte")],
   "kbd-shortcut": [() => import("./fixtures/display/KbdShortcut.svelte")],
@@ -100,6 +105,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   transfer: [() => import("./fixtures/collections/Transfer.svelte")],
   // Fields.
   textarea: [() => import("./fixtures/fields/Textarea.svelte")],
+  "text-native-attributes": [() => import("./fixtures/fields/TextNativeAttributes.svelte")],
   "field-control": [() => import("./fixtures/fields/FieldControl.svelte")],
   "input-number": [() => import("./fixtures/fields/InputNumber.svelte")],
   "input-number-affixes": [() => import("./fixtures/fields/InputNumberAffixes.svelte")],

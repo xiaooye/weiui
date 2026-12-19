@@ -6,6 +6,30 @@
  * below the components, so that a component placed inside prose keeps its own look.
  */
 @layer wui-docs {
+  /*
+   * The sticky header's height (the library's AppBar minimum), one number for the header and for the
+   * scroll padding below. Nothing else is stuck to the top of the page on top of it.
+   */
+  :root {
+    --wui-docs-header-block-size: 56px;
+  }
+
+  /*
+   * WCAG 2.4.11 Focus Not Obscured: a control or an anchor target scrolled to the top edge stops
+   * below the sticky header, not behind it. Header + the focus ring (3px outline + 2px offset,
+   * runtime-contract.css) + air: the landing's sections rise by up to 16px while they scroll in
+   * (landing.css, wui-rise), which moves a control down-page after the scroll; the air is larger
+   * than that.
+   */
+  html {
+    scroll-padding-block-start: calc(
+      var(--wui-docs-header-block-size) +
+      3px +
+      2px +
+      var(--wui-spacing-6)
+    );
+  }
+
   /* Smooth anchor scrolling with header-aware offset */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -15,6 +39,7 @@
 
   /* Docs AppBar (thin polish overlay on top of @weiui/react AppBar) */
   .wui-docs-app-bar {
+    min-block-size: var(--wui-docs-header-block-size);
     background-color: color-mix(in oklch, var(--wui-color-background) 80%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -372,9 +397,8 @@
     line-height: 1.7;
   }
 
-  /* Scroll margin so anchored headings don't hide under sticky header */
+  /* Anchored headings clear the sticky header through the root's scroll-padding-block-start. */
   .wui-prose :where(h1, h2, h3, h4, h5, h6) {
-    scroll-margin-block-start: 5rem;
     color: var(--wui-color-foreground);
     font-weight: var(--wui-font-weight-semibold);
     letter-spacing: -0.015em;
@@ -680,10 +704,6 @@
   /* The skip link's target takes the focus so the next Tab starts in the page; it is not a control. */
   #main-content:focus {
     outline: none;
-  }
-  /* The page reached from the skip link is not hidden under the sticky header. */
-  #main-content {
-    scroll-margin-block-start: 5rem;
   }
 
   .wui-docs-language__glyph {

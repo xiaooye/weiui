@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated b60ffde5450b3632 -->
+<!-- @generated 39281f8a0ad802e8 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -90,7 +90,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
         {@render prefix?.()}
       </span>
     {/if}<input
-      {...partProps(binding.controller.getInputProps(), withListener({ ...rest, value: binding.controller.getValue(), maxlength: maxLength, readonly: readOnly }, "oninput", (event: Event) => {
+      {...partProps(binding.controller.getInputProps(), withListener({ ...rest, value: binding.controller.getValue(), maxlength: maxLength ?? (rest as Record<string, unknown>).maxlength, readonly: readOnly || (rest as Record<string, unknown>).readonly }, "oninput", (event: Event) => {
       if (event.defaultPrevented) return;
       {
       const next = (event.currentTarget as HTMLInputElement).value;
@@ -137,7 +137,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
   </div>
 {:else}
   <input
-    {...partProps(binding.controller.getInputProps(), withListener({ ...{ ...rest, style }, value: binding.controller.getValue(), maxlength: maxLength, readonly: readOnly }, "oninput", (event: Event) => {
+    {...partProps(binding.controller.getInputProps(), withListener({ ...{ ...rest, style }, value: binding.controller.getValue(), maxlength: maxLength ?? (rest as Record<string, unknown>).maxlength, readonly: readOnly || (rest as Record<string, unknown>).readonly }, "oninput", (event: Event) => {
     if (event.defaultPrevented) return;
     {
     const next = (event.currentTarget as HTMLInputElement).value;

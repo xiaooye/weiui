@@ -142,13 +142,48 @@ export function cssLength(value: string | number | null | undefined): string | u
 }
 
 /**
- * A grid's `grid-template-columns`: a count of equal columns, or a template as written (`"1fr
- * 2fr"`); `undefined` (and `0`) stays unset.
+ * A free CSS value as written (a grid's template, an item's line), while it is one value of one
+ * declaration: `undefined` for nothing, and for a value with `;`, `{` or `}` in it, which could end
+ * its declaration where a runtime writes the style as text (in server rendering) and start another.
  */
-export function gridColumns(columns: string | number | null | undefined): string | undefined {
-  if (columns === null || columns === undefined || columns === "" || columns === 0)
-    return undefined;
-  return typeof columns === "number" ? `repeat(${columns}, 1fr)` : columns;
+export function cssValue(value: string | null | undefined): string | undefined {
+  if (value === null || value === undefined || typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed === "" || /[;{}]/.test(trimmed) ? undefined : trimmed;
+}
+
+/**
+ * A grid's `grid-template-columns` or `grid-template-rows`: the template as written, over a count
+ * of equal tracks (`repeat(3, minmax(0, 1fr))`, which long content does not widen); a count that
+ * is no whole number above 0 stays unset.
+ */
+export function gridTracks(
+  template: string | null | undefined,
+  count: number | null | undefined,
+): string | undefined {
+  const written = cssValue(template);
+  if (written !== undefined) return written;
+  return typeof count === "number" && Number.isInteger(count) && count > 0
+    ? `repeat(${count}, minmax(0, 1fr))`
+    : undefined;
+}
+
+/**
+ * A grid item's `grid-column` or `grid-row`: the placement as written (`"1 / -1"`), over a span of
+ * tracks (`span 2`); a span that is no whole number above 0 stays unset. An `area`'s name is used
+ * over both: `grid-column: main` and `grid-row: main` are the lines `grid-area: main` sets, written
+ * without the shorthand, which a runtime clearing it (`grid-area: ""`) would clear them with.
+ */
+export function gridLine(
+  line: string | null | undefined,
+  span: number | null | undefined,
+  area?: string | null,
+): string | undefined {
+  const written = cssValue(area) ?? cssValue(line);
+  if (written !== undefined) return written;
+  return typeof span === "number" && Number.isInteger(span) && span > 0
+    ? `span ${span}`
+    : undefined;
 }
 
 /** The text `element` reads, trimmed: `""` for no element (a chip's label, read from the page). */

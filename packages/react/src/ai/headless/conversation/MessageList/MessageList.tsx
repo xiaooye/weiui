@@ -6,13 +6,7 @@ import { describeDiagnostic, warnOnce } from "@weiui/core";
  * and an `AiProvider` around itself when none is above it. The messages are the consumer's
  * `Message` elements; each finds the list through context.
  */
-import {
-  applyScrollInstruction,
-  type MessageListController,
-  type MessageListState,
-  type MessageRole,
-  scrollMetricsOf,
-} from "@weiui/core/ai";
+import type { MessageListController, MessageListState, MessageRole } from "@weiui/core/ai";
 import {
   type ButtonHTMLAttributes,
   createContext,
@@ -130,21 +124,8 @@ const MessageListInner = forwardRef<HTMLDivElement, MessageListProps>(
       controller.sync();
     });
 
-    // Growth of the messages, and of the view: Core says where the scroller goes.
-    useEffect(() => {
-      const element = scroller.current;
-      if (element === null) return;
-      const measure = () => {
-        const instruction = controller.resized(scrollMetricsOf(element));
-        if (instruction !== null) applyScrollInstruction(element, instruction);
-      };
-      measure();
-      if (typeof ResizeObserver !== "function") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(element);
-      if (content.current !== null) observer.observe(content.current);
-      return () => observer.disconnect();
-    }, [controller]);
+    // Growth of the messages, and of the view: Core follows the scroller and says where it goes.
+    useEffect(() => controller.observe(scroller.current, content.current), [controller]);
 
     const ids = useRef(new Map<string, number>());
     const state = controller.getState();

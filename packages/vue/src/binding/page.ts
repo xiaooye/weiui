@@ -210,8 +210,8 @@ export function useFocusMoves(moves: FocusMoves): void {
     const target = moves.back?.() ?? before;
     before = undefined;
     if (!allowed(moves.askBack?.(), "closeautofocus")) return;
-    if (moves.onlyWhenLost) returnFocus(shown, target);
-    else target?.focus();
+    // Core decides, also whether a press outside has taken focus elsewhere for good.
+    returnFocus(shown, target, moves.onlyWhenLost === true);
   });
   onScopeDispose(() => hide?.());
 }

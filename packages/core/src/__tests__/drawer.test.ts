@@ -86,6 +86,28 @@ describe("drawer: parts", () => {
   });
 });
 
+describe("drawer: not modal", () => {
+  it("is modal by default; with `modal: false` it does not say so, and its owner can change its mind", () => {
+    expect(createDrawerController({ id: "dr" }).isModal()).toBe(true);
+    let modal = false;
+    const controller = createDrawerController({ id: "dr", defaultOpen: true, modal: () => modal });
+    expect(controller.isModal()).toBe(false);
+    expect(controller.getContentProps().attributes?.["aria-modal"]).toBeUndefined();
+    expect(controller.getContentProps().attributes?.role).toBe("dialog");
+    modal = true;
+    expect(controller.getContentProps().attributes?.["aria-modal"]).toBe(true);
+  });
+
+  it("still closes on Escape and on a press outside", () => {
+    const controller = createDrawerController({ id: "dr", defaultOpen: true, modal: false });
+    controller.getContentProps().listeners?.keydown?.({ key: "Escape", preventDefault: vi.fn() });
+    expect(controller.isOpen()).toBe(false);
+    controller.open();
+    controller.interactOutside({});
+    expect(controller.isOpen()).toBe(false);
+  });
+});
+
 describe("drawer: drag to dismiss", () => {
   it("is dismissed when dragged 50px or more toward its edge", () => {
     const { controller, onOpenChange, content } = drawer("right");

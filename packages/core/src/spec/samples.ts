@@ -187,6 +187,8 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
     },
     variants: {
       loading: () => createCommandPaletteController({ id: "cmd", items: [], loading: true }),
+      modeless: () =>
+        createCommandPaletteController({ id: "cmd", items: [], modal: false, open: () => true }),
     },
     args: {
       getGroupProps: (c) => c.getGroups().map((group) => [group]),
@@ -216,6 +218,9 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
   Drawer: sample({
     create: () => createDrawerController({ id: "dr" }),
     states: { open: (c) => c.open() },
+    variants: {
+      modeless: () => createDrawerController({ id: "dr", modal: false, defaultOpen: true }),
+    },
   }),
   Field: sample({
     create: () => createFieldController({ id: "f", hasDescription: true }),

@@ -139,6 +139,14 @@ export const extendedCatalogData: CatalogData = {
           description: "Give an accessor when the owner can change it.",
           source: "spec",
         },
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
+          source: "spec",
+        },
         open: {
           type: {
             type: "boolean",
@@ -240,7 +248,7 @@ export const extendedCatalogData: CatalogData = {
         side: {
           type: {
             type: "string",
-            enum: ["start", "left", "right", "top", "bottom", "end"],
+            enum: ["start", "end", "left", "right", "top", "bottom"],
           },
           description:
             "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
@@ -401,7 +409,7 @@ export const extendedCatalogData: CatalogData = {
         side: {
           type: {
             type: "string",
-            enum: ["start", "left", "right", "top", "bottom", "end"],
+            enum: ["start", "end", "left", "right", "top", "bottom"],
           },
           description:
             "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
@@ -479,7 +487,7 @@ export const extendedCatalogData: CatalogData = {
         side: {
           type: {
             type: "string",
-            enum: ["start", "left", "right", "top", "bottom", "end"],
+            enum: ["start", "end", "left", "right", "top", "bottom"],
           },
           description:
             "The side of its trigger it opens on; `start` and `end` follow the writing direction.",
@@ -1385,6 +1393,14 @@ export const extendedCatalogData: CatalogData = {
             type: "string",
           },
           description: "The dialog's accessible name.",
+          source: "spec",
+        },
+        modal: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside.",
           source: "spec",
         },
         placeholder: {
@@ -3039,7 +3055,7 @@ export const extendedCatalogData: CatalogData = {
         density: {
           type: {
             type: "string",
-            enum: ["comfortable", "dense"],
+            enum: ["dense", "comfortable"],
           },
           description: "Row density.",
           source: "runtime",

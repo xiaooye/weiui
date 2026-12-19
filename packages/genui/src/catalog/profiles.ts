@@ -108,7 +108,7 @@ const cssLength: PropType = {
   pattern: "^[0-9]{1,4}(\\.[0-9]{1,2})?(px|rem|em|ch|%)$",
 };
 /** A spacing token step: the scale `--wui-spacing-0` … `--wui-spacing-8`. */
-const spacing = int(0, 8);
+const spacing: PropType = { type: "integer", enum: [0, 1, 2, 3, 4, 5, 6, 8] };
 
 /** Everything a component may hold in a block layout. */
 const flow = ["@flow"];
@@ -184,6 +184,13 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     kind: "layout",
     description: "Equal columns.",
     narrow: { columns: int(1, 12), gap: spacing },
+    omit: {
+      templateColumns: "a free CSS string: a document sets columns",
+      templateRows: "a free CSS string: a document never writes CSS",
+      templateAreas: "a free CSS string: a document never writes CSS",
+      autoColumns: "a free CSS string: a document never writes CSS",
+      autoRows: "a free CSS string: a document never writes CSS",
+    },
     children: "nodes",
     accepts: flow,
     events: ["submit"],
@@ -1323,4 +1330,8 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
 export const notExposed: Readonly<Record<string, string>> = {
   PromptTrigger:
     "it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
+  StackItem:
+    "a Stack child's grow, shrink, basis and alignSelf: a node's own `layout` says its size and alignment in its parent",
+  GridItem:
+    "a Grid child's column, row, span, area and self alignment: a node's own `layout` says its span and alignment in its parent",
 };

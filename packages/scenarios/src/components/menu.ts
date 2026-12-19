@@ -1,5 +1,6 @@
 import { popupOf } from "../a11y";
 import type { Driver } from "../driver";
+import { expectInteractOutsideAsked } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Menu Button: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
@@ -235,6 +236,15 @@ export const menuScenarios = defineScenarios("Menu", [
       await t.click(t.getByRole("button", { name: "Next" }));
       expect.absent(t, "menu");
       expect.expanded(actions(t), false);
+    },
+  },
+  {
+    id: "interact-outside-asked",
+    title:
+      "A press outside the open menu asks `onInteractOutside` once and closes it, unless that prevents it",
+    fixture: "overlays-interact-outside",
+    async run(t) {
+      await expectInteractOutsideAsked(t, () => t.click(actions(t)), "menu");
     },
   },
   {

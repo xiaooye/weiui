@@ -98,7 +98,11 @@ export interface MessageListController extends Controller<MessageListState> {
   intent(direction: "toward-start" | "toward-end"): void;
   /** The next `resized` comes from history added at the start. */
   prepending(): void;
-  /** The content changed size: where the scroller should be now, or `null` to leave it. */
+  /**
+   * The content changed size: where the scroller should be now, or `null` to leave it. A change
+   * at the start (the history status shown, changed or gone; history added) moves nothing, before
+   * or after the `sync` that reports it.
+   */
   resized(metrics: ScrollMetrics): ScrollInstruction | null;
   /** A message was added at the end: the user's own goes to the end; others count as unseen. */
   messageAppended(role: MessageRole): void;
@@ -123,7 +127,9 @@ export interface MessageListController extends Controller<MessageListState> {
   register(id: string): () => void;
   /**
    * Follows the scroller's size and its content's, from now on: each change is handed to
-   * `resized` and the instruction it answers is carried out. Gives back the stop.
+   * `resized` and the instruction it answers is carried out; a `sync` that finds the start
+   * changed takes the scroller's height then, so a change no resize reports is not taken for the
+   * end's. Gives back the stop.
    */
   observe(scroller: unknown, content?: unknown): () => void;
   /** The `log`: its scroll, wheel, touch and key listeners tell Core where the user is going. */
@@ -206,8 +212,13 @@ export function createMessageListController(options: MessageListOptions): Messag
   let distance = 0;
   let lastHeight: number | undefined;
   let prependNext = false;
-  /** A resize already took the change at the start the coming `sync` reports. */
-  let startTaken = false;
+  /**
+   * What the start held when `lastHeight` was taken: the history status, and how many messages.
+   * A change there since is the start's, whichever of `resized` and `sync` the binding runs first.
+   */
+  let shown: { status: string; count: number } | undefined;
+  /** The scroller `observe` follows: `sync` reads its height when the start changed. */
+  let observed: { scrollTop: number; scrollHeight: number; clientHeight: number } | undefined;
   /** `prepending()` was called: the next added messages are history. */
   let prependAsked = false;
   /** Core's own scroll on its way: the distance it lands at, and whether it glides there. */
@@ -268,23 +279,35 @@ export function createMessageListController(options: MessageListOptions): Messag
     return instruction;
   };
 
+  const historyStatus = () =>
+    loadingHistory()
+      ? text("messageList.loadingHistory")
+      : moreHistory()
+        ? ""
+        : text("messageList.historyStart");
+
+  const startNow = () => ({ status: historyStatus(), count: count() });
+
   /**
-   * A change at the start rendered and not yet synced: the history status shown, changed or gone,
-   * or history added. A binding may see the page resize before it calls `sync`.
+   * Whether the start changed since `lastHeight` was taken: the history status shown, changed or
+   * gone, or history added not yet synced (a binding may see the page resize before its `sync`).
    */
-  const startChanging = () =>
-    synced !== undefined &&
-    (loadingHistory() !== synced.loading ||
-      (count() > synced.count && (synced.loading || prependAsked)));
+  const startMoved = () => {
+    if (shown === undefined) return false;
+    return (
+      historyStatus() !== shown.status ||
+      (count() > shown.count && synced !== undefined && (synced.loading || prependAsked))
+    );
+  };
 
   const resized = (metrics: ScrollMetrics): ScrollInstruction | null => {
     const growth = lastHeight === undefined ? 0 : metrics.scrollHeight - lastHeight;
     lastHeight = metrics.scrollHeight;
-    const unsynced = startChanging();
-    if (prependNext || unsynced) {
+    const atStart = prependNext || startMoved();
+    shown = startNow();
+    if (atStart) {
       // Added at the start of a reversed scroller: what the user sees did not move.
       prependNext = false;
-      if (unsynced) startTaken = true;
       distance = metrics.distanceFromEnd;
       return null;
     }
@@ -349,10 +372,24 @@ export function createMessageListController(options: MessageListOptions): Messag
     const added = now.count - before.count;
     const asked = prependAsked;
     prependAsked = false;
-    const taken = startTaken;
-    startTaken = false;
-    if (added > 0 && (before.loading || asked)) {
-      prependNext = !taken;
+    const history = added > 0 && (before.loading || asked);
+    // The start changed and no resize has taken it yet: its height is the start's, wherever the
+    // binding's resize comes from, or whether one comes at all (a status swapped for one as tall).
+    if (
+      shown !== undefined &&
+      (historyStatus() !== shown.status || (history && now.count !== shown.count))
+    ) {
+      if (observed === undefined) {
+        // Not observed: the binding's next `resized` is the start's.
+        if (history) prependNext = true;
+      } else {
+        const metrics = scrollMetricsOf(observed);
+        lastHeight = metrics.scrollHeight;
+        distance = metrics.distanceFromEnd;
+        shown = startNow();
+      }
+    }
+    if (history) {
       setActive(store.getState().activeIndex + added);
       announceThrough(
         options.announcer,
@@ -486,18 +523,25 @@ export function createMessageListController(options: MessageListOptions): Messag
         clientHeight: number;
       } | null;
       if (element === null || typeof element !== "object") return () => {};
+      observed = element;
+      const forget = () => {
+        if (observed === element) observed = undefined;
+      };
       const measure = () => {
         const instruction = resized(scrollMetricsOf(element));
         if (instruction !== null) applyScrollInstruction(element, instruction);
       };
       measure();
       const Observer = (globalThis as { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
-      if (typeof Observer !== "function") return () => {};
+      if (typeof Observer !== "function") return forget;
       const observer = new Observer(measure);
       observer.observe(element as unknown as Element);
       if (content !== null && typeof content === "object")
         observer.observe(content as unknown as Element);
-      return () => observer.disconnect();
+      return () => {
+        observer.disconnect();
+        forget();
+      };
     },
     getRootProps: () => ({
       attributes: {
@@ -584,12 +628,7 @@ export function createMessageListController(options: MessageListOptions): Messag
     getHistoryStatusProps: () => ({
       attributes: { ...semanticPart("message-list", "historyStatus"), role: "status" },
     }),
-    getHistoryStatusText: () =>
-      loadingHistory()
-        ? text("messageList.loadingHistory")
-        : moreHistory()
-          ? ""
-          : text("messageList.historyStart"),
+    getHistoryStatusText: historyStatus,
     getJumpToLatestProps: () => ({
       attributes: {
         ...semanticPart("message-list", "jumpToLatest"),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 2c851b117cdb7bf9
+// @generated 2022afdfc4fb5ccc
 import { type DrawerSide, dialogStrings, readDirection } from "@weiui/core";
 import { createDrawerController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -39,7 +39,12 @@ const family: Family = {
     r: (x: X, pl: Place) => {
       slot(x, pl, "default", undefined, 1);
     },
-    p: { side: [2, "right"], id: [2], defaultOpen: [1, false, undefined, "open"] },
+    p: {
+      side: [2, "right"],
+      id: [2],
+      defaultOpen: [1, false, undefined, "open"],
+      modal: [1, true],
+    },
     sl: { default: [] },
   },
   parts: {
@@ -204,6 +209,7 @@ const family: Family = {
       closedContent: "unmounted",
       strings: () => dialogStrings,
       ignoreHandledEscape: true,
+      modal: () => x.p("modal"),
       outsideInteraction: "reported",
       locale: () => locale(x.s.h),
     } as never),
@@ -219,6 +225,12 @@ export class WuiDrawerElement extends WuiElement<WuiDrawerEventMap> {
   static override readonly family: Family = family;
 
   declare side: DrawerSide;
+
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
+  declare modal: boolean;
 
   /**
    * The open now: setting it changes it without an event. Its attribute `open` is where it starts

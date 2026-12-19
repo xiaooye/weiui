@@ -67,6 +67,7 @@ FileUpload	value
 Form	value
 FormErrorSummary	value
 Grid	value
+GridItem	value
 Heading	value
 Input	value
 InputNumber	value
@@ -123,6 +124,7 @@ Spinner	value
 Splitter	value
 SplitterPanel	value
 Stack	value
+StackItem	value
 Step	value
 StepSeparator	value
 Stepper	value

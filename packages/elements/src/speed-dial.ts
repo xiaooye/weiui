@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 7c42e7f8e799d525
+// @generated c7c73d48e0c99497
 import {
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
@@ -32,6 +32,11 @@ import { el, lit, slot } from "./runtime/render.js";
 export interface WuiSpeedDialEventMap extends HTMLElementEventMap {
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * SpeedDial asks before a press outside closes it, dispatched on its element with the DOM event
+   * as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** SpeedDial's plan, compiled: its parts, its models and its controller. */
@@ -86,7 +91,10 @@ const family: Family = {
       ["root", 0],
       ["trigger", ["button", "trigger"]],
     ],
-    b: [[dispose, "cancelPending"]],
+    b: [
+      [outsidePress, { i: () => [], k: "interact-outside" }],
+      [dispose, "cancelPending"],
+    ],
     sl: {
       icon: [
         ["button", "trigger"],
@@ -123,7 +131,6 @@ const family: Family = {
             al: "center",
           },
         ],
-        [outsidePress, { i: (x: X) => [x.ref("root")] }],
         [effects, [{ w: (x: X) => x.c.isOpen?.(), run: (x: X) => x.c.menuShown?.(x.n.o) }]],
         [checks, { c: { overlay: ["SpeedDial"] } }],
       ],

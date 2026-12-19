@@ -12,6 +12,7 @@ import { Container } from "../../components/Container";
 import { Divider } from "../../components/Divider";
 import { EmptyState } from "../../components/EmptyState";
 import { Grid } from "../../components/Grid";
+import { GridItem } from "../../components/GridItem";
 import { Heading } from "../../components/Heading";
 import { Kbd } from "../../components/Kbd";
 import { Label } from "../../components/Label";
@@ -23,6 +24,7 @@ import { Skeleton } from "../../components/Skeleton";
 import { Spacer } from "../../components/Spacer";
 import { Spinner } from "../../components/Spinner";
 import { Stack } from "../../components/Stack";
+import { StackItem } from "../../components/StackItem";
 import { Text } from "../../components/Text";
 import { Timeline, TimelineItem } from "../../components/Timeline";
 import { VisuallyHidden } from "../../components/VisuallyHidden";
@@ -64,6 +66,134 @@ function LayoutFixture() {
         </Stack>
       </Container>
       <button type="button">After</button>
+    </>
+  );
+}
+
+function GridLayoutFixture() {
+  return (
+    <>
+      <Grid columns={3}>
+        <span>E1</span>
+        <span>E2</span>
+        <span>E3</span>
+      </Grid>
+      <Grid rows={2}>
+        <span>F1</span>
+        <span>F2</span>
+      </Grid>
+      <Grid columns={2} templateColumns="1fr 3fr">
+        <span>T1</span>
+        <span>T2</span>
+      </Grid>
+      <Grid rows={2} autoFlow="column">
+        <span>O1</span>
+        <span>O2</span>
+        <span>O3</span>
+      </Grid>
+      <Grid columns={2} gap={4} rowGap={1}>
+        <span>P1</span>
+        <span>P2</span>
+        <span>P3</span>
+      </Grid>
+      <Grid columns={2} gap={0.5}>
+        <span>Q1</span>
+        <span>Q2</span>
+      </Grid>
+      <Grid columns={2} columnGap={1.5}>
+        <span>U1</span>
+        <span>U2</span>
+      </Grid>
+      <Grid columns={2} autoRows="60px" justifyItems="center" alignItems="end">
+        <span>C1</span>
+        <GridItem justifySelf="start" alignSelf="start">
+          C2
+        </GridItem>
+      </Grid>
+      <Grid
+        templateColumns="50px 50px"
+        templateRows="20px"
+        justifyContent="end"
+        alignContent="center"
+      >
+        <span>D1</span>
+        <span>D2</span>
+      </Grid>
+      <Grid columns={3} autoRows="30px">
+        <GridItem columnSpan={2}>S1</GridItem>
+        <span>S2</span>
+        <GridItem rowSpan={2}>S3</GridItem>
+        <GridItem column="1 / -1">L1</GridItem>
+        <GridItem column="2" columnSpan={2}>
+          M1
+        </GridItem>
+      </Grid>
+      <Grid columns={2} templateAreas={'"head head" "side main"'}>
+        <GridItem area="main">N1</GridItem>
+        <GridItem area="head">N2</GridItem>
+      </Grid>
+      <div>
+        Before{" "}
+        <Grid inline>
+          <span>I1</span>
+        </Grid>{" "}
+        after
+      </div>
+    </>
+  );
+}
+
+function StackLayoutFixture() {
+  return (
+    <>
+      <Stack direction="row" justifyContent="space-between">
+        <span>J1</span>
+        <span>J2</span>
+        <span>J3</span>
+      </Stack>
+      <Stack direction="row-reverse">
+        <span>R1</span>
+        <span>R2</span>
+      </Stack>
+      <Stack direction="row" wrap="wrap" gap={4} rowGap={1}>
+        <span>W1</span>
+        <span>W2</span>
+        <span>W3</span>
+      </Stack>
+      <Stack direction="row" gap={0.5}>
+        <span>H1</span>
+        <span>H2</span>
+      </Stack>
+      <Stack direction="row" columnGap={1.5}>
+        <span>V1</span>
+        <span>V2</span>
+      </Stack>
+      <Stack direction="row" alignItems="center">
+        <span>C1</span>
+        <span>C2</span>
+        <StackItem alignSelf="end">C3</StackItem>
+      </Stack>
+      <Stack direction="row" wrap="wrap" alignContent="end">
+        <span>A1</span>
+        <span>A2</span>
+      </Stack>
+      <Stack direction="row">
+        <StackItem grow={1}>G1</StackItem>
+        <StackItem basis={24}>B1</StackItem>
+      </Stack>
+      <Stack direction="row">
+        <StackItem basis={24} shrink={0}>
+          K1
+        </StackItem>
+        <StackItem basis={24}>K2</StackItem>
+      </Stack>
+      <div>
+        Before{" "}
+        <Stack direction="row" inline>
+          <span>I1</span>
+        </Stack>{" "}
+        after
+      </div>
     </>
   );
 }
@@ -163,6 +293,8 @@ function PortalFixture() {
 export const displayFixtures: Record<DisplayFixtureName, ComponentType> = {
   card: CardFixture,
   layout: LayoutFixture,
+  "stack-layout": StackLayoutFixture,
+  "grid-layout": GridLayoutFixture,
   "code-forms": CodeFormsFixture,
   typography: TypographyFixture,
   "kbd-shortcut": () => <Kbd shortcut="mod+s">Save</Kbd>,

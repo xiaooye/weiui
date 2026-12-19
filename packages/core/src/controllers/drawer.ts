@@ -161,7 +161,7 @@ export interface DrawerState extends DisclosureState {
   /** How far the open drawer is dragged toward its edge, in pixels; 0 while not dragged. */
   dragOffset: number;
 }
-export interface DrawerOptions extends Omit<DialogOptions, "component" | "modal"> {
+export interface DrawerOptions extends Omit<DialogOptions, "component"> {
   /** Give an accessor when the owner can change it. @default "right" */
   side?: DrawerSide | (() => DrawerSide);
   /**
@@ -190,7 +190,8 @@ const UNNAMED = new Set(["aria-labelledby", "aria-describedby"]);
 
 export function createDrawerController(options: DrawerOptions): DrawerController {
   const getSide = () => live(options.side ?? "right");
-  const dialog = createDialogController({ ...options, component: "drawer", modal: true });
+  // Modal unless its owner says otherwise (`modal`, as a dialog's).
+  const dialog = createDialogController({ ...options, component: "drawer" });
   const swipe = createSwipeDismissController({
     side: getSide,
     enabled: () => dialog.isOpen() && (options.swipeable?.() ?? true),

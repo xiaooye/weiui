@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8f900e9ded35b34d -->
+<!-- @generated 2b49ef385b4e7cb6 -->
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
@@ -57,7 +57,7 @@ const variants = {
 } as const;
 </script>
 
-<!-- In the top layer the content's own ::backdrop stands for it. -->{#if root.controller.isOpen() && !topLayer.current}
+<!-- In the top layer the content's own ::backdrop stands for it. -->{#if root.controller.isOpen() && !topLayer.current && root.controller.isModal()}
   <div {...partProps(root.controller.getOverlayProps())} class="wui-dialog__overlay" {@attach portal(target)}></div>
 {/if}{#if root.controller.isOpen() && child}
   {@render child({ props: { ...partProps(root.controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {

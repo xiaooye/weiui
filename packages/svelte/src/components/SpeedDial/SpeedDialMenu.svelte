@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9a031451cabdb4f1 -->
+<!-- @generated 427103e3c9edbbe7 -->
 <!--
 @component
 The menu of actions, shown while the dial is open; the dial renders it.
@@ -9,7 +9,7 @@ import { showOverlay, speedDialMenuSide } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
 import { attachment, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
-import { useOutsidePress, useOverlayLayer, whileOn } from "../../binding/page.svelte.ts";
+import { useOverlayLayer, whileOn } from "../../binding/page.svelte.ts";
 import { SpeedDialContext, SpeedDialMenuItems } from "./context.ts";
 import { type SpeedDialMenuProps } from "./types.ts";
 
@@ -18,11 +18,6 @@ const root = SpeedDialContext.get("SpeedDialMenu");
 let menuElement: HTMLElement | null = $state(null);
 const items = new Collection("index", () => {});
 SpeedDialMenuItems.set(items);
-useOutsidePress(
-  () => [menuElement, root.rootElement],
-  root.controller,
-  () => root.controller.isOpen(),
-);
 useOverlayLayer(
   () => root.controller.isOpen(),
   () => menuElement,

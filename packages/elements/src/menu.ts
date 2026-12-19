@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ce787be20ca96f1c
+// @generated dab24310712df677
 import { formatFor, formatShortcut, isShortcutDefinition, kbdStrings } from "@weiui/core";
 import { createMenuController } from "@weiui/core/controllers";
 import { checks, unique } from "./runtime/checks.js";
@@ -29,6 +29,11 @@ import { advance, el, lit, make, slot, text } from "./runtime/render.js";
 export interface WuiMenuEventMap extends Omit<HTMLElementEventMap, "select"> {
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * MenuContent asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
   /**
    * MenuRadioItem's `select`, dispatched on its element; it bubbles. The detail is what Core
    * reports with it.
@@ -115,7 +120,7 @@ const family: Family = {
             h: '[data-wui-component="menu"][data-part="item"][data-highlighted]',
           },
         ],
-        [outsidePress, { i: () => [] }],
+        [outsidePress, { i: () => [], k: "interact-outside" }],
         [checks, { c: { overlay: ["Menu"] } }],
       ],
       when: (x: X) => x.c.isOpen?.(),

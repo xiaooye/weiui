@@ -14,7 +14,7 @@ import { Sidebar, SidebarContent, SidebarItem, Grid, Container } from "@weiui/re
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
+    <Grid templateColumns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
       <Sidebar aria-label="Main navigation">
         <SidebarContent>
           <SidebarItem active>Dashboard</SidebarItem>
@@ -62,7 +62,7 @@ export function HolyGrail({ leftNav, rightRail, footer, children }: HolyGrailPro
         <strong>Acme</strong>
       </AppBar>
 
-      <Grid columns="220px 1fr 300px" gap={0} style={{ flex: 1 }}>
+      <Grid templateColumns="220px 1fr 300px" gap={0} style={{ flex: 1 }}>
         <Sidebar aria-label="Primary">{leftNav}</Sidebar>
         <main>
           <Container>{children}</Container>
@@ -78,7 +78,7 @@ export function HolyGrail({ leftNav, rightRail, footer, children }: HolyGrailPro
 }
 ```
 
-The Grid uses fixed column tracks; on narrow viewports swap the `columns` template with a media query, or move the side rails into a Drawer.
+The Grid uses fixed column tracks; on narrow viewports swap the `templateColumns` template with a media query, or move the side rails into a Drawer.
 
 ---
 
@@ -117,7 +117,7 @@ export function HomeLanding() {
 
       {/* Cards */}
       <Container>
-        <Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
+        <Grid templateColumns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
           {features.map((f) => (
             <Card key={f.id} variant="outlined">
               <CardHeader>{f.icon}</CardHeader>
@@ -136,7 +136,7 @@ export function HomeLanding() {
 
 ### Responsive columns
 
-Grid's `columns` accepts any `grid-template-columns` string, so `repeat(auto-fit, minmax(16rem, 1fr))` reflows from three columns on desktop to two on tablet and one on mobile without breakpoints.
+Grid's `templateColumns` accepts any `grid-template-columns` string, so `repeat(auto-fit, minmax(16rem, 1fr))` reflows from three columns on desktop to two on tablet and one on mobile without breakpoints.
 
 ### Container queries for cards
 
@@ -178,7 +178,7 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }: 
   return (
     <Stack gap={6}>
       {/* Metric row */}
-      <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
+      <Grid templateColumns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
         {metrics.map((m) => (
           <Card key={m.id} variant="outlined">
             <CardHeader>
@@ -195,7 +195,7 @@ export function Dashboard({ metrics, chartData, events, tableRows, tableCols }: 
       </Grid>
 
       {/* Chart + feed */}
-      <Grid columns="1fr 320px" gap={4}>
+      <Grid templateColumns="1fr 320px" gap={4}>
         <Card>
           <CardHeader><Heading level={3}>Revenue</Heading></CardHeader>
           <CardContent>

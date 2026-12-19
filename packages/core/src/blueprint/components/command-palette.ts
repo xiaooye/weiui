@@ -16,6 +16,7 @@ import {
   element,
   empty,
   fallback,
+  fixed,
   from,
   get,
   item,
@@ -50,6 +51,11 @@ export const commandPalette = blueprint({
     recent: asProp(),
     loading: asProp(),
     label: asProp(),
+    modal: asProp(),
+    outsideInteraction: fixed(
+      "reported",
+      "The page reports every press outside the palette, the overlay's included, so that `onInteractOutside` can keep it open.",
+    ),
     // Shortcuts are matched, and shown, for the platform the provider reads once hydrated.
     platform: from(provided("platform")),
   },
@@ -75,21 +81,30 @@ export const commandPalette = blueprint({
         },
       },
       when: call("isOpen"),
-      // A `<dialog>` shown with `showModal()` where the browser can; the page behind does not
-      // scroll. Where the browser has no top layer, the overlay dims the page and closes the
-      // palette when pressed, and the palette moves to the end of the page.
+      // Modal (`modal`, the default): a `<dialog>` shown with `showModal()` where the browser
+      // can; the page behind does not scroll. Where the browser has no top layer, the overlay dims
+      // the page (a press on it is reported as one outside, below), and the palette moves to the end
+      // of the page.
+      // Not modal: a popover, the page behind usable and scrolling, focus free to leave.
       layer: {
-        modal: true,
-        lockScroll: true,
+        modal: call("isModal"),
+        lockScroll: call("isModal"),
         dismiss: method("close"),
         backdrop: "overlay",
         backdropClass: "wui-command-overlay",
         portal: true,
       },
-      // Focus goes to the search field as it opens, stays inside, and returns as it closes.
-      focus: { trap: true },
+      // Focus goes to the search field as it opens, stays inside while modal, and returns as it closes.
+      focus: { trap: call("isModal") },
       // A press on the backdrop of a palette in the top layer closes it, as one on the overlay does.
       outsidePress: [],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          description:
+            "Called when a press lands outside the palette. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       documentKeys: { while: true, call: "shortcutKeydown" },
       effects: [
         // Opened, by a click, the shortcut or its owner: a blank search, the first command active.

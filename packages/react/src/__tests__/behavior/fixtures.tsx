@@ -12,6 +12,7 @@ import {
 } from "../../components/Accordion";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
+import { CommandPalette } from "../../components/CommandPalette";
 import {
   Dialog,
   DialogClose,
@@ -20,6 +21,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../components/Dialog";
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from "../../components/Drawer";
 import {
   Menu,
   MenuCheckboxItem,
@@ -29,6 +31,7 @@ import {
   MenuTrigger,
 } from "../../components/Menu";
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from "../../components/Popover";
+import { SpeedDial, SpeedDialAction } from "../../components/SpeedDial";
 import { Switch } from "../../components/Switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../components/Tabs";
 import { Tooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "../../components/Tooltip";
@@ -125,7 +128,9 @@ function PopoverFixture() {
           <PopoverClose>Done</PopoverClose>
         </PopoverContent>
       </Popover>
-      <button type="button">Elsewhere</button>
+      <button type="button" style={BELOW}>
+        Elsewhere
+      </button>
     </>
   );
 }
@@ -174,7 +179,9 @@ function SelectFixture() {
           ))}
         </SelectContent>
       </Select>
-      <button type="button">Elsewhere</button>
+      <button type="button" style={BELOW}>
+        Elsewhere
+      </button>
     </>
   );
 }
@@ -194,7 +201,9 @@ function ComboboxFixture() {
           ))}
         </ComboboxContent>
       </Combobox>
-      <button type="button">Elsewhere</button>
+      <button type="button" style={BELOW}>
+        Elsewhere
+      </button>
     </>
   );
 }
@@ -248,6 +257,83 @@ function DialogOpenInitiallyFixture() {
   );
 }
 
+function DialogInContainerFixture() {
+  return (
+    <>
+      <section aria-label="Preview" id="preview" />
+      <div id="page">
+        <Dialog defaultOpen>
+          <DialogTrigger>Edit profile</DialogTrigger>
+          <DialogContent to="#preview">
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogClose>Cancel</DialogClose>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </>
+  );
+}
+
+const ONE_COMMAND = [{ id: "new", label: "New file" }];
+/** Below where an open palette is drawn (the top of the viewport): one it covered could not be pressed. */
+const BELOW = { marginBlockStart: "70vh" };
+
+function OverlaysNotModalFixture() {
+  const [presses, setPresses] = useState(0);
+  return (
+    <>
+      <button type="button" style={BELOW} onClick={() => setPresses((count) => count + 1)}>
+        Behind
+      </button>
+      <div role="status">Behind pressed: {presses}</div>
+      <Drawer modal={false}>
+        <DrawerTrigger>Filters</DrawerTrigger>
+        <DrawerContent aria-label="Filters">
+          <DrawerClose>Close</DrawerClose>
+        </DrawerContent>
+      </Drawer>
+      <Dialog modal={false}>
+        <DialogTrigger>Profile</DialogTrigger>
+        <DialogContent aria-label="Profile">
+          <DialogClose>Close</DialogClose>
+        </DialogContent>
+      </Dialog>
+      <CommandPalette label="Commands" modal={false} items={ONE_COMMAND} />
+    </>
+  );
+}
+
+function OverlaysInteractOutsideFixture() {
+  const [keep, setKeep] = useState(false);
+  const [presses, setPresses] = useState(0);
+  const asked = (event: MouseEvent) => {
+    setPresses((count) => count + 1);
+    if (keep) event.preventDefault();
+  };
+  return (
+    <>
+      <label>
+        <input type="checkbox" checked={keep} onChange={(event) => setKeep(event.target.checked)} />{" "}
+        Keep open
+      </label>
+      <button type="button" style={BELOW}>
+        Elsewhere
+      </button>
+      <div role="status">Outside presses: {presses}</div>
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent onInteractOutside={asked}>
+          <MenuItem>Copy</MenuItem>
+        </MenuContent>
+      </Menu>
+      <CommandPalette label="Commands" items={ONE_COMMAND} onInteractOutside={asked} />
+      <SpeedDial label="Quick actions" onInteractOutside={asked}>
+        <SpeedDialAction label="Share">S</SpeedDialAction>
+      </SpeedDial>
+    </>
+  );
+}
+
 function PopoverOpenInitiallyFixture() {
   return (
     <>
@@ -260,7 +346,9 @@ function PopoverOpenInitiallyFixture() {
           <PopoverClose>Done</PopoverClose>
         </PopoverContent>
       </Popover>
-      <button type="button">Elsewhere</button>
+      <button type="button" style={BELOW}>
+        Elsewhere
+      </button>
     </>
   );
 }
@@ -320,6 +408,9 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   tooltip: TooltipFixture,
   "tooltip-open-initially": TooltipOpenInitiallyFixture,
   "dialog-open-initially": DialogOpenInitiallyFixture,
+  "dialog-in-container": DialogInContainerFixture,
+  "overlays-not-modal": OverlaysNotModalFixture,
+  "overlays-interact-outside": OverlaysInteractOutsideFixture,
   "popover-open-initially": PopoverOpenInitiallyFixture,
   "menu-open-initially": () => <MenuOpenInitiallyFixture />,
   "menu-open-initially-as-child": () => <MenuOpenInitiallyFixture asChild />,

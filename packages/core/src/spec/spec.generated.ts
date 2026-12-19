@@ -2257,6 +2257,22 @@ export const componentSpecs: readonly ComponentSpec[] = [
         description: "The dialog's accessible name.",
       },
       {
+        name: "modal",
+        type: "Live<boolean | undefined>",
+        optional: true,
+        default: "true",
+        description:
+          "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind stays usable; Escape and a press outside still close it.",
+      },
+      {
+        name: "outsideInteraction",
+        type: '"overlay" | "reported"',
+        optional: true,
+        default: '"overlay"',
+        description:
+          'How a press outside the palette is noticed, as a dialog\'s (`DialogOptions.outsideInteraction`). `"overlay"`: a click on the overlay itself closes the palette. `"reported"`: the runtime watches the whole page and reports every press outside the palette through `interactOutside()` — the overlay\'s included — so the overlay listens to nothing itself, and the owner, asked there, can keep the palette open.',
+      },
+      {
         name: "platform",
         type: "Live<ShortcutPlatform | undefined>",
         optional: true,
@@ -2283,6 +2299,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         name: "isOpen",
         description: "Whether the palette is open: the owner's value, when it holds one.",
       },
+      { name: "isModal", description: "Whether it is modal (`modal`)." },
       { name: "setOpen" },
       { name: "open" },
       { name: "close" },
@@ -2435,6 +2452,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "closed-initially",
         "opens-with-focus-in-search",
         "shortcut-toggles",
+        "not-modal",
+        "outside-press-keeps-focus-where-pressed",
+        "interact-outside-asked",
         "commands-under-headings",
         "commands-named-by-their-labels",
         "typing-filters-and-activates-first",
@@ -3212,6 +3232,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "close-button-returns-focus",
         "tab-stays-inside",
         "open-initially",
+        "content-in-container",
+        "not-modal",
+        "outside-press-keeps-focus-where-pressed",
       ],
     },
   },
@@ -3368,6 +3391,14 @@ export const componentSpecs: readonly ComponentSpec[] = [
           "Leave alone an Escape that something inside the content has already handled — its default is prevented: a nested dialog that closed on it, an open listbox — instead of closing as well. Off by default, where the content closes on every Escape that reaches it.",
       },
       {
+        name: "modal",
+        type: "boolean | (() => boolean)",
+        optional: true,
+        default: "true",
+        description:
+          "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it. Give an accessor when the owner can change its mind.",
+      },
+      {
         name: "outsideInteraction",
         type: '"overlay" | "reported"',
         optional: true,
@@ -3467,6 +3498,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "tab-stays-inside",
         "escape-closes-the-innermost-layer-first",
         "open-initially",
+        "not-modal",
+        "outside-press-keeps-focus-where-pressed",
       ],
     },
   },
@@ -4311,6 +4344,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "count-reads-and-announces",
         "typing-stops-at-limit",
         "read-only-keeps-value",
+        "native-attributes-reach-the-input",
         "disabled-is-inert",
         "form-value",
         "form-reset",
@@ -4857,6 +4891,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "tab-closes-and-moves-on",
         "checkbox-item-toggles",
         "outside-press-closes",
+        "interact-outside-asked",
         "open-initially",
         "open-initially-through-as-child",
       ],
@@ -5340,7 +5375,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "resized",
         description:
-          "The content changed size: where the scroller should be now, or `null` to leave it.",
+          "The content changed size: where the scroller should be now, or `null` to leave it. A change at the start (the history status shown, changed or gone; history added) moves nothing, before or after the `sync` that reports it.",
       },
       {
         name: "messageAppended",
@@ -5372,7 +5407,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "observe",
         description:
-          "Follows the scroller's size and its content's, from now on: each change is handed to `resized` and the instruction it answers is carried out. Gives back the stop.",
+          "Follows the scroller's size and its content's, from now on: each change is handed to `resized` and the instruction it answers is carried out; a `sync` that finds the start changed takes the scroller's height then, so a change no resize reports is not taken for the end's. Gives back the stop.",
       },
       {
         name: "getHistoryStatusText",
@@ -5465,6 +5500,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "jump-to-latest-focuses-last-message",
         "history-load-keeps-focus",
         "history-load-is-announced",
+        "loading-history-keeps-the-reading-position",
         "regions-present-at-load",
         "same-text-twice-is-said-twice",
         "content-before-status-in-one-flush",
@@ -8441,7 +8477,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "interactOutside",
         description:
-          "A press outside the dial, as the runtime detects it (it alone can tell): it closes.",
+          "A press outside the dial, as the runtime detects it (it alone can tell). `onInteractOutside` is asked first; unless it prevents `event`, the dial closes.",
       },
       {
         name: "cancelPending",
@@ -8534,6 +8570,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "escape-on-trigger-closes",
         "outside-press-closes",
         "hover-opens-and-leaving-closes-after-delay",
+        "interact-outside-asked",
       ],
     },
   },
@@ -9662,6 +9699,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "count-reads-and-announces",
         "typing-stops-at-limit",
         "read-only-keeps-value",
+        "native-attributes-reach-the-textarea",
         "disabled-is-inert",
         "form-value",
         "form-reset",

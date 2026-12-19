@@ -306,7 +306,7 @@ The tokens JSON gets compiled to CSS custom properties at build time. Runtime th
 
 - MUI's `onChange` on many controls returns `(event, value)` — WeiUI returns just `value` for controls like Select (`onValueChange`) and Tabs (`onValueChange`). Native `<input>`-based controls (Input, Checkbox, Switch, Textarea) still fire with the event so you access `e.target.value` / `e.target.checked`.
 - MUI's `<FormControl>` / `<InputLabel>` / `<FormHelperText>` is WeiUI's single `<Field>` with `<FieldLabel>` and `<FieldDescription>`. No provider required.
-- MUI's `Grid xs={6} md={4}` becomes WeiUI's `<Grid columns={3}>` (or `columns="repeat(auto-fit, minmax(12rem, 1fr))"` to reflow with the viewport) — the child grows to fit.
+- MUI's `Grid xs={6} md={4}` becomes WeiUI's `<Grid columns={3}>` (or `templateColumns="repeat(auto-fit, minmax(12rem, 1fr))"` to reflow with the viewport) — the child grows to fit.
 
 ### Snippet gallery (MUI to WeiUI)
 

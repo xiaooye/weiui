@@ -103,6 +103,20 @@ export interface CommandPaletteOptions<Item extends CommandPaletteItem = Command
   /** The dialog's accessible name. @default the strings table's `commandPalette.label` */
   label?: Live<string | undefined>;
   /**
+   * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+   * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind stays
+   * usable; Escape and a press outside still close it. @default true
+   */
+  modal?: Live<boolean | undefined>;
+  /**
+   * How a press outside the palette is noticed, as a dialog's (`DialogOptions.outsideInteraction`).
+   * `"overlay"`: a click on the overlay itself closes the palette. `"reported"`: the runtime
+   * watches the whole page and reports every press outside the palette through
+   * `interactOutside()` — the overlay's included — so the overlay listens to nothing itself, and
+   * the owner, asked there, can keep the palette open. @default "overlay"
+   */
+  outsideInteraction?: "overlay" | "reported";
+  /**
    * The platform shortcuts are matched for (`readEnvironment("platform")`): `mod` is ⌘ on
    * `"apple"`, Ctrl on `"other"`, and either while `"unknown"`. @default "unknown"
    */
@@ -113,6 +127,8 @@ export interface CommandPaletteController<Item extends CommandPaletteItem = Comm
   extends Controller<CommandPaletteState> {
   /** Whether the palette is open: the owner's value, when it holds one. */
   isOpen(): boolean;
+  /** Whether it is modal (`modal`). */
+  isModal(): boolean;
   setOpen(open: boolean): void;
   open(): void;
   close(): void;
@@ -237,6 +253,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
   const ownsOpen = () => options.open?.() !== undefined;
   const isOpen = () => options.open?.() ?? store.getState().open;
   const loading = () => live(options.loading ?? false);
+  const isModal = () => live(options.modal) ?? true;
 
   // Each part asks for the list as it renders: it is worked out once per change, not per part.
   let last:
@@ -317,6 +334,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
   return {
     ...baseController(store),
     isOpen,
+    isModal,
     setOpen,
     open: () => setOpen(true),
     close: () => setOpen(false),
@@ -364,11 +382,15 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         ...semanticPart(component, "overlay", { state: state() }),
         role: "presentation",
       },
-      listeners: {
-        click: (event) => {
-          if (event.target === event.currentTarget) setOpen(false);
-        },
-      },
+      ...(options.outsideInteraction === "reported"
+        ? {}
+        : {
+            listeners: {
+              click: (event: WeiUIEvent) => {
+                if (event.target === event.currentTarget) setOpen(false);
+              },
+            },
+          }),
     }),
     getContentProps: () => ({
       attributes: {
@@ -376,7 +398,7 @@ export function createCommandPaletteController<Item extends CommandPaletteItem>(
         id: ids.root,
         role: "dialog",
         "aria-label": live(options.label) || text.strings().label,
-        "aria-modal": "true",
+        "aria-modal": isModal() ? "true" : undefined,
       },
     }),
     getInputProps: () => ({

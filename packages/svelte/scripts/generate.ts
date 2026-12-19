@@ -52,6 +52,15 @@ const low = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 const camel = (text: string) => text.replace(/-(\w)/g, (_, char: string) => char.toUpperCase());
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const key = (name: string) => (IDENTIFIER.test(name) ? name : JSON.stringify(name));
+
+/**
+ * The prop an attribute is written from when the attribute is that prop's name in lowercase under
+ * another spelling (`maxlength` from `maxLength`): HTML's own spelling of what the prop sets.
+ */
+const nativeSpelling = (name: string, value: Expr): string | undefined =>
+  isRef(value) && value.$ === "prop" && value.name !== name && value.name.toLowerCase() === name
+    ? value.name
+    : undefined;
 /** The variable an element shared by `ref` is held in. */
 const elementVar = (ref: string) => `${ref}Element`;
 /** The variable of an attribute the consumer writes that goes to Core (`aria-describedby`). */
@@ -864,9 +873,15 @@ class PartPrinter {
         ([name, value]) => `${key(name)}: ${this.expr(value, scope)}`,
       );
       if (defaults.length > 0) own = `{ ${defaults.join(", ")}${own ? `, ...${own}` : ""} }`;
-      const over = Object.entries(node.attrs ?? {}).map(
-        ([name, value]) => `${key(name)}: ${this.expr(value, scope)}`,
-      );
+      const over = Object.entries(node.attrs ?? {}).map(([name, value]) => {
+        const written = this.expr(value, scope);
+        // A prop written on its HTML attribute under another spelling (`maxLength` on
+        // `maxlength`): while the prop is not given, the consumer's own lowercase attribute stands.
+        const prop = node.forward ? nativeSpelling(name, value) : undefined;
+        if (prop === undefined) return `${key(name)}: ${written}`;
+        const flag = this.part.props.find((each) => each.name === prop)?.type.ts === "boolean";
+        return `${key(name)}: ${written} ${flag ? "||" : "??"} (rest as Record<string, unknown>).${name}`;
+      });
       if (over.length > 0)
         own = own ? `{ ...${own}, ${over.join(", ")} }` : `{ ${over.join(", ")} }`;
       for (const [event, handler] of listeners) {
@@ -1615,9 +1630,11 @@ class PartPrinter {
       const blocks: string[] = [];
       if (layer.backdrop !== undefined) {
         this.binding("core.svelte.ts", "partProps");
+        // A modal's only: one not modal leaves the page behind it usable.
+        const modal = layer.modal === undefined ? "false" : this.wrapped(layer.modal);
         blocks.push(
           "<!-- In the top layer the content's own ::backdrop stands for it. -->",
-          `{#if ${test} && !topLayer.current}\n  <div {...partProps(${ctrl}.${component.partMethod(layer.backdrop)}())} class=${JSON.stringify(layer.backdropClass ?? `wui-${plan.component}__${layer.backdrop}`)} {@attach portal(target)}></div>\n{/if}`,
+          `{#if ${test} && !topLayer.current${modal === "true" ? "" : ` && ${modal}`}}\n  <div {...partProps(${ctrl}.${component.partMethod(layer.backdrop)}())} class=${JSON.stringify(layer.backdropClass ?? `wui-${plan.component}__${layer.backdrop}`)} {@attach portal(target)}></div>\n{/if}`,
         );
       }
       // Each moved element is the only node of its block: Svelte removes a block by its range.

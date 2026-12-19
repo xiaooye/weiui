@@ -1,8 +1,12 @@
 import { controlledBy, isModal } from "../a11y";
+import type { Driver } from "../driver";
+import { expectOutsidePressKeepsFocus, expectPageUsable } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Dialog (Modal): https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 // WAI-ARIA APG, Tooltip: https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/
+
+const profile = (t: Driver) => t.getByRole("dialog", { name: "Profile" });
 
 export const dialogScenarios = defineScenarios("Dialog", [
   {
@@ -99,6 +103,57 @@ export const dialogScenarios = defineScenarios("Dialog", [
       expect.expanded(t.getByRole("button", { name: "Edit profile", hidden: true }), true);
       await t.click(t.getByRole("button", { name: "Cancel" }));
       expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "content-in-container",
+    title:
+      "Off the top layer the open content moves to the container its `to` selects; in the top layer it stays where it is written",
+    fixture: "dialog-in-container",
+    async run(t) {
+      await t.mount("dialog-in-container");
+      await t.frame();
+      const dialog = t.getByRole("dialog", { name: "Edit profile" });
+      const preview = dialog.ownerDocument.getElementById("preview") as Element;
+      const page = dialog.ownerDocument.getElementById("page") as Element;
+      // Elements moves nothing: each part is rendered where it is written (it has no portal).
+      const moved =
+        dialog.getAttribute("data-wui-layer") === "fallback" && t.runtime !== "elements";
+      if (moved) expect.that(preview.contains(dialog), "off the top layer, it is in the container");
+      else expect.that(page.contains(dialog), "it is where it is written");
+      await t.click(t.getByRole("button", { name: "Cancel" }));
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "not-modal",
+    title:
+      "Not modal, the open dialog leaves the page behind usable — not aria-modal, still scrolling, not inert, its button clicked — and Escape or a press outside closes it",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      const trigger = t.getByRole("button", { name: "Profile" });
+      await t.click(trigger);
+      await t.frame();
+      expectPageUsable(t, profile(t));
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      await t.click(trigger);
+      await t.frame();
+      await t.click(t.getByRole("button", { name: "Behind" }));
+      expect.text("Behind pressed: 1", true);
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "outside-press-keeps-focus-where-pressed",
+    title:
+      "Not modal, a press outside closes the dialog and leaves focus where the press put it: it is not taken back to the trigger",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      const trigger = t.getByRole("button", { name: "Profile" });
+      await expectOutsidePressKeepsFocus(t, trigger, () => t.click(trigger), "dialog");
     },
   },
 ]);

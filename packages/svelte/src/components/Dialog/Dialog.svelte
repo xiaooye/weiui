@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 25e30f8fbf401206 -->
+<!-- @generated 5ace4be5f09e5a27 -->
 <script lang="ts">
 import { createDialogController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -24,6 +24,7 @@ const openModel = ownerModel(
 const binding = bindController(() =>
   createDialogController({
     modal: () => modal,
+    outsideInteraction: "reported",
     id: id ?? generatedId,
     open: () => openModel.current,
     defaultOpen: defaultOpen,

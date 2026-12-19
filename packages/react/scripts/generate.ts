@@ -82,6 +82,7 @@ const PILOT = [
   "Label",
   "Kbd",
   "Grid",
+  "GridItem",
   "EmptyState",
   "Divider",
   "Container",
@@ -104,6 +105,7 @@ const PILOT = [
   "SearchInput",
   "Select",
   "Stack",
+  "StackItem",
   "Switch",
   "Tabs",
   "Tooltip",
@@ -502,6 +504,16 @@ const PAGE = "../../headless/hooks/use-page";
 
 /** The runtime actions (`RuntimeAction`) the headless layer carries out. */
 const ACTIONS = new Set(["clearInput", "focusAfterRender", "openFilePicker", "setFiles"]);
+
+/** Whether `nodes` hand the part's own content (its slot) to another part they render (`use`). */
+function handsSlotOn(nodes: readonly unknown[]): boolean {
+  return nodes.some((node) => {
+    if (typeof node !== "object" || node === null) return false;
+    const each = node as { $?: string; children?: readonly unknown[] };
+    if (each.$ === "use") return JSON.stringify(each.children ?? []).includes('"$":"slot"');
+    return handsSlotOn(each.children ?? []);
+  });
+}
 
 /** The headless layer's page hooks, by name: the module each comes from. */
 const PAGE_HOOKS: Readonly<Record<string, string>> = {
@@ -1847,11 +1859,13 @@ return ${body};
       this.collecting.unshift(...lines);
     }
     // Overlays opened inside one that hears presses outside it are stacked over it (Core's stack).
+    // Not where the part hands its content to another (a dial's to its menu, which numbers it).
     const stacked =
       part.outsidePress !== undefined &&
       slot !== undefined &&
       !scoped &&
-      this.collecting.length === 0;
+      this.collecting.length === 0 &&
+      !handsSlotOn(part.render);
     if (stacked) {
       this.from(PAGE_HOOKS.useOutsidePress as string, "OverlayContext");
       setup.push(
@@ -1956,10 +1970,14 @@ return ${body};
       if (layer.backdrop !== undefined) {
         this.from("../../headless/utils/dom-props", "domProps");
         const backdropClass = layer.backdropClass ?? `wui-${plan.component}__${layer.backdrop}`;
-        backdrop = `{native ? null : <div ref={${layer.backdrop}Ref} {...domProps(controller.${this.partMethod(layer.backdrop)}())} className=${JSON.stringify(backdropClass)} />}`;
+        // A modal's only: one not modal leaves the page behind it usable.
+        const modal = layer.modal === undefined ? "false" : this.expr(layer.modal, scope);
+        const hidden = modal === "true" ? "native" : `native || !${modal}`;
+        backdrop = `{${hidden} ? null : <div ref={${layer.backdrop}Ref} {...domProps(controller.${this.partMethod(layer.backdrop)}())} className=${JSON.stringify(backdropClass)} />}`;
       }
       const inner = jsx.startsWith("<") ? jsx : `{${jsx}}`;
-      jsx = `<PopupPortal layer={{ native, container: null }}>${backdrop}${inner}</PopupPortal>`;
+      // Where it is written while `inline` (or `to` selects nothing); else at the end of what it selects.
+      jsx = `<PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>${backdrop}${inner}</PopupPortal>`;
     }
     let body = jsx;
     for (const [contextName, value] of [...providers].reverse())
@@ -2284,7 +2302,18 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       (part.layer || part.outsidePress || overlayFocus
         ? { $: "call" as const, method: "isOpen", args: [] }
         : undefined);
-    const openText = open === undefined ? undefined : this.expr(open, scope);
+    let openText = open === undefined ? undefined : this.expr(open, scope);
+    // Off the top layer, open content moves to the element `to` selects, which may be rendered in
+    // the same commit: it is shown, and focus moved into it, once that is known (as Vue's and
+    // Svelte's move it once mounted). `inline` keeps it where it is written.
+    if (part.layer?.portal && openText !== undefined && main !== undefined) {
+      this.from("../../headless/utils/popup-portal", "usePortalTarget");
+      lines.push(
+        "const portalTarget = usePortalTarget(to, inline);",
+        `const shown = ${openText} && portalTarget !== undefined;`,
+      );
+      openText = "shown";
+    }
     const done = (method: string) =>
       hook !== undefined && new RegExp(`\\.${method}\\(`).test(hook.source);
     // A value Core cannot read: told once on the page and as it changes, where the hook does not.
@@ -2413,7 +2442,8 @@ const controller = ${hook.name}({ ${given.join(", ")} });`;
       ];
       const ask = this.askOf(part, "outsidePress");
       // What it gives the overlays opened inside it, where it has content of its consumer's.
-      const holds = part.uses.slots.some((each) => each.name === "default");
+      const holds =
+        part.uses.slots.some((each) => each.name === "default") && !handsSlotOn(part.render);
       lines.push(
         `${holds ? "const overlay = " : ""}useOutsidePress([${inside.join(", ")}], controller, ${openText}${ask === undefined ? "" : `, ${ask}`});`,
       );

@@ -11,8 +11,10 @@ checkControlLabel	value
 checkOverlayName	value
 checkTooltipTrigger	value
 cssLength	value
+cssValue	value
 diagnosePart	value
-gridColumns	value
+gridLine	value
+gridTracks	value
 hasAccessibleName	value
 hasControlLabel	value
 isExternalHref	value

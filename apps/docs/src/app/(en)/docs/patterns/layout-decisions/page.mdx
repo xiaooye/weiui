@@ -80,12 +80,12 @@ const items = [
   { id: 3, label: "Revenue" },
 ];
 
-<Grid columns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
+<Grid templateColumns="repeat(auto-fit, minmax(16rem, 1fr))" gap={4}>
   {items.map((i) => <Card key={i.id}>{i.label}</Card>)}
 </Grid>
 ```
 
-Grid takes `columns` (a number of equal columns, or any `grid-template-columns` string such as the `auto-fit` template above, which reflows without breakpoints) and `gap` (a spacing step 0–8).
+Grid takes `columns` (a number of equal columns) or `templateColumns` (any `grid-template-columns` string, such as the `auto-fit` template above, which reflows without breakpoints), and `gap` (a step of the spacing scale). Its children are placed in order; a `GridItem` around one spans or places it.
 
 ## Divider
 
@@ -171,7 +171,7 @@ Keyboard-resizable (ArrowLeft/Right or ArrowUp/Down in 5 % steps).
 | Controlled sizes   | —         | —       | —       | —       | —      | fixed ratio | yes      |
 | Tokens — gap       | —         | yes     | yes     | —       | —      | —           | —        |
 | Tokens — padding   | yes       | —       | —       | —       | —      | —           | —        |
-| Main props         | `maxWidth` | `direction/gap` | `columns/gap` | `orientation` | — | `ratio` | `sizes` |
+| Main props         | `maxWidth` | `direction/gap` | `columns/templateColumns/gap` | `orientation` | — | `ratio` | `sizes` |
 | RTL-aware          | yes       | yes     | yes     | yes     | yes    | —           | yes      |
 
 ## Composition recipes
@@ -179,7 +179,7 @@ Keyboard-resizable (ArrowLeft/Right or ArrowUp/Down in 5 % steps).
 ### Sidebar + main
 
 ```tsx
-<Grid columns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
+<Grid templateColumns="240px 1fr" gap={0} style={{ minHeight: "100vh" }}>
   <Sidebar aria-label="Main navigation">
     <SidebarContent>
       <SidebarItem active>Dashboard</SidebarItem>
@@ -207,7 +207,7 @@ function MetricCard({ title }: { title: string }) {
 
 <Stack gap={6}>
   <HeroSection />
-  <Grid columns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
+  <Grid templateColumns="repeat(auto-fit, minmax(12rem, 1fr))" gap={4}>
     <MetricCard title="Active" />
     <MetricCard title="Today" />
     <MetricCard title="MRR" />
@@ -223,7 +223,7 @@ function MetricCard({ title }: { title: string }) {
   <AppBar position="sticky">
     <strong>Acme</strong>
   </AppBar>
-  <Grid columns="240px 1fr 320px" gap={0} style={{ flex: 1 }}>
+  <Grid templateColumns="240px 1fr 320px" gap={0} style={{ flex: 1 }}>
     <Sidebar aria-label="Primary">
       <SidebarContent>
         <SidebarItem active>Dashboard</SidebarItem>

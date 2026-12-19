@@ -37,7 +37,7 @@ export function NotFoundPage() {
               {t.body}
             </Text>
           </Stack>
-          <Stack direction="row" gap={3} wrap className="wui-not-found__actions">
+          <Stack direction="row" gap={3} wrap="wrap" className="wui-not-found__actions">
             <Button asChild variant="solid" size="lg">
               <NextLink href={localized("/")}>{t.home}</NextLink>
             </Button>

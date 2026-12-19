@@ -101,6 +101,7 @@ export {
   type FormProps,
 } from "./components/Form";
 export { Grid, type GridProps } from "./components/Grid";
+export { GridItem, type GridItemProps } from "./components/GridItem";
 // Typography
 export { Heading, type HeadingProps } from "./components/Heading";
 export { Input, type InputProps } from "./components/Input";
@@ -175,6 +176,7 @@ export { Slider, SliderMark, type SliderMarkProps, type SliderProps } from "./co
 export { Spacer } from "./components/Spacer";
 export { Spinner, type SpinnerProps } from "./components/Spinner";
 export { Stack, type StackProps } from "./components/Stack";
+export { StackItem, type StackItemProps } from "./components/StackItem";
 // Progress + display components
 export {
   Step,

@@ -508,6 +508,88 @@ const written = {
       ),
     ),
   ),
+  "dialog-in-container": fixture([
+    tag("section", { "aria-label": "Preview", id: "preview" }),
+    tag(
+      "div",
+      { id: "page" },
+      family(
+        "Dialog",
+        { defaultOpen: true },
+        part("trigger", {}, "Edit profile"),
+        part(
+          "content",
+          { to: "#preview" },
+          part("title", {}, "Edit profile"),
+          part("close", {}, "Cancel"),
+        ),
+      ),
+    ),
+  ]),
+  // A prop on by default is turned off in words: an absent attribute would leave it on.
+  "overlays-not-modal": fixture(
+    [
+      button("Behind", { id: "behind", style: "margin-block-start: 70vh" }),
+      tag("div", { role: "status" }, "Behind pressed: 0"),
+      family(
+        "Drawer",
+        { modal: "false" },
+        part("trigger", {}, "Filters"),
+        part("content", { "aria-label": "Filters" }, part("close", {}, "Close")),
+      ),
+      family(
+        "Dialog",
+        { modal: "false" },
+        part("trigger", {}, "Profile"),
+        part("content", { "aria-label": "Profile" }, part("close", {}, "Close")),
+      ),
+      family("CommandPalette", { label: "Commands", modal: "false" }),
+    ],
+    (container) => {
+      const palette = container.querySelector("wui-command-palette") as HTMLElement & {
+        items?: unknown;
+      };
+      palette.items = [{ id: "new", label: "New file" }];
+      let presses = 0;
+      return on(container, "#behind", "click", () => {
+        presses += 1;
+        const shown = container.querySelector('[role="status"]') as HTMLElement;
+        shown.textContent = `Behind pressed: ${presses}`;
+      });
+    },
+  ),
+  // Each overlay asks with the `interact-outside` event, which bubbles: the page hears them all.
+  "overlays-interact-outside": fixture(
+    [
+      tag("label", {}, tag("input", { type: "checkbox", id: "keep" }), " Keep open"),
+      // Below where an open palette is drawn (the top of the viewport).
+      button("Elsewhere", { style: "margin-block-start: 70vh" }),
+      tag("div", { role: "status" }, "Outside presses: 0"),
+      family(
+        "Menu",
+        {},
+        part("trigger", {}, "Actions"),
+        part("content", {}, part("item", {}, "Copy")),
+      ),
+      family("CommandPalette", { label: "Commands" }),
+      family("SpeedDial", { label: "Quick actions" }, childrenOf("SpeedDial")),
+    ],
+    (container) => {
+      const palette = container.querySelector("wui-command-palette") as HTMLElement & {
+        items?: unknown;
+      };
+      palette.items = [{ id: "new", label: "New file" }];
+      let presses = 0;
+      const asked = (event: Event) => {
+        presses += 1;
+        const shown = container.querySelector('[role="status"]') as HTMLElement;
+        shown.textContent = `Outside presses: ${presses}`;
+        if ((container.querySelector("#keep") as HTMLInputElement).checked) event.preventDefault();
+      };
+      container.addEventListener("interact-outside", asked);
+      return () => container.removeEventListener("interact-outside", asked);
+    },
+  ),
   "popover-open-initially": fixture([
     family(
       "Popover",
@@ -739,6 +821,13 @@ const written = {
         for (const chip of filters) chip.removeEventListener("click", toggle);
       };
     },
+  ),
+  "text-native-attributes": fixture(
+    harness(
+      example("Input"),
+      family("Input", { "aria-label": "Zip", maxLength: 5, readOnly: true, value: "12345" }),
+      family("Textarea", { "aria-label": "Bio", maxLength: 40 }),
+    ),
   ),
   textarea: fixture(
     harness(
@@ -1320,6 +1409,127 @@ const written = {
       example("Stack"),
     ),
     button("After"),
+  ]),
+  "grid-layout": fixture([
+    family(
+      "Grid",
+      { columns: 3 },
+      tag("span", {}, "E1"),
+      tag("span", {}, "E2"),
+      tag("span", {}, "E3"),
+    ),
+    family("Grid", { rows: 2 }, tag("span", {}, "F1"), tag("span", {}, "F2")),
+    family(
+      "Grid",
+      { columns: 2, templateColumns: "1fr 3fr" },
+      tag("span", {}, "T1"),
+      tag("span", {}, "T2"),
+    ),
+    family(
+      "Grid",
+      { rows: 2, autoFlow: "column" },
+      tag("span", {}, "O1"),
+      tag("span", {}, "O2"),
+      tag("span", {}, "O3"),
+    ),
+    family(
+      "Grid",
+      { columns: 2, gap: 4, rowGap: 1 },
+      tag("span", {}, "P1"),
+      tag("span", {}, "P2"),
+      tag("span", {}, "P3"),
+    ),
+    family("Grid", { columns: 2, gap: 0.5 }, tag("span", {}, "Q1"), tag("span", {}, "Q2")),
+    family("Grid", { columns: 2, columnGap: 1.5 }, tag("span", {}, "U1"), tag("span", {}, "U2")),
+    family(
+      "Grid",
+      { columns: 2, autoRows: "60px", justifyItems: "center", alignItems: "end" },
+      tag("span", {}, "C1"),
+      family("GridItem", { justifySelf: "start", alignSelf: "start" }, "C2"),
+    ),
+    family(
+      "Grid",
+      {
+        templateColumns: "50px 50px",
+        templateRows: "20px",
+        justifyContent: "end",
+        alignContent: "center",
+      },
+      tag("span", {}, "D1"),
+      tag("span", {}, "D2"),
+    ),
+    family(
+      "Grid",
+      { columns: 3, autoRows: "30px" },
+      family("GridItem", { columnSpan: 2 }, "S1"),
+      tag("span", {}, "S2"),
+      family("GridItem", { rowSpan: 2 }, "S3"),
+      family("GridItem", { column: "1 / -1" }, "L1"),
+      family("GridItem", { column: "2", columnSpan: 2 }, "M1"),
+    ),
+    family(
+      "Grid",
+      { columns: 2, templateAreas: '"head head" "side main"' },
+      family("GridItem", { area: "main" }, "N1"),
+      family("GridItem", { area: "head" }, "N2"),
+    ),
+    tag("div", {}, "Before ", family("Grid", { inline: true }, tag("span", {}, "I1")), " after"),
+  ]),
+  "stack-layout": fixture([
+    family(
+      "Stack",
+      { direction: "row", justifyContent: "space-between" },
+      tag("span", {}, "J1"),
+      tag("span", {}, "J2"),
+      tag("span", {}, "J3"),
+    ),
+    family("Stack", { direction: "row-reverse" }, tag("span", {}, "R1"), tag("span", {}, "R2")),
+    family(
+      "Stack",
+      { direction: "row", wrap: "wrap", gap: 4, rowGap: 1 },
+      tag("span", {}, "W1"),
+      tag("span", {}, "W2"),
+      tag("span", {}, "W3"),
+    ),
+    family("Stack", { direction: "row", gap: 0.5 }, tag("span", {}, "H1"), tag("span", {}, "H2")),
+    family(
+      "Stack",
+      { direction: "row", columnGap: 1.5 },
+      tag("span", {}, "V1"),
+      tag("span", {}, "V2"),
+    ),
+    family(
+      "Stack",
+      { direction: "row", alignItems: "center" },
+      tag("span", {}, "C1"),
+      tag("span", {}, "C2"),
+      family("StackItem", { alignSelf: "end" }, "C3"),
+    ),
+    family(
+      "Stack",
+      { direction: "row", wrap: "wrap", alignContent: "end" },
+      tag("span", {}, "A1"),
+      tag("span", {}, "A2"),
+    ),
+    family(
+      "Stack",
+      { direction: "row" },
+      family("StackItem", { grow: 1 }, "G1"),
+      family("StackItem", { basis: 24 }, "B1"),
+    ),
+    family(
+      "Stack",
+      { direction: "row" },
+      family("StackItem", { basis: 24, shrink: 0 }, "K1"),
+      family("StackItem", { basis: 24 }, "K2"),
+    ),
+    tag(
+      "div",
+      {},
+      "Before ",
+      family("Stack", { direction: "row", inline: true }, tag("span", {}, "I1")),
+      " after",
+    ),
   ]),
   "code-forms": fixture([
     tag("p", {}, "Run ", family("Code", {}, "npm install"), " first."),

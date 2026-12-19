@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a9906ef844a86daf
+// @generated 86229a4b6c1a42ef
 import type { CommandPaletteFilter, CommandPaletteItem, CommandPaletteRecent } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -20,9 +20,11 @@ export interface CommandPaletteProps
     | "recent"
     | "loading"
     | "label"
+    | "modal"
     | "placeholder"
     | "emptyText"
     | "loadingLabel"
+    | "onInteractOutside"
     | "to"
     | "inline"
     | "onOpenChange"
@@ -49,12 +51,22 @@ export interface CommandPaletteProps
   loading?: boolean;
   /** The dialog's accessible name. */
   label?: string;
+  /**
+   * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+   * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind
+   * stays usable; Escape and a press outside still close it.
+   */
+  modal?: boolean;
   /** What the empty search field reads. Default: the strings table's. */
   placeholder?: string;
   /** What the list reads when no command matches. Default: the strings table's. */
   emptyText?: string;
   /** What it says while `loading`. Default: the strings table's. */
   loadingLabel?: string;
+  /**
+   * Called when a press lands outside the palette. Call `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for
    * it. In the top layer it is rendered where it is written.

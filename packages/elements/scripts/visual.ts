@@ -16,7 +16,7 @@ import {
   type PlanNode,
   type PropPlan,
 } from "../../core/src/blueprint/index";
-import { cssLength, gridColumns } from "../../core/src/dom";
+import { cssLength, cssValue, gridLine, gridTracks } from "../../core/src/dom";
 import type { Anatomy, PartAnatomy } from "./markup";
 
 const q = JSON.stringify;
@@ -46,7 +46,12 @@ const HOSTS: Readonly<Record<string, string | undefined>> = {
 };
 
 /** Core's pure functions a visual plan may call: imported by name, and worked out here. */
-const CORE: Readonly<Record<string, (...args: never[]) => unknown>> = { cssLength, gridColumns };
+const CORE: Readonly<Record<string, (...args: never[]) => unknown>> = {
+  cssLength,
+  cssValue,
+  gridLine,
+  gridTracks,
+};
 
 /** A prop of a visual element: an attribute in kebab case and a property. */
 export interface VisualProp {
@@ -475,7 +480,7 @@ export function buildVisual(
 
   const rootCode = writeCode(top, rootMarks, host);
   const lines: string[] = [];
-  for (const name of [...cores].sort()) lines.push(`import { ${name} } from "@weiui/core";`);
+  for (const name of [...cores].sort()) lines.push(`import { ${name} } from "@weiui/core/dom";`);
   lines.push(
     'import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";',
   );

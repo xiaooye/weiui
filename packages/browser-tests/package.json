@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "build:pages": "vite build",
-    "test:browser": "playwright test",
+    "test:browser": "node ../../scripts/playwright-guard.mjs",
     "shots": "node scripts/shots.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },

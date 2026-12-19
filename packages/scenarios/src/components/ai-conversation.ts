@@ -215,6 +215,36 @@ const messageListScenarios = defineScenarios("MessageList", [
       expect.text("Start of conversation", true);
     },
   },
+  {
+    id: "loading-history-keeps-the-reading-position",
+    title:
+      "The loading status shown at the start, and the history that replaces it, move nothing the reader sees",
+    fixture: "ai-message-list",
+    async run(t) {
+      await t.mount("ai-message-list");
+      const log = t.getByRole("log", { name: "Conversation" });
+      // Halfway through what scrolls, where the page lays out (a test DOM lays nothing out).
+      const room = log.scrollHeight - log.clientHeight;
+      const reading = room > 0 ? Math.floor(room / 2) : 900;
+      // The reversed scroller holds its distance from the end while the start grows: what the
+      // reader sees stays put unless the list scrolls itself.
+      const distance = () => -log.scrollTop;
+      const kept = (when: string) =>
+        expect.that(
+          Math.abs(distance() - reading) <= 1,
+          `${when}: the view moved from ${reading} to ${distance()} px from the end`,
+        );
+      await t.scrollTo(log, reading);
+      expect.text("Loading earlier messages", true);
+      await t.frame();
+      kept("while history loads");
+      await t.advance(1100);
+      expect.text("Hello", true);
+      expect.text("Start of conversation", true);
+      await t.frame();
+      kept("after history arrived");
+    },
+  },
   // The announcer's (§13, R13): the MessageList renders it when nothing above does.
   {
     id: "regions-present-at-load",

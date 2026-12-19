@@ -7,6 +7,11 @@ import { type Component, ref } from "vue";
 import { fixture } from "./shared";
 
 export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
+  // The plain HTML spelling, as a consumer writes it: lowercase, no hyphen, no binding.
+  "text-native-attributes": fixture(`
+    <Input aria-label="Zip" maxlength="5" readonly default-value="12345" />
+    <Textarea aria-label="Bio" maxlength="40" />
+  `),
   textarea: fixture(`
     <FormHarness>
       <Field>

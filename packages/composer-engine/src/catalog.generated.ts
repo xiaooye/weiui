@@ -5,7 +5,7 @@ export const render = {
     export: "Stack",
     defaults: {
       direction: "column",
-      wrap: false,
+      wrap: "nowrap",
     },
   },
   Grid: {
@@ -1235,8 +1235,12 @@ export const render = {
   },
 } as const;
 export const excluded = {
+  GridItem:
+    "registry status stable: GenUI does not map it: a Grid child's column, row, span, area and self alignment: a node's own `layout` says its span and alignment in its parent",
   PromptTrigger:
     "registry status preview: GenUI does not map it: it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
+  StackItem:
+    "registry status stable: GenUI does not map it: a Stack child's grow, shrink, basis and alignSelf: a node's own `layout` says its size and alignment in its parent",
 } as const;
 /** Where React, Vue and Svelte export a family, when not from their root entry. */
 export const modules = {

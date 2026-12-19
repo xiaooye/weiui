@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8f5cf5060f18575d
+// @generated 848da9b740a3b58f
 "use client";
 import {
   type CommandPaletteController,
@@ -32,7 +32,7 @@ import { useUnanchoredLayer } from "../../headless/hooks/use-overlay-layer";
 import { useFocusMoves } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { PopupPortal } from "../../headless/utils/popup-portal";
+import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
 import { Spinner } from "../Spinner/Spinner";
@@ -58,6 +58,8 @@ export interface CommandPaletteProps
     | "label"
     | "loading"
     | "loadingLabel"
+    | "modal"
+    | "onInteractOutside"
     | "onOpenChange"
     | "onSelect"
     | "open"
@@ -84,12 +86,20 @@ export interface CommandPaletteProps
   loading?: boolean;
   /** The dialog's accessible name. */
   label?: string;
+  /**
+   * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+   * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind stays
+   * usable; Escape and a press outside still close it.
+   */
+  modal?: boolean;
   /** What the empty search field reads. Default: the strings table's. */
   placeholder?: string;
   /** What the list reads when no command matches. Default: the strings table's. */
   emptyText?: string;
   /** What it says while `loading`. Default: the strings table's. */
   loadingLabel?: string;
+  /** Called when a press lands outside the palette. Call `event.preventDefault()` to keep it open. */
+  onInteractOutside?: (event: MouseEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
    * In the top layer it is rendered where it is written.
@@ -118,9 +128,11 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       recent,
       loading = false,
       label,
+      modal = true,
       placeholder,
       emptyText,
       loadingLabel,
+      onInteractOutside,
       to = "body",
       inline = false,
       onOpenChange,
@@ -147,17 +159,20 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
       recent,
       loading,
       label,
+      modal,
     });
-    useOutsidePress([elementRef], controller, controller.isOpen());
-    useFocusMoves(controller.isOpen(), elementRef);
+    const portalTarget = usePortalTarget(to, inline);
+    const shown = controller.isOpen() && portalTarget !== undefined;
+    useOutsidePress([elementRef], controller, shown, onInteractOutside);
+    useFocusMoves(shown, elementRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useUnanchoredLayer(elementRef, controller.isOpen(), {
-      modal: true,
-      lockScroll: true,
+    const { native } = useUnanchoredLayer(elementRef, shown, {
+      modal: controller.isModal(),
+      lockScroll: controller.isModal(),
       onDismiss: () => controller.close(),
       backdrop: overlayRef,
     });
-    useFocusTrap(elementRef, controller.isOpen() && true);
+    useFocusTrap(elementRef, shown && controller.isModal());
     const effect0 = controller.isOpen();
     useEffect(() => {
       if (!effect0) return undefined;
@@ -176,8 +191,8 @@ export const CommandPalette = /* @__PURE__ */ Object.assign(
     if (!controller.isOpen()) return null;
     return (
       <CommandPaletteContext.Provider value={{ controller }}>
-        <PopupPortal layer={{ native, container: null }}>
-          {native ? null : (
+        <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
+          {native || !controller.isModal() ? null : (
             <div
               ref={overlayRef}
               {...domProps(controller.getOverlayProps())}

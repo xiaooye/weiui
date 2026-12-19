@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f5a1de11845c22e0
+// @generated d744006d13c9188b
 "use client";
 import {
   formatShortcut,
@@ -34,7 +34,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { createItemIndex, useCollected } from "../../headless/utils/items";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { PopupPortal } from "../../headless/utils/popup-portal";
+import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
 import { useFormat, useGroupStrings } from "../../provider/config";
 import { cn } from "../../utils/cn";
@@ -140,7 +140,15 @@ export const MenuTrigger = /* @__PURE__ */ Object.assign(
 );
 
 export interface MenuContentProps
-  extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "inline" | "to"> {
+  extends Omit<
+    ComponentPropsWithoutRef<"div">,
+    "asChild" | "children" | "inline" | "onInteractOutside" | "to"
+  > {
+  /**
+   * Called when a press lands outside the menu content, its trigger's included. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for it.
    * In the top layer it is rendered where it is written.
@@ -158,32 +166,33 @@ export interface MenuContentProps
 
 export const MenuContent = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, MenuContentProps>(function MenuContent(
-    { to = "body", inline = false, asChild = false, children, className, ...rest },
+    {
+      onInteractOutside,
+      to = "body",
+      inline = false,
+      asChild = false,
+      children,
+      className,
+      ...rest
+    },
     ref,
   ) {
     const root = requireRoot(useContext(MenuContext), "Menu", "MenuContent");
     const controller = root.controller;
     const contentRef = useRef<HTMLDivElement>(null);
     const triggerRef = root.trigger;
-    const overlay = useOutsidePress([contentRef], controller, controller.isOpen());
-    useFocusMoves(controller.isOpen(), contentRef, {
-      enter: false,
-      back: triggerRef,
-      onlyWhenLost: true,
-    });
-    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+    const portalTarget = usePortalTarget(to, inline);
+    const shown = controller.isOpen() && portalTarget !== undefined;
+    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside);
+    useFocusMoves(shown, contentRef, { enter: false, back: triggerRef, onlyWhenLost: true });
+    const { native } = useOverlayLayer(contentRef, shown, {
       anchor: triggerRef,
       measure: true,
       side: root.side,
       align: root.align,
       offset: root.offset,
     });
-    useFocusFollowsHighlight(
-      controller.isOpen(),
-      contentRef,
-      "menu",
-      controller.getState().highlightedIndex,
-    );
+    useFocusFollowsHighlight(shown, contentRef, "menu", controller.getState().highlightedIndex);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, contentRef), [ref]);
     const nameRef = useOverlayNameRef<HTMLDivElement>("Menu", undefined, setRef);
     const content = children;
@@ -207,7 +216,7 @@ export const MenuContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-menu__content", className),
     } as const;
     return (
-      <PopupPortal layer={{ native, container: null }}>
+      <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
         {asChild ? (
           <Slot ref={nameRef} {...elementProps}>
             {overlaid}

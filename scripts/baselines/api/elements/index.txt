@@ -50,6 +50,7 @@ WuiFileUploadEventMap	type
 WuiFormElement	value
 WuiFormEventMap	type
 WuiGridElement	value
+WuiGridItemElement	value
 WuiHeadingElement	value
 WuiInputElement	value
 WuiInputEventMap	type
@@ -98,6 +99,7 @@ WuiSpinnerEventMap	type
 WuiSplitterElement	value
 WuiSplitterEventMap	type
 WuiStackElement	value
+WuiStackItemElement	value
 WuiStepElement	value
 WuiStepEventMap	type
 WuiSwitchElement	value
@@ -155,6 +157,7 @@ defineField	value
 defineFileUpload	value
 defineForm	value
 defineGrid	value
+defineGridItem	value
 defineHeading	value
 defineInput	value
 defineInputNumber	value
@@ -181,6 +184,7 @@ defineSpeedDial	value
 defineSpinner	value
 defineSplitter	value
 defineStack	value
+defineStackItem	value
 defineStep	value
 defineSwitch	value
 defineTabs	value

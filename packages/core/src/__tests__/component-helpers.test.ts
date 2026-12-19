@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   collapseTrail,
   cssLength,
-  gridColumns,
+  cssValue,
+  gridLine,
+  gridTracks,
   initialsOf,
   isExternalHref,
   nameColorOf,
@@ -147,11 +149,30 @@ describe("cssLength", () => {
   });
 });
 
-describe("gridColumns", () => {
-  it("repeats a count of equal columns and keeps a template as written", () => {
-    expect(gridColumns(3)).toBe("repeat(3, 1fr)");
-    expect(gridColumns("1fr 2fr")).toBe("1fr 2fr");
-    expect(gridColumns(undefined)).toBeUndefined();
-    expect(gridColumns(0)).toBeUndefined();
+describe("gridTracks", () => {
+  it("keeps a template as written, over a count of equal tracks long content does not widen", () => {
+    expect(gridTracks(undefined, 3)).toBe("repeat(3, minmax(0, 1fr))");
+    expect(gridTracks("1fr 2fr", undefined)).toBe("1fr 2fr");
+    expect(gridTracks("subgrid", 3)).toBe("subgrid");
+    expect(gridTracks(undefined, undefined)).toBeUndefined();
+    for (const count of [0, -1, 1.5, Number.NaN]) expect(gridTracks("", count)).toBeUndefined();
+  });
+});
+
+describe("gridLine", () => {
+  it("keeps a placement as written, over a span of tracks", () => {
+    expect(gridLine("1 / -1", 2)).toBe("1 / -1");
+    expect(gridLine(undefined, 2)).toBe("span 2");
+    for (const span of [0, -2, 0.5]) expect(gridLine(undefined, span)).toBeUndefined();
+    expect(gridLine("1 / -1", 2, "main")).toBe("main");
+  });
+});
+
+describe("cssValue", () => {
+  it("keeps one value of one declaration, and nothing that could end it", () => {
+    expect(cssValue(' "head head" "nav main" ')).toBe('"head head" "nav main"');
+    expect(cssValue("1fr; background: red")).toBeUndefined();
+    expect(cssValue("x } body { color: red")).toBeUndefined();
+    expect(cssValue("")).toBeUndefined();
   });
 });

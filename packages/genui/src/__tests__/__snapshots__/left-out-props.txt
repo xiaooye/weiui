@@ -1,5 +1,10 @@
 Stack.children: a node's children are its `children`
 Stack.asChild: clones a child element, and a document has none
+Grid.templateColumns: a free CSS string: a document sets columns
+Grid.templateRows: a free CSS string: a document never writes CSS
+Grid.templateAreas: a free CSS string: a document never writes CSS
+Grid.autoColumns: a free CSS string: a document never writes CSS
+Grid.autoRows: a free CSS string: a document never writes CSS
 Grid.children: a node's children are its `children`
 Grid.asChild: clones a child element, and a document has none
 Container.children: a node's children are its `children`
@@ -427,6 +432,7 @@ Menu.children: a node's children are its `children`
 Menu.trigger.children: a node's children are its `children`
 Menu.trigger.asChild: clones a child element, and a document has none
 Menu.trigger.disabled: the Button it holds is disabled or not
+Menu.content.onInteractOutside: a function
 Menu.content.to: where the content renders is the host's page, not the document's
 Menu.content.inline: where the content renders is the host's page, not the document's
 Menu.content.children: a node's children are its `children`
@@ -524,6 +530,7 @@ CommandPalette.filter: a function
 CommandPalette.recent: no JSON form (CommandPaletteRecent | undefined)
 CommandPalette.loading: commands load through the host, which a document has none of
 CommandPalette.loadingLabel: commands load through the host, which a document has none of
+CommandPalette.onInteractOutside: a function
 CommandPalette.to: where the content renders is the host's page, not the document's
 CommandPalette.inline: where the content renders is the host's page, not the document's
 CommandPalette.onOpenChange: a function
@@ -533,6 +540,7 @@ CommandPalette.id: ids in the page belong to the host
 CommandPalette.item.id: ids in the page belong to the host
 CommandPalette.item.icon: a mark the component draws: a document carries no icons
 CommandPalette.item.onSelect: a function
+CommandPalette.outsideInteraction: not a prop of CommandPalette
 CommandPalette.platform: no JSON form in the specification
 CommandPalette.locale: the document's locale applies
 CommandPalette.strings: no JSON form in the specification
@@ -575,6 +583,7 @@ InputOTP.locale: the document's locale applies
 InputOTP.strings: no JSON form in the specification
 SpeedDial.open: its state: bind `open` to data
 SpeedDial.defaultOpen: its state: bind `open` to data
+SpeedDial.onInteractOutside: a function
 SpeedDial.onOpenChange: a function
 SpeedDial.icon: a mark the component draws: a document carries no icons
 SpeedDial.children: a node's children are its `children`

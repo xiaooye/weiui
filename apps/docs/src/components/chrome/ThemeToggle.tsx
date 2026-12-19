@@ -4,6 +4,7 @@ import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
 import { useMessages } from "../../i18n/client";
 import { format } from "../../i18n/index";
+import { readStorage, removeStorage, writeStorage } from "../../lib/safe-storage";
 import { resolveTheme, THEME_STORAGE_KEY, type Theme } from "../../lib/theme";
 
 export function ThemeToggle() {
@@ -11,8 +12,8 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = (localStorage.getItem(THEME_STORAGE_KEY) as Theme | null) ?? "system";
-    setTheme(stored);
+    const stored = readStorage(THEME_STORAGE_KEY);
+    setTheme(stored === "light" || stored === "dark" ? stored : "system");
     setMounted(true);
   }, []);
 
@@ -22,9 +23,9 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = resolved;
     document.documentElement.classList.toggle("dark", resolved === "dark");
     if (theme === "system") {
-      localStorage.removeItem(THEME_STORAGE_KEY);
+      removeStorage(THEME_STORAGE_KEY);
     } else {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      writeStorage(THEME_STORAGE_KEY, theme);
     }
   }, [theme, mounted]);
 

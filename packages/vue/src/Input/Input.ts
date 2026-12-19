@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f7d9e61886b4f0b5
+// @generated 82ff83a5b35507d6
 import { createInputController, type InputController, type InputPurpose } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, type VNode } from "vue";
 import { useConfig } from "../binding/config";
@@ -122,8 +122,8 @@ export const Input = /* @__PURE__ */ defineComponent({
                     {
                       ...without(attrs, ["class", "style", "aria-describedby"]),
                       value: controller.getValue(),
-                      maxlength: props.maxLength,
-                      readonly: props.readOnly,
+                      maxlength: props.maxLength ?? attrs.maxlength,
+                      readonly: props.readOnly || attrs.readonly,
                     },
                     "onInput",
                     (event: Event) => {
@@ -184,8 +184,8 @@ export const Input = /* @__PURE__ */ defineComponent({
                 {
                   ...without(attrs, ["aria-describedby"]),
                   value: controller.getValue(),
-                  maxlength: props.maxLength,
-                  readonly: props.readOnly,
+                  maxlength: props.maxLength ?? attrs.maxlength,
+                  readonly: props.readOnly || attrs.readonly,
                 },
                 "onInput",
                 (event: Event) => {

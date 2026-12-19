@@ -13,13 +13,25 @@ per runner (`.github/workflows/ci.yml`, job `browser`).
 
 ```bash
 pnpm build                                   # once: the pages load @weiui/css and @weiui/tokens from dist
-pnpm test:browser                            # everything: every project, every runtime
+pnpm test:browser                            # everything: every project, every runtime (refused with exit 3 in an agent session outside CI; see scripts/full-run-gate.mjs)
 pnpm --filter @weiui/browser-tests test:browser --project=chromium        # one point of the matrix
 pnpm --filter @weiui/browser-tests test:browser -g "vue "                 # one runtime (the space matters)
 pnpm --filter @weiui/browser-tests test:browser -g "react Dialog/"        # one component's scenarios
 pnpm --filter @weiui/browser-tests test:browser -g "svelte select$"       # one fixture's audit
 pnpm --filter @weiui/browser-tests shots vue                              # screenshots + contact sheet
 ```
+
+`test:browser` is `node ../../scripts/playwright-guard.mjs`: every run goes through it, and
+`playwright test` is never run directly. A single spec from this directory:
+`node ../../scripts/playwright-guard.mjs tests/placement.spec.ts --project=chromium`. The guard
+passes Playwright's arguments, output and exit code through and keeps the config's reporters. It
+ends the whole run when nothing begins or finishes for `--stall` seconds (default 300) or the run
+exceeds `--limit` (default 18000), prints one line of JSON on stderr naming the phase, the projects
+and the tests that were running, and exits 124 — the runner, the page server, a hook or the
+teardown hangs (Playwright ends a slow test itself): run what it names alone with `--stall=60`
+and fix it, rather than rerunning or raising the limits. After every run, and through a detached
+sentinel even when the guard is killed outright, it ends by PID every process the run started
+(`--log=<file>` writes them down); a page server it found already running is left alone.
 
 Test titles are `<runtime> <Component>/<scenario-id>` (scenarios) and `<runtime> <fixture>`
 (audits); `-g` matches on them. The fixture pages are built by Vite and served by
@@ -60,12 +72,15 @@ the plan says why (`fullReasons`). The rules are listed at the top of the script
 `node --test scripts/__tests__/browser-affected.test.mjs`.
 
 The plan's `projects[].argv` is the command for each project, run from `cwd`; `tests` is
-Playwright's own count for that grep, `total` what is saved against everything. The run starts
-one page server for the whole plan, gives each project a time limit (`--project-timeout`, minutes,
-default 30), prints `PASS` / `FAIL` / `TIMEOUT` per project and a last line of JSON, and exits 1 when
+Playwright's own count for that grep, `total` what is saved against everything; the argv is the
+guard's (`node ../../scripts/playwright-guard.mjs --project … --grep …`). The run starts one page
+server for the whole plan (ended by PID with everything it started, as the guard ends a run), runs
+each project through the guard with `--project-timeout` (minutes, default 30) as the guard's
+`--limit`, prints `PASS` / `FAIL` / `TIMEOUT` per project (`TIMEOUT`: the guard's exit 124, stalled
+or over the limit; its JSON line says which) and a last line of JSON, and exits 1 when
 any project did not pass, 0 with "无需运行" when nothing is affected. A CSS or tokens change needs
 `pnpm --filter @weiui/tokens --filter @weiui/css build` first (the plan lists it under
-`prerequisites`): the pages load both from `dist`. The full run stays the gate before a commit.
+`prerequisites`): the pages load both from `dist`. The full run is not a gate before a commit: it runs once, when a milestone closes and before a push to `main`.
 
 ## What runs where
 
@@ -107,7 +122,9 @@ top of the viewport: the tooltip opens below it and leaves it pressable.
 A scenario presses at a point of an element with `t.clickAt(target, { inline, block })` and splits
 a press with `t.pointerDown(target)` / `t.pointerUp()`. On the touch project a held finger is sent
 through the browser's protocol, and two taps on one spot are kept apart in time so that they stay
-two presses and never a double tap.
+two presses and never a double tap. A held finger that has moved rests 150 ms before it lifts, as a
+person's does: lifted straight after the move it is a flick, Chromium starts a fling, and the next
+tap that lands while the fling runs only stops it, with no click.
 
 ## How it works
 

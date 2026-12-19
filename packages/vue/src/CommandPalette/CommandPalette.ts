@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a4998059013c919e
+// @generated 395e8eade92613cd
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -69,12 +69,23 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     loading: Boolean,
     /** The dialog's accessible name. */
     label: String,
+    /**
+     * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+     * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind
+     * stays usable; Escape and a press outside still close it.
+     */
+    modal: { type: Boolean, default: true },
     /** What the empty search field reads. Default: the strings table's. */
     placeholder: String,
     /** What the list reads when no command matches. Default: the strings table's. */
     emptyText: String,
     /** What it says while `loading`. Default: the strings table's. */
     loadingLabel: String,
+    /**
+     * Called when a press lands outside the palette. Call `event.preventDefault()` to keep it
+     * open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
      * it. In the top layer it is rendered where it is written.
@@ -103,6 +114,8 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
         recent: () => props.recent,
         loading: () => props.loading,
         label: () => props.label,
+        modal: () => props.modal,
+        outsideInteraction: "reported",
         platform: () => readPlatform(),
         locale: () => env().locale,
         strings: () => env().strings?.commandPalette,
@@ -114,21 +127,22 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
     const known = ref(false);
     onMounted(() => {
       const support = layerSupport(document);
-      native.value = support.modal;
+      native.value = binding.read().isModal() ? support.modal : support.popover;
       known.value = true;
     });
     useOutsidePress(
       () => [element.value],
       binding.controller,
       () => binding.read().isOpen(),
+      () => props.onInteractOutside,
     );
     useFocusMoves({
       open: () => known.value && binding.read().isOpen(),
       content: () => element.value,
       layer: (element: HTMLElement) =>
         showUnanchoredOverlay(element, {
-          modal: true,
-          lockScroll: true,
+          modal: binding.read().isModal(),
+          lockScroll: binding.read().isModal(),
           onDismiss: () => binding.read().close(),
         }),
     });
@@ -152,7 +166,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
       const controller = binding.read();
       const open = controller.isOpen()
         ? [
-            ...(native.value
+            ...(native.value || !controller.isModal()
               ? []
               : [
                   h("div", {
@@ -166,7 +180,7 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
                 ...partProps(
                   controller.getContentProps(),
                   withListener(attrs, "onKeydown", (event: Event) => {
-                    trapFocus(event as KeyboardEvent, element.value);
+                    if (binding.read().isModal()) trapFocus(event as KeyboardEvent, element.value);
                   }),
                 ),
                 ref: element,

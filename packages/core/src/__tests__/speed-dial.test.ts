@@ -71,6 +71,24 @@ function manualClock() {
 const dial = (options: Partial<SpeedDialOptions> = {}) =>
   createSpeedDialController({ id: "s", ...options });
 
+describe("speed dial: a press outside", () => {
+  it("asks `onInteractOutside` once before closing, and stays open when it refuses", () => {
+    const controller = dial({ defaultOpen: true });
+    const asked = vi.fn();
+    controller.interactOutside({}, asked);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(controller.isOpen()).toBe(false);
+
+    controller.open();
+    const event: WeiUIEvent = { defaultPrevented: false };
+    event.preventDefault = () => {
+      event.defaultPrevented = true;
+    };
+    controller.interactOutside(event, (each) => each.preventDefault?.());
+    expect(controller.isOpen()).toBe(true);
+  });
+});
+
 describe("speed dial: opening and closing", () => {
   it("opens and closes on a click of the trigger, and says so to the owner", () => {
     const onOpenChange = vi.fn();

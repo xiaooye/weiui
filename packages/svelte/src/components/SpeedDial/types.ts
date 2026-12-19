@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated da55fe2efc5612e8
+// @generated e606c89f915ca773
 import type { SpeedDialDirection, SpeedDialTriggerMode } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -16,6 +16,7 @@ export interface SpeedDialProps
     | "direction"
     | "trigger"
     | "closeDelay"
+    | "onInteractOutside"
     | "onOpenChange"
     | "icon"
   > {
@@ -37,6 +38,11 @@ export interface SpeedDialProps
    * period for a pointer that strays and comes back.
    */
   closeDelay?: number;
+  /**
+   * Called when a press lands outside the dial (its trigger and its menu). Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
   /** The content of its icon slot. */

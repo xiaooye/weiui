@@ -66,7 +66,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   return (
     <div className="wui-preview">
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)}>
-        <Stack direction="row" gap={3} wrap className="wui-preview__header">
+        <Stack direction="row" gap={3} wrap="wrap" className="wui-preview__header">
           {label && (
             <Text as="span" size="sm" weight="medium" className="wui-preview__label">
               {label}
@@ -78,7 +78,7 @@ export function Preview({ children, code, label, component }: PreviewProps) {
               <TabsTrigger value="code">{t.tabCode}</TabsTrigger>
             </TabsList>
           ) : null}
-          <Stack direction="row" gap={2} wrap className="wui-preview__actions">
+          <Stack direction="row" gap={2} wrap="wrap" className="wui-preview__actions">
             {tab === "preview" && (
               <>
                 <ToggleGroup

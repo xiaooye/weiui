@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a3cea4a4028beb99 -->
+<!-- @generated 94bef9451b2be4c2 -->
 <!--
 @component
 The drawer itself: name it with `aria-label` or `aria-labelledby`.
@@ -59,7 +59,7 @@ onRise(
 );
 </script>
 
-<!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || localOpened) && !topLayer.current}
+<!-- In the top layer the content's own ::backdrop stands for it. -->{#if (root.controller.isOpen() || localOpened) && !topLayer.current && root.controller.isModal()}
   <div {...partProps(root.controller.getOverlayProps())} class="wui-drawer-overlay" {@attach portal(target)}></div>
 {/if}{#if (root.controller.isOpen() || localOpened) && child}
   {@render child({ props: addStyle({ ...partProps(root.controller.getContentProps({ onEscapeKeyDown: askOnEscape(onEscapeKeyDown) }), withListener({ tabindex: "-1", ...rest }, "onkeydown", (event: Event) => {

@@ -33,6 +33,54 @@ export const displayFixtures: Partial<Record<FixtureName, Component>> = {
     </Container>
     <button type="button">After</button>
   `),
+  "grid-layout": fixture(`
+    <Grid :columns="3"><span>E1</span><span>E2</span><span>E3</span></Grid>
+    <Grid :rows="2"><span>F1</span><span>F2</span></Grid>
+    <Grid :columns="2" template-columns="1fr 3fr"><span>T1</span><span>T2</span></Grid>
+    <Grid :rows="2" auto-flow="column"><span>O1</span><span>O2</span><span>O3</span></Grid>
+    <Grid :columns="2" :gap="4" :row-gap="1"><span>P1</span><span>P2</span><span>P3</span></Grid>
+    <Grid :columns="2" :gap="0.5"><span>Q1</span><span>Q2</span></Grid>
+    <Grid :columns="2" :column-gap="1.5"><span>U1</span><span>U2</span></Grid>
+    <Grid :columns="2" auto-rows="60px" justify-items="center" align-items="end">
+      <span>C1</span><GridItem justify-self="start" align-self="start">C2</GridItem>
+    </Grid>
+    <Grid
+      template-columns="50px 50px"
+      template-rows="20px"
+      justify-content="end"
+      align-content="center"
+    ><span>D1</span><span>D2</span></Grid>
+    <Grid :columns="3" auto-rows="30px">
+      <GridItem :column-span="2">S1</GridItem><span>S2</span><GridItem :row-span="2">S3</GridItem>
+      <GridItem column="1 / -1">L1</GridItem><GridItem column="2" :column-span="2">M1</GridItem>
+    </Grid>
+    <Grid :columns="2" template-areas='"head head" "side main"'>
+      <GridItem area="main">N1</GridItem><GridItem area="head">N2</GridItem>
+    </Grid>
+    <div>Before <Grid inline><span>I1</span></Grid> after</div>
+  `),
+  "stack-layout": fixture(`
+    <Stack direction="row" justify-content="space-between">
+      <span>J1</span><span>J2</span><span>J3</span>
+    </Stack>
+    <Stack direction="row-reverse"><span>R1</span><span>R2</span></Stack>
+    <Stack direction="row" wrap="wrap" :gap="4" :row-gap="1">
+      <span>W1</span><span>W2</span><span>W3</span>
+    </Stack>
+    <Stack direction="row" :gap="0.5"><span>H1</span><span>H2</span></Stack>
+    <Stack direction="row" :column-gap="1.5"><span>V1</span><span>V2</span></Stack>
+    <Stack direction="row" align-items="center">
+      <span>C1</span><span>C2</span><StackItem align-self="end">C3</StackItem>
+    </Stack>
+    <Stack direction="row" wrap="wrap" align-content="end"><span>A1</span><span>A2</span></Stack>
+    <Stack direction="row">
+      <StackItem :grow="1">G1</StackItem><StackItem :basis="24">B1</StackItem>
+    </Stack>
+    <Stack direction="row">
+      <StackItem :basis="24" :shrink="0">K1</StackItem><StackItem :basis="24">K2</StackItem>
+    </Stack>
+    <div>Before <Stack direction="row" inline><span>I1</span></Stack> after</div>
+  `),
   "code-forms": fixture(
     `
     <p>Run <Code>npm install</Code> first.</p>

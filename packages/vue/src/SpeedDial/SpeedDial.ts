@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated adf3103bf97806e0
+// @generated dd54d0521fee909b
 import {
   createSpeedDialController,
   type SpeedDialController,
@@ -30,7 +30,6 @@ import { whileOn } from "../binding/when";
 
 export const SpeedDialContext = /* @__PURE__ */ createContext<
   BindingOf<SpeedDialController> & {
-    readonly root: Ref<HTMLElement | null>;
     readonly trigger: Ref<HTMLElement | null>;
     readonly direction: () => SpeedDialDirection;
   }
@@ -62,14 +61,19 @@ export const SpeedDial = /* @__PURE__ */ defineComponent({
      * grace period for a pointer that strays and comes back.
      */
     closeDelay: { type: Number, default: 200 },
+    /**
+     * Called when a press lands outside the dial (its trigger and its menu). Call
+     * `event.preventDefault()` to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
   },
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
   setup(props, { attrs, emit, slots }) {
     const env = useConfig();
     const generatedId = useId();
-    const root = ref<HTMLElement | null>(null);
     const trigger = ref<HTMLElement | null>(null);
+    const root = ref<HTMLElement | null>(null);
     ownerHeld("SpeedDial", props, ["open"]);
     const binding = bindController(
       () =>
@@ -87,7 +91,13 @@ export const SpeedDial = /* @__PURE__ */ defineComponent({
         }),
       (controller) => controller.cancelPending(),
     );
-    SpeedDialContext.provide({ ...binding, root, trigger, direction: () => props.direction });
+    SpeedDialContext.provide({ ...binding, trigger, direction: () => props.direction });
+    useOutsidePress(
+      () => [root.value],
+      binding.controller,
+      () => binding.read().isOpen(),
+      () => props.onInteractOutside,
+    );
     return () => {
       const controller = binding.read();
       return h(
@@ -133,11 +143,6 @@ export const SpeedDialMenu = /* @__PURE__ */ defineComponent({
   setup(props, { attrs, slots }) {
     const root = SpeedDialContext.use("SpeedDialMenu");
     const menu = ref<HTMLElement | null>(null);
-    useOutsidePress(
-      () => [menu.value, root.root.value],
-      root.controller,
-      () => root.read().isOpen(),
-    );
     useOverlayLayer(
       () => root.read().isOpen(),
       () => menu.value,

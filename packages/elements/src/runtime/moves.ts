@@ -56,7 +56,7 @@ export function mover(s: State, moves: Moves | undefined) {
     const back = elementOf(s, moves.b?.(x)) ?? before;
     before = null;
     if (asked((shown ?? content ?? s.h) as Element, moves.ab)) return;
-    if (moves.w) returnFocus(shown as HTMLElement | null, back);
-    else back?.focus();
+    // Core decides, also whether a press outside has taken focus elsewhere for good.
+    returnFocus(shown as HTMLElement | null, back, moves.w === 1);
   };
 }

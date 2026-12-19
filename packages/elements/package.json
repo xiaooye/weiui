@@ -219,6 +219,10 @@
       "types": "./dist/grid.d.ts",
       "import": "./dist/grid.js"
     },
+    "./grid-item": {
+      "types": "./dist/grid-item.d.ts",
+      "import": "./dist/grid-item.js"
+    },
     "./heading": {
       "types": "./dist/heading.d.ts",
       "import": "./dist/heading.js"
@@ -322,6 +326,10 @@
     "./stack": {
       "types": "./dist/stack.d.ts",
       "import": "./dist/stack.js"
+    },
+    "./stack-item": {
+      "types": "./dist/stack-item.d.ts",
+      "import": "./dist/stack-item.js"
     },
     "./stepper": {
       "types": "./dist/stepper.d.ts",

@@ -247,6 +247,19 @@ describe("command palette: open state", () => {
     controller.getOverlayProps().listeners?.click?.({ target: backdrop, currentTarget: backdrop });
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("leaves a press on the backdrop to `interactOutside` where presses outside are reported", () => {
+    const { controller, onOpenChange } = palette({
+      open: () => true,
+      outsideInteraction: "reported",
+    });
+    expect(controller.getOverlayProps().listeners).toBeUndefined();
+    const press = () => new Event("interactoutside", { cancelable: true });
+    controller.interactOutside(press(), (event) => event.preventDefault?.());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    controller.interactOutside(press());
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
 });
 
 describe("command palette: shortcuts", () => {
@@ -325,6 +338,35 @@ describe("command palette: recent commands", () => {
     const { controller } = palette();
     controller.select(items[0] as CommandPaletteItem);
     expect(controller.getState().recent).toEqual([]);
+  });
+});
+
+describe("command palette: not modal", () => {
+  it("is modal by default; with `modal: false` it does not say so, and Escape and a press outside close it", () => {
+    expect(palette().controller.isModal()).toBe(true);
+    const { controller, key } = palette({ modal: false });
+    controller.open();
+    expect(controller.isModal()).toBe(false);
+    expect(controller.getContentProps().attributes?.["aria-modal"]).toBeUndefined();
+    expect(controller.getContentProps().attributes?.role).toBe("dialog");
+    key("Escape");
+    expect(controller.isOpen()).toBe(false);
+    controller.open();
+    controller.interactOutside({});
+    expect(controller.isOpen()).toBe(false);
+  });
+
+  it("asks `onInteractOutside` before a press outside closes it, and stays open when refused", () => {
+    const { controller } = palette();
+    controller.open();
+    const ask = vi.fn((event: WeiUIEvent) => event.preventDefault?.());
+    const event: WeiUIEvent = { defaultPrevented: false };
+    event.preventDefault = () => {
+      event.defaultPrevented = true;
+    };
+    controller.interactOutside(event, ask);
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(controller.isOpen()).toBe(true);
   });
 });
 

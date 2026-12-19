@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3defadb7747c2123 -->
+<!-- @generated aed98d3a2c44b37e -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -17,6 +17,7 @@ import { MenuContentItems, MenuContext } from "./context.ts";
 import { type MenuContentProps } from "./types.ts";
 
 let {
+  onInteractOutside,
   to = "body",
   inline = false,
   children,
@@ -35,6 +36,7 @@ useOutsidePress(
   () => [contentElement],
   root.controller,
   () => root.controller.isOpen(),
+  () => onInteractOutside,
 );
 useFocusFollowsHighlight(
   () => topLayer.known && root.controller.isOpen(),
