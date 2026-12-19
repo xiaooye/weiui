@@ -8,6 +8,7 @@ import {
   catalog,
   childrenOf,
   type DesignNode,
+  type DiagnosticsHandoff,
   type Document,
   type Language,
 } from "@weiui/composer-engine";
@@ -210,9 +211,15 @@ export function fieldFor(node: DesignNode, diagnostic: Diagnostic): string | und
   return undefined;
 }
 
-/** The diagnostics as an agent gets them with the design: the revision they belong to, and each. */
-export function handoffOf(revision: string, diagnostics: readonly Diagnostic[] | null): string {
-  return JSON.stringify({
+/**
+ * The diagnostics as an agent gets them with the design: the revision they belong to, and each with
+ * the six fields the engine's `checkHandoff` reads. `null`: not checked.
+ */
+export function handoffValue(
+  revision: string,
+  diagnostics: readonly Diagnostic[] | null,
+): DiagnosticsHandoff {
+  return {
     revision,
     diagnostics:
       diagnostics?.map(({ code, nodeId, component, part, message, docs }) => ({
@@ -223,5 +230,10 @@ export function handoffOf(revision: string, diagnostics: readonly Diagnostic[] |
         message,
         docs,
       })) ?? null,
-  });
+  };
+}
+
+/** `handoffValue` as the one line of JSON that "Copy for agent" puts in its text. */
+export function handoffOf(revision: string, diagnostics: readonly Diagnostic[] | null): string {
+  return JSON.stringify(handoffValue(revision, diagnostics));
 }

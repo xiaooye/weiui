@@ -34,6 +34,7 @@ const WORDS = {
     apply: "Apply JSON",
     welcome: "Welcome back.",
     refused: "The document was refused; the canvas is unchanged.",
+    sync: "Sync to a folder…",
   },
   zh: {
     composer: "/zh/composer",
@@ -45,6 +46,7 @@ const WORDS = {
     apply: "应用 JSON",
     welcome: "欢迎回来。",
     refused: "文档被拒绝，画布未改动。",
+    sync: "同步到文件夹…",
   },
 } as const;
 type Words = (typeof WORDS)[Locale];
@@ -193,6 +195,26 @@ const STATES: readonly State[] = [
       await selected(scene, words, locale);
       await scene.page.locator('.wc-docbar button[aria-haspopup="menu"]').click(SHORT);
       await expect(scene.page.getByRole("menu")).toBeVisible(SHORT);
+    },
+  },
+  {
+    name: "the design menu with folder sync offered",
+    shows: (scene) => scene.page.locator(".wc-menu-hint"),
+    reach: async (scene, words, locale) => {
+      await scene.memoryFolderPicker();
+      await selected(scene, words, locale);
+      await scene.page.locator('.wc-docbar button[aria-haspopup="menu"]').click(SHORT);
+      await expect(scene.page.getByRole("menuitem", { name: words.sync })).toBeVisible(SHORT);
+    },
+  },
+  {
+    name: "syncing to a folder",
+    shows: (scene) => scene.page.locator(".wc-docbar .wc-sync-stop"),
+    reach: async (scene, words, locale) => {
+      await scene.memoryFolderPicker();
+      await selected(scene, words, locale);
+      await scene.menu(words.sync);
+      await expect(scene.page.locator(".wc-docbar .wc-sync-line")).toBeVisible(SHORT);
     },
   },
   {

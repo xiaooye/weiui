@@ -83,6 +83,8 @@ import {
   setOpen,
 } from "./designs";
 import { handoffOf } from "./diagnostics-model";
+import { pickerOf, SaveSlot, useFolderSync } from "./FolderSync";
+import { type DirectoryPicker, failureOf, isActive, isCancel } from "./folder-sync";
 import {
   addedRoots,
   afterRemoval,
@@ -126,7 +128,10 @@ type Mode = "design" | "preview" | "code" | "json";
 type SaveState = "saved" | "saving" | StoreFailure | "link" | "conflict" | "scratch";
 /** `playground`: the single-component entry (`/playground?component=…`), on a scratch design. */
 export type ComposerEntry = "composer" | "playground";
-type Conflict = Exclude<ReturnType<typeof outsideChange>, { kind: "same" }>;
+/** Another tab changed the open record; or, `file`, the synced folder's file holds another design. */
+type Conflict =
+  | Exclude<ReturnType<typeof outsideChange>, { kind: "same" }>
+  | { kind: "file"; design: Design; file: string };
 const AUTOSAVE_MS = 500;
 const random = () => Math.random().toString(36).slice(2, 8);
 const addable = paletteGroups().flatMap(([, names]) => names);
@@ -241,6 +246,9 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const [dropping, setDropping] = useState(false);
   const [fileIssues, setFileIssues] = useState<readonly Issue[]>([]);
   const picker = useRef<HTMLInputElement>(null);
+  /** The browser's folder picker (Chromium), looked for after the first render. */
+  const [pickFolder, setPickFolder] = useState<DirectoryPicker>();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const buffer = useRef("");
   const changesTitle = useRef<HTMLHeadingElement>(null);
   function switchLanguage() {
@@ -268,6 +276,22 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     () => ({ name: name || f.untitled, ...(theme ? { theme } : {}), document: doc }),
     [name, theme, doc, f.untitled],
   );
+  const sync = useFolderSync({
+    design,
+    result: diagnostics.shown,
+    checkable: mode === "design",
+    words: f.sync,
+    notify,
+    onLoad: (next) => {
+      // The file's design as one step that can be undone; the sync says what happened.
+      commit([{ type: "load", doc: next.document }], { verb: "" });
+      setName(next.name);
+      setNameDraft(next.name);
+      setTheme(next.theme);
+    },
+    onConflict: (next, file) => setConflict({ kind: "file", design: next, file }),
+    onRefused: setFileIssues,
+  });
   const themed = useMemo(() => {
     if (!theme) return undefined;
     const values = themeValuesOf(theme);
@@ -296,6 +320,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   /** Opens `next` as the design on screen, with a fresh history. */
   function show(next: Design, id: string | undefined, state: SaveState) {
     flush();
+    endSync("switched");
     pending.current = undefined;
     setState(openEditor(next.document));
     setExtra([]);
@@ -309,12 +334,18 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     setConflict(undefined);
     if (id && store.current) setOpen(store.current, id);
   }
+  /** Ends folder sync as another design opens: said after what opened it, which is said first. */
+  function endSync(reason: "switched" | "deleted") {
+    const note = sync.stop(reason, true);
+    if (note) window.setTimeout(() => notify((last) => (last ? `${last} ${note}` : note)), 0);
+  }
   const failure = (reason: StoreFailure) => format(f.notSaved, { reason: f.reasons[reason] });
   /** Stores `next` as a new design and opens it; the open design stays when storing fails. */
   function create(next: Design, verb: string) {
     const storage = store.current;
     if (!storage) {
       // Nothing is stored: the new design replaces this one as a step that can be undone.
+      endSync("switched");
       commit([{ type: "load", doc: next.document }], { verb: format(verb, { name: next.name }) });
       setName(next.name);
       setNameDraft(next.name);
@@ -366,6 +397,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     }
     setTrash({ id: docId, name: design.name, text });
     setDocId(undefined);
+    endSync("deleted");
     const next = listDesigns(storage).find((entry) => entry.name !== undefined);
     if (next?.name !== undefined) show(next.design, next.id, "saved");
     else startNew();
@@ -402,6 +434,31 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     }
     setFileIssues([]);
     create(read.design, f.imported);
+  }
+  /** Asks for a folder and syncs the open design with its file there; a cancelled picker changes nothing. */
+  async function syncToFolder() {
+    if (!pickFolder) return;
+    try {
+      await sync.start(await pickFolder({ mode: "readwrite" }));
+    } catch (error) {
+      if (isCancel(error)) return;
+      notify(
+        format(f.sync.stoppedNote, {
+          file: fileNameOf(design.name),
+          reason: f.sync.reasons[failureOf(error)],
+        }),
+      );
+    }
+  }
+  /** The open design kept as a new stored design too, the open one left as it is. */
+  function keepAsCopy() {
+    const storage = store.current;
+    if (!storage) return;
+    const id = freshId(new Set(listDesigns(storage).map((entry) => entry.id)), random);
+    const copy = { ...design, name: format(f.copyName, { name: design.name }) };
+    const result = saveDesign(storage, id, copy);
+    notify(result.ok ? format(f.created, { name: copy.name }) : failure(result.reason));
+    refresh();
   }
   function downloadFile() {
     const file = fileNameOf(design.name);
@@ -447,6 +504,11 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     const storage = store.current;
     const open = conflict;
     setConflict(undefined);
+    if (open?.kind === "file") {
+      if (choice === "copy") keepAsCopy();
+      sync.resolve(choice === "mine" ? "mine" : "theirs");
+      return;
+    }
     if (!storage || !open || !docId) return;
     if (choice === "theirs" && open.kind === "changed") {
       commit([{ type: "load", doc: open.design.document }], { verb: f.useTheirs });
@@ -527,6 +589,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   useEffect(() => {
     if (started.current) return;
     started.current = true;
+    setPickFolder(() => pickerOf(window));
     const storage = openStorage(() => window.localStorage);
     store.current = storage;
     if (solo) {
@@ -1135,7 +1198,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               />
               <Menu>
                 <MenuTrigger asChild>
-                  <Button variant="outline" disabled={!ready}>
+                  <Button ref={menuButton} variant="outline" disabled={!ready}>
                     {f.menu} <span aria-hidden="true">▾</span>
                   </Button>
                 </MenuTrigger>
@@ -1159,6 +1222,21 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                   <MenuItem onSelect={() => setThemeOpen(true)}>{f.theme}</MenuItem>
                   <MenuSeparator />
                   <MenuItem onSelect={downloadFile}>{f.download}</MenuItem>
+                  {pickFolder &&
+                    (isActive(sync.status) ? (
+                      <MenuItem onSelect={() => sync.stop("user")}>{f.sync.stopItem}</MenuItem>
+                    ) : (
+                      <MenuItem
+                        className="wc-menu-hinted"
+                        aria-describedby="wc-sync-hint"
+                        onSelect={() => void syncToFolder()}
+                      >
+                        <span>{f.sync.start}</span>
+                        <span id="wc-sync-hint" className="wc-menu-hint" aria-hidden="true">
+                          {f.sync.startHint}
+                        </span>
+                      </MenuItem>
+                    ))}
                   <MenuItem onSelect={() => picker.current?.click()}>{f.upload}</MenuItem>
                   <MenuItem onSelect={() => void share()}>{f.share}</MenuItem>
                   <MenuItem onSelect={() => void copyForAgent()}>{f.copyForAgent}</MenuItem>
@@ -1189,9 +1267,16 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                 </MenuContent>
               </Menu>
               {ready && (
-                <span className="wc-save" data-state={saving}>
-                  {saveText}
-                </span>
+                <SaveSlot
+                  state={saving}
+                  saveText={saveText}
+                  sync={sync.status}
+                  words={f.sync}
+                  onStop={() => {
+                    sync.stop("user");
+                    menuButton.current?.focus();
+                  }}
+                />
               )}
               {saving === "link" && store.current && (
                 <Button variant="soft" onClick={saveLinkCopy}>
@@ -1314,34 +1399,52 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
           </Dialog>
           <Dialog open={!!conflict} onOpenChange={() => undefined}>
             <DialogContent>
-              <DialogTitle>{f.conflictTitle}</DialogTitle>
+              <DialogTitle>
+                {conflict?.kind === "file" ? f.sync.conflictTitle : f.conflictTitle}
+              </DialogTitle>
               <DialogDescription>
-                {format(
-                  conflict?.kind === "removed"
-                    ? f.conflictRemoved
-                    : conflict?.kind === "unreadable"
-                      ? f.conflictUnreadable
-                      : f.conflictChanged,
-                  { name: design.name },
-                )}
+                {conflict?.kind === "file"
+                  ? format(f.sync.conflictBody, { file: conflict.file, name: design.name })
+                  : format(
+                      conflict?.kind === "removed"
+                        ? f.conflictRemoved
+                        : conflict?.kind === "unreadable"
+                          ? f.conflictUnreadable
+                          : f.conflictChanged,
+                      { name: design.name },
+                    )}
               </DialogDescription>
-              <div className="wc-row wc-dialog-actions">
-                {conflict?.kind === "changed" && (
+              {conflict?.kind === "file" ? (
+                <div className="wc-row wc-dialog-actions">
                   <Button variant="outline" onClick={() => resolve("theirs")}>
-                    {f.useTheirs}
+                    {f.sync.useFile}
                   </Button>
-                )}
-                {conflict?.kind === "unreadable" ? (
-                  <Button onClick={() => resolve("copy")}>{f.keepCopy}</Button>
-                ) : (
-                  <Button onClick={() => resolve("mine")}>{f.keepMine}</Button>
-                )}
-                {conflict?.kind === "removed" && (
-                  <Button variant="ghost" onClick={() => resolve("close")}>
-                    {f.close}
-                  </Button>
-                )}
-              </div>
+                  <Button onClick={() => resolve("mine")}>{f.sync.keepMine}</Button>
+                  {store.current && (
+                    <Button variant="ghost" onClick={() => resolve("copy")}>
+                      {f.sync.keepCopy}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div className="wc-row wc-dialog-actions">
+                  {conflict?.kind === "changed" && (
+                    <Button variant="outline" onClick={() => resolve("theirs")}>
+                      {f.useTheirs}
+                    </Button>
+                  )}
+                  {conflict?.kind === "unreadable" ? (
+                    <Button onClick={() => resolve("copy")}>{f.keepCopy}</Button>
+                  ) : (
+                    <Button onClick={() => resolve("mine")}>{f.keepMine}</Button>
+                  )}
+                  {conflict?.kind === "removed" && (
+                    <Button variant="ghost" onClick={() => resolve("close")}>
+                      {f.close}
+                    </Button>
+                  )}
+                </div>
+              )}
             </DialogContent>
           </Dialog>
           <div className="wc-row wc-bar">

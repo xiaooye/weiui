@@ -333,6 +333,42 @@ export const en = {
       useTheirs: "Use the other tab's version",
       keepMine: "Keep this version",
       keepCopy: "Keep this version as a new design",
+      sync: {
+        start: "Sync to a folder…",
+        startHint:
+          "Keeps this design as a file in a folder you pick, written after each change with its diagnostics, and reads an agent's changes back. For this tab only: a reload ends it.",
+        stopItem: "Stop syncing to the folder",
+        stop: "Stop syncing",
+        syncing: "Synced to {file}",
+        unreadable: "{file} does not read: not synced",
+        conflict: "{file} differs: choose a version",
+        refused: "Not synced: {file} is not a design",
+        stopped: "Sync stopped: {reason}",
+        started:
+          "Syncing to {file} in “{folder}”: each change is written there, and changes made to it are read back.",
+        loaded: "{file} changed in the folder: loaded it. Undo goes back.",
+        broken:
+          "{file} in the folder does not read. The design is unchanged and the file is not written over until it reads again.",
+        recovered: "{file} reads again: syncing.",
+        refusedStart:
+          "{file} in that folder is not a design: it was left as it is, and nothing is synced.",
+        stoppedNote: "Stopped syncing to {file}: {reason}.",
+        reasons: {
+          user: "you stopped it",
+          switched: "another design was opened",
+          deleted: "the design was deleted",
+          removed: "the file was deleted",
+          permission: "the browser may no longer write to the folder",
+          missing: "the folder is gone",
+          full: "the disk is full",
+          other: "the file could not be written",
+        },
+        conflictTitle: "The file in the folder differs",
+        conflictBody: "{file} holds another version of “{name}”. Which version do you keep?",
+        useFile: "Use the file's version",
+        keepMine: "Keep this version",
+        keepCopy: "Use the file's, keep this one as a new design",
+      },
       themeTitle: "Theme",
       themeHint: "Applies to the artboard, the previews and the export, not to the workbench.",
       themeFields: {

@@ -798,6 +798,52 @@
     color: var(--wui-color-destructive);
   }
   /*
+   * With folder sync the slot holds two lines, the save state and the sync state, each cut short
+   * rather than wrapped (the whole text stays the element's, and its title), and Stop syncing beside
+   * them: the slot is as tall as it was, whatever they say.
+   */
+  .wc-save[data-sync] {
+    gap: var(--wui-spacing-2);
+    block-size: var(--wui-size-target, 44px);
+    overflow-wrap: normal;
+  }
+  .wc-save-lines {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    line-height: 1.25;
+  }
+  .wc-save-line {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .wc-save[data-sync="unreadable"] .wc-sync-line,
+  .wc-save[data-sync="conflict"] .wc-sync-line,
+  .wc-save[data-sync="refused"] .wc-sync-line,
+  .wc-save[data-sync="stopped"]:not(
+      [data-reason="user"],
+      [data-reason="switched"],
+      [data-reason="deleted"]
+    )
+    .wc-sync-line {
+    color: var(--wui-color-destructive);
+  }
+  .wc-save .wc-sync-stop {
+    flex: none;
+  }
+  .wc-menu-hinted {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .wc-menu-hint {
+    max-inline-size: 22rem;
+    font-size: 0.8125rem;
+    color: var(--wui-color-muted-foreground);
+    white-space: normal;
+  }
+  /*
    * A file the Composer refused: held at the viewport's bottom until it is closed, wherever the page
    * is scrolled, instead of pushing the workbench down where the design bar is.
    */

@@ -535,6 +535,112 @@ export class Scene {
     return last();
   }
 
+  /**
+   * Whether this browser lets a page write a file of the origin's private file system (OPFS) whole,
+   * by `createWritable`: what folder sync needs of a directory handle.
+   */
+  folderWritable(): Promise<boolean> {
+    return this.page.evaluate(async () => {
+      try {
+        const root = await navigator.storage.getDirectory();
+        const handle = await root.getFileHandle("probe.txt", { create: true });
+        if (typeof handle.createWritable !== "function") return false;
+        const out = await handle.createWritable();
+        await out.write("probe");
+        await out.close();
+        const text = await (await handle.getFile()).text();
+        await root.removeEntry("probe.txt");
+        return text === "probe";
+      } catch {
+        return false;
+      }
+    });
+  }
+  /**
+   * Gives the page a folder picker before it loads: `showDirectoryPicker` hands over the origin's
+   * private file system (OPFS), a real directory handle, instead of the native window no driver can
+   * work. Counts how often it was asked (`__folderPicks`). Lasts for every page the test opens.
+   */
+  async fakeFolderPicker() {
+    await this.page.addInitScript(() => {
+      Reflect.set(window, "__folderPicks", 0);
+      Reflect.set(window, "showDirectoryPicker", async () => {
+        Reflect.set(window, "__folderPicks", Number(Reflect.get(window, "__folderPicks")) + 1);
+        return navigator.storage.getDirectory();
+      });
+    });
+  }
+  /**
+   * Gives the page, before it loads, a folder picker that hands over a folder held in the page's
+   * memory: what folder sync needs of a directory handle, in any browser (for a state to scan, not
+   * for what a real file system does).
+   */
+  async memoryFolderPicker() {
+    await this.page.addInitScript(() => {
+      const files = new Map<string, { text: string; at: number }>();
+      const missing = () => new DOMException("No such file", "NotFoundError");
+      const file = (name: string) => ({
+        kind: "file",
+        name,
+        getFile: async () => {
+          const held = files.get(name);
+          if (!held) throw missing();
+          return new File([held.text], name, { lastModified: held.at });
+        },
+        createWritable: async () => {
+          let buffer = "";
+          return {
+            write: async (data: string) => {
+              buffer += data;
+            },
+            close: async () => {
+              files.set(name, { text: buffer, at: Date.now() });
+            },
+            abort: async () => undefined,
+          };
+        },
+      });
+      const folder = {
+        kind: "directory",
+        name: "memory",
+        getFileHandle: async (name: string, options?: { create?: boolean }) => {
+          if (!files.has(name) && !options?.create) throw missing();
+          return file(name);
+        },
+      };
+      Reflect.set(window, "showDirectoryPicker", async () => folder);
+    });
+  }
+  /** The text of `name` in the picked folder (OPFS), or `null` when there is no such file. */
+  folderText(name: string): Promise<string | null> {
+    return this.page.evaluate(async (name) => {
+      const root = await navigator.storage.getDirectory();
+      try {
+        return await (await (await root.getFileHandle(name)).getFile()).text();
+      } catch {
+        return null;
+      }
+    }, name);
+  }
+  /** Writes `text` as `name` in the picked folder, whole, as an agent's tool would. */
+  async writeFolder(name: string, text: string) {
+    await this.page.evaluate(
+      async ([name, text]) => {
+        const root = await navigator.storage.getDirectory();
+        const out = await (await root.getFileHandle(name, { create: true })).createWritable();
+        await out.write(text);
+        await out.close();
+      },
+      [name, text] as const,
+    );
+  }
+  /** Deletes `name` from the picked folder. */
+  async removeFolderFile(name: string) {
+    await this.page.evaluate(async (name) => {
+      await (await navigator.storage.getDirectory()).removeEntry(name);
+    }, name);
+  }
+
   /** Switches the runtime of the Preview and Code views by its button. */
   async runtime(name: RuntimeName) {
     const button = this.bar.getByRole("button", { name, exact: true });
