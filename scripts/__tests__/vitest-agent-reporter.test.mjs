@@ -11,6 +11,7 @@ import {
   firstLine,
   ROOT,
   rerunCommand,
+  setupFailureLine,
   specEntry,
   summaryLine,
   truncate,
@@ -178,4 +179,89 @@ test("a passing run is one line: counts, seconds, the three slowest files", () =
     }),
     /"result":"failed".*"failed":1/,
   );
+});
+
+test("a run with no file that passes says so, apart from one that ran", () => {
+  const line = JSON.parse(
+    summaryLine({
+      packageName: "p",
+      files: 0,
+      tests: 0,
+      seconds: 0,
+      slowest: [],
+      failed: 0,
+      errors: 0,
+    }),
+  );
+  assert.equal(line.result, "passed");
+  assert.equal(line.note, "no test file ran");
+  const ran = JSON.parse(
+    summaryLine({
+      packageName: "p",
+      files: 3,
+      tests: 9,
+      seconds: 1,
+      slowest: [],
+      failed: 0,
+      errors: 0,
+    }),
+  );
+  assert.equal(ran.note, undefined);
+});
+
+test("a non-zero exit with no failure recorded is a failed setup, with the reason and the rerun", () => {
+  const stderr = [
+    "",
+    "\u001b[31m⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯\u001b[39m",
+    "Error: Failed to load url ./setup.ts. Does the file exist?",
+    " ❯ loadGlobalSetupFile node_modules/vitest/dist/x.js:9280:12",
+    "Serialized Error: { code: 'ERR_LOAD_URL' }",
+    "⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯",
+  ].join("\n");
+  const line = JSON.parse(
+    setupFailureLine({
+      packageName: "@weiui/core",
+      packageDir: "packages/core",
+      code: 1,
+      stderr,
+      args: ["src/a.test.ts", "-t", "a b"],
+    }),
+  );
+  assert.deepEqual(line, {
+    guard: "vitest",
+    result: "failed",
+    phase: "setup",
+    package: "@weiui/core",
+    exit: 1,
+    reason: "Error: Failed to load url ./setup.ts. Does the file exist?",
+    stderr: [
+      "Error: Failed to load url ./setup.ts. Does the file exist?",
+      "Serialized Error: { code: 'ERR_LOAD_URL' }",
+    ],
+    rerun: 'cd packages/core && node ../../scripts/vitest-guard.mjs src/a.test.ts -t "a b"',
+  });
+});
+
+test("an exit after files ran, with only a pass reported, is phase run; no stderr still gives a reason", () => {
+  const line = JSON.parse(
+    setupFailureLine({
+      packageName: "p",
+      packageDir: "packages/core",
+      code: 1,
+      stderr: "",
+      reported: summaryLine({
+        packageName: "p",
+        files: 4,
+        tests: 9,
+        seconds: 1,
+        slowest: [],
+        failed: 0,
+        errors: 0,
+      }),
+    }),
+  );
+  assert.equal(line.phase, "run");
+  assert.equal(line.files, 4);
+  assert.equal(line.stderr, undefined);
+  assert.match(line.reason, /exit code 1/);
 });

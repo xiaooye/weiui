@@ -42,6 +42,7 @@
     "check:size": "node scripts/check-size.mjs",
     "check:treeshake": "node scripts/check-treeshake.mjs",
     "size:update": "node scripts/check-size.mjs --write && node scripts/check-treeshake.mjs --write",
+    "size:raise": "node scripts/check-size.mjs --write --raise && node scripts/check-treeshake.mjs --write --raise",
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "check:generated": "node scripts/check-generated.mjs",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",

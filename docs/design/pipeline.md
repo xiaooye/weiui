@@ -207,7 +207,13 @@ Outside CI, with no `--reporter` and no `WUI_TEST_OUTPUT=human`, the guard print
 
 and a failing one prints one JSON line per failure (on stderr), then that line with `"result":"failed","failed":N`. A failure has `package`, `file`, `test`, `scenario` (`Component/id`: each runtime's harness tags the test with `tagScenario`), `component`, `message` (the first line, 500 characters at most: a scenario's message carries the accessibility tree), `expected` / `actual` (300 characters), `at` (`file:line`: the test file's frame, else the scenario's, else the first of the repository's own), `spec` and `facts` (the specification entry and Core's facts, when the scenario is registered there) and `rerun` (`cd packages/elements && node ../../scripts/vitest-guard.mjs <file> -t "<the test's name>"`). `--json-out=<file>` writes all of it, with every file's time, in any mode. CI is unchanged (Vitest's default reporter).
 
+A run that exits non-zero before any test (a `globalSetup` that throws, a config that does not load, an option Vitest does not know) used to print `"result":"passed","files":0`: the reporter's line is now held until the exit code is known (`agent-state.json` in the guard's scratch directory), and such a run prints `{"guard":"vitest","result":"failed","phase":"setup","exit":1,"reason":…,"stderr":[the last lines],"rerun":…}` on stderr (`phase` is `run` when files had run). A filter that matches no file and exits 0 stays `passed`, with `"note":"no test file ran"`.
+
 Output of all twelve packages' runs, all passing: **1173 lines, 88.5 kB** with Vitest's default reporter; **18 lines, 3.4 kB** now (12 summary lines; the other six are Node's `localStorage` warning, printed before too).
+
+### Size budgets: all, or only the lines over
+
+`pnpm size:update` rewrites every budget of `scripts/baselines/size.txt` (and of `treeshake.txt`) to today's size plus 5% (plus 3% for the tree-shaking ones), including the lines that were within their budget. `pnpm size:raise` (`check-size.mjs --write --raise`, then the same flag of `check-treeshake.mjs`) changes only the lines over their budget, by the same rule, keeps every other line and the order, adds new entry points, removes gone ones, and prints each change (`old → new B (measured N B)`); the logic is `scripts/lib/size-budgets.mjs`.
 
 ### Which tests cover a file
 

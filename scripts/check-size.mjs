@@ -6,13 +6,18 @@
 //
 //   node scripts/check-size.mjs           compare with the budgets (after a build)
 //   node scripts/check-size.mjs --write   set each budget to today's size plus 5%
+//   node scripts/check-size.mjs --write --raise   change only the budgets that are over: each such
+//                                         line gets today's size plus 5%, the rest stay as they are
+//                                         (new entry points are added, gone ones removed)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { root, unpacked } from "./lib/assembled.mjs";
+import { describeChanges, raiseOver, writeAll } from "./lib/size-budgets.mjs";
 
 const budgetFile = join(root, "scripts", "baselines", "size.txt");
-const write = process.argv.includes("--write");
+const raise = process.argv.includes("--raise");
+const write = process.argv.includes("--write") || raise;
 
 /** The file an `exports` entry runs or serves: its `import`/`default` JavaScript, or a stylesheet. */
 function fileOf(entry) {
@@ -57,11 +62,18 @@ for (const pkg of unpacked("size")) {
 }
 
 if (write) {
-  const lines = [...sizes].map(
-    ([label, bytes]) => `${label}\t${Math.ceil((bytes * 1.05) / 100) * 100}`,
-  );
-  writeFileSync(budgetFile, `${lines.join("\n")}\n`);
-  console.log(`Size budgets written for ${sizes.size} entry points.`);
+  const old = existsSync(budgetFile) ? readFileSync(budgetFile, "utf8") : "";
+  const result = raise ? raiseOver(sizes, old) : writeAll(sizes, old);
+  writeFileSync(budgetFile, result.text);
+  if (raise) {
+    for (const line of describeChanges(result)) console.log(line);
+    console.log(
+      `Size budgets raised: ${result.changes.length} changed, ${result.removed.length} removed.`,
+    );
+  } else {
+    for (const label of result.removed) console.log(`${label}: removed, the entry point is gone`);
+    console.log(`Size budgets written for ${sizes.size} entry points.`);
+  }
   process.exit(0);
 }
 

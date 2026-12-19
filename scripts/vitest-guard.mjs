@@ -17,13 +17,15 @@
 //
 // Run from the package directory (as the package's `test` script does).
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { setupFailureLine } from "./lib/vitest-agent-reporter.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const repository = dirname(here);
 const windows = process.platform === "win32";
 
 let limit = 900;
@@ -55,6 +57,8 @@ function vitestEntry() {
 
 const scratch = mkdtempSync(join(tmpdir(), "wui-vitest-"));
 const progress = join(scratch, "progress.jsonl");
+// The agent reporter leaves its summary line here; the guard prints it once the exit code is known.
+const state = join(scratch, "agent-state.json"); // beside `progress`: the reporter finds it there
 const reporter = pathToFileURL(join(here, "lib", "vitest-progress-reporter.mjs")).href;
 // What is printed: Vitest's own reporter in CI, when the run names a `--reporter`, or with
 // WUI_TEST_OUTPUT=human; otherwise the agent's (`lib/vitest-agent-reporter.mjs`): one line for a
@@ -72,7 +76,8 @@ const child = spawn(
   process.execPath,
   [vitestEntry(), "run", ...rest, ...reporters, `--reporter=${reporter}`],
   {
-    stdio: "inherit",
+    // Outside human output the guard keeps the tail of stderr, for a failure before any test.
+    stdio: ["inherit", "inherit", human ? "inherit" : "pipe"],
     detached: !windows,
     env: {
       ...process.env,
@@ -82,6 +87,43 @@ const child = spawn(
     },
   },
 );
+
+let stderrTail = "";
+child.stderr?.on("data", (chunk) => {
+  process.stderr.write(chunk);
+  stderrTail = `${stderrTail}${chunk}`.slice(-16384);
+});
+
+/**
+ * What the agent's reporter left: a passing run's line is printed here, once the exit code is
+ * known; a run that exits non-zero without the reporter having recorded a failure prints a
+ * `"result":"failed"` line instead (a `globalSetup` that throws, a config that does not load).
+ */
+function reportExit(code) {
+  if (human) return;
+  const held = existsSync(state) ? readFileSync(state, "utf8") : undefined;
+  if (code === 0) {
+    if (held !== undefined) console.log(held);
+    return;
+  }
+  // The reporter already printed its failures and its own "failed" line.
+  if (held !== undefined && JSON.parse(held).result === "failed") return;
+  const cwd = process.cwd();
+  const packageDir = relative(repository, cwd).replaceAll("\\", "/") || ".";
+  const manifest = join(cwd, "package.json");
+  const line = setupFailureLine({
+    packageName: existsSync(manifest)
+      ? JSON.parse(readFileSync(manifest, "utf8")).name
+      : packageDir,
+    packageDir,
+    code: code ?? 1,
+    stderr: stderrTail,
+    args: rest,
+    reported: held,
+  });
+  console.error(line);
+  if (jsonOut) writeFileSync(resolve(jsonOut), `${JSON.stringify(JSON.parse(line), null, 2)}\n`);
+}
 
 function events() {
   if (!existsSync(progress)) return [];
@@ -168,11 +210,21 @@ const watch = setInterval(() => {
   );
 }, 1000);
 
-child.on("exit", (code, signal) => {
+child.on("exit", async (code, signal) => {
   clearInterval(watch);
   const left = sweep();
+  if (hung) {
+    rmSync(scratch, { recursive: true, force: true });
+    process.exit(124);
+  }
+  // The last of stderr may still be on its way; a worker holding the pipe open cannot hold us.
+  if (child.stderr && !child.stderr.readableEnded)
+    await new Promise((done) => {
+      child.stderr.once("end", done);
+      setTimeout(done, 2000).unref();
+    });
+  reportExit(code);
   rmSync(scratch, { recursive: true, force: true });
-  if (hung) process.exit(124);
   if (left > 0) {
     console.error(JSON.stringify({ guard: "vitest", result: "leftover-workers", ended: left }));
     process.exit(code === 0 ? 125 : (code ?? 1));

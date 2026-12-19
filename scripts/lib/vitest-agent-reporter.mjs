@@ -1,6 +1,8 @@
 // The test run's result for an agent to read (`scripts/vitest-guard.mjs` uses it unless the run is
 // in CI, names a `--reporter`, or sets WUI_TEST_OUTPUT=human): a run that passes prints one line;
-// a run that fails prints one JSON line per failure, then that line. Each failure names its package,
+// a run that fails prints one JSON line per failure, then that line; a run that exits non-zero with
+// no failure recorded (a `globalSetup` that throws, a config that does not load) prints
+// `"result":"failed","phase":"setup"` with the reason and the last lines of stderr. Each failure names its package,
 // file, test, behavior scenario and component, the assertion's first line, what was expected and
 // what came, where it failed, the component's specification entry, and the command that reruns it
 // alone. WUI_VITEST_JSON_OUT=<file> (the guard's `--json-out=<file>`) writes the whole result there
@@ -159,7 +161,58 @@ export function summaryLine({ packageName, files, tests, seconds, slowest, faile
   };
   if (failed > 0) result.failed = failed;
   if (errors > 0) result.errors = errors;
+  // A run that found no file is still a pass (a filter that matched nothing), but not one that ran.
+  if (files === 0 && failed === 0 && errors === 0) result.note = "no test file ran";
   return JSON.stringify(result);
+}
+
+/** How many lines of the run's stderr a failure before any test keeps, and how long each may be. */
+export const TAIL_LINES = 8;
+export const TAIL_LIMIT = 300;
+
+/** Lines worth reading from a stderr: no colour codes, no blanks, no `⎯⎯⎯` rules, no stack frames. */
+function readable(stderr) {
+  return String(stderr ?? "")
+    .replace(ESCAPES, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !/^⎯+( .* ⎯+)?$/.test(line))
+    .filter((line) => !/^(?:❯|at)\s/.test(line));
+}
+
+/**
+ * The line for a run that ended with a non-zero exit code while the reporter recorded no failure
+ * (a `globalSetup` that throws, a config that does not load, an option Vitest does not know, a
+ * threshold): `"result":"failed"`, `phase` (`setup` when no file ran, else `run`), the exit code, the
+ * reason (the first line of stderr that names an error, else its first line), the last lines of
+ * stderr and the command that reruns it. `reported` is the summary the reporter held back, if any.
+ */
+export function setupFailureLine({ packageName, packageDir, code, stderr, args = [], reported }) {
+  const lines = readable(stderr);
+  const reason =
+    lines.find((line) => /(?:\w*Error\b|\bfailed\b|\bCannot\b|\bUnknown\b|ERR_)/.test(line)) ??
+    lines[0];
+  const files = reported === undefined ? 0 : (JSON.parse(reported).files ?? 0);
+  const guard = slash(relative(join(ROOT, packageDir), join(ROOT, "scripts", "vitest-guard.mjs")));
+  const quoted = args.map((arg) => (/^[\w./=:@,-]+$/.test(arg) ? arg : shellQuote(arg)));
+  const result = {
+    guard: "vitest",
+    result: "failed",
+    phase: files === 0 ? "setup" : "run",
+    package: packageName,
+    exit: code,
+    reason: truncate(
+      reason ?? `exit code ${code} with nothing on stderr (see the output above)`,
+      MESSAGE_LIMIT,
+    ),
+    stderr:
+      lines.length === 0 ? undefined : lines.slice(-TAIL_LINES).map((l) => truncate(l, TAIL_LIMIT)),
+    files: files > 0 ? files : undefined,
+    rerun: `cd ${packageDir} && node ${guard}${quoted.map((arg) => ` ${arg}`).join("")}`,
+  };
+  return JSON.stringify(
+    Object.fromEntries(Object.entries(result).filter(([, value]) => value !== undefined)),
+  );
 }
 
 function readTexts(root) {
@@ -244,6 +297,13 @@ export default class AgentReporter {
       );
     if (process.env.WUI_VITEST_AGENT_PRINT !== "1") return;
     for (const failure of failures) process.stderr.write(`${JSON.stringify(failure)}\n`);
-    (failures.length > 0 ? process.stderr : process.stdout).write(`${summary}\n`);
+    // The guard's scratch directory is where WUI_VITEST_PROGRESS points; the state file sits beside it.
+    const progress = process.env.WUI_VITEST_PROGRESS;
+    const state = progress ? join(dirname(progress), "agent-state.json") : undefined;
+    if (state) writeFileSync(state, summary);
+    // A pass is held for the guard (`agent-state.json`), which knows the exit code: it prints
+    // the line when the run exits 0, and says "failed" when it does not.
+    if (failures.length > 0) process.stderr.write(`${summary}\n`);
+    else if (!state) process.stdout.write(`${summary}\n`);
   }
 }
