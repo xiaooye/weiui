@@ -477,3 +477,15 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 跑了的：脚本测试 56 条；Biome `Checked 3175 files`、无 `Found`；`pnpm check:changed --no-browser` 6 分 57 秒，20 步里该跑的全部通过（缓存第一次都是未命中）。
 - 探针（主会话要求）：给 `packages/composer-engine/src/issues.ts` 加一行注释再跑，`check:fixtures` 显示 `cache miss (4 changed: (build @weiui/composer-engine), …)`，没有误命中；之后还原。同一次还看到：只改引擎一行注释，读发布包的 6 项都因 `tarballs/index.json` 和注册表的 `index.json` 变了而重跑（主会话已知，注册表里的时间戳，它在去掉）。
 - 记一处环境事实：这台机器 `pnpm` 不在 PATH 上，`apps/docs/playwright.config.ts` 用 `pnpm dev` 起服务器会直接失败（0 条测试执行）；跑文档站端到端要先自己起开发服务器（`npx --yes pnpm@10.33.0 dev --port <端口> --hostname 127.0.0.1`），Playwright 会复用它。
+
+### 文档站收尾：码表改用 Core 的、同步两处修正、端到端预热（2026-12-19）
+
+- 子代理：1 个 Opus（139 次调用、21.6 万）。只动文档站。
+- 诊断码：`diagnostics-model.ts` 手写的 `CHECK_CODES` / `InspectCode` / `INSPECT_CODES` 删掉，改用 `@weiui/core/inspect` 导出的 `INSPECT_CHECK_CODES` 等。
+- 文件夹同步：(a) `readingOf` 按整份设计比（`sameDesign`），只改了名字或主题的文件也载入；撤销历史只记文档，所以“从文件载入”这一步另记前后的名字和主题，撤销 / 重做时一起换回。(b) 因切换或删除设计而停止时状态直接变“关”，不再把“已停止同步到 X.json”留在另一份设计上；其余原因的停止在当前设计下照旧显示。
+- 按钮：去掉了 `composer-a11y`、`composer-diagnostics`、`composer-sync` 里为绕开 `iconOnly` 被拉大而写的三处 `align: "start"`。“只有图标又没有名字的 Button 报 WUI103”的新判定没有带来新诊断：模板和工作台界面里没有这样的按钮。
+- 预热：`composer-scene.ts` 里每个工作进程一次的自动夹具，访问九个路由（中英文 `/composer`、`/playground?component=Button`，`/composer/summaries.json`，`/composer-preview/{react,vue,svelte,elements}.html`），生产模式跳过；冷启动约 50 秒，之后每个进程 11–25 秒。另查到页面错误的第二个来源：测试在页面还在加载站点搜索面板的代码块时就跳走，于是 `loaded()` / `openTall` 里等到没有 `script[data-webpack]` 再继续（最多等 30 秒；机器很忙时这一等待自己超时过两次）。
+- 新测试：四端预览里带前后图标的 Button 名字都只有 `Save`、图标都在 `aria-hidden` 的包裹里、Elements 的代码里有 `slot="start-icon"`（四端一致）；页面滚到中间、用滚动关闭“子项对齐”弹层后 `scrollY` 不变（三个浏览器都是 413 → 206 → 206），键盘打开后按 Esc 焦点回到触发按钮。`press()` 留着（它绕开的是 Playwright 的滚动）。
+- 我复核时跑的：Biome `Checked 3175 files`、无 `Found`；豁免 25；文档站类型检查 0 错；单元测试 50 个文件 485 条通过；经防护脚本，十二个 `composer-*.spec.ts` 在 Chromium（3.0 分）、Firefox（3.8 分）、WebKit（7.8 分）上各 150 条通过、页面错误 0。子代理自己的整轮：Chromium 两遍全过，WebKit 第一遍红一条（下面的焦点问题，测试改成键盘打开）后全过，Firefox 三遍里前两遍各有失败（一遍 1 条、一遍 3 条：两条超时在新加的等待上、一条纯键盘搭建超过 90 秒，当时机器很忙），第三遍全过。没跑：各包的测试和整仓构建（只动了文档站）。
+- 没查清的一处（已进路线图）：`composer-sync` 第一条在 Firefox 并行时约 1/15 失败，替身选择器在、菜单里却没有入口。
+- 转给主会话判断的一处：WebKit 里用鼠标点开浮层再按 Esc，焦点不回到触发按钮——WebKit 点按钮不给它焦点，Core 把焦点还给“打开时有焦点的元素”，那时是 `body`。

@@ -124,6 +124,8 @@ import { type CommitOptions, Workbench } from "./Workbench";
 const targets = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" };
 const extensions = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
 type Mode = "design" | "preview" | "code" | "json";
+/** What a design is besides its document. */
+type Titled = Pick<Design, "name" | "theme">;
 /** Where the open design stands against the browser's storage; `scratch` in the playground. */
 type SaveState = "saved" | "saving" | StoreFailure | "link" | "conflict" | "scratch";
 /** `playground`: the single-component entry (`/playground?component=…`), on a scratch design. */
@@ -236,6 +238,13 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const saved = useRef<Design | undefined>(undefined);
   /** The pending autosave, run at once before the open design changes or the page goes. */
   const pending = useRef<(() => void) | undefined>(undefined);
+  /**
+   * The name and theme a load from the synced file changed, by the document it put on screen: the
+   * history holds documents only, so undo and redo of that step put these back too.
+   */
+  const retitled = useRef(new WeakMap<Editor["doc"], { before: Titled; after: Titled }>());
+  /** The editor the last `commit` put on screen. */
+  const committed = useRef<Editor | undefined>(undefined);
   const [trash, setTrash] = useState<{ id: string; name: string; text: string }>();
   const [conflict, setConflict] = useState<Conflict>();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -283,11 +292,16 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     words: f.sync,
     notify,
     onLoad: (next) => {
-      // The file's design as one step that can be undone; the sync says what happened.
-      commit([{ type: "load", doc: next.document }], { verb: "" });
-      setName(next.name);
-      setNameDraft(next.name);
-      setTheme(next.theme);
+      // The file's design as one step that can be undone, its name and theme with it (the file may
+      // change only those); the sync says what happened.
+      const before = { name, theme };
+      if (commit([{ type: "load", doc: next.document }], { verb: "" })) return;
+      if (committed.current)
+        retitled.current.set(committed.current.doc, {
+          before,
+          after: { name: next.name, theme: next.theme },
+        });
+      retitle(next);
     },
     onConflict: (next, file) => setConflict({ kind: "file", design: next, file }),
     onRefused: setFileIssues,
@@ -313,6 +327,12 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const code = made.code ?? "";
   const unexportable = made.issues ?? [];
 
+  /** Puts `next`'s name and theme on screen. */
+  function retitle(next: Titled) {
+    setName(next.name);
+    setNameDraft(next.name);
+    setTheme(next.theme);
+  }
   const refresh = () => {
     if (store.current) setEntries(listDesigns(store.current));
   };
@@ -774,6 +794,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
       ? picked.slice(1)
       : extra.filter((id) => id !== next.selected && nodeOf(next.doc, id));
     setState(next);
+    committed.current = next;
     setExtra(others);
     say(next, options.verb ?? verbs[list[0]?.type ?? "select"] ?? "", others.length + 1);
     return undefined;
@@ -786,6 +807,14 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
       return;
     }
     setState(next);
+    // A load from the synced file: its name and theme go back and forth with it.
+    const titles =
+      command.type === "undo"
+        ? retitled.current.get(state.doc)?.before
+        : command.type === "redo"
+          ? retitled.current.get(next.doc)?.after
+          : undefined;
+    if (titles) retitle(titles);
     say(
       next,
       command.type === "undo" ? t.undone : command.type === "redo" ? t.redone : t.selected,

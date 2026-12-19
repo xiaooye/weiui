@@ -215,6 +215,59 @@ test.describe("Preview", () => {
     }
   });
 
+  // A Button's icons are its decoration: every runtime wraps each in an element hidden from
+  // assistive technology, so the button is named by its words alone. Elements' code puts them in
+  // the button's marked slots (its runtime takes only marked children there).
+  test("a button's icons are hidden in all four runtimes; its name is its words", async ({
+    scene,
+  }) => {
+    await scene.openCopy({
+      version: "1.1",
+      locale: "en",
+      root: "root",
+      nodes: [
+        { id: "root", component: "Stack", props: { gap: 4 }, children: ["save"] },
+        {
+          id: "save",
+          component: "Button",
+          props: { startIcon: "★", endIcon: "→" },
+          children: "Save",
+        },
+      ],
+    });
+    await scene.mode("Preview");
+    for (const runtime of RUNTIMES) {
+      await scene.runtime(runtime);
+      const frame = scene.preview(runtime);
+      await expect(frame.locator("#preview")).toContainText("Save", { timeout: 15000 });
+      const button = frame.locator("#preview").getByRole("button");
+      await expect(button, `${runtime}: one button`).toHaveCount(1);
+      await expect(button, `${runtime}: the button's name`).toHaveAccessibleName("Save");
+      // Where each icon's text is: inside an element of the button marked aria-hidden.
+      const icons = await button.evaluate((element) =>
+        ["★", "→"].map((glyph) => {
+          const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+            if (!text.textContent?.includes(glyph)) continue;
+            const hidden = text.parentElement?.closest('[aria-hidden="true"]');
+            return hidden && hidden !== element && element.contains(hidden)
+              ? `${glyph} in <${hidden.localName}>`
+              : `${glyph} not hidden`;
+          }
+          return `${glyph} missing`;
+        }),
+      );
+      expect(icons, `${runtime}: the icons`).toEqual([
+        expect.stringMatching(/^★ in </),
+        expect.stringMatching(/^→ in </),
+      ]);
+    }
+    await scene.mode("Code");
+    await scene.runtime("Elements");
+    await expect.poll(() => scene.code.inputValue(), SHORT).toContain('slot="start-icon"');
+    expect(await scene.code.inputValue()).toContain('slot="end-icon"');
+  });
+
   // A Text node that holds only its words is not an empty container (`emptyTargets` in `model.ts`):
   // it gets no 44 px drop target, so it is as tall as every runtime draws it (24 px) and so is the
   // stack around it.

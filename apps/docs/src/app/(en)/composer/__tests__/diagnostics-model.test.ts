@@ -1,16 +1,14 @@
 import { createDocument, type Document } from "@weiui/composer-engine";
 import { DIAGNOSTIC_CODES } from "@weiui/core";
-import { inspect } from "@weiui/core/inspect";
+import { INSPECT_CHECK_CODES, INSPECT_CODES, inspect } from "@weiui/core/inspect";
 import { describe, expect, it } from "vitest";
 import { messagesOf } from "../../../../i18n";
 import {
-  CHECK_CODES,
   closedLayers,
   type Diagnosed,
   diagnose,
   fieldFor,
   handoffOf,
-  INSPECT_CODES,
   inside,
   ofRevision,
   type Problem,
@@ -186,9 +184,9 @@ describe("the codes", () => {
       }
     }
     expect(INSPECT_CODES).toEqual(["WUI102", "WUI103", "WUI104", "WUI108"]);
-    expect(Object.keys(messagesOf("zh").composer.diagnostics.codes).sort()).toEqual([
-      ...INSPECT_CODES,
-    ]);
+    expect(Object.keys(messagesOf("zh").composer.diagnostics.codes).sort()).toEqual(
+      [...INSPECT_CODES].sort(),
+    );
   });
 });
 
@@ -233,11 +231,19 @@ describe("the field that fixes a problem", () => {
     docs: "",
   });
   it("is the label written as aria-label, or the node's text", () => {
-    expect(fieldFor(of("email"), diagnostic(CHECK_CODES.label, "Input"))).toBe("wc-field-label");
-    expect(fieldFor(of("close"), diagnostic(CHECK_CODES.name, "Button"))).toBe("wc-content");
+    expect(fieldFor(of("email"), diagnostic(INSPECT_CHECK_CODES.label, "Input"))).toBe(
+      "wc-field-label",
+    );
+    expect(fieldFor(of("close"), diagnostic(INSPECT_CHECK_CODES.name, "Button"))).toBe(
+      "wc-content",
+    );
   });
   it("is none for a problem no name fixes, or another component's", () => {
-    expect(fieldFor(of("close"), diagnostic(CHECK_CODES.trigger, "Tooltip"))).toBeUndefined();
-    expect(fieldFor(of("close"), diagnostic(CHECK_CODES.overlay, "Dialog"))).toBeUndefined();
+    expect(
+      fieldFor(of("close"), diagnostic(INSPECT_CHECK_CODES.trigger, "Tooltip")),
+    ).toBeUndefined();
+    expect(
+      fieldFor(of("close"), diagnostic(INSPECT_CHECK_CODES.overlay, "Dialog")),
+    ).toBeUndefined();
   });
 });

@@ -76,6 +76,17 @@ export type SyncStatus =
   /** The file there was not a design: it was left alone and syncing did not begin. */
   | { readonly kind: "refused"; readonly file: string };
 
+/**
+ * Reasons that come with another design opening (the open one switched away from, or deleted): the
+ * stop is said with what opened it, and no status of it stays on the next design.
+ */
+export const leavesDesign = (reason: StopReason): boolean =>
+  reason === "switched" || reason === "deleted";
+
+/** The status once syncing of `file` ends for `reason`. */
+export const stoppedStatus = (file: string, reason: StopReason): SyncStatus =>
+  leavesDesign(reason) ? { kind: "off" } : { kind: "stopped", file, reason };
+
 /** Syncing is on: the file is watched (and, unless it does not read or is in dispute, written). */
 export const isActive = (status: SyncStatus): boolean =>
   status.kind === "syncing" || status.kind === "unreadable" || status.kind === "conflict";
@@ -104,9 +115,10 @@ export type Reading =
   | { readonly kind: "stop"; readonly reason: "removed" };
 
 /**
- * Nothing, when the text is what this tab wrote, or holds the document on screen (its diagnostics
- * or its layout may differ, the design does not). Another document: loaded when nothing was changed
- * here since the two last agreed, else the person chooses. A file that does not read is refused,
+ * Nothing, when the text is what this tab wrote, or holds the design on screen (its diagnostics or
+ * its layout may differ, the design does not). Another design — another document, or only another
+ * name or theme: loaded when nothing was changed here since the two last agreed, else the person
+ * chooses. A file that does not read is refused,
  * never loaded and never written over.
  */
 export function readingOf(text: string | undefined, synced: Synced, current: Design): Reading {
@@ -114,7 +126,7 @@ export function readingOf(text: string | undefined, synced: Synced, current: Des
   if (text === synced.text) return { kind: "none" };
   const { design, issues } = parseDesign(text);
   if (!design) return { kind: "refuse", issues };
-  if (revisionOf(design.document) === revisionOf(current.document)) return { kind: "none" };
+  if (sameDesign(design, current)) return { kind: "none" };
   if (!sameDesign(current, synced.base)) return { kind: "conflict", design, text };
   return { kind: "load", design, text };
 }

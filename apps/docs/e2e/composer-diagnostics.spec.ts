@@ -21,7 +21,6 @@ const FLAWED: Design = {
       id: "close",
       component: "Button",
       props: { iconOnly: true, variant: "ghost" },
-      layout: { align: "start" },
     },
     { id: "email", component: "Input", props: { placeholder: "Email" } },
     { id: "save", component: "Button", children: "Save" },

@@ -12,26 +12,17 @@ import {
   type Document,
   type Language,
 } from "@weiui/composer-engine";
-import { type DiagnosticCode, diagnosticDocsPath } from "@weiui/core";
-import type { InspectedPart, InspectProblem } from "@weiui/core/inspect";
+import { diagnosticDocsPath } from "@weiui/core";
+import {
+  INSPECT_CHECK_CODES,
+  INSPECT_CODES,
+  type InspectCode,
+  type InspectProblem,
+} from "@weiui/core/inspect";
 import { localizePath } from "../../../i18n/config";
 import { editsText, nodeOf } from "./model";
 
-/**
- * The code each kind of check of Core's `inspect` reports. Its keys are Core's own (`PartChecks`):
- * a check Core adds is a key missing here, and this does not compile until it has its code (and,
- * through `InspectCode`, its text in both dictionaries).
- */
-export const CHECK_CODES = {
-  overlay: "WUI102",
-  name: "WUI103",
-  label: "WUI104",
-  trigger: "WUI108",
-} as const satisfies Record<keyof InspectedPart["checks"], DiagnosticCode>;
-
-/** Every code `inspect` reports. */
-export type InspectCode = (typeof CHECK_CODES)[keyof typeof CHECK_CODES];
-export const INSPECT_CODES: readonly InspectCode[] = Object.values(CHECK_CODES).sort();
+/** Whether `code` is one Core's `inspect` reports (the codes the dictionaries explain). */
 export const isInspectCode = (code: string): code is InspectCode =>
   (INSPECT_CODES as readonly string[]).includes(code);
 
@@ -184,9 +175,9 @@ export function inside(doc: Document, id: string, counts: ReadonlyMap<string, nu
 
 /** Codes whose fix is a name or a label the person writes. */
 const NAMING: ReadonlySet<string> = new Set([
-  CHECK_CODES.overlay,
-  CHECK_CODES.name,
-  CHECK_CODES.label,
+  INSPECT_CHECK_CODES.overlay,
+  INSPECT_CHECK_CODES.name,
+  INSPECT_CHECK_CODES.label,
 ]);
 
 /**

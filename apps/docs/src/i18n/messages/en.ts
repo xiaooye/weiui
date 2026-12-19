@@ -1,4 +1,4 @@
-import type { InspectCode } from "../../app/(en)/composer/diagnostics-model";
+import type { InspectCode } from "@weiui/core/inspect";
 import { siteConfig } from "../../lib/site-config";
 
 /**

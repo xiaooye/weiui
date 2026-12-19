@@ -146,6 +146,7 @@ export class Scene {
     await expect(this.saveState).toBeVisible({ timeout: 30000 });
     await expect(this.layer(design.root)).toBeVisible(SHORT);
     for (const node of design.nodes) await expect(this.layer(node.id)).toHaveCount(1, SHORT);
+    await this.chunksLoaded();
     await this.page.evaluate(() => {
       const workbench = document.querySelector(".wc-workbench");
       if (!workbench) throw new Error("No workbench on the page");
@@ -467,7 +468,18 @@ export class Scene {
   async loaded() {
     await expect(this.stage).toBeVisible({ timeout: 30000 });
     await expect(this.saveState).toBeVisible({ timeout: 30000 });
+    await this.chunksLoaded();
     await this.frame();
+  }
+  /**
+   * Waits until no code chunk the page asked for after it loaded is still on its way (webpack
+   * adds a `script[data-webpack]` for each and removes it once the chunk ran or failed): the site's
+   * search palette, say, which every page loads as soon as it is hydrated. A test that leaves the
+   * page earlier (`goto`, `reload`) cancels that request, and Firefox reports it as a page error,
+   * "Loading chunk … failed" (measured: Firefox, the dev build, eight workers, after `about:blank`).
+   */
+  async chunksLoaded() {
+    await expect(this.page.locator("script[data-webpack]")).toHaveCount(0, { timeout: 30000 });
   }
 
   /** How the open design stands against storage: `.wc-save`, its `data-state` the state. */
@@ -871,33 +883,96 @@ export const at = (box: Box, inline: number, block: number): Point => ({
   y: box.y + box.height * block,
 });
 
-export const test = base.extend<{ scene: Scene; webkitTime: undefined }>({
-  /**
-   * Every Composer test gets three times its time in WebKit, here and nowhere else. WebKit runs the
-   * dev build's script about three times slower than Chromium: each click that redraws the
-   * workbench takes it 260-590 ms against 40-170 ms, a load ~2.5 s against ~1.4 s (Windows, one
-   * worker). A test that reads the document six times takes 15-16 s there against 5-6 s in
-   * Chromium, and past the default 30 s with two workers or a busy machine (19-28 s measured
-   * before, a reload or a second page up to 12 s more).
-   */
-  webkitTime: [
-    async ({ browserName }, use, testInfo) => {
-      testInfo.slow(browserName === "webkit", "WebKit runs the dev build about 3× slower");
-      await use(undefined);
+/**
+ * Every route the Composer's tests open or that their pages request, each with what shows it is
+ * ready. Found by searching the twelve `composer-*.spec.ts` and this file for the paths they open
+ * (`open`, `openCopy`, `openTall`, `start`, `goto`, the words' `composer` / `playground`), and the
+ * workbench for what it loads: the palette's `summaries.json` (a route handler) and the four
+ * runtimes' preview pages (`RuntimePreview.tsx`, static files the dev script builds). The pages a
+ * share link opens (`/composer#design=…`) are `/composer`.
+ */
+const WARM_ROUTES: readonly { path: string; ready: "workbench" | "load" | "request" }[] = [
+  { path: "/composer", ready: "workbench" },
+  { path: "/zh/composer", ready: "workbench" },
+  { path: "/playground?component=Button", ready: "workbench" },
+  { path: "/zh/playground?component=Button", ready: "workbench" },
+  { path: "/composer/summaries.json", ready: "request" },
+  { path: "/composer-preview/react.html", ready: "load" },
+  { path: "/composer-preview/vue.html", ready: "load" },
+  { path: "/composer-preview/svelte.html", ready: "load" },
+  { path: "/composer-preview/elements.html", ready: "load" },
+];
+
+export const test = base.extend<{ scene: Scene; webkitTime: undefined }, { warmRoutes: undefined }>(
+  {
+    /**
+     * Once per worker, before its first test: every route of `WARM_ROUTES` opened until it works, so
+     * none is compiled for the first time while a test runs. Under `next dev` a route's first
+     * compile makes the dev server reload the pages already open; the old page's pending chunk
+     * requests are cancelled and throw "Loading chunk … failed", which the page-error check of
+     * whichever test was running then caught (seen in WebKit and Firefox). Not done against the
+     * production build (`PLAYWRIGHT_PRODUCTION`), which compiles nothing. Its own page errors —
+     * exactly those reloads — belong to no test and are not collected.
+     */
+    warmRoutes: [
+      async ({ browser }, use, workerInfo) => {
+        if (!process.env.PLAYWRIGHT_PRODUCTION) {
+          const baseURL = workerInfo.project.use.baseURL;
+          const context = await browser.newContext({ baseURL });
+          await context.route("**/*", (route) =>
+            LOCAL.has(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
+          );
+          const page = await context.newPage();
+          const began = Date.now();
+          for (const { path, ready } of WARM_ROUTES) {
+            if (ready === "request") {
+              const response = await context.request.get(path);
+              expect(response.ok(), `warm-up: ${path}`).toBe(true);
+              continue;
+            }
+            await page.goto(path, { waitUntil: "load" });
+            if (ready === "workbench") {
+              // Hydrated once the save state shows (see `Scene.loaded`).
+              await expect(page.locator(".wc-stage")).toBeVisible({ timeout: 120000 });
+              await expect(page.locator(".wc-docbar .wc-save")).toBeVisible({ timeout: 120000 });
+            }
+          }
+          process.stderr.write(
+            `composer warm-up (worker ${workerInfo.workerIndex}, ${workerInfo.project.name}): ${WARM_ROUTES.length} routes in ${Date.now() - began} ms\n`,
+          );
+          await context.close();
+        }
+        await use(undefined);
+      },
+      { scope: "worker", auto: true, timeout: 300000 },
+    ],
+    /**
+     * Every Composer test gets three times its time in WebKit, here and nowhere else. WebKit runs the
+     * dev build's script about three times slower than Chromium: each click that redraws the
+     * workbench takes it 260-590 ms against 40-170 ms, a load ~2.5 s against ~1.4 s (Windows, one
+     * worker). A test that reads the document six times takes 15-16 s there against 5-6 s in
+     * Chromium, and past the default 30 s with two workers or a busy machine (19-28 s measured
+     * before, a reload or a second page up to 12 s more).
+     */
+    webkitTime: [
+      async ({ browserName }, use, testInfo) => {
+        testInfo.slow(browserName === "webkit", "WebKit runs the dev build about 3× slower");
+        await use(undefined);
+      },
+      { auto: true },
+    ],
+    context: async ({ context }, use) => {
+      await context.route("**/*", (route) =>
+        LOCAL.has(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
+      );
+      await use(context);
     },
-    { auto: true },
-  ],
-  context: async ({ context }, use) => {
-    await context.route("**/*", (route) =>
-      LOCAL.has(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
-    );
-    await use(context);
+    scene: async ({ page }, use) => {
+      const scene = new Scene(page);
+      await use(scene);
+      expect(scene.errors, "page errors").toEqual([]);
+    },
   },
-  scene: async ({ page }, use) => {
-    const scene = new Scene(page);
-    await use(scene);
-    expect(scene.errors, "page errors").toEqual([]);
-  },
-});
+);
 
 export { expect };

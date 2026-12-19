@@ -30,7 +30,6 @@ const SYNCED: Design = {
       component: "Button",
       props: { iconOnly: true, variant: "ghost" },
       children: "Close",
-      layout: { align: "start" },
     },
     { id: "save", component: "Button", children: "Save" },
   ],
@@ -42,7 +41,7 @@ const EDITED: Design = {
     node.id === "save"
       ? { ...node, children: "Send" }
       : node.id === "close"
-        ? { id: node.id, component: node.component, props: node.props, layout: node.layout }
+        ? { id: node.id, component: node.component, props: node.props }
         : node,
   ),
 };
@@ -62,13 +61,13 @@ async function fileOf(scene: Scene) {
     handoff,
   };
 }
-/** `design` as a design file the agent writes, and its revision. */
-async function agentFile(design: Design) {
+/** `design` as a design file the agent writes (named `name`), and its revision. */
+async function agentFile(design: Design, name = "Untitled") {
   const { designJson, parseDesign, revisionOf } = await import("@weiui/composer-engine");
   const read = parseDesign(JSON.stringify(design));
   if (!read.design) throw new Error("The fixture does not read");
   return {
-    text: designJson({ name: "Untitled", document: read.design.document }),
+    text: designJson({ name, document: read.design.document }),
     revision: revisionOf(read.design.document),
   };
 }
@@ -319,12 +318,71 @@ test("a file with another design at the start asks which to keep; opening anothe
   await expect.poll(async () => (await fileOf(scene)).handoff?.revision, SHORT).toBe(revision);
 
   await scene.menu("New blank design");
-  await expect(syncLine(scene)).toHaveText("Sync stopped: another design was opened", SHORT);
   await expect(scene.status).toHaveText(
     `New design “Untitled” Stopped syncing to ${FILE}: another design was opened.`,
     SHORT,
   );
+  // The stop was said with what opened the new design; nothing of it stays on that one.
+  await expect(syncLine(scene)).toHaveCount(0, SHORT);
   // The design the file holds is not written over by the new one.
   await scene.page.waitForTimeout(1500);
   expect((await fileOf(scene)).revision).toBe(revision);
+});
+
+test("an agent that changes only the design's name: the workbench takes it, and Undo gives it back", async ({
+  scene,
+}) => {
+  if (!(await openSynced(scene))) return;
+  await startSync(scene);
+  await expect(scene.nameField).toHaveValue("Untitled", SHORT);
+  const shown = await scene.designText();
+  // The same document, so the same revision: only the name is the agent's.
+  const { text, revision } = await agentFile(SYNCED, "Renamed by the agent");
+  await scene.writeFolder(FILE, text);
+  await expect(scene.nameField).toHaveValue("Renamed by the agent", SHORT);
+  await expect(scene.status).toHaveText(
+    `${FILE} changed in the folder: loaded it. Undo goes back.`,
+    SHORT,
+  );
+  expect(await scene.designText()).toBe(shown);
+  // Written back under the agent's name, with this revision's diagnostics.
+  await expect
+    .poll(async () => {
+      const file = await fileOf(scene);
+      return `${file.design?.name} ${file.handoff?.revision}`;
+    }, SHORT)
+    .toBe(`Renamed by the agent ${revision}`);
+  expect(await syncLine(scene).textContent()).toBe(`Synced to ${FILE}`);
+
+  // One step that Undo takes back, name and all (the document is the same, so no layer changes).
+  const undo = scene.bar.getByRole("button", { name: "Undo", exact: true });
+  await undo.click(SHORT);
+  await expect(scene.nameField).toHaveValue("Untitled", SHORT);
+  // The person's undo is a change here: it goes to the file.
+  await expect.poll(async () => (await fileOf(scene)).design?.name, SHORT).toBe("Untitled");
+  await scene.bar.getByRole("button", { name: "Redo", exact: true }).click(SHORT);
+  await expect(scene.nameField).toHaveValue("Renamed by the agent", SHORT);
+});
+
+test("switching designs while syncing says the stop in the announcement; no stopped line stays", async ({
+  scene,
+}) => {
+  if (!(await openSynced(scene))) return;
+  await startSync(scene);
+  await scene.menu("New from template: Settings");
+  await expect(scene.status).toContainText(
+    `Stopped syncing to ${FILE}: another design was opened.`,
+    SHORT,
+  );
+  await expect(syncLine(scene)).toHaveCount(0, SHORT);
+
+  // A stop for any other reason stays with the design it is about…
+  await scene.menu(START);
+  await expect(syncLine(scene)).toHaveText(/^Synced to .+\.json$/, SHORT);
+  await scene.menu("Stop syncing to the folder");
+  await expect(syncLine(scene)).toHaveText("Sync stopped: you stopped it", SHORT);
+  // …until another design opens.
+  await scene.menu("New blank design");
+  await expect(scene.nameField).toHaveValue("Untitled", SHORT);
+  await expect(syncLine(scene)).toHaveCount(0, SHORT);
 });

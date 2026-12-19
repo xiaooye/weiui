@@ -700,3 +700,63 @@ test.describe("choosing a node from the layers scrolls the canvas, not the page"
     expect(spread.scrollY, "the page's scroll over every frame").toBeLessThanOrEqual(1);
   });
 });
+
+test.describe("the alignment popover gives the page back as it closes", () => {
+  /** The page's scroll, after two frames (a focus given back moves it within one). */
+  const scrollAfterFrames = (scene: Scene) =>
+    scene.page.evaluate(
+      () =>
+        new Promise<number>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve(window.scrollY))),
+        ),
+    );
+
+  test("closed by a scroll of the page, the page stays where it was scrolled; Esc gives focus back", async ({
+    scene,
+    page,
+  }) => {
+    await scene.openTall(TALL);
+    await scene.select("root");
+    const trigger = scene.layoutBar.getByRole("button", { name: /^Children's alignment/ });
+    const panel = page.getByRole("dialog", { name: "Children's alignment and padding" });
+    await trigger.click(SHORT);
+    await expect(panel).toBeVisible(SHORT);
+    const opened = await scrollAfterFrames(scene);
+    expect(opened, "the page starts scrolled down").toBeGreaterThanOrEqual(40);
+
+    // The page scrolled halfway back to its top, as a wheel or a scroll bar does: the popover
+    // closes on it, and the page stays where that scroll left it — not back at the top, not back
+    // where it was when the popover opened.
+    const scrolled = await page.evaluate(
+      (by) => {
+        window.scrollBy({ top: -by, behavior: "instant" });
+        return window.scrollY;
+      },
+      Math.round(opened / 2),
+    );
+    expect(scrolled).toBeGreaterThan(0);
+    expect(scrolled).toBeLessThan(opened);
+    await expect(panel).toHaveCount(0, SHORT);
+    const after = await scrollAfterFrames(scene);
+    test.info().annotations.push({
+      type: "scrollY",
+      description: `opened ${opened}, scrolled to ${scrolled}, after closing ${after}`,
+    });
+    expect(
+      Math.abs(after - scrolled),
+      `scrollY ${opened} → ${scrolled} → ${after}`,
+    ).toBeLessThanOrEqual(1);
+
+    // Opened again from the button, by keyboard, and closed with Esc: focus is back on the button,
+    // the page still in place. (Opened with a pointer, WebKit gives the button no focus, and Core
+    // returns focus to what had it then: measured in WebKit, Esc then left the button unfocused.)
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(panel).toBeVisible(SHORT);
+    const before = await scrollAfterFrames(scene);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0, SHORT);
+    await expect(trigger).toBeFocused(SHORT);
+    expect(Math.abs((await scrollAfterFrames(scene)) - before)).toBeLessThanOrEqual(1);
+  });
+});

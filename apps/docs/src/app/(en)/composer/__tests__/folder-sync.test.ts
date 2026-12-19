@@ -14,9 +14,11 @@ import {
   failureOf,
   isActive,
   isCancel,
+  leavesDesign,
   openingOf,
   readingOf,
   sameStamp,
+  stoppedStatus,
   writingOf,
 } from "../folder-sync";
 
@@ -97,6 +99,31 @@ describe("readingOf", () => {
     expect(reading.kind).toBe("load");
     expect(reading.kind === "load" && reading.text).toBe(text);
   });
+  it("loads a file whose design differs only by its name or its theme", () => {
+    for (const theirs of [
+      { ...MINE, name: "Renamed" },
+      { ...MINE, theme: { brand: "#7c3aed" } },
+    ]) {
+      const text = designJson(theirs);
+      const reading = readingOf(text, synced, MINE);
+      expect(reading.kind, theirs.name).toBe("load");
+      expect(reading.kind === "load" && reading.design.name).toBe(theirs.name);
+      expect(reading.kind === "load" && reading.design.theme).toEqual(theirs.theme);
+      // The same revision: before, this was taken for the design on screen and ignored.
+      expect(reading.kind === "load" && revisionOf(reading.design.document)).toBe(revisionOf(DOC));
+    }
+  });
+  it("does nothing when the file holds the design on screen under another text", () => {
+    const renamed: Design = { ...MINE, name: "Renamed" };
+    const text = designJson(renamed, { revision: revisionOf(DOC), diagnostics: [] });
+    expect(readingOf(text, synced, renamed)).toEqual({ kind: "none" });
+  });
+  it("asks when only the file's name differs and this tab changed something too", () => {
+    const edited: Design = { ...MINE, document: retitled(DOC, "Keep") };
+    expect(readingOf(designJson({ ...MINE, name: "Renamed" }), synced, edited).kind).toBe(
+      "conflict",
+    );
+  });
   it("asks when this tab has a change not yet written", () => {
     const edited: Design = { ...MINE, document: retitled(DOC, "Keep") };
     expect(readingOf(designJson(THEIRS), synced, edited).kind).toBe("conflict");
@@ -171,6 +198,16 @@ describe("failures and status", () => {
     expect(failureOf("text")).toBe("other");
     expect(isCancel(new DOMException("", "AbortError"))).toBe(true);
     expect(isCancel(new DOMException("", "NotAllowedError"))).toBe(false);
+  });
+  it("leaves no stopped status when another design opened, and keeps every other reason's", () => {
+    expect(leavesDesign("switched")).toBe(true);
+    expect(leavesDesign("deleted")).toBe(true);
+    expect(stoppedStatus("a.json", "switched")).toEqual({ kind: "off" });
+    expect(stoppedStatus("a.json", "deleted")).toEqual({ kind: "off" });
+    for (const reason of ["user", "removed", "permission", "missing", "full", "other"] as const) {
+      expect(leavesDesign(reason)).toBe(false);
+      expect(stoppedStatus("a.json", reason)).toEqual({ kind: "stopped", file: "a.json", reason });
+    }
   });
   it("compares stamps by time and size", () => {
     expect(sameStamp({ lastModified: 1, size: 2 }, { lastModified: 1, size: 2 })).toBe(true);

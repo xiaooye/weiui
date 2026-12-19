@@ -9,6 +9,7 @@ import {
   type DirectoryPicker,
   failureOf,
   isActive,
+  leavesDesign,
   openingOf,
   POLL_MS,
   readingOf,
@@ -19,6 +20,7 @@ import {
   type SyncFile,
   type SyncStatus,
   sameStamp,
+  stoppedStatus,
   writingOf,
 } from "./folder-sync";
 import { fileNameOf } from "./model";
@@ -113,13 +115,17 @@ export function useFolderSync(options: FolderSyncOptions): FolderSync {
   const stop = useCallback(
     (reason: StopReason, quiet = false) => {
       const open = session.current;
-      if (!open) return undefined;
+      if (!open) {
+        // What it said of the design left (stopped, refused) does not stay on the next one.
+        if (leavesDesign(reason) && current.current.kind !== "off") setStatus({ kind: "off" });
+        return undefined;
+      }
       session.current = undefined;
       synced.current = undefined;
       known.current = undefined;
       disputed.current = undefined;
       clearTimeout(waiting.current);
-      setStatus({ kind: "stopped", file: open.file, reason });
+      setStatus(stoppedStatus(open.file, reason));
       const { words, notify } = latest.current;
       const note = format(words.stoppedNote, { file: open.file, reason: words.reasons[reason] });
       if (!quiet) notify(note);

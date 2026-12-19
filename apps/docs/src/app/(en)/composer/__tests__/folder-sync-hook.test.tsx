@@ -361,4 +361,53 @@ describe("useFolderSync", () => {
     expect(parseDesign(folder.text() ?? "").design?.document).toEqual(DOC);
     expect(hook.result.current.sync.status).toMatchObject({ kind: "stopped", reason: "user" });
   });
+
+  it("loads a file that changed only the design's name, and writes it back with its diagnostics", async () => {
+    const folder = new MemoryFolder();
+    const hook = mount();
+    await act(() => hook.result.current.sync.start(folder));
+    await run(0);
+    folder.put(FILE, designJson({ ...DESIGN, name: "Renamed" }));
+    await run(1000);
+    expect(hook.result.current.design.name).toBe("Renamed");
+    expect(notify).toHaveBeenLastCalledWith(expect.stringContaining("loaded"));
+    await run(0);
+    const back = parseDesign(folder.text() ?? "");
+    expect(back.design?.name).toBe("Renamed");
+    expect(back.diagnostics).toMatchObject({ ok: true, handoff: { revision: revisionOf(DOC) } });
+    expect(onConflict).not.toHaveBeenCalled();
+  });
+
+  it("leaves no status when it stops for another design; says the stop all the same", async () => {
+    for (const reason of ["switched", "deleted"] as const) {
+      const folder = new MemoryFolder();
+      const hook = mount();
+      await act(() => hook.result.current.sync.start(folder));
+      await run(0);
+      let note: string | undefined;
+      act(() => {
+        note = hook.result.current.sync.stop(reason, true);
+      });
+      expect(note).toContain(FILE);
+      expect(hook.result.current.sync.status).toEqual({ kind: "off" });
+      hook.unmount();
+    }
+  });
+
+  it("keeps a stop of its own on this design, and clears it once another opens", async () => {
+    const folder = new MemoryFolder();
+    const hook = mount();
+    await act(() => hook.result.current.sync.start(folder));
+    await run(0);
+    folder.files.delete(FILE);
+    await run(1000);
+    expect(hook.result.current.sync.status).toMatchObject({ kind: "stopped", reason: "removed" });
+    // Nothing more to say: the stop was said as it happened.
+    let note: string | undefined = "";
+    act(() => {
+      note = hook.result.current.sync.stop("switched", true);
+    });
+    expect(note).toBeUndefined();
+    expect(hook.result.current.sync.status).toEqual({ kind: "off" });
+  });
 });
