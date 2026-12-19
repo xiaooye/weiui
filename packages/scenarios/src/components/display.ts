@@ -55,6 +55,21 @@ const cardScenarios = defineScenarios("Card", [
       expect.focusedOn(t, "button", "After", "second Tab");
     },
   },
+  {
+    id: "made-a-link-is-one-link",
+    // Not by Tab here: WebKit's Tab passes over every link (Safari's setting). Tab to it, its
+    // focus ring and its hover are measured in the browser (placement.spec.ts, "card-link").
+    title: "A card made a link is one link, named by its text, with no role around it",
+    fixture: "card-link",
+    async run(t) {
+      await t.mount("card-link");
+      const name = "Account Profile, password, and sessions";
+      expect.names(t.getAllByRole("link"), [name], "the links");
+      const link = t.getByRole("link", { name });
+      expect.equal(rolesAround(link).join(", "), "", "the roles around the card's link");
+      expect.that(before(link, t.getByRole("button", { name: "After" })), "the card comes first");
+    },
+  },
 ]);
 
 /** A heading's level: `aria-level`, else its tag's. */

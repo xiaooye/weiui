@@ -275,6 +275,28 @@ export const popoverScenarios = defineScenarios("Popover", [
     },
   },
   {
+    id: "escape-returns-focus-to-a-trigger-whose-ancestor-the-press-focused",
+    title:
+      "Opened by a press that focuses an ancestor of its trigger (Safari, a `tabindex` around it), Escape returns focus to the trigger",
+    fixture: "popover",
+    async run(t) {
+      // As Safari presses: a pointer gives a button no focus, but the nearest ancestor that takes
+      // focus — here the element the fixture is mounted in, made to take it (`<main tabindex="-1">`).
+      await t.mount("popover", { pressFocus: "safari" });
+      const trigger = t.getByRole("button", { name: "Settings" });
+      let around: Element = trigger;
+      while (around.parentElement !== null && around.parentElement !== around.ownerDocument.body)
+        around = around.parentElement;
+      around.setAttribute("tabindex", "-1");
+      expect.equal(t.pressFocus(trigger), around, "the element a press on the trigger focuses");
+      await t.click(trigger);
+      t.getByRole("dialog");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      expect.focused(t, trigger, "after Escape");
+    },
+  },
+  {
     id: "escape-closes-and-returns-focus",
     title: "Escape closes the popover and returns focus to the trigger",
     fixture: "popover",

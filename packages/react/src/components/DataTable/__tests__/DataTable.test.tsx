@@ -227,6 +227,21 @@ describe("DataTable — row click handler (P1)", () => {
     expect(onRowClick.mock.calls[0]![0]).toEqual({ id: 1, name: "Row 1" });
   });
 
+  it("selecting a row, on its box or on the label round it, is not a row click", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const { container } = render(
+      <DataTable data={makeRows(2)} columns={columns} selectable onRowClick={onRowClick} />,
+    );
+    const boxes = screen.getAllByRole("checkbox");
+    await user.click(boxes[1]!);
+    expect(boxes[1]).toBeChecked();
+    const label = container.querySelectorAll("tbody .wui-data-table__select")[1] as HTMLElement;
+    await user.click(label);
+    expect(boxes[2]).toBeChecked();
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
   it("marks clickable rows with data-clickable", () => {
     render(<DataTable data={makeRows(1)} columns={columns} onRowClick={() => {}} />);
     const dataRows = screen.getAllByRole("row").slice(1);

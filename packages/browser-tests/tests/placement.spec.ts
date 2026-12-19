@@ -3,8 +3,10 @@
  * whose trigger sits at the top edge of the viewport opens below it instead of over it, so it
  * neither covers the trigger nor takes its click (WCAG 1.4.13: the content must not hide what it
  * describes). And it says which side it is on (`data-side`), with its arrow on the edge that faces
- * the trigger, also when the browser flipped it. Chromium places it with CSS anchor positioning, Firefox and WebKit by measuring
- * (`packages/core/src/layer.ts`); every runtime's tooltip is tried on each.
+ * the trigger, also when the browser flipped it. An engine with CSS anchor positioning places it
+ * itself (every engine here has it now), one without has Core measure (`packages/core/src/layer.ts`;
+ * tried by making `CSS.supports` say no, and on the fallback path); every runtime's tooltip is tried
+ * on each.
  *
  * And where a switch's track labels are drawn: the word for its state on its track, set as the
  * stylesheet sets it (upper case), the other one not shown — whichever runtime wrote the markup.
@@ -19,8 +21,8 @@ const RUNTIMES = ["react", "vue", "svelte", "elements"] as const;
 type Box = { left: number; top: number; right: number; bottom: number };
 
 /** Opens the tooltip fixture with its trigger `top` pixels from the viewport's top edge. */
-async function open(page: Page, runtime: string, top: number) {
-  await page.goto(`/${runtime}.html?fixture=tooltip`);
+async function open(page: Page, runtime: string, top: number, query = "") {
+  await page.goto(`/${runtime}.html?fixture=tooltip${query}`);
   const save = page.getByRole("button", { name: "Save" });
   await save.waitFor();
   // The page's own spacing is taken away, so the trigger is where the test puts it.
@@ -107,6 +109,57 @@ for (const runtime of RUNTIMES) {
     // than two for a click nothing was in the way of (2 of 96 runs; never alone).
     await save.click({ timeout: 10_000 });
   });
+
+  /*
+   * Placed against its trigger, not merely on the right side of it: at its gap from the trigger's
+   * edge, centred on it, inside the viewport — on each path Core has. The engine's own (CSS anchor
+   * positioning where the engine has it: every engine these tests run has it now); measured, as in
+   * an engine without anchor positioning (`CSS.supports` made to say no to it, so Core measures
+   * and still uses the top layer); and the fallback path (`?overlay=fallback`: no top layer, no
+   * anchor positioning, measured). Never the style sheet's no-runtime rule
+   * (`:not([data-wui-position])`), which places it from whatever ancestor is positioned.
+   */
+  for (const path of ["engine", "no anchor positioning", "fallback"] as const)
+    test(`${runtime} tooltip: placed against its trigger (${path})`, async ({ page }) => {
+      if (path === "no anchor positioning")
+        await page.addInitScript(() => {
+          const supports = CSS.supports.bind(CSS) as (property: string, value?: string) => boolean;
+          CSS.supports = ((property: string, value?: string) =>
+            /anchor|position-area|position-try/.test(property)
+              ? false
+              : value === undefined
+                ? supports(property)
+                : supports(property, value)) as typeof CSS.supports;
+        });
+      for (const top of [200, 0]) {
+        const query = path === "fallback" ? "&overlay=fallback" : "";
+        const { trigger, content, side, tooltip } = await open(page, runtime, top, query);
+        const anchored = await page.evaluate(
+          () =>
+            CSS.supports("anchor-name", "--wui") &&
+            CSS.supports("position-area", "block-end") &&
+            CSS.supports("position-try-fallbacks", "flip-block"),
+        );
+        const position = await tooltip.getAttribute("data-wui-position");
+        expect(position, "how it is placed").toBe(
+          path === "engine" && anchored ? "anchor" : "measured",
+        );
+        expect(side, `the side it is on (trigger at ${top})`).toBe(top === 0 ? "bottom" : "top");
+        const gap = side === "top" ? trigger.top - content.bottom : content.top - trigger.bottom;
+        expect(gap, `its gap from the trigger (trigger at ${top})`).toBeGreaterThanOrEqual(0);
+        expect(gap, `its gap from the trigger (trigger at ${top})`).toBeLessThanOrEqual(12);
+        const middle = (box: Box) => (box.left + box.right) / 2;
+        expect(
+          Math.abs(middle(content) - middle(trigger)),
+          `centred on the trigger (trigger at ${top})`,
+        ).toBeLessThan(1);
+        const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+        expect(content.left, "inside the viewport, left").toBeGreaterThanOrEqual(0);
+        expect(content.top, "inside the viewport, top").toBeGreaterThanOrEqual(0);
+        expect(content.right, "inside the viewport, right").toBeLessThanOrEqual(viewport.width);
+        expect(content.bottom, "inside the viewport, bottom").toBeLessThanOrEqual(viewport.height);
+      }
+    });
 }
 
 /*
@@ -1256,6 +1309,57 @@ for (const runtime of RUNTIMES)
         );
       });
 
+/*
+ * The same, with the trigger inside an element that takes focus (`tabindex="-1"`, as a page's
+ * `<main>` often has): WebKit gives a button a pointer presses no focus, but the nearest ancestor
+ * that takes it — that element — so as the overlay opens, focus is on it, not on the page. Chromium
+ * and Firefox focus the trigger. Each engine's start is asserted first; focus goes back to the
+ * trigger in both, not to the element around it (Core's `focusOrigin`, rows 2a and 2b).
+ */
+for (const runtime of RUNTIMES)
+  for (const each of TRIGGERED)
+    for (const close of ["Escape", "a press in it"] as const)
+      test(`${runtime} overlay-trigger-focus: a ${each.fixture} a pointer opened, its trigger in an element that takes focus, closed by ${close}, gives focus back to its trigger`, async ({
+        page,
+        browserName,
+      }) => {
+        await page.goto(`/${runtime}.html?fixture=${each.fixture}`);
+        const trigger = each.trigger(page);
+        await trigger.waitFor();
+        await trigger.evaluate((element) => {
+          element.setAttribute("data-trigger", "");
+          // The outermost element around the trigger, below the body: where the fixture is.
+          let around: Element = element;
+          while (around.parentElement !== null && around.parentElement !== document.body)
+            around = around.parentElement;
+          around.setAttribute("tabindex", "-1");
+          around.setAttribute("data-around", "");
+          const focused: string[] = [];
+          (window as unknown as { focusedAtPress: string[] }).focusedAtPress = focused;
+          document.addEventListener(
+            "focusin",
+            (event) => {
+              const at = event.target as Element;
+              focused.push(at === element ? "trigger" : at === around ? "around" : at.localName);
+            },
+            true,
+          );
+        });
+        await trigger.click();
+        await expect(each.content(page).first()).toBeVisible();
+        await exitsDone(page);
+        const atOpen = await page.evaluate(
+          () => (window as unknown as { focusedAtPress: string[] }).focusedAtPress,
+        );
+        expect(atOpen[0], "what the press focused").toBe(
+          browserName === "webkit" ? "around" : "trigger",
+        );
+        if (close === "Escape") await page.keyboard.press("Escape");
+        else await each.item(page).click();
+        await exitsDone(page);
+        await expect.poll(() => focusIs(page), "focus back on the trigger").toBe("trigger");
+      });
+
 /** An overlay with an exit, the text only its content shows, and how it opens. */
 const EXITING = [
   { fixture: "drawer", text: "Search", open: press("button", "Filters"), role: "dialog" },
@@ -1356,3 +1460,53 @@ for (const runtime of RUNTIMES)
       if (seen.drawn) expect(inert, "drawn as it goes, it is inert").toBe(true);
       else expect(snapshot, `"${each.text}" in the accessibility tree`).toBe(false);
     });
+
+/*
+ * A card made a link (`card-link`: React's and Vue's `asChild`, Svelte's `child` snippet, the
+ * card's classes on a link in Elements) looks pressable because it is one: Tab reaches it as a
+ * link named by its text, it draws the focus ring round itself, and a pointer over it lifts it (a
+ * deeper shadow; the move only where motion is welcome). A card that is not a link stays as it is.
+ */
+for (const runtime of RUNTIMES)
+  test(`${runtime} card-link: focus ring, hover lift, reduced motion`, async ({
+    page,
+    browserName,
+  }) => {
+    await page.goto(`/${runtime}.html?fixture=card-link`);
+    const link = page.getByRole("link", { name: "Account Profile, password, and sessions" });
+    await link.waitFor();
+    const look = () =>
+      link.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return {
+          outline: `${style.outlineStyle} ${style.outlineWidth}`,
+          shadow: style.boxShadow,
+          translate: style.translate,
+          transition: style.transitionDuration,
+          decoration: style.textDecorationLine,
+        };
+      });
+    const rest = await look();
+    expect(rest.decoration, "a card link's text is not underlined").toBe("none");
+    // WebKit's Tab passes over links (Safari's setting, off by default; known/failures.ts): there
+    // the link is focused as a script would, which shows the ring too.
+    if (browserName === "webkit") await link.focus();
+    else await page.keyboard.press("Tab");
+    await expect(link, "Tab reaches the card").toBeFocused();
+    expect((await look()).outline, "its focus ring").toBe("solid 3px");
+    await link.evaluate((element) => (element as HTMLElement).blur());
+    await link.hover();
+    await page.waitForTimeout(400);
+    const hovered = await look();
+    expect(hovered.shadow, "hovered, it lifts: a deeper shadow").not.toBe(rest.shadow);
+    expect(hovered.translate, "and moves up").not.toBe("none");
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await link.hover();
+    const still = await look();
+    expect(still.translate, "with reduced motion it does not move").toBe("none");
+    expect(
+      still.transition.split(",").every((duration) => Number.parseFloat(duration) === 0),
+      `nor animate (${still.transition})`,
+    ).toBe(true);
+  });

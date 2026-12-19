@@ -1469,6 +1469,22 @@ const written = {
   "toast-written": fixture(example("Toast")),
   /* Display: the components with no behavior of their own. */
   card: fixture([example("Card"), button("After")]),
+  // Elements' card is its own element, never a link: the card's classes go on the page's own link.
+  "card-link": fixture([
+    tag(
+      "a",
+      {
+        href: "#account",
+        class: "wui-card wui-card--outlined",
+        "data-wui-component": "card",
+        "data-part": "root",
+        "data-variant": "outlined",
+      },
+      tag("div", { class: "wui-card__header" }, "Account"),
+      tag("div", { class: "wui-card__content" }, "Profile, password, and sessions"),
+    ),
+    button("After"),
+  ]),
   layout: fixture([
     family(
       "Container",

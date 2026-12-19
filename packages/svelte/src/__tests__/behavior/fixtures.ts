@@ -56,6 +56,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   chip: [() => import("./fixtures/actions/Chip.svelte")],
   // Display.
   card: [() => import("./fixtures/display/Card.svelte")],
+  "card-link": [() => import("./fixtures/display/CardLink.svelte")],
   layout: [() => import("./fixtures/display/Layout.svelte")],
   "stack-layout": [() => import("./fixtures/display/StackLayout.svelte")],
   "grid-layout": [() => import("./fixtures/display/GridLayout.svelte")],

@@ -29,6 +29,20 @@ import { Text } from "../../components/Text";
 import { Timeline, TimelineItem } from "../../components/Timeline";
 import { VisuallyHidden } from "../../components/VisuallyHidden";
 
+function CardLinkFixture() {
+  return (
+    <>
+      <Card variant="outlined" asChild>
+        <a href="#account">
+          <CardHeader>Account</CardHeader>
+          <CardContent>Profile, password, and sessions</CardContent>
+        </a>
+      </Card>
+      <Button>After</Button>
+    </>
+  );
+}
+
 function CardFixture() {
   return (
     <>
@@ -292,6 +306,7 @@ function PortalFixture() {
 
 export const displayFixtures: Record<DisplayFixtureName, ComponentType> = {
   card: CardFixture,
+  "card-link": CardLinkFixture,
   layout: LayoutFixture,
   "stack-layout": StackLayoutFixture,
   "grid-layout": GridLayoutFixture,

@@ -427,6 +427,79 @@ describe("focusOrigin", () => {
     stop();
   });
 
+  it("looks past focus on an ancestor of the control a press landed in: what WebKit focused", () => {
+    const { doc, make, body, controls } = withControls();
+    const stop = notePresses(doc as unknown as Document);
+    const main = make("main", body, { tabindex: "-1" });
+    const trigger = make("trigger", main, { focusable: "", "aria-controls": "content" });
+    const label = make("label", trigger);
+    controls.push(trigger);
+    const content = Object.assign(make("content", body), { id: "content" });
+    const origin = () => focusOrigin(content as unknown as Element);
+    // No press yet: focus on `main`, around the control, is where the user is.
+    doc.activeElement = main;
+    expect(origin()).toBe(main);
+    // WebKit: a press in the trigger focuses the nearest ancestor that takes focus.
+    doc.dispatch("pointerdown", { target: label });
+    expect(origin()).toBe(trigger);
+    // Focus on the control itself (Chromium, Firefox) is the control.
+    doc.activeElement = trigger;
+    expect(origin()).toBe(trigger);
+    stop();
+  });
+
+  it("looks past focus on an ancestor of the press, to the nearest element there that takes focus", () => {
+    const { doc, make, body } = withControls();
+    const stop = notePresses(doc as unknown as Document);
+    const main = make("main", body, { tabindex: "-1" });
+    const button = make("button", main, { focusable: "" });
+    const icon = make("icon", button);
+    const text = make("text", main);
+    const content = Object.assign(make("content", body), { id: "content" });
+    const origin = () => focusOrigin(content as unknown as Element);
+    // No control names the content: a press on the button's icon, focus on `main` around it.
+    doc.dispatch("pointerdown", { target: icon });
+    doc.activeElement = main;
+    expect(origin()).toBe(button);
+    // A press on `main`'s own text finds `main` itself: no reason to look past focus.
+    doc.dispatch("pointerdown", { target: text });
+    expect(origin()).toBe(main);
+    // A key since the press forgets it: focus is the origin again.
+    doc.dispatch("pointerdown", { target: icon });
+    doc.dispatch("keydown", { key: "k" });
+    expect(origin()).toBe(main);
+    stop();
+  });
+
+  it("takes focus apart from the control and the press, and focus around the control after a key", () => {
+    const { doc, make, body, controls } = withControls();
+    const stop = notePresses(doc as unknown as Document);
+    const main = make("main", body, { tabindex: "-1" });
+    const trigger = make("trigger", main, { focusable: "", "aria-controls": "content" });
+    controls.push(trigger);
+    const elsewhere = make("elsewhere", body, { focusable: "" });
+    const other = make("other", main, { focusable: "" });
+    const content = Object.assign(make("content", body), { id: "content" });
+    const origin = () => focusOrigin(content as unknown as Element);
+    // Focus on a button holding neither: where the user was (a script opened it).
+    doc.dispatch("pointerdown", { target: other });
+    doc.activeElement = elsewhere;
+    expect(origin()).toBe(elsewhere);
+    // Focus on `main`, around a press on another button: that button (a press on no control).
+    doc.activeElement = main;
+    expect(origin()).toBe(other);
+    // A press on the control, focus on `main` around it: the control.
+    doc.dispatch("pointerdown", { target: trigger });
+    expect(origin()).toBe(trigger);
+    // The last input a key: focus on `main` is where keyboard focus is, around the control or not.
+    doc.dispatch("keydown", { key: "k" });
+    expect(origin()).toBe(main);
+    // Nothing focused, after a key: the control naming the content (3) still holds.
+    doc.activeElement = body;
+    expect(origin()).toBe(trigger);
+    stop();
+  });
+
   it("takes the press only as the last input: a key forgets it, and so does stopping", () => {
     const { doc, make, body } = withControls();
     const content = Object.assign(make("content", body), { id: "content" });

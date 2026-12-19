@@ -41,4 +41,49 @@
     border-color: transparent;
     box-shadow: none;
   }
+
+  /*
+   * A card that is itself a link or a button — React's and Vue's `asChild`, Svelte's `child`
+   * snippet, the classes on your own link — is the whole card's target. Its look follows what the
+   * element is, so no prop can make a plain container look pressable: a press lifts it, the focus
+   * ring is drawn round it.
+   */
+  .wui-card:is(a[href], button) {
+    display: block;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  button.wui-card {
+    inline-size: 100%;
+  }
+  @media (hover: hover) {
+    .wui-card:is(a[href], button):hover {
+      border-color: var(--wui-color-border-control);
+      box-shadow: var(--wui-elevation-3);
+    }
+  }
+  .wui-card:is(a[href], button):focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wui-card:is(a[href], button) {
+      transition-property: box-shadow, border-color, translate;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    @media (hover: hover) {
+      .wui-card:is(a[href], button):hover {
+        translate: 0 -2px;
+      }
+    }
+  }
+  @media (forced-colors: active) {
+    .wui-card:is(a[href], button):focus-visible {
+      outline-color: Highlight;
+    }
+  }
 }

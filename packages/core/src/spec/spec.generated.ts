@@ -6219,6 +6219,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "click-opens-with-focus-inside",
         "enter-opens",
         "escape-returns-focus-to-a-trigger-the-press-left-unfocused",
+        "escape-returns-focus-to-a-trigger-whose-ancestor-the-press-focused",
         "escape-closes-and-returns-focus",
         "close-button-returns-focus",
         "trigger-toggles",

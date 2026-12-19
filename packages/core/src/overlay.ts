@@ -216,8 +216,14 @@ export function notePresses(
  * | # | Where it comes from                                   | Taken when                         |
  * | - | ----------------------------------------------------- | ---------------------------------- |
  * | 1 | The runtime's own `back` (a menu's trigger)            | given: the runtime asks no further |
- * | 2 | What has focus as it opens                            | an element that takes focus, not   |
- * |   |                                                       |   the page, not in `content`       |
+ * | 2 | What has focus as it opens (F)                        | an element that takes focus, not   |
+ * |   |                                                       |   the page, not in `content` — but |
+ * |   |                                                       |   see 2a, 2b                       |
+ * | 2a| The control of 3, where F holds it and is not it      | the last input was a press (no key |
+ * |   |                                                       |   since) whose nearest element     |
+ * |   |                                                       |   that takes focus is the control  |
+ * | 2b| The element of 4, where F holds it and is not it      | the last input was that press, it  |
+ * |   |                                                       |   landed on no control of 3        |
  * | 3 | The control naming `content` (`controlOf`: its        | one names it                       |
  * |   |   trigger's `aria-controls`, `aria-describedby`)       |                                    |
  * | 4 | What the press that opened it landed on: the nearest  | the last input was that press (no  |
@@ -225,12 +231,27 @@ export function notePresses(
  * | - | Nothing (`null`): focus stays where closing puts it   | none of these                      |
  *
  * Focus comes first: what a user had focused — a field, or a button they reached by keyboard and
- * opened with a key or a script — is where they were. Where nothing has focus, the overlay was
- * opened by a pointer in Safari (which gives a button pressed with a pointer no focus, nor a link,
- * a checkbox, a radio: on macOS and in WebKit everywhere), or by the program: the trigger naming it,
- * else the button pressed (a controlled overlay opened from a button of the owner's, which names no
- * content). A key forgets the press, so an overlay a key opens, with nothing focused and no
- * trigger, keeps focus where closing puts it, as before.
+ * opened with a key or a script — is where they were. But not an element around what they
+ * operated: WebKit gives a button a pointer presses no focus, and gives it to the nearest ancestor
+ * that takes focus instead (a `<main tabindex="-1">`, a dialog's content), so F is that ancestor
+ * and the trigger is inside it (2a, 2b). Only that shape, F holding the control or the pressed
+ * element, gives way: F apart from them is focus truly elsewhere — focus on A as a script opens an
+ * overlay B's trigger names goes back to A, as before (`focusOrigin` tests: "is what has focus as
+ * the overlay opens", "takes what has focus, then the control naming the content, then the
+ * button pressed"); the control always first would take that from A. 2a and 2b read the press as
+ * 4 does: only a press gives focus to an ancestor, so after a key F is where keyboard focus truly
+ * is (a composite widget's container with `aria-activedescendant` too) and stays the origin. 2a
+ * asks the strictest of the press: that its element is the control itself, not merely that a
+ * control names the content — so 2a is 2b where the element pressed is the control. The element
+ * is never F itself: a press on a button in F gives the button, one on F's own text gives F, which
+ * is no reason to look past F.
+ *
+ * Where nothing has focus, the overlay was opened by a pointer in Safari (which gives a button
+ * pressed with a pointer no focus, nor a link, a checkbox, a radio: on macOS and in WebKit
+ * everywhere, focus left on the page where no ancestor takes it), or by the program: the trigger
+ * naming it, else the button pressed (a controlled overlay opened from a button of the owner's,
+ * which names no content). A key forgets the press, so an overlay a key opens, with nothing
+ * focused and no trigger, keeps focus where closing puts it, as before.
  *
  * In Safari the trigger never showed focus as it was pressed. Focus put on it as the overlay closes
  * shows a focus ring as the browser decides (`:focus-visible`, measured 2026-12-19 in WebKit,
@@ -253,13 +274,22 @@ export function focusOrigin(content: Element | null | undefined): HTMLElement | 
     element !== undefined &&
     typeof (element as Partial<HTMLElement>).focus === "function" &&
     outside(element);
-  const focused = document.activeElement;
-  if (takesFocus(focused) && focused !== document.body) return focused;
   const control = content === null || content === undefined ? null : controlOf(content);
-  if (takesFocus(control)) return control;
+  const named = takesFocus(control) ? control : null;
   const pressed = presses.get(document)?.target;
   const from = pressed?.closest(FOCUSABLE_SELECTOR) ?? pressed?.closest("[tabindex]");
-  return takesFocus(from) && from.isConnected !== false && from !== document.body ? from : null;
+  const landed =
+    takesFocus(from) && from.isConnected !== false && from !== document.body ? from : null;
+  const focused = document.activeElement;
+  if (takesFocus(focused) && focused !== document.body) {
+    // Focus on an element around what a press, the last input, landed on: the browser gave it
+    // there (WebKit, for a press on a button in an ancestor with a `tabindex`). What was pressed
+    // is the origin — the control naming the content when the press landed on it (2a), else the
+    // element pressed (2b): the same element, `landed`. After a key, focus is where it is (2).
+    if (landed !== null && landed !== focused && focused.contains(landed)) return landed;
+    return focused;
+  }
+  return named ?? landed;
 }
 
 /** An open overlay, as the stack of open overlays knows it. */

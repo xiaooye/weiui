@@ -14,6 +14,15 @@ export const displayFixtures: Partial<Record<FixtureName, Component>> = {
     </Card>
     <button type="button">After</button>
   `),
+  "card-link": fixture(`
+    <Card variant="outlined" as-child>
+      <a href="#account">
+        <CardHeader>Account</CardHeader>
+        <CardContent>Profile, password, and sessions</CardContent>
+      </a>
+    </Card>
+    <button type="button">After</button>
+  `),
   layout: fixture(`
     <Container max-width="40rem">
       <Stack direction="column" :gap="4">

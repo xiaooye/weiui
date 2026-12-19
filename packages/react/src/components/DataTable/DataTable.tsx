@@ -182,25 +182,33 @@ function DataTableInner<TData>(
         size: 44,
         enableSorting: false,
         enableResizing: false,
+        // Each box sits in a label that is its hit area (a press on a label is a press on its
+        // control): --wui-size-target square, filling the cell's height (data-table.css).
         header: ({ table }) => (
-          <input
-            type="checkbox"
-            aria-label={strings.selectAll}
-            checked={table.getIsAllPageRowsSelected()}
-            ref={(el) => {
-              if (el) el.indeterminate = table.getIsSomePageRowsSelected();
-            }}
-            onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
-          />
+          <label className="wui-data-table__select">
+            <input
+              type="checkbox"
+              className="wui-data-table__checkbox"
+              aria-label={strings.selectAll}
+              checked={table.getIsAllPageRowsSelected()}
+              ref={(el) => {
+                if (el) el.indeterminate = table.getIsSomePageRowsSelected();
+              }}
+              onChange={(e) => table.toggleAllPageRowsSelected(e.target.checked)}
+            />
+          </label>
         ),
         cell: ({ row }) => (
-          <input
-            type="checkbox"
-            aria-label={strings.selectRow(row.id)}
-            checked={row.getIsSelected()}
-            disabled={!row.getCanSelect()}
-            onChange={(e) => row.toggleSelected(e.target.checked)}
-          />
+          <label className="wui-data-table__select">
+            <input
+              type="checkbox"
+              className="wui-data-table__checkbox"
+              aria-label={strings.selectRow(row.id)}
+              checked={row.getIsSelected()}
+              disabled={!row.getCanSelect()}
+              onChange={(e) => row.toggleSelected(e.target.checked)}
+            />
+          </label>
         ),
       });
     }
@@ -385,6 +393,7 @@ function DataTableInner<TData>(
         stickyHeader && "wui-data-table--sticky",
         className,
       )}
+      data-wui-component="data-table"
       data-loading={loading ? "" : undefined}
       data-density={density}
       data-testid={dataTestId}
@@ -697,7 +706,17 @@ function RowFragment<TData>({
         data-selected={row.getIsSelected() ? "" : undefined}
         aria-selected={selectable ? row.getIsSelected() : undefined}
         data-clickable={onRowClick ? "" : undefined}
-        onClick={onRowClick ? (e) => onRowClick(row.original, e) : undefined}
+        onClick={
+          onRowClick
+            ? (e) => {
+                // Selecting is not a press on the row, as the expander's is not; and a press on the
+                // select label beside its box would reach the row twice (the label's click, then the
+                // one the label sends the box).
+                if ((e.target as Element).closest(".wui-data-table__select")) return;
+                onRowClick(row.original, e);
+              }
+            : undefined
+        }
       >
         {cells.map((cell) => {
           const isSelectCol = cell.column.id === "__wui_select__";

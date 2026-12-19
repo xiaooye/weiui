@@ -3,6 +3,8 @@
  * own (cards, layout, text, status), by name, and exactly what each must render.
  */
 export const displayFixtureContracts = {
+  "card-link":
+    'An outlined card that is itself a link to "#account" — the runtime\'s way of making the card the link (React\'s and Vue\'s `asChild` around a link, Svelte\'s `child` snippet rendering one, the card\'s classes on a link in Elements), not a container around one — holding, in order: in its header, the text "Account"; as its content, the text "Profile, password, and sessions". The link is named by that text. After the card, a button "After".',
   card: 'An outlined card holding, in order: in its header, a heading (level 3) "Plan"; as its content, the text "Everything in Free, plus priority support."; in its footer, a button "Upgrade". After the card, a button "After". The card is a plain container: it has no role and no name of its own.',
   layout:
     'A container (at most "40rem" wide) holding, in order: a column stack (gap 4) of a heading (level 2) "Dashboard", a divider, a grid of two columns (gap 2) holding the texts "Revenue" and "Costs" (each a text component), and an aspect-ratio box (16 to 9) holding the text "Chart area"; then a row stack holding the text "Left" (a text component), a spacer and a button "Right". After the container, a button "After". The container, the stacks, the grid, the spacer and the aspect-ratio box are plain containers: none has a role or a name.',

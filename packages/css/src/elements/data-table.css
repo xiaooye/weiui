@@ -279,11 +279,32 @@
     outline: 3px solid var(--wui-color-ring);
     outline-offset: 2px;
   }
+  /* The select cell is its label: a --wui-size-target square (the compact density's target under
+     it), the box centred in it. One a row, side by side down the column: hit areas that never
+     overlap, so a row is at least the target tall. */
   .wui-data-table th[data-select-col],
   .wui-data-table td[data-select-col] {
-    inline-size: 44px;
-    padding-inline: var(--wui-spacing-2);
-    text-align: center;
+    inline-size: var(--wui-size-target);
+    padding: 0;
+  }
+  .wui-data-table__select {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--wui-size-target);
+    min-block-size: var(--wui-size-target);
+    cursor: pointer;
+  }
+  .wui-data-table__select:has(:disabled) {
+    cursor: not-allowed;
+  }
+  .wui-data-table__checkbox {
+    margin: 0;
+    cursor: inherit;
+  }
+  .wui-data-table__checkbox:focus-visible {
+    outline: 3px solid var(--wui-color-ring);
+    outline-offset: 2px;
   }
   .wui-data-table th[data-expander-col],
   .wui-data-table td[data-expander-col] {
