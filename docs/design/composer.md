@@ -496,3 +496,13 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 冲突一处：`apps/docs/playwright.config.ts` 的服务器命令。取主会话的写法（用本进程的 Node 直接跑），补回这个分支需要的三样：`PLAYWRIGHT_PRODUCTION` 时用 `next start`；开发模式先跑 `build-composer-previews.mjs`（四端预览页是它写出来的）；`--hostname 127.0.0.1`（开发服务器只给本机）。
 - 跑了的：脚本测试 74 条；`pnpm check:changed --no-browser` 11 分 56 秒，20 步全部通过（构建 16 项、测试 32 项任务）。引擎的生成物重新生成后没有变化。没跑：浏览器整套；文档站端到端（上一个提交刚在三个浏览器上各跑过 150 条，这次合入的改动里动到文档站的只有服务器命令——下一批跑端到端时会用到它）。
 - 因此要跟着改的（下一批）：打印器在**转发元素**里也要给具名槽打标记（现在只有自有元素打）——范围是 Chip 的图标：`<wui-chip><button type="button"><span slot="icon" aria-hidden="true">★</span>Starred</button></wui-chip>`；主会话在夹具里手写的 `slot="icon"` 换回 `$slots`，“锁定清单”的测试多出 Chip 一项。GenUI 的 `stream.test.ts` 有一条在机器满载时离 5 秒的默认时限太近（单独跑 18 条 9.2 秒）。
+
+### 打印器跟上“转发元素也按 `slot=` 认领”；GenUI 流式测试变快（2026-12-19）
+
+- 子代理：1 个 Opus（87 次调用、13.2 万）。
+- 规则（按合入 `91e381fd` 后的运行时核实，`render.ts` 的 `marking()`）：具名槽的容器是元素本身、它的自有元素、或它的转发元素时，只认带 `slot=` 的子节点。打印器一处改动：`print(each.children, each !== own && each !== target)`，`target` 是使用者的属性要去的那个转发元素；没有按组件名的特例。
+- 现在带标记的三处：Button 的 `startIcon` / `endIcon`、CommandPalette 的 `emptyState`（自有元素），Chip 的 `icon`（转发元素 `<button>`：`…<span slot="icon" aria-hidden="true">★</span>Starred</button>`）。逐个核对过的其余带转发元素的家族（checkbox、radio-group、switch、input、search-input、textarea、code、citations、source-card、response-error）打印结果不变。`open` 都打在宿主上（CommandPalette、Select、Combobox 有断言）。
+- Chip 的夹具换回 `$slots` 写法；“锁定清单”的测试扩成“自有或转发元素里直接装着的具名槽”。引擎导出没有加 Chip 的断言：目录里 Chip 没有事件，设计表达不出“可点击”，导出不会打出那个 `<button>`。
+- GenUI `stream.test.ts`：慢的不是等待，是 `expectValidTree` 每推一个字符就对每个节点、每个属性各调一次 `expect`（约十万次）；改成纯判断收集问题、最后断言一次，检查内容和逐字符的覆盖不变。整份 11.4 秒 → 1.4 秒；没有加时限、没改被测源码。
+- 跑了的（`pnpm check:changed --no-browser`，10 分 55 秒，该跑的全部通过）：lint、豁免、边界、构建、包内容、生成物、接口、体积、摇树、类型检查、测试（Elements 1398、引擎 845、GenUI 345 等）、评测自检、运行时对等、SSR、`check:fixtures`、`check:agents`；基线没有变化。真实浏览器：`packages/browser-tests` 里 `-g "elements Chip"` 49 条（四个项目）通过。没跑：规范、命名一致性、脚本测试、令牌对比度；浏览器整套；文档站端到端（没动文档站）。
+- 转给主会话的运行时缺陷：Elements 里 Input 的前缀 / 后缀认不出来——打印出的 `<span slot="prefix">$</span>` 升级后原样散在元素里、没有包裹；子代理查到槽的路径指向运行时的自有元素，而 Input 的自有元素就是 `<input>` 本身（它用临时测试确认过，我没复核）。

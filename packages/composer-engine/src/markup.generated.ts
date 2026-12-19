@@ -468,7 +468,7 @@ class Printer {
     }
     const used = new Set<string>();
     // A named slot's content, marked with `slot` where no element of the plan holds it but the
-    // element itself or its own element.
+    // element itself, its own element or the element it forwards to.
     const marked = (slot: string, attrs?: Readonly<Record<string, string>>) => {
       const inner = content(slot);
       return slot === "default" || inner === ""
@@ -494,13 +494,14 @@ class Printer {
               ? escapeText(rest.value)
               : "";
           // In a plan element the consumer writes, a slot's content goes in unmarked (an alert's
-          // icon in its `icon` part). In the element's own element (a button's `<button>`) the
-          // element reads a named slot off the children by their `slot` (render.ts,
-          // `slotContent`): marked there, as in the element itself.
+          // icon in its `icon` part). In the element's own element (a button's `<button>`) and in
+          // the one it forwards to (a clickable chip's `<button>`), where several slots meet, the
+          // element reads a named slot off the children by their `slot` (render.ts, `marking`):
+          // marked there, as in the element itself.
           return this.#open(
             each.tag,
             { ...each.attrs, ...(each.part ? { "data-part": each.part } : {}), ...given },
-            text + print(each.children ?? [], each !== own),
+            text + print(each.children ?? [], each !== own && each !== target),
           );
         })
         .join("");

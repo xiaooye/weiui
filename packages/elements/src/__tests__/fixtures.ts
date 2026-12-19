@@ -845,11 +845,10 @@ const written = {
         "Gluten-free",
       ),
       family("Chip", { $host: { id: "archived" }, disabled: true }, "Archived"),
-      // The icon in the button the chip forwards to, marked for its slot, as a button's icons are.
+      // The icon in the button the chip forwards to: the printer marks it for its slot there.
       family(
         "Chip",
-        { $host: { id: "starred" }, "aria-pressed": "false" },
-        tag("span", { slot: "icon" }, "★"),
+        { $host: { id: "starred" }, "aria-pressed": "false", $slots: { icon: "★" } },
         "Starred",
       ),
       button("After"),

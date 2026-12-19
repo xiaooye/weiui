@@ -6,7 +6,14 @@
 import { a11y } from "@weiui/scenarios";
 import { afterEach, describe, expect, it } from "vitest";
 import { anatomies } from "../../scripts/anatomy.generated";
-import { type Child, family, part, printMarkup } from "../../scripts/markup";
+import {
+  type Child,
+  family,
+  type Inner,
+  type InnerNode,
+  part,
+  printMarkup,
+} from "../../scripts/markup";
 import { flush, mount } from "./run";
 
 const menu = (...children: Child[]) =>
@@ -94,6 +101,11 @@ describe("markup slots", () => {
 
   const html = (example: Child) => printMarkup(anatomies, example).html;
   const buttonWithIcons = family("Button", { $slots: { startIcon: "★", endIcon: "→" } }, "Save");
+  const clickableChip = family(
+    "Chip",
+    { "aria-pressed": "false", $slots: { icon: "★" } },
+    "Starred",
+  );
   const emptyPalette = family("CommandPalette", {
     label: "Commands",
     $slots: { emptyState: "Nothing found" },
@@ -105,28 +117,55 @@ describe("markup slots", () => {
     );
   });
 
+  it("marks a clickable Chip's icon in the `<button>` it forwards to, and a plain one's in it", () => {
+    expect(html(clickableChip)).toBe(
+      '<wui-chip><button type="button" aria-pressed="false"><span slot="icon" aria-hidden="true">★</span>Starred</button></wui-chip>',
+    );
+    // With nothing to forward, no button: the icon in the element itself, marked as before.
+    expect(html(family("Chip", { $slots: { icon: "★" } }, "Starred"))).toBe(
+      '<wui-chip><span slot="icon" aria-hidden="true">★</span>Starred</wui-chip>',
+    );
+  });
+
   it("marks a CommandPalette's empty state in its own `<dialog>`", () => {
     expect(html(emptyPalette)).toBe(
       '<wui-command-palette label="Commands"><dialog><span slot="empty-state">Nothing found</span></dialog></wui-command-palette>',
     );
   });
 
-  it("marks every named slot of every family's own element, and never the default slot", () => {
+  it("marks every named slot right in a family's own or forwarded-to element, never the default", () => {
+    // The plan elements the consumer writes that take attributes: the own element (`own`) and the
+    // ones the consumer's attributes go to (`forward`), in the element or in any of its parts.
+    const forwarded = (list: readonly InnerNode[]): Inner[] =>
+      list.flatMap((each) =>
+        "slot" in each ? [] : [...(each.forward ? [each] : []), ...forwarded(each.children ?? [])],
+      );
     const named = Object.values(anatomies).flatMap((anatomy) =>
-      (anatomy.own?.children ?? []).flatMap((each) =>
-        "slot" in each && each.slot !== "default" ? [[anatomy.name, each.slot] as const] : [],
+      [
+        ...(anatomy.own ? [anatomy.own] : []),
+        ...forwarded(anatomy.inner ?? []),
+        ...Object.values(anatomy.parts).flatMap((spec) => forwarded(spec.inner ?? [])),
+      ].flatMap((holder) =>
+        (holder.children ?? []).flatMap((each) =>
+          "slot" in each && each.slot !== "default"
+            ? [[anatomy.name, each.slot, holder.tag, holder.optional === true] as const]
+            : [],
+        ),
       ),
     );
-    // What the element's own element holds today: a button's icons, a palette's empty state.
+    // What they hold today: a button's icons, a clickable chip's icon, a palette's empty state.
     expect(named).toEqual([
-      ["Button", "startIcon"],
-      ["Button", "endIcon"],
-      ["CommandPalette", "emptyState"],
+      ["Button", "startIcon", "button", false],
+      ["Button", "endIcon", "button", false],
+      ["Chip", "icon", "button", true],
+      ["CommandPalette", "emptyState", "dialog", false],
     ]);
-    for (const [name, slot] of named) {
+    for (const [name, slot, holder, optional] of named) {
       const kebab = slot.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-      expect(html(family(name, { $slots: { [slot]: "x" } }, "Text")), `${name} ${slot}`).toMatch(
-        new RegExp(`<span slot="${kebab}"[^>]*>x</span>`),
+      // An element written only when the example gives it attributes (a chip's button): given one.
+      const props = { $slots: { [slot]: "x" }, ...(optional ? { title: "t" } : {}) };
+      expect(html(family(name, props, "Text")), `${name} ${slot}`).toMatch(
+        new RegExp(`<${holder}[^>]*>[^]*<span slot="${kebab}"[^>]*>x</span>[^]*</${holder}>`),
       );
     }
     expect(html(family("Link", { href: "/docs" }, "Docs"))).toBe(
@@ -159,6 +198,21 @@ describe("markup slots", () => {
     expect(a11y.nameOf(button)).toBe("Save");
   });
 
+  it("upgraded, a clickable Chip's printed icon is in its icon wrapper, hidden, out of its name", async () => {
+    const page = mount(html(clickableChip));
+    // A chip is a button where the page listens for its `click` (the fixture's filter chips).
+    page.querySelector("wui-chip")?.addEventListener("click", () => {});
+    await flush();
+    const button = page.querySelector("wui-chip > button") as Element;
+    expect(button.classList.contains("wui-chip__action")).toBe(true);
+    const icon = button.querySelector(".wui-chip__icon");
+    expect([icon?.getAttribute("aria-hidden"), icon?.textContent]).toEqual(["true", "★"]);
+    // The icon first, then the label's text as written (as a button's), nothing else made.
+    expect(Array.from(button.childNodes)).toEqual([icon, expect.any(Text)]);
+    expect(button.lastChild?.textContent).toBe("Starred");
+    expect(a11y.nameOf(button)).toBe("Starred");
+  });
+
   it("upgraded, a CommandPalette's printed empty state stands in for its own", async () => {
     const palette = mount(html(emptyPalette)).querySelector(
       "wui-command-palette",
@@ -180,5 +234,49 @@ describe("markup slots", () => {
         (node) => node.nodeType === 3 && node.textContent?.trim(),
       ),
     ).toEqual([]);
+  });
+});
+
+/*
+ * An element reads an `open` written in the HTML off itself only (`render.ts`): the printer writes
+ * a root's `open` on the element, never on an element inside it (a palette's `<dialog>`).
+ */
+describe("markup open", () => {
+  const html = (example: Child) => printMarkup(anatomies, example).html;
+
+  it("writes an open CommandPalette's `open` on the element, not on its `<dialog>`", () => {
+    expect(html(family("CommandPalette", { label: "Commands", open: true }))).toBe(
+      '<wui-command-palette label="Commands" open><dialog></dialog></wui-command-palette>',
+    );
+  });
+
+  it("writes an open Select's `open` on the element, not on its trigger or content", () => {
+    expect(
+      html(
+        family(
+          "Select",
+          { open: true },
+          part("trigger", {}, part("value", { placeholder: "Fruit" })),
+          part("content", {}, part("item", { value: "apple" }, "Apple")),
+        ),
+      ),
+    ).toBe(
+      '<wui-select open><button data-part="trigger" type="button"><span data-part="value" data-placeholder="Fruit"></span></button><div data-part="content"><div data-part="item" data-value="apple">Apple</div></div></wui-select>',
+    );
+  });
+
+  it("writes `open` on the element itself for every family whose root takes it", () => {
+    const opening = Object.values(anatomies).filter(
+      (anatomy) => anatomy.attributes.open === "open" && anatomy.visual === undefined,
+    );
+    expect(opening.length).toBeGreaterThan(0);
+    for (const anatomy of opening) {
+      const page = document.createElement("div");
+      page.innerHTML = html(family(anatomy.name, { open: true }));
+      expect(
+        Array.from(page.querySelectorAll("[open]")).map((each) => each.localName),
+        anatomy.name,
+      ).toEqual([anatomy.tag]);
+    }
   });
 });
