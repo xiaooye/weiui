@@ -350,4 +350,3 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 预览字体：站点的 Inter 由 `next/font` 托管在同源的 `/_next/static/media`，预览页的 CSP 原是 `default-src 'none'`、加载不了任何字体。`RuntimePreview.tsx` 在 `iframe` 载入时写入站点的 `@font-face` 规则和三个字体令牌（放在 `wui-tokens` 层，设计主题自带的字体仍优先）；预览页的 CSP 加 `font-src 'self'`。预览页产物不进仓库，没有针对它的体积检查。
 - 测试辅助：`frame()` 滚动后当场检查、`open()` 等页面完成水合、量尺寸前等字体加载完；WebKit 统一三倍时限，原来按条放宽的七处并进这一处。
 - 复核（我自己跑）：文档站测试 411 条、类型检查 0 错、Biome 干净；七个端到端文件三个项目 168 条通过，0 跳过。上一节提交时 `docs/design/composer.md` 末尾多了一个空行、Biome 报格式错，这次一并改掉——那次提交前我只看了输出的最后一行，没看到报错，之后检查 Biome 一律看 `Found` / `Checked` 两行。
-
