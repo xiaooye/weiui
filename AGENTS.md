@@ -25,4 +25,4 @@
 
 ## Verification
 
-Run `pnpm verify` before merging: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.
+Before a commit run only the checks the change can affect (lint, the changed packages' type checks and tests, the checks that read what changed, `pnpm test:browser:affected`); the whole `pnpm verify` and the full browser suite run once, when a milestone closes and before a push to `main` — see `CLAUDE.md`, Required checks. `scripts/full-run-gate.mjs` enforces it: in an agent environment outside CI, `pnpm verify` and an unscoped `pnpm test:browser` exit with code 3; `WUI_FULL_RUN=owner` releases them only when the repository owner has explicitly asked for the full run in the conversation. Run `pnpm verify` before merging to `main`: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.

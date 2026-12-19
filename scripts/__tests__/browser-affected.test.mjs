@@ -389,8 +389,8 @@ test("the plan can be run as it is: an argv per project, from the directory it n
   assert.equal(result.cwd, "packages/browser-tests");
   const [chromium] = result.projects;
   assert.deepEqual(chromium.argv, [
-    "playwright",
-    "test",
+    "node",
+    "../../scripts/playwright-guard.mjs",
     "--project",
     "chromium",
     "--grep",

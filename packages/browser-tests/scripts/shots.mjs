@@ -13,8 +13,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const runtime = process.argv[2] ?? process.env.WUI_RUNTIME ?? "react";
 const folder = join(root, "screenshots", runtime);
 
-const cli = join(root, "node_modules", "@playwright", "test", "cli.js");
-const run = spawnSync(process.execPath, [cli, "test", "--project=shots"], {
+const guard = join(root, "..", "..", "scripts", "playwright-guard.mjs");
+const run = spawnSync(process.execPath, [guard, "--project=shots"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, WUI_SHOTS: "1", WUI_RUNTIME: runtime },

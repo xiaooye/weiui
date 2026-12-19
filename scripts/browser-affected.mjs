@@ -65,12 +65,14 @@
 // The plan (`--json`: one line) names, per project, the grep, the number of tests Playwright
 // lists for it and the argv to run; `decisions` says for each file which rule applied and why.
 // Another agent can run a plan without this script: `cd packages/browser-tests` and each
-// project's `argv`.
+// project's `argv`. Every Playwright run here, `--list` included, goes through
+// `scripts/playwright-guard.mjs` (stall, time limit, no process left behind); `--project-timeout`
+// is that guard's `--limit` for each project.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { watchTree } from "./lib/process-tree.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BROWSER_TESTS = "packages/browser-tests";
@@ -729,8 +731,8 @@ export function computePlan(files, model, options = {}) {
       tests: pattern === null ? all.length : all.filter((title) => pattern.test(title)).length,
       of: all.length,
       argv: [
-        "playwright",
-        "test",
+        "node",
+        "../../scripts/playwright-guard.mjs",
         "--project",
         project.name,
         ...(grep === null ? [] : ["--grep", grep]),
@@ -789,15 +791,13 @@ function walk(dir, visit) {
   }
 }
 
-function playwrightCli() {
-  const require = createRequire(join(ROOT, BROWSER_TESTS, "package.json"));
-  return join(dirname(require.resolve("@playwright/test/package.json")), "cli.js");
-}
+/** Every Playwright run goes through the guard: `playwright test` with a clock and a sweep. */
+const GUARD = join(ROOT, "scripts", "playwright-guard.mjs");
 
 function playwright(args, extra = {}) {
   const env = { ...process.env, ...extra.env };
   delete env.WUI_SHOTS;
-  return spawnSync(process.execPath, [playwrightCli(), "test", ...args], {
+  return spawnSync(process.execPath, [GUARD, ...args], {
     cwd: join(ROOT, BROWSER_TESTS),
     encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
@@ -1185,11 +1185,11 @@ async function countWithPlaywright(plan) {
   delete env.WUI_SHOTS;
   const list = (project) =>
     new Promise((resolve) => {
-      const child = spawn(
-        process.execPath,
-        [playwrightCli(), "test", "--list", ...project.argv.slice(2)],
-        { cwd: join(ROOT, BROWSER_TESTS), env, stdio: ["ignore", "pipe", "ignore"] },
-      );
+      const child = spawn(process.execPath, [GUARD, "--list", ...project.argv.slice(2)], {
+        cwd: join(ROOT, BROWSER_TESTS),
+        env,
+        stdio: ["ignore", "pipe", "ignore"],
+      });
       let out = "";
       child.stdout.on("data", (chunk) => {
         out = (out + chunk).slice(-400);
@@ -1217,13 +1217,6 @@ async function countWithPlaywright(plan) {
   });
 }
 
-function killTree(child) {
-  if (child.exitCode !== null || child.pid === undefined) return;
-  if (process.platform === "win32")
-    spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { stdio: "ignore" });
-  else child.kill("SIGKILL");
-}
-
 async function answers(port) {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/react.html`, {
@@ -1245,8 +1238,10 @@ async function run(plan, options) {
   delete env.WUI_SHOTS;
   const cwd = join(ROOT, BROWSER_TESTS);
   // One page build for the whole plan: Playwright reuses a server that answers (not on CI, where
-  // each invocation starts its own).
+  // each invocation starts its own). The server is this script's own, so it is watched as the
+  // guard watches a run: ended by PID with everything it started, even if this script is killed.
   let server;
+  let serverTree;
   if (!process.env.CI) {
     if (await answers(port))
       console.log(
@@ -1258,10 +1253,11 @@ async function run(plan, options) {
         env,
         stdio: "inherit",
       });
+      serverTree = watchTree(server.pid, { label: "page-server" });
       const until = Date.now() + 180_000;
       while (!(await answers(port))) {
         if (server.exitCode !== null || Date.now() > until) {
-          killTree(server);
+          serverTree.close();
           console.error("The fixture pages did not build or the server did not start.");
           return 1;
         }
@@ -1269,11 +1265,12 @@ async function run(plan, options) {
       }
     }
   }
-  const stop = () => server && killTree(server);
-  process.on("SIGINT", () => {
-    stop();
-    process.exit(130);
-  });
+  const stop = () => serverTree?.close();
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+    process.on(signal, () => {
+      stop();
+      process.exit(130);
+    });
   const results = [];
   try {
     for (const project of plan.projects) {
@@ -1281,21 +1278,18 @@ async function run(plan, options) {
         `\n▶ ${project.project}: ${project.tests} tests${project.full ? " (the whole project)" : ""}`,
       );
       const started = Date.now();
+      // The guard ends the project's run at the limit, or sooner when it stalls, prints why on
+      // stderr and exits 124.
       const child = spawn(
         process.execPath,
-        [playwrightCli(), ...project.argv.slice(1), ...options.passthrough],
+        [GUARD, `--limit=${minutes * 60}`, ...project.argv.slice(2), ...options.passthrough],
         { cwd, env, stdio: "inherit" },
       );
-      let timedOut = false;
-      const timer = setTimeout(() => {
-        timedOut = true;
-        killTree(child);
-      }, minutes * 60_000);
       const exitCode = await new Promise((resolve) => {
         child.on("exit", (code) => resolve(code ?? 1));
         child.on("error", () => resolve(1));
       });
-      clearTimeout(timer);
+      const timedOut = exitCode === 124;
       results.push({
         project: project.project,
         tests: project.tests,
@@ -1310,7 +1304,7 @@ async function run(plan, options) {
   console.log("\nResults:");
   for (const result of results)
     console.log(
-      `  ${result.status === "passed" ? "PASS" : result.status === "timeout" ? `TIMEOUT (${minutes} min)` : "FAIL"}  ${result.project.padEnd(24)} ${result.tests} tests, ${result.seconds}s`,
+      `  ${result.status === "passed" ? "PASS" : result.status === "timeout" ? `TIMEOUT (stalled or over ${minutes} min)` : "FAIL"}  ${result.project.padEnd(24)} ${result.tests} tests, ${result.seconds}s`,
     );
   const ok = results.every((result) => result.status === "passed");
   console.log(JSON.stringify({ ok, results }));

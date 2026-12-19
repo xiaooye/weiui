@@ -19,3 +19,7 @@
 
 # The API reference data (scripts/build-api-reference.ts): read from the specification, the React types and the runtimes' fixtures
 /src/generated/
+
+# Playwright's output when the docs app runs its tests (e2e/, scripts/playwright-guard.mjs)
+/playwright-report/
+/test-results/

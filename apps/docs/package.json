@@ -13,9 +13,9 @@
     "test": "tsx scripts/build-api-reference.ts && node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit",
     "i18n:status": "tsx scripts/check-i18n.ts",
-    "test:e2e": "playwright test",
-    "test:visual": "playwright test e2e/visual",
-    "test:a11y": "playwright test e2e/a11y"
+    "test:e2e": "node ../../scripts/playwright-guard.mjs",
+    "test:visual": "node ../../scripts/playwright-guard.mjs e2e/visual",
+    "test:a11y": "node ../../scripts/playwright-guard.mjs e2e/a11y"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

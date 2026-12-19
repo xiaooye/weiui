@@ -39,7 +39,7 @@
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "check:generated": "tsx packages/vue/scripts/generate.ts --check && tsx packages/svelte/scripts/generate.ts --check && tsx packages/react/scripts/generate.ts --check && tsx packages/elements/scripts/generate.ts --check",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "pnpm lint && pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
+    "verify": "node scripts/full-run-gate.mjs verify && pnpm lint &&pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

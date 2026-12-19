@@ -13,6 +13,12 @@ export { engineMissing } from "./engines";
 /** Chromium's double-tap window and reach, with room to spare. */
 const DOUBLE_TAP_MS = 450;
 const DOUBLE_TAP_PX = 60;
+/**
+ * How long a held finger that has moved stays still before it lifts: long enough that Chromium's
+ * velocity tracker reads the release as a finger at rest, not a flick (a release stamped 200 ms
+ * after the move was never a flick; see the touch branch of the pointer handling below).
+ */
+const FINGER_REST_MS = 150;
 
 export const RUNTIMES = ["react", "vue", "svelte", "elements"] as const;
 export type Runtime = (typeof RUNTIMES)[number];
@@ -532,8 +538,11 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
       }
     };
 
-    /** The touch project's held finger (`pointer` "down"), and the session that sends it. */
-    let finger: { x: number; y: number } | undefined;
+    /**
+     * The touch project's held finger (`pointer` "down"), when by the wall clock it last moved
+     * (`undefined` while it has not), and the session that sends it.
+     */
+    let finger: { x: number; y: number; moved?: number } | undefined;
     let touch: CDPSession | undefined;
     /** The touch project's last tap: where, and when by the wall clock. */
     let tapped: { x: number; y: number; at: number } | undefined;
@@ -558,8 +567,33 @@ export const test = base.extend<WuiOptions & { wui: Wui }>({
                   ? "touchEnd"
                   : "touchMove";
             if (call.action === "click") throw new Error("a tap while a finger is held down");
+            // A finger that has moved comes to rest before it lifts, as a person's does who drags
+            // onto or off a target and lets go there. Lifted straight after the move (a jump of
+            // tens of pixels, then the release a few milliseconds later), it is a flick: Chromium
+            // starts a fling, and the next touch that lands while the fling still runs stops it,
+            // and its tap is swallowed (no click), on purpose, so a tap that stops a scroll
+            // activates nothing. Whether the fling still runs when the scenario's next press
+            // lands depends on the machine's load, so a press-off-then-tap scenario lost its tap
+            // now and then (Button/press-moved-off-does-not-activate, 1 in 8 at twelve workers).
+            // Measured: with the release stamped 4 ms after the move, the tap was lost at two
+            // workers too; stamped 200 ms after it (no wait, only the velocity gone), or sent after
+            // this rest, never at twelve. The rest is on the wall clock, counted from the move's
+            // acknowledgement: the browser stamps the release when it takes it, so the pause it
+            // sees is never shorter.
+            if (call.action === "up" && finger?.moved !== undefined) {
+              const since = Date.now() - finger.moved;
+              if (since < FINGER_REST_MS)
+                await new Promise((done) => setTimeout(done, FINGER_REST_MS - since));
+            }
             await touch.send("Input.dispatchTouchEvent", { type, touchPoints: at });
-            finger = call.action === "up" ? undefined : { x: call.x, y: call.y };
+            finger =
+              call.action === "up"
+                ? undefined
+                : {
+                    x: call.x,
+                    y: call.y,
+                    ...(call.action === "move" ? { moved: Date.now() } : {}),
+                  };
           } else if (call.action === "move") await page.mouse.move(call.x, call.y);
           else if (call.action === "down") {
             await page.mouse.move(call.x, call.y);
