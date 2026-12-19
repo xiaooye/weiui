@@ -459,3 +459,13 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 我这边跟着做的：引擎的 `anatomy.generated.ts` 重新生成（图标槽多了 `attrs`）；`diagnostics-model.test.ts` 里造问题的辅助函数参数类型由 `string` 改成 `Problem["code"]`（Core 把问题的码收窄成了联合类型）。
 - 跑了的（`pnpm check:changed --no-browser`，9 分 47 秒）：lint、豁免、边界、构建 15 项、包内容、规范、生成物、接口、命名一致性、体积、摇树、测试（28 项任务全过）、脚本测试、评测自检、运行时对等、SSR、`check:fixtures`、`check:agents` 通过；类型检查第一次红在上面那个辅助函数，改后文档站类型检查 0 错、该文件 13 条通过。没跑：令牌对比度（没变）；浏览器——计划是整套 18084 条（改了共享文件），按规则不在提交前跑，主会话在它那边跑过受影响的 840 条；文档站端到端（下一批改文档站时跑）。
 - 待做（下一批）：`diagnostics-model.ts` 里手写的“检查种类 → 码”改用 Core 的 `INSPECT_CHECK_CODES`；端到端里为绕开 `iconOnly` 被拉大而写的 `align: start` 去掉；Elements 的打印器在转发元素里把具名槽内容打成没有 `slot=` 的普通文字（实测 Button 带前后图标导出成 `<button type="button">★Save→</button>`，运行时在转发元素里只认带标记的子节点）。
+
+### Elements 的打印器给自有元素里的具名槽加标记（2026-12-19）
+
+- 缺陷（主会话的子代理报、我实测属实）：带前后图标的 Button 导出成 `<button type="button">★Save→</button>`。运行时的规则（`render.ts` 的 `slotContent`）：槽的容器是元素本身或它的**自有元素**（`n.o`，Button 的 `<button>`）时，具名槽只认带 `slot="<kebab 名>"` 的直接子节点；容器是别的计划元素（带部件名的，或 input / select / textarea / label）时不分名字都算。打印器原来在“使用者写的元素里面”一律不标。
+- 修法（子代理，Opus，105 次调用、16.5 万）：`packages/elements/scripts/markup.ts` 的 `#body` 多收 `own`（生成物的 `Anatomy.own`），自有元素的直接子槽走 `marked(slot, attrs)`；没有按组件名写的特例，也没用 `forward`（它把自有元素和转发元素混在一起，Chip 的按钮是转发元素，会误标）。引擎的 `markup.generated.ts` 经 `catalog:update` 重新生成。
+- 范围：40 处“槽在使用者写的元素里”里必须标的只有 Button 的 `startIcon` / `endIcon` 和 CommandPalette 的 `emptyState`；其余（Alert、Checkbox、RadioGroup、MessageFeedback、MessageList、SidebarSubMenu、SpeedDial、SourceCard、Toast、Form.summary）在带部件名的元素里，不必标，保持原样。README 的 87 个示例没有变化；文档站的示例是构建产物，不入库。主会话在夹具里手写的 `slot="start-icon"` 换回了 `$slots` 写法。
+- 现在的导出：`<button type="button"><span slot="start-icon" aria-hidden="true">★</span>Save<span slot="end-icon" aria-hidden="true">→</span></button>`。
+- 顺带：`read_design` 读**文件**时，“没有诊断 / 不是这一修订”的 `note` 末尾多半句——Composer 正同步这个文件夹的话，约 1.5 秒后再读一次（各加 75 个字符；读链接时不变）。MCP 的 README 补了同一件事。
+- 跑了的（`pnpm check:changed --no-browser`，7 分 3 秒，全部通过）：lint、豁免、边界、构建、包内容、生成物、接口、体积、摇树、类型检查、测试（Elements 1374、引擎 845、MCP 226 等）、评测自检、运行时对等、SSR、`check:fixtures`、`check:agents`；基线没有变化。真实浏览器：`packages/browser-tests` 的 `button-icons.spec.ts` 里 Elements 的 12 条（四个项目）通过，夹具是打印器打印的。没跑：规范、命名一致性、脚本测试、令牌对比度（读的东西没变）；浏览器整套（计划是 18063 条，按规则不在提交前跑）。
+- 转给主会话的运行时缺口：可点击的 Chip，按钮里的图标标不标都认不出——生成器的 `findable()` 不把转发元素算进槽的路径，容器落到宿主上；标在按钮外面能拿到包裹但位置和 React 不一样。另记：以后若有自有元素出现在 `inner` 里并直接装具名槽，生成器要在 Inner 上写 `own`，否则打印器漏标（现在的生成物里没有这种情况，测试锁住了清单）。

@@ -984,6 +984,29 @@ describe("Composer links", () => {
       expect(answer.note).toContain("no longer hold");
       expect(answer.note).toContain("open_in_composer");
       expect(answer.note).toContain("Copy for agent");
+      // A link has no folder the Composer syncs.
+      expect(answer.note).not.toContain("folder");
+    });
+
+    it("from a file, says too that the Composer's folder sync writes them back", async () => {
+      const path = join(dir, "stale.json");
+      writeFileSync(
+        path,
+        designJson(design, { revision: "0123456789abcdef", diagnostics: [named] }),
+      );
+      const stale = await call(files, "read_design", { file: path });
+      expect(stale.answer.diagnostics).toBeNull();
+      expect(stale.answer.note).toMatch(
+        /no longer hold\. For current ones: open_in_composer.*; or, if the Composer syncs this file's folder, read_design again in ~1\.5 s\.$/,
+      );
+      writeFileSync(path, designJson(design));
+      const none = await call(files, "read_design", { file: path });
+      expect(none.answer.note).toMatch(
+        /only once the Composer draws the design\. For them: open_in_composer.*; or, if the Composer syncs this file's folder, read_design again in ~1\.5 s\.$/,
+      );
+      const linked = await call(open, "read_design", { link: await linkOf(designJson(design)) });
+      expect(linked.answer.note).toContain("only once the Composer draws");
+      expect(linked.answer.note).not.toContain("folder");
     });
 
     it("gives null when the Composer did not check, none were given, or the line is broken", async () => {

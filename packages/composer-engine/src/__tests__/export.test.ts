@@ -142,6 +142,13 @@ describe("exportCode slots", () => {
     expect(code(text, "elements")).toContain('<span slot="on-label"');
   });
 
+  it("elements marks a slot in the element's own element: a Button's icons in its <button>", () => {
+    const icons = stack({ c: "Button", props: { startIcon: "★", endIcon: "→" }, text: "Save" });
+    expect(code(icons, "elements")).toMatch(
+      /<button type="button">\s*<span slot="start-icon" aria-hidden="true">★<\/span>Save\s*<span slot="end-icon" aria-hidden="true">→<\/span>\s*<\/button>/,
+    );
+  });
+
   it("elements writes an element slot as the part that holds it", () => {
     const source = code(alert, "elements");
     expect(source).toMatch(/<div data-part="action">\s*<wui-button>/);

@@ -292,6 +292,7 @@ class Printer {
       node.props.$slots,
       within,
       `<${anatomy.tag}>`,
+      own,
     );
     if (Object.keys(set).length > 0) {
       const id = host.id;
@@ -414,7 +415,7 @@ class Printer {
    * A part's body: its inner elements in the plan's order, its slots filled with the example's
    * content. `rest` are the consumer's attributes and root props: each prop of `attributes` goes
    * to the element (`host`), unless a printed native control reads it; the rest to the element
-   * the plan forwards to.
+   * the plan forwards to. `own` is the element's own element (a button's `<button>`), if any.
    */
   #body(
     nodes: readonly InnerNode[],
@@ -425,6 +426,7 @@ class Printer {
     slots: Readonly<Record<string, Child>> | undefined,
     within: Within,
     where: string,
+    own?: Inner,
   ): string {
     const content = (slot: string) =>
       this.children(slot === "default" ? children : slots?.[slot], within);
@@ -465,7 +467,8 @@ class Printer {
       else host[name] = value;
     }
     const used = new Set<string>();
-    // A named slot's content, marked with `slot` where no element of the plan holds it.
+    // A named slot's content, marked with `slot` where no element of the plan holds it but the
+    // element itself or its own element.
     const marked = (slot: string, attrs?: Readonly<Record<string, string>>) => {
       const inner = content(slot);
       return slot === "default" || inner === ""
@@ -490,10 +493,14 @@ class Printer {
             each.tag === "textarea" && each === target && typeof rest.value === "string"
               ? escapeText(rest.value)
               : "";
+          // In a plan element the consumer writes, a slot's content goes in unmarked (an alert's
+          // icon in its `icon` part). In the element's own element (a button's `<button>`) the
+          // element reads a named slot off the children by their `slot` (render.ts,
+          // `slotContent`): marked there, as in the element itself.
           return this.#open(
             each.tag,
             { ...each.attrs, ...(each.part ? { "data-part": each.part } : {}), ...given },
-            text + print(each.children ?? [], true),
+            text + print(each.children ?? [], each !== own),
           );
         })
         .join("");

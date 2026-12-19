@@ -199,22 +199,30 @@ async function save(path: string, text: string): Promise<{ ok: true } | Failure>
 
 const RECHECK =
   "open_in_composer, have the person use Copy for agent there (Design view), and read_design what they paste";
+/**
+ * For a design read from a file: the Composer's folder sync writes the new revision's diagnostics
+ * back into it about a second after the file changes.
+ */
+const SYNCED = "; or, if the Composer syncs this file's folder, read_design again in ~1.5 s";
 /** A diagnostic as answered: its docs a whole address, with the table's fix when it has one. */
 type Reported = DesignDiagnostic & { fix?: string };
 
 /**
  * The diagnostics given with a design, for `revision` (the document read): the list, only when it
- * is of exactly that revision, else `null` and a note that says why and what to do.
+ * is of exactly that revision, else `null` and a note that says why and what to do (`file`: the
+ * design was read from a file).
  */
 function reportDiagnostics(
   read: HandoffRead | undefined,
   revision: string,
   site: string,
+  file: boolean,
 ): { diagnostics: Reported[] | null; note?: string } {
+  const synced = file ? SYNCED : "";
   if (!read || (!read.ok && read.reason === "absent"))
     return {
       diagnostics: null,
-      note: `No accessibility diagnostics: they exist only once the Composer draws the design. For them: ${RECHECK}.`,
+      note: `No accessibility diagnostics: they exist only once the Composer draws the design. For them: ${RECHECK}${synced}.`,
     };
   if (!read.ok)
     return {
@@ -225,7 +233,7 @@ function reportDiagnostics(
   if (handoff.revision !== revision)
     return {
       diagnostics: null,
-      note: `The accessibility diagnostics given are of revision ${handoff.revision}, not this one (${revision}), so they no longer hold. For current ones: ${RECHECK}.`,
+      note: `The accessibility diagnostics given are of revision ${handoff.revision}, not this one (${revision}), so they no longer hold. For current ones: ${RECHECK}${synced}.`,
     };
   if (!handoff.diagnostics)
     return {
@@ -290,7 +298,12 @@ export async function readDesign(
   const { name, theme, document } = loaded.design;
   const view = inspect(document, input.id, input.depth);
   if (!view.ok) return view;
-  const report = reportDiagnostics(loaded.diagnostics, revisionOf(document), site);
+  const report = reportDiagnostics(
+    loaded.diagnostics,
+    revisionOf(document),
+    site,
+    input.file !== undefined,
+  );
   // Part of the design read: only the problems of the nodes answered, and how many it has in all.
   if (report.diagnostics && view.nodes.length < document.nodes.length) {
     const shown = new Set(view.nodes.map((node) => node.id));

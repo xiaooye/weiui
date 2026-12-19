@@ -83,8 +83,11 @@ says why. A design file may carry the same `{ revision, diagnostics }` as `diagn
 one is read as none, never as a broken design. Read with `id` or `depth`, only the problems of the
 nodes answered are given, and `diagnosticsTotal` counts the design's. `edit_design` and
 `start_design` write the diagnostics given only while the document keeps their revision (an edit
-drops them): for the new revision's, `open_in_composer`, Copy for agent, then `read_design`. Files are written whole: a temporary file beside the target, flushed, then
-renamed over it. Links
+drops them): for the new revision's, `open_in_composer`, Copy for agent, then `read_design`; or,
+where the person has the Composer sync the file's folder (its Design menu, Chromium and Firefox),
+the Composer loads the edit and writes the new revision's diagnostics back into the file within
+about a second, so `read_design` the file again. Files are written whole: a temporary file beside
+the target, flushed, then renamed over it. Links
 point at the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) for a local docs server,
 such as `http://localhost:3000/composer`.
 
