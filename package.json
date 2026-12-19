@@ -38,7 +38,7 @@
     "check:treeshake": "node scripts/check-treeshake.mjs",
     "size:update": "node scripts/check-size.mjs --write && node scripts/check-treeshake.mjs --write",
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
-    "check:generated": "tsx packages/vue/scripts/generate.ts --check && tsx packages/svelte/scripts/generate.ts --check && tsx packages/react/scripts/generate.ts --check && tsx packages/elements/scripts/generate.ts --check",
+    "check:generated": "node scripts/check-generated.mjs",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
     "verify": "node scripts/full-run-gate.mjs verify && pnpm lint &&pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },

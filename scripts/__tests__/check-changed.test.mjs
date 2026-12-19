@@ -3,6 +3,8 @@
 // package, a dependency or a turbo input that changes is seen here. The running is not tested.
 // `node --test scripts/__tests__/check-changed.test.mjs`.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import {
   CHECKS,
@@ -10,7 +12,11 @@ import {
   loadContext,
   matchGlob,
   planChecks,
+  ROOT,
+  scriptClosure,
   stepOf,
+  taskInputs,
+  upstreamTasks,
   verifySteps,
 } from "../lib/checks.mjs";
 
@@ -150,7 +156,7 @@ test("@weiui/css: what is built on the stylesheet, not Core's checks", () => {
 });
 
 test("a docs page: the site, the packages built from its registry, the docs e2e listed", () => {
-  const result = plan("apps/docs/src/app/(en)/docs/button/page.mdx");
+  const result = plan("apps/docs/src/app/(en)/docs/components/button/page.mdx");
   assert.ok(packagesOf(result, "build").includes("@weiui/docs"));
   assert.ok(packagesOf(result, "build").includes("@weiui/cli"), "the CLI bundles the registry");
   assert.ok(packagesOf(result, "test").includes("@weiui/mcp"), "MCP's tests read the registry");
@@ -165,6 +171,61 @@ test("a docs page: the site, the packages built from its registry, the docs e2e 
     assert.ok(notRun(result).includes(name), name);
   assert.equal(result.docsE2e.planned, true);
   assert.equal(result.browserRelevant, false);
+});
+
+test("a docs file the registry does not read: the site only, not the CLI, MCP or the tarballs", () => {
+  const result = plan("apps/docs/src/app/(en)/composer/Canvas.tsx");
+  assert.deepEqual(packagesOf(result, "build"), ["@weiui/docs"]);
+  for (const name of ["@weiui/cli", "@weiui/mcp", "@wx-dev/ui"]) {
+    assert.ok(!packagesOf(result, "build").includes(name), name);
+    assert.ok(!packagesOf(result, "test").includes(name), name);
+  }
+  for (const name of TARBALL) assert.ok(notRun(result).includes(name), name);
+  assert.ok(ran(result).includes("check:agents"));
+});
+
+test("what reads public/registry depends on the task that writes it, and it reads what it declares", () => {
+  const registry = "@weiui/docs#build:registry";
+  for (const task of ["@weiui/cli#build", "@weiui/mcp#test", "@wx-dev/ui#build"])
+    assert.ok(context.turbo.tasks[task].dependsOn.includes(registry), task);
+  // Every file build-registry.ts runs is an input of the task or of a build it depends on.
+  const docs = context.packages.find((pkg) => pkg.name === "@weiui/docs");
+  const own = taskInputs(docs, "build:registry", context.turbo);
+  const upstream = upstreamTasks(docs, "build:registry", context.turbo).map(([name, task]) =>
+    taskInputs(
+      context.packages.find((pkg) => pkg.name === name),
+      task,
+      context.turbo,
+    ),
+  );
+  const covered = (file, { include, exclude }) =>
+    include.some((glob) => matchGlob(file, glob)) && !exclude.some((glob) => matchGlob(file, glob));
+  for (const file of scriptClosure(["apps/docs/scripts/build-registry.ts"]))
+    assert.ok(
+      [own, ...upstream].some((inputs) => covered(file, inputs)),
+      file,
+    );
+  // The pages it reads: `src/app/(en)/docs/components/<page>/page.mdx`.
+  assert.ok(covered("apps/docs/src/app/(en)/docs/components/button/page.mdx", own));
+  assert.ok(!covered("apps/docs/src/app/(en)/composer/Canvas.tsx", own));
+});
+
+test("the docs app's typecheck reads .next/types, so it depends on the docs build", () => {
+  const docs = context.packages.find((pkg) => pkg.name === "@weiui/docs");
+  const tsconfig = JSON.parse(readFileSync(join(ROOT, "apps/docs/tsconfig.json"), "utf8"));
+  assert.ok(tsconfig.include.some((glob) => glob.startsWith(".next/")));
+  assert.ok(
+    upstreamTasks(docs, "typecheck", context.turbo).some(
+      ([name, task]) => name === "@weiui/docs" && task === "build",
+    ),
+  );
+});
+
+test("@wx-dev/ui's build depends on every package it declares but the docs site, whose registry it reads", () => {
+  const ui = context.packages.find((pkg) => pkg.name === "@wx-dev/ui");
+  const upstream = upstreamTasks(ui, "build", context.turbo).map((pair) => pair.join("#"));
+  const expected = ui.deps.filter((name) => name !== "@weiui/docs").map((name) => `${name}#build`);
+  assert.deepEqual(upstream.sort(), [...expected, "@weiui/docs#build:registry"].sort());
 });
 
 test("a repository script: its check, the scripts' tests, the build it reads from the cache", () => {

@@ -41,7 +41,21 @@
       "persistent": true
     },
     "@wx-dev/ui#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": [
+        "@weiui/a11y#build",
+        "@weiui/cli#build",
+        "@weiui/core#build",
+        "@weiui/css#build",
+        "@weiui/elements#build",
+        "@weiui/genui#build",
+        "@weiui/icons#build",
+        "@weiui/mcp#build",
+        "@weiui/react#build",
+        "@weiui/svelte#build",
+        "@weiui/tokens#build",
+        "@weiui/vue#build",
+        "@weiui/docs#build:registry"
+      ],
       "outputs": ["dist/**"],
       "cache": false
     },
@@ -238,15 +252,12 @@
       "outputs": ["dist/**"]
     },
     "@weiui/cli#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "@weiui/docs#build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!README.md",
         "!CHANGELOG.md",
-        "$TURBO_ROOT$/tsconfig.base.json",
-        "$TURBO_ROOT$/apps/docs/src/**",
-        "$TURBO_ROOT$/apps/docs/scripts/**",
-        "$TURBO_ROOT$/packages/react/src/**"
+        "$TURBO_ROOT$/tsconfig.base.json"
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
     },
@@ -264,20 +275,31 @@
       "passThroughEnv": ["WUI_VITEST_PROGRESS"]
     },
     "@weiui/mcp#test": {
-      "dependsOn": ["build"],
+      "dependsOn": ["build", "@weiui/docs#build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
-        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
-        "$TURBO_ROOT$/apps/docs/src/**",
-        "$TURBO_ROOT$/apps/docs/scripts/**",
-        "$TURBO_ROOT$/packages/react/src/**"
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs"
       ],
       "passThroughEnv": ["WUI_VITEST_PROGRESS"]
     },
+    "@weiui/docs#build:registry": {
+      "dependsOn": ["@weiui/core#build"],
+      "inputs": [
+        "scripts/build-registry.ts",
+        "scripts/registry-schema.ts",
+        "src/app/?en?/docs/components/*/page.mdx",
+        "package.json",
+        "tsconfig.json",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/mcp/src/**",
+        "$TURBO_ROOT$/packages/react/src/**"
+      ],
+      "outputs": ["public/registry/**"]
+    },
     "@weiui/docs#build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "build:registry"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",
@@ -294,7 +316,7 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
     },
     "@weiui/docs#typecheck": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "build"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",
