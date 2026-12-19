@@ -9,21 +9,20 @@ import {
   type Issue,
   type LayoutPatch,
   parentOf,
+  type Value,
 } from "@weiui/composer-engine";
 import {
   boxlessReason,
-  type GenLayout,
   type LayoutAlign,
-  type LayoutFlow,
   type LayoutLength,
   type LayoutSides,
-  validateLayout,
 } from "@weiui/genui/layout";
 import { Button, Input } from "@weiui/react";
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 import { format, type messagesOf } from "../../../i18n";
 import {
   canvasUnit,
+  DIRECTION_KEY,
   flowPatch,
   type LengthUnit,
   lengthOf,
@@ -32,8 +31,12 @@ import {
   measureSize,
   PAD_PLACES,
   padCellOf,
+  padExtrasOf,
+  padKeysOf,
   padValues,
   pixelsOf,
+  propCommands,
+  reversedOf,
   type SizeMode,
   sizeModeOf,
   UNIT_PX,
@@ -298,35 +301,38 @@ export function CountInput({
   );
 }
 
-/** Whether GenUI's rules let a container of this kind space its children apart. */
-const spacesApart = (container: "stack" | "grid") =>
-  validateLayout({ justify: "between" }, { container }).problems.length === 0;
+/** What a value of the pad is called: its own name when it has one, else as written. */
+export function padValueLabel(l: LayoutMessages, value: string): string {
+  return Object.hasOwn(l.padValues, value) ? l.padValues[value as keyof typeof l.padValues] : value;
+}
 
 /**
- * A 3 × 3 pad for a container's children (`alignItems` × `justify`, mapped by its flow so the
- * cells are where the children go on screen), with what the pad has no cell for beside it.
+ * A 3 × 3 pad for a container's children, drawn in the design's writing direction: a cell is where
+ * the children are drawn, and it sets the container's props `padKeysOf` names (a stack's
+ * `justifyContent` and `alignItems`, a grid's `justifyItems` and `alignItems`). Beside it, the
+ * values of those props it has no cell for (distribution, stretch, baseline) and clearing them.
  */
 export function AlignPad({
   id,
-  flow,
-  kind,
-  layout,
+  node,
+  dir,
   issue,
   l,
   onWrite,
 }: {
   id: string;
-  flow: LayoutFlow;
-  kind: "stack" | "grid";
-  layout: GenLayout | undefined;
+  node: DesignNode;
+  dir?: "ltr" | "rtl";
   issue?: Issue;
   l: LayoutMessages;
-  onWrite(patch: LayoutPatch): void;
+  onWrite(values: Readonly<Record<string, Value | undefined>>): void;
 }) {
-  const cell = padCellOf(flow, layout);
+  const keys = padKeysOf(node);
+  if (!keys) return null;
+  const cell = padCellOf(keys, node.props);
+  const extras = padExtrasOf(node.component, keys);
   const error = issue ? `${id}-error` : undefined;
-  const stretched = layout?.alignItems === "stretch";
-  const between = layout?.justify === "between";
+  const set = [keys.inline, keys.block].some((key) => node.props?.[key] !== undefined);
   return (
     <fieldset
       id={id}
@@ -336,7 +342,7 @@ export function AlignPad({
       data-invalid={issue ? "" : undefined}
     >
       <legend className="wc-label">{l.children}</legend>
-      <div className="wc-pad" data-rove-group="">
+      <div className="wc-pad" data-rove-group="" dir={dir}>
         {PAD_PLACES.flatMap((row, r) =>
           PAD_PLACES.map((column, c) => {
             const pressed = cell?.row === row && cell.column === column;
@@ -351,7 +357,7 @@ export function AlignPad({
                 data-rove=""
                 data-cell={`${row}-${column}`}
                 onKeyDown={(e) => roveKeys(e, 3)}
-                onClick={() => onWrite(padValues(flow, row, column))}
+                onClick={() => onWrite(padValues(keys, row, column))}
               >
                 <span aria-hidden="true" className="wc-pad-dot" />
               </button>
@@ -359,30 +365,29 @@ export function AlignPad({
           }),
         )}
       </div>
-      <div className="wc-row">
-        <Button
-          size="sm"
-          variant={stretched ? "soft" : "ghost"}
-          aria-pressed={stretched}
-          onClick={() => onWrite({ alignItems: stretched ? null : "stretch" })}
-        >
-          {l.stretch}
-        </Button>
-        {spacesApart(kind) && (
-          <Button
-            size="sm"
-            variant={between ? "soft" : "ghost"}
-            aria-pressed={between}
-            onClick={() => onWrite({ justify: between ? null : "between" })}
-          >
-            {l.between}
-          </Button>
-        )}
-        {(layout?.alignItems !== undefined || layout?.justify !== undefined) && (
+      <div className="wc-row wc-pad-extras">
+        {extras.map(({ value, keys: those }) => {
+          const pressed = those.every((key) => node.props?.[key] === value);
+          return (
+            <Button
+              key={value}
+              size="sm"
+              variant={pressed ? "soft" : "ghost"}
+              aria-pressed={pressed}
+              data-pad-value={value}
+              onClick={() =>
+                onWrite(Object.fromEntries(those.map((key) => [key, pressed ? undefined : value])))
+              }
+            >
+              {padValueLabel(l, value)}
+            </Button>
+          );
+        })}
+        {set && (
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => onWrite({ alignItems: null, justify: null })}
+            onClick={() => onWrite({ [keys.inline]: undefined, [keys.block]: undefined })}
           >
             {l.clearAlign}
           </Button>
@@ -482,11 +487,14 @@ export function LayoutFields({
   node,
   doc,
   t,
+  dir,
   commit,
 }: {
   node: DesignNode;
   doc: DesignDocument;
   t: Messages;
+  /** The design's writing direction: the pad is drawn in it. */
+  dir?: "ltr" | "rtl";
   commit: Commit;
 }) {
   const l = t.layoutPanel;
@@ -517,6 +525,14 @@ export function LayoutFields({
     const issue = commit([{ type: "layout", id: node.id, layout: patch }], l.updated);
     setRefused(issue ? { key, issue } : undefined);
   };
+  const writeProps = (key: string, values: Readonly<Record<string, Value | undefined>>) => {
+    setNote(undefined);
+    const commands = propCommands(node, values);
+    if (commands.length === 0) return;
+    const issue = commit(commands, l.updated);
+    setRefused(issue ? { key, issue } : undefined);
+  };
+  const reversed = reversedOf(node);
   const issueOf = (key: string) => (refused?.key === key ? refused.issue : undefined);
   const sideLength = (
     key: "inset" | "padding",
@@ -695,14 +711,30 @@ export function LayoutFields({
             <summary>{l.paddingSides}</summary>
             {SIDES.map((side) => sideLength("padding", paddingSides, side))}
           </details>
+          {reversed && (
+            <div className="wc-row" data-invalid={issueOf("reverse") ? "" : undefined}>
+              <Button
+                id="wc-layout-reverse"
+                size="sm"
+                variant={reversed.on ? "soft" : "ghost"}
+                aria-pressed={reversed.on}
+                aria-describedby={issueOf("reverse") ? "wc-layout-reverse-error" : undefined}
+                onClick={() => writeProps("reverse", { [DIRECTION_KEY]: reversed.next })}
+              >
+                {flowIn(node).flow === "row" ? l.reverseRow : l.reverseColumn}
+              </Button>
+              {issueOf("reverse") && (
+                <Refusal id="wc-layout-reverse-error" issue={issueOf("reverse") as Issue} />
+              )}
+            </div>
+          )}
           <AlignPad
             id="wc-layout-pad"
-            flow={flowIn(node).flow}
-            kind={kind}
-            layout={layout}
+            node={node}
+            {...(dir ? { dir } : {})}
             issue={issueOf("pad")}
             l={l}
-            onWrite={(patch) => write("pad", patch)}
+            onWrite={(values) => writeProps("pad", values)}
           />
         </div>
       )}

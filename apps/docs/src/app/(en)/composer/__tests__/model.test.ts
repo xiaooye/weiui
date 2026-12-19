@@ -35,6 +35,7 @@ import {
   isTyping,
   measureBoxes,
   moveAll,
+  nearestShift,
   nodeOf,
   order,
   pasteAt,
@@ -182,6 +183,18 @@ describe("the clipboard", () => {
 });
 
 describe("geometry", () => {
+  it("scrolls by the least that shows a box, as scrollIntoView's nearest does", () => {
+    // In view, or covering it: nothing.
+    expect(nearestShift(20, 40, 0, 100)).toBe(0);
+    expect(nearestShift(-10, 120, 0, 100)).toBe(0);
+    // Past the end: its end meets the view's; before the start: its start meets the view's.
+    expect(nearestShift(150, 180, 0, 100)).toBe(80);
+    expect(nearestShift(-30, -10, 0, 100)).toBe(-30);
+    // Larger than the view: the other edge meets.
+    expect(nearestShift(50, 250, 0, 100)).toBe(50);
+    expect(nearestShift(-250, 50, 0, 100)).toBe(-50);
+  });
+
   it("measures a node that generates no box by what it draws", () => {
     const host = document.createElement("div");
     host.innerHTML =

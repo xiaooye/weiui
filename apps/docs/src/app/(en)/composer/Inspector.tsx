@@ -483,6 +483,7 @@ export function Inspector({
   nodes,
   doc,
   locale,
+  dir,
   hidden,
   commit,
   onStep,
@@ -491,6 +492,8 @@ export function Inspector({
   nodes: readonly DesignNode[];
   doc: DesignDocument;
   locale: Language;
+  /** The design's writing direction. */
+  dir?: "ltr" | "rtl";
   hidden: boolean;
   commit: Commit;
   onStep(direction: LayerStep): void;
@@ -575,7 +578,7 @@ export function Inspector({
           commit={commit}
         />
       ))}
-      <LayoutFields node={node} doc={doc} t={t} commit={commit} />
+      <LayoutFields node={node} doc={doc} t={t} {...(dir ? { dir } : {})} commit={commit} />
       <h3>{t.position}</h3>
       {parent ? (
         <>

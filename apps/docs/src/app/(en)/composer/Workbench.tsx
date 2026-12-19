@@ -710,6 +710,7 @@ export function Workbench({
             selected={selected}
             locale={locale}
             solo={solo}
+            dir={view.dir}
             commit={commit}
             wrap={wrap}
             unwrap={unwrap}
@@ -771,6 +772,7 @@ export function Workbench({
             doc={doc}
             nodes={nodes}
             locale={locale}
+            dir={view.dir}
             hidden={hidden}
             commit={(commands, verb) => commit(commands, { select: selected, verb })}
             onStep={(direction) => step(direction, true)}

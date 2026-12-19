@@ -234,6 +234,55 @@ describe("insertion", () => {
     });
     expect(insertion([], 0, { x: 0, y: 0 }, "column", false)).toEqual({ index: 0 });
   });
+  it("counts the slot from the drawn order in a reversed row: the line and the index agree", () => {
+    // row-reverse, left to right: k0 is drawn last (at the right), k2 first.
+    const reversed = [
+      { id: "k0", index: 0, rect: box(200, 0, 290, 40) },
+      { id: "k1", index: 1, rect: box(100, 0, 190, 40) },
+      { id: "k2", index: 2, rect: box(0, 0, 90, 40) },
+    ];
+    // Between k2 and k1 as drawn: after k1 in the document.
+    expect(insertion(reversed, 3, { x: 95, y: 20 }, "row-reverse", false)).toMatchObject({
+      index: 2,
+      line: box(93.5, 0, 96.5, 40),
+    });
+    // Drawn first (the left) is the document's end; drawn last (the right), its start.
+    expect(insertion(reversed, 3, { x: 10, y: 20 }, "row-reverse", false)).toMatchObject({
+      index: 3,
+      line: box(-1.5, 0, 1.5, 40),
+    });
+    expect(insertion(reversed, 3, { x: 285, y: 20 }, "row-reverse", false)).toMatchObject({
+      index: 0,
+      line: box(288.5, 0, 291.5, 40),
+    });
+    // Right to left, a reversed row is drawn from the left: k0 at the left.
+    const mirrored = [...reversed].reverse().map((kid, i) => ({ ...kid, id: `k${i}`, index: i }));
+    expect(insertion(mirrored, 3, { x: 195, y: 20 }, "row-reverse", true).index).toBe(2);
+    expect(insertion(mirrored, 3, { x: 285, y: 20 }, "row-reverse", true).index).toBe(3);
+  });
+
+  it("counts the slot from the drawn order in a reversed column and a reversed wrapping row", () => {
+    const column = [
+      { id: "k0", index: 0, rect: box(0, 60, 100, 100) },
+      { id: "k1", index: 1, rect: box(0, 0, 100, 40) },
+    ];
+    // Between them as drawn: between them in the document; above the top one (k1): the end.
+    expect(insertion(column, 2, { x: 50, y: 45 }, "column-reverse", false)).toMatchObject({
+      index: 1,
+      line: box(0, 48.5, 100, 51.5),
+    });
+    expect(insertion(column, 2, { x: 50, y: 5 }, "column-reverse", false).index).toBe(2);
+    expect(insertion(column, 2, { x: 50, y: 95 }, "column-reverse", false).index).toBe(0);
+    // wrap-reverse: the first line is drawn at the bottom; the slot is still the one under the point.
+    const lines = [
+      { id: "k0", index: 0, rect: box(0, 50, 90, 90) },
+      { id: "k1", index: 1, rect: box(100, 50, 190, 90) },
+      { id: "k2", index: 2, rect: box(0, 0, 90, 40) },
+    ];
+    expect(insertion(lines, 3, { x: 95, y: 70 }, "row", false).index).toBe(1);
+    expect(insertion(lines, 3, { x: 150, y: 20 }, "row", false).index).toBe(3);
+    expect(insertion(lines, 3, { x: 10, y: 20 }, "row", false).index).toBe(2);
+  });
 });
 
 describe("dropCommands", () => {

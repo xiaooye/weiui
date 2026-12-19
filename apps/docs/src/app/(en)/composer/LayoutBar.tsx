@@ -4,6 +4,7 @@ import {
   type Command,
   catalog,
   type Document as DesignDocument,
+  type DesignNode,
   type Field,
   type Issue,
   type Language,
@@ -11,7 +12,7 @@ import {
   type LayoutPatch,
   type Value,
 } from "@weiui/composer-engine";
-import { boxlessReason, type GenLayout, type LayoutFlow } from "@weiui/genui/layout";
+import { boxlessReason } from "@weiui/genui/layout";
 import { Button, Kbd, Popover, PopoverContent, PopoverTrigger, SelectItem } from "@weiui/react";
 import { type ReactNode, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
@@ -20,6 +21,7 @@ import {
   AlignPad,
   type LayoutMessages,
   LengthInput,
+  padValueLabel,
   Refusal,
   roveKeys,
   Segmented,
@@ -29,10 +31,13 @@ import {
   type Arrangement,
   arrangementOf,
   barControlOf,
-  DIRECTION_KEY,
   PAD_PLACES,
   padCellOf,
+  padKeysOf,
+  propCommands,
   rearrange,
+  WRAP_KEY,
+  wrapToggleOf,
 } from "./layout-model";
 import { nodeOf } from "./model";
 
@@ -52,26 +57,38 @@ function valueLabel(l: LayoutMessages, value: Value | undefined): string {
 const propLabel = (l: LayoutMessages, key: string) =>
   Object.hasOwn(l.props, key) ? l.props[key as keyof typeof l.props] : key;
 
+/**
+ * The props of a flow container the bar shows, besides its arrangement, its wrapping and its
+ * children's alignment: the ones a design changes most. Every other prop is in the inspector, each
+ * from its type in the catalog, as these are.
+ */
+export const BAR_KEYS: readonly string[] = ["gap", "columns"];
+
 /** How a container aligns its children, in words: its pad cell, else what is set, else "not set". */
-function alignmentText(l: LayoutMessages, flow: LayoutFlow, layout: GenLayout | undefined): string {
-  const cell = padCellOf(flow, layout);
+function alignmentText(l: LayoutMessages, node: DesignNode): string {
+  const keys = padKeysOf(node);
+  if (!keys) return l.alignUnset;
+  const cell = padCellOf(keys, node.props);
   if (cell)
     return format(l.cell, { row: l.cellRows[cell.row], column: l.cellColumns[cell.column] });
-  const { alignItems, justify } = layout ?? {};
-  if (alignItems === undefined && justify === undefined) return l.alignUnset;
-  if (alignItems === "stretch" && justify === undefined) return l.stretch;
-  if (justify === "between" && alignItems === undefined) return l.between;
-  return format(l.alignOther, {
-    alignItems: alignItems === "stretch" ? l.stretch : (alignItems ?? "–"),
-    justify: justify === "between" ? l.between : (justify ?? "–"),
+  const set = [keys.block, keys.inline].flatMap((key) => {
+    const value = node.props?.[key];
+    return value === undefined ? [] : [{ key, value: String(value) }];
   });
+  if (set.length === 0) return l.alignUnset;
+  return set
+    .map(({ key, value }) =>
+      format(l.alignOther, { prop: propLabel(l, key), value: padValueLabel(l, value) }),
+    )
+    .join(" · ");
 }
 
 /** The pad in small: nine dots, the one the children are at filled. */
-function AlignGlyph({ flow, layout }: { flow: LayoutFlow; layout: GenLayout | undefined }) {
-  const cell = padCellOf(flow, layout);
+function AlignGlyph({ node, dir }: { node: DesignNode; dir?: "ltr" | "rtl" }) {
+  const keys = padKeysOf(node);
+  const cell = keys ? padCellOf(keys, node.props) : undefined;
   return (
-    <span className="wc-align-glyph" aria-hidden="true">
+    <span className="wc-align-glyph" aria-hidden="true" dir={dir}>
       {PAD_PLACES.flatMap((row) =>
         PAD_PLACES.map((column) => (
           <span
@@ -98,6 +115,7 @@ export function LayoutBar({
   selected,
   locale,
   solo = false,
+  dir,
   commit,
   wrap,
   unwrap,
@@ -107,6 +125,8 @@ export function LayoutBar({
   selected: string;
   locale: Language;
   solo?: boolean;
+  /** The design's writing direction: the pad is drawn in it. */
+  dir?: "ltr" | "rtl";
   commit: BarCommit;
   wrap(layout: Layout): void;
   unwrap(): void;
@@ -122,6 +142,13 @@ export function LayoutBar({
   const issueOf = (key: string) =>
     refused && node && refused.id === node.id && refused.key === key ? refused.issue : undefined;
 
+  const writeProps = (key: string, values: Readonly<Record<string, Value | undefined>>) => {
+    if (!node) return;
+    const commands = propCommands(node, values);
+    if (commands.length === 0) return;
+    const issue = commit(commands, { verb: l.updated, select: node.id });
+    setRefused(issue ? { id: node.id, key, issue } : undefined);
+  };
   const writeLayout = (key: string, patch: LayoutPatch) => {
     if (!node) return;
     const issue = commit([{ type: "layout", id: node.id, layout: patch }], {
@@ -226,12 +253,13 @@ export function LayoutBar({
     );
   };
 
-  const wrapping: readonly [Layout, string, string][] = [
+  const wrappers: readonly [Layout, string, string][] = [
     ["row", t.wrapRow, "alt+r"],
     ["column", t.wrapColumn, "alt+c"],
     ["grid", t.wrapGrid, "alt+g"],
   ];
-  const flow = arrangement ?? "column";
+  const wrapping = node ? wrapToggleOf(node) : undefined;
+  const wrapField = entry?.fields.find((field) => field.key === WRAP_KEY);
   // A refusal of a field on the bar itself (the pad's and the padding's show in their panel).
   const floating =
     refused && node && refused.id === node.id && refused.key !== "pad" && refused.key !== "padding"
@@ -268,7 +296,24 @@ export function LayoutBar({
                   }}
                 />
               </div>
-              {entry?.fields.filter((field) => field.key !== DIRECTION_KEY).map(fieldControl)}
+              {entry?.fields.filter((field) => BAR_KEYS.includes(field.key)).map(fieldControl)}
+              {wrapping && wrapField && (
+                <div
+                  className="wc-layoutbar-item"
+                  data-invalid={issueOf(WRAP_KEY) ? "" : undefined}
+                >
+                  <Button
+                    id="wc-bar-wrap"
+                    size="sm"
+                    variant={wrapping.on ? "soft" : "ghost"}
+                    aria-pressed={wrapping.on}
+                    aria-describedby={issueOf(WRAP_KEY) ? "wc-bar-wrap-error" : undefined}
+                    onClick={() => writeProp(wrapField, wrapping.next)}
+                  >
+                    {propLabel(l, WRAP_KEY)}
+                  </Button>
+                </div>
+              )}
               <div
                 className="wc-layoutbar-item"
                 data-invalid={issueOf("pad") || issueOf("padding") ? "" : undefined}
@@ -283,24 +328,21 @@ export function LayoutBar({
                       size="sm"
                       variant="outline"
                       className="wc-align-trigger"
-                      aria-label={format(l.alignOpen, {
-                        value: alignmentText(l, flow, node.layout),
-                      })}
+                      aria-label={format(l.alignOpen, { value: alignmentText(l, node) })}
                     >
-                      <AlignGlyph flow={flow} layout={node.layout} />
-                      <span>{alignmentText(l, flow, node.layout)}</span>
+                      <AlignGlyph node={node} {...(dir ? { dir } : {})} />
+                      <span>{alignmentText(l, node)}</span>
                       <span aria-hidden="true">▾</span>
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="wc-align-pop" aria-label={l.alignPanel}>
                     <AlignPad
                       id="wc-bar-pad"
-                      flow={flow}
-                      kind={kind}
-                      layout={node.layout}
+                      node={node}
+                      {...(dir ? { dir } : {})}
                       issue={issueOf("pad")}
                       l={l}
-                      onWrite={(patch) => writeLayout("pad", patch)}
+                      onWrite={(values) => writeProps("pad", values)}
                     />
                     <LengthInput
                       id="wc-bar-padding"
@@ -349,7 +391,7 @@ export function LayoutBar({
             <fieldset className="wc-seg-field wc-layoutbar-wrap">
               <legend className="wc-visually-hidden">{l.wrapGroup}</legend>
               <div className="wc-seg" data-rove-group="">
-                {wrapping.map(([layout, label, shortcut], index) => (
+                {wrappers.map(([layout, label, shortcut], index) => (
                   <Button
                     key={layout}
                     size="sm"

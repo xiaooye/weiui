@@ -51,6 +51,20 @@ const DOC: Design = {
 const by = (point: Point, x: number, y: number): Point => ({ x: point.x + x, y: point.y + y });
 const layoutOf = (doc: Design, id: string) => nodeOf(doc, id).layout ?? {};
 
+/**
+ * Presses a control of the alignment popover where it is drawn, as a pointer does. Not
+ * `locator.click`: that first scrolls its target into view, and in WebKit under load that moved the
+ * page by a pixel (a page scroll with no script behind it, recorded between the click's "scrolling
+ * into view" and "element is not visible"); the popover closes on a scroll outside it, by design.
+ */
+async function press(scene: Scene, name: string) {
+  const control = scene.layoutBar.getByRole("button", { name, exact: true });
+  await expect(control).toBeVisible(SHORT);
+  const box = await control.boundingBox(SHORT);
+  if (!box) throw new Error(`${name} has no box`);
+  await scene.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
 test.beforeEach(async ({ scene }) => {
   await scene.open(DOC);
 });
@@ -258,13 +272,14 @@ test.describe("layout bar and fields", () => {
     await expect(
       page.getByRole("dialog", { name: "Children's alignment and padding" }),
     ).toBeVisible(SHORT);
-    await scene.changes(() =>
-      scene.layoutBar.getByRole("button", { name: "Middle center", exact: true }).click(SHORT),
-    );
-    expect(layoutOf(await scene.read(), "row")).toMatchObject({
+    await scene.changes(() => press(scene, "Middle center"));
+    // The row's own props say it, as an agent writes them; its layout keeps only its own box.
+    const doc = await scene.read();
+    expect(nodeOf(doc, "row").props).toMatchObject({
       alignItems: "center",
-      justify: "center",
+      justifyContent: "center",
     });
+    expect(layoutOf(doc, "row")).toEqual({ padding: 2 });
     await expect(
       scene.layoutBar.getByRole("button", { name: /^Children's alignment: Middle center/ }),
     ).toBeVisible(SHORT);
@@ -466,5 +481,222 @@ test.describe("the canvas stays put", () => {
     await expect(refused).toHaveCount(0, SHORT);
     await still(scene, start, "the refusal closed");
     await spreadIsFlat(scene);
+  });
+});
+
+/** A row drawn in reverse and a column drawn in reverse, and a button to drag into them. */
+const REVERSED: Design = {
+  version: "1.1",
+  locale: "en",
+  root: "root",
+  nodes: [
+    { id: "root", component: "Stack", props: { gap: 4 }, children: ["src", "rev", "col"] },
+    { id: "src", component: "Button", children: "Source" },
+    {
+      id: "rev",
+      component: "Stack",
+      props: { direction: "row-reverse", gap: 4 },
+      children: ["p", "q", "r"],
+      layout: { padding: 4 },
+    },
+    { id: "p", component: "Button", children: "Papa" },
+    { id: "q", component: "Button", children: "Quebec" },
+    { id: "r", component: "Button", children: "Romeo" },
+    {
+      id: "col",
+      component: "Stack",
+      props: { direction: "column-reverse", gap: 4 },
+      children: ["s", "t"],
+      layout: { padding: 4 },
+    },
+    { id: "s", component: "Button", children: "Sierra" },
+    { id: "t", component: "Button", children: "Tango" },
+  ],
+};
+
+test.describe("reversed containers", () => {
+  /** The children of `id` as the canvas draws them: from the inline start, or from the top. */
+  const drawn = async (scene: Scene, ids: readonly string[], axis: "x" | "y") => {
+    const boxes = await Promise.all(ids.map(async (id) => ({ id, box: await scene.box(id) })));
+    return boxes.sort((a, b) => a.box[axis] - b.box[axis]).map((each) => each.id);
+  };
+
+  test("the pad's cells are where the children are drawn in a reversed row", async ({
+    scene,
+    page,
+  }) => {
+    await scene.open(REVERSED);
+    await scene.select("rev");
+    const pick = async (cell: string) => {
+      const trigger = scene.layoutBar.getByRole("button", { name: /^Children's alignment/ });
+      if (!(await page.getByRole("dialog", { name: "Children's alignment and padding" }).count()))
+        await trigger.click(SHORT);
+      await scene.changes(() => press(scene, cell));
+    };
+    // Unset, a reversed row packs its children at its end (the right); the start cell, at the left.
+    await pick("Middle start");
+    const row = await scene.box("rev");
+    let left = await scene.box("r");
+    let right = await scene.box("p");
+    expect(left.x - row.x, "the first drawn child is at the row's start").toBeLessThan(40);
+    expect(row.x + row.width - (right.x + right.width)).toBeGreaterThan(100);
+    await pick("Middle end");
+    left = await scene.box("r");
+    right = await scene.box("p");
+    expect(row.x + row.width - (right.x + right.width), "the last at its end").toBeLessThan(40);
+    expect(left.x - row.x).toBeGreaterThan(100);
+    expect(nodeOf(await scene.read(), "rev").props).toMatchObject({
+      direction: "row-reverse",
+      justifyContent: "end",
+      alignItems: "center",
+    });
+  });
+
+  // Where the line is drawn while dragging is where the node is drawn after the drop: the
+  // document's order is the drawn order turned around.
+  for (const [where, between, expected] of [
+    ["between two children", ["r", "q"], ["r", "src", "q", "p"]],
+    ["before the first drawn", [undefined, "r"], ["src", "r", "q", "p"]],
+    ["after the last drawn", ["p", undefined], ["r", "q", "p", "src"]],
+  ] as const) {
+    test(`a drop in a reversed row ${where} lands where its line is`, async ({ scene, page }) => {
+      await scene.open(REVERSED);
+      const [first, second] = between;
+      const a = first ? await scene.box(first) : undefined;
+      const b = second ? await scene.box(second) : undefined;
+      const y = ((a ?? b) as { y: number; height: number }).y + ((a ?? b)?.height ?? 0) / 2;
+      const x = a && b ? (a.x + a.width + b.x) / 2 : a ? a.x + a.width * 0.8 : (b?.x ?? 0) + 4;
+      let line: { x: number; width: number } | null = null;
+      await scene.drag(
+        await scene.point("src"),
+        { x, y },
+        {
+          during: async () => {
+            await expect(page.locator(".wc-drop")).toHaveAttribute(
+              "data-drop-target",
+              "rev",
+              SHORT,
+            );
+            // Where the line ends up: it glides from where it was drawn last.
+            line = await page.locator(".wc-line").evaluate((element) =>
+              Promise.all(element.getAnimations().map((each) => each.finished)).then(() => {
+                const box = element.getBoundingClientRect();
+                return { x: box.x, width: box.width };
+              }),
+            );
+          },
+        },
+      );
+      const lineAt = line as { x: number; width: number } | null;
+      expect(lineAt, "a line was drawn").not.toBeNull();
+      const middle = (lineAt?.x ?? 0) + (lineAt?.width ?? 0) / 2;
+      // The line was between the neighbours (or at the edge of the only one) it names…
+      if (a) expect(middle).toBeGreaterThanOrEqual(a.x + a.width - 2);
+      if (b) expect(middle).toBeLessThanOrEqual(b.x + 2);
+      // …and the node is drawn there, the document holding it in the reversed order.
+      const doc = await scene.read();
+      expect(await drawn(scene, childrenOf(doc, "rev"), "x")).toEqual(expected);
+      expect(childrenOf(doc, "rev")).toEqual([...expected].reverse());
+    });
+  }
+
+  test("a drop between two children of a reversed column lands between them", async ({
+    scene,
+    page,
+  }) => {
+    await scene.open(REVERSED);
+    // Tango is drawn above Sierra.
+    const top = await scene.box("t");
+    const bottom = await scene.box("s");
+    await scene.drag(
+      await scene.point("src"),
+      { x: top.x + top.width / 2, y: (top.y + top.height + bottom.y) / 2 },
+      {
+        during: () =>
+          expect(page.locator(".wc-drop")).toHaveAttribute("data-drop-target", "col", SHORT),
+      },
+    );
+    const doc = await scene.read();
+    expect(await drawn(scene, childrenOf(doc, "col"), "y")).toEqual(["t", "src", "s"]);
+    expect(childrenOf(doc, "col")).toEqual(["s", "src", "t"]);
+  });
+});
+
+/** A column of buttons taller than the canvas's view. */
+const TALL: Design = {
+  version: "1.1",
+  locale: "en",
+  root: "root",
+  nodes: [
+    {
+      id: "root",
+      component: "Stack",
+      props: { gap: 4 },
+      children: Array.from({ length: 16 }, (_, i) => `n${i}`),
+    },
+    ...Array.from({ length: 16 }, (_, i) => ({
+      id: `n${i}`,
+      component: "Button",
+      children: `Item ${i}`,
+      layout: { height: 25 },
+    })),
+  ],
+};
+
+test.describe("choosing a node from the layers scrolls the canvas, not the page", () => {
+  /** How far the board is scrolled, and whether `id`'s box is inside its view. */
+  const boardView = (scene: Scene, id: string) =>
+    scene.page.evaluate((node) => {
+      const board = document.querySelector(".wc-board") as HTMLElement;
+      const element = document.querySelector(`.wc-design [data-genui-node="${node}"]`);
+      if (!element) throw new Error(`No node ${node}`);
+      const view = board.getBoundingClientRect();
+      const box = element.getBoundingClientRect();
+      return {
+        scrollTop: board.scrollTop,
+        inView: box.top >= view.top - 1 && box.bottom <= view.top + board.clientHeight + 1,
+        scrollY: window.scrollY,
+      };
+    }, id);
+
+  test("a node below the canvas's view is scrolled into it; the page does not move", async ({
+    scene,
+  }) => {
+    await scene.openTall(TALL);
+    await scene.select("n0");
+    const before = await boardView(scene, "n15");
+    expect(before.inView, "the last item starts out of the canvas's view").toBe(false);
+    // The row is brought into the layers panel's view first, so the click itself scrolls nothing.
+    await scene.layer("n15").scrollIntoViewIfNeeded(SHORT);
+    const start = await scene.boardPlace();
+    await scene.watchBoard();
+    await scene.select("n15");
+    await scene.settled();
+    const after = await boardView(scene, "n15");
+    expect(after.scrollTop).toBeGreaterThan(before.scrollTop);
+    expect(after.inView).toBe(true);
+    expect(Math.abs(after.scrollY - start.scrollY)).toBeLessThanOrEqual(1);
+    const spread = await scene.boardSpread();
+    expect(spread.frames).toBeGreaterThan(0);
+    expect(spread.scrollY, "the page's scroll over every frame").toBeLessThanOrEqual(1);
+  });
+
+  test("with the page scrolled down, choosing a node leaves the page where it is", async ({
+    scene,
+    page,
+  }) => {
+    await scene.openTall(TALL);
+    await scene.layer("n3").scrollIntoViewIfNeeded(SHORT);
+    await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
+    await scene.layer("n3").scrollIntoViewIfNeeded(SHORT);
+    const start = await scene.boardPlace();
+    expect(start.scrollY).toBeGreaterThan(0);
+    await scene.watchBoard();
+    await scene.select("n3");
+    await scene.settled();
+    const now = await scene.boardPlace();
+    expect(Math.abs(now.scrollY - start.scrollY)).toBeLessThanOrEqual(1);
+    const spread = await scene.boardSpread();
+    expect(spread.scrollY, "the page's scroll over every frame").toBeLessThanOrEqual(1);
   });
 });

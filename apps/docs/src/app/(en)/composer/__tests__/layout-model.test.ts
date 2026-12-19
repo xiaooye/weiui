@@ -3,6 +3,7 @@ import {
   catalog,
   childrenOf,
   createDocument,
+  type DesignNode,
   type Document,
   edit,
   openEditor,
@@ -16,11 +17,17 @@ import {
   lengthFromPixels,
   lengthOf,
   lengthParts,
+  PAD_PLACES,
   padCellOf,
+  padExtrasOf,
+  padKeysOf,
   padValues,
   pixelsOf,
+  propCommands,
   rearrange,
+  reversedOf,
   sizeModeOf,
+  wrapToggleOf,
 } from "../layout-model";
 
 /** A column with a row of two buttons in it, the row with a layout of its own. */
@@ -32,9 +39,9 @@ function nested(): Document {
       {
         id: "box",
         component: "Stack",
-        props: { gap: 2, direction: "row" },
+        props: { gap: 2, direction: "row", justifyContent: "space-between" },
         children: ["a", "b"],
-        layout: { padding: 2, justify: "between", width: "fill" },
+        layout: { padding: 2, width: "fill" },
       },
       { id: "a", component: "Button", children: "A" },
       { id: "b", component: "Button", children: "B" },
@@ -107,7 +114,7 @@ describe("placing a node freely where it is", () => {
     expect(sizes(undefined, { flow: "column" })).toEqual({ width: 11, height: undefined });
     expect(sizes(undefined, { flow: "row" })).toEqual({ width: undefined, height: 4 });
     // Its parent aligns it: nothing stretches it, nothing is fixed.
-    expect(sizes(undefined, { flow: "row", layout: { alignItems: "center" } })).toEqual({
+    expect(sizes(undefined, { flow: "row", props: { alignItems: "center" } })).toEqual({
       width: undefined,
       height: undefined,
     });
@@ -120,7 +127,7 @@ describe("placing a node freely where it is", () => {
     expect(sizes(undefined, { flow: "block" })).toEqual({ width: undefined, height: undefined });
     expect(sizes({ width: "fill" }, { flow: "block" })).toEqual({ width: 11, height: undefined });
     // In a grid that places its children along the row, its width is its own.
-    expect(sizes(undefined, { flow: "grid", layout: { justify: "start" } })).toEqual({
+    expect(sizes(undefined, { flow: "grid", props: { justifyItems: "start" } })).toEqual({
       width: undefined,
       height: 4,
     });
@@ -149,22 +156,94 @@ describe("placing a node freely where it is", () => {
 });
 
 describe("the alignment pad", () => {
-  it("maps rows to justify in a column and to alignItems in a row or a grid", () => {
-    expect(padValues("column", "end", "start")).toEqual({ alignItems: "start", justify: "end" });
-    expect(padValues("row", "end", "start")).toEqual({ alignItems: "end", justify: "start" });
-    expect(padValues("grid", "center", "end")).toEqual({ alignItems: "center", justify: "end" });
+  const stack = (direction: string, more: Record<string, string> = {}): DesignNode => ({
+    id: "box",
+    component: "Stack",
+    props: { direction, ...more },
+    children: [],
+  });
+  const grid: DesignNode = { id: "box", component: "Grid", props: { columns: 2 }, children: [] };
+  const cells = PAD_PLACES.flatMap((row) => PAD_PLACES.map((column) => ({ row, column })));
+
+  // A cell is where the children are drawn: inline start to end, top to bottom. The values are
+  // CSS box alignment's `start` and `end`, the writing mode's edges, which `-reverse` does not
+  // turn around (unlike `flex-start`): a reversed row is mapped as a row is. Right to left, the
+  // pad itself is drawn right to left, so its inline start is the right there too.
+  it.each([
+    ["row", "justifyContent", "alignItems"],
+    ["row-reverse", "justifyContent", "alignItems"],
+    ["column", "alignItems", "justifyContent"],
+    ["column-reverse", "alignItems", "justifyContent"],
+  ])("maps each of the nine cells of a %s to its props", (direction, inline, block) => {
+    const keys = padKeysOf(stack(direction));
+    expect(keys).toEqual({ inline, block });
+    if (!keys) return;
+    for (const { row, column } of cells) {
+      const values = padValues(keys, row, column);
+      expect(values).toEqual({ [inline]: column, [block]: row });
+      expect(padCellOf(keys, values)).toEqual({ row, column });
+    }
   });
 
-  it("finds the cell a layout is at, and none for what the pad has no cell for", () => {
-    for (const flow of ["row", "column", "grid"] as const) {
-      expect(padCellOf(flow, padValues(flow, "end", "center"))).toEqual({
-        row: "end",
-        column: "center",
-      });
+  it("maps each of the nine cells of a grid to where each child sits in its cell", () => {
+    const keys = padKeysOf(grid);
+    expect(keys).toEqual({ inline: "justifyItems", block: "alignItems" });
+    if (!keys) return;
+    for (const { row, column } of cells) {
+      expect(padValues(keys, row, column)).toEqual({ justifyItems: column, alignItems: row });
+      expect(padCellOf(keys, padValues(keys, row, column))).toEqual({ row, column });
     }
-    expect(padCellOf("row", { alignItems: "stretch", justify: "start" })).toBeUndefined();
-    expect(padCellOf("row", { justify: "between", alignItems: "start" })).toBeUndefined();
-    expect(padCellOf("row", undefined)).toBeUndefined();
+    expect(padKeysOf({ id: "b", component: "Button", children: "B" })).toBeUndefined();
+  });
+
+  it("finds no cell for what the pad has no cell for", () => {
+    const keys = { inline: "justifyContent", block: "alignItems" };
+    expect(padCellOf(keys, { alignItems: "stretch", justifyContent: "start" })).toBeUndefined();
+    expect(
+      padCellOf(keys, { justifyContent: "space-between", alignItems: "start" }),
+    ).toBeUndefined();
+    expect(padCellOf(keys, undefined)).toBeUndefined();
+  });
+
+  it("offers the values it has no cell for, read from the catalog, on the props that take them", () => {
+    const stackKeys = padKeysOf(stack("row"));
+    const gridKeys = padKeysOf(grid);
+    if (!stackKeys || !gridKeys) throw new Error("no pad");
+    expect(padExtrasOf("Stack", stackKeys)).toEqual([
+      { value: "space-between", keys: ["justifyContent"] },
+      { value: "space-around", keys: ["justifyContent"] },
+      { value: "space-evenly", keys: ["justifyContent"] },
+      { value: "stretch", keys: ["alignItems"] },
+      { value: "baseline", keys: ["alignItems"] },
+    ]);
+    // A grid's columns share the width out evenly: nothing to distribute; both stretch.
+    expect(padExtrasOf("Grid", gridKeys)).toEqual([
+      { value: "stretch", keys: ["justifyItems", "alignItems"] },
+      { value: "baseline", keys: ["alignItems"] },
+    ]);
+  });
+
+  it("writes props as prop commands, leaving out what does not change", () => {
+    const node = stack("row", { alignItems: "start" });
+    expect(propCommands(node, { alignItems: "start", justifyContent: "space-between" })).toEqual([
+      { type: "prop", id: "box", key: "justifyContent", value: "space-between" },
+    ]);
+    expect(propCommands(node, { alignItems: undefined })).toEqual([
+      { type: "prop", id: "box", key: "alignItems" },
+    ]);
+  });
+
+  it("toggles wrapping and the reverse direction from the props' values", () => {
+    expect(wrapToggleOf(stack("row"))).toEqual({ on: false, next: "wrap" });
+    expect(wrapToggleOf(stack("row", { wrap: "wrap-reverse" }))).toMatchObject({ on: true });
+    expect(wrapToggleOf(grid)).toBeUndefined();
+    expect(reversedOf(stack("row"))).toEqual({ on: false, next: "row-reverse" });
+    expect(reversedOf(stack("column-reverse"))).toEqual({ on: true, next: "column" });
+    expect(reversedOf({ id: "s", component: "Stack", children: [] })).toEqual({
+      on: false,
+      next: "column-reverse",
+    });
+    expect(reversedOf(grid)).toBeUndefined();
   });
 });
 
@@ -198,6 +277,27 @@ describe("turning a container into another", () => {
       commands: [{ type: "prop", id: "box", key: "direction", value: "column" }],
       select: "box",
     });
+  });
+
+  it("keeps the children where the pad shows them when the axis turns", () => {
+    const doc = nested();
+    const box = doc.nodes.find((node) => node.id === "box");
+    if (box) box.props = { direction: "row", justifyContent: "end", alignItems: "center" };
+    // Middle end in a row: `justifyContent` end, `alignItems` center; in a column, the other way.
+    expect(rearrange(doc, "box", "column")).toEqual({
+      commands: [
+        { type: "prop", id: "box", key: "direction", value: "column" },
+        { type: "prop", id: "box", key: "justifyContent", value: "center" },
+        { type: "prop", id: "box", key: "alignItems", value: "end" },
+      ],
+      select: "box",
+    });
+    const found = rearrange(doc, "box", "grid");
+    if (!("commands" in found)) throw new Error("refused");
+    expect(found.commands[0]).toMatchObject({
+      props: { justifyItems: "end", alignItems: "center" },
+    });
+    expect(found.commands[0]).not.toMatchObject({ props: { justifyContent: expect.anything() } });
   });
 
   it("says nothing changes for the arrangement it has, or for a node that is no container", () => {

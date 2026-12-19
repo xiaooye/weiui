@@ -23,9 +23,7 @@ import {
   type FlowKind,
   type GenLayout,
   LAYOUT_MAX_UNITS,
-  type LayoutAlign,
   type LayoutFlow,
-  type LayoutJustify,
   type LayoutLength,
   type LayoutSize,
 } from "@weiui/genui/layout";
@@ -89,10 +87,10 @@ export interface Measure {
   readonly border?: { readonly top: number; readonly left: number; readonly right: number };
 }
 
-/** How a node's parent lays it out: its flow, and its own layout (`alignItems`, `justify`). */
+/** How a node's parent lays it out: its flow, and its props (`alignItems`, a grid's `justifyItems`). */
 export interface InParent {
   readonly flow: LayoutFlow;
-  readonly layout?: GenLayout;
+  readonly props?: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -133,8 +131,12 @@ export function freePatch(
     ["width", (child.right - child.left) / zoom, inner.width],
     ["height", (child.bottom - child.top) / zoom, inner.height],
   ] as const) {
-    if (parentGives({ layout, flow: inParent.flow, parentLayout: inParent.layout }, key))
-      patch[key] = lengthFromPixels(size, measure.unit, whole);
+    const link = {
+      layout,
+      flow: inParent.flow,
+      ...(inParent.props && { parentProps: inParent.props }),
+    };
+    if (parentGives(link, key)) patch[key] = lengthFromPixels(size, measure.unit, whole);
   }
   return patch as LayoutPatch;
 }
@@ -145,34 +147,134 @@ export const flowPatch: LayoutPatch = { position: null, inset: null, layer: null
 export type PadPlace = "start" | "center" | "end";
 export const PAD_PLACES: readonly PadPlace[] = ["start", "center", "end"];
 
-/**
- * A cell of the alignment pad (its row top to bottom, its column start to end) as a container's
- * `alignItems` and `justify`: in a column the line runs down, so the rows are `justify`; in a row
- * and in a grid the rows are `alignItems`.
- */
-export function padValues(
-  flow: LayoutFlow,
-  row: PadPlace,
-  column: PadPlace,
-): { alignItems: LayoutAlign; justify: LayoutJustify } {
-  return flow === "column"
-    ? { alignItems: column, justify: row }
-    : { alignItems: row, justify: column };
+/** The props a container's alignment pad writes: one places its children along the inline axis
+ * (the pad's columns), one along the block axis (its rows). */
+export interface PadKeys {
+  readonly inline: string;
+  readonly block: string;
 }
 
-/** The pad's cell a container's layout is at, when both its values are ones the pad has. */
+const fieldOf = (component: Component, key: string): Field | undefined =>
+  catalog[component].fields.find((field) => field.key === key);
+
+/** The values a prop of a component takes, from its type in the catalog. */
+export function optionsOf(component: Component, key: string): readonly (string | number)[] {
+  const type = fieldOf(component, key)?.type;
+  return (
+    (type?.type === "string" || type?.type === "integer" || type?.type === "number"
+      ? type.enum
+      : undefined) ?? []
+  );
+}
+
+/**
+ * Which props a container's pad writes, from its catalog entry. The pad's cells are where the
+ * children are drawn in the container, in its writing direction: columns inline start to end,
+ * rows top to bottom. A stack places its children along its main axis with `justifyContent` and
+ * across it with `alignItems`; a row's main axis is inline, a column's is the block axis. A grid
+ * places each in its cell, `justifyItems` inline and `alignItems` down. The `-reverse` directions
+ * change nothing: their values are CSS box alignment's `start` and `end`, the writing mode's edges
+ * and not the flex line's (`flex-start`), so a reversed row packed at `start` is drawn at the inline
+ * start like any row (Chromium, Firefox and WebKit draw it so; e2e/composer-layout.spec.ts measures
+ * it); right to left, the inline start is the right. A prop the component does not have with
+ * `start`, `center` and `end`: no pad.
+ */
+export function padKeysOf(node: DesignNode): PadKeys | undefined {
+  const kind = catalog[node.component].flow;
+  const { flow } = flowIn(node);
+  const keys: PadKeys | undefined =
+    kind === "grid"
+      ? { inline: "justifyItems", block: "alignItems" }
+      : kind === "stack"
+        ? flow === "row"
+          ? { inline: "justifyContent", block: "alignItems" }
+          : { inline: "alignItems", block: "justifyContent" }
+        : undefined;
+  if (!keys) return undefined;
+  const places = (key: string) =>
+    PAD_PLACES.every((place) => optionsOf(node.component, key).includes(place));
+  return places(keys.inline) && places(keys.block) ? keys : undefined;
+}
+
+/** A cell of the pad (its row top to bottom, its column start to end) as the props it sets. */
+export function padValues(
+  keys: PadKeys,
+  row: PadPlace,
+  column: PadPlace,
+): Record<string, PadPlace> {
+  return { [keys.inline]: column, [keys.block]: row };
+}
+
+/** The pad's cell a container's props are at, when both its values are ones the pad has. */
 export function padCellOf(
-  flow: LayoutFlow,
-  layout: GenLayout | undefined,
+  keys: PadKeys,
+  props: Readonly<Record<string, unknown>> | undefined,
 ): { row: PadPlace; column: PadPlace } | undefined {
-  const along = layout?.justify;
-  const across = layout?.alignItems;
-  const place = (value: string | undefined) =>
-    PAD_PLACES.find((each) => each === value) as PadPlace | undefined;
-  const a = place(along);
-  const b = place(across);
-  if (!a || !b) return undefined;
-  return flow === "column" ? { row: a, column: b } : { row: b, column: a };
+  const place = (value: unknown) => PAD_PLACES.find((each) => each === value);
+  const row = place(props?.[keys.block]);
+  const column = place(props?.[keys.inline]);
+  return row && column ? { row, column } : undefined;
+}
+
+/**
+ * What else the pad offers, read from the two props' values in the catalog: every value that is not
+ * a cell (a stack's `space-between`, `space-around`, `space-evenly`; `stretch`; `baseline`), with
+ * the props that take it — the pad writes it to each of them.
+ */
+export function padExtrasOf(
+  component: Component,
+  keys: PadKeys,
+): readonly { readonly value: string; readonly keys: readonly string[] }[] {
+  const out = new Map<string, string[]>();
+  for (const key of [keys.inline, keys.block])
+    for (const value of optionsOf(component, key))
+      if (typeof value === "string" && !PAD_PLACES.some((place) => place === value))
+        out.set(value, [...(out.get(value) ?? []), key]);
+  return [...out].map(([value, each]) => ({ value, keys: each }));
+}
+
+/** The prop commands that give a node's props these values (`undefined` removes one); unchanged ones are left out. */
+export function propCommands(
+  node: DesignNode,
+  values: Readonly<Record<string, Value | undefined>>,
+): Command[] {
+  return Object.entries(values)
+    .filter(([key, value]) => node.props?.[key] !== value)
+    .map(([key, value]) => ({
+      type: "prop",
+      id: node.id,
+      key,
+      ...(value === undefined ? {} : { value }),
+    }));
+}
+
+/** What a stack's `wrap` prop is set to when it wraps and when it does not, from its values. */
+export const WRAP_KEY = "wrap";
+export function wrapToggleOf(
+  node: DesignNode,
+): { readonly on: boolean; readonly next: Value | undefined } | undefined {
+  const field = fieldOf(node.component, WRAP_KEY);
+  const values = optionsOf(node.component, WRAP_KEY);
+  if (!field || !values.includes("wrap") || !values.includes("nowrap")) return undefined;
+  const now = node.props?.[WRAP_KEY] ?? field.default ?? "nowrap";
+  const on = now !== "nowrap";
+  const off = field.default === "nowrap" ? undefined : "nowrap";
+  return { on, next: on ? off : "wrap" };
+}
+
+/** The `direction` that draws a stack's children the other way along its axis, when it has one. */
+export function reversedOf(
+  node: DesignNode,
+): { readonly on: boolean; readonly next: string } | undefined {
+  const now = node.props?.[DIRECTION_KEY] ?? fieldOf(node.component, DIRECTION_KEY)?.default;
+  const values = optionsOf(node.component, DIRECTION_KEY);
+  if (typeof now !== "string") {
+    // Unset: the stack's own axis, a column (`flowOf`).
+    return values.includes("column-reverse") ? { on: false, next: "column-reverse" } : undefined;
+  }
+  const on = now.endsWith("-reverse");
+  const next = on ? now.slice(0, -"-reverse".length) : `${now}-reverse`;
+  return values.includes(next) ? { on, next } : undefined;
 }
 
 /** How the layout bar edits a container's prop, read off the prop's type in the catalog. */
@@ -210,9 +312,6 @@ export function flowComponent(kind: FlowKind): Component | undefined {
   return (Object.keys(catalog) as Component[]).find((name) => catalog[name].flow === kind);
 }
 
-const fieldOf = (component: Component, key: string): Field | undefined =>
-  catalog[component].fields.find((field) => field.key === key);
-
 /** Why a container cannot be turned into another arrangement, or the command that turns it. */
 export type Rearranged =
   | { readonly commands: readonly Command[]; readonly select: string }
@@ -234,8 +333,12 @@ export function rearrange(doc: Document, id: string, to: Arrangement): Rearrange
     const field = fieldOf(node.component, DIRECTION_KEY);
     const allowed = field?.type.type === "string" ? field.type.enum : undefined;
     if (!allowed?.includes(to)) return { blocked: "unsupported" };
+    const turned = { ...node, props: { ...node.props, [DIRECTION_KEY]: to } };
     return {
-      commands: [{ type: "prop", id, key: DIRECTION_KEY, value: to }],
+      commands: [
+        { type: "prop", id, key: DIRECTION_KEY, value: to },
+        ...propCommands(node, carryAlignment(node, turned)),
+      ],
       select: id,
     };
   }
@@ -255,7 +358,45 @@ export function rearrange(doc: Document, id: string, to: Arrangement): Rearrange
   const direction = fieldOf(target, DIRECTION_KEY);
   if (direction?.type.type === "string" && direction.type.enum?.includes(to))
     props[DIRECTION_KEY] = to;
+  const carried = carryAlignment(node, { ...node, component: target, props });
+  for (const [key, value] of Object.entries(carried)) {
+    if (value === undefined) delete props[key];
+    else props[key] = value;
+  }
   return { commands: [{ type: "replace", id, component: target, props }], select: id };
+}
+
+/**
+ * The alignment props a container has once it lays its children out another way, so the children
+ * stay where the pad shows them: a cell's `start`, `center` or `end` moves to the prop that places
+ * them on the same side now (a row's `justifyContent` is a column's `alignItems`); a value with no
+ * cell (`space-between`, `stretch`, `baseline`) stays on its prop when that prop places the children
+ * still and takes it. `undefined` removes a prop.
+ */
+export function carryAlignment(
+  from: DesignNode,
+  to: DesignNode,
+): Record<string, Value | undefined> {
+  const before = padKeysOf(from);
+  const after = padKeysOf(to);
+  const out: Record<string, Value | undefined> = {};
+  if (!before) return out;
+  for (const key of [before.inline, before.block]) out[key] = undefined;
+  if (!after) return out;
+  const takes = (key: string, value: Value | undefined) =>
+    value !== undefined && optionsOf(to.component, key).includes(value as string | number);
+  const isPlace = (value: Value | undefined) => PAD_PLACES.some((place) => place === value);
+  for (const key of [before.inline, before.block]) {
+    const value = from.props?.[key];
+    if (!isPlace(value) && (key === after.inline || key === after.block) && takes(key, value))
+      out[key] = value;
+  }
+  for (const axis of ["inline", "block"] as const) {
+    const value = from.props?.[before[axis]];
+    if (isPlace(value) && out[after[axis]] === undefined && takes(after[axis], value))
+      out[after[axis]] = value;
+  }
+  return out;
 }
 
 /** The layout key an engine refusal is about: `layout.inset.top` is `inset`. */
@@ -319,7 +460,7 @@ export function measureFree(doc: Document, id: string): LayoutPatch | undefined 
       },
     },
     node.layout,
-    { flow: flowIn(parent).flow, ...(parent?.layout ? { layout: parent.layout } : {}) },
+    { flow: flowIn(parent).flow, ...(parent?.props ? { props: parent.props } : {}) },
   );
 }
 

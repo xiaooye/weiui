@@ -64,7 +64,12 @@ function linksOf(doc: Document, node: DesignNode): Link[] {
       break;
     }
     const { flow, wrap } = flowIn(parent);
-    chain.push({ layout: at.layout, flow, wrap, parentLayout: parent.layout });
+    chain.push({
+      layout: at.layout,
+      flow,
+      wrap,
+      ...(parent.props ? { parentProps: parent.props } : {}),
+    });
   }
   return chain;
 }

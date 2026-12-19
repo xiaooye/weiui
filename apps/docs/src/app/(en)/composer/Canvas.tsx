@@ -47,6 +47,7 @@ import {
   motionOf,
   nodeOf,
   revealed,
+  revealIn,
   stretchRoot,
   textOf,
   undrawn,
@@ -519,10 +520,18 @@ export function Canvas({
   useEffect(() => {
     if (!current?.boxes.has(selected) || scrolled.current === selected) return;
     scrolled.current = selected;
-    design.current
-      ?.querySelector(`[data-genui-node="${CSS.escape(selected)}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [current, selected]);
+    // Into the board's own view only: the page stays where the reader scrolled it. The box is the
+    // one measured (a node with no box of its own is what it draws), relative to the surface.
+    const box = current.boxes.get(selected);
+    const origin = surface.current?.getBoundingClientRect();
+    if (box && origin && board.current)
+      revealIn(board.current, {
+        left: origin.left + box.left,
+        top: origin.top + box.top,
+        right: origin.left + box.right,
+        bottom: origin.top + box.bottom,
+      });
+  }, [current, selected, board, surface]);
 
   // Zooming keeps the point under the pointer where it is.
   const anchor = useRef<{ x: number; y: number; dx: number; dy: number }>(undefined);

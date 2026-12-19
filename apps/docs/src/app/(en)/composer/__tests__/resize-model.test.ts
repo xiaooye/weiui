@@ -486,15 +486,16 @@ describe("End on a handle", () => {
 
 describe("where fill means a size", () => {
   const root: Link = { layout: undefined };
-  const column = (layout?: GenLayout, parentLayout?: GenLayout): Link => ({
+  type Props = Record<string, string>;
+  const column = (layout?: GenLayout, parentProps?: Props): Link => ({
     layout,
     flow: "column",
-    ...(parentLayout ? { parentLayout } : {}),
+    ...(parentProps ? { parentProps } : {}),
   });
-  const row = (layout?: GenLayout, parentLayout?: GenLayout): Link => ({
+  const row = (layout?: GenLayout, parentProps?: Props): Link => ({
     layout,
     flow: "row",
-    ...(parentLayout ? { parentLayout } : {}),
+    ...(parentProps ? { parentProps } : {}),
   });
 
   it("in the root column: across it, not along it", () => {
@@ -533,7 +534,7 @@ describe("where fill means a size", () => {
     expect(parentGives({ layout: undefined, flow: "grid" }, "height")).toBe(true);
     expect(
       parentGives(
-        { layout: undefined, flow: "grid", parentLayout: { justify: "center" } },
+        { layout: undefined, flow: "grid", parentProps: { justifyItems: "center" } },
         "width",
       ),
     ).toBe(false);

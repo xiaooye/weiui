@@ -197,11 +197,11 @@ export interface Link {
   flow?: LayoutFlow;
   /** Its parent's line wraps: across it, a child is stretched to its line, not to its parent. */
   wrap?: boolean;
-  /** Its parent's layout: `alignItems` and, in a grid, `justify` place it in its parent. */
-  parentLayout?: GenLayout;
+  /** Its parent's props: `alignItems` and, in a grid, `justifyItems` place it in its parent. */
+  parentProps?: Readonly<Record<string, unknown>>;
 }
 
-const isStretch = (value: string | undefined) => value === undefined || value === "stretch";
+const isStretch = (value: unknown) => value === undefined || value === "stretch";
 
 /**
  * Whether a node's size on an axis is the one its parent gives it, as GenUI draws it: `fill`, or,
@@ -213,13 +213,13 @@ export function parentGives(link: Link, axis: Axis): boolean {
   if (value !== undefined && value !== "fill") return false;
   if (value === "fill") return true;
   if (link.layout?.position === "absolute") return false;
-  const { flow, parentLayout } = link;
+  const { flow, parentProps } = link;
   if (flow === "grid") {
-    if (axis === "width") return !["start", "center", "end"].includes(parentLayout?.justify ?? "");
-    return isStretch(link.layout?.align ?? parentLayout?.alignItems);
+    if (axis === "width") return isStretch(parentProps?.justifyItems);
+    return isStretch(link.layout?.align ?? parentProps?.alignItems);
   }
   const cross = flow === "column" ? "width" : flow === "row" ? "height" : undefined;
-  return axis === cross && isStretch(link.layout?.align ?? parentLayout?.alignItems);
+  return axis === cross && isStretch(link.layout?.align ?? parentProps?.alignItems);
 }
 
 /**

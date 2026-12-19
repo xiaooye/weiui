@@ -136,6 +136,24 @@ export class Scene {
   }
 
   /**
+   * Opens `design` from a share link as `open` does, for a design taller than the canvas's view:
+   * its stage is never whole in the viewport (the board clips it), so instead of waiting for that,
+   * the page is scrolled once to put the workbench at the viewport's top.
+   */
+  async openTall(design: Design, path = "/composer") {
+    await this.page.goto(`${path}${shareHash(design)}`);
+    await expect(this.stage).toBeVisible({ timeout: 30000 });
+    await expect(this.saveState).toBeVisible({ timeout: 30000 });
+    await expect(this.layer(design.root)).toBeVisible(SHORT);
+    for (const node of design.nodes) await expect(this.layer(node.id)).toHaveCount(1, SHORT);
+    await this.page.evaluate(() => {
+      const workbench = document.querySelector(".wc-workbench");
+      if (!workbench) throw new Error("No workbench on the page");
+      window.scrollBy({ top: workbench.getBoundingClientRect().top - 8, behavior: "instant" });
+    });
+  }
+
+  /**
    * Scrolls the page so the workbench starts at the top of the viewport: the palette, the layout
    * bar and the canvas in view, so nothing scrolls between measuring and pointing.
    */

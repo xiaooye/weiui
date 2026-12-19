@@ -3,14 +3,16 @@ import userEvent from "@testing-library/user-event";
 import {
   apply,
   type Command,
+  catalog,
   createDocument,
+  type DesignNode,
   type Document,
   type Issue,
   openEditor,
 } from "@weiui/composer-engine";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Inspector } from "../Inspector";
-import { LayoutBar } from "../LayoutBar";
+import { BAR_KEYS, LayoutBar } from "../LayoutBar";
 
 /** A column holding a row of two buttons and a portal (which has no box of its own). */
 function sample(): Document {
@@ -225,6 +227,58 @@ describe("the inspector's layout fields", () => {
   });
 });
 
+describe("every prop of a flow container", () => {
+  it.each(
+    Object.values(catalog)
+      .filter((entry) => entry.flow !== undefined)
+      .map((entry) => [entry.name] as const),
+  )("has a control on the bar or in the inspector: %s", (component) => {
+    const doc: Document = {
+      ...createDocument("en"),
+      nodes: [{ id: "root", component: component as DesignNode["component"], children: [] }],
+    };
+    bar("root", vi.fn(), "en", doc);
+    inspect("root", vi.fn(), doc);
+    for (const field of catalog[component as DesignNode["component"]].fields) {
+      const control =
+        document.getElementById(`wc-bar-${field.key}`) ??
+        document.getElementById(`wc-field-${field.key}`);
+      expect(control, field.key).not.toBeNull();
+    }
+    // The bar keeps to the few it names; the rest are the inspector's.
+    const onBar = catalog[component as DesignNode["component"]].fields.filter((field) =>
+      document.getElementById(`wc-bar-${field.key}`),
+    );
+    expect(onBar.every((field) => [...BAR_KEYS, "wrap"].includes(field.key))).toBe(true);
+  });
+
+  it("reverses a stack's direction from the inspector, and shows the pad in the design's direction", async () => {
+    const user = userEvent.setup();
+    const doc = sample();
+    const box = doc.nodes.find((node) => node.id === "box");
+    if (!box) throw new Error("box");
+    const commit = vi.fn();
+    render(
+      <Inspector
+        nodes={[box]}
+        doc={doc}
+        locale="en"
+        dir="rtl"
+        hidden={false}
+        commit={commit}
+        onStep={vi.fn()}
+        onRemove={vi.fn()}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Reverse the row" }));
+    expect(commit).toHaveBeenLastCalledWith(
+      [{ type: "prop", id: "box", key: "direction", value: "row-reverse" }],
+      "Layout changed",
+    );
+    expect(document.querySelector("#wc-layout-pad .wc-pad")).toHaveAttribute("dir", "rtl");
+  });
+});
+
 describe("the layout bar", () => {
   it("shows a container's arrangement, its props from the catalog and the pad", async () => {
     const user = userEvent.setup();
@@ -252,13 +306,22 @@ describe("the layout bar", () => {
     const { commit } = bar("box");
     await user.click(screen.getByRole("button", { name: "Wrap" }));
     expect(commit).toHaveBeenLastCalledWith(
-      [{ type: "prop", id: "box", key: "wrap", value: true }],
-      { verb: "Wrap: On", select: "box" },
+      [{ type: "prop", id: "box", key: "wrap", value: "wrap" }],
+      { verb: "Wrap: Multiple lines", select: "box" },
     );
     await user.click(screen.getByRole("button", { name: /^Children's alignment/ }));
+    // In a row the pad's columns are `justifyContent`, its rows `alignItems`: the box's own props.
     await user.click(screen.getByRole("button", { name: "Bottom center" }));
     expect(commit).toHaveBeenLastCalledWith(
-      [{ type: "layout", id: "box", layout: { alignItems: "end", justify: "center" } }],
+      [
+        { type: "prop", id: "box", key: "justifyContent", value: "center" },
+        { type: "prop", id: "box", key: "alignItems", value: "end" },
+      ],
+      { verb: "Layout changed", select: "box" },
+    );
+    await user.click(screen.getByRole("button", { name: "Space between" }));
+    expect(commit).toHaveBeenLastCalledWith(
+      [{ type: "prop", id: "box", key: "justifyContent", value: "space-between" }],
       { verb: "Layout changed", select: "box" },
     );
     await user.click(screen.getByRole("button", { name: "Column" }));
@@ -337,9 +400,9 @@ describe("the layout bar", () => {
     const user = userEvent.setup();
     const doc = sample();
     const box = doc.nodes.find((node) => node.id === "box");
-    if (box) box.layout = { alignItems: "center", justify: "end" };
+    if (box) box.props = { ...box.props, alignItems: "center", justifyContent: "end" };
     bar("box", vi.fn(), "en", doc);
-    // In a row the rows of the pad are `alignItems`, its columns `justify`.
+    // In a row the rows of the pad are `alignItems`, its columns `justifyContent`.
     const trigger = screen.getByRole("button", { name: /^Children's alignment: Middle end/ });
     expect(trigger).toHaveTextContent("Middle end");
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");

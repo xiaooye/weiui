@@ -843,22 +843,31 @@ export const isEmptyContainer = (node: DesignNode): boolean => {
   return (kind === "nodes" || kind === "node") && !childrenOf(node).length;
 };
 
-/** How a container lays out its children: read off its computed style, so no name is needed. */
-export type Flow = "row" | "column" | "grid";
+/**
+ * How a container lays out its children: read off its computed style, so no name is needed. A
+ * reversed flex line draws its children in the opposite order to the document's.
+ */
+export type Flow = "row" | "column" | "grid" | "row-reverse" | "column-reverse";
 
-/** Each drawn node's flow: a grid, a flex row (wrapping or not), else a column. */
+/** The axis a flow runs along, reversed or not. */
+export const axisOf = (flow: Flow): "row" | "column" | "grid" =>
+  flow === "row-reverse" ? "row" : flow === "column-reverse" ? "column" : flow;
+
+/** Each drawn node's flow: a grid, a flex row or column (reversed or not, wrapping or not), else a column. */
 export function measureFlows(container: ParentNode): Map<string, Flow> {
   const flows = new Map<string, Flow>();
   for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
     const id = element.dataset.genuiNode;
     if (!id || flows.has(id)) continue;
     const style = getComputedStyle(element);
+    const direction = style.flexDirection;
     flows.set(
       id,
       style.display.endsWith("grid")
         ? "grid"
-        : style.display.endsWith("flex") && style.flexDirection.startsWith("row")
-          ? "row"
+        : style.display.endsWith("flex") &&
+            (direction === "row" || direction === "row-reverse" || direction === "column-reverse")
+          ? direction
           : "column",
     );
   }
@@ -906,7 +915,7 @@ const contains = (box: Box, point: Point) =>
  * in a column every child is a line of its own. */
 function linesOf(
   kids: readonly { id: string; index: number; rect: Box }[],
-  flow: Flow,
+  flow: "row" | "column" | "grid",
 ): { id: string; index: number; rect: Box }[][] {
   const lines: { id: string; index: number; rect: Box }[][] = [];
   for (const kid of kids) {
@@ -924,7 +933,9 @@ function linesOf(
 /**
  * The slot under the point among a container's drawn children, from their boxes rather than the
  * document's order alone: the visual line (a row of a grid or of a wrapping row) the point is in or
- * nearest to, then the place along it. With the line to draw there and the space on each side.
+ * nearest to, then the place along it, between the children as they are drawn. With the line to
+ * draw there and the space on each side. In a reversed flow the child drawn first is the last in
+ * the document, so the slot between two drawn neighbours is counted from the other one.
  */
 export function insertion(
   kids: readonly { id: string; index: number; rect: Box }[],
@@ -933,7 +944,9 @@ export function insertion(
   flow: Flow,
   rtl: boolean,
 ): { index: number; line?: Box; gaps?: { previous: number; next: number } } {
-  const lines = linesOf(kids, flow);
+  const axis = axisOf(flow);
+  const reverse = axis !== flow;
+  const lines = linesOf(kids, axis);
   if (!lines.length) return { index: count };
   const band = (line: { rect: Box }[]) => ({
     top: Math.min(...line.map((kid) => kid.rect.top)),
@@ -943,22 +956,23 @@ export function insertion(
     const { top, bottom } = band(line);
     return point.y < top ? top - point.y : point.y > bottom ? point.y - bottom : 0;
   };
-  const chosen = lines.reduce((best, line) => (distance(line) < distance(best) ? line : best));
-  const at = lines.indexOf(chosen);
   const t = 3;
   // Along a column, or a grid of one column: the line is across, above or below the child.
   if (
-    flow === "column" ||
-    (flow === "grid" && lines.length > 1 && lines.every((line) => line.length === 1))
+    axis === "column" ||
+    (axis === "grid" && lines.length > 1 && lines.every((line) => line.length === 1))
   ) {
+    const drawn = [...lines].sort((a, b) => band(a).top - band(b).top);
+    const chosen = drawn.reduce((best, line) => (distance(line) < distance(best) ? line : best));
+    const at = drawn.indexOf(chosen);
     const kid = chosen[0] as { index: number; rect: Box };
     const before = point.y < (kid.rect.top + kid.rect.bottom) / 2;
-    const neighbour = lines[before ? at - 1 : at + 1]?.[0]?.rect;
+    const neighbour = drawn[before ? at - 1 : at + 1]?.[0]?.rect;
     const edge = before ? kid.rect.top : kid.rect.bottom;
     const other = neighbour ? (before ? neighbour.bottom : neighbour.top) : undefined;
     const y = other === undefined ? edge : (edge + other) / 2;
     return {
-      index: before ? kid.index : kid.index + 1,
+      index: before !== reverse ? kid.index : kid.index + 1,
       line: { left: kid.rect.left, right: kid.rect.right, top: y - t / 2, bottom: y + t / 2 },
       ...(other === undefined
         ? {}
@@ -970,15 +984,26 @@ export function insertion(
           }),
     };
   }
+  const chosen = lines.reduce((best, line) => (distance(line) < distance(best) ? line : best));
   const startOf = (b: Box) => (rtl ? b.right : b.left);
   const endOf = (b: Box) => (rtl ? b.left : b.right);
-  const next = chosen.findIndex((kid) => {
+  // The line's children as drawn, from the inline start.
+  const drawn = [...chosen].sort((a, b) =>
+    rtl ? b.rect.right - a.rect.right : a.rect.left - b.rect.left,
+  );
+  const next = drawn.findIndex((kid) => {
     const middle = (kid.rect.left + kid.rect.right) / 2;
     return rtl ? point.x > middle : point.x < middle;
   });
-  const after = next === -1 ? chosen.at(-1) : chosen[next - 1];
-  const before = next === -1 ? undefined : chosen[next];
-  const index = before ? before.index : (after as { index: number }).index + 1;
+  const after = next === -1 ? drawn.at(-1) : drawn[next - 1];
+  const before = next === -1 ? undefined : drawn[next];
+  const index = reverse
+    ? after
+      ? after.index
+      : (before as { index: number }).index + 1
+    : before
+      ? before.index
+      : (after as { index: number }).index + 1;
   const from = after ? endOf(after.rect) : undefined;
   const to = before ? startOf(before.rect) : undefined;
   const x = from !== undefined && to !== undefined ? (from + to) / 2 : (to ?? from ?? 0);
@@ -1086,8 +1111,8 @@ export function placeDrop(
         refused = inner?.refused;
       }
       // Beside it, across the flow: a new row in a column, a new column in a row.
-      if (flow !== "grid") {
-        const across = flow === "column";
+      if (axisOf(flow) !== "grid") {
+        const across = axisOf(flow) === "column";
         const size = across ? rect.right - rect.left : rect.bottom - rect.top;
         const zone = nested ? BAND : Math.max(BAND, size / 4);
         const offset = across ? point.x - rect.left : point.y - rect.top;
@@ -1264,4 +1289,31 @@ export function motionOf(
   const duration = durationOf(style.getPropertyValue(`--wui-motion-duration-${speed}`));
   const easing = style.getPropertyValue("--wui-motion-easing-standard").trim();
   return duration ? { duration, easing: easing || "ease" } : undefined;
+}
+
+/**
+ * How far a scroller scrolls on one axis to bring a box into it, as `scrollIntoView`'s `nearest`
+ * does: nothing when the box is in it or covers it; else the near edges meet, or, for a box larger
+ * than the scroller, the far ones.
+ */
+export function nearestShift(start: number, end: number, viewStart: number, viewEnd: number) {
+  const fits = end - start <= viewEnd - viewStart;
+  if (start < viewStart && end > viewEnd) return 0;
+  if ((start < viewStart && fits) || (end > viewEnd && !fits)) return start - viewStart;
+  if ((start < viewStart && !fits) || (end > viewEnd && fits)) return end - viewEnd;
+  return 0;
+}
+
+/**
+ * Scrolls `scroller` by the least that shows `box` (in viewport pixels) in it, and nothing else:
+ * unlike `scrollIntoView`, never an ancestor or the page, whose scroll position is the reader's.
+ */
+export function revealIn(scroller: HTMLElement, box: Box) {
+  const view = scroller.getBoundingClientRect();
+  const top = view.top + scroller.clientTop;
+  const left = view.left + scroller.clientLeft;
+  const dy = nearestShift(box.top, box.bottom, top, top + scroller.clientHeight);
+  const dx = nearestShift(box.left, box.right, left, left + scroller.clientWidth);
+  if (dy) scroller.scrollTop += dy;
+  if (dx) scroller.scrollLeft += dx;
 }
