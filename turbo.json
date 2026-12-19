@@ -19,9 +19,16 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
-        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs"
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "test:watch": {
       "cache": false,
@@ -68,11 +75,18 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/scripts/lib/assembled.mjs",
         "$TURBO_ROOT$/scripts/lib/scratch-dir.mjs",
         "$TURBO_ROOT$/LICENSE"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/core#test": {
       "dependsOn": ["build"],
@@ -83,10 +97,17 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/css/src/utilities/layout.css",
         "$TURBO_ROOT$/packages/tokens/src/primitives/spacing.json"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/react#build": {
       "dependsOn": ["^build"],
@@ -118,9 +139,16 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/vue#build": {
       "dependsOn": ["^build"],
@@ -152,9 +180,16 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/svelte#build": {
       "dependsOn": ["^build"],
@@ -186,9 +221,16 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/elements#build": {
       "dependsOn": ["^build"],
@@ -220,9 +262,16 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/browser-tests#typecheck": {
       "dependsOn": ["^build"],
@@ -258,9 +307,16 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/MIGRATION.md"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/mcp#test": {
       "dependsOn": ["build", "@weiui/docs#build:registry"],
@@ -268,9 +324,16 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
-        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs"
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     },
     "@weiui/docs#build:registry": {
       "dependsOn": ["@weiui/core#build"],
@@ -326,6 +389,7 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/scripts/vitest-guard.mjs",
         "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs",
         "$TURBO_ROOT$/packages/mcp/src/**",
         "$TURBO_ROOT$/packages/cli/src/**",
         "$TURBO_ROOT$/packages/scenarios/src/**",
@@ -336,7 +400,13 @@
         "$TURBO_ROOT$/packages/elements/README.md",
         "$TURBO_ROOT$/docs/design/agent-readiness.md"
       ],
-      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+      "passThroughEnv": [
+        "WUI_VITEST_PROGRESS",
+        "WUI_TEST_OUTPUT",
+        "WUI_VITEST_AGENT_PRINT",
+        "WUI_VITEST_JSON_OUT",
+        "CI"
+      ]
     }
   }
 }

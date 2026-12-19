@@ -7,7 +7,7 @@
  * tests run on their own; the checks that every family and scenario has its file are in
  * `behavior.test.ts` and `upgrade.test.ts`.
  */
-import { behaviorScenarios, scenarioCases } from "@weiui/scenarios";
+import { behaviorScenarios, scenarioCases, tagScenario } from "@weiui/scenarios";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { anatomies } from "../../scripts/anatomy.generated";
 import {
@@ -72,9 +72,16 @@ function scenarios(component: string): void {
     afterEach(removeScenarioClock);
     afterEach(() => driver.cleanup());
     for (const { scenario, knownFailure } of cases.filter((each) => each.component === component))
-      if (knownFailure === undefined) it(scenario.title, () => scenario.run(driver));
+      if (knownFailure === undefined)
+        it(scenario.title, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
       else
-        it.fails(`${scenario.title} — known failure: ${knownFailure}`, () => scenario.run(driver));
+        it.fails(`${scenario.title} — known failure: ${knownFailure}`, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
   });
 }
 

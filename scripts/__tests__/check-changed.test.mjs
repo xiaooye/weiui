@@ -71,6 +71,7 @@ test("every Vitest package's test hashes the guard it runs through", () => {
       context.turbo.tasks[`${pkg.name}#test`]?.inputs ?? context.turbo.tasks.test.inputs;
     assert.ok(inputs.includes("$TURBO_ROOT$/scripts/vitest-guard.mjs"), pkg.name);
     assert.ok(inputs.includes("$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs"), pkg.name);
+    assert.ok(inputs.includes("$TURBO_ROOT$/scripts/lib/vitest-agent-reporter.mjs"), pkg.name);
   }
 });
 

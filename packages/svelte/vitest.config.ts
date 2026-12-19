@@ -43,6 +43,14 @@ export default defineConfig({
     ],
   },
   test: {
+    // Worker threads, not forked processes: measured 10–35 % faster here on 2026-12-19 (two runs
+    // each, every test passing; docs/design/pipeline.md, "The test runs").
+    pool: "threads",
+    // Every transformed module (each compiled component) is kept on disk
+    // (`node_modules/.experimental-vitest-cache`), keyed by its source, this config file and the
+    // lockfile: a second run compiles nothing it compiled before. Measured on 2026-12-19, three
+    // runs each, alternated: 21–29 s with the cache against 31–44 s without.
+    experimental: { fsModuleCache: true },
     // The first test of a file pays for compiling the components it mounts (the plugin above
     // compiles on demand, with no cache between files). On a machine that is also running other
     // packages' tests that alone can take more than the default 5 seconds; the run as a whole is

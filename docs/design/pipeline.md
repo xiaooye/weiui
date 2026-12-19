@@ -143,14 +143,92 @@ What changed, and why:
 
 What a push to `main` starts, before and after:
 
-| workflow       | before                                                                    | after                                                                                                    |
-| -------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| CI             | `lint`; `verify` (ubuntu, windows); `browser` (chromium, firefox, webkit) | `lint`; `verify` (ubuntu, windows; now saves turbo's cache); `browser` (each engine in 4 parts, 12 jobs); `changed` skipped (pull requests only) |
-| Publish        | `verify` (`pnpm verify`), then `release` (opens or updates the "version packages" pull request when changesets are pending, publishes only when none are); `preflight` skipped | unchanged                                                                                                |
-| CSS Foundation | its one job, when the push touches its paths                              | the same (now cancels a superseded run)                                                                  |
-| Dependabot Gate, Dependabot Auto Merge | not started by a push                             | not started by a push                                                                                    |
+| workflow                               | before                                                                                                                                                                         | after                                                                                                                                            |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CI                                     | `lint`; `verify` (ubuntu, windows); `browser` (chromium, firefox, webkit)                                                                                                      | `lint`; `verify` (ubuntu, windows; now saves turbo's cache); `browser` (each engine in 4 parts, 12 jobs); `changed` skipped (pull requests only) |
+| Publish                                | `verify` (`pnpm verify`), then `release` (opens or updates the "version packages" pull request when changesets are pending, publishes only when none are); `preflight` skipped | unchanged                                                                                                                                        |
+| CSS Foundation                         | its one job, when the push touches its paths                                                                                                                                   | the same (now cancels a superseded run)                                                                                                          |
+| Dependabot Gate, Dependabot Auto Merge | not started by a push                                                                                                                                                          | not started by a push                                                                                                                            |
 
 **Reported, not changed** (F-5 / H-6): every workflow sets `permissions: contents: read` at the top, and `publish.yml` raises it per job (`release`: `contents: write`, `pull-requests: write`, `id-token: write`); `dependabot-auto-merge.yml` sets `pull-requests: read` at the top and merges with the owner's token. No third-party action is pinned to a commit: `actions/*`, `pnpm/action-setup@v6` / `@v4`, `changesets/action@v1` are all by tag. Pinning the third-party ones (`pnpm/action-setup`, `changesets/action`) to a commit hash needs the hashes looked up online. `css-foundation.yml` and `dependabot-gate.yml` still use Node 22 and the `@v4` actions where `ci.yml` uses Node 24 and `@v7`.
+
+## The test runs (G-5, H-3)
+
+### Where the time goes
+
+Each package's `test`, one at a time, through the guard, on 2026-12-19 (the other worktree busy; times vary up to 1.5× between runs). "Phases" is Vitest's last line: transform, setup, import (collect), tests and environment are summed over the workers, so they exceed the wall time.
+
+| package   | files | tests | wall   | phases (transform / setup / import / tests / environment) | slowest files                                                                               | slowest tests                                                    |
+| --------- | ----- | ----- | ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| core      | 84    | 1251  | 6.2 s  | 19.2 / 0 / 47.7 / 2.4 / 0.6 s                             | `blueprint` 0.5 s, `form-validation` 0.2 s                                                  | blueprint "host names every root prop…" 0.39 s                   |
+| scenarios | 1     | 35    | 1.6 s  | 0.1 / 0 / 0.1 / 0.2 / 0.3 s                               | `driver` 0.2 s                                                                              | all ≤ 0.02 s                                                     |
+| a11y      | 1     | 6     | 1.4 s  | 0.3 / 0 / 0.3 / 0 / 0 s                                   |                                                                                             |                                                                  |
+| tokens    | 9     | 81    | 12.5 s | 0.6 / 0 / 0.9 / 11.1 / 0 s                                | `theme` 11.0 s                                                                              | `createTheme` "meets every enforced…" 9.9 s and 0.9 s            |
+| cli       | 6     | 54    | 2.8 s  | 2.6 / 0 / 3.7 / 0.5 / 0 s                                 | `ai-commands`, `agent-kit` 0.2 s                                                            | 0.16 s                                                           |
+| vue       | 92    | 798   | 25.2 s | 43.4 / 0 / 118.6 / 64.2 / 104.2 s                         | behavior `Calendar` 8.0 s, `DatePicker` 4.7 s, `ssr/hydration` 1.9 s                        | Calendar scenarios 0.5–0.8 s                                     |
+| react     | 216   | 2062  | 50.4 s | 35.5 / 170.3 / 108.8 / 129.3 / 225.3 s                    | behavior `Calendar` 8.2 s, `DatePicker` 5.4 s, `conversation` 4.6 s, `MultiSelect` 3.1 s    | StreamingText "every prefix of a stream" 4.3 s; the rest ≤ 0.8 s |
+| svelte    | 90    | 779   | 25.3 s | 52.5 / 0 / 47.8 / 136.0 / 81.4 s                          | behavior `Calendar` 11.3 s, `DatePicker` 7.9 s, then 4.0–4.6 s each                         | each file's first test 3.1–3.6 s (compiling its components)      |
+| elements  | 94    | 1368  | 22.2 s | 30.8 / 61.9 / 22.9 / 100.4 / 83.9 s                       | `families/date-picker` 17.1 s, `families/calendar` 12.1 s, `upgrade` 4.5 s                  | DatePicker typing scenarios 3.4–3.6 s (below)                    |
+| genui     | 13    | 175   | 7.9 s  | 11.5 / 0 / 18.6 / 7.6 / 1.7 s                             | `stream` 5.7 s                                                                              | "valid tree after every character" 0.4–1.2 s                     |
+| mcp       | 13    | 148   | 2.3 s  | 3.2 / 0 / 4.7 / 0.6 / 0 s                                 | `server` 0.3 s                                                                              | 0.11 s                                                           |
+| docs      | 51    | 340   | 29.4 s | 40.1 / 16.9 / 51.3 / 126.6 / 30.8 s                       | `build-registry` 15.6 s, `build-llms-txt` 14.1 s, `docs-usage` 13.9 s, `doc-examples` 9.9 s | the build scripts run for real: 13.5–13.9 s each                 |
+
+### Elements' DatePicker, typed key by key
+
+The three scenarios that type a date (`pickers-date-picker.ts`: 10 Backspaces, 10 characters, Enter) took 3.4–3.6 s in Elements against 0.35–0.70 s in React, Vue and Svelte. A CPU profile of the worker (an inspector session started from a setup file) put 31 % in jsdom's generated wrappers and 13 % in its attribute helpers (`asciiLowercase` alone 772 ms of 7 s), 19 % in the Elements runtime, 6 % in Core's calendar (`getMonthLabel`, `weekdayNames`): attribute reads and writes of a whole month's grid, many times. Counting `State.u` per element: one test rendered the date picker 108 times and its nested `<wui-calendar>` 236 times (2.26 s of the 2.48 s), 226 of them from `nest` handing the calendar its props. The date picker's render gives the calendar a new `onRangeChange` closure every time, and `nest` compared by identity, so every render of the picker (five per key: each listener's update, the store) set a "new" prop on the calendar and re-rendered its 42 days.
+
+The fix is in the runtime library (`packages/elements/src/runtime/nest.ts`; no generated file changes): a handler prop (`on…`, a function) is given to the nested element as one function for its whole life that calls the latest closure, and any other prop is set only when it differs by `same` (a new `Date` of the same day is the same). Calendar renders per test 236 → 11; the three tests 2.48 / 2.44 / 2.78 s → 0.43 / 0.48 / 0.47 s alone, 0.9–1.2 s inside the whole run; `families/date-picker.test.ts` 17.1 → 8.1 s; Elements 94 files, 1368 tests, all passing, before and after. Elements' `testTimeout` of 20 s, added for these tests, is gone (default 5 s; the slowest Elements test is now 1.2 s in a full run). What is left: the date picker itself still renders about five times per key, each listener's `after` updating the element even when nothing changed; the generator could also hand the calendar a stable handler instead of a new closure (`packages/elements/scripts/generate.ts`, not changed here).
+
+### Faster runs
+
+Each candidate, the five biggest packages one after another, two runs each (wall time, seconds):
+
+| package  | forks (the default) | threads    | vmThreads    | forks, `maxWorkers=50%` | `--no-isolate`                                 |
+| -------- | ------------------- | ---------- | ------------ | ----------------------- | ---------------------------------------------- |
+| core     | 6.5, 7.1            | 4.2, 4.1   | 5.0          | 7.3                     | 1 and 16 tests fail (forks); 4 and 3 (threads) |
+| vue      | 20.1, 20.4          | 18.0, 20.0 | 1 test fails | 33.8                    |                                                |
+| react    | 43.1, 47.8          | 37.9, 41.2 |              |                         |                                                |
+| svelte   | 23.0, 25.0          | 18.3, 20.4 |              |                         |                                                |
+| elements | 20.4, 21.7          | 17.9, 19.9 |              |                         |                                                |
+
+- **Taken: `pool: "threads"`** in Core, Vue, React, Svelte and Elements (8–40 % faster, every test passing in each run). Not measured, so unchanged: tokens, cli, a11y, scenarios, genui, mcp, docs.
+- **Rejected:** `vmThreads` (a Vue test fails), `isolate: false` (tests share state and fail), fewer workers (slower).
+- **Node instead of jsdom for Core:** already so — Core had no config, so Node; one file (`inspect.test.ts`) asks for jsdom; its environment phase is 0.6 s of the run. Core now has a `vitest.config.ts` that says so, and `scripts/__tests__/test-environments.test.mjs` checks every test file that runs in Node (Core's, the Node packages', the files marked `@vitest-environment node`, Svelte's `*.ssr.test.ts`, the docs scripts) reads no DOM global (TypeScript's parser: a value read of `document`, `window`, `HTMLElement`…; a fake of the file's own, a type, a member, `typeof x`, `vi.stubGlobal` are not reads).
+- **Svelte's compile cache:** `experimental.fsModuleCache` keeps each transformed module on disk (`node_modules/.experimental-vitest-cache`, keyed by the source, the config file's text, the plugins and the lockfile). Alternating runs, the machine equally busy: without 43.9 / 32.6 / 31.2 s, with 28.7 / 21.6 / 21.2 s (transform 64–124 s summed → 13–16 s). Taken for Svelte; the other packages transform 20–45 s summed and may gain the same (not measured).
+- **The allowances made under load:** Elements' 20 s is gone (above). Svelte's 20 s stays: a file's first test, compiling, takes 3.1–3.6 s alone on a cold cache (CI is always cold). React's 30 s for StreamingText's "every prefix" stays: 4.3 s alone. The root `test`'s `--concurrency=2` is not measured (it needs `turbo run test` with its builds, uncached).
+
+### What an agent reads (H-3)
+
+Outside CI, with no `--reporter` and no `WUI_TEST_OUTPUT=human`, the guard prints `scripts/lib/vitest-agent-reporter.mjs`'s result instead of Vitest's: a passing run is one line,
+
+```text
+{"guard":"vitest","result":"passed","package":"@weiui/core","files":84,"tests":1251,"seconds":4.9,"slowest":["src/__tests__/blueprint.test.ts 0.7s","src/__tests__/inspect.test.ts 0.2s","src/__tests__/form-validation.test.ts 0.2s"]}
+```
+
+and a failing one prints one JSON line per failure (on stderr), then that line with `"result":"failed","failed":N`. A failure has `package`, `file`, `test`, `scenario` (`Component/id`: each runtime's harness tags the test with `tagScenario`), `component`, `message` (the first line, 500 characters at most: a scenario's message carries the accessibility tree), `expected` / `actual` (300 characters), `at` (`file:line`: the test file's frame, else the scenario's, else the first of the repository's own), `spec` and `facts` (the specification entry and Core's facts, when the scenario is registered there) and `rerun` (`cd packages/elements && node ../../scripts/vitest-guard.mjs <file> -t "<the test's name>"`). `--json-out=<file>` writes all of it, with every file's time, in any mode. CI is unchanged (Vitest's default reporter).
+
+Output of all twelve packages' runs, all passing: **1173 lines, 88.5 kB** with Vitest's default reporter; **18 lines, 3.4 kB** now (12 summary lines; the other six are Node's `localStorage` warning, printed before too).
+
+### Which tests cover a file
+
+`pnpm test:for <file…>` (`scripts/test-for.mjs`; `--json`, `--run`, `--all`) reads the import graph of `scripts/browser-affected.mjs` over every package's `src` and `scripts` (0.7 s) and answers, per test file, why: **tests** (imports it, or is about its component), **loads** (the rest of the static closure, with the chain of imports), **evaluates** (reached only through an index it takes other names from: only an error at the file's top level reaches it). A scenario file is tested by its components' behavior tests only (each runtime's harness picks them). Against `vitest related` (Vitest's own module graph, asked through its Node API without running anything), per package:
+
+| file                                                       | package  | `vitest related` | `test:for` tests / loads / evaluates | missed by `test:for` |
+| ---------------------------------------------------------- | -------- | ---------------- | ------------------------------------ | -------------------- |
+| `packages/core/src/controllers/date-picker.ts`             | core     | 50               | 1 / 1 / 48                           | none                 |
+| same                                                       | react    | 205              | 3 / 85 / 117                         | none                 |
+| `packages/vue/src/DatePicker/DatePicker.ts` (generated)    | vue      | 91               | 1 / 87 / 3                           | none                 |
+| `packages/scenarios/src/components/pickers-date-picker.ts` | elements | 93               | 1 / 16 / 76                          | none                 |
+| same                                                       | svelte   | 84               | 1 / 1 / 82                           | none                 |
+
+Vitest's answer is right but is per package and almost the whole package each time (every test loads Core's index); `test:for` gives the same set across all packages, split by how close each is, and `--run` runs only the first tier.
+
+### Left
+
+- The date picker's five renders per key, and the generator's stable handler (above).
+- `pool: "threads"` and the compile cache for the packages not measured; `--concurrency` of the root `test`.
+- Coverage only for the changed files (G-5's last item): not done.
+- The failure record does not carry the accessibility tree as a structure (it is in the message's first 500 characters).
 
 ## Not done yet
 
@@ -158,5 +236,5 @@ What a push to `main` starts, before and after:
 - **G-0, a cold baseline**: one cold and one warm `verify` with a time per step. Needs the owner's full run.
 - **G-1, test files out of the build inputs**: a change to a package's test still rebuilds it and so re-runs the tests of every package that depends on it. Leaving `__tests__` out of `build`'s inputs needs each build checked to read no test file.
 - **`@wx-dev/ui`'s build and test are never cached** (about half a minute of every warm run that reaches them).
-- **G-4, what is left**: a remote turbo cache (needs an account and a token: not wanted), retries only for registered flaky tests with a quarantine list, and everything in "CI" above that needs a first real run. **G-5** the test runs themselves, **G-6** packaging, **H-3** test output for agents: not started here.
+- **G-4, what is left**: a remote turbo cache (needs an account and a token: not wanted), retries only for registered flaky tests with a quarantine list, and everything in "CI" above that needs a first real run. **G-6** packaging: not started here. **G-5** and **H-3**: "The test runs" above, with what is left of them.
 - `check:changed` through MCP (G-2: "an agent can ask"): the `--plan --json` output is the answer; no MCP tool serves it yet.

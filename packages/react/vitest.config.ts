@@ -36,5 +36,8 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
+    // Worker threads, not forked processes: measured 10–35 % faster here on 2026-12-19 (two runs
+    // each, every test passing; docs/design/pipeline.md, "The test runs").
+    pool: "threads",
   },
 });

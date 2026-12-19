@@ -221,6 +221,7 @@ export const CHECKS = [
     reads: [
       "evals/**",
       "scripts/lib/vitest-progress-reporter.mjs",
+      "scripts/lib/vitest-agent-reporter.mjs",
       "packages/core/src/**",
       "packages/mcp/src/**",
     ],

@@ -4,6 +4,7 @@ import {
   type FixtureName,
   type RuntimeAdapter,
   scenarioCases,
+  tagScenario,
 } from "@weiui/scenarios";
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { createApp, nextTick } from "vue";
@@ -110,9 +111,16 @@ export function runBehavior(component: string): void {
   describe(`behavior: ${component}`, () => {
     if (cases.length === 0) it.fails(`${component} has scenarios`, () => undefined);
     for (const { scenario, knownFailure } of cases) {
-      if (knownFailure === undefined) it(scenario.title, () => scenario.run(driver));
+      if (knownFailure === undefined)
+        it(scenario.title, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
       else
-        it.fails(`${scenario.title} — known failure: ${knownFailure}`, () => scenario.run(driver));
+        it.fails(`${scenario.title} — known failure: ${knownFailure}`, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
     }
   });
 }

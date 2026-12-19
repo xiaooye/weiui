@@ -4,7 +4,7 @@
  * of `scenarioTests`), so that a change to one component runs only its own. `wiring.test.ts`
  * checks that every scenario is run by one of them.
  */
-import { scenarioCases } from "@weiui/scenarios";
+import { scenarioCases, tagScenario } from "@weiui/scenarios";
 import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { createSvelteDriver } from "./driver.ts";
 import { svelteFixtures } from "./fixtures.ts";
@@ -45,9 +45,16 @@ export function scenarioTests(component: string): void {
 
   describe(`behavior: ${component}`, () => {
     for (const { scenario, knownFailure } of cases) {
-      if (knownFailure === undefined) it(scenario.title, () => scenario.run(driver));
+      if (knownFailure === undefined)
+        it(scenario.title, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
       else
-        it.fails(`${scenario.title} — known failure: ${knownFailure}`, () => scenario.run(driver));
+        it.fails(`${scenario.title} — known failure: ${knownFailure}`, ({ task }) => {
+          tagScenario(task, `${component}/${scenario.id}`);
+          return scenario.run(driver);
+        });
     }
   });
 }

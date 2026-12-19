@@ -4,6 +4,7 @@
  */
 import { given as givenTo, isGen, kebab, type Place, stateOf, type X } from "./element.js";
 import { advance, forwarded, make } from "./render.js";
+import { same } from "./same.js";
 
 /** Sets `name` on a node the element made, unless it already says so. */
 function set(node: Element, name: string, value: unknown): void {
@@ -73,6 +74,35 @@ export function part(
 
 const heard = new WeakMap<Element, Record<string, (detail: unknown) => void>>();
 
+/** Per nested element, per handler prop: the one function it was given, and what that calls. */
+const relays = new WeakMap<Element, Map<string, { to: unknown; call: unknown }>>();
+
+/**
+ * A handler prop (`on…`, a function) as one function for the nested element's whole life, calling
+ * whichever handler the latest render gave. A handler is called, never rendered: a closure made
+ * anew each render is no change, and telling the element of it rendered the element again (a date
+ * picker's calendar, every key typed in its field). Any other value is itself.
+ */
+function relay(node: Element, name: string, value: unknown): unknown {
+  if (typeof value !== "function" || !/^on[A-Z]/.test(name)) return value;
+  let mine = relays.get(node);
+  if (mine === undefined) {
+    mine = new Map();
+    relays.set(node, mine);
+  }
+  let held = mine.get(name);
+  if (held === undefined) {
+    const made: { to: unknown; call: unknown } = { to: value, call: undefined };
+    made.call = function (this: unknown, ...args: unknown[]) {
+      return (made.to as (...a: unknown[]) => unknown).apply(this, args);
+    };
+    held = made;
+    mine.set(name, held);
+  }
+  held.to = value;
+  return held.call;
+}
+
 /**
  * Another family's element (`tag`), made here: each prop set as its property, each handler of
  * `on` (an event of it) called with the event's detail.
@@ -88,13 +118,16 @@ export function nest(
   // Its props are set before it is on the page: it starts as given.
   // By the plan's names, through its state: a prop named as a host attribute (a toast's `title`)
   // has another property.
+  // A value equal to the one it holds (`same`: the same day as a new `Date`) is not set again.
   const give = (live: Element) => {
     const state = stateOf(live);
-    for (const [name, value] of Object.entries(props))
+    for (const [name, given] of Object.entries(props)) {
+      const value = relay(live, name, given);
       if (state === undefined) {
         const record = live as unknown as Record<string, unknown>;
         if (record[name] !== value) record[name] = value;
-      } else if (state.get(name) !== value) state.set(name, value);
+      } else if (!same(state.get(name), value)) state.set(name, value);
+    }
   };
   const node = make(x, pl, key, () => {
     const made = x.s.h.ownerDocument.createElement(tag);

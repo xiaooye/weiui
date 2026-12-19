@@ -10,14 +10,17 @@
 // It then prints one line of JSON naming the files that were running, and
 // exits 124. After every run, hung or not, it ends workers left behind.
 //
-//   node scripts/vitest-guard.mjs [--limit=900] [--stall=120] [vitest args…]
+//   node scripts/vitest-guard.mjs [--limit=900] [--stall=120] [--json-out=<file>] [vitest args…]
+//
+// Outside CI, with no `--reporter` and no WUI_TEST_OUTPUT=human, the run prints what an agent
+// reads (`lib/vitest-agent-reporter.mjs`): one line when it passes, one JSON line per failure.
 //
 // Run from the package directory (as the package's `test` script does).
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -25,10 +28,12 @@ const windows = process.platform === "win32";
 
 let limit = 900;
 let stall = 120;
+let jsonOut;
 const rest = [];
 for (const arg of process.argv.slice(2)) {
   if (arg.startsWith("--limit=")) limit = Number(arg.slice(8));
   else if (arg.startsWith("--stall=")) stall = Number(arg.slice(8));
+  else if (arg.startsWith("--json-out=")) jsonOut = arg.slice(11);
   else rest.push(arg);
 }
 if (rest[0] === "run") rest.shift();
@@ -51,7 +56,17 @@ function vitestEntry() {
 const scratch = mkdtempSync(join(tmpdir(), "wui-vitest-"));
 const progress = join(scratch, "progress.jsonl");
 const reporter = pathToFileURL(join(here, "lib", "vitest-progress-reporter.mjs")).href;
-const reporters = rest.some((arg) => arg.startsWith("--reporter")) ? [] : ["--reporter=default"];
+// What is printed: Vitest's own reporter in CI, when the run names a `--reporter`, or with
+// WUI_TEST_OUTPUT=human; otherwise the agent's (`lib/vitest-agent-reporter.mjs`): one line for a
+// run that passes, one JSON line per failure for one that fails. `--json-out=<file>` writes the
+// agent's result to the file in every mode.
+const agent = pathToFileURL(join(here, "lib", "vitest-agent-reporter.mjs")).href;
+const named = rest.some((arg) => arg.startsWith("--reporter"));
+const human = named || Boolean(process.env.CI) || process.env.WUI_TEST_OUTPUT === "human";
+const reporters = [
+  ...(named ? [] : human ? ["--reporter=default"] : []),
+  ...(!human || jsonOut ? [`--reporter=${agent}`] : []),
+];
 
 const child = spawn(
   process.execPath,
@@ -59,7 +74,12 @@ const child = spawn(
   {
     stdio: "inherit",
     detached: !windows,
-    env: { ...process.env, WUI_VITEST_PROGRESS: progress },
+    env: {
+      ...process.env,
+      WUI_VITEST_PROGRESS: progress,
+      WUI_VITEST_AGENT_PRINT: human ? "0" : "1",
+      ...(jsonOut ? { WUI_VITEST_JSON_OUT: resolve(jsonOut) } : {}),
+    },
   },
 );
 

@@ -21,12 +21,11 @@ export default defineConfig({
     ],
   },
   test: {
+    // Worker threads, not forked processes: measured 10–35 % faster here on 2026-12-19 (two runs
+    // each, every test passing; docs/design/pipeline.md, "The test runs").
+    pool: "threads",
     include: ["src/**/*.test.ts"],
     environment: "jsdom",
     setupFiles: ["./src/__tests__/setup.ts"],
-    // A scenario that types a date key by key takes 2 to 3.5 s here on a free machine (each key
-    // re-renders the calendar in jsdom); beside the other packages' runs it passed 5 s. The cost
-    // itself is on the list in SUBAGENT-PLAN.md (G: per-file timings).
-    testTimeout: 20_000,
   },
 });
