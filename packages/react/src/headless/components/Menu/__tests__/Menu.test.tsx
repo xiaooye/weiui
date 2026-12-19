@@ -77,4 +77,21 @@ describe("Menu", () => {
     await user.keyboard("{Escape}");
     expect(trigger).toHaveFocus();
   });
+
+  it("leaves focus where a press outside put it: not taken back to the trigger", async () => {
+    render(
+      <>
+        <TestMenu />
+        <button type="button">Next</button>
+      </>,
+    );
+    const user = userEvent.setup();
+    const trigger = screen.getByText("Actions");
+    await user.click(trigger);
+    const focus = vi.spyOn(trigger, "focus");
+    await user.click(screen.getByText("Next"));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(focus).not.toHaveBeenCalled();
+    expect(screen.getByText("Next")).toHaveFocus();
+  });
 });

@@ -519,6 +519,67 @@ describe("the stack of open overlays", () => {
     drawerEntry.leave();
   });
 
+  it("keeps the browser from moving focus for a press on a modal's backdrop, that press only", () => {
+    const { doc, make, body } = page();
+    const d = doc as unknown as Document;
+    const modal = make("modal", body, { "aria-modal": "true" });
+    const popup = make("popup", body);
+    const elsewhere = make("elsewhere", body);
+    /** The press closes the overlay: its watch stops before the press's `mousedown` comes. */
+    const press = (content: FakeNode) => {
+      const stop = watchOutsidePress(d, {
+        inside: () => [content as unknown as Element],
+        onPress: () => {},
+      });
+      doc.dispatch("pointerdown", { type: "pointerdown", target: elsewhere });
+      stop();
+    };
+    const mousedown = () => {
+      const event = { type: "mousedown", target: elsewhere, preventDefault: vi.fn() };
+      doc.dispatch("mousedown", event);
+      return event.preventDefault;
+    };
+    press(modal);
+    expect(mousedown()).toHaveBeenCalledTimes(1);
+    doc.dispatch("mouseup", { target: elsewhere });
+    // That press's only: the next one moves focus as the browser does.
+    expect(mousedown()).not.toHaveBeenCalled();
+    // Where no `mousedown` comes, the press's `mouseup` ends the wait.
+    press(modal);
+    doc.dispatch("mouseup", { target: elsewhere });
+    expect(mousedown()).not.toHaveBeenCalled();
+    // Not modal: the press puts focus where it lands.
+    press(popup);
+    expect(mousedown()).not.toHaveBeenCalled();
+  });
+
+  it("gives focus back that a press on a modal's backdrop moved to nothing, as the press ends", () => {
+    const { doc, make, body } = page();
+    const d = doc as unknown as Document;
+    const modal = make("modal", body, { "aria-modal": "true" });
+    const trigger = Object.assign(make("trigger", body), { isConnected: true });
+    const backdrop = make("backdrop", body);
+    const stop = watchOutsidePress(d, {
+      inside: () => [modal as unknown as Element],
+      onPress: () => {},
+    });
+    doc.dispatch("pointerdown", { type: "pointerdown", target: backdrop });
+    stop();
+    // Focus given back as the modal closed, then moved to nothing with no `mousedown` (WebKit,
+    // where the element pressed has gone).
+    doc.activeElement = body;
+    doc.dispatch("focusout", { target: trigger, relatedTarget: null });
+    trigger.focus.mockClear();
+    doc.dispatch("mouseup", { target: body });
+    expect(trigger.focus).toHaveBeenCalledWith({ preventScroll: true });
+    // Once: the next press is the user's.
+    trigger.focus.mockClear();
+    doc.activeElement = body;
+    doc.dispatch("focusout", { target: trigger, relatedTarget: null });
+    doc.dispatch("mouseup", { target: body });
+    expect(trigger.focus).not.toHaveBeenCalled();
+  });
+
   it("counts a press in an overlay opened inside it as inside, wherever that is rendered", () => {
     const { doc, make, body } = page();
     const d = doc as unknown as Document;

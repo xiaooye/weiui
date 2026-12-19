@@ -1,9 +1,4 @@
-import {
-  type CollectionItem,
-  createMenuController,
-  type MenuController,
-  partSelector,
-} from "@weiui/core";
+import { type CollectionItem, createMenuController, type MenuController } from "@weiui/core";
 import {
   Children,
   cloneElement,
@@ -11,12 +6,12 @@ import {
   type ReactNode,
   type RefObject,
   useEffect,
-  useRef,
 } from "react";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
 import { useOwnerHeldDiagnostics } from "../../hooks/use-diagnostics";
 import { useId } from "../../hooks/use-id";
 import { useOutsidePress } from "../../hooks/use-outside-press";
+import { tabFrom, useFocusFollowsHighlight, useFocusMoves } from "../../hooks/use-page";
 import type { MenuContextValue } from "./MenuContext";
 
 export interface UseMenuOptions {
@@ -89,13 +84,12 @@ export function numberMenuItems(controller: MenuController, children: ReactNode)
   return numbered;
 }
 
-const HIGHLIGHTED_ITEM = `${partSelector("menu", "item")}[data-highlighted]`;
-
 /**
  * What an open menu's content does on the page, which only the DOM can do: it reports a press
  * outside it to Core, which closes the menu; it moves focus to the highlighted item — to the
- * content itself while none is, so that its keys still work — and it returns focus to the trigger
- * once the menu closes.
+ * content itself while none is, so that its keys still work — and once the menu closes it gives
+ * focus back to the trigger as Core's `returnFocus` says for what closed it (not after a press
+ * outside: the menu is not modal, and focus stays where that press put it).
  */
 export function useMenuContent(
   menu: MenuContextValue,
@@ -103,35 +97,18 @@ export function useMenuContent(
 ): void {
   const { controller, triggerRef } = menu;
   const open = controller.isOpen();
-  const highlighted = controller.getState().highlightedIndex;
 
   useOutsidePress(contentRef, controller, open);
-
-  useEffect(() => {
-    const content = contentRef.current;
-    if (!open || !content) return;
-    const item = highlighted < 0 ? null : content.querySelector<HTMLElement>(HIGHLIGHTED_ITEM);
-    (item ?? content).focus();
-  }, [contentRef, open, highlighted]);
+  useFocusMoves(open, contentRef, { enter: false, back: triggerRef, onlyWhenLost: true });
+  useFocusFollowsHighlight(open, contentRef, "menu", controller.getState().highlightedIndex);
 
   // Tab leaves the menu: Core closes it, and focus goes back to the trigger before the browser
   // moves it on, so that it continues from there instead of from an item that is gone.
   useEffect(() => {
     const content = contentRef.current;
     if (!open || !content) return;
-    const onTab = (event: KeyboardEvent) => {
-      if (event.key === "Tab") triggerRef.current?.focus();
-    };
+    const onTab = tabFrom(triggerRef);
     content.addEventListener("keydown", onTab);
     return () => content.removeEventListener("keydown", onTab);
   }, [contentRef, open, triggerRef]);
-
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (open) wasOpen.current = true;
-    else if (wasOpen.current) {
-      wasOpen.current = false;
-      triggerRef.current?.focus();
-    }
-  }, [open, triggerRef]);
 }

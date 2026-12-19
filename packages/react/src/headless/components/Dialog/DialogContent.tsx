@@ -1,12 +1,11 @@
 "use client";
-import { focusOrigin } from "@weiui/core";
-import { type HTMLAttributes, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type HTMLAttributes, type ReactNode, useRef } from "react";
 import { useOverlayNameRef } from "../../hooks/use-diagnostics";
 import { useFocusTrap } from "../../hooks/use-focus-trap";
 import { OverlayContext, useOutsidePress } from "../../hooks/use-outside-press";
 import { useUnanchoredLayer } from "../../hooks/use-overlay-layer";
+import { useFocusMoves } from "../../hooks/use-page";
 import { domProps } from "../../utils/dom-props";
-import { getFirstFocusable } from "../../utils/focus";
 import { useDialogContext } from "./DialogContext";
 
 export interface DialogContentProps extends HTMLAttributes<HTMLDialogElement> {
@@ -22,31 +21,18 @@ export function DialogContent({ children, ...props }: DialogContentProps) {
   const isOpen = controller.isOpen();
   const contentRef = useRef<HTMLDialogElement>(null);
   const checkedRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", contentRef);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useFocusTrap(contentRef, isOpen);
   // Of overlays open at once only the topmost answers a press outside: Core's stack decides.
   const overlay = useOutsidePress(contentRef, controller, isOpen);
-
-  // Where focus was, before the dialog opens and `showModal()` moves it in.
-  useLayoutEffect(() => {
-    if (isOpen) previousFocusRef.current = focusOrigin(contentRef.current);
-  }, [isOpen]);
+  // Focus noted before `showModal()` moves it in (so called before the layer), moved to the first
+  // focusable element as it opens, and given back as Core's `returnFocus` says for what closed it.
+  useFocusMoves(isOpen, contentRef);
   useUnanchoredLayer(contentRef, isOpen, {
     modal: true,
     lockScroll: true,
     onDismiss: () => controller.close(),
   });
-
-  useEffect(() => {
-    if (isOpen) {
-      const firstFocusable = contentRef.current && getFirstFocusable(contentRef.current);
-      if (firstFocusable) firstFocusable.focus();
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus();
-      previousFocusRef.current = null;
-    }
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
