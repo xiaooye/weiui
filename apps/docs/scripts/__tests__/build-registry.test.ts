@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { publicModule } from "@weiui/core/distribution";
@@ -99,6 +99,24 @@ describe("buildRegistry", () => {
     // A component whose folder is named for its parts' prefix has its own record, not the folder's.
     expect(record("Stepper").compound).toEqual(["Step", "StepSeparator"]);
     expect(existsSync(join(dir, "Step.json"))).toBe(false);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("writes the same bytes twice, and leaves an unchanged file untouched", () => {
+    const dir = mkdtempSync(join(tmpdir(), "wui-reg-"));
+    const first = buildRegistry({ outDir: dir });
+    const files = readdirSync(dir).sort();
+    const before = new Map(files.map((f) => [f, readFileSync(join(dir, f), "utf-8")]));
+    const stamps = new Map(files.map((f) => [f, statSync(join(dir, f)).mtimeMs]));
+    const second = buildRegistry({ outDir: dir });
+    expect(second.generatedAt).toBe(first.generatedAt);
+    expect(first.generatedAt).toMatch(/^sha256-[0-9a-f]{16}$/);
+    // No temporary file is left, and nothing is rewritten.
+    expect(readdirSync(dir).sort()).toEqual(files);
+    for (const f of files) {
+      expect(readFileSync(join(dir, f), "utf-8")).toBe(before.get(f));
+      expect(statSync(join(dir, f)).mtimeMs).toBe(stamps.get(f));
+    }
     rmSync(dir, { recursive: true, force: true });
   });
 });

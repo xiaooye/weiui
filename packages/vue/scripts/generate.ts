@@ -7,11 +7,11 @@
 // (`planBlueprints`), which this file prints as Vue: `defineComponent`, the binding layer in
 // src/binding, provide/inject, `v-model`, slots. The output is formatted with Biome and carries a
 // hash of itself, so an edit by hand is told apart from a blueprint that changed.
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FormatQueue } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -1623,24 +1623,10 @@ function elementsOf(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanEl
 
 /* ── Files ───────────────────────────────────────────────────────────────────────────────────── */
 
-const biome = join(repo, "node_modules", "@biomejs", "biome", "bin", "biome");
-
-function format(path: string, source: string): string {
-  // Twice: Biome's first pass breaks a long call chain (`controller.getItems().map(…)`) that its
-  // second pass joins again, and the file must be what `biome check` keeps (added 2026-12-17).
-  return formatOnce(path, formatOnce(path, source));
-}
-
-function formatOnce(path: string, source: string): string {
-  const result = spawnSync(
-    process.execPath,
-    [biome, "check", "--write", `--stdin-file-path=${relative(repo, path).replace(/\\/g, "/")}`],
-    { cwd: repo, input: source, encoding: "utf8" },
-  );
-  if (result.status !== 0 || result.stdout.trim() === "" || /error/i.test(result.stderr))
-    throw new Error(`Biome could not format ${path}:\n${result.stderr}\n${source}`);
-  return result.stdout;
-}
+// Every file in one Biome run (`formatFiles`). Twice: Biome's first pass breaks a long call chain
+// (`controller.getItems().map(…)`) that its second pass joins again, and the file must be what
+// `biome check` keeps (added 2026-12-17).
+const formatting = new FormatQueue(repo, { passes: 2 });
 
 const hash = (body: string) => createHash("sha256").update(body).digest("hex").slice(0, 16);
 
@@ -1661,15 +1647,16 @@ function generate(): Map<string, string> {
     const file = byName.get(plan.name) as string;
     const dir = join(src, plan.name);
     const component = join(dir, `${plan.name}.ts`);
-    files.set(
-      component,
-      withHeader(file, format(component, new ComponentPrinter(plan, types, byPlan).print())),
+    formatting.set(files, component, new ComponentPrinter(plan, types, byPlan).print(), (body) =>
+      withHeader(file, body),
     );
     const index = join(dir, "index.ts");
     const names = plan.parts.map((part) => part.name).sort();
-    files.set(
+    formatting.set(
+      files,
       index,
-      withHeader(file, format(index, `export { ${names.join(", ")} } from "./${plan.name}";\n`)),
+      `export { ${names.join(", ")} } from "./${plan.name}";\n`,
+      (body) => withHeader(file, body),
     );
   }
   // Fragments: each one a blueprint names is a file of Vue's own; each file is one a blueprint names.
@@ -1690,6 +1677,7 @@ function generate(): Map<string, string> {
     if (!named.has(name))
       problems.push(`src/fragments/${name}.ts: no blueprint names the fragment "${name}"`);
   if (problems.length > 0) throw new Error(problems.join("\n"));
+  formatting.flush();
   return files;
 }
 

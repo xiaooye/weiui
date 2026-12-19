@@ -10,11 +10,11 @@
 // props and a `context.ts` of what a part shares. The output is formatted with Biome and carries a
 // hash of itself, so an edit by hand is told apart from a blueprint that changed. A file without
 // the generated header is never overwritten or deleted.
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FormatQueue } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   type Blueprint,
@@ -1884,23 +1884,9 @@ class ComponentPrinter {
 
 /* ── Files ───────────────────────────────────────────────────────────────────────────────────── */
 
-const biome = join(repo, "node_modules", "@biomejs", "biome", "bin", "biome");
-
-function format(path: string, source: string): string {
-  // Twice: Biome's first pass may break a long call chain that its second joins again.
-  return formatOnce(path, formatOnce(path, source));
-}
-
-function formatOnce(path: string, source: string): string {
-  const result = spawnSync(
-    process.execPath,
-    [biome, "check", "--write", `--stdin-file-path=${relative(repo, path).replace(/\\/g, "/")}`],
-    { cwd: repo, input: source, encoding: "utf8" },
-  );
-  if (result.status !== 0 || result.stdout.trim() === "" || /error/i.test(result.stderr))
-    throw new Error(`Biome could not format ${path}:\n${result.stderr}\n${source}`);
-  return result.stdout;
-}
+// Every file in one Biome run (`formatFiles`). Twice: Biome's first pass may break a long call
+// chain that its second joins again.
+const formatting = new FormatQueue(repo, { passes: 2 });
 
 const hash = (body: string) => createHash("sha256").update(body).digest("hex").slice(0, 16);
 
@@ -1933,9 +1919,8 @@ function generate(): Map<string, string> {
     const blueprint = blueprintFiles[file] as Blueprint;
     for (const [name, source] of new ComponentPrinter(plan, types, byPlan, blueprint).files()) {
       const path = join(dir, name);
-      files.set(
-        path,
-        withHeader(path, `packages/core/src/blueprint/components/${file}.ts`, format(path, source)),
+      formatting.set(files, path, source, (body) =>
+        withHeader(path, `packages/core/src/blueprint/components/${file}.ts`, body),
       );
     }
     const list = plan.entry === "ai" ? entries.ai : entries.main;
@@ -1950,9 +1935,8 @@ function generate(): Map<string, string> {
     ["ai.ts", entries.ai],
   ] as const) {
     const path = join(components, name);
-    files.set(
-      path,
-      withHeader(path, "packages/core/src/blueprint", format(path, `${list.join("\n")}\n`)),
+    formatting.set(files, path, `${list.join("\n")}\n`, (body) =>
+      withHeader(path, "packages/core/src/blueprint", body),
     );
   }
 
@@ -1972,6 +1956,7 @@ function generate(): Map<string, string> {
     if (!named.has(name))
       problems.push(`src/fragments/${name}: no blueprint names the fragment "${name}"`);
   if (problems.length > 0) throw new Error(problems.join("\n"));
+  formatting.flush();
   return files;
 }
 
