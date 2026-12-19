@@ -187,10 +187,15 @@ test.describe("free placement", () => {
 
   test("a freely placed node dragged far out stays inside its parent", async ({ scene }) => {
     await scene.select("pin");
-    const free = await scene.box("free");
-    await scene.drag(await scene.point("pin"), { x: free.x - 120, y: free.y - 120 });
+    // The drop point comes from the page as it stands before the drag.
+    const target = await scene.box("free");
+    await scene.drag(await scene.point("pin"), { x: target.x - 120, y: target.y - 120 });
     const layout = layoutOf(await scene.read(), "pin") as { inset?: Record<string, number> };
     expect(layout.inset).toMatchObject({ start: 0, top: 0 });
+    // Both boxes are measured now, after `read` has framed the page again: the page's scroll
+    // (the locator click in `select` may move it, `read` puts it back) moves both alike, so a box
+    // measured before the drag is not comparable with one measured after.
+    const free = await scene.box("free");
     const pin = await scene.box("pin");
     expect(pin.x).toBeGreaterThanOrEqual(free.x - 0.5);
     expect(pin.y).toBeGreaterThanOrEqual(free.y - 0.5);
