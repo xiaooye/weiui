@@ -198,6 +198,17 @@ export const CHECKS = [
     why: "Compares the classes and data attributes Core's blueprints, specification and option types write (from source; Core's layer and AI announcer as evidence) with the selectors of packages/css/src; its exception table's evidence files are React's hand-written integrations, three generated React components and two docs pages.",
   },
   {
+    name: "check:coverage",
+    scripts: ["scripts/coverage-interactions.mjs"],
+    reads: [
+      "packages/core/src/**",
+      "packages/scenarios/src/**",
+      "packages/react/src/__tests__/behavior/fixtures*.tsx",
+      "scripts/baselines/interaction-coverage.txt",
+    ],
+    why: "Parses Core's generated specification (and Core's type aliases, for an option's values), the scenarios and React's behavior fixtures from source, and compares the requirements no scenario covers with scripts/baselines/interaction-coverage.txt.",
+  },
+  {
     name: "check:size",
     scripts: ["scripts/check-size.mjs"],
     reads: ["scripts/baselines/size.txt"],

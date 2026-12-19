@@ -35,6 +35,9 @@
     "check:api": "node scripts/check-public-api.mjs",
     "check:consistency": "node scripts/check-api-consistency.mjs",
     "check:contract": "tsx scripts/check-css-contract.mjs",
+    "check:coverage": "node scripts/coverage-interactions.mjs --check",
+    "coverage:interactions": "node scripts/coverage-interactions.mjs",
+    "coverage:update": "node scripts/coverage-interactions.mjs --write",
     "api:update": "node scripts/check-public-api.mjs --write",
     "check:size": "node scripts/check-size.mjs",
     "check:treeshake": "node scripts/check-treeshake.mjs",
@@ -42,7 +45,7 @@
     "check:spec": "tsx packages/core/scripts/spec.ts --check",
     "check:generated": "node scripts/check-generated.mjs",
     "spec:update": "tsx packages/core/scripts/spec.ts --write",
-    "verify": "node scripts/full-run-gate.mjs verify && pnpm lint &&pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:contract && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
+    "verify": "node scripts/full-run-gate.mjs verify && pnpm lint &&pnpm check:exemptions && pnpm check:boundaries && pnpm build && pnpm check:package && pnpm check:spec && pnpm check:generated && pnpm check:api && pnpm check:consistency && pnpm check:contract && pnpm check:coverage && pnpm check:size && pnpm check:treeshake && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm evals:test && pnpm check:parity && pnpm check:ssr && pnpm check:fixtures && pnpm check:agents && pnpm --filter @weiui/tokens validate"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

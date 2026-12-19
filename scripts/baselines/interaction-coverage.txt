@@ -1,0 +1,1698 @@
+# Interaction coverage: every requirement no scenario is known to cover (missing or undecidable),
+# one per line, `Component<TAB>category<TAB>item`. `pnpm check:coverage` fails on a line that is
+# not here (coverage went down) and on a line here that is now covered or gone (record the gain
+# with `pnpm coverage:update`). docs/design/interaction-coverage.md.
+Accordion	callbacks	onValueChange
+Accordion	keyboard	root: keydown (no key table)
+Accordion	methods	isExpanded
+Accordion	methods	setItemOpen
+Accordion	methods	syncValue
+Accordion	methods	toggle
+Accordion	options	closedContent="hidden"
+Accordion	options	closedContent="inert"
+Accordion	options	value: controlled
+Accordion	states	content: aria-hidden="true"
+Accordion	states	content: data-state="closed"
+Accordion	states	content: data-state="open"
+Accordion	states	content: inert="true"
+Accordion	states	item: data-disabled=""
+Accordion	states	item: data-state="closed"
+Accordion	states	item: data-state="open"
+Accordion	states	trigger: disabled="false"
+Alert	a11y	close: named (aria-label)
+Alert	methods	dismiss
+Alert	methods	isDismissed
+Alert	options	color="info"
+Alert	options	color="success"
+Alert	states	icon: aria-hidden="true"
+Alert	states	root: data-variant="destructive"
+Alert	states	root: data-variant="warning"
+Autocomplete	a11y	clearTrigger: named (aria-label)
+Autocomplete	a11y	empty: role presentation
+Autocomplete	a11y	trigger: named (aria-label)
+Autocomplete	callbacks	onInputValueChange
+Autocomplete	callbacks	onOpenChange
+Autocomplete	callbacks	onValueChange
+Autocomplete	keyboard	input: keydown (no key table)
+Autocomplete	methods	canClear
+Autocomplete	methods	clear
+Autocomplete	methods	close
+Autocomplete	methods	getItems
+Autocomplete	methods	getSelectedItem
+Autocomplete	methods	highlight
+Autocomplete	methods	indexOf
+Autocomplete	methods	interactOutside
+Autocomplete	methods	isOpen
+Autocomplete	methods	open
+Autocomplete	methods	select
+Autocomplete	methods	setInputValue
+Autocomplete	methods	setItems
+Autocomplete	methods	setOpen
+Autocomplete	methods	syncInputValue
+Autocomplete	methods	syncItems
+Autocomplete	methods	syncOpen
+Autocomplete	methods	syncValue
+Autocomplete	methods	toggle
+Autocomplete	options	allowCustomValue=false
+Autocomplete	options	allowCustomValue=true
+Autocomplete	options	autoHighlight=false
+Autocomplete	options	autoHighlight=true
+Autocomplete	options	closedContent="hidden"
+Autocomplete	options	closedContent="unmounted"
+Autocomplete	options	disabled=false
+Autocomplete	options	disabled=true
+Autocomplete	options	inputValue: controlled
+Autocomplete	options	inputValue: uncontrolled
+Autocomplete	options	loading=false
+Autocomplete	options	loading=true
+Autocomplete	options	loop=false
+Autocomplete	options	loop=true
+Autocomplete	options	open=false
+Autocomplete	options	open=true
+Autocomplete	options	openOnFocus=false
+Autocomplete	options	openOnFocus=true
+Autocomplete	options	value: controlled
+Autocomplete	options	value: uncontrolled
+Autocomplete	states	content: data-state="closed"
+Autocomplete	states	content: data-state="open"
+Autocomplete	states	hiddenInput: aria-hidden="true"
+Autocomplete	states	loading: aria-atomic="true"
+Autocomplete	states	root: data-state="closed"
+Autocomplete	states	root: data-state="open"
+Autocomplete	states	trigger: data-state="closed"
+Autocomplete	states	trigger: data-state="open"
+Calendar	a11y	day: named (aria-label)
+Calendar	a11y	grid: named (aria-label, aria-labelledby)
+Calendar	a11y	monthSelect: named (aria-label)
+Calendar	a11y	nextTrigger: named (aria-label)
+Calendar	a11y	previousTrigger: named (aria-label)
+Calendar	a11y	yearSelect: named (aria-label)
+Calendar	callbacks	onValueChange
+Calendar	keyboard	day: keydown (no key table)
+Calendar	methods	applyFocus
+Calendar	methods	focusDay
+Calendar	methods	followValue
+Calendar	methods	getDayState
+Calendar	methods	getMonthLabel
+Calendar	methods	getMonthOptions
+Calendar	methods	getRange
+Calendar	methods	getValue
+Calendar	methods	getWeekdays
+Calendar	methods	getWeeks
+Calendar	methods	getYearOptions
+Calendar	methods	isDayDisabled
+Calendar	methods	select
+Calendar	methods	showMonth
+Calendar	methods	showNextMonth
+Calendar	methods	showPreviousMonth
+Calendar	options	autoFocus=false
+Calendar	options	autoFocus=true
+Calendar	options	disabled=false
+Calendar	options	value: controlled
+Calendar	states	day: data-disabled=""
+Calendar	states	day: data-in-range=""
+Calendar	states	day: data-outside=""
+Calendar	states	day: data-range-end=""
+Calendar	states	day: data-range-start=""
+Calendar	states	day: data-selected=""
+Calendar	states	day: data-today=""
+Calendar	states	day: disabled="true"
+Calendar	states	monthSelect: disabled="true"
+Calendar	states	nextTrigger: disabled="true"
+Calendar	states	previousTrigger: disabled="true"
+Calendar	states	root: data-disabled=""
+Calendar	states	yearSelect: disabled="true"
+Checkbox	a11y	control: described (aria-describedby)
+Checkbox	a11y	error: announces
+Checkbox	a11y	error: role alert
+Checkbox	callbacks	onCheckedChange
+Checkbox	keyboard	control: keydown (no key table)
+Checkbox	methods	isChecked
+Checkbox	methods	isIndeterminate
+Checkbox	methods	reset
+Checkbox	methods	setChecked
+Checkbox	methods	syncChecked
+Checkbox	methods	toggle
+Checkbox	options	checked: controlled
+Checkbox	options	control="element"
+Checkbox	options	control="input"
+Checkbox	options	defaultIndeterminate=false
+Checkbox	options	defaultIndeterminate=true
+Checkbox	options	disabled=false
+Checkbox	options	indeterminate=false
+Checkbox	options	indeterminate=true
+Checkbox	options	invalid=false
+Checkbox	options	invalid=true
+Checkbox	states	control: aria-invalid="true"
+Checkbox	states	control: data-invalid=""
+Checkbox	states	control: disabled="false"
+Checkbox	states	hiddenInput: aria-hidden="true"
+Checkbox	states	hiddenInput: checked="false"
+Checkbox	states	hiddenInput: checked="true"
+Checkbox	states	hiddenInput: disabled="true"
+Checkbox	states	hiddenInput: required="false"
+Checkbox	states	root: data-disabled=""
+Checkbox	states	root: data-state="checked"
+Checkbox	states	root: data-state="indeterminate"
+Checkbox	states	root: data-state="unchecked"
+Choice	a11y	control: role checkbox
+Choice	a11y	error: announces
+Choice	a11y	error: role alert
+Choice	callbacks	onCheckedChange
+Choice	keyboard	control: keydown (no key table)
+Choice	methods	isChecked
+Choice	methods	isIndeterminate
+Choice	methods	reset
+Choice	methods	setChecked
+Choice	methods	syncChecked
+Choice	methods	toggle
+Choice	options	checked: controlled
+Choice	options	checked: uncontrolled
+Choice	options	component="checkbox"
+Choice	options	component="switch"
+Choice	options	control="element"
+Choice	options	control="input"
+Choice	options	defaultIndeterminate=false
+Choice	options	defaultIndeterminate=true
+Choice	options	disabled=false
+Choice	options	disabled=true
+Choice	options	indeterminate=false
+Choice	options	indeterminate=true
+Choice	options	invalid=false
+Choice	options	invalid=true
+Choice	states	control: aria-checked="false"
+Choice	states	control: aria-checked="true"
+Choice	states	control: checked="false"
+Choice	states	control: checked="true"
+Choice	states	control: data-state="checked"
+Choice	states	control: data-state="unchecked"
+Choice	states	control: disabled="false"
+Choice	states	hiddenInput: aria-hidden="true"
+Choice	states	hiddenInput: checked="false"
+Choice	states	hiddenInput: checked="true"
+Choice	states	hiddenInput: required="false"
+Choice	states	root: data-state="checked"
+Choice	states	root: data-state="unchecked"
+Citations	a11y	marker: described (aria-describedby)
+Citations	a11y	marker: named (aria-label)
+Citations	a11y	sources: named (aria-labelledby)
+Citations	methods	activate
+Citations	methods	documentKeyDown
+Citations	methods	getMarkerText
+Citations	methods	getNewTabText
+Citations	methods	getSource
+Citations	methods	getSources
+Citations	methods	getSourcesLabel
+Citations	methods	preview
+Citations	options	linkTarget="_self"
+Citations	options	reducedMotion=false
+Citations	options	reducedMotion=true
+Citations	states	marker: data-missing=""
+Citations	states	marker: data-state="closed"
+Citations	states	marker: data-state="open"
+Citations	states	preview: data-state="closed"
+Citations	states	preview: data-state="open"
+CodeBlock	a11y	copy: named (aria-label)
+CodeBlock	a11y	wrap: named (aria-label)
+CodeBlock	callbacks	onCopy
+CodeBlock	callbacks	onWrapChange
+CodeBlock	methods	copy
+CodeBlock	methods	dispose
+CodeBlock	methods	getCopyLabel
+CodeBlock	methods	getLanguage
+CodeBlock	methods	getLines
+CodeBlock	methods	measured
+CodeBlock	methods	toggleWrap
+CodeBlock	options	reducedMotion=false
+CodeBlock	options	reducedMotion=true
+CodeBlock	options	streaming=true
+CodeBlock	options	wrap: controlled
+CodeBlock	states	copy: data-state="copied"
+CodeBlock	states	copy: data-state="idle"
+CodeBlock	states	root: data-wrap=""
+CodeBlock	states	wrap: aria-pressed="false"
+CodeBlock	states	wrap: aria-pressed="true"
+ColorPicker	a11y	input: named (aria-label)
+ColorPicker	a11y	slider: named (aria-label)
+ColorPicker	callbacks	onFormatChange
+ColorPicker	callbacks	onValueChange
+ColorPicker	keyboard	area: keydown (no key table)
+ColorPicker	keyboard	format: keydown (no key table)
+ColorPicker	keyboard	input: keydown (no key table)
+ColorPicker	keyboard	slider: keydown (no key table)
+ColorPicker	keyboard	swatch: keydown (no key table)
+ColorPicker	methods	commitText
+ColorPicker	methods	dispose
+ColorPicker	methods	getAlpha
+ColorPicker	methods	getFormat
+ColorPicker	methods	getFormats
+ColorPicker	methods	getHsv
+ColorPicker	methods	getOutput
+ColorPicker	methods	getValue
+ColorPicker	methods	input
+ColorPicker	methods	pickAt
+ColorPicker	methods	setAlpha
+ColorPicker	methods	setFormat
+ColorPicker	methods	setValue
+ColorPicker	options	disabled=false
+ColorPicker	options	format="hex"
+ColorPicker	options	format="hsl"
+ColorPicker	options	format="oklch"
+ColorPicker	options	format="rgb"
+ColorPicker	options	showAlpha=false
+ColorPicker	options	value: controlled
+ColorPicker	states	areaThumb: aria-hidden="true"
+ColorPicker	states	format: data-disabled=""
+ColorPicker	states	format: data-selected=""
+ColorPicker	states	format: disabled="false"
+ColorPicker	states	format: disabled="true"
+ColorPicker	states	input: data-disabled=""
+ColorPicker	states	input: disabled="false"
+ColorPicker	states	input: disabled="true"
+ColorPicker	states	liveRegion: aria-atomic="true"
+ColorPicker	states	liveRegion: data-wui-color-picker-live=""
+ColorPicker	states	preview: aria-hidden="true"
+ColorPicker	states	root: data-disabled=""
+ColorPicker	states	slider: data-channel="alpha"
+ColorPicker	states	slider: data-channel="hue"
+ColorPicker	states	slider: data-disabled=""
+ColorPicker	states	slider: disabled="false"
+ColorPicker	states	slider: disabled="true"
+ColorPicker	states	swatch: disabled="false"
+Combobox	a11y	clearTrigger: named (aria-label)
+Combobox	a11y	content: named (aria-labelledby)
+Combobox	a11y	empty: role presentation
+Combobox	a11y	loading: announces
+Combobox	a11y	loading: role status
+Combobox	a11y	trigger: named (aria-label)
+Combobox	callbacks	onInputValueChange
+Combobox	callbacks	onOpenChange
+Combobox	callbacks	onValueChange
+Combobox	keyboard	input: keydown (no key table)
+Combobox	methods	canClear
+Combobox	methods	clear
+Combobox	methods	close
+Combobox	methods	getItems
+Combobox	methods	getSelectedItem
+Combobox	methods	highlight
+Combobox	methods	indexOf
+Combobox	methods	interactOutside
+Combobox	methods	isOpen
+Combobox	methods	open
+Combobox	methods	select
+Combobox	methods	setInputValue
+Combobox	methods	setItems
+Combobox	methods	setOpen
+Combobox	methods	syncInputValue
+Combobox	methods	syncItems
+Combobox	methods	syncOpen
+Combobox	methods	syncValue
+Combobox	methods	toggle
+Combobox	options	allowCustomValue=true
+Combobox	options	autoHighlight=true
+Combobox	options	closedContent="unmounted"
+Combobox	options	disabled=false
+Combobox	options	disabled=true
+Combobox	options	inputValue: controlled
+Combobox	options	loading=false
+Combobox	options	loading=true
+Combobox	options	loop=false
+Combobox	options	open=false
+Combobox	options	open=true
+Combobox	options	openOnFocus=true
+Combobox	options	value: controlled
+Combobox	states	content: data-state="closed"
+Combobox	states	content: data-state="open"
+Combobox	states	hiddenInput: aria-hidden="true"
+Combobox	states	input: disabled="true"
+Combobox	states	item: aria-selected="false"
+Combobox	states	loading: aria-atomic="true"
+Combobox	states	root: data-disabled=""
+Combobox	states	root: data-state="closed"
+Combobox	states	root: data-state="open"
+Combobox	states	trigger: data-state="closed"
+Combobox	states	trigger: data-state="open"
+CommandPalette	a11y	overlay: role presentation
+CommandPalette	callbacks	onSelect
+CommandPalette	keyboard	input: keydown (no key table)
+CommandPalette	methods	close
+CommandPalette	methods	getGroups
+CommandPalette	methods	getItems
+CommandPalette	methods	highlight
+CommandPalette	methods	interactOutside
+CommandPalette	methods	isModal
+CommandPalette	methods	isOpen
+CommandPalette	methods	open
+CommandPalette	methods	opened
+CommandPalette	methods	select
+CommandPalette	methods	setOpen
+CommandPalette	methods	setQuery
+CommandPalette	methods	shortcutKeydown
+CommandPalette	methods	toggle
+CommandPalette	options	loading=false
+CommandPalette	options	open=false
+CommandPalette	options	open=true
+CommandPalette	options	outsideInteraction="reported"
+CommandPalette	states	input: aria-expanded="false"
+CommandPalette	states	item: aria-selected="false"
+CommandPalette	states	item: aria-selected="true"
+CommandPalette	states	loading: aria-atomic="true"
+CommandPalette	states	overlay: data-state="closed"
+CommandPalette	states	overlay: data-state="open"
+CommandPalette	states	root: data-state="closed"
+CommandPalette	states	root: data-state="open"
+Confirmation	keyboard	approve: Enter
+Confirmation	keyboard	approve: Space
+Confirmation	keyboard	deny: Enter
+Confirmation	keyboard	deny: Space
+Confirmation	keyboard	edit: keydown (no key table)
+Confirmation	methods	appear
+Confirmation	methods	approve
+Confirmation	methods	canEdit
+Confirmation	methods	deny
+Confirmation	methods	edit
+Confirmation	methods	getInitialFocus
+Confirmation	methods	getLabels
+Confirmation	methods	getResultText
+Confirmation	methods	getWarningText
+Confirmation	methods	isDialog
+Confirmation	methods	isPending
+Confirmation	methods	shouldFocusOnAppear
+Confirmation	methods	syncStatus
+Confirmation	options	announce=false
+Confirmation	options	announce=true
+Confirmation	options	destructive=false
+Confirmation	options	destructive=true
+Confirmation	options	focusOnAppear=false
+Confirmation	options	focusOnAppear=true
+Confirmation	options	initialFocus="approve"
+Confirmation	options	initialFocus="deny"
+Confirmation	options	presentation="dialog"
+Confirmation	options	presentation="inline"
+Confirmation	options	reducedMotion=false
+Confirmation	options	reducedMotion=true
+Confirmation	options	status="approved"
+Confirmation	options	status="denied"
+Confirmation	options	status="edited"
+Confirmation	options	status="pending"
+Confirmation	options	streaming=false
+Confirmation	options	streaming=true
+Confirmation	states	actions: hidden="false"
+Confirmation	states	approve: aria-disabled="true"
+Confirmation	states	approve: data-destructive=""
+Confirmation	states	approve: data-resolving=""
+Confirmation	states	deny: aria-disabled="true"
+Confirmation	states	deny: data-resolving=""
+Confirmation	states	edit: aria-disabled="true"
+Confirmation	states	edit: data-resolving=""
+Confirmation	states	editor: hidden="false"
+Confirmation	states	editor: hidden="true"
+Confirmation	states	result: hidden="true"
+Confirmation	states	root: aria-modal="true"
+Confirmation	states	root: data-destructive=""
+Confirmation	states	root: data-presentation="dialog"
+Confirmation	states	root: data-presentation="inline"
+Confirmation	states	root: data-resolving=""
+Confirmation	states	root: data-streaming=""
+Confirmation	states	warning: hidden="false"
+Confirmation	states	warning: hidden="true"
+DatePicker	a11y	clear: named (aria-label)
+DatePicker	callbacks	onRangeChange
+DatePicker	callbacks	onValueChange
+DatePicker	keyboard	content: keydown (no key table)
+DatePicker	keyboard	input: keydown (no key table)
+DatePicker	methods	applyFocus
+DatePicker	methods	canClear
+DatePicker	methods	choose
+DatePicker	methods	choosePreset
+DatePicker	methods	chooseRange
+DatePicker	methods	clear
+DatePicker	methods	close
+DatePicker	methods	commitText
+DatePicker	methods	format
+DatePicker	methods	getPlaceholder
+DatePicker	methods	getRange
+DatePicker	methods	getText
+DatePicker	methods	getValue
+DatePicker	methods	input
+DatePicker	methods	interactOutside
+DatePicker	methods	isOpen
+DatePicker	methods	open
+DatePicker	methods	reset
+DatePicker	methods	setOpen
+DatePicker	methods	syncOpen
+DatePicker	methods	toggle
+DatePicker	options	disabled=false
+DatePicker	options	mode="range"
+DatePicker	options	value: controlled
+DatePicker	states	content: data-state="closed"
+DatePicker	states	content: data-state="open"
+DatePicker	states	hiddenInput: readonly="true"
+DatePicker	states	input: data-disabled=""
+DatePicker	states	input: disabled="false"
+DatePicker	states	input: disabled="true"
+DatePicker	states	root: data-disabled=""
+DatePicker	states	root: data-state="closed"
+DatePicker	states	root: data-state="open"
+DatePicker	states	trigger: aria-expanded="false"
+DatePicker	states	trigger: aria-expanded="true"
+DatePicker	states	trigger: data-state="closed"
+DatePicker	states	trigger: data-state="open"
+DatePicker	states	trigger: disabled="false"
+DatePicker	states	trigger: disabled="true"
+Dialog	a11y	close: named (aria-label)
+Dialog	callbacks	onOpenChange
+Dialog	keyboard	content: keydown (no key table)
+Dialog	methods	close
+Dialog	methods	interactOutside
+Dialog	methods	isModal
+Dialog	methods	isOpen
+Dialog	methods	open
+Dialog	methods	setOpen
+Dialog	methods	syncOpen
+Dialog	methods	toggle
+Dialog	options	closedContent="inert"
+Dialog	options	closedContent="unmounted"
+Dialog	options	ignoreHandledEscape=false
+Dialog	options	ignoreHandledEscape=true
+Dialog	options	open: controlled
+Dialog	options	outsideInteraction="reported"
+Dialog	states	content: data-state="closed"
+Dialog	states	content: data-state="open"
+Dialog	states	overlay: aria-hidden="true"
+Dialog	states	overlay: data-state="closed"
+Dialog	states	overlay: data-state="open"
+Dialog	states	overlay: hidden="false"
+Dialog	states	overlay: hidden="true"
+Dialog	states	root: data-state="closed"
+Dialog	states	root: data-state="open"
+Dialog	states	trigger: aria-expanded="false"
+Dialog	states	trigger: data-state="closed"
+Disclosure	callbacks	onOpenChange
+Disclosure	keyboard	content: keydown (no key table)
+Disclosure	methods	close
+Disclosure	methods	interactOutside
+Disclosure	methods	isOpen
+Disclosure	methods	open
+Disclosure	methods	setOpen
+Disclosure	methods	syncOpen
+Disclosure	methods	toggle
+Disclosure	options	closedContent="hidden"
+Disclosure	options	closedContent="inert"
+Disclosure	options	closedContent="unmounted"
+Disclosure	options	ignoreHandledEscape=false
+Disclosure	options	ignoreHandledEscape=true
+Disclosure	options	open: controlled
+Disclosure	options	open: uncontrolled
+Disclosure	states	content: data-state="closed"
+Disclosure	states	content: data-state="open"
+Disclosure	states	content: hidden="false"
+Disclosure	states	content: hidden="true"
+Disclosure	states	root: data-state="closed"
+Disclosure	states	root: data-state="open"
+Disclosure	states	trigger: aria-expanded="false"
+Disclosure	states	trigger: aria-expanded="true"
+Disclosure	states	trigger: data-state="closed"
+Disclosure	states	trigger: data-state="open"
+Drawer	a11y	close: named (aria-label)
+Drawer	callbacks	onOpenChange
+Drawer	keyboard	content: keydown (no key table)
+Drawer	methods	close
+Drawer	methods	getSide
+Drawer	methods	interactOutside
+Drawer	methods	isModal
+Drawer	methods	isOpen
+Drawer	methods	open
+Drawer	methods	setOpen
+Drawer	methods	syncOpen
+Drawer	methods	toggle
+Drawer	options	closedContent="inert"
+Drawer	options	closedContent="unmounted"
+Drawer	options	ignoreHandledEscape=false
+Drawer	options	ignoreHandledEscape=true
+Drawer	options	open: controlled
+Drawer	options	outsideInteraction="reported"
+Drawer	options	side="bottom"
+Drawer	options	side="end"
+Drawer	options	side="left"
+Drawer	options	side="start"
+Drawer	options	side="top"
+Drawer	options	swipeable=false
+Drawer	options	swipeable=true
+Drawer	states	content: data-state="closed"
+Drawer	states	content: data-state="open"
+Drawer	states	overlay: aria-hidden="true"
+Drawer	states	overlay: data-state="closed"
+Drawer	states	overlay: data-state="open"
+Drawer	states	overlay: hidden="false"
+Drawer	states	overlay: hidden="true"
+Drawer	states	root: data-state="closed"
+Drawer	states	root: data-state="open"
+Drawer	states	trigger: aria-expanded="false"
+Drawer	states	trigger: aria-expanded="true"
+Drawer	states	trigger: data-state="closed"
+Drawer	states	trigger: data-state="open"
+Field	a11y	control: described (aria-describedby)
+Field	a11y	error: role alert
+Field	methods	connect
+Field	methods	describedBy
+Field	methods	getIds
+Field	methods	getStatus
+Field	options	announceError=false
+Field	options	disabled=false
+Field	options	hasDescription=false
+Field	options	hasDescription=true
+Field	options	labelled=false
+Field	options	labelled=true
+Field	options	required=false
+Field	options	validating=false
+Field	options	validating=true
+Field	states	control: aria-invalid="true"
+Field	states	control: data-invalid=""
+Field	states	control: required="true"
+Field	states	required: aria-hidden="true"
+Field	states	root: data-disabled=""
+Field	states	root: data-invalid=""
+Field	states	root: data-success=""
+Field	states	root: data-validating=""
+FileUpload	a11y	errors: role alert
+FileUpload	a11y	input: named (aria-label)
+FileUpload	a11y	progress: named (aria-label)
+FileUpload	a11y	progress: role progressbar
+FileUpload	a11y	remove: named (aria-label)
+FileUpload	callbacks	onError
+FileUpload	callbacks	onFilesAdd
+FileUpload	callbacks	onFilesChange
+FileUpload	keyboard	dropzone: keydown (no key table)
+FileUpload	methods	addFiles
+FileUpload	methods	dispose
+FileUpload	methods	getFiles
+FileUpload	methods	getPreviewUrl
+FileUpload	methods	getProgress
+FileUpload	methods	releasePreviews
+FileUpload	methods	removeFile
+FileUpload	methods	reset
+FileUpload	options	disabled=false
+FileUpload	options	multiple=false
+FileUpload	options	thumbnails=false
+FileUpload	options	thumbnails=true
+FileUpload	states	input: disabled="true"
+FileUpload	states	input: multiple="true"
+FileUpload	states	root: data-disabled=""
+FormValidation	callbacks	onInvalidSubmit
+FormValidation	callbacks	onValidSubmit
+FormValidation	methods	checkField
+FormValidation	methods	getErrors
+FormValidation	methods	getFieldError
+FormValidation	methods	getFieldPending
+FormValidation	methods	getSummaryText
+FormValidation	methods	registerField
+FormValidation	methods	reset
+FormValidation	methods	validate
+FormValidation	options	firstCheck="blur"
+FormValidation	options	firstCheck="submit"
+FormValidation	options	nativeConstraints=false
+FormValidation	options	nativeConstraints=true
+FormValidation	states	root: novalidate="true"
+FormValidation	states	status: aria-atomic="true"
+Input	a11y	clear: named (aria-label)
+Input	a11y	reveal: named (aria-label)
+Input	methods	clear
+Input	methods	getCountText
+Input	methods	getType
+Input	methods	getValue
+Input	methods	hasClearButton
+Input	methods	hasRevealToggle
+Input	methods	isDisabled
+Input	methods	isInvalid
+Input	methods	isRevealed
+Input	methods	setValue
+Input	methods	toggleReveal
+Input	options	clearable=false
+Input	options	disabled=false
+Input	options	invalid=false
+Input	options	invalid=true
+Input	options	purpose="current-password"
+Input	options	purpose="decimal"
+Input	options	purpose="email"
+Input	options	purpose="new-password"
+Input	options	purpose="numeric"
+Input	options	purpose="one-time-code"
+Input	options	purpose="search"
+Input	options	purpose="suggestions"
+Input	options	purpose="tel"
+Input	options	purpose="text"
+Input	options	purpose="url"
+Input	options	readOnly=false
+Input	options	revealable=false
+Input	options	showCount=false
+Input	states	group: data-disabled=""
+Input	states	group: data-invalid=""
+Input	states	input: aria-invalid="true"
+Input	states	input: data-invalid=""
+Input	states	input: type="password"
+Input	states	input: type="text"
+InputNumber	a11y	decrementTrigger: named (aria-label)
+InputNumber	a11y	incrementTrigger: named (aria-label)
+InputNumber	callbacks	onValueChange
+InputNumber	keyboard	input: keydown (no key table)
+InputNumber	methods	decrement
+InputNumber	methods	endEditing
+InputNumber	methods	format
+InputNumber	methods	getText
+InputNumber	methods	getValue
+InputNumber	methods	increment
+InputNumber	methods	input
+InputNumber	methods	reset
+InputNumber	methods	setValue
+InputNumber	options	disabled=false
+InputNumber	options	value: controlled
+InputNumber	states	decrementTrigger: data-disabled=""
+InputNumber	states	decrementTrigger: disabled="false"
+InputNumber	states	decrementTrigger: disabled="true"
+InputNumber	states	incrementTrigger: data-disabled=""
+InputNumber	states	incrementTrigger: disabled="false"
+InputNumber	states	incrementTrigger: disabled="true"
+InputNumber	states	input: disabled="false"
+InputNumber	states	root: data-disabled=""
+InputOTP	a11y	slot: named (aria-label)
+InputOTP	callbacks	onValueChange
+InputOTP	keyboard	slot: keydown (no key table)
+InputOTP	methods	getLength
+InputOTP	methods	getValue
+InputOTP	methods	hasSeparatorAfter
+InputOTP	methods	reset
+InputOTP	options	disabled=false
+InputOTP	options	value: controlled
+InputOTP	states	root: data-disabled=""
+InputOTP	states	separator: aria-hidden="true"
+Menu	a11y	group: named (aria-labelledby)
+Menu	a11y	group: role group
+Menu	a11y	item: role menuitemradio
+Menu	a11y	separator: role separator
+Menu	callbacks	onOpenChange
+Menu	keyboard	content: keydown (no key table)
+Menu	keyboard	item: keydown (no key table)
+Menu	keyboard	trigger: keydown (no key table)
+Menu	methods	close
+Menu	methods	highlight
+Menu	methods	interactOutside
+Menu	methods	isOpen
+Menu	methods	move
+Menu	methods	open
+Menu	methods	setItems
+Menu	methods	setOpen
+Menu	methods	syncOpen
+Menu	methods	toggle
+Menu	options	closedContent="inert"
+Menu	options	closedContent="unmounted"
+Menu	options	highlightOnOpen="first"
+Menu	options	highlightOnOpen="none"
+Menu	options	loop=false
+Menu	options	loop=true
+Menu	options	open: controlled
+Menu	options	triggerAction="open"
+Menu	options	triggerAction="toggle"
+Menu	states	content: data-state="closed"
+Menu	states	content: data-state="open"
+Menu	states	itemIndicator: aria-hidden="true"
+Menu	states	itemIndicator: data-state="checked"
+Menu	states	itemIndicator: data-state="unchecked"
+Menu	states	root: data-state="closed"
+Menu	states	root: data-state="open"
+Message	a11y	root: named (aria-labelledby)
+Message	methods	arrived
+Message	methods	getAuthorName
+Message	methods	getStatusText
+Message	methods	placed
+Message	methods	syncStatus
+Message	methods	whenArrived
+Message	options	announce="complete"
+Message	options	announce="sentences"
+Message	options	reducedMotion=false
+Message	options	reducedMotion=true
+Message	options	role="assistant"
+Message	options	role="system"
+Message	options	role="tool"
+Message	options	role="user"
+Message	options	status="complete"
+Message	options	status="error"
+Message	options	status="pending"
+Message	options	status="stopped"
+Message	options	status="streaming"
+Message	states	avatar: aria-hidden="true"
+Message	states	root: aria-busy="true"
+Message	states	root: data-role="assistant"
+Message	states	root: data-role="user"
+Message	states	root: data-state="complete"
+Message	states	root: data-state="error"
+Message	states	root: data-state="pending"
+Message	states	root: data-state="stopped"
+Message	states	root: data-state="streaming"
+Message	states	status: data-state="complete"
+Message	states	status: data-state="error"
+Message	states	status: data-state="pending"
+Message	states	status: data-state="stopped"
+Message	states	status: data-state="streaming"
+MessageFeedback	a11y	comment: named (aria-label)
+MessageFeedback	a11y	down: named (aria-label)
+MessageFeedback	a11y	up: named (aria-label)
+MessageFeedback	callbacks	onSubmit
+MessageFeedback	callbacks	onValueChange
+MessageFeedback	methods	getReasons
+MessageFeedback	methods	getTexts
+MessageFeedback	methods	getValue
+MessageFeedback	methods	isFormShown
+MessageFeedback	methods	press
+MessageFeedback	methods	setComment
+MessageFeedback	methods	submit
+MessageFeedback	methods	toggleReason
+MessageFeedback	options	askReasonFor="both"
+MessageFeedback	options	askReasonFor="none"
+MessageFeedback	options	comment=false
+MessageFeedback	options	reducedMotion=false
+MessageFeedback	options	reducedMotion=true
+MessageFeedback	options	value: controlled
+MessageFeedback	states	comment: hidden="false"
+MessageFeedback	states	down: aria-pressed="false"
+MessageFeedback	states	down: aria-pressed="true"
+MessageFeedback	states	down: data-state="off"
+MessageFeedback	states	down: data-state="on"
+MessageFeedback	states	form: hidden="false"
+MessageFeedback	states	form: hidden="true"
+MessageFeedback	states	reason: aria-pressed="false"
+MessageFeedback	states	reason: aria-pressed="true"
+MessageFeedback	states	reason: data-state="off"
+MessageFeedback	states	reason: data-state="on"
+MessageFeedback	states	root: data-state="down"
+MessageFeedback	states	root: data-state="none"
+MessageFeedback	states	root: data-state="up"
+MessageFeedback	states	thanks: hidden="false"
+MessageFeedback	states	thanks: hidden="true"
+MessageFeedback	states	up: aria-pressed="false"
+MessageFeedback	states	up: aria-pressed="true"
+MessageFeedback	states	up: data-state="off"
+MessageFeedback	states	up: data-state="on"
+MessageList	a11y	jumpToLatest: named (aria-label)
+MessageList	callbacks	onLeave
+MessageList	callbacks	onRequestVisible
+MessageList	callbacks	onStuckChange
+MessageList	keyboard	item: keydown (no key table)
+MessageList	keyboard	scroller: keydown (no key table)
+MessageList	methods	arrival
+MessageList	methods	focusMessage
+MessageList	methods	getHistoryStatusText
+MessageList	methods	getJumpToLatestLabel
+MessageList	methods	intent
+MessageList	methods	jumpToLatest
+MessageList	methods	messageAppended
+MessageList	methods	move
+MessageList	methods	observe
+MessageList	methods	prepending
+MessageList	methods	register
+MessageList	methods	resized
+MessageList	methods	scrolled
+MessageList	methods	sync
+MessageList	options	announce="complete"
+MessageList	options	loadingHistory=true
+MessageList	options	moreHistory=true
+MessageList	options	reducedMotion=false
+MessageList	options	reducedMotion=true
+MessageList	states	jumpToLatest: hidden="false"
+MessageList	states	jumpToLatest: hidden="true"
+MessageList	states	root: data-state="released"
+MessageList	states	root: data-state="stuck"
+MultiSelect	a11y	groupLabel: role presentation
+MultiSelect	a11y	input: named (aria-label)
+MultiSelect	a11y	valueRemove: named (aria-label)
+MultiSelect	callbacks	onCreate
+MultiSelect	callbacks	onOpenChange
+MultiSelect	callbacks	onValueChange
+MultiSelect	keyboard	input: keydown (no key table)
+MultiSelect	keyboard	trigger: keydown (no key table)
+MultiSelect	methods	canCreate
+MultiSelect	methods	close
+MultiSelect	methods	create
+MultiSelect	methods	getCreateText
+MultiSelect	methods	getGroups
+MultiSelect	methods	getItems
+MultiSelect	methods	getSelectAllText
+MultiSelect	methods	getValue
+MultiSelect	methods	highlight
+MultiSelect	methods	interactOutside
+MultiSelect	methods	isAllSelected
+MultiSelect	methods	isOpen
+MultiSelect	methods	isSelected
+MultiSelect	methods	labelOf
+MultiSelect	methods	open
+MultiSelect	methods	removeLast
+MultiSelect	methods	removeValue
+MultiSelect	methods	setInputValue
+MultiSelect	methods	setOpen
+MultiSelect	methods	syncOpen
+MultiSelect	methods	syncValue
+MultiSelect	methods	toggle
+MultiSelect	methods	toggleAll
+MultiSelect	methods	toggleValue
+MultiSelect	options	closedContent="unmounted"
+MultiSelect	options	creatable=false
+MultiSelect	options	creatable=true
+MultiSelect	options	disabled=false
+MultiSelect	options	grouped=true
+MultiSelect	options	loading=false
+MultiSelect	options	loop=true
+MultiSelect	options	value: controlled
+MultiSelect	states	content: data-state="closed"
+MultiSelect	states	content: data-state="open"
+MultiSelect	states	loading: aria-atomic="true"
+MultiSelect	states	root: data-disabled=""
+MultiSelect	states	root: data-state="closed"
+MultiSelect	states	root: data-state="open"
+Pagination	a11y	first: named (aria-label)
+Pagination	a11y	item: named (aria-label)
+Pagination	a11y	jumpInput: named (aria-label)
+Pagination	a11y	last: named (aria-label)
+Pagination	a11y	next: named (aria-label)
+Pagination	a11y	pageSizeSelect: named (aria-label)
+Pagination	a11y	previous: named (aria-label)
+Pagination	a11y	root: named (aria-label)
+Pagination	keyboard	jumpInput: keydown (no key table)
+Pagination	methods	getPage
+Pagination	methods	getPageItems
+Pagination	methods	getPageSize
+Pagination	methods	getRangeText
+Pagination	methods	getShownRange
+Pagination	methods	goTo
+Pagination	methods	setJumpValue
+Pagination	methods	setPageSize
+Pagination	methods	submitJump
+Pagination	options	page: uncontrolled
+Pagination	options	pageSize: uncontrolled
+Pagination	states	ellipsis: aria-hidden="true"
+Pagination	states	first: data-disabled=""
+Pagination	states	first: disabled="false"
+Pagination	states	first: disabled="true"
+Pagination	states	item: data-active=""
+Pagination	states	last: data-disabled=""
+Pagination	states	last: disabled="false"
+Pagination	states	last: disabled="true"
+Pagination	states	next: data-disabled=""
+Pagination	states	next: disabled="false"
+Pagination	states	next: disabled="true"
+Pagination	states	previous: data-disabled=""
+Pagination	states	previous: disabled="false"
+Pagination	states	previous: disabled="true"
+Popover	a11y	close: named (aria-label)
+Popover	callbacks	onOpenChange
+Popover	keyboard	content: keydown (no key table)
+Popover	methods	close
+Popover	methods	interactOutside
+Popover	methods	isModal
+Popover	methods	isOpen
+Popover	methods	open
+Popover	methods	scrollOutside
+Popover	methods	setOpen
+Popover	methods	syncOpen
+Popover	methods	toggle
+Popover	options	closedContent="inert"
+Popover	options	closedContent="unmounted"
+Popover	options	ignoreHandledEscape=false
+Popover	options	ignoreHandledEscape=true
+Popover	options	modal=true
+Popover	options	open: controlled
+Popover	options	stickyOnScroll=true
+Popover	states	arrow: aria-hidden="true"
+Popover	states	content: data-state="closed"
+Popover	states	content: data-state="open"
+Popover	states	root: data-state="closed"
+Popover	states	root: data-state="open"
+PromptAttachments	a11y	item: described (aria-describedby)
+PromptAttachments	a11y	itemRemove: named (aria-label)
+PromptAttachments	a11y	itemRetry: named (aria-label)
+PromptAttachments	a11y	list: named (aria-label)
+PromptAttachments	a11y	pick: named (aria-label)
+PromptAttachments	callbacks	onReject
+PromptAttachments	methods	addFiles
+PromptAttachments	methods	clear
+PromptAttachments	methods	clearRejections
+PromptAttachments	methods	focusAfterRemove
+PromptAttachments	methods	getAttachments
+PromptAttachments	methods	getDropText
+PromptAttachments	methods	getErrorText
+PromptAttachments	methods	getProgressText
+PromptAttachments	methods	getRejectionMessages
+PromptAttachments	methods	isPending
+PromptAttachments	methods	remove
+PromptAttachments	methods	removeButtonId
+PromptAttachments	methods	retry
+PromptAttachments	methods	syncAttachments
+PromptAttachments	methods	update
+PromptAttachments	options	attachments: uncontrolled
+PromptAttachments	options	disabled=false
+PromptAttachments	options	disabled=true
+PromptAttachments	options	multiple=false
+PromptAttachments	options	reducedMotion=false
+PromptAttachments	options	reducedMotion=true
+PromptAttachments	states	dropOverlay: aria-hidden="true"
+PromptAttachments	states	dropOverlay: data-state="closed"
+PromptAttachments	states	dropOverlay: data-state="open"
+PromptAttachments	states	dropOverlay: hidden="true"
+PromptAttachments	states	dropTarget: data-drag-over=""
+PromptAttachments	states	input: aria-hidden="true"
+PromptAttachments	states	input: hidden="true"
+PromptAttachments	states	input: multiple="true"
+PromptAttachments	states	item: data-status="error"
+PromptAttachments	states	item: data-status="uploading"
+PromptInput	a11y	root: named (aria-label)
+PromptInput	a11y	submit: named (aria-label)
+PromptInput	a11y	textarea: described (aria-describedby)
+PromptInput	a11y	textarea: named (aria-label)
+PromptInput	callbacks	onValueChange
+PromptInput	keyboard	textarea: keydown (no key table)
+PromptInput	methods	applyEdit
+PromptInput	methods	fit
+PromptInput	methods	getHintText
+PromptInput	methods	getSubmitState
+PromptInput	methods	getValue
+PromptInput	methods	insertText
+PromptInput	methods	setValue
+PromptInput	methods	stop
+PromptInput	methods	submit
+PromptInput	options	attached=false
+PromptInput	options	attached=true
+PromptInput	options	attachmentsPending=false
+PromptInput	options	attachmentsPending=true
+PromptInput	options	clearOnSubmit=false
+PromptInput	options	disabled=true
+PromptInput	options	reducedMotion=false
+PromptInput	options	reducedMotion=true
+PromptInput	options	streaming=true
+PromptInput	options	submitKey="mod-enter"
+PromptInput	options	submitWhileStreaming=true
+PromptInput	options	value: controlled
+PromptInput	states	root: data-state="blocked"
+PromptInput	states	root: data-state="empty"
+PromptInput	states	root: data-state="ready"
+PromptInput	states	root: data-state="streaming"
+PromptInput	states	submit: data-state="blocked"
+PromptInput	states	submit: data-state="empty"
+PromptInput	states	submit: data-state="ready"
+PromptInput	states	submit: data-state="streaming"
+PromptInput	states	submit: type="button"
+PromptInput	states	submit: type="submit"
+PromptInput	states	textarea: data-composing=""
+PromptInput	states	textarea: data-state="blocked"
+PromptInput	states	textarea: data-state="empty"
+PromptInput	states	textarea: data-state="ready"
+PromptInput	states	textarea: data-state="streaming"
+PromptSuggestions	callbacks	onSelect
+PromptSuggestions	methods	getAction
+PromptSuggestions	methods	getItem
+PromptSuggestions	methods	getItems
+PromptSuggestions	methods	select
+PromptSuggestions	options	reducedMotion=false
+PromptSuggestions	options	reducedMotion=true
+PromptTrigger	callbacks	onQueryChange
+PromptTrigger	callbacks	onSelect
+PromptTrigger	keyboard	textarea: keydown (no key table)
+PromptTrigger	methods	choose
+PromptTrigger	methods	close
+PromptTrigger	methods	detect
+PromptTrigger	methods	getDefinition
+PromptTrigger	methods	getItem
+PromptTrigger	methods	getItems
+PromptTrigger	methods	getStatusText
+PromptTrigger	methods	highlight
+PromptTrigger	methods	place
+PromptTrigger	methods	placeAt
+PromptTrigger	methods	syncResults
+PromptTrigger	options	closedContent="hidden"
+PromptTrigger	options	loop=false
+PromptTrigger	options	reducedMotion=false
+PromptTrigger	options	reducedMotion=true
+PromptTrigger	states	item: aria-selected="false"
+PromptTrigger	states	item: aria-selected="true"
+PromptTrigger	states	popup: data-kind="command"
+PromptTrigger	states	popup: data-kind="mention"
+PromptTrigger	states	popup: data-state="closed"
+PromptTrigger	states	popup: data-state="open"
+PromptTrigger	states	status: hidden="true"
+RadioGroup	a11y	item: described (aria-describedby)
+RadioGroup	callbacks	onValueChange
+RadioGroup	keyboard	root: keydown (no key table)
+RadioGroup	methods	isSelected
+RadioGroup	methods	select
+RadioGroup	methods	syncValue
+RadioGroup	options	disabled=false
+RadioGroup	options	disabled=true
+RadioGroup	options	invalid=false
+RadioGroup	options	invalid=true
+RadioGroup	options	orientation="vertical"
+RadioGroup	options	required=false
+RadioGroup	options	required=true
+RadioGroup	options	value: controlled
+RadioGroup	states	item: checked="false"
+RadioGroup	states	item: checked="true"
+RadioGroup	states	item: data-invalid=""
+RadioGroup	states	item: data-state="checked"
+RadioGroup	states	item: data-state="unchecked"
+RadioGroup	states	root: aria-invalid="true"
+RadioGroup	states	root: aria-required="true"
+RadioGroup	states	root: data-disabled=""
+Rating	callbacks	onValueChange
+Rating	keyboard	item: keydown (no key table)
+Rating	methods	getItemState
+Rating	methods	getItems
+Rating	methods	getValue
+Rating	methods	pick
+Rating	methods	setValue
+Rating	methods	syncValue
+Rating	options	allowClear=false
+Rating	options	allowClear=true
+Rating	options	allowHalf=false
+Rating	options	allowHalf=true
+Rating	options	disabled=false
+Rating	options	readOnly=false
+Rating	options	value: controlled
+Rating	states	item: aria-checked="false"
+Rating	states	item: aria-checked="true"
+Rating	states	item: data-filled=""
+Rating	states	item: data-state="checked"
+Rating	states	item: data-state="unchecked"
+Rating	states	item: disabled="false"
+Rating	states	root: data-disabled=""
+Rating	states	root: data-readonly=""
+Reasoning	callbacks	onOpenChange
+Reasoning	keyboard	content: keydown (no key table)
+Reasoning	methods	close
+Reasoning	methods	getElapsedText
+Reasoning	methods	getLabel
+Reasoning	methods	getRedactedText
+Reasoning	methods	isOpen
+Reasoning	methods	open
+Reasoning	methods	start
+Reasoning	methods	stop
+Reasoning	methods	toggle
+Reasoning	options	closedContent="inert"
+Reasoning	options	closedContent="unmounted"
+Reasoning	options	open: controlled
+Reasoning	options	redacted=true
+Reasoning	options	reducedMotion=false
+Reasoning	options	reducedMotion=true
+Reasoning	options	streaming=false
+Reasoning	options	streaming=true
+Reasoning	states	content: aria-busy="true"
+Reasoning	states	content: data-state="closed"
+Reasoning	states	content: data-state="open"
+Reasoning	states	content: hidden="false"
+Reasoning	states	content: hidden="true"
+Reasoning	states	elapsed: aria-hidden="true"
+Reasoning	states	elapsed: hidden="false"
+Reasoning	states	elapsed: hidden="true"
+Reasoning	states	redacted: hidden="false"
+Reasoning	states	redacted: hidden="true"
+Reasoning	states	root: data-state="closed"
+Reasoning	states	root: data-state="open"
+Reasoning	states	root: data-streaming=""
+ResponseError	a11y	root: described (aria-describedby)
+ResponseError	a11y	root: named (aria-labelledby)
+ResponseError	a11y	root: role group
+ResponseError	callbacks	onOpenChange
+ResponseError	keyboard	details: keydown (no key table)
+ResponseError	methods	appear
+ResponseError	methods	canRetry
+ResponseError	methods	close
+ResponseError	methods	getDetailsLabel
+ResponseError	methods	getRetryLabel
+ResponseError	methods	getTitle
+ResponseError	methods	hasDetails
+ResponseError	methods	isOpen
+ResponseError	methods	open
+ResponseError	methods	retry
+ResponseError	methods	syncRetrying
+ResponseError	methods	toggle
+ResponseError	options	announce=true
+ResponseError	options	closedContent="inert"
+ResponseError	options	closedContent="unmounted"
+ResponseError	options	open: controlled
+ResponseError	options	reducedMotion=false
+ResponseError	options	reducedMotion=true
+ResponseError	options	retryable=false
+ResponseError	options	retrying=false
+ResponseError	options	retrying=true
+ResponseError	states	details: data-state="closed"
+ResponseError	states	details: data-state="open"
+ResponseError	states	details: hidden="false"
+ResponseError	states	details: hidden="true"
+ResponseError	states	retry: data-state="idle"
+ResponseError	states	retry: data-state="retrying"
+ResponseError	states	root: data-state="idle"
+ResponseError	states	root: data-state="retrying"
+Select	callbacks	onOpenChange
+Select	callbacks	onValueChange
+Select	keyboard	content: keydown (no key table)
+Select	keyboard	trigger: keydown (no key table)
+Select	methods	close
+Select	methods	getSelectedItem
+Select	methods	highlight
+Select	methods	indexOf
+Select	methods	interactOutside
+Select	methods	isOpen
+Select	methods	open
+Select	methods	select
+Select	methods	setItems
+Select	methods	setOpen
+Select	methods	syncItems
+Select	methods	syncOpen
+Select	methods	syncValue
+Select	methods	toggle
+Select	options	closedContent="unmounted"
+Select	options	loop=false
+Select	options	open=false
+Select	options	open=true
+Select	options	value: controlled
+Select	states	content: data-state="closed"
+Select	states	content: data-state="open"
+Select	states	hiddenInput: aria-hidden="true"
+Select	states	root: data-state="closed"
+Select	states	root: data-state="open"
+Sidebar	callbacks	onCollapsedChange
+Sidebar	methods	isCollapsed
+Sidebar	methods	setCollapsed
+Sidebar	methods	toggle
+Sidebar	options	collapsed: controlled
+Sidebar	states	item: data-active=""
+Sidebar	states	root: data-collapsed=""
+Sidebar	states	root: data-state="collapsed"
+Sidebar	states	root: data-state="expanded"
+Sidebar	states	trigger: data-state="collapsed"
+Sidebar	states	trigger: data-state="expanded"
+SidebarSubmenu	a11y	submenuContent: named (aria-labelledby)
+SidebarSubmenu	a11y	submenuContent: role group
+SidebarSubmenu	callbacks	onOpenChange
+SidebarSubmenu	methods	isOpen
+SidebarSubmenu	methods	setOpen
+SidebarSubmenu	methods	toggle
+SidebarSubmenu	options	closedContent="hidden"
+SidebarSubmenu	options	closedContent="inert"
+SidebarSubmenu	options	closedContent="unmounted"
+SidebarSubmenu	options	open: controlled
+SidebarSubmenu	options	open: uncontrolled
+SidebarSubmenu	states	submenu: data-state="closed"
+SidebarSubmenu	states	submenu: data-state="open"
+SidebarSubmenu	states	submenuContent: data-state="closed"
+SidebarSubmenu	states	submenuContent: data-state="open"
+SidebarSubmenu	states	submenuContent: hidden="false"
+SidebarSubmenu	states	submenuContent: hidden="true"
+SidebarSubmenu	states	submenuIndicator: aria-hidden="true"
+SidebarSubmenu	states	submenuIndicator: data-open=""
+SidebarSubmenu	states	submenuIndicator: data-state="closed"
+SidebarSubmenu	states	submenuIndicator: data-state="open"
+SidebarSubmenu	states	submenuTrigger: aria-expanded="false"
+SidebarSubmenu	states	submenuTrigger: aria-expanded="true"
+SidebarSubmenu	states	submenuTrigger: data-open=""
+SidebarSubmenu	states	submenuTrigger: data-state="closed"
+SidebarSubmenu	states	submenuTrigger: data-state="open"
+Slider	a11y	tooltip: role tooltip
+Slider	callbacks	onValueChange
+Slider	keyboard	thumb: keydown (no key table)
+Slider	methods	dragTo
+Slider	methods	endDrag
+Slider	methods	formatValue
+Slider	methods	getValue
+Slider	methods	getValues
+Slider	methods	isSingle
+Slider	methods	isThumbActive
+Slider	methods	percent
+Slider	methods	setThumbValue
+Slider	methods	startDrag
+Slider	methods	syncValue
+Slider	methods	valueAt
+Slider	options	disabled=false
+Slider	options	value: controlled
+Slider	states	mark: aria-hidden="true"
+Slider	states	mark: data-orientation="horizontal"
+Slider	states	mark: data-orientation="vertical"
+Slider	states	range: data-orientation="horizontal"
+Slider	states	range: data-orientation="vertical"
+Slider	states	root: data-disabled=""
+Slider	states	root: data-orientation="horizontal"
+Slider	states	root: data-orientation="vertical"
+Slider	states	thumb: aria-orientation="horizontal"
+Slider	states	thumb: aria-orientation="vertical"
+Slider	states	thumb: data-orientation="horizontal"
+Slider	states	thumb: data-orientation="vertical"
+Slider	states	tooltip: aria-hidden="true"
+Slider	states	track: data-orientation="horizontal"
+Slider	states	track: data-orientation="vertical"
+SourceCard	a11y	root: described (aria-describedby)
+SourceCard	a11y	root: named (aria-labelledby)
+SourceCard	methods	getElement
+SourceCard	methods	getHost
+SourceCard	methods	getKindText
+SourceCard	methods	getLink
+SourceCard	methods	getNewTabText
+SourceCard	methods	getTitle
+SourceCard	options	linkTarget="_self"
+SourceCard	options	reducedMotion=false
+SourceCard	options	reducedMotion=true
+SourceCard	states	host: hidden="false"
+SourceCard	states	host: hidden="true"
+SourceCard	states	icon: aria-hidden="true"
+SourceCard	states	icon: data-kind="artifact"
+SourceCard	states	icon: data-kind="file"
+SourceCard	states	icon: data-kind="web"
+SourceCard	states	newTab: hidden="false"
+SourceCard	states	newTab: hidden="true"
+SourceCard	states	root: data-kind="artifact"
+SourceCard	states	root: data-kind="file"
+SourceCard	states	root: data-kind="web"
+SourceCard	states	root: data-variant="a"
+SourceCard	states	root: data-variant="button"
+SpeedDial	a11y	trigger: named (aria-label)
+SpeedDial	callbacks	onOpenChange
+SpeedDial	keyboard	action: keydown (no key table)
+SpeedDial	keyboard	trigger: keydown (no key table)
+SpeedDial	methods	cancelPending
+SpeedDial	methods	close
+SpeedDial	methods	interactOutside
+SpeedDial	methods	isOpen
+SpeedDial	methods	menuShown
+SpeedDial	methods	open
+SpeedDial	methods	syncOpen
+SpeedDial	methods	toggle
+SpeedDial	options	direction="down"
+SpeedDial	options	direction="left"
+SpeedDial	options	direction="right"
+SpeedDial	options	open: controlled
+SpeedDial	states	menu: data-state="closed"
+SpeedDial	states	menu: data-state="open"
+SpeedDial	states	root: data-direction="left"
+SpeedDial	states	root: data-direction="up"
+SpeedDial	states	root: data-state="closed"
+SpeedDial	states	root: data-state="open"
+SpeedDial	states	root: data-trigger="click"
+SpeedDial	states	root: data-trigger="hover"
+Splitter	a11y	handle: named (aria-labelledby)
+Splitter	callbacks	onSizesChange
+Splitter	keyboard	handle: keydown (no key table)
+Splitter	methods	dragTo
+Splitter	methods	endDrag
+Splitter	methods	getSizes
+Splitter	methods	resize
+Splitter	methods	startDrag
+Splitter	methods	toggleCollapse
+Splitter	options	orientation="horizontal"
+Splitter	options	sizes: controlled
+Splitter	states	handle: aria-orientation="horizontal"
+Splitter	states	handle: aria-orientation="vertical"
+Splitter	states	handle: data-orientation="horizontal"
+Splitter	states	handle: data-orientation="vertical"
+Splitter	states	panel: data-collapsible=""
+Splitter	states	panel: data-orientation="horizontal"
+Splitter	states	panel: data-orientation="vertical"
+Splitter	states	panel: inert="true"
+Splitter	states	root: data-orientation="horizontal"
+Splitter	states	root: data-orientation="vertical"
+Stepper	keyboard	step: keydown (no key table)
+Stepper	methods	getActiveStep
+Stepper	methods	getStepState
+Stepper	methods	selectStep
+Stepper	options	activeStep: uncontrolled
+Stepper	options	clickable=true
+Stepper	options	orientation="vertical"
+Stepper	states	root: data-orientation="horizontal"
+Stepper	states	root: data-orientation="vertical"
+Stepper	states	separator: aria-hidden="true"
+Stepper	states	separator: data-completed=""
+Stepper	states	step: data-active=""
+Stepper	states	step: data-clickable=""
+Stepper	states	step: data-completed=""
+Stepper	states	step: data-error=""
+StreamingText	methods	append
+StreamingText	methods	arrived
+StreamingText	methods	dispose
+StreamingText	methods	getBlocks
+StreamingText	methods	getCaretBlock
+StreamingText	methods	getCitationText
+StreamingText	methods	getImageText
+StreamingText	methods	getNewTabText
+StreamingText	methods	getPlainText
+StreamingText	methods	getSource
+StreamingText	methods	reset
+StreamingText	methods	setText
+StreamingText	methods	syncStreaming
+StreamingText	options	announce="complete"
+StreamingText	options	announce="off"
+StreamingText	options	announce="sentences"
+StreamingText	options	linkHost="always"
+StreamingText	options	linkHost="never"
+StreamingText	options	linkTarget="_self"
+StreamingText	options	reducedMotion=false
+StreamingText	options	reducedMotion=true
+StreamingText	states	block: data-kind="code"
+StreamingText	states	block: data-kind="heading"
+StreamingText	states	block: data-kind="list"
+StreamingText	states	block: data-kind="paragraph"
+StreamingText	states	block: data-stable=""
+StreamingText	states	caret: aria-hidden="true"
+StreamingText	states	link: data-pending=""
+StreamingText	states	root: data-state="complete"
+StreamingText	states	root: data-state="streaming"
+SwipeDismiss	options	enabled=false
+SwipeDismiss	options	enabled=true
+SwipeDismiss	options	side="bottom"
+SwipeDismiss	options	side="end"
+SwipeDismiss	options	side="left"
+SwipeDismiss	options	side="right"
+SwipeDismiss	options	side="start"
+SwipeDismiss	options	side="top"
+Switch	a11y	control: described (aria-describedby)
+Switch	a11y	error: announces
+Switch	a11y	error: role alert
+Switch	callbacks	onCheckedChange
+Switch	keyboard	control: keydown (no key table)
+Switch	methods	isChecked
+Switch	methods	isIndeterminate
+Switch	methods	reset
+Switch	methods	setChecked
+Switch	methods	syncChecked
+Switch	methods	toggle
+Switch	options	checked: controlled
+Switch	options	control="element"
+Switch	options	control="input"
+Switch	options	defaultIndeterminate=false
+Switch	options	defaultIndeterminate=true
+Switch	options	disabled=false
+Switch	options	indeterminate=false
+Switch	options	indeterminate=true
+Switch	options	invalid=false
+Switch	options	invalid=true
+Switch	states	control: aria-invalid="true"
+Switch	states	control: data-invalid=""
+Switch	states	control: disabled="false"
+Switch	states	hiddenInput: aria-hidden="true"
+Switch	states	hiddenInput: checked="false"
+Switch	states	hiddenInput: checked="true"
+Switch	states	hiddenInput: disabled="true"
+Switch	states	hiddenInput: required="false"
+Switch	states	root: data-disabled=""
+Switch	states	root: data-state="checked"
+Switch	states	root: data-state="unchecked"
+Tabs	callbacks	onValueChange
+Tabs	keyboard	list: keydown (no key table)
+Tabs	methods	isSelected
+Tabs	methods	select
+Tabs	methods	syncValue
+Tabs	options	activationMode="manual"
+Tabs	options	loop=false
+Tabs	options	orientation="vertical"
+Tabs	options	value: controlled
+Tabs	states	content: data-selected=""
+Tabs	states	content: data-state="active"
+Tabs	states	content: data-state="inactive"
+Tabs	states	content: hidden="true"
+Tabs	states	list: aria-orientation="horizontal"
+Tabs	states	list: aria-orientation="vertical"
+Tabs	states	list: data-orientation="horizontal"
+Tabs	states	list: data-orientation="vertical"
+Tabs	states	root: data-orientation="horizontal"
+Tabs	states	root: data-orientation="vertical"
+Tabs	states	trigger: data-orientation="horizontal"
+Tabs	states	trigger: data-orientation="vertical"
+Tabs	states	trigger: disabled="false"
+TaskList	a11y	list: named (aria-labelledby)
+TaskList	methods	getLabel
+TaskList	methods	getProgressText
+TaskList	methods	getStatusText
+TaskList	methods	syncTasks
+TaskList	options	announce="all"
+TaskList	options	announce="none"
+TaskList	options	reducedMotion=false
+TaskList	options	reducedMotion=true
+TaskList	states	item: data-status="done"
+TaskList	states	item: data-status="failed"
+TaskList	states	item: data-status="in-progress"
+TaskList	states	itemIcon: aria-hidden="true"
+TaskList	states	itemIcon: data-status="done"
+TaskList	states	itemIcon: data-status="failed"
+TaskList	states	itemIcon: data-status="in-progress"
+TaskList	states	itemStatus: data-status="done"
+TaskList	states	itemStatus: data-status="failed"
+TaskList	states	itemStatus: data-status="in-progress"
+TaskList	states	root: data-state="finished"
+TaskList	states	root: data-state="in-progress"
+TaskList	states	root: data-state="planning"
+Textarea	methods	fit
+Textarea	methods	getCountText
+Textarea	methods	getValue
+Textarea	methods	isAutosize
+Textarea	methods	isDisabled
+Textarea	methods	isInvalid
+Textarea	methods	setValue
+Textarea	options	autosize=false
+Textarea	options	autosize=true
+Textarea	options	disabled=false
+Textarea	options	invalid=false
+Textarea	options	invalid=true
+Textarea	states	textarea: aria-invalid="true"
+Textarea	states	textarea: data-invalid=""
+Toast	a11y	close: named (aria-label)
+Toast	methods	pause
+Toast	methods	resume
+Toast	methods	start
+Toast	methods	stop
+Toast	options	reducedMotion=false
+Toast	options	reducedMotion=true
+Toast	options	urgent=false
+Toast	options	urgent=true
+Toast	states	root: data-paused=""
+Toast	states	root: data-state="paused"
+Toast	states	root: data-state="running"
+Toaster	a11y	announcer: announces
+Toaster	a11y	viewport: named (aria-label)
+Toaster	a11y	viewport: role region
+Toaster	methods	announce
+Toaster	methods	dismiss
+Toaster	methods	dismissalOf
+Toaster	methods	getPlacement
+Toaster	methods	getToasts
+Toaster	options	position="bottom-center"
+Toaster	options	position="bottom-left"
+Toaster	options	position="bottom-right"
+Toaster	options	position="top-center"
+Toaster	options	position="top-left"
+Toaster	options	position="top-right"
+Toaster	states	announcer: aria-atomic="true"
+ToggleGroup	callbacks	onValueChange
+ToggleGroup	keyboard	root: keydown (no key table)
+ToggleGroup	methods	getPressed
+ToggleGroup	methods	getValue
+ToggleGroup	methods	isPressed
+ToggleGroup	methods	syncValue
+ToggleGroup	methods	toggle
+ToggleGroup	options	disabled=false
+ToggleGroup	options	disabled=true
+ToggleGroup	options	orientation="vertical"
+ToggleGroup	options	type="single"
+ToggleGroup	options	value: controlled
+ToggleGroup	states	item: aria-pressed="false"
+ToggleGroup	states	item: aria-pressed="true"
+ToggleGroup	states	item: data-active=""
+ToggleGroup	states	item: data-state="off"
+ToggleGroup	states	item: data-state="on"
+ToggleGroup	states	item: disabled="false"
+ToggleGroup	states	root: data-disabled=""
+ToggleGroup	states	root: data-orientation="horizontal"
+ToggleGroup	states	root: data-orientation="vertical"
+ToolCall	a11y	input: named (aria-labelledby)
+ToolCall	a11y	output: named (aria-labelledby)
+ToolCall	a11y	showAll: described (aria-describedby)
+ToolCall	callbacks	onOpenChange
+ToolCall	keyboard	content: keydown (no key table)
+ToolCall	keyboard	trigger: Enter
+ToolCall	keyboard	trigger: Space
+ToolCall	methods	close
+ToolCall	methods	getInputLabel
+ToolCall	methods	getInputText
+ToolCall	methods	getName
+ToolCall	methods	getOutputLabel
+ToolCall	methods	getOutputText
+ToolCall	methods	getShowAllLabel
+ToolCall	methods	getStatusText
+ToolCall	methods	getSummary
+ToolCall	methods	getTruncatedText
+ToolCall	methods	isOpen
+ToolCall	methods	needsApproval
+ToolCall	methods	open
+ToolCall	methods	showAll
+ToolCall	methods	syncStatus
+ToolCall	methods	toggle
+ToolCall	options	closedContent="inert"
+ToolCall	options	closedContent="unmounted"
+ToolCall	options	open: controlled
+ToolCall	options	reducedMotion=false
+ToolCall	options	reducedMotion=true
+ToolCall	options	status="awaiting-approval"
+ToolCall	options	status="denied"
+ToolCall	options	status="failed"
+ToolCall	options	status="pending"
+ToolCall	options	status="running"
+ToolCall	states	approval: hidden="false"
+ToolCall	states	approval: hidden="true"
+ToolCall	states	content: data-state="closed"
+ToolCall	states	content: data-state="open"
+ToolCall	states	content: hidden="false"
+ToolCall	states	content: hidden="true"
+ToolCall	states	inputValue: data-truncated=""
+ToolCall	states	output: data-error=""
+ToolCall	states	outputValue: data-truncated=""
+ToolCall	states	root: data-state="closed"
+ToolCall	states	root: data-state="open"
+ToolCall	states	root: data-status="awaiting-approval"
+ToolCall	states	root: data-status="failed"
+ToolCall	states	root: data-status="pending"
+ToolCall	states	root: data-status="running"
+ToolCall	states	root: data-status="succeeded"
+ToolCall	states	showAll: hidden="false"
+ToolCall	states	showAll: hidden="true"
+ToolCall	states	status: data-status="awaiting-approval"
+ToolCall	states	status: data-status="failed"
+ToolCall	states	status: data-status="pending"
+ToolCall	states	status: data-status="running"
+ToolCall	states	status: data-status="succeeded"
+ToolCall	states	statusIcon: aria-hidden="true"
+ToolCall	states	statusIcon: data-status="awaiting-approval"
+ToolCall	states	statusIcon: data-status="failed"
+ToolCall	states	statusIcon: data-status="pending"
+ToolCall	states	statusIcon: data-status="running"
+ToolCall	states	statusIcon: data-status="succeeded"
+ToolCall	states	trigger: data-status="awaiting-approval"
+ToolCall	states	trigger: data-status="failed"
+ToolCall	states	trigger: data-status="pending"
+ToolCall	states	trigger: data-status="running"
+ToolCall	states	trigger: data-status="succeeded"
+ToolCall	states	truncated: hidden="false"
+ToolCall	states	truncated: hidden="true"
+Tooltip	a11y	trigger: described (aria-describedby)
+Tooltip	callbacks	onOpenChange
+Tooltip	keyboard	trigger: keydown (no key table)
+Tooltip	methods	cancelPending
+Tooltip	methods	close
+Tooltip	methods	dismiss
+Tooltip	methods	documentKeyDown
+Tooltip	methods	isOpen
+Tooltip	methods	open
+Tooltip	methods	syncOpen
+Tooltip	options	open: controlled
+Tooltip	states	arrow: aria-hidden="true"
+Tooltip	states	content: data-state="closed"
+Tooltip	states	content: data-state="open"
+Tooltip	states	root: data-state="closed"
+Tooltip	states	root: data-state="open"
+Tooltip	states	trigger: data-state="closed"
+Tooltip	states	trigger: data-state="open"
+TooltipGroup	methods	closed
+TooltipGroup	methods	openDelay
+TooltipGroup	methods	opened
+TooltipGroup	methods	skipsDelay
+Transfer	a11y	moveTrigger: named (aria-label)
+Transfer	a11y	search: named (aria-label)
+Transfer	a11y	selectAll: named (aria-label)
+Transfer	callbacks	onTargetValuesChange
+Transfer	keyboard	list: keydown (no key table)
+Transfer	methods	canMove
+Transfer	methods	focusItem
+Transfer	methods	getAll
+Transfer	methods	getCheckedState
+Transfer	methods	getCount
+Transfer	methods	getItems
+Transfer	methods	isChecked
+Transfer	methods	move
+Transfer	methods	setAllChecked
+Transfer	methods	setSearch
+Transfer	methods	toggle
+Transfer	options	targetValues: controlled
+Transfer	states	item: data-focused=""
+Transfer	states	item: data-side="source"
+Transfer	states	item: data-side="target"
+Transfer	states	itemCheckbox: aria-hidden="true"
+Transfer	states	itemCheckbox: checked="false"
+Transfer	states	itemCheckbox: checked="true"
+Transfer	states	itemCheckbox: disabled="false"
+Transfer	states	itemCheckbox: inert="true"
+Transfer	states	list: data-side="source"
+Transfer	states	list: data-side="target"
+Transfer	states	moveTrigger: data-from="source"
+Transfer	states	moveTrigger: data-from="target"
+Transfer	states	moveTrigger: data-move="all"
+Transfer	states	moveTrigger: data-move="checked"
+Transfer	states	moveTrigger: disabled="false"
+Transfer	states	search: data-side="source"
+Transfer	states	search: data-side="target"
+Transfer	states	selectAll: checked="false"
+Transfer	states	selectAll: checked="true"
+Transfer	states	selectAll: data-side="source"
+Transfer	states	selectAll: data-side="target"
+Transfer	states	selectAll: disabled="false"
+TreeView	a11y	checkbox: named (aria-label)
+TreeView	callbacks	onExpandedChange
+TreeView	callbacks	onSelectedIdsChange
+TreeView	keyboard	item: keydown (no key table)
+TreeView	methods	checkState
+TreeView	methods	childrenOf
+TreeView	methods	getNodes
+TreeView	methods	isBranch
+TreeView	methods	isExpanded
+TreeView	methods	isLoading
+TreeView	methods	isSelected
+TreeView	methods	select
+TreeView	methods	toggle
+TreeView	methods	toggleCheck
+TreeView	options	expanded: controlled
+TreeView	options	selectedIds: controlled
+TreeView	states	indicator: aria-hidden="true"
+TreeView	states	indicator: data-expanded=""
+TreeView	states	indicator: data-leaf=""
+TreeView	states	item: aria-selected="false"
+TreeView	states	item: aria-selected="true"
+TreeView	states	item: data-selected=""
+TreeView	states	trigger: data-disabled=""
+TreeView	states	trigger: data-selected=""
+UsageMeter	methods	getLabel
+UsageMeter	methods	getLevelText
+UsageMeter	methods	getValueText
+UsageMeter	methods	syncUsage
+UsageMeter	options	compact=false
+UsageMeter	options	reducedMotion=false
+UsageMeter	options	reducedMotion=true
+UsageMeter	states	bar: aria-hidden="true"
+UsageMeter	states	bar: data-level="critical"
+UsageMeter	states	bar: data-level="ok"
+UsageMeter	states	bar: data-level="warn"
+UsageMeter	states	level: data-level="critical"
+UsageMeter	states	level: data-level="ok"
+UsageMeter	states	level: data-level="warn"
+UsageMeter	states	level: hidden="false"
+UsageMeter	states	level: hidden="true"
+UsageMeter	states	root: data-level="critical"
+UsageMeter	states	root: data-level="ok"
+UsageMeter	states	root: data-level="warn"
+UsageMeter	states	track: aria-hidden="true"
+WorkingStatus	methods	getElapsedText
+WorkingStatus	methods	isActive
+WorkingStatus	methods	start
+WorkingStatus	methods	stop
+WorkingStatus	methods	syncLabel
+WorkingStatus	options	active=false
+WorkingStatus	options	reducedMotion=false
+WorkingStatus	options	reducedMotion=true
+WorkingStatus	options	showElapsed=false
+WorkingStatus	states	elapsed: aria-hidden="true"
+WorkingStatus	states	elapsed: hidden="false"
+WorkingStatus	states	elapsed: hidden="true"
+WorkingStatus	states	indicator: aria-hidden="true"
+WorkingStatus	states	indicator: hidden="false"
+WorkingStatus	states	indicator: hidden="true"
+WorkingStatus	states	root: data-state="active"
+WorkingStatus	states	root: data-state="inactive"

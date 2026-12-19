@@ -6,7 +6,7 @@ How the repository's checks are run, what they cost, and what is left to do (`SU
 
 `pnpm check:changed` answers "I changed these files: what do I run before the commit?" and runs it. `--plan --json` gives the answer without running: every step, whether it runs, which changed files reach it (or why not), and for each script step whether it would come from the cache (`cache: "hit" | "miss" | "partly hit" | "after build" | "not cached"`, with the changed inputs of a miss).
 
-- **The table** is `scripts/lib/checks.mjs`: for each of `verify`'s 20 steps, what it reads — globs, its scripts (their imports are followed), the packages whose build output it reads — with a sentence saying why. A test fails when `verify` gains a step the table does not list.
+- **The table** is `scripts/lib/checks.mjs`: for each of `verify`'s 21 steps, what it reads — globs, its scripts (their imports are followed), the packages whose build output it reads — with a sentence saying why. A test fails when `verify` gains a step the table does not list.
 - **build, typecheck, test** run for the affected packages only, as one `turbo run` each with `--filter`. A package's task is affected when a changed file is one of its turbo inputs (read from `turbo.json`) or a task it depends on is affected — `dependsOn` is read from `turbo.json` too (`^build`, its own `build`, or `<package>#<task>`), so the plan and turbo's graph agree.
 - **Tiers.** Cheap steps (`lint`, `check:exemptions`, `check:boundaries`) run on any change; the source checks run three at a time; the checks that read build output run after the build, one at a time. The browser tests run from `scripts/browser-affected.mjs`'s plan when it is bounded; `--no-browser` leaves them out without even listing them (the listing is a Playwright run). The docs end-to-end tests are listed, not run.
 - **turbo's cache** covers build, typecheck and test: `turbo.json` declares their inputs, and per task the files it reads in other packages (`CROSS_READS` in the table; a test keeps the two in agreement).
@@ -229,6 +229,10 @@ Vitest's answer is right but is per package and almost the whole package each ti
 - `pool: "threads"` and the compile cache for the packages not measured; `--concurrency` of the root `test`.
 - Coverage only for the changed files (G-5's last item): not done.
 - The failure record does not carry the accessibility tree as a structure (it is in the message's first 500 characters).
+
+## Interaction coverage (H-4)
+
+`pnpm check:coverage` (after `check:contract`) holds the interactions the specification derives for each component against the scenarios that exercise them; the derivation, the judgement, the numbers and the gate are in `interaction-coverage.md`. It is a cached source step: its row in `scripts/lib/checks.mjs` reads `packages/core/src/**`, `packages/scenarios/src/**`, React's behavior `fixtures*.tsx` and its baseline (its scripts through `scripts`). Probes (`check:changed --plan --json --files <file>,package.json`, after a recorded pass): this page edited, a file it does not read: `hit`; one `t.press("Escape")` deleted from `packages/scenarios/src/components/ai-activity.ts`: `miss` naming that file, and the run fails naming `Citations / keyboard / marker: Escape`; the press put back: `hit` again. Alone it takes 0.4–2.5 s (10 s once, on a loaded machine).
 
 ## Not done yet
 
