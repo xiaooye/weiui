@@ -1,4 +1,4 @@
-import { expectInspectFindsNothing } from "../harness";
+import { expectInspectFindsNothing, expectNamedOnTheComponent } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Checkbox: https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/
@@ -85,6 +85,16 @@ export const checkboxScenarios = defineScenarios("Checkbox", [
       expect.checked(subscribe, false);
     },
   },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: the checkbox has it, and nothing around it has it again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "checkbox", "Subscribe to the newsletter");
+    },
+  },
 ]);
 
 export const switchScenarios = defineScenarios("Switch", [
@@ -157,6 +167,16 @@ export const switchScenarios = defineScenarios("Switch", [
       expect.text("off", false);
       await t.click(dark);
       expect.checked(t.getByRole("switch", { name: "Dark mode" }), true);
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: the switch has it, and nothing around it has it again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "switch", "Wi-Fi on this device");
     },
   },
 ]);

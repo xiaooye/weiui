@@ -957,6 +957,18 @@ const written = {
   "input-affixes": fixture(
     family("Input", { "aria-label": "Price", $slots: { prefix: "$", suffix: "USD" } }),
   ),
+  // The names on the elements themselves, as a consumer writes them: no `<input>` written inside.
+  "named-on-the-component": fixture([
+    tag("wui-input", { "aria-label": "Email" }),
+    tag("span", { id: "named-city" }, "Home city"),
+    tag("span", { id: "named-hint" }, "As on your passport."),
+    tag("wui-input", { "aria-labelledby": "named-city", "aria-describedby": "named-hint" }),
+    tag("wui-textarea", { "aria-label": "Bio" }),
+    tag("wui-search-input", { "aria-label": "Find" }),
+    tag("wui-checkbox", { label: "Newsletter", "aria-label": "Subscribe to the newsletter" }),
+    tag("wui-switch", { label: "Wi-Fi", "aria-label": "Wi-Fi on this device" }),
+    tag("wui-button", { "aria-label": "Close" }),
+  ]),
   "input-number-affixes": fixture(
     family("InputNumber", {
       "aria-label": "Price",

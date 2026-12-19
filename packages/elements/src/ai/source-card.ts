@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/source-card.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cc8d0063c9f32cbb
+// @generated 4108e29f76c29740
 import { AI_STRINGS, createSourceCardController, type SourcePart } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import {
@@ -38,7 +38,7 @@ const family: Family = {
           "2",
           { m: ["a", "root", 1] },
           (node: Element) => {
-            w(x, node, x.c.getRootProps?.(), []);
+            w(x, node, x.c.getRootProps?.(), [], { fa: 1 });
           },
           (pl: Place) => {
             el(
@@ -133,7 +133,7 @@ const family: Family = {
             "16",
             { m: ["button", "root", 1] },
             (node: Element) => {
-              w(x, node, x.c.getRootProps?.(), []);
+              w(x, node, x.c.getRootProps?.(), [], { fa: 1 });
             },
             (pl: Place) => {
               el(

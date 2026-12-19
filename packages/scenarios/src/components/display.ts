@@ -1,5 +1,6 @@
 import { isInaccessible, roleOf } from "../a11y";
 import type { Driver } from "../driver";
+import { expectNamedOnTheComponent } from "../harness";
 import { type ComponentScenarios, defineScenarios, expect } from "../scenario";
 
 // The components with no behavior of their own: what each must still be to a reader — its
@@ -446,6 +447,16 @@ const searchInputScenarios = defineScenarios("SearchInput", [
       await t.click(t.getByRole("button", { name: "Clear input" }));
       expect.value(search(t), "");
       expect.focused(t, search(t), "after clearing");
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: the search box has it, and nothing around it has it again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "searchbox", "Find");
     },
   },
 ]);

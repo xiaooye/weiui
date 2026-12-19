@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 73b2a62cfa39cdbf
+// @generated 2b471c7df53a86f5
 import { textareaStrings } from "@weiui/core";
 import { createTextareaController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -40,7 +40,7 @@ const family: Family = {
           "2",
           { m: ["div", "wrapper", 1] },
           (node: Element) => {
-            w(x, node, x.c.getWrapperProps?.(), ["wui-textarea-wrapper"]);
+            w(x, node, x.c.getWrapperProps?.(), ["wui-textarea-wrapper"], { hn: 1 });
           },
           (pl: Place) => {
             el(x, pl, "3", { m: ["textarea", "textarea"], r: "textarea" }, (node: Element) => {
@@ -67,6 +67,7 @@ const family: Family = {
                       ),
                   },
                   pc: 1,
+                  fa: 1,
                 },
               );
               dom(node, { defaultValue: x.p("defaultValue") ?? "" });
@@ -106,6 +107,7 @@ const family: Family = {
                   ch(x.s, x.n, "value", (v?.target as HTMLInputElement | null | undefined)?.value),
               },
               pc: 1,
+              fa: 1,
             },
           );
           dom(node, { defaultValue: x.p("defaultValue") ?? "" });

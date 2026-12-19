@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated aa586ea0471679a4
+// @generated 45b27f695fce87fb
 import { chipStrings, removeKeepingFocus, semanticPart } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import {
@@ -65,6 +65,7 @@ const family: Family = {
                   "aria-disabled": x.p("disabled") ? "true" : undefined,
                   "data-disabled": x.p("disabled") ? "" : undefined,
                 },
+                hn: 1,
               },
             );
           },
@@ -77,6 +78,7 @@ const family: Family = {
               (node: Element) => {
                 w(x, node, undefined, ["wui-chip__action"], {
                   a: { type: "button", disabled: x.p("disabled") },
+                  fa: 1,
                 });
               },
               (pl: Place) => {

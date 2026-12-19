@@ -3,7 +3,7 @@
  * the control gives its form, and reset it, the way a page does — with a submit and a reset
  * button, and a status that reads what was submitted.
  */
-import { isModal } from "./a11y";
+import { describe, isModal } from "./a11y";
 import type { Driver } from "./driver";
 import { expect } from "./scenario";
 
@@ -14,6 +14,37 @@ export const FORM_HARNESS =
 const formData = (t: Driver) => t.getByRole("status", { name: "Form data" });
 
 /** Presses the harness's "Submit" and returns what the form submitted, as its status reads it. */
+/**
+ * The `named-on-the-component` fixture's control of `role` named `name` (and described by
+ * `description`): the ARIA attributes the consumer wrote on the component are the control's, and
+ * no other element of the page carries them again (on the elements, the `<wui-x>` around it).
+ */
+export function expectNamedOnTheComponent(
+  t: Driver,
+  role: string,
+  name: string,
+  description?: string,
+): Element {
+  const control = t.getByRole(role, { name });
+  expect.name(control, name);
+  if (description !== undefined) expect.description(control, description);
+  let carried = 0;
+  for (const attribute of ["aria-label", "aria-labelledby", "aria-describedby"]) {
+    const value = control.getAttribute(attribute);
+    if (value === null) continue;
+    carried += 1;
+    const again = Array.from(control.ownerDocument.querySelectorAll(`[${attribute}]`)).filter(
+      (other) => other !== control && other.getAttribute(attribute) === value,
+    );
+    expect.that(
+      again.length === 0,
+      `only the ${role} has ${attribute}="${value}" (also: ${again.map(describe).join(", ")})`,
+    );
+  }
+  expect.that(carried > 0, `the ${role} "${name}" carries the attributes that name it`);
+  return control;
+}
+
 export async function submitted(t: Driver): Promise<string> {
   await t.click(t.getByRole("button", { name: "Submit" }));
   return (formData(t).textContent ?? "").replace(/\s+/g, " ").trim();

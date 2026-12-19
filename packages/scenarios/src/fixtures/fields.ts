@@ -23,6 +23,8 @@ export const fieldsFixtureContracts = {
   "input-number": `Inside ${FORM_HARNESS}. One number input named "Quantity" (by \`aria-label\`): minimum 1, maximum 50, step 1, starting at 2, \`name="quantity"\`, with its increment and decrement buttons.`,
   "input-affixes":
     'One text input named "Price" (by `aria-label`), empty, with the prefix "$" and the suffix "USD" (each the content of its slot).',
+  "named-on-the-component":
+    'Controls named and described only by ARIA attributes written on the component itself, as on any element, with no label of their own (and, on the elements, no native control written inside `<wui-x>`). In order: a text input named "Email" (`aria-label`); the text "Home city" (a span, id `named-city`) and the text "As on your passport." (a span, id `named-hint`); a text input with `aria-labelledby="named-city"` and `aria-describedby="named-hint"`; a textarea named "Bio" and a search input named "Find" (each by `aria-label`); a checkbox labelled "Newsletter" (its `label`) named "Subscribe to the newsletter" and a switch labelled "Wi-Fi" named "Wi-Fi on this device" (each by `aria-label`, which names it over its label, and keeps its label a target); and a button named "Close" (`aria-label`) with no content.',
   "input-number-affixes":
     'One number input named "Price" (by `aria-label`), starting at 0, its locale `en`, with the prefix "$" and the suffix "USD" (each the content of its slot), and its increment and decrement buttons.',
   "input-number-disabled":

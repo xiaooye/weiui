@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/search-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 6ee5932f3ae633b9
+// @generated 542d0e37c41223c5
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -30,12 +30,18 @@ const family: Family = {
         "1",
         { m: ["div", "group", 1] },
         (node: Element) => {
-          w(x, node, x.c.getGroupProps?.(), [
-            "wui-input-group",
-            ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
-              String(x.p("size"))
+          w(
+            x,
+            node,
+            x.c.getGroupProps?.(),
+            [
+              "wui-input-group",
+              ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
+                String(x.p("size"))
+              ],
             ],
-          ]);
+            { hn: 1 },
+          );
         },
         (pl: Place) => {
           el(
@@ -99,6 +105,7 @@ const family: Family = {
                     ),
                 },
                 pc: 1,
+                fa: 1,
               },
             );
             dom(node, { defaultValue: x.p("defaultValue") ?? "" });

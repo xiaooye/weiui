@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 38c3d59cb24c5dc1
+// @generated 2d0788d98dd5575a
 import {
   AI_STRINGS,
   createPromptInputController,
@@ -56,7 +56,7 @@ const family: Family = {
         "1",
         { m: ["form", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), []);
+          w(x, node, x.c.getRootProps?.(), [], { fa: 1 });
         },
         (pl: Place) => {
           slot(x, pl, "default", undefined, 1);

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/label.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c648f96e7b46593f
+// @generated f07a37d040ce12a3
 import { semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, lit, slot } from "./runtime/render.js";
@@ -32,7 +32,7 @@ const family: Family = {
                 : undefined,
               x.p("disabled") ? "wui-label--disabled" : undefined,
             ],
-            { a: { "data-disabled": x.p("disabled") ? "" : undefined } },
+            { a: { "data-disabled": x.p("disabled") ? "" : undefined }, fa: 1 },
           );
         },
         (pl: Place) => {

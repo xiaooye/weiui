@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated b8a6a6ea163ce3f4
+// @generated 8d10da0a7270f654
 import { flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -27,19 +27,25 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), [
-            "wui-checkbox",
-            ({ sm: "wui-checkbox--sm", lg: "wui-checkbox--lg" } as Record<string, string>)[
-              String(x.p("size") ?? "md")
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            [
+              "wui-checkbox",
+              ({ sm: "wui-checkbox--sm", lg: "wui-checkbox--lg" } as Record<string, string>)[
+                String(x.p("size") ?? "md")
+              ],
+              (
+                {
+                  success: "wui-checkbox--color-success",
+                  warning: "wui-checkbox--color-warning",
+                  destructive: "wui-checkbox--color-destructive",
+                } as Record<string, string>
+              )[String(x.p("color") ?? "primary")],
             ],
-            (
-              {
-                success: "wui-checkbox--color-success",
-                warning: "wui-checkbox--color-warning",
-                destructive: "wui-checkbox--color-destructive",
-              } as Record<string, string>
-            )[String(x.p("color") ?? "primary")],
-          ]);
+            { hn: 1 },
+          );
         },
         (pl: Place) => {
           el(
@@ -68,7 +74,7 @@ const family: Family = {
                     describedBy: { before: attr(x, "aria-describedby") },
                   }),
                   ["wui-checkbox__input"],
-                  { pc: 1 },
+                  { pc: 1, fa: 1 },
                 );
                 dom(node, {
                   checked: x.c.isChecked?.(),

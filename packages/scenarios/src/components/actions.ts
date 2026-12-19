@@ -1,6 +1,6 @@
 import { ancestorWithRole, nameOf } from "../a11y";
 import type { Driver } from "../driver";
-import { expectInspectFindsNothing } from "../harness";
+import { expectInspectFindsNothing, expectNamedOnTheComponent } from "../harness";
 import { type ComponentScenarios, defineScenarios, expect, focusByKeyboard } from "../scenario";
 
 // WAI-ARIA APG, Button (and toggle button): https://www.w3.org/WAI/ARIA/apg/patterns/button/
@@ -204,6 +204,16 @@ const buttonScenarios = defineScenarios("Button", [
       } finally {
         close.setAttribute("aria-label", "Close");
       }
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: the button has it, and nothing around it has it again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "button", "Close");
     },
   },
 ]);

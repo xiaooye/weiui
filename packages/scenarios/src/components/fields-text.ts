@@ -1,6 +1,6 @@
 import { describe as describeElement, isFocusable, nameOf } from "../a11y";
 import type { Driver } from "../driver";
-import { resetForm, submitted } from "../harness";
+import { expectNamedOnTheComponent, resetForm, submitted } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // HTML forms and WAI-ARIA 1.2: a label names its control; a description and an error describe it
@@ -467,6 +467,17 @@ export const inputScenarios = defineScenarios("Input", [
       );
     },
   },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named and described by the aria attributes written on the component: the input has them, and nothing around it has them again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "textbox", "Email");
+      expectNamedOnTheComponent(t, "textbox", "Home city", "As on your passport.");
+    },
+  },
 ]);
 
 /** The text node reading `text` inside `box`, if any. */
@@ -584,6 +595,16 @@ export const textareaScenarios = defineScenarios("Textarea", [
       expect.value(textbox(t, "Comment"), "");
       expect.value(textbox(t, "Notes"), "Fixed");
       expect.text("0 / 140", true);
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: the textarea has it, and nothing around it has it again",
+    fixture: "named-on-the-component",
+    async run(t) {
+      await t.mount("named-on-the-component");
+      expectNamedOnTheComponent(t, "textbox", "Bio");
     },
   },
 ]);

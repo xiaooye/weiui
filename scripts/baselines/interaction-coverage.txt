@@ -122,7 +122,6 @@ Calendar	states	nextTrigger: disabled="true"
 Calendar	states	previousTrigger: disabled="true"
 Calendar	states	root: data-disabled=""
 Calendar	states	yearSelect: disabled="true"
-Checkbox	a11y	control: described (aria-describedby)
 Checkbox	a11y	error: announces
 Checkbox	a11y	error: role alert
 Checkbox	callbacks	onCheckedChange
@@ -1367,7 +1366,6 @@ SwipeDismiss	options	side="left"
 SwipeDismiss	options	side="right"
 SwipeDismiss	options	side="start"
 SwipeDismiss	options	side="top"
-Switch	a11y	control: described (aria-describedby)
 Switch	a11y	error: announces
 Switch	a11y	error: role alert
 Switch	callbacks	onCheckedChange

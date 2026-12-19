@@ -323,7 +323,41 @@ export class X {
 }
 
 /** A part's attribute as the consumer wrote it, on the element its attributes go to. */
-export const attr = (x: X, name: string) => consumerAttribute(x.n.f ?? x.n.e, name) ?? undefined;
+export const attr = (x: X, name: string) => {
+  if (x.n === x.s.r && (NAMING as readonly string[]).includes(name)) {
+    const read = reads.get(x.s) ?? new Set<string>();
+    reads.set(x.s, read);
+    // Read for the first time: the element renders again with it known (folded into a render
+    // that is running).
+    if (!read.has(name)) {
+      read.add(name);
+      x.s.u();
+    }
+  }
+  return consumerAttribute(x.n.f ?? x.n.e, name) ?? undefined;
+};
+
+/**
+ * The attributes that name and describe an element. Written on `<wui-x>`, they are the control's:
+ * the element the consumer's attributes go to (`fa`), where that is not the element itself (an
+ * input's `<input>`, a button's `<button>`), as the other runtimes put them there; or Core's, where
+ * the controller reads them (a number input's label). The element itself then has them empty,
+ * which names and describes nothing: not taken off, so that the consumer taking one off is a change
+ * the element hears, while the consumer's value stays readable (`consumerAttribute`).
+ */
+const NAMING = ["aria-label", "aria-labelledby", "aria-describedby"] as const;
+
+/** The naming attributes each element's root reads (`attr`): Core writes them where they go. */
+const reads = new WeakMap<State, Set<string>>();
+/** The elements whose render now wrote their root's `fa` element: they are not the control. */
+const forwarding = new WeakSet<State>();
+
+/** The naming attributes `<wui-x>` has that are not its own (`NAMING`): emptied on it. */
+function notOwnNames(s: State, all: boolean): string[] {
+  return NAMING.filter(
+    (name) => consumerAttribute(s.h, name) !== null && (all || reads.get(s)?.has(name) === true),
+  );
+}
 
 /** What `w` writes beside Core's props. */
 export interface Extra {
@@ -335,6 +369,13 @@ export interface Extra {
   readonly on?: Readonly<Record<string, (event: Event) => void>>;
   /** It holds DOM properties: written again after the browser changes them (a checkbox). */
   readonly pc?: 1;
+  /**
+   * The root's element the consumer's attributes go to, not the element itself (an `<input>`):
+   * the naming attributes written on the element are its (`NAMING`), over Core's.
+   */
+  readonly fa?: 1;
+  /** The element itself as the root's outermost element, which the consumer's attributes do not go to. */
+  readonly hn?: 1;
 }
 
 const TYPED = /^(button|input)$/;
@@ -358,6 +399,18 @@ export function w(
     if (consumerAttribute(node, name) === null && (name !== "type" || TYPED.test(node.localName)))
       attributes[name] = value;
   Object.assign(attributes, props.attributes, extra?.a);
+  const { s } = x;
+  if (x.n === s.r && node !== s.h && extra?.fa) {
+    // A name the controller reads it writes itself, where it belongs.
+    for (const name of NAMING) {
+      const value = consumerAttribute(s.h, name);
+      if (value !== null && !reads.get(s)?.has(name) && consumerAttribute(node, name) === null)
+        attributes[name] = value;
+    }
+    forwarding.add(s);
+  } else if (x.n === s.r && node === s.h)
+    for (const name of notOwnNames(s, extra?.hn === 1))
+      if (attributes[name] === undefined) attributes[name] = "";
   const listeners: Record<string, (event: Event) => void> = {};
   const on = extra?.on ?? {};
   for (const type of new Set([
@@ -558,6 +611,7 @@ export class State {
           n.b.push((behavior as (s: State, n: Inst, spec: unknown) => Run)(this, n, spec));
       for (const run of n.b) run.before?.();
     }
+    forwarding.delete(this);
     for (const n of this.I.values()) {
       n.a.clear();
       n.c.clear();
@@ -572,6 +626,13 @@ export class State {
             ? { c: n.e.parentNode, k: n.e.previousSibling, m: false }
             : { c: n.e, k: null, m: false },
         );
+      // The element, where nothing of the root is written on it (an input's): the names that are
+      // the control's are taken off it (`NAMING`).
+      if (n === this.r && !n.a.has(this.h)) {
+        const off = notOwnNames(this, forwarding.has(this));
+        if (off.length > 0)
+          w(x, this.h, { attributes: Object.fromEntries(off.map((name) => [name, ""])) }, []);
+      }
       // What it wrote before and not now is taken off; what it made and renders no more goes.
       for (const node of n.w)
         if (!n.a.has(node)) {

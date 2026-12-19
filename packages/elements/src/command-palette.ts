@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 51cc1a2ba31426a8
+// @generated 6a296c774481096d
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -118,7 +118,7 @@ const family: Family = {
         "1",
         { m: ["dialog", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getContentProps?.(), ["wui-command"]);
+          w(x, node, x.c.getContentProps?.(), ["wui-command"], { fa: 1 });
         },
         (pl: Place) => {
           el(

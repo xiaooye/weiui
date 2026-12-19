@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated dbaab2b2e8120933
+// @generated 0cc85b5d6a17752d
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -151,6 +151,7 @@ const family: Family = {
                 "aria-disabled": x.p("disabled") || x.p("loading") ? "true" : undefined,
                 "data-loading": x.p("loading") ? "" : undefined,
               },
+              fa: 1,
             },
           );
           refuse(x, node, "1", "click", () => x.p("loading"));

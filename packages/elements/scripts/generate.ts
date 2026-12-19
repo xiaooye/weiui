@@ -1524,6 +1524,15 @@ class Compiler {
       ...(element.style === undefined ? [] : [`s: ${record(Object.entries(element.style))}`]),
       ...(on.length === 0 ? [] : [`on: { ${on.join(", ")} }`]),
       ...(element.properties === undefined ? [] : ["pc: 1"]),
+      // The root's element the consumer's attributes go to, where it is not `<wui-x>` itself: the
+      // names written on `<wui-x>` are its. And `<wui-x>` as the root's outermost element only.
+      ...(c.part.root && !c.used && typeof element.tag === "string"
+        ? element.forward && !(element.own && CONTAINERS.has(tag))
+          ? ["fa: 1"]
+          : element.own && !element.forward && CONTAINERS.has(tag)
+            ? ["hn: 1"]
+            : []
+        : []),
     ];
     const classes = this.classes(element, c);
     const writes: string[] = [];

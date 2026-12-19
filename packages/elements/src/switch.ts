@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 125a64099487d080
+// @generated 7010717d0a77167a
 import { resetChoiceInput } from "@weiui/core";
 import { createChoiceController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -27,15 +27,21 @@ const family: Family = {
         "1",
         { m: ["div", "root", 1] },
         (node: Element) => {
-          w(x, node, x.c.getRootProps?.(), [
-            "wui-switch",
-            slotted(x, "onLabel") || slotted(x, "offLabel")
-              ? "wui-switch--with-track-labels"
-              : undefined,
-            ({ sm: "wui-switch--sm", lg: "wui-switch--lg" } as Record<string, string>)[
-              String(x.p("size") ?? "md")
+          w(
+            x,
+            node,
+            x.c.getRootProps?.(),
+            [
+              "wui-switch",
+              slotted(x, "onLabel") || slotted(x, "offLabel")
+                ? "wui-switch--with-track-labels"
+                : undefined,
+              ({ sm: "wui-switch--sm", lg: "wui-switch--lg" } as Record<string, string>)[
+                String(x.p("size") ?? "md")
+              ],
             ],
-          ]);
+            { hn: 1 },
+          );
         },
         (pl: Place) => {
           el(
@@ -53,7 +59,7 @@ const family: Family = {
                   node,
                   x.c.getInputProps?.({ describedBy: { before: attr(x, "aria-describedby") } }),
                   ["wui-switch__input"],
-                  { pc: 1 },
+                  { pc: 1, fa: 1 },
                 );
                 dom(node, {
                   checked: x.c.isChecked?.(),

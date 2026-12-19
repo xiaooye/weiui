@@ -4,8 +4,40 @@
   wui-container,
   wui-divider,
   wui-aspect-ratio,
-  wui-progress-bar {
+  wui-progress-bar,
+  wui-auto-complete,
+  wui-multi-select,
+  wui-calendar,
+  wui-tree-view,
+  wui-breadcrumb,
+  wui-code-block,
+  wui-textarea {
     display: block;
+  }
+
+  /* An element whose component the other runtimes render with no element of its own around what
+     it holds (an overlay around its trigger, a portal, a skeleton's lines, a text's citations, a code's `<code>`): it
+     has no box either, so what it holds is
+     laid out where it stands, as there. None has a role: nothing leaves the accessibility tree. */
+  wui-dialog,
+  wui-drawer,
+  wui-popover,
+  wui-menu,
+  wui-tooltip,
+  wui-select,
+  wui-combobox,
+  wui-prompt-trigger,
+  wui-prompt-attachments,
+  wui-citations,
+  wui-skeleton,
+  wui-portal,
+  wui-code {
+    display: contents;
+  }
+
+  /* A source card is its link, an inline grid (`.wui-source-card`). */
+  wui-source-card {
+    display: inline-grid;
   }
 
   .wui-container {

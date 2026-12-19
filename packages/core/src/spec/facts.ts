@@ -34,6 +34,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "space-toggles",
       "mixed-becomes-checked",
       "disabled-is-inert",
+      "named-on-the-component",
     ],
   },
   Combobox: {
@@ -134,6 +135,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "space-toggles",
       "disabled-is-inert",
       "track-labels-are-not-its-name",
+      "named-on-the-component",
     ],
   },
   Tabs: {
@@ -359,6 +361,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "form-value",
       "form-reset",
       "affixes-in-the-group",
+      "named-on-the-component",
     ],
   },
   InputNumber: {
@@ -534,6 +537,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "disabled-is-inert",
       "form-value",
       "form-reset",
+      "named-on-the-component",
     ],
   },
   Toast: {

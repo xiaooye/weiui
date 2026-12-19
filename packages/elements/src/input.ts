@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated f2cc92de36bb3323
+// @generated 9b6f4c1e6fa0a319
 import { type InputPurpose, inputStrings } from "@weiui/core";
 import { createInputController } from "@weiui/core/controllers";
 import { clearInput } from "./runtime/actions.js";
@@ -39,12 +39,18 @@ const family: Family = {
           "2",
           { m: ["div", "group", 1] },
           (node: Element) => {
-            w(x, node, x.c.getGroupProps?.(), [
-              "wui-input-group",
-              ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
-                String(x.p("size"))
+            w(
+              x,
+              node,
+              x.c.getGroupProps?.(),
+              [
+                "wui-input-group",
+                ({ sm: "wui-input--sm", lg: "wui-input--lg" } as Record<string, string>)[
+                  String(x.p("size"))
+                ],
               ],
-            ]);
+              { hn: 1 },
+            );
           },
           (pl: Place) => {
             if (slotted(x, "startAddon")) {
@@ -114,6 +120,7 @@ const family: Family = {
                       ),
                   },
                   pc: 1,
+                  fa: 1,
                 },
               );
               dom(node, { defaultValue: x.p("defaultValue") ?? "" });
@@ -245,6 +252,7 @@ const family: Family = {
                   ch(x.s, x.n, "value", (v?.target as HTMLInputElement | null | undefined)?.value),
               },
               pc: 1,
+              fa: 1,
             },
           );
           dom(node, { defaultValue: x.p("defaultValue") ?? "" });

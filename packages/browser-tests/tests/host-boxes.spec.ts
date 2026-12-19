@@ -30,13 +30,6 @@ interface Case {
   readonly full?: string;
 }
 
-/**
- * A root that is an inline box (a label) is in the flow and in a line of text only: in a Stack or
- * a Grid React's root is itself the item, while `<wui-label>`, kept inline so the label stays in
- * its line of text, is an item whose line is the element's (see the report of this change).
- */
-const INLINE: readonly Parent[] = ["flow", "text", "styled"];
-
 const CASES: readonly Case[] = [
   {
     name: "Button",
@@ -50,9 +43,8 @@ const CASES: readonly Case[] = [
     fixture: "button-icons",
     root: ".wui-button--icon-only",
     host: "wui-button:has(> .wui-button--icon-only)",
-    // Its square is its size: a width put on `<wui-button>` does not reach a button sized in both
-    // directions (on React a width written on the button itself would).
-    parents: ["flow", "text", "stack", "grid"],
+    // Its square is its least size: a Stack or a Grid does not stretch it, a width put on it does.
+    parents: ["flow", "text", "stack", "grid", "styled"],
   },
   {
     name: "CommandPalette",
@@ -64,13 +56,7 @@ const CASES: readonly Case[] = [
   { name: "Form", fixture: "form-validation", root: "form.wui-form", host: "wui-form" },
   { name: "Heading", fixture: "typography", root: ".wui-heading", host: "wui-heading" },
   { name: "Kbd", fixture: "kbd-shortcut", root: ".wui-kbd", host: "wui-kbd" },
-  {
-    name: "Label",
-    fixture: "typography",
-    root: ".wui-label",
-    host: "wui-label",
-    parents: INLINE,
-  },
+  { name: "Label", fixture: "typography", root: ".wui-label", host: "wui-label" },
   { name: "Link", fixture: "link", root: ".wui-link", host: "wui-link" },
   {
     name: "PromptInput",
@@ -150,7 +136,8 @@ const measure = async (
           };
         };
         out[parent] = {
-          frame: of(frame),
+          // An element with no box (`display: contents`): what it holds is the component's box.
+          frame: of(frame && getComputedStyle(frame).display === "contents" ? root : frame),
           root: of(root),
           parent: outer.height,
           inline: root !== null && getComputedStyle(root).display === "inline",
@@ -239,6 +226,206 @@ test("elements host display: an element whose root is a block or an atomic inlin
   const inline = found.filter(([, display]) => display === "inline").map(([tag]) => tag);
   test.info().annotations.push({ type: "inline elements", description: inline.join(" ") });
   for (const tag of BOXED) expect(inline, `${tag} is an inline box`).not.toContain(tag);
+});
+
+/** One component as a page shows it in a fixture: its outer box's display and size. */
+interface Shown {
+  readonly fixture: string;
+  /** Its outer element's `data-wui-component`, and `data-part` where that names the element. */
+  readonly component: string;
+  readonly part: string | null;
+  /** `null`: nothing of it is on the page (React renders the component without an element). */
+  readonly display: string | null;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
+ * Every `<wui-*>` in the fixtures of the Elements page, the first of each where it first appears,
+ * and React's element of the same component and part in the same fixture (the first; for an
+ * element that carries no part, the component's outermost): their display and their box, in the
+ * fixture as it stands. An element whose display is `contents` has no box: the outermost element
+ * of its component inside it is measured.
+ */
+const survey = (
+  page: Page,
+  wanted: Readonly<Record<string, Shown>> | null,
+  fixtures: readonly string[] = [],
+) =>
+  page.evaluate(
+    async ({ tags, wanted, fixtures }) => {
+      const wui = (
+        window as unknown as { __wui: { fixtures: string[]; show(f: string): Promise<void> } }
+      ).__wui;
+      const frame = () =>
+        new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      // The boxes as laid out: a turning spinner's rectangle is its rotation's, not its box.
+      const still = document.createElement("style");
+      still.textContent = "*, *::before, *::after { animation: none !important; }";
+      document.head.append(still);
+      const shown = (
+        fixture: string,
+        component: string,
+        part: string | null,
+        node: Element | null,
+      ) => {
+        if (node === null) return { fixture, component, part, display: null, width: 0, height: 0 };
+        const box = node.getBoundingClientRect();
+        return {
+          fixture,
+          component,
+          part,
+          display: getComputedStyle(node).display,
+          width: box.width,
+          height: box.height,
+        };
+      };
+      // A component's outermost element: the first of it with none of it around (React's
+      // dialog's trigger, where the dialog renders no element of its own).
+      const rootOf = (component: string, within: ParentNode) =>
+        Array.from(within.querySelectorAll(`[data-wui-component="${component}"]`)).find(
+          (node) =>
+            node.parentElement?.closest(`[data-wui-component="${component}"]`) === null ||
+            !within.contains(
+              node.parentElement?.closest(`[data-wui-component="${component}"]`) ?? null,
+            ) ||
+            node.parentElement?.closest(`[data-wui-component="${component}"]`) === within,
+        ) ?? null;
+      const out: Record<string, unknown> = {};
+      if (wanted === null) {
+        for (const fixture of wui.fixtures.filter((one) => fixtures.includes(one))) {
+          await wui.show(fixture);
+          await frame();
+          for (const tag of tags) {
+            if (tag in out) continue;
+            const host = document.querySelector(tag);
+            if (host === null) continue;
+            const component =
+              (customElements.get(tag) as unknown as { family?: { t: string } } | undefined)?.family
+                ?.t ?? tag.slice(4);
+            // (Or its first element: a skeleton's lines, which carry no component on Elements.)
+            const outer =
+              getComputedStyle(host).display === "contents"
+                ? (rootOf(component, host) ?? host.firstElementChild)
+                : host;
+            // Its element as a part of its own component's or another's (a sidebar's submenu).
+            const named = outer?.getAttribute("data-wui-component");
+            out[tag] = {
+              ...(named
+                ? shown(fixture, named, outer?.getAttribute("data-part") ?? null, outer ?? null)
+                : shown(fixture, component, null, outer ?? null)),
+              display: getComputedStyle(host).display,
+            };
+            if (outer !== host) {
+              const box = outer?.getBoundingClientRect();
+              out[tag] = {
+                ...(out[tag] as object),
+                width: box?.width ?? 0,
+                height: box?.height ?? 0,
+              };
+            }
+          }
+        }
+        return out as Record<string, Shown>;
+      }
+      for (const fixture of new Set(Object.values(wanted).map((each) => each.fixture))) {
+        await wui.show(fixture);
+        await frame();
+        for (const [tag, each] of Object.entries(wanted))
+          if (each.fixture === fixture)
+            out[tag] = shown(
+              fixture,
+              each.component,
+              each.part,
+              each.part === null
+                ? rootOf(each.component, document)
+                : document.querySelector(
+                    `[data-wui-component="${each.component}"][data-part="${each.part}"]`,
+                  ),
+            );
+      }
+      return out as Record<string, Shown>;
+    },
+    { tags: hostTags(), wanted, fixtures },
+  );
+
+/**
+ * Elements whose component React renders with no root of its own (an overlay around its trigger,
+ * a provider): the element has no box either (`display: contents`), so that what it holds is laid
+ * out as React lays it out. (No role is lost: none of them has one.)
+ */
+const ROOTLESS = "contents";
+
+/**
+ * What the survey finds that is not the element's own box, each with its cause: listed until the
+ * cause is fixed (an entry that no longer differs fails).
+ */
+const NOT_THE_HOST: Readonly<Record<string, string>> = {
+  "wui-checkbox":
+    "the row React renders around the input and its label (`.wui-checkbox__row`) is not made where the consumer writes both: they stack (81×68, React 109×44)",
+  "wui-breadcrumb":
+    "the consumer's `<ol>` is not taken as the list part (no `.wui-breadcrumb__list`): its items stack (160px, React 44px)",
+  "wui-button-group":
+    "React wraps each button's text in `.wui-button-label`, Elements does not: 0.7px a button (219.4px, React 217.4px)",
+  "wui-select": "React's fixture renders Select's unstyled parts: its trigger has no class",
+  "wui-combobox": "React's fixture renders Combobox's unstyled parts: its input has no class",
+};
+
+/** How a box takes part in the layout around it: `inline`-level, `block`-level, or none. */
+const outerDisplay = (display: string) =>
+  display === "none" || display === "contents"
+    ? display
+    : display.startsWith("inline")
+      ? "inline"
+      : "block";
+
+test("elements host boxes: every element in a fixture has the display and the box React's root has, to 1px", async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  // The fixtures both pages have.
+  await page.goto("/react.html");
+  await page.waitForFunction(() => "__wui" in window);
+  const shared = await page.evaluate(
+    () => (window as unknown as { __wui: { fixtures: string[] } }).__wui.fixtures,
+  );
+  await page.goto("/elements.html");
+  await page.waitForFunction(() => "__wui" in window);
+  const elements = await survey(page, null, shared);
+  await page.goto("/react.html");
+  await page.waitForFunction(() => "__wui" in window);
+  const react = await survey(page, elements);
+  const off: string[] = [];
+  for (const [tag, ours] of Object.entries(elements)) {
+    const theirs = react[tag];
+    const where = `${tag} (${ours.fixture})`;
+    if (theirs === undefined || theirs.display === null) {
+      if (ours.display !== ROOTLESS && ours.display !== "none")
+        off.push(`${where}: display ${ours.display}, where React renders no root (${ROOTLESS})`);
+      continue;
+    }
+    // Its outer display (an inline-level or a block-level box): what is inside is the root's.
+    if (
+      ours.display !== "contents" &&
+      outerDisplay(ours.display ?? "none") !== outerDisplay(theirs.display)
+    )
+      off.push(`${where}: display ${ours.display} (React ${theirs.display})`);
+    for (const key of ["width", "height"] as const)
+      if (Math.abs(ours[key] - theirs[key]) > TOLERANCE)
+        off.push(`${where}: ${key} ${ours[key].toFixed(1)} (React ${theirs[key].toFixed(1)})`);
+  }
+  const unseen = hostTags().filter((tag) => !(tag in elements));
+  test.info().annotations.push({ type: "elements in no fixture", description: unseen.join(" ") });
+  const known = Object.keys(NOT_THE_HOST);
+  expect(
+    off.filter((line) => !known.includes(line.split(" ")[0] as string)),
+    "elements against React's element in the same fixture",
+  ).toEqual([]);
+  // A difference listed for its cause that is gone: its entry comes off.
+  expect(
+    known.filter((tag) => !off.some((line) => line.startsWith(`${tag} `))),
+    "listed differences no longer found",
+  ).toEqual([]);
 });
 
 /*

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/kbd.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ffbc71625e15e202
+// @generated 4e604ea48deee13c
 import { formatFor, formatShortcut, kbdStrings, semanticPart } from "@weiui/core";
 import {
   type Dyn,
@@ -28,7 +28,9 @@ const family: Family = {
         "1",
         { m: ["kbd", undefined, 1] },
         (node: Element) => {
-          w(x, node, { attributes: semanticPart("kbd", "root", {} as never) }, ["wui-kbd"]);
+          w(x, node, { attributes: semanticPart("kbd", "root", {} as never) }, ["wui-kbd"], {
+            fa: 1,
+          });
         },
         (pl: Place) => {
           if (x.p("shortcut") !== undefined) {

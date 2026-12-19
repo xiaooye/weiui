@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/link.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c2d15bda87ad2d66
+// @generated ced2c422456f140a
 import { isExternalHref, semanticPart } from "@weiui/core";
 import { define, type Family, type Place, WuiElement, w, type X } from "./runtime/element.js";
 import { el, lit, slot } from "./runtime/render.js";
@@ -32,6 +32,7 @@ const family: Family = {
                   ? "noopener noreferrer"
                   : undefined,
             },
+            fa: 1,
           });
         },
         (pl: Place) => {

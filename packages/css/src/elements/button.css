@@ -14,6 +14,12 @@
   wui-button:has(> .wui-button--icon-only) {
     inline-size: fit-content;
   }
+  /* Its square is the least it is: a width put on the element (`style="inline-size: 6rem"`) is the
+     button's, as one put on React's `<button>` is. A container's stretching leaves the element
+     alone: `fit-content` is not `auto`. */
+  wui-button > .wui-button--icon-only {
+    inline-size: auto;
+  }
   .wui-button {
     display: inline-flex;
     align-items: center;

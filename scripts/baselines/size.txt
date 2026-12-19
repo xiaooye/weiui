@@ -12,9 +12,9 @@
 @wx-dev/ui/core/locales/zh-CN	5200
 @wx-dev/ui/core/registry	5800
 @wx-dev/ui/core/spec	59000
-@wx-dev/ui/css	39900
-@wx-dev/ui/css/weiui.css	39900
-@wx-dev/ui/css/weiui.min.css	24500
+@wx-dev/ui/css	42000
+@wx-dev/ui/css/weiui.css	42000
+@wx-dev/ui/css/weiui.min.css	24900
 @wx-dev/ui/css/ai.css	10400
 @wx-dev/ui/css/reset.css	400
 @wx-dev/ui/css/base.css	300
