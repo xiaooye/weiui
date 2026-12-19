@@ -469,3 +469,11 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 顺带：`read_design` 读**文件**时，“没有诊断 / 不是这一修订”的 `note` 末尾多半句——Composer 正同步这个文件夹的话，约 1.5 秒后再读一次（各加 75 个字符；读链接时不变）。MCP 的 README 补了同一件事。
 - 跑了的（`pnpm check:changed --no-browser`，7 分 3 秒，全部通过）：lint、豁免、边界、构建、包内容、生成物、接口、体积、摇树、类型检查、测试（Elements 1374、引擎 845、MCP 226 等）、评测自检、运行时对等、SSR、`check:fixtures`、`check:agents`；基线没有变化。真实浏览器：`packages/browser-tests` 的 `button-icons.spec.ts` 里 Elements 的 12 条（四个项目）通过，夹具是打印器打印的。没跑：规范、命名一致性、脚本测试、令牌对比度（读的东西没变）；浏览器整套（计划是 18063 条，按规则不在提交前跑）。
 - 转给主会话的运行时缺口：可点击的 Chip，按钮里的图标标不标都认不出——生成器的 `findable()` 不把转发元素算进槽的路径，容器落到宿主上；标在按钮外面能拿到包裹但位置和 React 不一样。另记：以后若有自有元素出现在 `inner` 里并直接装具名槽，生成器要在 Inner 上写 `own`，否则打印器漏标（现在的生成物里没有这种情况，测试锁住了清单）。
+
+### 合并主会话的检查缓存与注册表任务（2026-12-19）
+
+- 合入 `88f68f8a`：`check:changed` 的每项检查按它登记的读取、脚本闭包和所读构建的哈希缓存（失败不记，未命中会列出变了的输入，`--no-cache` 强制重跑，`verify` 不走缓存）；文档站的注册表成了单独的 turbo 任务 `@weiui/docs#build:registry`，CLI 的构建、MCP 的测试、发布包的构建改为依赖它而不是整个文档站——只改画布不再带出 CLI、MCP 和读发布包的检查（这是我提的那处偏宽）。
+- 冲突两处，两边都留：`apps/docs/package.json`（我的 `dev` / `build` 前面有 `build-composer-previews.mjs`，加上主会话的 `build:registry`）；`scripts/lib/checks.mjs`（留我登记的 `@weiui/composer-engine#build`，按主会话删掉 `@weiui/cli#build` 的跨包读取；`check:fixtures` 的 `builtFrom` 是发布包、Core、引擎三个）。`turbo.json` 自动合并无误；发布包没有声明引擎，“发布包构建的依赖清单 = 它声明的依赖减去文档站”那条新测试不受影响。
+- 跑了的：脚本测试 56 条；Biome `Checked 3175 files`、无 `Found`；`pnpm check:changed --no-browser` 6 分 57 秒，20 步里该跑的全部通过（缓存第一次都是未命中）。
+- 探针（主会话要求）：给 `packages/composer-engine/src/issues.ts` 加一行注释再跑，`check:fixtures` 显示 `cache miss (4 changed: (build @weiui/composer-engine), …)`，没有误命中；之后还原。同一次还看到：只改引擎一行注释，读发布包的 6 项都因 `tarballs/index.json` 和注册表的 `index.json` 变了而重跑（主会话已知，注册表里的时间戳，它在去掉）。
+- 记一处环境事实：这台机器 `pnpm` 不在 PATH 上，`apps/docs/playwright.config.ts` 用 `pnpm dev` 起服务器会直接失败（0 条测试执行）；跑文档站端到端要先自己起开发服务器（`npx --yes pnpm@10.33.0 dev --port <端口> --hostname 127.0.0.1`），Playwright 会复用它。
