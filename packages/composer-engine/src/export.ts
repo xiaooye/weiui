@@ -1,6 +1,14 @@
 import { publicModule } from "@weiui/core/distribution";
 import { anatomies } from "./anatomy.generated.js";
-import { dayOf, hasFamily, markupOf, moduleOf, slotNames } from "./bindings.js";
+import {
+  cssText,
+  dayOf,
+  hasFamily,
+  markupOf,
+  moduleOf,
+  reactStyle,
+  slotNames,
+} from "./bindings.js";
 import { DocumentError, type Issue } from "./document.js";
 import { pageOf } from "./markup.generated.js";
 import type { Json, PlanChild, PlanNode, Runtime } from "./plan.js";
@@ -80,15 +88,38 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
       ? list.map((each) => child(each, indent, true)).join("")
       : `\n${list.map((each) => child(each, `${indent}  `, false)).join("\n")}\n${indent}`;
 
-  /** `spread`: what a Svelte part's `child` snippet hands its one child, spread on it. */
+  /** A plan's style as the runtime writes it on an element: React's object, else CSS text. */
+  const styled = (style: Readonly<Record<string, string>>) =>
+    target === "react" ? ` style={${expression(reactStyle(style))}}` : ` style="${cssText(style)}"`;
+
+  /**
+   * A node, with its style on it; or, for a node whose component has no box that takes it
+   * (`wrapper`), inside a `<div>` with the style, as GenUI's canvas draws it.
+   */
   function element(node: PlanNode, indent: string, flat: boolean, spread = ""): string {
+    if (node.style === undefined) return own(node, indent, flat, spread, "");
+    if (!node.wrapper) return own(node, indent, flat, spread, styled(node.style));
+    const open = `<div${styled(node.style)}>`;
+    return flat
+      ? `${open}${own(node, "", true, spread, "")}</div>`
+      : `${indent}${open}\n${own(node, `${indent}  `, false, spread, "")}\n${indent}</div>`;
+  }
+
+  /** `spread`: what a Svelte part's `child` snippet hands its one child, spread on it. */
+  function own(
+    node: PlanNode,
+    indent: string,
+    flat: boolean,
+    spread: string,
+    style: string,
+  ): string {
     const name = node.export;
     if (!TAG.test(name)) throw new Error(`Invalid component: ${name}`);
     const unit = moduleOf(target, node.family);
     used.set(unit, (used.get(unit) ?? new Set()).add(name));
     let attrs = `${spread}${Object.entries(node.props)
       .map(([key, value]) => attribute(target, key, value))
-      .join("")}`;
+      .join("")}${style}`;
     const inner: string[] = [];
     // The one child takes the part's element: React and Vue by `asChild` where the part offers
     // it (a part with no element of its own always passes it on), Svelte by a `child` snippet.

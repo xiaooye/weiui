@@ -279,7 +279,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "What a design may hold",
       description:
-        "The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), and the commands edit_design takes. Call it before writing commands; pass `components` to get only the ones you need.",
+        'The components a Composer design may use, each with its fields (type, allowed values, default), whether it holds text or child nodes (`node`: exactly one) and which children it accepts, the parts a part requires, for an opt-in component the risk its host takes on (`optIn`), `flow` for a Stack or Grid (what its children\'s layout resolves against), `noLayout` where a node takes no layout, and the commands edit_design takes: `layout` among them, which sizes and places a node, its lengths a whole number of spacing units (0–480, 4px each by default) or a percentage ("0%"–"100%"), never px. Call it before writing commands; pass `components` to get only the ones you need.',
       inputSchema: {
         components: z.array(z.string()).optional().describe("Stack, Button… All when left out."),
       },
@@ -313,7 +313,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "edit_design",
     {
       title: "Edit a design",
-      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. ${
+      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. A \`layout\` command sets a node's box (size, alignment, grid span, absolute placement) as a patch, a key set to null removed; a move, a wrap or a prop that leaves part of a layout wrong removes that part, and the changes say so. ${
         access.files
           ? "With `file` the file is written and the answer holds the new revision and what changed; a file that does not exist is made."
           : "The answer holds the new document, its revision and what changed; nothing is stored here."

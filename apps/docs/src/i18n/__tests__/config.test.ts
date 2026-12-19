@@ -32,8 +32,8 @@ describe("a path and its language", () => {
     expect(localizePath("/docs/tokens", "en")).toBe("/docs/tokens");
   });
 
-  it("leaves what has one language alone: the tools, files, other sites, anchors", () => {
-    for (const path of ["/playground", "/composer", "/llms.txt", "/docsify", "#top"])
+  it("leaves what has one language alone: files, other pages, other sites, anchors", () => {
+    for (const path of ["/composer/summaries.json", "/llms.txt", "/docsify", "#top"])
       expect(localizePath(path, "zh")).toBe(path);
     expect(localizePath("https://example.com/docs", "zh")).toBe("https://example.com/docs");
   });
@@ -47,12 +47,24 @@ describe("a path and its language", () => {
     expect(isLocalizedRoute("/themes/x")).toBe(false);
   });
 
+  it("puts the Composer and its playground under the prefix, with the query", () => {
+    expect(localizePath("/composer", "zh")).toBe("/zh/composer");
+    expect(localizePath("/playground?component=Dialog", "zh")).toBe(
+      "/zh/playground?component=Dialog",
+    );
+    expect(switchLocalePath("/zh/playground", "en")).toBe("/playground");
+    for (const tool of ["/composer", "/playground"]) {
+      expect(isLocalizedRoute(tool)).toBe(true);
+      expect(isLocalizedDocument(tool)).toBe(false);
+    }
+  });
+
   it("tells a document from a localized route", () => {
     for (const route of ["/", "/docs", "/docs/tokens"]) {
       expect(isLocalizedDocument(route)).toBe(true);
       expect(isLocalizedRoute(route)).toBe(true);
     }
-    for (const route of ["/composer", "/playground", "/docsify"]) {
+    for (const route of ["/docsify", "/composer/summaries.json"]) {
       expect(isLocalizedDocument(route)).toBe(false);
       expect(isLocalizedRoute(route)).toBe(false);
     }
@@ -63,8 +75,9 @@ describe("a path and its language", () => {
     expect(switchLocalePath("/zh/docs/components/button", "en")).toBe("/docs/components/button");
     expect(switchLocalePath("/zh", "en")).toBe("/");
     expect(switchLocalePath("/", "zh")).toBe("/zh");
-    // A tool has no other language: the switcher stays on it.
-    expect(switchLocalePath("/playground", "zh")).toBe("/playground");
+    // A page with no other language: the switcher stays on it.
+    expect(switchLocalePath("/llms.txt", "zh")).toBe("/llms.txt");
+    expect(switchLocalePath("/playground", "zh")).toBe("/zh/playground");
   });
 
   it("gives every language's address, and English as x-default", () => {

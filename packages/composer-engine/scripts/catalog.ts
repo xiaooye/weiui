@@ -49,6 +49,12 @@ interface Render {
   silent?: true;
   /** The runtimes that have it, where not all four do (the registry's). */
   runtimes?: Runtime[];
+  /**
+   * GenUI's React renderer draws it inside a box-less element of its own (`Contents`, in
+   * packages/genui/src/react/adapters.tsx), which is the node's box once it has a layout: an
+   * export puts the node's layout style on an element around it too.
+   */
+  wrapper?: true;
 }
 
 /**
@@ -295,6 +301,48 @@ for (const entry of data) {
 }
 // Every name the derivation cannot place, at once: each is a decision to make in the data.
 if (problems.length) throw new Error(`Composer: review\n  ${problems.join("\n  ")}`);
+
+/**
+ * The catalog names GenUI's React adapters draw inside `<Contents>`, read off their source: an
+ * adapter entry (`  Name: {` or `  "Name.part": factory(…)`) whose body writes `<Contents`, or that
+ * a top-level factory which writes it makes. Every adapter file is read, GenUI.tsx (the renderer,
+ * no adapter) aside; a name GenUI's catalog does not have is a reading gone wrong.
+ */
+function drawnInContents(): Set<string> {
+  const folder = new URL("../../genui/src/react/", import.meta.url);
+  const direct = new Set<string>();
+  const factories = new Set<string>();
+  const calls: [entry: string, factory: string][] = [];
+  for (const file of readdirSync(folder).filter((name) => /\.tsx?$/.test(name))) {
+    if (file === "GenUI.tsx") continue;
+    let top: string | undefined;
+    let entry: string | undefined;
+    for (const line of readFileSync(new URL(file, folder), "utf8").split(/\r?\n/)) {
+      const declared = /^(?:export )?(?:function|const|let) (\w+)/.exec(line);
+      if (declared) {
+        top = declared[1];
+        entry = undefined;
+      }
+      const keyed = /^ {2}(?:"([A-Z]\w*(?:\.\w+)?)"|([A-Z]\w*)): (.*)$/.exec(line);
+      if (keyed) {
+        entry = keyed[1] ?? keyed[2];
+        const made = /^(\w+)(?:\(|,$)/.exec(keyed[3] ?? "");
+        if (entry && made?.[1]) calls.push([entry, made[1]]);
+      }
+      if (!/<Contents\b/.test(line)) continue;
+      if (entry) direct.add(entry);
+      else if (top) factories.add(top);
+    }
+  }
+  for (const [entry, factory] of calls) if (factories.has(factory)) direct.add(entry);
+  const stray = [...direct].filter((name) => !data.some((entry) => entry.name === name));
+  if (stray.length) throw new Error(`Composer: GenUI draws ${stray.join(", ")} in Contents`);
+  return direct;
+}
+for (const name of drawnInContents()) {
+  const made = render[name];
+  if (made) made.wrapper = true;
+}
 // The parts a shape writes around a node's children are exported too (a stepper's separator).
 const families = Object.fromEntries([...used].sort().map((name) => [name, anatomies[name]]));
 /** Why a design cannot hold a registry component: GenUI does not map it, for the reason it gives. */

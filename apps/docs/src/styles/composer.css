@@ -50,6 +50,16 @@
     min-block-size: 32rem;
     border-block-end: var(--wc-line);
   }
+  /* The playground: one component, so the canvas and the inspector only. */
+  .wc-layout[data-solo] {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 1.2fr);
+  }
+  .wc-layout[data-solo] .wc-board-area {
+    border-inline-start: 0;
+  }
+  .wc-editor .wc-solo-pick {
+    font-weight: 600;
+  }
   .wc-editor .wc-panel {
     display: flex;
     flex-direction: column;
@@ -689,6 +699,9 @@
   @media (max-width: 64rem) {
     .wc-layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .wc-layout[data-solo] {
+      grid-template-columns: minmax(0, 1fr);
     }
     .wc-board-area {
       grid-column: 1 / -1;

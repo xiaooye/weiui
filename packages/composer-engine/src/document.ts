@@ -7,6 +7,7 @@ import {
   toDocument,
   validateDocument,
 } from "@weiui/genui";
+import { flowOf, type NodeFlow } from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -19,7 +20,8 @@ import {
 } from "./catalog.js";
 
 export type Language = "en" | "zh";
-export interface DesignNode extends Pick<GenNodeInput, "id" | "children" | "slot"> {
+/** A node of a design. `layout`: its box in its parent, as GenUI's `layout` is (`@weiui/genui/layout`). */
+export interface DesignNode extends Pick<GenNodeInput, "id" | "children" | "slot" | "layout"> {
   component: Component;
   props?: Record<string, Value>;
 }
@@ -40,6 +42,13 @@ const NAMES: Readonly<Record<string, string>> = {
   title: "标题",
   content: "内容",
 };
+/** How a node lays out its children: what their `layout` resolves against. The root's parent is a block. */
+export function flowIn(node: DesignNode | undefined): NodeFlow {
+  return node === undefined
+    ? flowOf(undefined, {})
+    : flowOf(catalog[node.component].flow, node.props ?? {});
+}
+
 /** What a required field starts as, so a new node is a valid one. */
 function initial(field: Field, id: string, name: string): Value {
   const { type } = field;

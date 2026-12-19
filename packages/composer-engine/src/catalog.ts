@@ -1,6 +1,7 @@
 import type { WeiFramework } from "@weiui/core/registry";
 import { type ComponentKind, createCatalog, type PropType } from "@weiui/genui";
 import { extendedCatalog } from "@weiui/genui/extended";
+import type { FlowKind } from "@weiui/genui/layout";
 import { excluded, render } from "./catalog.generated.js";
 
 export type Component = keyof typeof render;
@@ -73,6 +74,13 @@ export interface Entry {
   readonly optIn?: string;
   /** Only GenUI's React renderer draws it. */
   readonly reactOnly?: true;
+  /** A flow container: how it lays out its children, what their `layout` resolves against. */
+  readonly flow?: FlowKind;
+  /**
+   * GenUI's canvas draws it inside an element of its own, which is the node's box once it has a
+   * layout: the four runtimes' code puts the layout's style on an element around it too.
+   */
+  readonly wrapper?: true;
 }
 
 interface Rendering {
@@ -85,6 +93,7 @@ interface Rendering {
   readonly merge?: Entry["merge"];
   readonly silent?: true;
   readonly runtimes?: readonly WeiFramework[];
+  readonly wrapper?: true;
 }
 const rendering: Readonly<Record<string, Rendering>> = render;
 
@@ -101,11 +110,12 @@ export const components = Object.keys(render) as Component[];
 /**
  * GenUI's catalog with every component it maps, opt-in and preview ones included: what a design
  * document is validated against. A design tool offers all of them; each opt-in one says its risk
- * (`optIn`), each one not stable its `status`.
+ * (`optIn`), each one not stable its `status`. A node may carry a `layout`.
  */
 export const rules = createCatalog({
   extend: extendedCatalog,
   preview: true,
+  layout: true,
   components: components.filter((name) => !name.includes(".")),
 });
 export const isComponent = (name: string): name is Component => Object.hasOwn(render, name);
@@ -159,6 +169,8 @@ export const catalog = Object.fromEntries(
       ...(entry.requires?.length ? { requires: entry.requires.filter(isComponent) } : {}),
       ...(risks.get(entry.component) ? { optIn: risks.get(entry.component) } : {}),
       ...(entry.reactOnly ? { reactOnly: true } : {}),
+      ...(entry.flow ? { flow: entry.flow } : {}),
+      ...(made.wrapper ? { wrapper: true } : {}),
     };
     return [name, value];
   }),

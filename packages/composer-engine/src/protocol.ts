@@ -1,3 +1,5 @@
+import { canonicalJson } from "@weiui/genui";
+import { boxlessReason, type GenLayout } from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -52,6 +54,11 @@ export type Change =
   | { type: "moved"; id: string; parent: string; index: number; from: string; slot?: string }
   | { type: "prop"; id: string; key: string; before?: Value; after?: Value }
   | { type: "text"; id: string; before: string; after: string }
+  /**
+   * Its layout, either way absent when it has none. A command that moves a node where part of its
+   * layout no longer holds (a `span` out of a Grid) removes that part: it shows here too.
+   */
+  | { type: "layout"; id: string; before?: GenLayout; after?: GenLayout }
   | { type: "document"; key: "locale" | "root"; before?: string; after?: string };
 export interface Applied {
   readonly ok: true;
@@ -78,7 +85,7 @@ const isValue = (value: unknown): value is Value =>
   isScalar(value) ||
   (Array.isArray(value) && value.every(isScalar)) ||
   (isRecord(value) && Object.values(value).every(isScalar));
-const NODE_KEYS = ["id", "component", "props", "children", "slot"];
+const NODE_KEYS = ["id", "component", "props", "children", "slot", "layout"];
 const TYPES = [
   "insert",
   "graft",
@@ -88,6 +95,7 @@ const TYPES = [
   "unwrap",
   "text",
   "prop",
+  "layout",
   "select",
   "load",
   "undo",
@@ -106,6 +114,8 @@ export const COMMANDS = {
     '{ "type": "unwrap", "id" }: the container\'s children take its place, in order, and the container goes',
   text: '{ "type": "text", "id", "value" }',
   prop: '{ "type": "prop", "id", "key", "value"? }: value is JSON of the field\'s type; without value the field goes back to its default',
+  layout:
+    '{ "type": "layout", "id", "layout": { …keys to set } | null }: the node\'s box; each key given is set, a key set to null is removed, layout null removes them all. width/height: "hug" (its content\'s size), "fill" (the space its parent gives that way) or L; minWidth, maxWidth, minHeight, maxHeight: L; align: start | center | end | stretch, itself across its parent\'s axis; span: { columns?, rows? }, 1-12 cells of its Grid parent; position: "absolute", out of flow, with inset { top?, bottom?, start?, end? } of L and layer 0-10; on a Stack or Grid only, padding (L or { top?, bottom?, start?, end? }), alignItems (children across its axis) and justify: start | center | end | between (children along it). A length L is written two ways only: a whole number of spacing units, 0-480 (one unit is --wui-spacing-1, 4px by default: 100 is 400px), or a whole percentage of the parent, "0%"-"100%"; never px, rem or CSS',
   load: '{ "type": "load", "doc" }: replaces the whole document',
 } as const;
 
@@ -148,6 +158,17 @@ function readCommand(raw: unknown): Command | Issue {
         ? undefined
         : failure("columns", "columns is a number.", "Leave it out to have one chosen.")) ??
       (id === undefined ? undefined : needId());
+  else if (type === "layout")
+    issue =
+      known(["id", "layout"]) ??
+      needId() ??
+      (raw.layout === null || isRecord(raw.layout)
+        ? undefined
+        : failure(
+            "layout",
+            "layout is an object of the keys to set, or null.",
+            'Write { "width": "fill" }; a key set to null is removed, layout null removes them all.',
+          ));
   else if (type === "load")
     issue =
       known(["doc"]) ??
@@ -191,7 +212,8 @@ function readCommand(raw: unknown): Command | Issue {
               typeof node.children === "string" ||
               (Array.isArray(node.children) && node.children.every((id) => typeof id === "string"))
             ) ||
-            !(node.slot === undefined || typeof node.slot === "string"),
+            !(node.slot === undefined || typeof node.slot === "string") ||
+            !(node.layout === undefined || isRecord(node.layout)),
         )
       : -1;
     issue =
@@ -207,7 +229,7 @@ function readCommand(raw: unknown): Command | Issue {
         ? undefined
         : failure(
             `nodes.${bad}`,
-            "A node is { id, component, props?, children?, slot? }.",
+            "A node is { id, component, props?, children?, slot?, layout? }.",
             "Write it as a document's node.",
             { allowed: NODE_KEYS },
           ));
@@ -394,6 +416,13 @@ export function diff(before: Document, after: Document): Change[] {
           ...(is === undefined ? {} : { after: is }),
         });
     }
+    if (canonicalJson(previous.layout ?? null) !== canonicalJson(node.layout ?? null))
+      changes.push({
+        type: "layout",
+        id: node.id,
+        ...(previous.layout ? { before: previous.layout } : {}),
+        ...(node.layout ? { after: node.layout } : {}),
+      });
     if (typeof previous.children === "string" || typeof node.children === "string") {
       const was = typeof previous.children === "string" ? previous.children : "";
       const is = typeof node.children === "string" ? node.children : "";
@@ -446,8 +475,10 @@ export function inspect(doc: Document, id: string = doc.root, depth = Infinity):
  * What may be written: each component's fields, what it holds (`node`: exactly one child), which
  * children it accepts, the part it sits in, the parts it requires, its slots, the field a person
  * changes and, for an opt-in component, the risk a host takes on by allowing it (`optIn`), its
- * status when not stable (`preview`, `ecosystem`) and `reactOnly` when only React code can hold
- * it. Asked for everything, also the registry components a design cannot hold, each with the reason.
+ * status when not stable (`preview`, `ecosystem`), `reactOnly` when only React code can hold
+ * it, `flow` for a container that lays out its children (what their `layout` resolves against:
+ * `stack`, along its `direction`; `grid`, in cells) and `noLayout`, why a node of it takes no
+ * `layout`, for one that has no box of its own. Asked for everything, also the registry components a design cannot hold, each with the reason.
  */
 export function describe(names?: readonly string[]) {
   const unknown = names?.find((name) => !isComponent(name));
@@ -466,7 +497,8 @@ export function describe(names?: readonly string[]) {
       (names ?? components).filter(isComponent).map((name) => {
         const { description, kind, fields, children, accepts, parent, slots, state } =
           catalog[name];
-        const { requires, optIn, reactOnly, status, part } = catalog[name];
+        const { requires, optIn, reactOnly, status, part, flow } = catalog[name];
+        const noLayout = boxlessReason(name);
         return [
           name,
           {
@@ -484,6 +516,8 @@ export function describe(names?: readonly string[]) {
             // A part shares its owner's status too.
             ...(status !== "stable" && !part ? { status } : {}),
             ...(reactOnly ? { reactOnly } : {}),
+            ...(flow ? { flow } : {}),
+            ...(noLayout ? { noLayout } : {}),
           },
         ];
       }),

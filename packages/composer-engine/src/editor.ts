@@ -1,4 +1,5 @@
-import { isValidId } from "@weiui/genui";
+import { canonicalJson, isValidId } from "@weiui/genui";
+import { type GenLayout, validateLayout } from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -13,6 +14,7 @@ import {
 import {
   type DesignNode,
   type Document,
+  flowIn,
   type Issue,
   type Language,
   makeNode,
@@ -70,9 +72,122 @@ export type Command =
   | { type: "unwrap"; id: string }
   | { type: "text"; id: string; value: string }
   | { type: "prop"; id: string; key: string; value?: Value }
+  /** Sets each key `layout` gives and removes each `null` one; `null` for all of it removes it. */
+  | { type: "layout"; id: string; layout: LayoutPatch | null }
   | { type: "load"; doc: Document }
   | { type: "undo" }
   | { type: "redo" };
+
+/** What a `layout` command writes over a node's layout: a key's value, or `null` to remove it. */
+export type LayoutPatch = { readonly [Key in keyof GenLayout]?: GenLayout[Key] | null };
+
+/** Every key a layout has: the compiler keeps it to `GenLayout`'s. */
+export const LAYOUT_KEYS = Object.keys({
+  width: 1,
+  height: 1,
+  minWidth: 1,
+  maxWidth: 1,
+  minHeight: 1,
+  maxHeight: 1,
+  align: 1,
+  span: 1,
+  position: 1,
+  inset: 1,
+  layer: 1,
+  padding: 1,
+  alignItems: 1,
+  justify: 1,
+} satisfies Record<keyof GenLayout, 1>) as readonly (keyof GenLayout)[];
+
+/** A layout with `patch` written over it; `undefined` when nothing is left. */
+export function patchLayout(
+  layout: GenLayout | undefined,
+  patch: LayoutPatch | null,
+): GenLayout | undefined {
+  if (patch === null) return undefined;
+  const out: Record<string, unknown> = { ...layout };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === null) delete out[key];
+    else if (value !== undefined) out[key] = value;
+  }
+  return Object.keys(out).length ? (out as GenLayout) : undefined;
+}
+
+/** The node with this layout, or with none. */
+function withLayout(node: DesignNode, layout: GenLayout | undefined): DesignNode {
+  const { layout: _, ...rest } = node;
+  return layout === undefined ? rest : { ...rest, layout };
+}
+
+/**
+ * Each node's layout without what its parent's flow refuses now (a `span` out of a Grid, `align`
+ * against `fill` across a row turned column): what a move, a wrap, an unwrap or a prop leaves.
+ * A layout wrong in itself is left for the validator to refuse.
+ */
+function settle(doc: Document): Document {
+  const parents = new Map<string, DesignNode>();
+  for (const node of doc.nodes) for (const child of childrenOf(node)) parents.set(child, node);
+  let changed = false;
+  const nodes = doc.nodes.map((node) => {
+    if (node.layout === undefined) return node;
+    const { flow } = catalog[node.component];
+    const own = { component: node.component, ...(flow ? { container: flow } : {}) };
+    if (validateLayout(node.layout, own).problems.length) return node;
+    const placed = validateLayout(node.layout, {
+      ...own,
+      parent: flowIn(parents.get(node.id)).flow,
+    });
+    if (!placed.problems.length) return node;
+    changed = true;
+    return withLayout(node, placed.layout);
+  });
+  return changed ? { ...doc, nodes } : doc;
+}
+
+/** Why `layout` cannot be written over the node's, where it is. */
+function layouting(doc: Document, node: DesignNode, patch: unknown): Issue | undefined {
+  const issue = (path: string, message: string, hint: string, allowed?: readonly string[]) => ({
+    ...problem(path, message, hint, node.id, allowed),
+    code: "invalid-layout" as const,
+  });
+  if (patch === null) return;
+  if (typeof patch !== "object" || Array.isArray(patch))
+    return issue(
+      "layout",
+      "layout is the keys to set, or null to remove the layout.",
+      'Write { "width": "fill" }; a key set to null is removed.',
+    );
+  const unknown = Object.keys(patch).find((key) => !(LAYOUT_KEYS as string[]).includes(key));
+  if (unknown !== undefined)
+    return issue(
+      `layout.${unknown.slice(0, 40)}`,
+      `"${unknown.slice(0, 40)}" is not a layout key.`,
+      "Use one of these.",
+      LAYOUT_KEYS,
+    );
+  const layout = patchLayout(node.layout, patch as LayoutPatch);
+  if (layout === undefined) return;
+  const { flow } = catalog[node.component];
+  const { problems } = validateLayout(layout, {
+    component: node.component,
+    ...(flow ? { container: flow } : {}),
+    parent: flowIn(parentOf(doc, node.id)).flow,
+  });
+  const first = problems[0];
+  if (!first) return;
+  // A key the node has already, and the patch leaves, that the problem is about.
+  const kept = Object.keys(node.layout ?? {}).filter(
+    (key) =>
+      !(key in patch) && (first.path === key || new RegExp(`\\b${key}\\b`).test(first.message)),
+  );
+  return issue(
+    first.path === "" ? "layout" : `layout.${first.path}`,
+    first.message,
+    kept.length
+      ? `${first.hint} It has ${kept.join(" and ")} already: set it to null to remove it.`
+      : first.hint,
+  );
+}
 
 /** What `wrap` puts around nodes: a row or a column of the layout stack, or its grid. */
 export type Layout = "row" | "column" | "grid";
@@ -437,6 +552,7 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
   if (command.type === "remove" && node.id === doc.root)
     return problem("id", "The root is not removed.", "Remove its children instead.", node.id);
   if (command.type === "remove") return needed(doc, node);
+  if (command.type === "layout") return layouting(doc, node, command.layout);
   if (command.type === "text") {
     if (!holdsText(node.component))
       return problem(
@@ -628,7 +744,7 @@ export function edit(state: Editor, command: Command): Editor {
   if (command.type === "load") return commit(command.doc, command.doc.root);
   if (refuse(doc, command)) return state;
   const nodes = new Map(doc.nodes.map((node) => [node.id, node]));
-  const result = (id: string) => commit({ ...doc, nodes: [...nodes.values()] }, id);
+  const result = (id: string) => commit(settle({ ...doc, nodes: [...nodes.values()] }), id);
   const place = (id: string, at: Destination) => {
     const target = nodes.get(at.parent);
     if (!target) return;
@@ -749,6 +865,10 @@ export function edit(state: Editor, command: Command): Editor {
     if (command.value === undefined) delete props[command.key];
     else props[command.key] = command.value;
     nodes.set(node.id, { ...node, props });
+  } else if (command.type === "layout") {
+    const layout = patchLayout(node.layout, command.layout);
+    if (canonicalJson(layout ?? null) === canonicalJson(node.layout ?? null)) return state;
+    nodes.set(node.id, withLayout(node, layout));
   } else return state;
   return result(node.id);
 }

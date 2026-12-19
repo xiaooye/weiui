@@ -388,6 +388,7 @@ describe("describe", () => {
     expect(Object.keys(COMMANDS).sort()).toEqual([
       "graft",
       "insert",
+      "layout",
       "load",
       "move",
       "prop",

@@ -85,6 +85,8 @@ interface Props {
   themed?: boolean;
   /** Nodes the last load changed, outlined until its panel closes. */
   marked: readonly string[];
+  /** The playground: one component, so no palette and no layer tree; the canvas and the inspector. */
+  solo?: boolean;
   onView(next: Partial<View>, note?: string): void;
   onZoom(zoom: number): void;
   commit(commands: readonly Command[], options?: CommitOptions): Issue | undefined;
@@ -164,6 +166,7 @@ export function Workbench({
   view,
   themed,
   marked,
+  solo = false,
   onView,
   onZoom,
   commit,
@@ -675,22 +678,25 @@ export function Workbench({
     <div
       ref={layout}
       className="wc-layout wc-workbench"
+      data-solo={solo ? "" : undefined}
       data-dragging={drop ? "" : undefined}
       data-lifted={lift ? "" : undefined}
     >
-      <aside className="wc-panel wc-start" aria-label={t.palette}>
-        <Palette
-          doc={doc}
-          selected={selected}
-          locale={locale}
-          dragged={() => dragged.current}
-          onPress={(e, component) => press(e, { component }, false)}
-          onAdd={(component, into) => {
-            const host = into ? nodeOf(doc, into) : undefined;
-            add(component, host ? intoEnd(doc, host, component) : undefined);
-          }}
-        />
-      </aside>
+      {!solo && (
+        <aside className="wc-panel wc-start" aria-label={t.palette}>
+          <Palette
+            doc={doc}
+            selected={selected}
+            locale={locale}
+            dragged={() => dragged.current}
+            onPress={(e, component) => press(e, { component }, false)}
+            onAdd={(component, into) => {
+              const host = into ? nodeOf(doc, into) : undefined;
+              add(component, host ? intoEnd(doc, host, component) : undefined);
+            }}
+          />
+        </aside>
+      )}
       <div className="wc-board-area">
         {bar}
         <Canvas
@@ -726,20 +732,22 @@ export function Workbench({
           }}
         />
       </div>
-      <aside className="wc-panel wc-end" aria-label={t.structure}>
-        <Layers
-          doc={doc}
-          selection={selection}
-          locale={locale}
-          drop={
-            drop?.where === "layers" ? { row: drop.row, edge: drop.edge, at: drop.at } : undefined
-          }
-          onSelect={pick}
-          onStep={step}
-          onPress={(e, id) => press(e, { id }, false)}
-          onKeyDown={(e) => nodeKeys(e, "layers")}
-          dragged={() => dragged.current}
-        />
+      <aside className="wc-panel wc-end" aria-label={solo ? t.properties : t.structure}>
+        {!solo && (
+          <Layers
+            doc={doc}
+            selection={selection}
+            locale={locale}
+            drop={
+              drop?.where === "layers" ? { row: drop.row, edge: drop.edge, at: drop.at } : undefined
+            }
+            onSelect={pick}
+            onStep={step}
+            onPress={(e, id) => press(e, { id }, false)}
+            onKeyDown={(e) => nodeKeys(e, "layers")}
+            dragged={() => dragged.current}
+          />
+        )}
         {nodes.length > 0 && (
           <Inspector
             key={selection.join(" ")}

@@ -4,6 +4,7 @@
  */
 
 import {
+  apply,
   type Box,
   type Change,
   type Command,
@@ -12,10 +13,12 @@ import {
   catalog,
   childrenOf,
   components,
+  createDocument,
   type DesignNode,
   type DesignTheme,
   type Destination,
   type Document,
+  type Editor,
   edit,
   exportCode,
   exportIssues,
@@ -107,6 +110,67 @@ export function paletteGroups(): [string, Component[]][] {
     groups.set(kind, [...(groups.get(kind) ?? []), name]);
   }
   return [...groups];
+}
+
+/* The playground: the Composer on one component (`/playground?component=…`). */
+
+/** The component the playground opens when the address names none, or none it offers. */
+export const SOLO_DEFAULT: Component = "Button";
+
+let soloOffer: [string, Component[]][] | undefined;
+/** The palette's names a blank design's root takes on their own, by kind: what the playground
+ * offers. A component that works only inside another (a tab, a menu item) is not among them. */
+export function soloGroups(): [string, Component[]][] {
+  if (soloOffer) return soloOffer;
+  const blank = createDocument("en", "blank");
+  const at = { parent: blank.root, index: 0 };
+  soloOffer = paletteGroups()
+    .map(([kind, names]): [string, Component[]] => [
+      kind,
+      names.filter((name) => canPlace(blank, at, undefined, name)),
+    ])
+    .filter(([, names]) => names.length > 0);
+  return soloOffer;
+}
+
+/** The component a `component` parameter names, in any case; the default, with the name it did not
+ * know, when it names none the playground offers. */
+export function soloChoice(name: string | null | undefined): {
+  component: Component;
+  unknown?: string;
+} {
+  const offered = soloGroups().flatMap(([, names]) => names);
+  const wanted = name?.trim().toLowerCase();
+  const found = wanted ? offered.find((each) => each.toLowerCase() === wanted) : undefined;
+  if (found) return { component: found };
+  const fallback = offered.includes(SOLO_DEFAULT) ? SOLO_DEFAULT : (offered[0] ?? SOLO_DEFAULT);
+  return name?.trim() ? { component: fallback, unknown: name.trim() } : { component: fallback };
+}
+
+/**
+ * A blank design holding `component` as the palette adds it (its starter: its parts, what it must
+ * hold), the component selected. With `history`, adding it is a step that can be undone; without,
+ * the design starts there. Nothing when the engine refuses it.
+ */
+export function startWith(
+  component: Component,
+  locale: Language,
+  history = true,
+): Editor | undefined {
+  const blank = openEditor(createDocument(locale, "blank"));
+  const commands = starter(blank.doc, component, { parent: blank.doc.root, index: 0 }, locale);
+  const result = apply(blank, commands);
+  if (!result.ok) return undefined;
+  const editor = history ? result.editor : openEditor(result.editor.doc);
+  const id = firstAdded(commands);
+  return id ? edit(editor, { type: "select", id }) : editor;
+}
+
+/** What the playground's code is of: the one node the root holds, without the root around it; the
+ * whole plan when the root holds more than one, text, or a slot. */
+export function ownPlan(plan: PlanNode): PlanNode {
+  const [only] = plan.children;
+  return plan.children.length === 1 && typeof only === "object" && !plan.slots ? only : plan;
 }
 
 /** The node parts or slot fillers can be added inside: the selection, or the nearest ancestor

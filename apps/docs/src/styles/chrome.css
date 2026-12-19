@@ -192,7 +192,7 @@
 }
 
 @layer wui-docs {
-  /* Shared shell for tool pages (Playground / Composer / Themes) */
+  /* Shared shell for tool pages (Composer and its playground / Themes) */
   .wui-tool-shell {
     padding-inline: var(--wui-spacing-6);
     padding-block: var(--wui-spacing-8);
@@ -215,10 +215,6 @@
     min-block-size: 70vh;
   }
   @media (max-width: 1024px) {
-    .wui-tool-shell__layout--playground {
-      /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
-      grid-template-columns: 180px minmax(0, 1fr) !important;
-    }
     .wui-tool-shell__layout--composer {
       /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: 220px minmax(0, 1fr) !important;
@@ -228,7 +224,6 @@
     .wui-tool-shell {
       padding-inline: var(--wui-spacing-4);
     }
-    .wui-tool-shell__layout--playground,
     .wui-tool-shell__layout--composer {
       /* biome-ignore lint/complexity/noImportantStyles: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked */
       grid-template-columns: minmax(0, 1fr) !important;

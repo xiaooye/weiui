@@ -1,4 +1,5 @@
 import type { WeiFramework } from "@weiui/core/registry";
+import { flowOf, type LayoutStyle, layoutStyle, type NodeFlow } from "@weiui/genui/layout";
 import { anatomies } from "./anatomy.generated.js";
 import { chartExports, partExport } from "./bindings.js";
 import {
@@ -9,7 +10,7 @@ import {
   type Scalar,
   type Value,
 } from "./catalog.js";
-import type { DesignNode, Document } from "./document.js";
+import { type DesignNode, type Document, flowIn } from "./document.js";
 
 export type Runtime = WeiFramework;
 export type Json = Scalar | null | readonly Json[] | { readonly [key: string]: Json };
@@ -34,6 +35,19 @@ export interface PlanNode {
    * where the part offers it, `child` where the part has no element but that child.
    */
   readonly merge?: "asChild" | "child";
+  /**
+   * On a design node's outermost plan node: its box, as CSS declarations (`inline-size`,
+   * `max-inline-size`, `flex`…, logical properties, kebab-case) in the order `layoutStyle` of
+   * `@weiui/genui/layout` gives them, a later one refining an earlier one. From its `layout`, for
+   * the parent it is in; `position: relative` on one a child is positioned against. Absent when
+   * there is nothing to declare.
+   */
+  readonly style?: LayoutStyle;
+  /**
+   * `style` goes on an element of its own around the node (a `<div>`), not on the node's: its
+   * component has no box that takes it there, and GenUI's canvas draws it so too.
+   */
+  readonly wrapper?: true;
 }
 export type PlanChild = PlanNode | string;
 
@@ -46,6 +60,8 @@ interface Draft {
   slots?: Record<string, PlanChild[]>;
   children: PlanChild[];
   merge?: "asChild" | "child";
+  style?: LayoutStyle;
+  wrapper?: true;
 }
 /** Props a node gives a part it writes around its children, by the part's `data-part`. */
 type Around = Readonly<Record<string, Readonly<Record<string, Json>>>>;
@@ -241,8 +257,9 @@ export function renderPlan(document: Document): PlanNode {
     if (inner.length) out.children = inner;
     return out;
   };
-  const visit = (node: DesignNode): PlanNode => {
+  const visit = (node: DesignNode, parent: NodeFlow): PlanNode => {
     const entry = catalog[node.component];
+    const flow = flowIn(node);
     const props: Record<string, Json> = {};
     const slots: Record<string, PlanChild[]> = {};
     const around: Record<string, Record<string, Json>> = {};
@@ -281,7 +298,7 @@ export function renderPlan(document: Document): PlanNode {
           lists[list.prop] = [...(lists[list.prop] ?? []), item(child)];
           continue;
         }
-        const planned = visit(child);
+        const planned = visit(child, flow);
         if (child.slot !== undefined) slots[child.slot] = [...(slots[child.slot] ?? []), planned];
         else children.push(planned);
       }
@@ -296,8 +313,18 @@ export function renderPlan(document: Document): PlanNode {
       children,
       ...(entry.merge ? { merge: entry.merge } : {}),
     };
+    // Its box in its parent, as GenUI's renderer gives it (`@weiui/genui/layout`).
+    const style = layoutStyle(node.layout, parent.flow, {
+      wrap: parent.wrap,
+      flow: flow.flow,
+      absoluteChild: kids(node).some((child) => child.layout?.position === "absolute"),
+    });
+    if (Object.keys(style).length) {
+      plan.style = style;
+      if (entry.wrapper) plan.wrapper = true;
+    }
     shapes[node.component]?.(plan, around, read);
     return plan;
   };
-  return visit(get(document.root));
+  return visit(get(document.root), flowOf(undefined, {}));
 }

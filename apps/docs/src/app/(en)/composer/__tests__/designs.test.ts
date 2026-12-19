@@ -1,6 +1,7 @@
 import { createDocument, type Design, designJson } from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
 import {
+  adoptDesign,
   freshId,
   listDesigns,
   OPEN_KEY,
@@ -154,5 +155,38 @@ describe("another tab", () => {
   it("says when it removed the record or left one that does not read", () => {
     expect(outsideChange(null, mine, mine).kind).toBe("removed");
     expect(outsideChange("{", mine, mine).kind).toBe("unreadable");
+  });
+});
+
+describe("adoptDesign (the playground's Open in Composer)", () => {
+  it("stores the design as a new record and opens it next, leaving the others alone", () => {
+    const storage = memory();
+    saveDesign(storage, "d-mine", design("Mine"));
+    setOpen(storage, "d-mine");
+    const before = storage.getItem(recordKey("d-mine"));
+    const kept = adoptDesign(storage, design("Button"), () => "new");
+    expect(kept).toEqual({ ok: true, id: "d-new" });
+    expect(storage.getItem(recordKey("d-mine"))).toBe(before);
+    expect(storage.getItem(OPEN_KEY)).toBe("d-new");
+    expect(restore(storage).entry?.design.name).toBe("Button");
+    expect(listDesigns(storage).map((entry) => entry.name)).toEqual(["Button", "Mine"]);
+  });
+
+  it("never takes an id already stored", () => {
+    const storage = memory();
+    saveDesign(storage, "d-aaa", design("Mine"));
+    const ids = ["aaa", "bbb"];
+    const kept = adoptDesign(storage, design("Button"), () => ids.shift() ?? "zzz");
+    expect(kept).toEqual({ ok: true, id: "d-bbb" });
+    expect(listDesigns(storage)).toHaveLength(2);
+  });
+
+  it("says why when the browser refuses to store it, and marks nothing to open", () => {
+    const storage = memory(quota);
+    expect(adoptDesign(storage, design("Button"), () => "new")).toEqual({
+      ok: false,
+      reason: "quota",
+    });
+    expect(storage.getItem(OPEN_KEY)).toBeNull();
   });
 });

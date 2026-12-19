@@ -101,6 +101,7 @@ describe("design tools with files", () => {
     expect(Object.keys(answer.commands ?? {}).sort()).toEqual([
       "graft",
       "insert",
+      "layout",
       "load",
       "move",
       "prop",
@@ -387,6 +388,38 @@ describe("design tools with files", () => {
         expect(answer.code).toContain(target === "elements" ? "defineStack()" : "import { Stack");
     },
   );
+
+  it("edit_design sets a node's layout, and export_design writes it as each runtime's style", async () => {
+    const { path, revision } = seed();
+    const described = await call(client, "describe_design", { components: ["Stack"] });
+    expect(described.answer.commands?.layout).toMatch(/spacing units/);
+    expect(described.answer.components?.Stack).toMatchObject({ flow: "stack" });
+    const refused = await call(client, "edit_design", {
+      file: path,
+      base: revision,
+      commands: [{ type: "layout", id: "save", layout: { maxWidth: "400px" } }],
+    });
+    expect(refused.answer.ok).toBe(false);
+    expect(refused.answer.issues?.[0]).toMatchObject({
+      code: "invalid-layout",
+      path: "commands.0.layout.maxWidth",
+    });
+    const { answer } = await call(client, "edit_design", {
+      file: path,
+      base: revision,
+      commands: [{ type: "layout", id: "save", layout: { maxWidth: 100 } }],
+    });
+    expect(answer).toMatchObject({
+      ok: true,
+      changes: [{ type: "layout", id: "save", after: { maxWidth: 100 } }],
+    });
+    const react = await call(client, "export_design", { file: path, target: "react" });
+    expect(react.answer.code).toContain(
+      'style={{ maxInlineSize: "calc(var(--wui-spacing-1) * 100)" }}',
+    );
+    const vue = await call(client, "export_design", { file: path, target: "vue" });
+    expect(vue.answer.code).toContain('style="max-inline-size: calc(var(--wui-spacing-1) * 100)"');
+  });
 
   it("export_design refuses a runtime that lacks a node's component, naming the node", async () => {
     const path = file("chart.json");

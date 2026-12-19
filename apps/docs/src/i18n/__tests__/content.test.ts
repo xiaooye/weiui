@@ -5,8 +5,10 @@ import { isTranslated, toolPageFile } from "../content";
 
 describe("isTranslated", () => {
   it("counts a localized tool as translated where the language has a page for it", () => {
-    expect(existsSync(toolPageFile("/themes", "zh"))).toBe(true);
-    expect(isTranslated("/themes", "zh")).toBe(true);
+    for (const tool of ["/themes", "/composer", "/playground"]) {
+      expect(existsSync(toolPageFile(tool, "zh"))).toBe(true);
+      expect(isTranslated(tool, "zh")).toBe(true);
+    }
     for (const tool of LOCALIZED_TOOLS) expect(isTranslated(tool, "en")).toBe(true);
   });
 

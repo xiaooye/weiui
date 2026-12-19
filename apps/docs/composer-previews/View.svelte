@@ -1,4 +1,5 @@
 <script module>
+import { cssText } from "@weiui/composer-engine/catalog";
 import { createRawSnippet, mount, unmount } from "svelte";
 import { native } from "./bridge.mjs";
 
@@ -47,6 +48,8 @@ function childOf(node) {
 function propsOf(node) {
   const props = {};
   for (const [name, value] of Object.entries(node.props)) props[name] = native(value);
+  // The node's layout, on its component: one with no box to take it has it on a div around.
+  if (node.style !== undefined && !node.wrapper) props.style = cssText(node.style);
   for (const [name, list] of Object.entries(node.slots ?? {})) props[name] = snippetOf(list);
   const [only] = node.children;
   if (node.merge && typeof only === "object") props.child = childOf(only);
@@ -65,6 +68,10 @@ const props = $derived(typeof node === "string" ? {} : { ...extra, ...propsOf(no
 
 {#if typeof node === "string"}
   {node}
+{:else if node.style !== undefined && node.wrapper}
+  <div style={cssText(node.style)}>
+    <View node={{ ...node, style: undefined, wrapper: undefined }} {extra} />
+  </div>
 {:else if node.children.length && !node.merge}
   <Component {...props}>
     {#each node.children as child, index (index)}

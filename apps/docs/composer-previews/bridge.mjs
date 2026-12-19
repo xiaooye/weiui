@@ -6,6 +6,16 @@ const text = (value) => typeof value === "string" && value.length <= 10000;
 const record = (value) =>
   value !== null && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype;
 const PROP = /^[a-zA-Z][a-zA-Z0-9-]*$/;
+const PROPERTY = /^[a-z][a-z-]*$/;
+const DECLARED = /^[\w %().*,+-]{1,200}$/;
+/** A node's layout style: CSS declarations by property, as the engine's `layoutStyle` writes them. */
+const styleOf = (style) =>
+  record(style) &&
+  Object.keys(style).length <= 40 &&
+  Object.entries(style).every(
+    ([property, value]) =>
+      PROPERTY.test(property) && typeof value === "string" && DECLARED.test(value),
+  );
 const ID = /^[A-Za-z][\w-]{0,63}$/;
 
 /**
@@ -29,8 +39,10 @@ function validPlan(plan, bindings) {
     if (--budget < 0 || depth > 32) return false;
     if (typeof child === "string") return text(child);
     if (!record(child)) return false;
-    const { id, family, part, export: name, props, slots, children } = child;
+    const { id, family, part, export: name, props, slots, children, style, wrapper } = child;
     if (id !== undefined && !(typeof id === "string" && ID.test(id))) return false;
+    if (style !== undefined && !styleOf(style)) return false;
+    if (wrapper !== undefined && wrapper !== true) return false;
     // A family no anatomy holds (a React-only chart) has no parts; the bindings say who has it.
     if (typeof family !== "string") return false;
     if (!own(anatomies, family)) {

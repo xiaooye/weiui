@@ -34,7 +34,7 @@ function chineseSummaries() {
 
 type Strings = ReturnType<typeof messagesOf>["composer"];
 /** What a component is besides stable and in every runtime, in words: preview, React only. */
-const marksOf = (component: Component, t: Strings) => [
+export const marksOf = (component: Component, t: Strings) => [
   ...(catalog[component].status === "preview" ? [t.statusPreview] : []),
   ...(catalog[component].reactOnly ? [t.reactOnly] : []),
 ];

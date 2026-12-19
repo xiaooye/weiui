@@ -33,6 +33,7 @@ import {
   templateList,
 } from "@weiui/composer-engine";
 import {
+  Badge,
   Button,
   CommandPalette,
   Container,
@@ -55,10 +56,12 @@ import { useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "../../../components/chrome/Header";
 import { format, messagesOf } from "../../../i18n";
-import { LOCALE_INFO } from "../../../i18n/config";
+import { LOCALE_INFO, localizePath } from "../../../i18n/config";
+import { COMPONENT_PARAM, PLAYGROUND_PATH } from "../../../lib/playground";
 import { createThemeCode, evaluate, exportCss, previewCss } from "../themes/lib/theme-state";
 import { ComposerIntro } from "./ComposerIntro";
 import {
+  adoptDesign,
   type Entry,
   freshId,
   idOfKey,
@@ -91,17 +94,22 @@ import {
   isTyping,
   neighbour,
   nodeOf,
+  ownPlan,
   paletteGroups,
   pasteAt,
   placeFor,
   readClip,
   removeAll,
   siblingsOf,
+  soloChoice,
+  soloGroups,
+  startWith,
   themeValuesOf,
   type View,
   wrapCommand,
   zoomStep,
 } from "./model";
+import { marksOf } from "./Palette";
 import { RuntimePreview } from "./RuntimePreview";
 import { decodeShare, encodeShare, isLong, isShare } from "./share";
 import { ThemePanel } from "./ThemePanel";
@@ -110,8 +118,10 @@ import { type CommitOptions, Workbench } from "./Workbench";
 const targets = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" };
 const extensions = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
 type Mode = "design" | "preview" | "code" | "json";
-/** Where the open design stands against the browser's storage. */
-type SaveState = "saved" | "saving" | StoreFailure | "link" | "conflict";
+/** Where the open design stands against the browser's storage; `scratch` in the playground. */
+type SaveState = "saved" | "saving" | StoreFailure | "link" | "conflict" | "scratch";
+/** `playground`: the single-component entry (`/playground?component=…`), on a scratch design. */
+export type ComposerEntry = "composer" | "playground";
 type Conflict = Exclude<ReturnType<typeof outsideChange>, { kind: "same" }>;
 const AUTOSAVE_MS = 500;
 const random = () => Math.random().toString(36).slice(2, 8);
@@ -146,34 +156,39 @@ function IssueList({ issues }: { issues: readonly Issue[] }) {
 export function ComposerApp({
   fallback,
   initialLocale,
+  entry = "composer",
 }: {
   fallback: ReactNode;
   initialLocale: Language;
+  entry?: ComposerEntry;
 }) {
   return (
     <Suspense fallback={fallback}>
-      <Workspace initialLocale={initialLocale} />
+      <Workspace initialLocale={initialLocale} entry={entry} />
     </Suspense>
   );
 }
 
-function Workspace({ initialLocale }: { initialLocale: Language }) {
+function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: ComposerEntry }) {
   const search = useSearchParams();
+  const solo = entry === "playground";
   const [locale, setLocale] = useState<Language>(
     search?.get("lang") === "zh" ? "zh" : initialLocale,
   );
   const zh = locale === "zh";
   const t = messagesOf(locale).composer;
+  const p = t.playground;
   const modes = t.modes;
+  /** The playground's component, from the address; with the name asked for when it is not offered. */
+  const [choice] = useState(() => soloChoice(search?.get(COMPONENT_PARAM)));
+  const [picked, setPicked] = useState<Component>(choice.component);
+  const onMoved = useRef<() => void>(() => undefined);
   const [state, setState] = useState<Editor>(() => {
     const blank = openEditor(createDocument(locale, "blank"));
+    if (solo) return startWith(choice.component, locale, false) ?? blank;
     const add = search?.get("add");
     if (!add || !isComponent(add)) return blank;
-    const commands = starter(blank.doc, add, { parent: blank.doc.root, index: 0 }, locale);
-    const result = apply(blank, commands);
-    const id = firstAdded(commands);
-    if (!result.ok) return blank;
-    return id ? edit(result.editor, { type: "select", id }) : result.editor;
+    return startWith(add, locale) ?? blank;
   });
   /** Nodes selected besides the editor's own `selected`; the engine keeps one. */
   const [extra, setExtra] = useState<readonly string[]>([]);
@@ -224,11 +239,12 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     // Navigating between the two root layouts would remount the editor and discard undo history.
     const next = zh ? "en" : "zh";
     const url = new URL(window.location.href);
-    url.pathname = zh ? "/composer" : "/zh/composer";
+    url.pathname = localizePath(solo ? PLAYGROUND_PATH : "/composer", next);
     url.searchParams.delete("lang");
     window.history.replaceState(null, "", url);
     document.documentElement.lang = LOCALE_INFO[next].lang;
-    document.title = `${messagesOf(next).composer.title} — WeiUI`;
+    const words = messagesOf(next).composer;
+    document.title = `${solo ? words.playground.title : words.title} — WeiUI`;
     setLocale(next);
     notify("");
   }
@@ -249,7 +265,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     const result = evaluate(values);
     return result.ok ? { values, theme: result.theme, css: previewCss(result.theme) } : undefined;
   }, [theme]);
-  const made = useMemo(() => {
+  const made = useMemo<{ code?: string; issues?: readonly Issue[] }>(() => {
     if (mode !== "code") return { code: "" };
     if (themeCode && themed)
       return {
@@ -258,8 +274,9 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
             ? exportCss(themed.theme, themed.values)
             : createThemeCode(themed.values),
       };
-    return codeFor(plan, runtime);
-  }, [mode, plan, runtime, themeCode, themed]);
+    // The playground's code is the component's own, without the design's root around it.
+    return codeFor(solo ? ownPlan(plan) : plan, runtime);
+  }, [mode, plan, runtime, themeCode, themed, solo]);
   const code = made.code ?? "";
   const unexportable = made.issues ?? [];
 
@@ -439,12 +456,61 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     return false;
   }
 
+  /**
+   * The playground on `next`: a fresh scratch design of its starter, the component selected. The
+   * address follows (`push`: a new history entry, so Back returns to the one before).
+   */
+  function pickComponent(next: Component, push = true) {
+    const started = startWith(next, locale, false);
+    if (!started) {
+      notify(format(t.cannotAdd, { component: next }));
+      return;
+    }
+    setPicked(next);
+    setState(started);
+    setExtra([]);
+    if (push) {
+      const url = new URL(window.location.href);
+      url.searchParams.set(COMPONENT_PARAM, next);
+      url.hash = "";
+      window.history.pushState(null, "", url);
+    }
+    notify(format(p.showing, { component: next }));
+  }
+  /**
+   * The playground's scratch design becomes a design of the Composer's own, opened there. Where this
+   * browser keeps none, it goes as a share link: the Composer opens it as an unsaved copy.
+   */
+  async function openInComposer() {
+    const target = localizePath("/composer", locale);
+    const next: Design = { name: picked, document: doc };
+    notify(p.opening);
+    const storage = store.current;
+    if (storage && adoptDesign(storage, next, random).ok) {
+      window.location.assign(target);
+      return;
+    }
+    window.location.assign(`${target}${await encodeShare(designJson(next))}`);
+  }
+
   // Storage is read after the first render, never on the server or at import.
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     const storage = openStorage(() => window.localStorage);
     store.current = storage;
+    if (solo) {
+      // The playground's design is scratch: nothing is restored, nothing is saved.
+      setSaving("scratch");
+      if (choice.unknown) {
+        const url = new URL(window.location.href);
+        url.searchParams.set(COMPONENT_PARAM, choice.component);
+        window.history.replaceState(null, "", url);
+        notify(format(p.unknown, { name: choice.unknown, component: choice.component }));
+      }
+      setReady(true);
+      return;
+    }
     void (async () => {
       const hash = window.location.hash;
       if (isShare(hash)) {
@@ -521,17 +587,31 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     }
     /** A share link pasted into this tab changes only the fragment: it opens the same way. */
     function linked() {
-      if (ready && isShare(window.location.hash)) void openLink(window.location.hash);
+      if (ready && !solo && isShare(window.location.hash)) void openLink(window.location.hash);
+    }
+    /** Back and Forward in the playground: the component the address names now. */
+    function moved() {
+      if (!solo) return;
+      const next = soloChoice(new URLSearchParams(window.location.search).get(COMPONENT_PARAM));
+      if (next.component !== picked) pickComponent(next.component, false);
     }
     window.addEventListener("pagehide", leave);
     window.addEventListener("storage", outside);
     window.addEventListener("hashchange", linked);
+    onMoved.current = moved;
     return () => {
       window.removeEventListener("pagehide", leave);
       window.removeEventListener("storage", outside);
       window.removeEventListener("hashchange", linked);
     };
   });
+  // Registered once: the router renders this component while `popstate` is being dispatched, and a
+  // listener replaced during a dispatch is not called by it.
+  useEffect(() => {
+    const moved = () => onMoved.current();
+    window.addEventListener("popstate", moved);
+    return () => window.removeEventListener("popstate", moved);
+  }, []);
 
   /** Says what happened and where the selection is now. */
   function say(next: Editor, verb: string, count = 1) {
@@ -849,7 +929,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
           ? themeCode === "css"
             ? "theme.css"
             : "theme.ts"
-          : `Composition.${extensions[runtime]}`,
+          : `${solo ? picked : "Composition"}.${extensions[runtime]}`,
       mode === "json" ? "application/json" : "text/plain",
     );
   const saveText =
@@ -857,7 +937,23 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
       ? f.saved
       : saving === "saving"
         ? f.saving
-        : format(f.notSaved, { reason: f.reasons[saving] });
+        : saving === "scratch"
+          ? p.scratch
+          : format(f.notSaved, { reason: f.reasons[saving] });
+  /** The playground's component picker: every component a design's root takes alone, by kind. */
+  const kinds: Readonly<Record<string, string>> = t.kinds;
+  const pickItems = soloGroups().flatMap(([kind, names]) =>
+    names.map((name) => ({
+      id: `component:${name}`,
+      label: [name, ...marksOf(name, t)].join(" · "),
+      group: kinds[kind] ?? kind,
+      description: catalog[name].description,
+      // The one on screen again: it starts over, with no new history entry.
+      onSelect: () => pickComponent(name, name !== picked),
+    })),
+  );
+  const pickedMarks = marksOf(picked, t);
+  const shownModes = (Object.keys(modes) as Mode[]).filter((key) => !solo || key !== "json");
   const marked = useMemo(() => (loaded ? changedNodes(doc, loaded.changes) : []), [doc, loaded]);
   const closeChanges = () => {
     setLoaded(undefined);
@@ -887,6 +983,8 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
         });
       case "text":
         return format(kinds.text, { id: change.id, before: change.before, after: change.after });
+      case "layout":
+        return format(kinds.layout, { id: change.id });
       default:
         return format(kinds.document, {
           key: change.key,
@@ -930,12 +1028,23 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
         )}
         <Container maxWidth="100rem" className="wui-tool-shell">
           <div className="wc-row wc-top">
-            {zh ? <ComposerIntro zh /> : <ComposerIntro />}
+            <ComposerIntro zh={zh} playground={solo} />
             <Button variant="ghost" lang={zh ? "en" : "zh"} onClick={switchLanguage}>
               {t.switchLanguage}
             </Button>
           </div>
-          {mode === "design" && (
+          {solo && (
+            <CommandPalette
+              id="composer-components"
+              open={commands}
+              onOpenChange={setCommands}
+              label={p.choose}
+              placeholder={p.search}
+              emptyText={p.empty}
+              items={pickItems}
+            />
+          )}
+          {mode === "design" && !solo && (
             <CommandPalette
               id="composer-commands"
               open={commands}
@@ -966,111 +1075,142 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               ]}
             />
           )}
-          <fieldset className="wc-row wc-docbar">
-            <legend className="wc-visually-hidden">{f.menuLabel}</legend>
-            <label className="wc-visually-hidden" htmlFor="wc-name">
-              {f.name}
-            </label>
-            <Input
-              id="wc-name"
-              className="wc-name"
-              value={nameDraft}
-              maxLength={120}
-              disabled={!ready}
-              onValueChange={setNameDraft}
-              onBlur={rename}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  rename();
-                } else if (e.key === "Escape") {
-                  e.preventDefault();
-                  setNameDraft(name);
-                }
-              }}
-            />
-            <Menu>
-              <MenuTrigger asChild>
-                <Button variant="outline" disabled={!ready}>
-                  {f.menu} <span aria-hidden="true">▾</span>
-                </Button>
-              </MenuTrigger>
-              <MenuContent aria-label={f.menuLabel} className="wc-docmenu">
-                <MenuItem onSelect={() => startNew()}>{f.newBlank}</MenuItem>
-                {templateList(locale).map((item) => (
-                  <MenuItem key={item.name} onSelect={() => startNew(item.name)}>
-                    {format(f.newFrom, { title: item.title })}
-                  </MenuItem>
-                ))}
-                <MenuItem
-                  onSelect={() =>
-                    create(
-                      { ...design, name: format(f.copyName, { name: design.name }) },
-                      f.created,
-                    )
-                  }
-                >
-                  {f.duplicate}
-                </MenuItem>
-                <MenuItem onSelect={() => setThemeOpen(true)}>{f.theme}</MenuItem>
-                <MenuSeparator />
-                <MenuItem onSelect={downloadFile}>{f.download}</MenuItem>
-                <MenuItem onSelect={() => picker.current?.click()}>{f.upload}</MenuItem>
-                <MenuItem onSelect={() => void share()}>{f.share}</MenuItem>
-                <MenuItem disabled={!docId} onSelect={() => setConfirmDelete(true)}>
-                  {f.remove}
-                </MenuItem>
-                {entries.length > 0 && <MenuSeparator />}
-                {entries.length > 0 && <MenuLabel>{f.open}</MenuLabel>}
-                {entries.map((entry) =>
-                  entry.name !== undefined ? (
-                    <MenuRadioItem
-                      key={entry.id}
-                      value={entry.id}
-                      checked={entry.id === docId}
-                      onSelect={() => switchTo(entry)}
-                    >
-                      {entry.name}
-                    </MenuRadioItem>
-                  ) : (
-                    <MenuItem
-                      key={entry.id}
-                      onSelect={() => save(entry.text, `${entry.id}.json`, "application/json")}
-                    >
-                      {format(f.broken, { id: entry.id })}
-                    </MenuItem>
-                  ),
-                )}
-              </MenuContent>
-            </Menu>
-            {ready && (
-              <span className="wc-save" data-state={saving}>
-                {saveText}
+          {solo && (
+            <div className="wc-row wc-docbar">
+              <span className="wc-label" aria-hidden="true">
+                {p.component}
               </span>
-            )}
-            {saving === "link" && store.current && (
-              <Button variant="soft" onClick={saveLinkCopy}>
-                {f.saveCopy}
+              <Button
+                variant="outline"
+                className="wc-solo-pick"
+                aria-haspopup="dialog"
+                aria-label={format(p.change, { component: picked })}
+                onClick={() => setCommands(true)}
+              >
+                {picked} {mode === "design" && <Kbd shortcut="mod+k" />}
               </Button>
-            )}
-            {trash && (
-              <Button variant="ghost" onClick={undoDelete}>
-                {f.undoDelete}
+              {pickedMarks.map((mark) => (
+                <Badge key={mark} variant="outline" size="sm">
+                  {mark}
+                </Badge>
+              ))}
+              <Button variant="soft" disabled={!ready} onClick={() => void openInComposer()}>
+                {p.openInComposer}
               </Button>
-            )}
-            <input
-              ref={picker}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(e) => {
-                const file = e.currentTarget.files?.[0];
-                e.currentTarget.value = "";
-                void importFile(file);
-              }}
-            />
-          </fieldset>
+              {ready && (
+                <span className="wc-save" data-state={saving}>
+                  {saveText}
+                </span>
+              )}
+            </div>
+          )}
+          {!solo && (
+            <fieldset className="wc-row wc-docbar">
+              <legend className="wc-visually-hidden">{f.menuLabel}</legend>
+              <label className="wc-visually-hidden" htmlFor="wc-name">
+                {f.name}
+              </label>
+              <Input
+                id="wc-name"
+                className="wc-name"
+                value={nameDraft}
+                maxLength={120}
+                disabled={!ready}
+                onValueChange={setNameDraft}
+                onBlur={rename}
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    rename();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setNameDraft(name);
+                  }
+                }}
+              />
+              <Menu>
+                <MenuTrigger asChild>
+                  <Button variant="outline" disabled={!ready}>
+                    {f.menu} <span aria-hidden="true">▾</span>
+                  </Button>
+                </MenuTrigger>
+                <MenuContent aria-label={f.menuLabel} className="wc-docmenu">
+                  <MenuItem onSelect={() => startNew()}>{f.newBlank}</MenuItem>
+                  {templateList(locale).map((item) => (
+                    <MenuItem key={item.name} onSelect={() => startNew(item.name)}>
+                      {format(f.newFrom, { title: item.title })}
+                    </MenuItem>
+                  ))}
+                  <MenuItem
+                    onSelect={() =>
+                      create(
+                        { ...design, name: format(f.copyName, { name: design.name }) },
+                        f.created,
+                      )
+                    }
+                  >
+                    {f.duplicate}
+                  </MenuItem>
+                  <MenuItem onSelect={() => setThemeOpen(true)}>{f.theme}</MenuItem>
+                  <MenuSeparator />
+                  <MenuItem onSelect={downloadFile}>{f.download}</MenuItem>
+                  <MenuItem onSelect={() => picker.current?.click()}>{f.upload}</MenuItem>
+                  <MenuItem onSelect={() => void share()}>{f.share}</MenuItem>
+                  <MenuItem disabled={!docId} onSelect={() => setConfirmDelete(true)}>
+                    {f.remove}
+                  </MenuItem>
+                  {entries.length > 0 && <MenuSeparator />}
+                  {entries.length > 0 && <MenuLabel>{f.open}</MenuLabel>}
+                  {entries.map((entry) =>
+                    entry.name !== undefined ? (
+                      <MenuRadioItem
+                        key={entry.id}
+                        value={entry.id}
+                        checked={entry.id === docId}
+                        onSelect={() => switchTo(entry)}
+                      >
+                        {entry.name}
+                      </MenuRadioItem>
+                    ) : (
+                      <MenuItem
+                        key={entry.id}
+                        onSelect={() => save(entry.text, `${entry.id}.json`, "application/json")}
+                      >
+                        {format(f.broken, { id: entry.id })}
+                      </MenuItem>
+                    ),
+                  )}
+                </MenuContent>
+              </Menu>
+              {ready && (
+                <span className="wc-save" data-state={saving}>
+                  {saveText}
+                </span>
+              )}
+              {saving === "link" && store.current && (
+                <Button variant="soft" onClick={saveLinkCopy}>
+                  {f.saveCopy}
+                </Button>
+              )}
+              {trash && (
+                <Button variant="ghost" onClick={undoDelete}>
+                  {f.undoDelete}
+                </Button>
+              )}
+              <input
+                ref={picker}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  void importFile(file);
+                }}
+              />
+            </fieldset>
+          )}
           {fileIssues.length > 0 && (
             <div className="wc-refused" role="alert">
               <p>
@@ -1185,7 +1325,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
           </Dialog>
           <div className="wc-row wc-bar">
             <div className="wc-row">
-              {(Object.keys(modes) as Mode[]).map((key) => (
+              {shownModes.map((key) => (
                 <Button
                   key={key}
                   variant={key === mode ? "solid" : "ghost"}
@@ -1198,9 +1338,11 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
             </div>
             {mode === "design" && (
               <div className="wc-row">
-                <Button variant="ghost" onClick={() => setCommands(true)}>
-                  {t.commands} <Kbd shortcut="mod+k" />
-                </Button>
+                {!solo && (
+                  <Button variant="ghost" onClick={() => setCommands(true)}>
+                    {t.commands} <Kbd shortcut="mod+k" />
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   disabled={!state.past.length}
@@ -1215,12 +1357,18 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
                 >
                   {t.redo}
                 </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => commit([{ type: "load", doc: createDocument(locale) }])}
-                >
-                  {t.sample}
-                </Button>
+                {solo ? (
+                  <Button variant="outline" onClick={() => pickComponent(picked, false)}>
+                    {p.reset}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    onClick={() => commit([{ type: "load", doc: createDocument(locale) }])}
+                  >
+                    {t.sample}
+                  </Button>
+                )}
               </div>
             )}
             {(mode === "preview" || mode === "code") && (
@@ -1256,7 +1404,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               </div>
             )}
           </div>
-          {mode === "design" && (
+          {mode === "design" && !solo && (
             <div className="wc-row wc-actions" role="toolbar" aria-label={t.edit}>
               <Button variant="outline" onClick={() => copyButton(false)}>
                 {t.copy} <Kbd shortcut="mod+c" />
@@ -1367,7 +1515,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
           )}
           {mode === "design" && (
             <>
-              <p className="wc-hint">{t.designHint}</p>
+              <p className="wc-hint">{solo ? p.hint : t.designHint}</p>
               <Workbench
                 editor={state}
                 selection={selection}
@@ -1375,6 +1523,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
                 view={view}
                 themed={!!themed}
                 marked={marked}
+                solo={solo}
                 onView={(next, note) => {
                   setView((last) => ({ ...last, ...next }));
                   if (note) notify(note);

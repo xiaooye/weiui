@@ -156,24 +156,71 @@ const complex = (value: unknown) =>
   !(value instanceof Date) &&
   (!Array.isArray(value) || value.some((each) => typeof each === "object" && each !== null));
 
+const PROPERTY = /^[a-z][a-z-]*$/;
+const DECLARED = /^[\w %().*,+-]+$/;
+/**
+ * A plan's `style` as an attribute's text (`inline-size: 100%; flex: 1 1 0`). Its declarations come
+ * from `layoutStyle`, over spacing units and percentages only; checked again here all the same.
+ */
+export function cssText(style: Readonly<Record<string, string>>): string {
+  return Object.entries(style)
+    .map(([property, value]) => {
+      if (!PROPERTY.test(property) || !DECLARED.test(value))
+        throw new Error(`Invalid style: ${property}`);
+      return `${property}: ${value}`;
+    })
+    .join("; ");
+}
+
+/** A plan's `style` as React's: `inline-size` → `inlineSize`. */
+export function reactStyle(style: Readonly<Record<string, string>>): Record<string, string> {
+  cssText(style);
+  return Object.fromEntries(
+    Object.entries(style).map(([property, value]) => [
+      property.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+      value,
+    ]),
+  );
+}
+
 /** A plan as Elements markup: its HTML, and the properties to set on the element of each id. */
 export function markupOf(plan: PlanNode): Printed {
+  // A node whose style goes around it is written inside a `<div>` that holds the style.
   const convert = (child: PlanChild): Child => {
+    if (typeof child === "string" || child.style === undefined || !child.wrapper)
+      return place(child);
+    return tag("div", { style: cssText(child.style) }, place(child, true));
+  };
+  /**
+   * The node's own markup, its style on its box: a family's element, which carries the family's
+   * classes; for a family whose element holds its own (`<wui-button>`'s `<button>`), that one,
+   * the element around it boxless (`display: contents`), as the other runtimes have no element
+   * there; a part's element; the tag of a family written as HTML.
+   */
+  const place = (child: PlanChild, around = false): Child => {
     if (typeof child === "string") return child;
+    const css = child.style === undefined || around ? undefined : cssText(child.style);
     // Elements has no `asChild`: an element of one family is never another's part (a button
     // marked `data-part` is no wui-button's own). The part is written as itself, holding what its
     // one child holds; a part that has no element of its own (a tooltip's trigger) is given that
     // child's own element, as a plain tag.
     const only = child.children[0];
+    const visual = anatomies[child.family]?.visual !== undefined;
     if (child.merge && child.part !== undefined && typeof only === "object") {
       const held = only.children.map(convert);
       const own = anatomies[only.family]?.own;
       const props = Object.fromEntries(
         Object.entries(child.props).map(([key, value]) => [key, nativeOf(value)]),
       ) as Props;
+      // The one child is the part's element: its style is that element's.
+      const style = only.style === undefined ? css : cssText(only.style);
       return child.merge === "child" && own
-        ? part(child.part, props, tag(own.tag, { ...own.attrs }, ...held))
-        : part(child.part, props, ...held);
+        ? part(
+            child.part,
+            props,
+            tag(own.tag, { ...own.attrs, ...(style ? { style } : {}) }, ...held),
+          )
+        : part(child.part, style ? { ...props, $host: { style } } : props, ...held);
     }
     const props: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(child.props)) props[key] = nativeOf(value);
@@ -204,15 +251,28 @@ export function markupOf(plan: PlanNode): Printed {
       }
       run.list.push(convert(each));
     }
+    const own = child.part === undefined && anatomy?.own !== undefined;
+    const host: Record<string, string> = {};
+    if (css !== undefined) {
+      if (visual || own) props.style = css;
+      if (own) host.style = "display: contents";
+      else if (!visual) host.style = css;
+    }
     const given = { ...props, ...(slots ? { $slots: slots } : {}) } as Props;
-    if (child.part !== undefined) return part(child.part, given, ...children);
+    if (child.part !== undefined)
+      return part(
+        child.part,
+        Object.keys(host).length ? { ...given, $host: host } : given,
+        ...children,
+      );
     // Complex values are set as properties, on the element of the design node's id.
     const set = Object.entries(props).some(
       ([key, value]) => anatomy?.properties.includes(key) || complex(value),
     );
+    if (set && child.id !== undefined) host.id = child.id;
     return family(
       child.family,
-      set && child.id !== undefined ? ({ ...given, $host: { id: child.id } } as Props) : given,
+      Object.keys(host).length ? ({ ...given, $host: host } as Props) : given,
       ...children,
     );
   };

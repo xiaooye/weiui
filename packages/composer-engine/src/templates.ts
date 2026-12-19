@@ -1,3 +1,4 @@
+import type { GenLayout } from "@weiui/genui/layout";
 import type { Component, Value } from "./catalog.js";
 import { createDocument, type Document, DocumentError, type Language } from "./document.js";
 import { type Command, edit, openEditor, refuse } from "./editor.js";
@@ -15,6 +16,8 @@ interface Spec {
   readonly props?: Readonly<Record<string, Value | Words>>;
   readonly text?: Words;
   readonly children?: readonly Spec[];
+  /** Written with the editor's layout command, once the node is placed. */
+  readonly layout?: GenLayout;
 }
 interface Template {
   readonly title: Words;
@@ -43,48 +46,65 @@ const card = (title: Words, children: readonly Spec[], footer?: readonly Spec[])
   ],
 });
 
+/** As wide as its column up to 400px (100 spacing units), centred in it: a form standing alone. */
+const narrow = (spec: Spec): Spec => ({
+  ...spec,
+  layout: { width: "100%", maxWidth: 100, align: "center" },
+});
+
 const TEMPLATES = {
   login: {
     title: w("Sign in", "登录"),
     description: w("An email and password form in a card.", "卡片里的邮箱和密码表单。"),
     nodes: [
-      card(
-        w("Sign in", "登录"),
-        [
-          { component: "Text", props: { color: "muted" }, text: w("Welcome back.", "欢迎回来。") },
-          field("email", w("Email", "邮箱"), {
-            component: "Input",
-            props: { type: "email", name: "email", required: true, placeholder: "you@example.com" },
-          }),
-          field("password", w("Password", "密码"), {
-            component: "Input",
-            props: { type: "password", name: "password", required: true, revealable: true },
-          }),
-          {
-            component: "Checkbox",
-            id: "remember",
-            props: { name: "remember", label: w("Remember me", "记住我") },
-          },
-        ],
-        [
-          {
-            component: "Stack",
-            props: { gap: 2 },
-            children: [
-              {
-                component: "Button",
-                id: "submit",
-                props: { type: "submit", fullWidth: true },
-                text: w("Sign in", "登录"),
+      narrow(
+        card(
+          w("Sign in", "登录"),
+          [
+            {
+              component: "Text",
+              props: { color: "muted" },
+              text: w("Welcome back.", "欢迎回来。"),
+            },
+            field("email", w("Email", "邮箱"), {
+              component: "Input",
+              props: {
+                type: "email",
+                name: "email",
+                required: true,
+                placeholder: "you@example.com",
               },
-              {
-                component: "Link",
-                props: { href: "https://example.com/reset-password" },
-                text: w("Forgot your password?", "忘记密码？"),
-              },
-            ],
-          },
-        ],
+            }),
+            field("password", w("Password", "密码"), {
+              component: "Input",
+              props: { type: "password", name: "password", required: true, revealable: true },
+            }),
+            {
+              component: "Checkbox",
+              id: "remember",
+              props: { name: "remember", label: w("Remember me", "记住我") },
+            },
+          ],
+          [
+            {
+              component: "Stack",
+              props: { gap: 2 },
+              children: [
+                {
+                  component: "Button",
+                  id: "submit",
+                  props: { type: "submit", fullWidth: true },
+                  text: w("Sign in", "登录"),
+                },
+                {
+                  component: "Link",
+                  props: { href: "https://example.com/reset-password" },
+                  text: w("Forgot your password?", "忘记密码？"),
+                },
+              ],
+            },
+          ],
+        ),
       ),
     ],
   },
@@ -255,6 +275,7 @@ export function templateCommands(name: TemplateName, locale: Language, root = "r
       ...(Object.keys(props).length ? { props } : {}),
       ...(spec.text ? { text: spec.text[locale] } : {}),
     });
+    if (spec.layout) commands.push({ type: "layout", id, layout: spec.layout });
     for (const [at, child] of (spec.children ?? []).entries()) add(child, id, at);
   };
   for (const [index, spec] of TEMPLATES[name].nodes.entries()) add(spec, root, index);

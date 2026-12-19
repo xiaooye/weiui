@@ -132,6 +132,22 @@ export function freshId(taken: ReadonlySet<string>, random: () => string): strin
   }
 }
 
+/**
+ * Stores `design` as a new record and marks it the one to open, so the Composer opens it on its next
+ * load (the playground's "Open in Composer"). No record already stored is touched.
+ */
+export function adoptDesign(
+  storage: StorageLike,
+  design: Design,
+  random: () => string,
+): { ok: true; id: string } | { ok: false; reason: StoreFailure } {
+  const id = freshId(new Set(listDesigns(storage).map((entry) => entry.id)), random);
+  const result = saveDesign(storage, id, design);
+  if (!result.ok) return result;
+  setOpen(storage, id);
+  return { ok: true, id };
+}
+
 /** Same name, theme and document: the same design, whatever its text. */
 export function sameDesign(a: Design, b: Design): boolean {
   return (

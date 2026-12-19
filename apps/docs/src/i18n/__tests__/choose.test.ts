@@ -25,7 +25,14 @@ describe("choosing a language by hand", () => {
   });
 
   it("leaves a page that exists in one language where it is", () => {
-    expect(answer("?to=zh&from=%2Fplayground").location).toBe("/playground");
+    expect(answer("?to=zh&from=%2Fllms.txt").location).toBe("/llms.txt");
+  });
+
+  it("takes a tool with a language prefix there, its query kept", () => {
+    expect(answer("?to=zh&from=%2Fplayground%3Fcomponent%3DDialog").location).toBe(
+      "/zh/playground?component=Dialog",
+    );
+    expect(answer("?to=en&from=%2Fzh%2Fcomposer").location).toBe("/composer");
   });
 
   it("does not mark the cookie Secure on plain HTTP, where a browser would drop it", () => {

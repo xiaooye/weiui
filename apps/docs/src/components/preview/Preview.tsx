@@ -19,7 +19,9 @@ import {
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { useLocale, useMessages } from "../../i18n/client";
+import { localizePath } from "../../i18n/config";
 import { format } from "../../i18n/index";
+import { playgroundHref } from "../../lib/playground";
 import { PreviewFrame } from "./PreviewFrame";
 
 export interface PreviewProps {
@@ -42,9 +44,10 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   const t = messages.preview;
 
   const locale = useLocale();
-  const composerHref =
+  // The Composer's catalog holds it: the playground opens on it.
+  const playground =
     component && composable.includes(component)
-      ? `${locale === "zh" ? "/zh" : ""}/composer?add=${encodeURIComponent(component)}`
+      ? localizePath(playgroundHref(component), locale)
       : undefined;
 
   const onCopy = async () => {
@@ -136,9 +139,9 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 </TooltipContent>
               </Tooltip>
             )}
-            {composerHref ? (
-              <Link href={composerHref} className="wui-preview__edit-link">
-                {t.editInComposer} <span aria-hidden="true">→</span>
+            {playground ? (
+              <Link href={playground} className="wui-preview__edit-link">
+                {t.openInPlayground} <span aria-hidden="true">→</span>
               </Link>
             ) : null}
           </Stack>

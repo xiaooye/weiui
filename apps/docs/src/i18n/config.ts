@@ -70,7 +70,7 @@ export function isLocalizedDocument(route: string): boolean {
 }
 
 /** The tools that have a prefixed address in every language. The others are English only. */
-export const LOCALIZED_TOOLS: readonly string[] = ["/themes"];
+export const LOCALIZED_TOOLS: readonly string[] = ["/composer", "/playground", "/themes"];
 
 /**
  * The pages that exist in every language: the documentation and the registered tools

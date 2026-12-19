@@ -422,6 +422,7 @@ export const render = {
         as: "defaultValue",
       },
     },
+    wrapper: true,
   },
   "Combobox.item": {
     family: "AutoComplete",
@@ -438,6 +439,7 @@ export const render = {
         as: "defaultInputValue",
       },
     },
+    wrapper: true,
   },
   "AutoComplete.item": {
     family: "AutoComplete",
@@ -454,6 +456,7 @@ export const render = {
         as: "defaultValue",
       },
     },
+    wrapper: true,
   },
   "MultiSelect.item": {
     family: "MultiSelect",
@@ -473,6 +476,7 @@ export const render = {
         as: "defaultTargetValues",
       },
     },
+    wrapper: true,
   },
   "Transfer.item": {
     family: "Transfer",
@@ -489,6 +493,7 @@ export const render = {
         as: "defaultSelectedIds",
       },
     },
+    wrapper: true,
   },
   "TreeView.item": {
     family: "TreeView",
@@ -511,6 +516,7 @@ export const render = {
     defaults: {
       variant: "popover",
     },
+    wrapper: true,
   },
   Rating: {
     family: "Rating",
@@ -520,6 +526,7 @@ export const render = {
         as: "defaultValue",
       },
     },
+    wrapper: true,
   },
   Calendar: {
     family: "Calendar",
@@ -529,6 +536,7 @@ export const render = {
         as: "defaultValue",
       },
     },
+    wrapper: true,
   },
   DatePicker: {
     family: "DatePicker",
@@ -543,6 +551,7 @@ export const render = {
       firstDayOfWeek: 0,
       monthChoice: false,
     },
+    wrapper: true,
   },
   Pagination: {
     family: "Pagination",
@@ -555,6 +564,7 @@ export const render = {
         as: "defaultPage",
       },
     },
+    wrapper: true,
   },
   Stepper: {
     family: "Step",
@@ -588,6 +598,7 @@ export const render = {
         as: "defaultSizes",
       },
     },
+    wrapper: true,
   },
   "Splitter.panel": {
     family: "Splitter",
@@ -607,12 +618,14 @@ export const render = {
         as: "defaultOpen",
       },
     },
+    wrapper: true,
   },
   "Dialog.trigger": {
     family: "Dialog",
     marker: "trigger",
     export: "DialogTrigger",
     merge: "asChild",
+    wrapper: true,
   },
   "Dialog.content": {
     family: "Dialog",
@@ -645,12 +658,14 @@ export const render = {
         as: "defaultOpen",
       },
     },
+    wrapper: true,
   },
   "Drawer.trigger": {
     family: "Drawer",
     marker: "trigger",
     export: "DrawerTrigger",
     merge: "asChild",
+    wrapper: true,
   },
   "Drawer.content": {
     family: "Drawer",
@@ -681,12 +696,14 @@ export const render = {
       offset: 8,
       collisionPadding: 8,
     },
+    wrapper: true,
   },
   "Popover.trigger": {
     family: "Popover",
     marker: "trigger",
     export: "PopoverTrigger",
     merge: "asChild",
+    wrapper: true,
   },
   "Popover.content": {
     family: "Popover",
@@ -724,12 +741,14 @@ export const render = {
       align: "center",
       offset: 8,
     },
+    wrapper: true,
   },
   "Tooltip.trigger": {
     family: "Tooltip",
     marker: "trigger",
     export: "TooltipTrigger",
     merge: "child",
+    wrapper: true,
   },
   "Tooltip.content": {
     family: "Tooltip",
@@ -749,12 +768,14 @@ export const render = {
       align: "start",
       offset: 4,
     },
+    wrapper: true,
   },
   "Menu.trigger": {
     family: "Menu",
     marker: "trigger",
     export: "MenuTrigger",
     merge: "asChild",
+    wrapper: true,
   },
   "Menu.content": {
     family: "Menu",
@@ -829,10 +850,12 @@ export const render = {
   TooltipProvider: {
     family: "TooltipProvider",
     export: "TooltipProvider",
+    wrapper: true,
   },
   Portal: {
     family: "Portal",
     export: "Portal",
+    wrapper: true,
   },
   Breadcrumb: {
     family: "Breadcrumb",
@@ -1012,6 +1035,7 @@ export const render = {
   PromptAttachments: {
     family: "PromptAttachments",
     export: "PromptAttachments",
+    wrapper: true,
   },
   MessageList: {
     family: "MessageList",
@@ -1112,6 +1136,7 @@ export const render = {
   Citations: {
     family: "Citations",
     export: "Citations",
+    wrapper: true,
   },
   "Citations.source": {
     family: "Citations",
@@ -1164,11 +1189,13 @@ export const render = {
     family: "Editor",
     export: "Editor",
     runtimes: ["react"],
+    wrapper: true,
   },
   DataTable: {
     family: "DataTable",
     export: "DataTable",
     runtimes: ["react"],
+    wrapper: true,
   },
   Chart: {
     family: "Chart",
@@ -1179,6 +1206,7 @@ export const render = {
       },
     },
     runtimes: ["react"],
+    wrapper: true,
   },
 } as const;
 export const excluded = {

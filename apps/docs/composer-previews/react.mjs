@@ -1,3 +1,4 @@
+import { reactStyle } from "@weiui/composer-engine/catalog";
 import { createElement, Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import { later, parts } from "../src/generated/composer/react";
@@ -10,12 +11,16 @@ function slot(list) {
 
 function view(node, key) {
   if (typeof node === "string") return node;
-  const props = { key };
+  // The node's layout: on its component, or on a div around one that has no box to take it.
+  const style = node.style === undefined ? undefined : reactStyle(node.style);
+  const around = style !== undefined && node.wrapper === true;
+  const props = around ? {} : { key, ...(style ? { style } : {}) };
   for (const [name, value] of Object.entries(node.props)) props[name] = native(value);
   for (const [name, list] of Object.entries(node.slots ?? {})) props[name] = slot(list);
   // A part whose one child takes its element (an overlay's trigger and its Button).
   if (node.merge === "asChild") props.asChild = true;
-  return createElement(parts[node.export], props, ...node.children.map(view));
+  const drawn = createElement(parts[node.export], props, ...node.children.map(view));
+  return around ? createElement("div", { key, style }, drawn) : drawn;
 }
 
 /** Every export a plan names. */
