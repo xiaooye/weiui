@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1dd8f79220e79eaf
+// @generated 5566875f241c8566
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -82,6 +82,7 @@ export interface SidebarItemProps
   child?: Snippet<[{ props: Record<string, unknown> }]>;
 }
 
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
 export interface SidebarGroupProps extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
   /** The content. */
   children?: Snippet;
@@ -92,6 +93,7 @@ export interface SidebarGroupProps extends Omit<SvelteHTMLElements["div"], "chil
   child?: Snippet<[{ props: Record<string, unknown> }]>;
 }
 
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
 export interface SidebarGroupLabelProps
   extends Omit<SvelteHTMLElements["div"], "children" | "child"> {
   /** The content. */

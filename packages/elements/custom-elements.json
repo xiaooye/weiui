@@ -9742,7 +9742,7 @@
         {
           "kind": "class",
           "name": "WuiSidebarElement",
-          "description": "Sidebar, upgraded in place. Parts: `data-part=\"header\"` (SidebarHeader), `data-part=\"content\"` (SidebarContent), `data-part=\"footer\"` (SidebarFooter), `data-part=\"trigger\"` (SidebarTrigger), `data-part=\"item\"` (SidebarItem), `data-part=\"group\"` (SidebarGroup), `data-part=\"group-label\"` (SidebarGroupLabel).",
+          "description": "Sidebar, upgraded in place. Parts: `data-part=\"header\"` (SidebarHeader), `data-part=\"content\"` (SidebarContent), `data-part=\"footer\"` (SidebarFooter), `data-part=\"trigger\"` (SidebarTrigger), `data-part=\"item\"` (SidebarItem), `data-part=\"group\"` (SidebarGroup), `data-part=\"groupLabel\"` (SidebarGroupLabel).",
           "tagName": "wui-sidebar",
           "customElement": true,
           "superclass": {

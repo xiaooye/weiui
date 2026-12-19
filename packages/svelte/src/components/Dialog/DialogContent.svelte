@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 60c8a40645914b88 -->
+<!-- @generated 8f900e9ded35b34d -->
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
@@ -37,7 +37,7 @@ useOutsidePress(
   () => onInteractOutside,
 );
 useFocusMoves({
-  open: () => root.controller.isOpen(),
+  open: () => topLayer.known && root.controller.isOpen(),
   content: () => contentElement,
   layer: () => ({
     modal: root.controller.isModal(),

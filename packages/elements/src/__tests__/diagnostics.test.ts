@@ -69,6 +69,32 @@ describe("diagnostics in development", () => {
     expect(reported()).toEqual(["[WeiUI WUI102] "]);
   });
 
+  it("an open dialog closed before its check runs is checked when it opens again", async () => {
+    const container = mount(
+      `<wui-dialog open><button data-part="trigger" type="button">Open</button>
+        <dialog data-part="content"><p>Body</p>
+          <button data-part="close" type="button">Close</button></dialog></wui-dialog>`,
+    );
+    // Closed in the same task it opened in: not checked as it is then, closed and unnamed.
+    (container.querySelector('[data-part="close"]') as HTMLElement).click();
+    await flush();
+    expect(reported()).toEqual([]);
+    (container.querySelector('[data-part="trigger"]') as HTMLElement).click();
+    await flush();
+    expect(reported()).toEqual(["[WeiUI WUI102] "]);
+  });
+
+  it("a dialog with a title, open at first and closed before its check runs, reports nothing", async () => {
+    const container = mount(
+      `<wui-dialog open><button data-part="trigger" type="button">Open</button>
+        <dialog data-part="content"><h2 data-part="title">Rename</h2>
+          <button data-part="close" type="button">Close</button></dialog></wui-dialog>`,
+    );
+    (container.querySelector('[data-part="close"]') as HTMLElement).click();
+    await flush();
+    expect(reported()).toEqual([]);
+  });
+
   it("a dialog with a title reports nothing", async () => {
     mount(
       `<wui-dialog open><button data-part="trigger" type="button">Open</button>

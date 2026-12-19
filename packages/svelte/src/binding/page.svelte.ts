@@ -310,17 +310,29 @@ export function useSync<Value>(value: () => Value, sync: (value: Value) => unkno
 
 /**
  * Whether the browser shows an overlay in the top layer (a modal one, with `modal()`): known
- * once on the page, so the server, and hydration, render the fallback.
+ * once on the page, so the server, and hydration, render the fallback. `known` turns true once
+ * the page has taken it in: an overlay that moves then (off the fallback's place) has moved.
  */
-export function useTopLayer(modal: () => boolean): { readonly current: boolean } {
+export function useTopLayer(modal: () => boolean): {
+  readonly current: boolean;
+  readonly known: boolean;
+} {
   let native = $state(false);
+  let known = $state(false);
   $effect(() => {
     const support = layerSupport(document);
     native = modal() ? support.modal : support.popover;
+    // Known once the page has taken that in: an overlay moved off the fallback's place is moved.
+    void tick().then(() => {
+      known = true;
+    });
   });
   return {
     get current() {
       return native;
+    },
+    get known() {
+      return known;
     },
   };
 }

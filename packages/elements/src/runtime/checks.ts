@@ -27,8 +27,9 @@ export function checks(s: State, n: Inst, spec: { c: PartChecks; f?: 1 }): Run {
   return {
     after() {
       const element = (spec.f ? n.f : n.o) ?? n.o ?? n.e;
+      const rendered = () => n.d.when === undefined || Boolean(n.d.when(new X(s, n)));
       // A part that is not rendered now (a closed dialog's content) is checked once it is.
-      if (element === seen || (n.d.when !== undefined && !n.d.when(new X(s, n)))) return;
+      if (element === seen || !rendered()) return;
       seen = element;
       // The condition is written here, not in a helper: a production build then drops the check
       // and Core's code with it.
@@ -36,6 +37,12 @@ export function checks(s: State, n: Inst, spec: { c: PartChecks; f?: 1 }): Run {
         if (process.env.NODE_ENV !== "production")
           // Once the parts around it have rendered too: a dialog's title names it in a later pass.
           queueMicrotask(() => {
+            // Closed again before this ran (a click in the same task): what it read then is a
+            // closed part's, its name taken off with the rest. Checked when it renders next.
+            if (!rendered()) {
+              if (seen === element) seen = null;
+              return;
+            }
             if (element.isConnected) diagnosePart(element, spec.c);
           });
       } catch (error) {

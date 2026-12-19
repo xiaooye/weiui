@@ -152,6 +152,12 @@ export function createMenuController(options: MenuOptions): MenuController {
   const ownsOpen = () => options.open?.() !== undefined;
   const isOpen = () => options.open?.() ?? store.getState().open;
   const state = () => (isOpen() ? "open" : "closed");
+  /*
+   * Open from the start is opening too: what an opening highlights waits for the items, which a
+   * runtime hands over after the controller is made (an open menu's first item takes focus as
+   * the page shows it, as it does on a click).
+   */
+  let highlightOnItems = isOpen() && options.highlightOnOpen === "first";
   /** The first or the last item that can be chosen, or -1. */
   const edge = (which: "first" | "last") =>
     which === "first" ? collection.nextEnabled(-1, 1) : collection.nextEnabled(-1, -1);
@@ -160,6 +166,7 @@ export function createMenuController(options: MenuOptions): MenuController {
   /** `from`: the item an opening highlights, when the way it was opened says. */
   const setOpen = (open: boolean, from?: "first" | "last") => {
     if (open === isOpen()) return;
+    highlightOnItems = false;
     const onOpen = from ?? (options.highlightOnOpen === "first" ? "first" : undefined);
     store.setState({
       // What the owner holds stays as the owner has it.
@@ -231,7 +238,14 @@ export function createMenuController(options: MenuOptions): MenuController {
   return {
     ...baseController(store),
     collection,
-    setItems: (items) => collection.setItems(items),
+    setItems: (items) => {
+      collection.setItems(items);
+      if (!highlightOnItems || !isOpen()) return;
+      const first = edge("first");
+      if (first < 0) return;
+      highlightOnItems = false;
+      if (store.getState().highlightedIndex === -1) highlight(first);
+    },
     open: () => setOpen(true),
     close: () => setOpen(false),
     toggle: () => setOpen(!isOpen()),
@@ -348,7 +362,11 @@ export function createMenuController(options: MenuOptions): MenuController {
       },
     }),
     getGroupProps: (key) => ({
-      attributes: { role: "group", "aria-labelledby": ids.part("label", key) },
+      attributes: {
+        ...semanticPart("menu", "group"),
+        role: "group",
+        "aria-labelledby": ids.part("label", key),
+      },
     }),
   };
 }

@@ -2482,9 +2482,10 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
           },
         ],
       },
-      "group-label": {
+      groupLabel: {
         name: "SidebarGroupLabel",
         tag: "div",
+        parent: "group",
         props: {},
         inner: [
           {

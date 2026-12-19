@@ -40,7 +40,16 @@ export interface SidebarController extends Controller<SidebarState> {
   getRootProps(): WeiDOMProps;
   /** The button that collapses and expands the sidebar. */
   getTriggerProps(): WeiDOMProps;
-  getGroupProps(): WeiDOMProps;
+  /** The sidebar's top block: a logo, a title, a search. Marks the part, nothing else. */
+  getHeaderProps(): WeiDOMProps;
+  /** The block that holds the groups and items, and keeps its own place when the page is long. */
+  getContentProps(): WeiDOMProps;
+  /** The sidebar's bottom block: an account, a version. Marks the part, nothing else. */
+  getFooterProps(): WeiDOMProps;
+  /** A group of items; with a `key`, labelled by the group label made with the same `key`. */
+  getGroupProps(key?: string | number): WeiDOMProps;
+  /** A group's heading; with a `key`, it names the group made with the same `key`. */
+  getGroupLabelProps(key?: string | number): WeiDOMProps;
   getItemProps(item?: SidebarItemOptions): WeiDOMProps;
 }
 
@@ -78,7 +87,23 @@ export function createSidebarController(options: SidebarOptions): SidebarControl
       },
       listeners: { click: toggle },
     }),
-    getGroupProps: () => ({ attributes: { ...semanticPart("sidebar", "group"), role: "group" } }),
+    getHeaderProps: () => ({ attributes: semanticPart("sidebar", "header") }),
+    getContentProps: () => ({ attributes: semanticPart("sidebar", "content") }),
+    getFooterProps: () => ({ attributes: semanticPart("sidebar", "footer") }),
+    getGroupProps: (key) => ({
+      attributes: {
+        ...semanticPart("sidebar", "group"),
+        role: "group",
+        // Only a group with a key has a label to point at: a dangling reference names nothing.
+        ...(key === undefined ? {} : { "aria-labelledby": ids.part("groupLabel", key) }),
+      },
+    }),
+    getGroupLabelProps: (key) => ({
+      attributes: {
+        ...semanticPart("sidebar", "groupLabel"),
+        ...(key === undefined ? {} : { id: ids.part("groupLabel", key) }),
+      },
+    }),
     getItemProps: ({ active = false, label } = {}) => {
       const attributes: Record<string, string> = {};
       // Only what the item has: an attribute it has not would erase the owner's own.

@@ -244,6 +244,19 @@ describe("disconnect", () => {
       .map(([, fixture]) => fixture.html)
       .join("")
       .replace("<wui-tooltip>", '<wui-tooltip open-delay="1000">');
+    /*
+     * What is open at first (a dialog, a popover, a menu) takes focus as it mounts, and each focus
+     * moves jsdom's own Selection, which then fires `selectionchange` from a `setTimeout(0)` of
+     * its own (`Selection-impl.js`, `_associateRange`): the test page's, never cleared, and no
+     * element's. Those are counted by where they come from and left out of the count below; every
+     * fixture still mounts as written (open ones open), and every other timer still counts.
+     */
+    let fromSelection = 0;
+    const pageTimeout = globalThis.setTimeout;
+    globalThis.setTimeout = ((...args: Parameters<typeof setTimeout>) => {
+      if (new Error().stack?.includes("Selection-impl")) fromSelection++;
+      return pageTimeout(...args);
+    }) as typeof setTimeout;
     const container = mount(html);
     expect(live.size).toBeGreaterThan(0);
     // A tooltip waiting out its delay: a timer pending.
@@ -254,10 +267,12 @@ describe("disconnect", () => {
     expect(vi.getTimerCount()).toBe(running + 1);
 
     container.remove();
+    globalThis.setTimeout = pageTimeout;
     prototype.addEventListener = addEventListener;
     prototype.removeEventListener = removeEventListener;
     expect([...live]).toEqual([]);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(fromSelection).toBeGreaterThan(0);
+    expect(vi.getTimerCount()).toBe(fromSelection);
 
     // No longer watching: a part added now is left as written.
     const menu = container.querySelector('wui-menu [data-part="content"]') as HTMLElement;

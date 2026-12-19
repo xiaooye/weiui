@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 88932ab24e9e87e7
+// @generated 8f3d0e87e15678e4
 import {
   createSidebarController,
   type SidebarController,
@@ -25,6 +25,8 @@ import { type BindingOf, bindController } from "../binding/use-core-controller";
 
 export const SidebarContext =
   /* @__PURE__ */ createContext<BindingOf<SidebarController>>("Sidebar");
+
+const SidebarGroupContext = /* @__PURE__ */ createContext<{ readonly key: string }>("SidebarGroup");
 
 export const Sidebar = /* @__PURE__ */ defineComponent({
   name: "WuiSidebar",
@@ -84,12 +86,14 @@ export const SidebarHeader = /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
+    const root = SidebarContext.use("SidebarHeader");
     return () => {
+      const controller = root.read();
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...attrs,
+        ...partProps(controller.getHeaderProps(), attrs),
         class: ["wui-sidebar__header", attrs.class],
       });
     };
@@ -108,12 +112,14 @@ export const SidebarContent = /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
+    const root = SidebarContext.use("SidebarContent");
     return () => {
+      const controller = root.read();
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...attrs,
+        ...partProps(controller.getContentProps(), attrs),
         class: ["wui-sidebar__content", attrs.class],
       });
     };
@@ -132,12 +138,14 @@ export const SidebarFooter = /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
+    const root = SidebarContext.use("SidebarFooter");
     return () => {
+      const controller = root.read();
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...attrs,
+        ...partProps(controller.getFooterProps(), attrs),
         class: ["wui-sidebar__footer", attrs.class],
       });
     };
@@ -226,6 +234,7 @@ export const SidebarItem = /* @__PURE__ */ defineComponent({
   },
 });
 
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
 export const SidebarGroup = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarGroup",
   inheritAttrs: false,
@@ -239,19 +248,27 @@ export const SidebarGroup = /* @__PURE__ */ defineComponent({
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
     const root = SidebarContext.use("SidebarGroup");
+    SidebarGroupContext.provide({
+      get key() {
+        return localKey.value;
+      },
+    });
+    const partId = useId();
+    const localKey = ref(partId);
     return () => {
       const controller = root.read();
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...partProps(controller.getGroupProps(), attrs),
+        ...partProps(controller.getGroupProps(localKey.value), attrs),
         class: ["wui-sidebar__group", attrs.class],
       });
     };
   },
 });
 
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
 export const SidebarGroupLabel = /* @__PURE__ */ defineComponent({
   name: "WuiSidebarGroupLabel",
   inheritAttrs: false,
@@ -264,12 +281,15 @@ export const SidebarGroupLabel = /* @__PURE__ */ defineComponent({
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
   setup(props, { attrs, slots }) {
+    const root = SidebarContext.use("SidebarGroupLabel");
+    const sidebarGroup = SidebarGroupContext.optional();
     return () => {
+      const controller = root.read();
       return ((ownProps) =>
         props.asChild
           ? asChild(slots.default?.(), ownProps)
           : h("div", ownProps, slots.default?.()))({
-        ...attrs,
+        ...partProps(controller.getGroupLabelProps(sidebarGroup?.key), attrs),
         class: ["wui-sidebar__group-label", attrs.class],
       });
     };

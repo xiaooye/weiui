@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated f424a22a1ee1abc1
+// @generated bfd05a49109ccd1e
 import {
   createMenuController,
   formatFor,
@@ -149,19 +149,27 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
   setup(props, { attrs, slots }) {
     const root = MenuContext.use("MenuContent");
     const content = ref<HTMLElement | null>(null);
+    // The top layer, known once on the page: the server, and hydration, render the content where it is written.
+    const native = ref(false);
+    const known = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = support.popover;
+      known.value = true;
+    });
     useOutsidePress(
       () => [content.value],
       root.controller,
       () => root.read().isOpen(),
     );
     useFocusFollowsHighlight(
-      () => root.read().isOpen(),
+      () => known.value && root.read().isOpen(),
       () => content.value,
       "menu",
       () => root.state.value,
     );
     useFocusMoves({
-      open: () => root.read().isOpen(),
+      open: () => known.value && root.read().isOpen(),
       content: () => content.value,
       enter: false,
       back: () => root.trigger.value,
@@ -173,12 +181,6 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
           align: root.align(),
           offset: root.offset(),
         }),
-    });
-    // The top layer, known once on the page: the server, and hydration, render the fallback.
-    const native = ref(false);
-    onMounted(() => {
-      const support = layerSupport(document);
-      native.value = support.popover;
     });
     return () => {
       const controller = root.read();
@@ -206,7 +208,11 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
             }),
           ]
         : [];
-      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
+      return h(
+        Teleport,
+        { to: props.to, disabled: props.inline || !known.value || native.value },
+        open,
+      );
     };
   },
 });

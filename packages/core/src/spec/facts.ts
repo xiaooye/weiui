@@ -57,6 +57,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "escape-closes-and-returns-focus",
       "close-button-returns-focus",
       "tab-stays-inside",
+      "open-initially",
     ],
   },
   Menu: {
@@ -78,6 +79,8 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "tab-closes-and-moves-on",
       "checkbox-item-toggles",
       "outside-press-closes",
+      "open-initially",
+      "open-initially-through-as-child",
     ],
   },
   Popover: {
@@ -89,6 +92,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "close-button-returns-focus",
       "trigger-toggles",
       "outside-press-closes-and-keeps-focus",
+      "open-initially",
     ],
   },
   Select: {
@@ -139,6 +143,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "focus-shows",
       "blur-hides",
       "escape-hides-and-keeps-focus",
+      "open-initially",
     ],
   },
   Alert: {
@@ -268,6 +273,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "close-button-returns-focus",
       "tab-stays-inside",
       "escape-closes-the-innermost-layer-first",
+      "open-initially",
     ],
   },
   Field: {

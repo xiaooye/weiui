@@ -103,17 +103,8 @@ Every component renders with `renderToString` and hydrates without a mismatch. I
 Vue's `useId()`, so they match on server and client; nothing touches `window` or `document` until
 the component is mounted.
 
-`DialogContent` is teleported to `body` by default (`to` changes it, `inline` keeps it in place).
-Vue's server renderer collects teleported markup in `ssrContext.teleports`, keyed by the target,
-for the page to place; teleporting to `body` cannot be hydrated, so on a page rendered on the
-server give the dialog a container of its own:
-
-```vue
-<DialogContent to="#overlays">…</DialogContent>
-```
-
-```ts
-const context = {};
-const html = await renderToString(app, context);
-// <div id="app">${html}</div><div id="overlays">${context.teleports["#overlays"] ?? ""}</div>
-```
+The open content of a `DialogContent`, `DrawerContent`, `MenuContent`, `TooltipContent` and
+`CommandPalette` is teleported to `to` (`body` by default; `inline` keeps it in place) only where
+the browser has no top layer, and only once it is mounted. The server, and the render that
+hydrates, keep it where it is written, so an overlay open at first (`defaultOpen`) hydrates on any
+page, whatever `to` is; the page places nothing for it.

@@ -37,6 +37,17 @@ export const fixtureContracts = {
   tabs: 'Horizontal tabs with automatic activation: a tab list named "Account" with tabs "Profile" (selected), "Password", "Billing" (disabled), "Notifications"; each panel holds only the text "<Tab> panel" (e.g. "Profile panel").',
   tooltip:
     'A button "Save" with the tooltip "Save changes", shown with no delay and drawn with its arrow (the arrow part, which says nothing), then a button "Other".',
+  // Open at first: what opens the overlay is the component's own `defaultOpen`, nothing the user did.
+  "dialog-open-initially":
+    'As `dialog`, but open at first (`defaultOpen`): a button "Edit profile" and its modal dialog titled "Edit profile", described "Change your name, then save.", holding a text field "Name" and a button "Cancel" that closes it.',
+  "popover-open-initially":
+    'As `popover`, but open at first (`defaultOpen`): a button "Settings" and its non-modal popover (a dialog) named "Display settings", holding a text field "Width" and a button "Done" that closes it. After the trigger, outside the popover, a button "Elsewhere".',
+  "menu-open-initially":
+    'A menu button "Actions", open at first (`defaultOpen`), whose menu holds the items "Copy" and "Paste". After the button, a status (role "status") reading "Last action: none" until an item is chosen, then "Last action: <item>".',
+  "menu-open-initially-as-child":
+    "As `menu-open-initially`, but the menu button is the runtime's own Button component standing in for the trigger's element, the trigger's props merged onto it: React's and Vue's `asChild`, Svelte's `child` snippet. Elements has no such merge (a part renders its own element, and a `wui-button` inside the trigger's button would nest buttons): there the trigger's own button, as in `menu-open-initially`.",
+  "tooltip-open-initially":
+    'A button "Save" with the tooltip "Save changes", shown at first (`defaultOpen`), then a button "Other".',
   ...pickersFixtureContracts,
   ...collectionsFixtureContracts,
   ...fieldsFixtureContracts,

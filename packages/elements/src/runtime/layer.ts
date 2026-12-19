@@ -131,12 +131,12 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
         hide = show(content, options);
         if (active instanceof HTMLElement && s.h.ownerDocument.activeElement !== active)
           active.focus();
-        move(x, true, first, content, shown, origin);
+        move(x, true, content, shown, origin);
         return;
       }
       hide?.();
       hide = undefined;
-      move(x, false, first, content, shown);
+      move(x, false, content, shown);
     },
     dispose() {
       hide?.();

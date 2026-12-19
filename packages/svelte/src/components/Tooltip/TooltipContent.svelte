@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/tooltip.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 45427d6cee72af3b -->
+<!-- @generated 2e9db0dc793d9d09 -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { attachment, partProps } from "../../binding/core.svelte.ts";
@@ -22,7 +22,7 @@ let contentElement: HTMLElement | null = $state(null);
 const topLayer = useTopLayer(() => false);
 const target = $derived(inline || topLayer.current ? undefined : to);
 useOverlayLayer(
-  () => root.controller.isOpen(),
+  () => topLayer.known && root.controller.isOpen(),
   () => contentElement,
   () => ({ anchored: true, side: root.side, align: root.align, offset: root.offset }),
   showOverlay,

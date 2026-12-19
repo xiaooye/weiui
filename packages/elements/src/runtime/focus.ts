@@ -56,7 +56,7 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
       if (open !== was) {
         const first = was === undefined;
         was = open;
-        if (!first || open) move(x, open, first, own, own);
+        if (!first || open) move(x, open, own, own);
       }
     },
     dispose() {

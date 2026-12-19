@@ -83,7 +83,7 @@ Attributes you set fall through onto the part's own element and win over WeiUI's
 
 ## Server rendering
 
-Every component renders with `renderToString` and hydrates without a mismatch: IDs come from Vue's `useId()`, and nothing touches `window` or `document` until the component is mounted. `DialogContent` is teleported to `body` by default (`to` changes it, `inline` keeps it in place); teleporting to `body` cannot be hydrated, so on a page rendered on the server give the dialog a container of its own: `<DialogContent to="#overlays">`, and place `context.teleports["#overlays"]` from the server renderer into that element.
+Every component renders with `renderToString` and hydrates without a mismatch: IDs come from Vue's `useId()`, and nothing touches `window` or `document` until the component is mounted. The open content of a `DialogContent`, `DrawerContent`, `MenuContent`, `TooltipContent` and `CommandPalette` is teleported to `to` (`body` by default; `inline` keeps it in place) only where the browser has no top layer, and only once it is mounted. The server, and the render that hydrates, keep it where it is written, so an overlay that is open at first (`defaultOpen`) hydrates on any page, whatever `to` is; the page places nothing for it.
 
 ## Next
 

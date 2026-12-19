@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 85e27170421d91cb -->
+<!-- @generated 3defadb7747c2123 -->
 <script lang="ts">
 import { showOverlay } from "@weiui/core";
 import { Collection } from "../../binding/collection.svelte.ts";
@@ -37,13 +37,13 @@ useOutsidePress(
   () => root.controller.isOpen(),
 );
 useFocusFollowsHighlight(
-  () => root.controller.isOpen(),
+  () => topLayer.known && root.controller.isOpen(),
   () => contentElement,
   "menu",
   () => root.state,
 );
 useFocusMoves({
-  open: () => root.controller.isOpen(),
+  open: () => topLayer.known && root.controller.isOpen(),
   content: () => contentElement,
   enter: false,
   back: () => root.triggerElement,

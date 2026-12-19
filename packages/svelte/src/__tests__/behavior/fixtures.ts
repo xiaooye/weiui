@@ -32,6 +32,14 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   input: [() => import("./fixtures/InputFixture.svelte")],
   "radio-group": [() => import("./fixtures/RadioGroupFixture.svelte")],
   tooltip: [() => import("./fixtures/TooltipFixture.svelte")],
+  "tooltip-open-initially": [() => import("./fixtures/TooltipOpenInitially.svelte")],
+  "dialog-open-initially": [() => import("./fixtures/DialogOpenInitially.svelte")],
+  "popover-open-initially": [() => import("./fixtures/PopoverOpenInitially.svelte")],
+  "menu-open-initially": [() => import("./fixtures/MenuOpenInitially.svelte")],
+  "menu-open-initially-as-child": [
+    () => import("./fixtures/MenuOpenInitially.svelte"),
+    { asChild: true },
+  ],
   // Actions.
   button: [() => import("./fixtures/actions/Button.svelte")],
   "button-group": [() => import("./fixtures/actions/ButtonGroup.svelte")],
@@ -54,6 +62,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   // Navigation.
   alert: [() => import("./fixtures/navigation/Alert.svelte")],
   drawer: [() => import("./fixtures/navigation/Drawer.svelte")],
+  "drawer-open-initially": [() => import("./fixtures/navigation/DrawerOpenInitially.svelte")],
   sidebar: [() => import("./fixtures/navigation/Sidebar.svelte")],
   "speed-dial": [() => import("./fixtures/navigation/SpeedDial.svelte"), { trigger: "click" }],
   "speed-dial-hover": [

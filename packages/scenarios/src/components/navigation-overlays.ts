@@ -117,6 +117,21 @@ export const drawerScenarios = defineScenarios("Drawer", [
       expect.focusedOn(t, "button", "Filters", "after the second Escape");
     },
   },
+  {
+    id: "open-initially",
+    title:
+      "Open at first, the modal drawer is shown, named, holds focus on its first field, and its close button closes it",
+    fixture: "drawer-open-initially",
+    async run(t) {
+      await t.mount("drawer-open-initially");
+      await t.frame();
+      expect.that(isModal(filters(t)), "the drawer is modal (aria-modal)");
+      // Open at first is opening: focus moves in as it does on a click (WAI-ARIA, Dialog (Modal)).
+      expect.focusedOn(t, "textbox", "Search", "open at first");
+      await t.click(t.getByRole("button", { name: "Close" }));
+      expect.absent(t, "dialog");
+    },
+  },
 ]);
 
 const ACTIONS = ["Share", "Print", "Download"];

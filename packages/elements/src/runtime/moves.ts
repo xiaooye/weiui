@@ -31,13 +31,16 @@ export interface Moves {
   readonly ab?: string;
 }
 
-/** Focus in as the part opens (not when it is open as the page loads), back as it closes. */
+/**
+ * Focus in as the part opens, back as it closes. Open as the page loads is opening too: Core's
+ * `focus.enter` makes no difference between the two, and the other runtimes move it as the part
+ * mounts open (a modal dialog open at first holds focus, WAI-ARIA's dialog pattern).
+ */
 export function mover(s: State, moves: Moves | undefined) {
   let before: HTMLElement | null = null;
   return (
     x: X,
     open: boolean,
-    first: boolean,
     content: HTMLElement | null,
     shown: Element | null,
     /** Where it opened from, for a caller that showed the content first (`showModal()` moves focus). */
@@ -46,7 +49,7 @@ export function mover(s: State, moves: Moves | undefined) {
     if (!moves) return;
     if (open) {
       before = origin === undefined ? focusOrigin(content) : origin;
-      if (moves.e !== false && !first && content && !asked(content, moves.ai))
+      if (moves.e !== false && content && !asked(content, moves.ai))
         if (!focusFirst(focusableElements(content))) content.focus();
       return;
     }

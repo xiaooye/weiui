@@ -156,6 +156,25 @@ function on(
   return () => target.removeEventListener(type, listener);
 }
 
+/** A menu open at first, of two items; the page names the chosen one in its status. */
+const menuOpenInitially = () =>
+  fixture(
+    [
+      family(
+        "Menu",
+        { defaultOpen: true },
+        part("trigger", {}, "Actions"),
+        part("content", {}, part("item", {}, "Copy"), part("item", {}, "Paste")),
+      ),
+      status("Last action: none"),
+    ],
+    (container) =>
+      on(container, "wui-menu", "select", (event) => {
+        const shown = container.querySelector('[role="status"]') as HTMLElement;
+        shown.textContent = `Last action: ${(event.target as HTMLElement).textContent?.trim()}`;
+      }),
+  );
+
 /** A speed dial that opens on `trigger`, its status and a button after it. */
 const speedDial = (trigger: "click" | "hover") =>
   fixture(
@@ -464,6 +483,49 @@ const written = {
     ),
     button("Other"),
   ]),
+  "tooltip-open-initially": fixture([
+    family(
+      "Tooltip",
+      { defaultOpen: true },
+      part("trigger", {}, tag("button", { type: "button" }, "Save")),
+      part("content", {}, "Save changes"),
+    ),
+    button("Other"),
+  ]),
+  "dialog-open-initially": fixture(
+    family(
+      "Dialog",
+      { defaultOpen: true },
+      part("trigger", {}, "Edit profile"),
+      part("overlay"),
+      part(
+        "content",
+        {},
+        part("title", {}, "Edit profile"),
+        part("description", {}, "Change your name, then save."),
+        tag("label", {}, "Name ", tag("input", { type: "text", name: "name" })),
+        part("close", {}, "Cancel"),
+      ),
+    ),
+  ),
+  "popover-open-initially": fixture([
+    family(
+      "Popover",
+      { defaultOpen: true },
+      part("trigger", {}, "Settings"),
+      part(
+        "content",
+        { "aria-label": "Display settings" },
+        tag("label", {}, "Width ", tag("input", { type: "text", name: "width" })),
+        part("close", {}, "Done"),
+      ),
+    ),
+    button("Elsewhere"),
+  ]),
+  "menu-open-initially": menuOpenInitially(),
+  // Elements has no `asChild`: a part renders its own element, and the trigger's is a button. The
+  // consumer's content goes into it, as in `menu-open-initially` (a `wui-button` would nest buttons).
+  "menu-open-initially-as-child": menuOpenInitially(),
   button: fixture(
     [example("Button"), status("Saves: 0, uploads: 0", "Activity")],
     // The page's own script: counts, the toggle's pressed state, and the upload's loading.
@@ -1336,6 +1398,20 @@ const written = {
   ),
   /* Navigation, messages and the overlays built on them. */
   drawer: fixture([example("Drawer"), button("After")]),
+  "drawer-open-initially": fixture([
+    family(
+      "Drawer",
+      { defaultOpen: true },
+      part("trigger", {}, "Filters"),
+      part(
+        "content",
+        { "aria-label": "Filters" },
+        tag("label", {}, "Search ", tag("input", { type: "text", name: "search" })),
+        part("close", {}, "Close"),
+      ),
+    ),
+    button("After"),
+  ]),
   sidebar: fixture(
     example("Sidebar"),
     // The page holds the current page: the item chosen is the only one active.

@@ -83,6 +83,17 @@
     padding-block: 0;
     visibility: hidden;
   }
+  /*
+   * Closed with no inner wrapper (Elements): what stands right in the panel is a grid item of its
+   * own, whose automatic minimum size the `0fr` row cannot go below, so the panel is collapsed and
+   * hidden itself.
+   */
+  .wui-accordion__content[data-state="closed"]:not(:has(> .wui-accordion__content-inner)) {
+    block-size: 0;
+    overflow: hidden;
+    padding-block: 0;
+    visibility: hidden;
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-accordion__trigger {

@@ -81,6 +81,21 @@ describe("sidebar: items", () => {
       role: "group",
       "data-part": "group",
     });
+    expect(sidebar.getGroupProps().attributes).not.toHaveProperty("aria-labelledby");
+  });
+
+  it("marks its header, content and footer, and names a group by its label", () => {
+    const sidebar = createSidebarController({ id: "nav" });
+    for (const [part, props] of [
+      ["header", sidebar.getHeaderProps()],
+      ["content", sidebar.getContentProps()],
+      ["footer", sidebar.getFooterProps()],
+    ] as const)
+      expect(props.attributes).toEqual({ "data-wui-component": "sidebar", "data-part": part });
+    const label = sidebar.getGroupLabelProps("main").attributes;
+    expect(label).toMatchObject({ "data-part": "groupLabel" });
+    expect(sidebar.getGroupProps("main").attributes?.["aria-labelledby"]).toBe(label?.id);
+    expect(sidebar.getGroupLabelProps().attributes).not.toHaveProperty("id");
   });
 });
 

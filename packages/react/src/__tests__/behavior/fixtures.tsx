@@ -10,6 +10,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "../../components/Accordion";
+import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import {
   Dialog,
@@ -217,6 +218,76 @@ function TabsFixture() {
   );
 }
 
+function TooltipOpenInitiallyFixture() {
+  return (
+    <>
+      <Tooltip defaultOpen>
+        <TooltipTrigger>
+          <button type="button">Save</button>
+        </TooltipTrigger>
+        <TooltipContent>Save changes</TooltipContent>
+      </Tooltip>
+      <button type="button">Other</button>
+    </>
+  );
+}
+
+function DialogOpenInitiallyFixture() {
+  return (
+    <Dialog defaultOpen>
+      <DialogTrigger>Edit profile</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Edit profile</DialogTitle>
+        <DialogDescription>Change your name, then save.</DialogDescription>
+        <label>
+          Name <input className="wui-input" type="text" />
+        </label>
+        <DialogClose>Cancel</DialogClose>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PopoverOpenInitiallyFixture() {
+  return (
+    <>
+      <Popover defaultOpen>
+        <PopoverTrigger>Settings</PopoverTrigger>
+        <PopoverContent aria-label="Display settings">
+          <label>
+            Width <input className="wui-input" type="text" />
+          </label>
+          <PopoverClose>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>
+      <button type="button">Elsewhere</button>
+    </>
+  );
+}
+
+/** A menu open at first; with `asChild`, React's own Button is its menu button. */
+function MenuOpenInitiallyFixture({ asChild = false }: { asChild?: boolean }) {
+  const [last, setLast] = useState("none");
+  return (
+    <>
+      <Menu defaultOpen>
+        {asChild ? (
+          <MenuTrigger asChild>
+            <Button>Actions</Button>
+          </MenuTrigger>
+        ) : (
+          <MenuTrigger>Actions</MenuTrigger>
+        )}
+        <MenuContent>
+          <MenuItem onSelect={() => setLast("Copy")}>Copy</MenuItem>
+          <MenuItem onSelect={() => setLast("Paste")}>Paste</MenuItem>
+        </MenuContent>
+      </Menu>
+      <p role="status">Last action: {last}</p>
+    </>
+  );
+}
+
 function TooltipFixture() {
   return (
     <>
@@ -247,6 +318,11 @@ export const reactFixtures: Record<FixtureName, ComponentType> = {
   combobox: ComboboxFixture,
   tabs: TabsFixture,
   tooltip: TooltipFixture,
+  "tooltip-open-initially": TooltipOpenInitiallyFixture,
+  "dialog-open-initially": DialogOpenInitiallyFixture,
+  "popover-open-initially": PopoverOpenInitiallyFixture,
+  "menu-open-initially": () => <MenuOpenInitiallyFixture />,
+  "menu-open-initially-as-child": () => <MenuOpenInitiallyFixture asChild />,
   ...pickersFixtures,
   ...collectionsFixtures,
   ...fieldsFixtures,
