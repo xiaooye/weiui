@@ -54,7 +54,15 @@ import {
   Textarea,
 } from "@weiui/react";
 import { useSearchParams } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Header } from "../../../components/chrome/Header";
 import { format, messagesOf } from "../../../i18n";
 import { LOCALE_INFO, localizePath } from "../../../i18n/config";
@@ -605,8 +613,12 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     window.location.assign(`${target}${await encodeShare(designJson(next))}`);
   }
 
-  // Storage is read after the first render, never on the server or at import.
-  useEffect(() => {
+  // Storage is read after the first render, never on the server or at import. A layout effect, so
+  // that what it sets is drawn with the next render: React hydrates the server's HTML of this
+  // Suspense boundary at its lowest priority, and an update a passive effect of that commit makes
+  // inherits it (idle), so any other render goes first and leaves it out — the folder picker was
+  // missing from the design menu for as long as the page stayed busy.
+  useLayoutEffect(() => {
     if (started.current) return;
     started.current = true;
     setPickFolder(() => pickerOf(window));

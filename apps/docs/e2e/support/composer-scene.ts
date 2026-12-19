@@ -1,4 +1,11 @@
-import { test as base, expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  test as base,
+  expect,
+  type FrameLocator,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 /**
  * A scene for the Composer's canvas: it opens a given design and drives the canvas by node id —
@@ -903,6 +910,54 @@ const WARM_ROUTES: readonly { path: string; ready: "workbench" | "load" | "reque
   { path: "/composer-preview/elements.html", ready: "load" },
 ];
 
+const WARM_PASSES = 4;
+const WARM_TRIES = 5;
+
+/**
+ * Errors `next dev` causes by reloading or navigating a page that is still loading, when another
+ * route compiles for the first time: Playwright's "interrupted by another navigation to ..."
+ * (measured in WebKit), and the same family when the reload closes or detaches what the call used:
+ * "Navigation failed because page was closed", "frame was detached", "net::ERR_ABORTED",
+ * "Execution context was destroyed" (not all seen yet; same cause). Anything else is a failure.
+ */
+const INTERRUPTED =
+  /interrupted by another navigation|Navigation failed because page was closed|frame was detached|net::ERR_ABORTED|Execution context was destroyed/;
+
+/**
+ * Opens one warm-up route until it loads without being interrupted, at most `WARM_TRIES` tries.
+ * Returns how many tries were interrupted. A route still interrupted at the last try, or failing
+ * in any other way, throws with its name and the last error. Warm-up, not a test assertion.
+ */
+async function warmRoute(
+  page: Page,
+  context: BrowserContext,
+  { path, ready }: (typeof WARM_ROUTES)[number],
+): Promise<number> {
+  let interrupted = 0;
+  let last = "";
+  while (interrupted < WARM_TRIES) {
+    try {
+      if (ready === "request") {
+        const response = await context.request.get(path);
+        expect(response.ok(), `warm-up: ${path}`).toBe(true);
+        return interrupted;
+      }
+      await page.goto(path, { waitUntil: "load" });
+      if (ready === "workbench") {
+        // Hydrated once the save state shows (see `Scene.loaded`).
+        await expect(page.locator(".wc-stage")).toBeVisible({ timeout: 120000 });
+        await expect(page.locator(".wc-docbar .wc-save")).toBeVisible({ timeout: 120000 });
+      }
+      return interrupted;
+    } catch (error) {
+      last = error instanceof Error ? error.message : String(error);
+      if (!INTERRUPTED.test(last)) throw error;
+      interrupted += 1;
+    }
+  }
+  throw new Error(`warm-up: ${path} still interrupted after ${WARM_TRIES} tries: ${last}`);
+}
+
 export const test = base.extend<{ scene: Scene; webkitTime: undefined }, { warmRoutes: undefined }>(
   {
     /**
@@ -924,21 +979,22 @@ export const test = base.extend<{ scene: Scene; webkitTime: undefined }, { warmR
           );
           const page = await context.newPage();
           const began = Date.now();
-          for (const { path, ready } of WARM_ROUTES) {
-            if (ready === "request") {
-              const response = await context.request.get(path);
-              expect(response.ok(), `warm-up: ${path}`).toBe(true);
-              continue;
-            }
-            await page.goto(path, { waitUntil: "load" });
-            if (ready === "workbench") {
-              // Hydrated once the save state shows (see `Scene.loaded`).
-              await expect(page.locator(".wc-stage")).toBeVisible({ timeout: 120000 });
-              await expect(page.locator(".wc-docbar .wc-save")).toBeVisible({ timeout: 120000 });
+          // A pass opens every route. A pass in which none was interrupted shows nothing compiled
+          // anew (another worker's first compile reloads this worker's open page too), so passes
+          // repeat until one is clean, at most `WARM_PASSES`. Only a route that never loads fails.
+          let passes = 0;
+          let interrupted = 0;
+          for (let clean = false; !clean && passes < WARM_PASSES; ) {
+            passes += 1;
+            clean = true;
+            for (const route of WARM_ROUTES) {
+              const count = await warmRoute(page, context, route);
+              interrupted += count;
+              if (count > 0) clean = false;
             }
           }
           process.stderr.write(
-            `composer warm-up (worker ${workerInfo.workerIndex}, ${workerInfo.project.name}): ${WARM_ROUTES.length} routes in ${Date.now() - began} ms\n`,
+            `composer warm-up (worker ${workerInfo.workerIndex}, ${workerInfo.project.name}): ${WARM_ROUTES.length} routes in ${Date.now() - began} ms (${passes} passes, ${interrupted} interrupted)\n`,
           );
           await context.close();
         }
