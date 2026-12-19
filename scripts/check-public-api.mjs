@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join, relative } from "node:path";
 import ts from "typescript";
 import {
+  apiCompilerOptions,
   describeChange,
   diffSignatures,
   signaturesOf,
@@ -74,14 +75,7 @@ for (const pkg of project.packages) {
 
 const program = ts.createProgram(
   entries.map((entry) => entry.file),
-  {
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    // Strict, so a prop typed by the checker (a Vue component's) keeps `| null`.
-    strict: true,
-    skipLibCheck: true,
-    types: [],
-  },
+  apiCompilerOptions,
 );
 const checker = program.getTypeChecker();
 const ownRoots = project.packages.map((pkg) => `${nodeModules}${pkg.name}/`);

@@ -16,7 +16,7 @@ Citations	const Citations: Vue component
 Citations.$props.allowedProtocols	allowedProtocols?: ReadonlyArray<string>
 Citations.$props.id	id?: string
 Citations.$props.linkTarget	linkTarget?: "_blank" | "_self"
-Citations.$props.numbers	numbers?: any
+Citations.$props.numbers	numbers?: ReadonlyMap<string, number>
 Citations.$props.sources	sources: ReadonlyArray<SourcePart>
 Citations.$slots.default	default?: () => VNode[]
 CodeBlock	const CodeBlock: Vue component
@@ -280,7 +280,7 @@ StreamingText.$props.id	id?: string
 StreamingText.$props.linkHost	linkHost?: "always" | "mismatch" | "never"
 StreamingText.$props.linkTarget	linkTarget?: "_blank" | "_self"
 StreamingText.$props.markdown	markdown?: boolean
-StreamingText.$props.sourceNumbers	sourceNumbers?: any
+StreamingText.$props.sourceNumbers	sourceNumbers?: ReadonlyMap<string, number>
 StreamingText.$props.streaming	streaming?: boolean
 StreamingText.$props.text	text?: string
 StreamingText.$slots.citation	citation?: (scope: { citation: NonNullable<NonNullable<NonNullable<readonly Block[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "inlines" extends keyof Each ? Each["inlines"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => VNode[]
@@ -299,13 +299,13 @@ ToolCall.$props.defaultOpen	defaultOpen?: boolean
 ToolCall.$props.error	error?: string
 ToolCall.$props.formatValue	formatValue?: (value: unknown) => string
 ToolCall.$props.id	id?: string
-ToolCall.$props.input	input?: {}
+ToolCall.$props.input	input?: unknown
 ToolCall.$props.inputSummary	inputSummary?: string
 ToolCall.$props.maxChars	maxChars?: number
 ToolCall.$props.name	name: string
 ToolCall.$props.onUpdate:open	onUpdate:open?: (_value: boolean) => any
 ToolCall.$props.open	open?: boolean
-ToolCall.$props.output	output?: {}
+ToolCall.$props.output	output?: unknown
 ToolCall.$props.status	status: "awaiting-approval" | "denied" | "failed" | "pending" | "running" | "succeeded"
 ToolCall.$props.title	title?: string
 ToolCall.$slots.approval	approval?: () => VNode[]

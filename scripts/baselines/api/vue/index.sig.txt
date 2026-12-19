@@ -403,7 +403,7 @@ Form.$props.nativeConstraints	nativeConstraints?: boolean
 Form.$props.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Record<string, string>>) => void
 Form.$props.onValidSubmit	onValidSubmit?: (values: FormOutput<StandardSchemaV1 | undefined>, details: { submitter: unknown; }) => void
 Form.$props.schema	schema?: StandardSchemaV1<unknown, unknown>
-Form.$props.values	values?: {}
+Form.$props.values	values?: unknown
 Form.$slots.default	default?: () => VNode[]
 FormErrorSummary	const FormErrorSummary: Vue component
 FormErrorSummary.$props.title	title?: string

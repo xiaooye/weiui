@@ -17,6 +17,23 @@
 // types those members name are listed under their own export when the entry exports them.
 import ts from "typescript";
 
+/**
+ * The compiler options of the program the signatures are read from. The default target is ES5,
+ * whose library has no `ReadonlyMap`, `Promise` and the like, and a type the checker cannot
+ * resolve is printed as `any`; the DOM library too (`HTMLElement`, `Event`).
+ */
+export const apiCompilerOptions = {
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  target: ts.ScriptTarget.ES2022,
+  lib: ["lib.es2022.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+  jsx: ts.JsxEmit.ReactJSX,
+  // Strict, so a prop typed by the checker (a Vue component's) keeps `| null`.
+  strict: true,
+  skipLibCheck: true,
+  types: [],
+};
+
 const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
 const CHECKER_FLAGS =
   ts.TypeFormatFlags.NoTruncation |
@@ -154,9 +171,10 @@ function vueMembers(checker, symbol, declaration, isOwn) {
     for (const member of facetType.getProperties()) {
       if (!(member.declarations ?? []).some((d) => isOwn(d.getSourceFile()))) continue;
       const optional = member.flags & ts.SymbolFlags.Optional ? "?" : "";
-      const memberType = checker.getNonNullableType(
-        checker.getTypeOfSymbolAtLocation(member, declaration),
-      );
+      const rawType = checker.getTypeOfSymbolAtLocation(member, declaration);
+      // Only a union loses its `undefined` (the `?` says it); `unknown` and `any` stay as written
+      // (`getNonNullableType` would turn `unknown` into `{}`).
+      const memberType = rawType.isUnion() ? checker.getNonNullableType(rawType) : rawType;
       out.push([
         `${facet}.${member.getName()}`,
         `${member.getName()}${optional}: ${checkerText(checker, memberType, sourceFile)}`,

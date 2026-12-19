@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import ts from "typescript";
 import {
+  apiCompilerOptions,
   describeChange,
   diffSignatures,
   signaturesOf,
@@ -33,6 +34,53 @@ function signatures(files) {
     () => "elsewhere",
   );
 }
+
+/** Like `signatures`, with the options the real check uses and the real TypeScript libraries. */
+function signaturesWithLibs(files, options = apiCompilerOptions) {
+  const host = ts.createCompilerHost(options);
+  const { fileExists, readFile, getSourceFile, directoryExists } = host;
+  const own = (name) => name in files;
+  host.fileExists = (name) => (name.startsWith("/pkg/") ? own(name) : fileExists(name));
+  host.directoryExists = (dir) =>
+    dir.startsWith("/pkg")
+      ? Object.keys(files).some((n) => n.startsWith(`${dir}/`))
+      : (directoryExists?.(dir) ?? false);
+  host.readFile = (name) => (name.startsWith("/pkg/") ? files[name] : readFile(name));
+  host.getSourceFile = (name, version, ...rest) =>
+    name.startsWith("/pkg/")
+      ? own(name)
+        ? ts.createSourceFile(name, files[name], version, true)
+        : undefined
+      : getSourceFile(name, version, ...rest);
+  const program = ts.createProgram(["/pkg/index.d.ts"], options, host);
+  return signaturesOf(
+    program.getTypeChecker(),
+    program.getSourceFile("/pkg/index.d.ts"),
+    (file) => file.fileName.startsWith("/pkg/"),
+    () => "elsewhere",
+  );
+}
+
+const VUE_PACKAGE = {
+  "/pkg/index.d.ts": `
+    export declare const C: import("./vue.js").DefineComponent<{}>;
+  `,
+  "/pkg/vue.d.ts": `
+    export interface DefineComponent<P> {
+      new (): {
+        $props: {
+          numbers?: ReadonlyMap<string, number>;
+          host?: HTMLElement | null;
+          onPick?: (event: Event) => void;
+          value?: unknown;
+          loose?: any;
+          size?: "sm" | "md";
+        };
+        $slots: {};
+      };
+    }
+  `,
+};
 
 const PACKAGE = {
   "/pkg/index.d.ts": `
@@ -138,6 +186,20 @@ test("diffs by key: a member made required, a parameter added, a member gone", (
   );
   assert.equal(describeChange(changes[0]), "P.a: was `a?: string`, is `a: string`");
   assert.equal(describeChange(changes[2]), "P.c: removed (was `c: boolean`)");
+});
+
+test("a Vue prop's library and DOM types are resolved, not printed as `any`", () => {
+  const byKey = new Map(signaturesWithLibs(VUE_PACKAGE).map((line) => line.split("\t")));
+  assert.equal(byKey.get("C.$props.numbers"), "numbers?: ReadonlyMap<string, number>");
+  assert.equal(byKey.get("C.$props.host"), "host?: HTMLElement");
+  assert.equal(byKey.get("C.$props.onPick"), "onPick?: (event: Event) => void");
+});
+
+test("a Vue prop typed `unknown` or `any` keeps that type; a union loses only `undefined`", () => {
+  const byKey = new Map(signaturesWithLibs(VUE_PACKAGE).map((line) => line.split("\t")));
+  assert.equal(byKey.get("C.$props.value"), "value?: unknown");
+  assert.equal(byKey.get("C.$props.loose"), "loose?: any");
+  assert.equal(byKey.get("C.$props.size"), 'size?: "md" | "sm"');
 });
 
 test("finds the weak types a signature names, not members or strings so named", () => {
