@@ -1,0 +1,2 @@
+zhCN	const zhCN: WeiLocalePack
+internal:WeiLocalePack	as in core/index.sig.txt

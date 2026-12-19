@@ -1,0 +1,7 @@
+WuiTimelineElement	class WuiTimelineElement extends WuiElement<WuiTimelineEventMap>
+WuiTimelineElement.family	static readonly family: Family
+WuiTimelineElement.mode	mode: "default" | "alternate" | "left" | "right"
+WuiTimelineEventMap	interface WuiTimelineEventMap extends HTMLElementEventMap
+defineTimeline	function defineTimeline(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,24 @@
+WuiCommandPaletteElement	class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventMap>
+WuiCommandPaletteElement.emptyText	emptyText: string | undefined
+WuiCommandPaletteElement.family	static readonly family: Family
+WuiCommandPaletteElement.filter	filter: CommandPaletteFilter<CommandPaletteItem<string>> | undefined
+WuiCommandPaletteElement.inline	inline: boolean
+WuiCommandPaletteElement.items	items: readonly CommandPaletteItem<string>[]
+WuiCommandPaletteElement.label	label: string | undefined
+WuiCommandPaletteElement.loading	loading: boolean
+WuiCommandPaletteElement.loadingLabel	loadingLabel: string | undefined
+WuiCommandPaletteElement.modal	modal: boolean
+WuiCommandPaletteElement.onSelect	onSelect: ((item: CommandPaletteItem<string>) => void) | undefined
+WuiCommandPaletteElement.open	open: boolean
+WuiCommandPaletteElement.placeholder	placeholder: string | undefined
+WuiCommandPaletteElement.recent	recent: CommandPaletteRecent | undefined
+WuiCommandPaletteElement.to	to: string
+WuiCommandPaletteEventMap	interface WuiCommandPaletteEventMap extends HTMLElementEventMap
+WuiCommandPaletteEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiCommandPaletteEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineCommandPalette	function defineCommandPalette(): void
+internal:CommandPaletteFilter	as in core/index.sig.txt
+internal:CommandPaletteItem	as in core/index.sig.txt
+internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

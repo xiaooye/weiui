@@ -1,0 +1,13 @@
+WuiPortalElement	class WuiPortalElement extends Base
+WuiPortalElement.attributeChangedCallback	attributeChangedCallback(): void
+WuiPortalElement.connectedCallback	connectedCallback(): void
+WuiPortalElement.disconnectedCallback	disconnectedCallback(): void
+WuiPortalElement.get container	get container(): Element | null
+WuiPortalElement.get disabled	get disabled(): boolean
+WuiPortalElement.get to	get to(): string
+WuiPortalElement.observedAttributes	static readonly observedAttributes: string[]
+WuiPortalElement.set container	set container(value: Element | null | undefined)
+WuiPortalElement.set disabled	set disabled(value: boolean)
+WuiPortalElement.set to	set to(value: string | null | undefined)
+definePortal	function definePortal(): void
+internal:Base	as in elements/index.sig.txt

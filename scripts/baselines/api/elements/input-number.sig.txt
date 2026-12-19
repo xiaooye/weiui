@@ -1,0 +1,18 @@
+WuiInputNumberElement	class WuiInputNumberElement extends WuiElement<WuiInputNumberEventMap>
+WuiInputNumberElement.disabled	disabled: boolean
+WuiInputNumberElement.family	static readonly family: Family
+WuiInputNumberElement.form	form: string | undefined
+WuiInputNumberElement.formatOptions	formatOptions: Intl.NumberFormatOptions | undefined
+WuiInputNumberElement.formatValueText	formatValueText: ((value: number) => string) | undefined
+WuiInputNumberElement.locale	locale: string | undefined
+WuiInputNumberElement.max	max: number | undefined
+WuiInputNumberElement.min	min: number | undefined
+WuiInputNumberElement.name	name: string | undefined
+WuiInputNumberElement.required	required: boolean
+WuiInputNumberElement.step	step: number
+WuiInputNumberElement.value	value: number
+WuiInputNumberEventMap	interface WuiInputNumberEventMap extends HTMLElementEventMap
+WuiInputNumberEventMap."value-change"	"value-change": CustomEvent<number>
+defineInputNumber	function defineInputNumber(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,508 @@
+AiConfig	interface AiConfig
+AiConfig.announce	readonly announce: ProvidedConfig["announce"]
+AiConfig.announcer	readonly announcer: ProvidedConfig["announcer"]
+AiConfig.locale	readonly locale: string
+AiConfig.provided	readonly provided: boolean
+AiConfig.strings	readonly strings: AiStrings
+AiConfig.text	readonly text: (key: AiTextKey, values?: AiTextValues) => string
+AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react/jsx-runtime").JSX.Element
+AiProviderProps	interface AiProviderProps extends Omit<WeiUIProviderProps, "strings">
+AiProviderProps.strings	strings?: Partial<AiStrings>
+CitationMarker	function CitationMarker({ sourceId, ...props }: CitationMarkerProps): import("react/jsx-runtime").JSX.Element
+CitationMarkerProps	interface CitationMarkerProps extends HTMLAttributes<HTMLAnchorElement>
+CitationMarkerProps.sourceId	sourceId: string
+CitationSource	function CitationSource({ sourceId, ...props }: CitationSourceProps): import("react/jsx-runtime").JSX.Element
+CitationSourceProps	interface CitationSourceProps extends HTMLAttributes<HTMLLIElement>
+CitationSourceProps.sourceId	sourceId: string
+CitationSources	function CitationSources({ headingLevel, children, ...props }: CitationSourcesProps): import("react/jsx-runtime").JSX.Element
+CitationSourcesProps	interface CitationSourcesProps extends HTMLAttributes<HTMLElement>
+CitationSourcesProps.children	children?: ReactNode
+CitationSourcesProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Citations	function Citations({ children, ...options }: CitationsProps): import("react/jsx-runtime").JSX.Element
+CitationsProps	interface CitationsProps extends UseCitationsOptions
+CitationsProps.children	children?: ReactNode
+CodeBlock	const CodeBlock: import("react").ForwardRefExoticComponent<CodeBlockProps & import("react").RefAttributes<HTMLDivElement>>
+CodeBlockCode	const CodeBlockCode: import("react").ForwardRefExoticComponent<CodeBlockCodeProps & import("react").RefAttributes<HTMLPreElement>>
+CodeBlockCodeProps	interface CodeBlockCodeProps extends HTMLAttributes<HTMLPreElement>
+CodeBlockContext	const CodeBlockContext: import("react").Context<CodeBlockContextValue | null>
+CodeBlockContextValue	interface CodeBlockContextValue
+CodeBlockContextValue.controller	controller: CodeBlockController
+CodeBlockCopy	const CodeBlockCopy: import("react").ForwardRefExoticComponent<CodeBlockCopyProps & import("react").RefAttributes<HTMLButtonElement>>
+CodeBlockCopyProps	interface CodeBlockCopyProps extends ButtonHTMLAttributes<HTMLButtonElement>
+CodeBlockHeader	const CodeBlockHeader: import("react").ForwardRefExoticComponent<CodeBlockHeaderProps & import("react").RefAttributes<HTMLDivElement>>
+CodeBlockHeaderProps	interface CodeBlockHeaderProps extends HTMLAttributes<HTMLDivElement>
+CodeBlockLanguage	const CodeBlockLanguage: import("react").ForwardRefExoticComponent<CodeBlockLanguageProps & import("react").RefAttributes<HTMLSpanElement>>
+CodeBlockLanguageProps	interface CodeBlockLanguageProps extends HTMLAttributes<HTMLSpanElement>
+CodeBlockProps	interface CodeBlockProps extends UseCodeBlockOptions, Omit<HTMLAttributes<HTMLDivElement>, "onCopy" | "id">
+CodeBlockProps.children	children?: ReactNode
+CodeBlockWrap	const CodeBlockWrap: import("react").ForwardRefExoticComponent<CodeBlockWrapProps & import("react").RefAttributes<HTMLButtonElement>>
+CodeBlockWrapProps	interface CodeBlockWrapProps extends ButtonHTMLAttributes<HTMLButtonElement>
+Confirmation	function Confirmation({ id, title, description, destructive, status, streaming, onApprove, onDeny, onEdit, approveLabel, denyLabel, editLabel, presentation, focusOnAppear, initialFocus, announce, children, ...props }: ConfirmationProps): import("react/jsx-runtime").JSX.Element
+ConfirmationActions	function ConfirmationActions({ children, ...props }: ConfirmationActionsProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationActionsProps	interface ConfirmationActionsProps extends HTMLAttributes<HTMLDivElement>
+ConfirmationActionsProps.children	children?: ReactNode
+ConfirmationApprove	function ConfirmationApprove({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationButtonProps	interface ConfirmationButtonProps extends HTMLAttributes<HTMLButtonElement>
+ConfirmationButtonProps.children	children?: ReactNode
+ConfirmationDeny	function ConfirmationDeny({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationDescription	function ConfirmationDescription({ children, ...props }: ConfirmationDescriptionProps): import("react/jsx-runtime").JSX.Element
+ConfirmationDescriptionProps	interface ConfirmationDescriptionProps extends HTMLAttributes<HTMLParagraphElement>
+ConfirmationDescriptionProps.children	children?: ReactNode
+ConfirmationDetails	function ConfirmationDetails({ children, ...props }: ConfirmationDetailsProps): import("react/jsx-runtime").JSX.Element
+ConfirmationDetailsProps	interface ConfirmationDetailsProps extends HTMLAttributes<HTMLDivElement>
+ConfirmationDetailsProps.children	children?: ReactNode
+ConfirmationEdit	function ConfirmationEdit({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationEditor	function ConfirmationEditor({ children, ...props }: ConfirmationEditorProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationEditorProps	interface ConfirmationEditorProps extends HTMLAttributes<HTMLDivElement>
+ConfirmationEditorProps.children	children?: ReactNode
+ConfirmationProps	interface ConfirmationProps extends UseConfirmationOptions, Omit<HTMLAttributes<HTMLDivElement>, "title">
+ConfirmationProps.children	children?: ReactNode
+ConfirmationResult	function ConfirmationResult({ children, ...props }: ConfirmationResultProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationResultProps	interface ConfirmationResultProps extends HTMLAttributes<HTMLParagraphElement>
+ConfirmationResultProps.children	children?: ReactNode
+ConfirmationTitle	function ConfirmationTitle({ headingLevel, children, ...props }: ConfirmationTitleProps): import("react/jsx-runtime").JSX.Element
+ConfirmationTitleProps	interface ConfirmationTitleProps extends HTMLAttributes<HTMLHeadingElement>
+ConfirmationTitleProps.children	children?: ReactNode
+ConfirmationTitleProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Message	const Message: import("react").ForwardRefExoticComponent<MessageProps & import("react").RefAttributes<HTMLElement>>
+MessageActions	const MessageActions: import("react").ForwardRefExoticComponent<MessageActionsProps & import("react").RefAttributes<HTMLDivElement>>
+MessageActionsProps	interface MessageActionsProps extends HTMLAttributes<HTMLDivElement>
+MessageAuthor	const MessageAuthor: import("react").ForwardRefExoticComponent<MessageAuthorProps & import("react").RefAttributes<HTMLDivElement>>
+MessageAuthorProps	interface MessageAuthorProps extends HTMLAttributes<HTMLDivElement>
+MessageAvatar	const MessageAvatar: import("react").ForwardRefExoticComponent<MessageAvatarProps & import("react").RefAttributes<HTMLElement>>
+MessageAvatarProps	interface MessageAvatarProps extends HTMLAttributes<HTMLElement>
+MessageAvatarProps.imgProps	imgProps?: ImgHTMLAttributes<HTMLImageElement>
+MessageAvatarProps.src	src?: string
+MessageBody	const MessageBody: import("react").ForwardRefExoticComponent<MessageBodyProps & import("react").RefAttributes<HTMLDivElement>>
+MessageBodyProps	interface MessageBodyProps extends HTMLAttributes<HTMLDivElement>
+MessageBodyProps.parts	parts?: readonly MessagePart[]
+MessageBodyProps.render	render?: MessagePartRenderers
+MessageContext	const MessageContext: import("react").Context<MessageContextValue | null>
+MessageContextValue	interface MessageContextValue
+MessageContextValue.arrived	arrived: { readonly current: boolean; }
+MessageContextValue.controller	controller: MessageController
+MessageFeedback	function MessageFeedback({ id, value, defaultValue, onValueChange, reasons, askReasonFor, comment, onSubmit, upIcon, downIcon, children, ...props }: MessageFeedbackProps): import("react/jsx-runtime").JSX.Element
+MessageFeedbackProps	interface MessageFeedbackProps extends UseMessageFeedbackOptions, Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onSubmit">
+MessageFeedbackProps.children	children?: ReactNode
+MessageFeedbackProps.downIcon	downIcon?: ReactNode
+MessageFeedbackProps.upIcon	upIcon?: ReactNode
+MessageFeedbackReasons	function MessageFeedbackReasons(props: MessageFeedbackReasonsProps): import("react/jsx-runtime").JSX.Element | null
+MessageFeedbackReasonsProps	interface MessageFeedbackReasonsProps extends HTMLAttributes<HTMLDivElement>
+MessageList	const MessageList: import("react").ForwardRefExoticComponent<MessageListProps & import("react").RefAttributes<HTMLDivElement>>
+MessageListContext	const MessageListContext: import("react").Context<MessageListContextValue | null>
+MessageListContextValue	interface MessageListContextValue
+MessageListContextValue.appended	appended(role: MessageRole): void
+MessageListContextValue.arrival	arrival(index: number): boolean
+MessageListContextValue.controller	controller: MessageListController
+MessageListContextValue.register	register(id: string): () => void
+MessageListContextValue.state	state: MessageListState
+MessageListProps	interface MessageListProps extends UseMessageListOptions, Omit<HTMLAttributes<HTMLDivElement>, "id">
+MessageListProps.children	children?: ReactNode
+MessageListProps.jumpToLatestProps	jumpToLatestProps?: ButtonHTMLAttributes<HTMLButtonElement>
+MessageListProps.scrollerProps	scrollerProps?: HTMLAttributes<HTMLDivElement>
+MessagePartRenderers	type MessagePartRenderers = { [Type in MessagePart["type"]]?: (part: Extract<MessagePart, { type: Type; }>, index: number) => ReactNode; }
+MessageProps	interface MessageProps extends UseMessageOptions, Omit<HTMLAttributes<HTMLElement>, "id" | "role">
+MessageProps.children	children?: ReactNode
+MessageProps.index	index?: number
+MessageStatus	const MessageStatus: import("react").ForwardRefExoticComponent<MessageStatusProps & import("react").RefAttributes<HTMLDivElement>>
+MessageStatusProps	interface MessageStatusProps extends HTMLAttributes<HTMLDivElement>
+MessageTime	const MessageTime: import("react").ForwardRefExoticComponent<MessageTimeProps & import("react").RefAttributes<HTMLTimeElement>>
+MessageTimeProps	interface MessageTimeProps extends HTMLAttributes<HTMLTimeElement>
+MessageTimeProps.dateTime	dateTime?: string
+PromptAttachment	function PromptAttachment({ attachment, children, ...props }: PromptAttachmentProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentError	function PromptAttachmentError({ children, ...props }: PromptAttachmentErrorProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentErrorProps	interface PromptAttachmentErrorProps extends HTMLAttributes<HTMLDivElement>
+PromptAttachmentErrorProps.children	children?: ReactNode
+PromptAttachmentName	function PromptAttachmentName({ children, ...props }: PromptAttachmentNameProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentNameProps	interface PromptAttachmentNameProps extends HTMLAttributes<HTMLSpanElement>
+PromptAttachmentNameProps.children	children?: ReactNode
+PromptAttachmentProgress	function PromptAttachmentProgress({ children, ...props }: PromptAttachmentProgressProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentProgressProps	interface PromptAttachmentProgressProps extends HTMLAttributes<HTMLDivElement>
+PromptAttachmentProgressProps.children	children?: ReactNode
+PromptAttachmentProps	interface PromptAttachmentProps extends LiHTMLAttributes<HTMLLIElement>
+PromptAttachmentProps.attachment	attachment: Attachment
+PromptAttachmentProps.children	children?: ReactNode
+PromptAttachmentRemove	function PromptAttachmentRemove({ children, ...props }: PromptAttachmentRemoveProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentRemoveProps	interface PromptAttachmentRemoveProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PromptAttachmentRemoveProps.children	children?: ReactNode
+PromptAttachmentRetry	function PromptAttachmentRetry({ children, ...props }: PromptAttachmentRetryProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentRetryProps	interface PromptAttachmentRetryProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PromptAttachmentRetryProps.children	children?: ReactNode
+PromptAttachments	function PromptAttachments({ children, ...options }: PromptAttachmentsProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentsDropOverlay	function PromptAttachmentsDropOverlay({ children, ...props }: PromptAttachmentsDropOverlayProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentsDropOverlayProps	interface PromptAttachmentsDropOverlayProps extends HTMLAttributes<HTMLDivElement>
+PromptAttachmentsDropOverlayProps.children	children?: ReactNode
+PromptAttachmentsList	function PromptAttachmentsList({ children, ...props }: PromptAttachmentsListProps): import("react/jsx-runtime").JSX.Element | null
+PromptAttachmentsListProps	interface PromptAttachmentsListProps extends Omit<HTMLAttributes<HTMLUListElement>, "children">
+PromptAttachmentsListProps.children	children?: ReactNode | ((attachment: Attachment) => ReactNode)
+PromptAttachmentsPick	function PromptAttachmentsPick({ children, ...props }: PromptAttachmentsPickProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentsPickProps	interface PromptAttachmentsPickProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PromptAttachmentsPickProps.children	children?: ReactNode
+PromptAttachmentsProps	interface PromptAttachmentsProps extends UsePromptAttachmentsOptions
+PromptAttachmentsProps.children	children?: ReactNode
+PromptAttachmentsRejections	function PromptAttachmentsRejections(props: PromptAttachmentsRejectionsProps): import("react/jsx-runtime").JSX.Element | null
+PromptAttachmentsRejectionsProps	interface PromptAttachmentsRejectionsProps extends HTMLAttributes<HTMLDivElement>
+PromptInput	function PromptInput({ id, value, defaultValue, onValueChange, label, onSubmit, onStop, streaming, submitWhileStreaming, submitKey, attached, attachmentsPending, minRows, maxRows, maxLength, disabled, clearOnSubmit, children, ...props }: PromptInputProps): import("react/jsx-runtime").JSX.Element
+PromptInputHint	function PromptInputHint({ children, ...props }: PromptInputHintProps): import("react/jsx-runtime").JSX.Element
+PromptInputHintProps	interface PromptInputHintProps extends HTMLAttributes<HTMLDivElement>
+PromptInputHintProps.children	children?: ReactNode
+PromptInputProps	interface PromptInputProps extends Omit<UsePromptInputOptions, "onSubmit">, Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "defaultValue" | "onChange">
+PromptInputProps.children	children?: ReactNode
+PromptInputProps.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+PromptInputProps.ref	ref?: Ref<HTMLFormElement>
+PromptInputSubmit	function PromptInputSubmit({ children, ...props }: PromptInputSubmitProps): import("react/jsx-runtime").JSX.Element
+PromptInputSubmitProps	interface PromptInputSubmitProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PromptInputSubmitProps.children	children?: ReactNode
+PromptInputSubmitProps.ref	ref?: Ref<HTMLButtonElement>
+PromptInputTextarea	function PromptInputTextarea({ ref, hint, ...props }: PromptInputTextareaProps): import("react/jsx-runtime").JSX.Element
+PromptInputTextareaProps	interface PromptInputTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "defaultValue">
+PromptInputTextareaProps.hint	hint?: boolean
+PromptInputTextareaProps.ref	ref?: Ref<HTMLTextAreaElement>
+PromptInputToolbar	function PromptInputToolbar({ children, ...props }: PromptInputToolbarProps): import("react/jsx-runtime").JSX.Element
+PromptInputToolbarProps	interface PromptInputToolbarProps extends HTMLAttributes<HTMLDivElement>
+PromptInputToolbarProps.children	children?: ReactNode
+PromptSubmitDetails	interface PromptSubmitDetails
+PromptSubmitDetails.attachments	attachments: readonly PromptAttachment[]
+PromptSuggestion	function PromptSuggestion({ index, children, onClick, ...props }: PromptSuggestionProps): import("react/jsx-runtime").JSX.Element | null
+PromptSuggestionProps	interface PromptSuggestionProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PromptSuggestionProps.children	children?: ReactNode
+PromptSuggestionProps.index	index: number
+PromptSuggestions	function PromptSuggestions({ id, items, action, label, onSelect, children, ...props }: PromptSuggestionsProps): import("react/jsx-runtime").JSX.Element
+PromptSuggestionsProps	interface PromptSuggestionsProps extends UsePromptSuggestionsOptions, Omit<HTMLAttributes<HTMLDivElement>, "onSelect">
+PromptSuggestionsProps.children	children?: ReactNode
+PromptTrigger	function PromptTrigger({ children, measureCaret, ...options }: PromptTriggerProps): import("react/jsx-runtime").JSX.Element
+PromptTriggerEmpty	function PromptTriggerEmpty({ children, ...props }: PromptTriggerEmptyProps): import("react/jsx-runtime").JSX.Element
+PromptTriggerEmptyProps	interface PromptTriggerEmptyProps extends HTMLAttributes<HTMLDivElement>
+PromptTriggerEmptyProps.children	children?: ReactNode
+PromptTriggerItem	function PromptTriggerItem({ index, children, ...props }: PromptTriggerItemProps): import("react/jsx-runtime").JSX.Element | null
+PromptTriggerItemProps	interface PromptTriggerItemProps extends HTMLAttributes<HTMLDivElement>
+PromptTriggerItemProps.children	children?: ReactNode
+PromptTriggerItemProps.index	index: number
+PromptTriggerPopup	function PromptTriggerPopup({ children, ...props }: PromptTriggerPopupProps): import("react/jsx-runtime").JSX.Element | null
+PromptTriggerPopupProps	interface PromptTriggerPopupProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
+PromptTriggerPopupProps.children	children?: ReactNode | ((item: Item, index: number) => ReactNode)
+PromptTriggerProps	interface PromptTriggerProps extends Omit<UsePromptTriggerOptions, "write">
+PromptTriggerProps.children	children?: ReactNode
+PromptTriggerProps.measureCaret	measureCaret?: CaretMeasure
+Reasoning	function Reasoning({ id, streaming, startedAt, duration, redacted, open, defaultOpen, onOpenChange, children, ...props }: ReasoningProps): import("react/jsx-runtime").JSX.Element
+ReasoningContent	function ReasoningContent({ children, ...props }: ReasoningContentProps): import("react/jsx-runtime").JSX.Element | null
+ReasoningContentProps	interface ReasoningContentProps extends HTMLAttributes<HTMLDivElement>
+ReasoningContentProps.children	children?: ReactNode
+ReasoningProps	interface ReasoningProps extends UseReasoningOptions, HTMLAttributes<HTMLDivElement>
+ReasoningProps.children	children?: ReactNode
+ReasoningTrigger	function ReasoningTrigger(props: ReasoningTriggerProps): import("react/jsx-runtime").JSX.Element
+ReasoningTriggerProps	interface ReasoningTriggerProps extends HTMLAttributes<HTMLButtonElement>
+ResponseError	function ResponseError({ id, title, message, details, retryable, retrying, onRetry, announce, open, defaultOpen, onOpenChange, headingLevel, children, ...props }: ResponseErrorProps): import("react/jsx-runtime").JSX.Element
+ResponseErrorDetails	function ResponseErrorDetails({ children, ...props }: ResponseErrorDetailsProps): import("react/jsx-runtime").JSX.Element
+ResponseErrorDetailsProps	interface ResponseErrorDetailsProps extends HTMLAttributes<HTMLPreElement>
+ResponseErrorDetailsProps.children	children?: ReactNode
+ResponseErrorProps	interface ResponseErrorProps extends UseResponseErrorOptions, Omit<HTMLAttributes<HTMLDivElement>, "title">
+ResponseErrorProps.children	children?: ReactNode
+ResponseErrorProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ResponseErrorRetry	function ResponseErrorRetry(props: ResponseErrorRetryProps): import("react/jsx-runtime").JSX.Element | null
+ResponseErrorRetryProps	interface ResponseErrorRetryProps extends HTMLAttributes<HTMLButtonElement>
+SourceCard	function SourceCard({ id, source, onOpen, linkTarget, allowedProtocols, icon, ...props }: SourceCardProps): import("react/jsx-runtime").JSX.Element
+SourceCardProps	interface SourceCardProps extends UseSourceCardOptions, Omit<HTMLAttributes<HTMLElement>, "onClick">
+SourceCardProps.icon	icon?: ReactNode
+StreamingText	const StreamingText: import("react").ForwardRefExoticComponent<StreamingTextProps & import("react").RefAttributes<HTMLDivElement>>
+StreamingTextProps	interface StreamingTextProps extends UseStreamingTextOptions, StreamingTextSlots, Omit<HTMLAttributes<HTMLDivElement>, "children" | "id">
+StreamingTextSlots	interface StreamingTextSlots
+StreamingTextSlots.renderCitation	renderCitation?: (citation: CitationNode) => ReactNode
+StreamingTextSlots.renderCode	renderCode?: (code: { code: string; language: string | undefined; streaming: boolean; }) => ReactNode
+StreamingTextView	const StreamingTextView: import("react").ForwardRefExoticComponent<StreamingTextViewProps & import("react").RefAttributes<HTMLDivElement>>
+StreamingTextViewProps	interface StreamingTextViewProps extends StreamingTextSlots, Omit<HTMLAttributes<HTMLDivElement>, "children">
+StreamingTextViewProps.controller	controller: StreamingTextController
+TaskList	function TaskList({ id, tasks, label, announce, headingLevel, children, ...props }: TaskListProps): import("react/jsx-runtime").JSX.Element
+TaskListItem	function TaskListItem({ task, ...props }: TaskListItemProps): import("react/jsx-runtime").JSX.Element
+TaskListItemProps	interface TaskListItemProps extends HTMLAttributes<HTMLLIElement>
+TaskListItemProps.task	task: Task
+TaskListProps	interface TaskListProps extends UseTaskListOptions, HTMLAttributes<HTMLDivElement>
+TaskListProps.children	children?: ReactNode
+TaskListProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCall	function ToolCall({ id, name, title, status, input, inputSummary, output, error, open, defaultOpen, onOpenChange, maxChars, formatValue, children, ...props }: ToolCallProps): import("react/jsx-runtime").JSX.Element
+ToolCallApproval	function ToolCallApproval({ children, ...props }: ToolCallApprovalProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallApprovalProps	interface ToolCallApprovalProps extends HTMLAttributes<HTMLDivElement>
+ToolCallApprovalProps.children	children?: ReactNode
+ToolCallContent	function ToolCallContent({ children, ...props }: ToolCallContentProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallContentProps	interface ToolCallContentProps extends HTMLAttributes<HTMLDivElement>
+ToolCallContentProps.children	children?: ReactNode
+ToolCallInput	function ToolCallInput({ headingLevel, ...props }: ToolCallSectionProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallOutput	function ToolCallOutput({ headingLevel, ...props }: ToolCallSectionProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallProps	interface ToolCallProps extends UseToolCallOptions, Omit<HTMLAttributes<HTMLDivElement>, "title" | "onError">
+ToolCallProps.children	children?: ReactNode
+ToolCallSectionProps	interface ToolCallSectionProps extends HTMLAttributes<HTMLElement>
+ToolCallSectionProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallStatus	function ToolCallStatus(props: ToolCallStatusProps): import("react/jsx-runtime").JSX.Element
+ToolCallStatusProps	interface ToolCallStatusProps extends HTMLAttributes<HTMLSpanElement>
+ToolCallTrigger	function ToolCallTrigger({ children, ...props }: ToolCallTriggerProps): import("react/jsx-runtime").JSX.Element
+ToolCallTriggerProps	interface ToolCallTriggerProps extends HTMLAttributes<HTMLButtonElement>
+ToolCallTriggerProps.children	children?: ReactNode
+UsageMeter	function UsageMeter({ id, used, max, label, thresholds, valueText, compact, ...props }: UsageMeterProps): import("react/jsx-runtime").JSX.Element
+UsageMeterProps	interface UsageMeterProps extends UseUsageMeterOptions, HTMLAttributes<HTMLDivElement>
+UseCitationsOptions	interface UseCitationsOptions
+UseCitationsOptions.allowedProtocols	allowedProtocols?: readonly string[]
+UseCitationsOptions.id	id?: string
+UseCitationsOptions.linkTarget	linkTarget?: "_blank" | "_self"
+UseCitationsOptions.numbers	numbers?: ReadonlyMap<string, number>
+UseCitationsOptions.sources	sources: readonly SourcePart[]
+UseCodeBlockOptions	interface UseCodeBlockOptions
+UseCodeBlockOptions.code	code: string
+UseCodeBlockOptions.copiedDuration	copiedDuration?: number
+UseCodeBlockOptions.copyText	copyText?: (text: string) => Promise<void> | void
+UseCodeBlockOptions.defaultWrap	defaultWrap?: boolean
+UseCodeBlockOptions.highlight	highlight?: (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[] | undefined
+UseCodeBlockOptions.id	id?: string
+UseCodeBlockOptions.language	language?: string
+UseCodeBlockOptions.onCopy	onCopy?: (text: string) => void
+UseCodeBlockOptions.onWrapChange	onWrapChange?: (wrap: boolean) => void
+UseCodeBlockOptions.streaming	streaming?: boolean
+UseCodeBlockOptions.wrap	wrap?: boolean
+UseConfirmationOptions	interface UseConfirmationOptions
+UseConfirmationOptions.announce	announce?: boolean
+UseConfirmationOptions.approveLabel	approveLabel?: string
+UseConfirmationOptions.denyLabel	denyLabel?: string
+UseConfirmationOptions.description	description?: string
+UseConfirmationOptions.destructive	destructive?: boolean
+UseConfirmationOptions.editLabel	editLabel?: string
+UseConfirmationOptions.focusOnAppear	focusOnAppear?: boolean
+UseConfirmationOptions.id	id?: string
+UseConfirmationOptions.initialFocus	initialFocus?: "deny" | "approve"
+UseConfirmationOptions.onApprove	onApprove: () => void
+UseConfirmationOptions.onDeny	onDeny: () => void
+UseConfirmationOptions.onEdit	onEdit?: () => void
+UseConfirmationOptions.presentation	presentation?: "inline" | "dialog"
+UseConfirmationOptions.status	status: ConfirmationStatus
+UseConfirmationOptions.streaming	streaming?: boolean
+UseConfirmationOptions.title	title: string
+UseMessageFeedbackOptions	interface UseMessageFeedbackOptions
+UseMessageFeedbackOptions.askReasonFor	askReasonFor?: "down" | "both" | "none"
+UseMessageFeedbackOptions.comment	comment?: boolean
+UseMessageFeedbackOptions.defaultValue	defaultValue?: FeedbackValue
+UseMessageFeedbackOptions.id	id?: string
+UseMessageFeedbackOptions.onSubmit	onSubmit?: (submission: MessageFeedbackSubmission) => void
+UseMessageFeedbackOptions.onValueChange	onValueChange?: (value: FeedbackValue) => void
+UseMessageFeedbackOptions.reasons	reasons?: readonly CollectionItem[]
+UseMessageFeedbackOptions.value	value?: FeedbackValue
+UseMessageListOptions	interface UseMessageListOptions
+UseMessageListOptions.announce	announce?: AnnounceMode
+UseMessageListOptions.count	count: number
+UseMessageListOptions.historyThreshold	historyThreshold?: number
+UseMessageListOptions.id	id?: string
+UseMessageListOptions.label	label?: string
+UseMessageListOptions.labelledBy	labelledBy?: string
+UseMessageListOptions.loadingHistory	loadingHistory?: boolean
+UseMessageListOptions.moreHistory	moreHistory?: boolean
+UseMessageListOptions.onLeave	onLeave?: (direction: "before" | "after") => void
+UseMessageListOptions.onLoadHistory	onLoadHistory?: () => void
+UseMessageListOptions.onRequestVisible	onRequestVisible?: (index: number) => void
+UseMessageListOptions.onStuckChange	onStuckChange?: (stuck: boolean) => void
+UseMessageListOptions.stickThreshold	stickThreshold?: number
+UseMessageListOptions.total	total?: number
+UseMessageOptions	interface UseMessageOptions
+UseMessageOptions.announce	announce?: AnnounceMode
+UseMessageOptions.authorName	authorName?: string
+UseMessageOptions.error	error?: { message: string; }
+UseMessageOptions.id	id?: string
+UseMessageOptions.index	index?: number
+UseMessageOptions.list	list?: MessageListController
+UseMessageOptions.role	role: MessageRole
+UseMessageOptions.status	status?: MessageStatus
+UsePromptAttachmentsOptions	interface UsePromptAttachmentsOptions
+UsePromptAttachmentsOptions.accept	accept?: string
+UsePromptAttachmentsOptions.attachments	attachments?: readonly PromptAttachment[]
+UsePromptAttachmentsOptions.defaultAttachments	defaultAttachments?: readonly PromptAttachment[]
+UsePromptAttachmentsOptions.disabled	disabled?: boolean
+UsePromptAttachmentsOptions.id	id?: string
+UsePromptAttachmentsOptions.maxFiles	maxFiles?: number
+UsePromptAttachmentsOptions.maxSize	maxSize?: number
+UsePromptAttachmentsOptions.multiple	multiple?: boolean
+UsePromptAttachmentsOptions.onAttachmentsChange	onAttachmentsChange?: (attachments: readonly PromptAttachment[]) => void
+UsePromptAttachmentsOptions.onFilesAccepted	onFilesAccepted?: (added: readonly PromptAttachment[]) => void
+UsePromptAttachmentsOptions.onReject	onReject?: (rejection: FileRejection) => void
+UsePromptAttachmentsOptions.onRetry	onRetry?: (id: string) => void
+UsePromptInputOptions	interface UsePromptInputOptions
+UsePromptInputOptions.attached	attached?: boolean
+UsePromptInputOptions.attachments	attachments?: PromptAttachmentsController
+UsePromptInputOptions.attachmentsPending	attachmentsPending?: boolean
+UsePromptInputOptions.clearOnSubmit	clearOnSubmit?: boolean
+UsePromptInputOptions.defaultValue	defaultValue?: string
+UsePromptInputOptions.disabled	disabled?: boolean
+UsePromptInputOptions.id	id?: string
+UsePromptInputOptions.label	label?: string
+UsePromptInputOptions.maxLength	maxLength?: number
+UsePromptInputOptions.maxRows	maxRows?: number
+UsePromptInputOptions.minRows	minRows?: number
+UsePromptInputOptions.onStop	onStop?: () => void
+UsePromptInputOptions.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+UsePromptInputOptions.onValueChange	onValueChange?: (value: string) => void
+UsePromptInputOptions.streaming	streaming?: boolean
+UsePromptInputOptions.submitKey	submitKey?: "enter" | "mod-enter"
+UsePromptInputOptions.submitWhileStreaming	submitWhileStreaming?: boolean
+UsePromptInputOptions.trigger	trigger?: PromptTriggerController
+UsePromptInputOptions.value	value?: string
+UsePromptSuggestionsOptions	interface UsePromptSuggestionsOptions
+UsePromptSuggestionsOptions.action	action?: PromptSuggestionAction
+UsePromptSuggestionsOptions.id	id?: string
+UsePromptSuggestionsOptions.items	items: readonly CollectionItem[]
+UsePromptSuggestionsOptions.label	label?: string
+UsePromptSuggestionsOptions.onSelect	onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void
+UsePromptSuggestionsOptions.prompt	prompt?: PromptInputController | undefined
+UsePromptTriggerOptions	interface UsePromptTriggerOptions
+UsePromptTriggerOptions.id	id?: string
+UsePromptTriggerOptions.loop	loop?: boolean
+UsePromptTriggerOptions.measureCaret	measureCaret?: CaretMeasure
+UsePromptTriggerOptions.onQueryChange	onQueryChange?: (kind: string, query: string) => void
+UsePromptTriggerOptions.onSelect	onSelect?: (kind: string, item: PromptTriggerItem) => unknown
+UsePromptTriggerOptions.triggers	triggers: readonly PromptTriggerDefinition[]
+UsePromptTriggerOptions.write	write?: (edit: PromptEdit) => void
+UseReasoningOptions	interface UseReasoningOptions
+UseReasoningOptions.defaultOpen	defaultOpen?: boolean
+UseReasoningOptions.duration	duration?: number
+UseReasoningOptions.id	id?: string
+UseReasoningOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseReasoningOptions.open	open?: boolean
+UseReasoningOptions.redacted	redacted?: boolean
+UseReasoningOptions.startedAt	startedAt?: number
+UseReasoningOptions.streaming	streaming?: boolean
+UseResponseErrorOptions	interface UseResponseErrorOptions
+UseResponseErrorOptions.announce	announce?: boolean
+UseResponseErrorOptions.defaultOpen	defaultOpen?: boolean
+UseResponseErrorOptions.details	details?: string
+UseResponseErrorOptions.id	id?: string
+UseResponseErrorOptions.message	message?: string
+UseResponseErrorOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseResponseErrorOptions.onRetry	onRetry?: () => void
+UseResponseErrorOptions.open	open?: boolean
+UseResponseErrorOptions.retryable	retryable?: boolean
+UseResponseErrorOptions.retrying	retrying?: boolean
+UseResponseErrorOptions.title	title?: string
+UseSourceCardOptions	interface UseSourceCardOptions
+UseSourceCardOptions.allowedProtocols	allowedProtocols?: readonly string[]
+UseSourceCardOptions.id	id?: string
+UseSourceCardOptions.linkTarget	linkTarget?: "_blank" | "_self"
+UseSourceCardOptions.onOpen	onOpen?: () => void
+UseSourceCardOptions.source	source: SourcePart
+UseStreamingTextOptions	interface UseStreamingTextOptions
+UseStreamingTextOptions.allowImage	allowImage?: (url: URL) => boolean
+UseStreamingTextOptions.allowedProtocols	allowedProtocols?: readonly string[]
+UseStreamingTextOptions.announce	announce?: AnnounceMode | "off"
+UseStreamingTextOptions.announceInterval	announceInterval?: number
+UseStreamingTextOptions.announcePause	announcePause?: number
+UseStreamingTextOptions.citations	citations?: readonly CitationRef[]
+UseStreamingTextOptions.headingOffset	headingOffset?: number
+UseStreamingTextOptions.id	id?: string
+UseStreamingTextOptions.linkHost	linkHost?: "mismatch" | "always" | "never"
+UseStreamingTextOptions.linkTarget	linkTarget?: "_blank" | "_self"
+UseStreamingTextOptions.markdown	markdown?: boolean
+UseStreamingTextOptions.sourceNumbers	sourceNumbers?: ReadonlyMap<string, number>
+UseStreamingTextOptions.streaming	streaming?: boolean
+UseStreamingTextOptions.text	text?: string
+UseTaskListOptions	interface UseTaskListOptions
+UseTaskListOptions.announce	announce?: TaskListAnnounce
+UseTaskListOptions.id	id?: string
+UseTaskListOptions.label	label?: string
+UseTaskListOptions.tasks	tasks: readonly Task[]
+UseToolCallOptions	interface UseToolCallOptions
+UseToolCallOptions.defaultOpen	defaultOpen?: boolean
+UseToolCallOptions.error	error?: string
+UseToolCallOptions.formatValue	formatValue?: (value: unknown) => string
+UseToolCallOptions.id	id?: string
+UseToolCallOptions.input	input?: unknown
+UseToolCallOptions.inputSummary	inputSummary?: string
+UseToolCallOptions.maxChars	maxChars?: number
+UseToolCallOptions.name	name: string
+UseToolCallOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseToolCallOptions.open	open?: boolean
+UseToolCallOptions.output	output?: unknown
+UseToolCallOptions.status	status: ToolCallStatus
+UseToolCallOptions.title	title?: string
+UseUsageMeterOptions	interface UseUsageMeterOptions
+UseUsageMeterOptions.compact	compact?: boolean
+UseUsageMeterOptions.id	id?: string
+UseUsageMeterOptions.label	label?: string
+UseUsageMeterOptions.max	max: number
+UseUsageMeterOptions.thresholds	thresholds?: UsageThresholds
+UseUsageMeterOptions.used	used: number
+UseUsageMeterOptions.valueText	valueText?: string
+UseWorkingStatusOptions	interface UseWorkingStatusOptions
+UseWorkingStatusOptions.active	active?: boolean
+UseWorkingStatusOptions.label	label?: string
+UseWorkingStatusOptions.minLabelInterval	minLabelInterval?: number
+UseWorkingStatusOptions.remindEvery	remindEvery?: number
+UseWorkingStatusOptions.showElapsed	showElapsed?: boolean
+UseWorkingStatusOptions.startedAt	startedAt?: number
+WorkingStatus	function WorkingStatus({ label, active, startedAt, showElapsed, remindEvery, minLabelInterval, ...props }: WorkingStatusProps): import("react/jsx-runtime").JSX.Element
+WorkingStatusProps	interface WorkingStatusProps extends UseWorkingStatusOptions, HTMLAttributes<HTMLDivElement>
+useAiConfig	function useAiConfig(): AiConfig
+useAnnouncer	function useAnnouncer(): ProvidedConfig["announcer"]
+useCitations	function useCitations(options: UseCitationsOptions): CitationsController
+useCodeBlock	function useCodeBlock(options: UseCodeBlockOptions): CodeBlockController
+useCodeBlockContext	function useCodeBlockContext(part: string): CodeBlockContextValue
+useConfirmation	function useConfirmation(options: UseConfirmationOptions): ConfirmationController
+useMessage	function useMessage(options: UseMessageOptions): MessageController
+useMessageContext	function useMessageContext(part: string): MessageContextValue
+useMessageFeedback	function useMessageFeedback(options: UseMessageFeedbackOptions): MessageFeedbackController
+useMessageList	function useMessageList(options: UseMessageListOptions): MessageListController
+useMessageListContext	function useMessageListContext(): MessageListContextValue | null
+useOptionalMessageContext	function useOptionalMessageContext(): MessageContextValue | null
+usePromptAttachments	function usePromptAttachments(options: UsePromptAttachmentsOptions): PromptAttachmentsController
+usePromptInput	function usePromptInput(options: UsePromptInputOptions): PromptInputController
+usePromptSuggestions	function usePromptSuggestions(options: UsePromptSuggestionsOptions): PromptSuggestionsController
+usePromptTrigger	function usePromptTrigger(options: UsePromptTriggerOptions): PromptTriggerController
+useReasoning	function useReasoning(options: UseReasoningOptions): ReasoningController
+useReducedMotion	function useReducedMotion(): boolean
+useResponseError	function useResponseError(options: UseResponseErrorOptions): ResponseErrorController
+useSourceCard	function useSourceCard(options: UseSourceCardOptions): SourceCardController
+useStreamingText	function useStreamingText(options?: UseStreamingTextOptions): StreamingTextController
+useTaskList	function useTaskList(options: UseTaskListOptions): TaskListController
+useToolCall	function useToolCall(options: UseToolCallOptions): ToolCallController
+useUsageMeter	function useUsageMeter(options: UseUsageMeterOptions): UsageMeterController
+useWorkingStatus	function useWorkingStatus(options: UseWorkingStatusOptions): WorkingStatusController
+internal:AiStrings	as in core/ai.sig.txt
+internal:AiTextKey	as in core/ai.sig.txt
+internal:AiTextValues	as in core/ai.sig.txt
+internal:AnnounceMode	as in core/ai.sig.txt
+internal:CaretMeasure	as in core/ai.sig.txt
+internal:CitationNode	as in core/ai.sig.txt
+internal:CitationRef	as in core/ai.sig.txt
+internal:CitationsController	as in core/ai.sig.txt
+internal:CodeBlockController	as in core/ai.sig.txt
+internal:CollectionItem	as in core/index.sig.txt
+internal:ConfirmationController	as in core/ai.sig.txt
+internal:ConfirmationStatus	as in core/ai.sig.txt
+internal:FeedbackValue	as in core/ai.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:HighlightToken	as in core/ai.sig.txt
+internal:MessageController	as in core/ai.sig.txt
+internal:MessageFeedbackController	as in core/ai.sig.txt
+internal:MessageFeedbackSubmission	as in core/ai.sig.txt
+internal:MessageListController	as in core/ai.sig.txt
+internal:MessageListState	as in core/ai.sig.txt
+internal:MessagePart	as in core/ai.sig.txt
+internal:MessageRole	as in core/ai.sig.txt
+internal:MessageStatus	as in core/ai.sig.txt
+internal:PromptAttachment	as in core/ai.sig.txt
+internal:PromptAttachmentsController	as in core/ai.sig.txt
+internal:PromptEdit	as in core/ai.sig.txt
+internal:PromptInputController	as in core/ai.sig.txt
+internal:PromptSubmitDetails	as in core/ai.sig.txt
+internal:PromptSuggestionAction	as in core/ai.sig.txt
+internal:PromptSuggestionsController	as in core/ai.sig.txt
+internal:PromptTriggerController	as in core/ai.sig.txt
+internal:PromptTriggerDefinition	as in core/ai.sig.txt
+internal:PromptTriggerItem	as in core/ai.sig.txt
+internal:ProvidedConfig	as in react/ai.sig.txt
+internal:ReasoningController	as in core/ai.sig.txt
+internal:ResponseErrorController	as in core/ai.sig.txt
+internal:SourceCardController	as in core/ai.sig.txt
+internal:SourcePart	as in core/ai.sig.txt
+internal:StreamingTextController	as in core/ai.sig.txt
+internal:Task	as in core/ai.sig.txt
+internal:TaskListAnnounce	as in core/ai.sig.txt
+internal:TaskListController	as in core/ai.sig.txt
+internal:ToolCallController	as in core/ai.sig.txt
+internal:ToolCallStatus	as in core/ai.sig.txt
+internal:UsageMeterController	as in core/ai.sig.txt
+internal:UsageThresholds	as in core/ai.sig.txt
+internal:WeiUIProviderProps	as in react/index.sig.txt
+internal:WorkingStatusController	as in core/ai.sig.txt

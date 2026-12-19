@@ -179,13 +179,27 @@ export const CHECKS = [
     reads: ["scripts/baselines/api/**"],
     builtFrom: [UI],
     build: true,
-    why: "Reads every entry point's exports from the packed tarballs and compares with scripts/baselines/api.",
+    why: "Reads every entry point's exported names and their type signatures (the declarations in the packed tarballs, scripts/lib/api-signatures.mjs) and compares with scripts/baselines/api (`<entry>.txt`, `<entry>.sig.txt`).",
   },
   {
     name: "check:consistency",
     scripts: ["scripts/check-api-consistency.mjs"],
     reads: ["packages/core/**", "packages/react/**", "packages/scenarios/src/**"],
     why: "Type-checks Core's controllers and React's exported props from source (React's tsconfig maps @weiui/core and @weiui/scenarios to their sources) and reads Core's generated specification.",
+  },
+  {
+    name: "check:contract",
+    scripts: ["scripts/check-css-contract.mjs"],
+    reads: [
+      "packages/core/src/**",
+      "packages/css/src/**",
+      ...["Chart", "DataTable", "Editor", "Dialog", "Popover", "Tooltip"].map(
+        (name) => `packages/react/src/components/${name}/${name}.tsx`,
+      ),
+      "apps/docs/src/app/(en)/docs/theming/page.mdx",
+      "apps/docs/src/app/(en)/docs/accessibility/page.mdx",
+    ],
+    why: "Compares the classes and data attributes Core's blueprints, specification and option types write (from source; Core's layer and AI announcer as evidence) with the selectors of packages/css/src; its exception table's evidence files are React's hand-written integrations, three generated React components and two docs pages.",
   },
   {
     name: "check:size",

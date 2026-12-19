@@ -1,0 +1,499 @@
+AiProvider	from svelte
+AiProvider#2	from svelte
+CitationMarker	from svelte
+CitationMarker#2	from svelte
+CitationMarkerProps	interface CitationMarkerProps extends Omit<SvelteHTMLElements["a"], "children" | "sourceId">
+CitationMarkerProps.sourceId	sourceId: string
+CitationSource	from svelte
+CitationSource#2	from svelte
+CitationSourceProps	interface CitationSourceProps extends Omit<SvelteHTMLElements["li"], "children" | "sourceId">
+CitationSourceProps.sourceId	sourceId: string
+CitationSources	from svelte
+CitationSources#2	from svelte
+CitationSourcesProps	interface CitationSourcesProps extends Omit<SvelteHTMLElements["section"], "children" | "headingLevel">
+CitationSourcesProps.children	children?: Snippet
+CitationSourcesProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Citations	from svelte
+Citations#2	from svelte
+CitationsProps	interface CitationsProps
+CitationsProps.allowedProtocols	allowedProtocols?: readonly string[]
+CitationsProps.children	children?: Snippet
+CitationsProps.id	id?: string
+CitationsProps.linkTarget	linkTarget?: "_blank" | "_self"
+CitationsProps.numbers	numbers?: ReadonlyMap<string, number>
+CitationsProps.sources	sources: readonly SourcePart[]
+CodeBlock	from svelte
+CodeBlock#2	from svelte
+CodeBlockCode	from svelte
+CodeBlockCode#2	from svelte
+CodeBlockCodeProps	interface CodeBlockCodeProps extends Omit<SvelteHTMLElements["pre"], "children">
+CodeBlockCopy	from svelte
+CodeBlockCopy#2	from svelte
+CodeBlockCopyProps	interface CodeBlockCopyProps extends Omit<SvelteHTMLElements["button"], "children">
+CodeBlockCopyProps.children	children?: Snippet
+CodeBlockHeader	from svelte
+CodeBlockHeader#2	from svelte
+CodeBlockHeaderProps	interface CodeBlockHeaderProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+CodeBlockHeaderProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+CodeBlockHeaderProps.children	children?: Snippet
+CodeBlockLanguage	from svelte
+CodeBlockLanguage#2	from svelte
+CodeBlockLanguageProps	interface CodeBlockLanguageProps extends Omit<SvelteHTMLElements["span"], "children">
+CodeBlockLanguageProps.children	children?: Snippet
+CodeBlockProps	interface CodeBlockProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "code" | "language" | "streaming" | "wrap" | "defaultWrap" | "highlight" | "copyText" | "copiedDuration" | "onWrapChange" | "onCopy">
+CodeBlockProps.children	children?: Snippet
+CodeBlockProps.code	code: string
+CodeBlockProps.copiedDuration	copiedDuration?: number
+CodeBlockProps.copyText	copyText?: (text: string) => Promise<void> | void
+CodeBlockProps.defaultWrap	defaultWrap?: boolean
+CodeBlockProps.highlight	highlight?: (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]
+CodeBlockProps.id	id?: string
+CodeBlockProps.language	language?: string
+CodeBlockProps.onCopy	onCopy?: (text: string) => void
+CodeBlockProps.onWrapChange	onWrapChange?: (wrap: boolean) => void
+CodeBlockProps.streaming	streaming?: boolean
+CodeBlockProps.wrap	wrap?: boolean
+CodeBlockWrap	from svelte
+CodeBlockWrap#2	from svelte
+CodeBlockWrapProps	interface CodeBlockWrapProps extends Omit<SvelteHTMLElements["button"], "children">
+CodeBlockWrapProps.children	children?: Snippet
+Confirmation	from svelte
+Confirmation#2	from svelte
+ConfirmationActions	from svelte
+ConfirmationActions#2	from svelte
+ConfirmationActionsProps	interface ConfirmationActionsProps extends Omit<SvelteHTMLElements["div"], "children">
+ConfirmationActionsProps.children	children?: Snippet
+ConfirmationApprove	from svelte
+ConfirmationApprove#2	from svelte
+ConfirmationApproveProps	interface ConfirmationApproveProps extends Omit<SvelteHTMLElements["button"], "children">
+ConfirmationApproveProps.children	children?: Snippet
+ConfirmationDeny	from svelte
+ConfirmationDeny#2	from svelte
+ConfirmationDenyProps	interface ConfirmationDenyProps extends Omit<SvelteHTMLElements["button"], "children">
+ConfirmationDenyProps.children	children?: Snippet
+ConfirmationDescription	from svelte
+ConfirmationDescription#2	from svelte
+ConfirmationDescriptionProps	interface ConfirmationDescriptionProps extends Omit<SvelteHTMLElements["p"], "children">
+ConfirmationDescriptionProps.children	children?: Snippet
+ConfirmationDetails	from svelte
+ConfirmationDetails#2	from svelte
+ConfirmationDetailsProps	interface ConfirmationDetailsProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+ConfirmationDetailsProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+ConfirmationDetailsProps.children	children?: Snippet
+ConfirmationEdit	from svelte
+ConfirmationEdit#2	from svelte
+ConfirmationEditProps	interface ConfirmationEditProps extends Omit<SvelteHTMLElements["button"], "children">
+ConfirmationEditProps.children	children?: Snippet
+ConfirmationEditor	from svelte
+ConfirmationEditor#2	from svelte
+ConfirmationEditorProps	interface ConfirmationEditorProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+ConfirmationEditorProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+ConfirmationEditorProps.children	children?: Snippet
+ConfirmationProps	interface ConfirmationProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "title" | "description" | "destructive" | "status" | "streaming" | "approveLabel" | "denyLabel" | "editLabel" | "presentation" | "focusOnAppear" | "initialFocus" | "announce" | "onApprove" | "onDeny" | "onEdit" | "details">
+ConfirmationProps.announce	announce?: boolean
+ConfirmationProps.approveLabel	approveLabel?: string
+ConfirmationProps.children	children?: Snippet
+ConfirmationProps.denyLabel	denyLabel?: string
+ConfirmationProps.description	description?: string
+ConfirmationProps.destructive	destructive?: boolean
+ConfirmationProps.details	details?: Snippet
+ConfirmationProps.editLabel	editLabel?: string
+ConfirmationProps.focusOnAppear	focusOnAppear?: boolean
+ConfirmationProps.id	id?: string
+ConfirmationProps.initialFocus	initialFocus?: "deny" | "approve"
+ConfirmationProps.onApprove	onApprove?: () => void
+ConfirmationProps.onDeny	onDeny?: () => void
+ConfirmationProps.onEdit	onEdit?: () => void
+ConfirmationProps.presentation	presentation?: "inline" | "dialog"
+ConfirmationProps.status	status: ConfirmationStatus
+ConfirmationProps.streaming	streaming?: boolean
+ConfirmationProps.title	title: string
+ConfirmationResult	from svelte
+ConfirmationResult#2	from svelte
+ConfirmationResultProps	interface ConfirmationResultProps extends Omit<SvelteHTMLElements["p"], "children">
+ConfirmationResultProps.children	children?: Snippet
+ConfirmationTitle	from svelte
+ConfirmationTitle#2	from svelte
+ConfirmationTitleProps	interface ConfirmationTitleProps extends Omit<SvelteHTMLElements["div"], "children" | "headingLevel">
+ConfirmationTitleProps.children	children?: Snippet
+ConfirmationTitleProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Message	from svelte
+Message#2	from svelte
+MessageActions	from svelte
+MessageActions#2	from svelte
+MessageActionsProps	interface MessageActionsProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+MessageActionsProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+MessageActionsProps.children	children?: Snippet
+MessageAuthor	from svelte
+MessageAuthor#2	from svelte
+MessageAuthorProps	interface MessageAuthorProps extends Omit<SvelteHTMLElements["div"], "children">
+MessageAuthorProps.children	children?: Snippet
+MessageAvatar	from svelte
+MessageAvatar#2	from svelte
+MessageAvatarProps	interface MessageAvatarProps extends Omit<SvelteHTMLElements["img"], "children" | "src">
+MessageAvatarProps.children	children?: Snippet
+MessageAvatarProps.src	src?: string
+MessageBody	from svelte
+MessageBody#2	from svelte
+MessageBodyProps	interface MessageBodyProps extends Omit<SvelteHTMLElements["div"], "children" | "parts" | "part">
+MessageBodyProps.children	children?: Snippet
+MessageBodyProps.part	part?: Snippet<[ { part: NonNullable<readonly MessagePart[] | undefined> extends readonly (infer Each)[] ? Each : unknown; index: number; } ]>
+MessageBodyProps.parts	parts?: readonly MessagePart[]
+MessageFeedback	from svelte
+MessageFeedback#2	from svelte
+MessageFeedbackProps	interface MessageFeedbackProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "value" | "defaultValue" | "reasons" | "askReasonFor" | "comment" | "onValueChange" | "onSubmit" | "upIcon" | "downIcon">
+MessageFeedbackProps.askReasonFor	askReasonFor?: "down" | "both" | "none"
+MessageFeedbackProps.children	children?: Snippet
+MessageFeedbackProps.comment	comment?: boolean
+MessageFeedbackProps.defaultValue	defaultValue?: FeedbackValue
+MessageFeedbackProps.downIcon	downIcon?: Snippet
+MessageFeedbackProps.id	id?: string
+MessageFeedbackProps.onSubmit	onSubmit?: (submission: MessageFeedbackSubmission) => void
+MessageFeedbackProps.onValueChange	onValueChange?: (value: FeedbackValue) => void
+MessageFeedbackProps.reasons	reasons?: readonly CollectionItem[]
+MessageFeedbackProps.upIcon	upIcon?: Snippet
+MessageFeedbackProps.value	value?: FeedbackValue
+MessageFeedbackReasons	from svelte
+MessageFeedbackReasons#2	from svelte
+MessageFeedbackReasonsProps	interface MessageFeedbackReasonsProps extends Omit<SvelteHTMLElements["div"], "children">
+MessageList	from svelte
+MessageList#2	from svelte
+MessageListProps	interface MessageListProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "label" | "labelledBy" | "count" | "total" | "moreHistory" | "loadingHistory" | "historyThreshold" | "stickThreshold" | "announce" | "onLoadHistory" | "onStuckChange" | "onRequestVisible" | "onLeave" | "jumpToLatest">
+MessageListProps.announce	announce?: "status" | "sentences" | "complete"
+MessageListProps.children	children?: Snippet
+MessageListProps.count	count: number
+MessageListProps.historyThreshold	historyThreshold?: number
+MessageListProps.id	id?: string
+MessageListProps.jumpToLatest	jumpToLatest?: Snippet
+MessageListProps.label	label?: string
+MessageListProps.labelledBy	labelledBy?: string
+MessageListProps.loadingHistory	loadingHistory?: boolean
+MessageListProps.moreHistory	moreHistory?: boolean
+MessageListProps.onLeave	onLeave?: (direction: "before" | "after") => void
+MessageListProps.onLoadHistory	onLoadHistory?: () => void
+MessageListProps.onRequestVisible	onRequestVisible?: (index: number) => void
+MessageListProps.onStuckChange	onStuckChange?: (stuck: boolean) => void
+MessageListProps.stickThreshold	stickThreshold?: number
+MessageListProps.total	total?: number
+MessageProps	interface MessageProps extends Omit<SvelteHTMLElements["article"], "children" | "id" | "role" | "status" | "authorName" | "error" | "index" | "announce" | "child">
+MessageProps.announce	announce?: "status" | "sentences" | "complete"
+MessageProps.authorName	authorName?: string
+MessageProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+MessageProps.children	children?: Snippet
+MessageProps.error	error?: { message: string; }
+MessageProps.id	id?: string
+MessageProps.index	index?: number
+MessageProps.role	role: MessageRole
+MessageProps.status	status?: CoreMessageStatus
+MessageStatus	from svelte
+MessageStatus#2	from svelte
+MessageStatusProps	interface MessageStatusProps extends Omit<SvelteHTMLElements["div"], "children">
+MessageStatusProps.children	children?: Snippet
+MessageTime	from svelte
+MessageTime#2	from svelte
+MessageTimeProps	interface MessageTimeProps extends Omit<SvelteHTMLElements["time"], "children" | "dateTime" | "child">
+MessageTimeProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+MessageTimeProps.children	children?: Snippet
+MessageTimeProps.dateTime	dateTime?: string
+PromptAttachment	from svelte
+PromptAttachment#2	from svelte
+PromptAttachmentError	from svelte
+PromptAttachmentError#2	from svelte
+PromptAttachmentErrorProps	interface PromptAttachmentErrorProps extends Omit<SvelteHTMLElements["div"], "children">
+PromptAttachmentErrorProps.children	children?: Snippet
+PromptAttachmentName	from svelte
+PromptAttachmentName#2	from svelte
+PromptAttachmentNameProps	interface PromptAttachmentNameProps extends Omit<SvelteHTMLElements["span"], "children">
+PromptAttachmentNameProps.children	children?: Snippet
+PromptAttachmentProgress	from svelte
+PromptAttachmentProgress#2	from svelte
+PromptAttachmentProgressProps	interface PromptAttachmentProgressProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+PromptAttachmentProgressProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+PromptAttachmentProgressProps.children	children?: Snippet
+PromptAttachmentProps	interface PromptAttachmentProps extends Omit<SvelteHTMLElements["li"], "children" | "attachment">
+PromptAttachmentProps.attachment	attachment: CorePromptAttachment
+PromptAttachmentProps.children	children?: Snippet
+PromptAttachmentRemove	from svelte
+PromptAttachmentRemove#2	from svelte
+PromptAttachmentRemoveProps	interface PromptAttachmentRemoveProps extends Omit<SvelteHTMLElements["button"], "children">
+PromptAttachmentRemoveProps.children	children?: Snippet
+PromptAttachmentRetry	from svelte
+PromptAttachmentRetry#2	from svelte
+PromptAttachmentRetryProps	interface PromptAttachmentRetryProps extends Omit<SvelteHTMLElements["button"], "children">
+PromptAttachmentRetryProps.children	children?: Snippet
+PromptAttachments	from svelte
+PromptAttachments#2	from svelte
+PromptAttachmentsDropOverlay	from svelte
+PromptAttachmentsDropOverlay#2	from svelte
+PromptAttachmentsDropOverlayProps	interface PromptAttachmentsDropOverlayProps extends Omit<SvelteHTMLElements["div"], "children">
+PromptAttachmentsDropOverlayProps.children	children?: Snippet
+PromptAttachmentsList	from svelte
+PromptAttachmentsList#2	from svelte
+PromptAttachmentsListProps	interface PromptAttachmentsListProps extends Omit<SvelteHTMLElements["ul"], "children">
+PromptAttachmentsListProps.children	children?: Snippet
+PromptAttachmentsPick	from svelte
+PromptAttachmentsPick#2	from svelte
+PromptAttachmentsPickProps	interface PromptAttachmentsPickProps extends Omit<SvelteHTMLElements["button"], "children">
+PromptAttachmentsPickProps.children	children?: Snippet
+PromptAttachmentsProps	interface PromptAttachmentsProps
+PromptAttachmentsProps.accept	accept?: string
+PromptAttachmentsProps.attachments	attachments?: readonly CorePromptAttachment[]
+PromptAttachmentsProps.children	children?: Snippet
+PromptAttachmentsProps.defaultAttachments	defaultAttachments?: readonly CorePromptAttachment[]
+PromptAttachmentsProps.disabled	disabled?: boolean
+PromptAttachmentsProps.id	id?: string
+PromptAttachmentsProps.maxFiles	maxFiles?: number
+PromptAttachmentsProps.maxSize	maxSize?: number
+PromptAttachmentsProps.multiple	multiple?: boolean
+PromptAttachmentsProps.onAttachmentsChange	onAttachmentsChange?: (attachments: readonly CorePromptAttachment[]) => void
+PromptAttachmentsProps.onFilesAccepted	onFilesAccepted?: (added: readonly CorePromptAttachment[]) => void
+PromptAttachmentsProps.onReject	onReject?: (rejection: FileRejection) => void
+PromptAttachmentsProps.onRetry	onRetry?: (id: string) => void
+PromptAttachmentsRejections	from svelte
+PromptAttachmentsRejections#2	from svelte
+PromptAttachmentsRejectionsProps	interface PromptAttachmentsRejectionsProps extends Omit<SvelteHTMLElements["div"], "children">
+PromptInput	from svelte
+PromptInput#2	from svelte
+PromptInputHint	from svelte
+PromptInputHint#2	from svelte
+PromptInputHintProps	interface PromptInputHintProps extends Omit<SvelteHTMLElements["div"], "children">
+PromptInputHintProps.children	children?: Snippet
+PromptInputProps	interface PromptInputProps extends Omit<SvelteHTMLElements["form"], "children" | "id" | "value" | "defaultValue" | "label" | "onSubmit" | "streaming" | "submitWhileStreaming" | "submitKey" | "attached" | "attachmentsPending" | "minRows" | "maxRows" | "maxLength" | "disabled" | "clearOnSubmit" | "onValueChange" | "onStop" | "child">
+PromptInputProps.attached	attached?: boolean
+PromptInputProps.attachmentsPending	attachmentsPending?: boolean
+PromptInputProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+PromptInputProps.children	children?: Snippet
+PromptInputProps.clearOnSubmit	clearOnSubmit?: boolean
+PromptInputProps.defaultValue	defaultValue?: string
+PromptInputProps.disabled	disabled?: boolean
+PromptInputProps.id	id?: string
+PromptInputProps.label	label?: string
+PromptInputProps.maxLength	maxLength?: number
+PromptInputProps.maxRows	maxRows?: number
+PromptInputProps.minRows	minRows?: number
+PromptInputProps.onStop	onStop?: () => void
+PromptInputProps.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+PromptInputProps.onValueChange	onValueChange?: (value: string) => void
+PromptInputProps.streaming	streaming?: boolean
+PromptInputProps.submitKey	submitKey?: "enter" | "mod-enter"
+PromptInputProps.submitWhileStreaming	submitWhileStreaming?: boolean
+PromptInputProps.value	value?: string
+PromptInputSubmit	from svelte
+PromptInputSubmit#2	from svelte
+PromptInputSubmitProps	interface PromptInputSubmitProps extends Omit<SvelteHTMLElements["button"], "children">
+PromptInputSubmitProps.children	children?: Snippet
+PromptInputTextarea	from svelte
+PromptInputTextarea#2	from svelte
+PromptInputTextareaProps	interface PromptInputTextareaProps extends Omit<SvelteHTMLElements["textarea"], "children" | "hint">
+PromptInputTextareaProps.hint	hint?: boolean
+PromptInputToolbar	from svelte
+PromptInputToolbar#2	from svelte
+PromptInputToolbarProps	interface PromptInputToolbarProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+PromptInputToolbarProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+PromptInputToolbarProps.children	children?: Snippet
+PromptSuggestion	from svelte
+PromptSuggestion#2	from svelte
+PromptSuggestionProps	interface PromptSuggestionProps extends Omit<SvelteHTMLElements["button"], "children" | "index">
+PromptSuggestionProps.children	children?: Snippet
+PromptSuggestionProps.index	index: number
+PromptSuggestions	from svelte
+PromptSuggestions#2	from svelte
+PromptSuggestionsProps	interface PromptSuggestionsProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "items" | "action" | "label" | "onSelect">
+PromptSuggestionsProps.action	action?: PromptSuggestionAction
+PromptSuggestionsProps.children	children?: Snippet
+PromptSuggestionsProps.id	id?: string
+PromptSuggestionsProps.items	items: readonly CollectionItem[]
+PromptSuggestionsProps.label	label?: string
+PromptSuggestionsProps.onSelect	onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void
+PromptTrigger	from svelte
+PromptTrigger#2	from svelte
+PromptTriggerEmpty	from svelte
+PromptTriggerEmpty#2	from svelte
+PromptTriggerEmptyProps	interface PromptTriggerEmptyProps extends Omit<SvelteHTMLElements["div"], "children">
+PromptTriggerEmptyProps.children	children?: Snippet
+PromptTriggerItem	from svelte
+PromptTriggerItem#2	from svelte
+PromptTriggerItemProps	interface PromptTriggerItemProps extends Omit<SvelteHTMLElements["div"], "children" | "index">
+PromptTriggerItemProps.children	children?: Snippet
+PromptTriggerItemProps.index	index: number
+PromptTriggerPopup	from svelte
+PromptTriggerPopup#2	from svelte
+PromptTriggerPopupProps	interface PromptTriggerPopupProps extends Omit<SvelteHTMLElements["div"], "children" | "item">
+PromptTriggerPopupProps.children	children?: Snippet
+PromptTriggerPopupProps.item	item?: Snippet<[ { item: NonNullable<readonly CorePromptTriggerItem[]> extends readonly (infer Each)[] ? Each : unknown; index: number; } ]>
+PromptTriggerProps	interface PromptTriggerProps
+PromptTriggerProps.children	children?: Snippet
+PromptTriggerProps.id	id?: string
+PromptTriggerProps.loop	loop?: boolean
+PromptTriggerProps.measureCaret	measureCaret?: CaretMeasure
+PromptTriggerProps.onQueryChange	onQueryChange?: (kind: string, query: string) => void
+PromptTriggerProps.onSelect	onSelect?: (kind: string, item: CorePromptTriggerItem) => unknown
+PromptTriggerProps.triggers	triggers: readonly PromptTriggerDefinition[]
+Reasoning	from svelte
+Reasoning#2	from svelte
+ReasoningContent	from svelte
+ReasoningContent#2	from svelte
+ReasoningContentProps	interface ReasoningContentProps extends Omit<SvelteHTMLElements["div"], "children">
+ReasoningContentProps.children	children?: Snippet
+ReasoningProps	interface ReasoningProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "streaming" | "startedAt" | "duration" | "redacted" | "open" | "defaultOpen" | "onOpenChange" | "child">
+ReasoningProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+ReasoningProps.children	children?: Snippet
+ReasoningProps.defaultOpen	defaultOpen?: boolean
+ReasoningProps.duration	duration?: number
+ReasoningProps.id	id?: string
+ReasoningProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ReasoningProps.open	open?: boolean
+ReasoningProps.redacted	redacted?: boolean
+ReasoningProps.startedAt	startedAt?: number
+ReasoningProps.streaming	streaming?: boolean
+ReasoningTrigger	from svelte
+ReasoningTrigger#2	from svelte
+ReasoningTriggerProps	interface ReasoningTriggerProps extends Omit<SvelteHTMLElements["button"], "children">
+ResponseError	from svelte
+ResponseError#2	from svelte
+ResponseErrorDetails	from svelte
+ResponseErrorDetails#2	from svelte
+ResponseErrorDetailsProps	interface ResponseErrorDetailsProps extends Omit<SvelteHTMLElements["pre"], "children">
+ResponseErrorDetailsProps.children	children?: Snippet
+ResponseErrorProps	interface ResponseErrorProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "title" | "message" | "details" | "retryable" | "retrying" | "announce" | "open" | "defaultOpen" | "headingLevel" | "onOpenChange" | "onRetry">
+ResponseErrorProps.announce	announce?: boolean
+ResponseErrorProps.children	children?: Snippet
+ResponseErrorProps.defaultOpen	defaultOpen?: boolean
+ResponseErrorProps.details	details?: string
+ResponseErrorProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ResponseErrorProps.id	id?: string
+ResponseErrorProps.message	message?: string
+ResponseErrorProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ResponseErrorProps.onRetry	onRetry?: () => void
+ResponseErrorProps.open	open?: boolean
+ResponseErrorProps.retryable	retryable?: boolean
+ResponseErrorProps.retrying	retrying?: boolean
+ResponseErrorProps.title	title?: string
+ResponseErrorRetry	from svelte
+ResponseErrorRetry#2	from svelte
+ResponseErrorRetryProps	interface ResponseErrorRetryProps extends Omit<SvelteHTMLElements["button"], "children">
+SourceCard	from svelte
+SourceCard#2	from svelte
+SourceCardProps	interface SourceCardProps extends Omit<SvelteHTMLElements["a"], "children" | "id" | "source" | "linkTarget" | "allowedProtocols" | "onOpen" | "icon">
+SourceCardProps.allowedProtocols	allowedProtocols?: readonly string[]
+SourceCardProps.icon	icon?: Snippet
+SourceCardProps.id	id?: string
+SourceCardProps.linkTarget	linkTarget?: "_blank" | "_self"
+SourceCardProps.onOpen	onOpen?: () => void
+SourceCardProps.source	source: SourcePart
+StreamingText	from svelte
+StreamingText#2	from svelte
+StreamingTextProps	interface StreamingTextProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "streaming" | "markdown" | "citations" | "sourceNumbers" | "headingOffset" | "linkTarget" | "allowedProtocols" | "linkHost" | "allowImage" | "announceInterval" | "announcePause" | "text" | "announce" | "citation" | "code">
+StreamingTextProps.allowImage	allowImage?: (url: URL) => boolean
+StreamingTextProps.allowedProtocols	allowedProtocols?: readonly string[]
+StreamingTextProps.announce	announce?: "status" | "sentences" | "complete" | "off"
+StreamingTextProps.announceInterval	announceInterval?: number
+StreamingTextProps.announcePause	announcePause?: number
+StreamingTextProps.citation	citation?: Snippet<[ { citation: NonNullable<NonNullable<NonNullable<readonly Block[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "inlines" extends keyof Each ? Each["inlines"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; } ]>
+StreamingTextProps.citations	citations?: readonly CitationRef[]
+StreamingTextProps.code	code?: Snippet<[ { code: ReturnType<typeof fenceCode>; language: NonNullable<NonNullable<readonly Block[]> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "language" extends keyof Each ? Each["language"] : undefined : never : never; streaming: boolean; } ]>
+StreamingTextProps.headingOffset	headingOffset?: number
+StreamingTextProps.id	id?: string
+StreamingTextProps.linkHost	linkHost?: "mismatch" | "always" | "never"
+StreamingTextProps.linkTarget	linkTarget?: "_blank" | "_self"
+StreamingTextProps.markdown	markdown?: boolean
+StreamingTextProps.sourceNumbers	sourceNumbers?: ReadonlyMap<string, number>
+StreamingTextProps.streaming	streaming?: boolean
+StreamingTextProps.text	text?: string
+TaskList	from svelte
+TaskList#2	from svelte
+TaskListItem	from svelte
+TaskListItem#2	from svelte
+TaskListItemProps	interface TaskListItemProps extends Omit<SvelteHTMLElements["li"], "children" | "task">
+TaskListItemProps.task	task: Task
+TaskListProps	interface TaskListProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "tasks" | "label" | "announce" | "headingLevel">
+TaskListProps.announce	announce?: TaskListAnnounce
+TaskListProps.children	children?: Snippet
+TaskListProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+TaskListProps.id	id?: string
+TaskListProps.label	label?: string
+TaskListProps.tasks	tasks: readonly Task[]
+ToolCall	from svelte
+ToolCall#2	from svelte
+ToolCallApproval	from svelte
+ToolCallApproval#2	from svelte
+ToolCallApprovalProps	interface ToolCallApprovalProps extends Omit<SvelteHTMLElements["div"], "children" | "child">
+ToolCallApprovalProps.child	child?: Snippet<[ { props: Record<string, unknown>; } ]>
+ToolCallApprovalProps.children	children?: Snippet
+ToolCallContent	from svelte
+ToolCallContent#2	from svelte
+ToolCallContentProps	interface ToolCallContentProps extends Omit<SvelteHTMLElements["div"], "children">
+ToolCallContentProps.children	children?: Snippet
+ToolCallInput	from svelte
+ToolCallInput#2	from svelte
+ToolCallInputProps	interface ToolCallInputProps extends Omit<SvelteHTMLElements["section"], "children" | "headingLevel">
+ToolCallInputProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallOutput	from svelte
+ToolCallOutput#2	from svelte
+ToolCallOutputProps	interface ToolCallOutputProps extends Omit<SvelteHTMLElements["section"], "children" | "headingLevel">
+ToolCallOutputProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallProps	interface ToolCallProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "name" | "title" | "status" | "input" | "inputSummary" | "output" | "error" | "open" | "defaultOpen" | "maxChars" | "formatValue" | "onOpenChange" | "approval">
+ToolCallProps.approval	approval?: Snippet
+ToolCallProps.children	children?: Snippet
+ToolCallProps.defaultOpen	defaultOpen?: boolean
+ToolCallProps.error	error?: string
+ToolCallProps.formatValue	formatValue?: (value: unknown) => string
+ToolCallProps.id	id?: string
+ToolCallProps.input	input?: unknown
+ToolCallProps.inputSummary	inputSummary?: string
+ToolCallProps.maxChars	maxChars?: number
+ToolCallProps.name	name: string
+ToolCallProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ToolCallProps.open	open?: boolean
+ToolCallProps.output	output?: unknown
+ToolCallProps.status	status: CoreToolCallStatus
+ToolCallProps.title	title?: string
+ToolCallStatus	from svelte
+ToolCallStatus#2	from svelte
+ToolCallStatusProps	interface ToolCallStatusProps extends Omit<SvelteHTMLElements["span"], "children">
+ToolCallTrigger	from svelte
+ToolCallTrigger#2	from svelte
+ToolCallTriggerProps	interface ToolCallTriggerProps extends Omit<SvelteHTMLElements["button"], "children">
+ToolCallTriggerProps.children	children?: Snippet
+UsageMeter	from svelte
+UsageMeter#2	from svelte
+UsageMeterProps	interface UsageMeterProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "used" | "max" | "label" | "thresholds" | "valueText" | "compact">
+UsageMeterProps.compact	compact?: boolean
+UsageMeterProps.id	id?: string
+UsageMeterProps.label	label?: string
+UsageMeterProps.max	max: number
+UsageMeterProps.thresholds	thresholds?: UsageThresholds
+UsageMeterProps.used	used: number
+UsageMeterProps.valueText	valueText?: string
+WorkingStatus	from svelte
+WorkingStatus#2	from svelte
+WorkingStatusProps	interface WorkingStatusProps extends Omit<SvelteHTMLElements["div"], "children" | "label" | "active" | "startedAt" | "showElapsed" | "remindEvery" | "minLabelInterval">
+WorkingStatusProps.active	active?: boolean
+WorkingStatusProps.label	label?: string
+WorkingStatusProps.minLabelInterval	minLabelInterval?: number
+WorkingStatusProps.remindEvery	remindEvery?: number
+WorkingStatusProps.showElapsed	showElapsed?: boolean
+WorkingStatusProps.startedAt	startedAt?: number
+internal:Block	as in core/ai.sig.txt
+internal:CaretMeasure	as in core/ai.sig.txt
+internal:CitationRef	as in core/ai.sig.txt
+internal:CollectionItem	as in core/index.sig.txt
+internal:ConfirmationStatus	as in core/ai.sig.txt
+internal:FeedbackValue	as in core/ai.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:HighlightToken	as in core/ai.sig.txt
+internal:MessageFeedbackSubmission	as in core/ai.sig.txt
+internal:MessagePart	as in core/ai.sig.txt
+internal:MessageRole	as in core/ai.sig.txt
+internal:MessageStatus	as in core/ai.sig.txt
+internal:PromptAttachment	as in core/ai.sig.txt
+internal:PromptSubmitDetails	as in core/ai.sig.txt
+internal:PromptSuggestionAction	as in core/ai.sig.txt
+internal:PromptTriggerDefinition	as in core/ai.sig.txt
+internal:PromptTriggerItem	as in core/ai.sig.txt
+internal:SourcePart	as in core/ai.sig.txt
+internal:Task	as in core/ai.sig.txt
+internal:TaskListAnnounce	as in core/ai.sig.txt
+internal:ToolCallStatus	as in core/ai.sig.txt
+internal:UsageThresholds	as in core/ai.sig.txt
+internal:fenceCode	as in core/ai.sig.txt

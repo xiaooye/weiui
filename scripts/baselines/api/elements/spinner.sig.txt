@@ -1,0 +1,9 @@
+WuiSpinnerElement	class WuiSpinnerElement extends WuiElement<WuiSpinnerEventMap>
+WuiSpinnerElement.color	color: "default" | "primary" | "success" | "warning" | "destructive"
+WuiSpinnerElement.family	static readonly family: Family
+WuiSpinnerElement.label	label: string | undefined
+WuiSpinnerElement.size	size: "sm" | "md" | "lg"
+WuiSpinnerEventMap	interface WuiSpinnerEventMap extends HTMLElementEventMap
+defineSpinner	function defineSpinner(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

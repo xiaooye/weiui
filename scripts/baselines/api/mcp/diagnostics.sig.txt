@@ -1,0 +1,10 @@
+DIAGNOSTIC_FIXES	const DIAGNOSTIC_FIXES: Readonly<Record<string, string>>
+DiagnosticEntry	interface DiagnosticEntry
+DiagnosticEntry.code	code: string
+DiagnosticEntry.fix	fix: string
+DiagnosticEntry.meaning	meaning: string
+DiagnosticEntry.source	source: "usage-rule" | "runtime"
+diagnosticEntries	function diagnosticEntries(): DiagnosticEntry[]
+findDiagnostic	function findDiagnostic(code: string): DiagnosticEntry | undefined
+renderDiagnostic	function renderDiagnostic(entry: DiagnosticEntry): string
+renderDiagnosticsDoc	function renderDiagnosticsDoc(): string

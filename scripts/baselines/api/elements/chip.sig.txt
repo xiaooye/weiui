@@ -1,0 +1,11 @@
+WuiChipElement	class WuiChipElement extends WuiElement<WuiChipEventMap>
+WuiChipElement.color	color: "default" | "primary" | "success" | "warning" | "destructive"
+WuiChipElement.disabled	disabled: boolean
+WuiChipElement.family	static readonly family: Family
+WuiChipElement.size	size: "sm" | "md" | "lg"
+WuiChipElement.variant	variant: "filled" | "outlined"
+WuiChipEventMap	interface WuiChipEventMap extends HTMLElementEventMap
+WuiChipEventMap.remove	remove: CustomEvent<unknown>
+defineChip	function defineChip(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

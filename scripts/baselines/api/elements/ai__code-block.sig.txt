@@ -1,0 +1,16 @@
+WuiCodeBlockElement	class WuiCodeBlockElement extends WuiElement<WuiCodeBlockEventMap>
+WuiCodeBlockElement.code	code: string
+WuiCodeBlockElement.copiedDuration	copiedDuration: number
+WuiCodeBlockElement.copyText	copyText: ((text: string) => Promise<void> | void) | undefined
+WuiCodeBlockElement.family	static readonly family: Family
+WuiCodeBlockElement.highlight	highlight: ((code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]) | undefined
+WuiCodeBlockElement.language	language: string | undefined
+WuiCodeBlockElement.streaming	streaming: boolean
+WuiCodeBlockElement.wrap	wrap: boolean
+WuiCodeBlockEventMap	interface WuiCodeBlockEventMap extends Omit<HTMLElementEventMap, "copy">
+WuiCodeBlockEventMap."wrap-change"	"wrap-change": CustomEvent<boolean>
+WuiCodeBlockEventMap.copy	copy: CustomEvent<unknown>
+defineCodeBlock	function defineCodeBlock(): void
+internal:Family	as in elements/index.sig.txt
+internal:HighlightToken	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,15 @@
+WuiRadioGroupElement	class WuiRadioGroupElement extends WuiElement<WuiRadioGroupEventMap>
+WuiRadioGroupElement.disabled	disabled: boolean
+WuiRadioGroupElement.family	static readonly family: Family
+WuiRadioGroupElement.invalid	invalid: boolean
+WuiRadioGroupElement.name	name: string | undefined
+WuiRadioGroupElement.orientation	orientation: RadioGroupOrientation
+WuiRadioGroupElement.required	required: boolean
+WuiRadioGroupElement.size	size: "sm" | "md" | "lg"
+WuiRadioGroupElement.value	value: string
+WuiRadioGroupEventMap	interface WuiRadioGroupEventMap extends HTMLElementEventMap
+WuiRadioGroupEventMap."value-change"	"value-change": CustomEvent<string>
+defineRadioGroup	function defineRadioGroup(): void
+internal:Family	as in elements/index.sig.txt
+internal:RadioGroupOrientation	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

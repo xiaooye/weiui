@@ -1,0 +1,18 @@
+WuiPopoverElement	class WuiPopoverElement extends WuiElement<WuiPopoverEventMap>
+WuiPopoverElement.align	align: "start" | "center" | "end"
+WuiPopoverElement.collisionPadding	collisionPadding: number
+WuiPopoverElement.family	static readonly family: Family
+WuiPopoverElement.modal	modal: boolean
+WuiPopoverElement.offset	offset: number
+WuiPopoverElement.open	open: boolean
+WuiPopoverElement.side	side: "top" | "bottom" | "start" | "end" | "left" | "right"
+WuiPopoverElement.stickyOnScroll	stickyOnScroll: boolean
+WuiPopoverEventMap	interface WuiPopoverEventMap extends HTMLElementEventMap
+WuiPopoverEventMap."close-auto-focus"	"close-auto-focus": CustomEvent<Event>
+WuiPopoverEventMap."escape-key-down"	"escape-key-down": CustomEvent<KeyboardEvent>
+WuiPopoverEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiPopoverEventMap."open-auto-focus"	"open-auto-focus": CustomEvent<Event>
+WuiPopoverEventMap."open-change"	"open-change": CustomEvent<boolean>
+definePopover	function definePopover(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

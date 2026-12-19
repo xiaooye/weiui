@@ -1,0 +1,11 @@
+WuiAvatarElement	class WuiAvatarElement extends WuiElement<WuiAvatarEventMap>
+WuiAvatarElement.alt	alt: string | undefined
+WuiAvatarElement.colorFromName	colorFromName: boolean | undefined
+WuiAvatarElement.family	static readonly family: Family
+WuiAvatarElement.name	name: string | undefined
+WuiAvatarElement.size	size: "sm" | "md" | "lg" | "xl"
+WuiAvatarElement.src	src: string | undefined
+WuiAvatarEventMap	interface WuiAvatarEventMap extends HTMLElementEventMap
+defineAvatar	function defineAvatar(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

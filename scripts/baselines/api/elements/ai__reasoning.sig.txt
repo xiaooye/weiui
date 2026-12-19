@@ -1,0 +1,12 @@
+WuiReasoningElement	class WuiReasoningElement extends WuiElement<WuiReasoningEventMap>
+WuiReasoningElement.duration	duration: number | undefined
+WuiReasoningElement.family	static readonly family: Family
+WuiReasoningElement.open	open: boolean
+WuiReasoningElement.redacted	redacted: boolean
+WuiReasoningElement.startedAt	startedAt: number | undefined
+WuiReasoningElement.streaming	streaming: boolean
+WuiReasoningEventMap	interface WuiReasoningEventMap extends HTMLElementEventMap
+WuiReasoningEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineReasoning	function defineReasoning(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

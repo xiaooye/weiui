@@ -1,0 +1,4 @@
+GetTokensInput	interface GetTokensInput
+GetTokensInput.group	group?: string
+getTokens	function getTokens(input: GetTokensInput, table?: TokenTable): string
+internal:TokenTable	as in mcp/index.sig.txt

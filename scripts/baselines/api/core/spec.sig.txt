@@ -1,0 +1,43 @@
+ComponentFacts	interface ComponentFacts
+ComponentFacts.keyboard	readonly keyboard?: readonly SpecKeyboardScenario[]
+ComponentFacts.scenarios	readonly scenarios?: readonly string[]
+ComponentFacts.serverRendering	readonly serverRendering?: { readonly safe: boolean; readonly note?: string; }
+ComponentSpec	interface ComponentSpec
+ComponentSpec.component	readonly component: string | null
+ComponentSpec.factory	readonly factory: string
+ComponentSpec.facts	readonly facts: ComponentFacts
+ComponentSpec.methods	readonly methods: readonly SpecMethod[]
+ComponentSpec.name	readonly name: string
+ComponentSpec.options	readonly options: readonly SpecOption[]
+ComponentSpec.parts	readonly parts: readonly SpecPart[]
+ComponentSpec.stability	readonly stability: ComponentStability
+ComponentStability	type ComponentStability = "stable" | "preview"
+SpecAttribute	interface SpecAttribute
+SpecAttribute.name	readonly name: string
+SpecAttribute.values	readonly values?: readonly string[]
+SpecKeyboardScenario	interface SpecKeyboardScenario
+SpecKeyboardScenario.effect	readonly effect: string
+SpecKeyboardScenario.keys	readonly keys: readonly string[]
+SpecKeyboardScenario.part	readonly part: string
+SpecMethod	interface SpecMethod
+SpecMethod.description	readonly description?: string
+SpecMethod.name	readonly name: string
+SpecOption	interface SpecOption
+SpecOption.default	readonly default?: string
+SpecOption.description	readonly description?: string
+SpecOption.name	readonly name: string
+SpecOption.optional	readonly optional: boolean
+SpecOption.type	readonly type: string
+SpecPart	interface SpecPart
+SpecPart.attributes	readonly attributes: readonly SpecAttribute[]
+SpecPart.listeners	readonly listeners: readonly string[]
+SpecPart.methods	readonly methods: readonly string[]
+SpecPart.name	readonly name: string
+SpecPart.parent	readonly parent?: string | null
+SpecPart.roles	readonly roles: readonly string[]
+SpecPart.style	readonly style: readonly string[]
+SpecPart.unmarked	readonly unmarked?: true
+SpecPart.via	readonly via?: readonly string[]
+componentSpecs	const componentSpecs: readonly ComponentSpec[]
+getComponentSpec	function getComponentSpec(name: string): ComponentSpec | undefined
+specsOfComponent	function specsOfComponent(component: string): readonly ComponentSpec[]

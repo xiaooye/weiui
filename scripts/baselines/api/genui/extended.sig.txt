@@ -1,0 +1,3 @@
+OPT_IN_COMPONENTS	const OPT_IN_COMPONENTS: Readonly<Record<string, string>>
+extendedCatalog	const extendedCatalog: readonly CatalogComponentData[]
+internal:CatalogComponentData	as in genui/index.sig.txt

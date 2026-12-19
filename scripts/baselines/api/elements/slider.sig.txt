@@ -1,0 +1,19 @@
+WuiSliderElement	class WuiSliderElement extends WuiFormElement<WuiSliderEventMap>
+WuiSliderElement.disabled	disabled: boolean
+WuiSliderElement.family	static readonly family: Family
+WuiSliderElement.formatValueText	formatValueText: ((value: number) => string) | undefined
+WuiSliderElement.label	label: string | undefined
+WuiSliderElement.max	max: number
+WuiSliderElement.min	min: number
+WuiSliderElement.name	name: string | undefined
+WuiSliderElement.orientation	orientation: SliderOrientation
+WuiSliderElement.showTooltip	showTooltip: boolean
+WuiSliderElement.step	step: number
+WuiSliderElement.value	value: SliderValue
+WuiSliderEventMap	interface WuiSliderEventMap extends HTMLElementEventMap
+WuiSliderEventMap."value-change"	"value-change": CustomEvent<SliderValue>
+defineSlider	function defineSlider(): void
+internal:Family	as in elements/index.sig.txt
+internal:SliderOrientation	as in core/index.sig.txt
+internal:SliderValue	as in core/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

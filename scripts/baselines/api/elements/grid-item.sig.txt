@@ -1,0 +1,12 @@
+WuiGridItemElement	class WuiGridItemElement extends WuiVisualElement
+WuiGridItemElement.alignSelf	alignSelf: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiGridItemElement.area	area: string | undefined
+WuiGridItemElement.column	column: string | undefined
+WuiGridItemElement.columnSpan	columnSpan: number | undefined
+WuiGridItemElement.family	static readonly family: VisualFamily
+WuiGridItemElement.justifySelf	justifySelf: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiGridItemElement.row	row: string | undefined
+WuiGridItemElement.rowSpan	rowSpan: number | undefined
+defineGridItem	function defineGridItem(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

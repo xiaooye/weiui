@@ -1,0 +1,41 @@
+ImportRename	interface ImportRename
+ImportRename.from	readonly from: string
+ImportRename.module	readonly module: string
+ImportRename.to	readonly to: string
+ManualChange	interface ManualChange
+ManualChange.instead	readonly instead: string
+ManualChange.prop	readonly prop: string
+ManualChange.target	readonly target: string
+MemberRename	interface MemberRename
+MemberRename.from	readonly from: string
+MemberRename.object	readonly object: string
+MemberRename.to	readonly to: string
+MigrationEntry	interface MigrationEntry
+MigrationEntry.automatic	automatic: boolean
+MigrationEntry.kind	kind: "prop" | "value" | "option" | "member" | "import" | "manual"
+MigrationEntry.now	now: string
+MigrationEntry.old	old: string
+MigrationEntry.where	where: string
+OptionRename	interface OptionRename
+OptionRename.callee	readonly callee: string
+OptionRename.from	readonly from: string
+OptionRename.to	readonly to: string
+PropRename	interface PropRename
+PropRename.component	readonly component: string
+PropRename.from	readonly from: string
+PropRename.to	readonly to: string
+ValueRename	interface ValueRename
+ValueRename.component	readonly component: string
+ValueRename.from	readonly from: string
+ValueRename.prop	readonly prop: string
+ValueRename.to	readonly to: string
+findMigration	function findMigration(old: string, where?: string): MigrationEntry[]
+importRenames	const importRenames: readonly ImportRename[]
+manualChanges	const manualChanges: readonly ManualChange[]
+memberRenames	const memberRenames: readonly MemberRename[]
+migrationEntries	function migrationEntries(): MigrationEntry[]
+optionRenames	const optionRenames: readonly OptionRename[]
+propRenames	const propRenames: readonly PropRename[]
+renderMigrationDoc	function renderMigrationDoc(): string
+renderMigrationLine	function renderMigrationLine(entry: MigrationEntry): string
+valueRenames	const valueRenames: readonly ValueRename[]

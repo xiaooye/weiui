@@ -1,0 +1,536 @@
+AiConfig	interface AiConfig
+AiConfig.announce	readonly announce: ProvidedConfig["announce"]
+AiConfig.announcer	readonly announcer: ProvidedConfig["announcer"]
+AiConfig.locale	readonly locale: string
+AiConfig.provided	readonly provided: boolean
+AiConfig.strings	readonly strings: AiStrings
+AiConfig.text	readonly text: (key: AiTextKey, values?: AiTextValues) => string
+AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react/jsx-runtime").JSX.Element
+AiProviderProps	interface AiProviderProps extends Omit<WeiUIProviderProps, "strings">
+AiProviderProps.strings	strings?: Partial<AiStrings>
+CitationMarker	const CitationMarker: import("react").ForwardRefExoticComponent<CitationMarkerProps & import("react").RefAttributes<HTMLAnchorElement>> & {…}
+CitationMarker.displayName	displayName: string
+CitationMarkerProps	interface CitationMarkerProps extends Omit<ComponentPropsWithoutRef<"a">, "children" | "sourceId">
+CitationMarkerProps.children	children?: ReactNode
+CitationMarkerProps.sourceId	sourceId: string
+CitationSource	const CitationSource: import("react").ForwardRefExoticComponent<CitationSourceProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+CitationSource.displayName	displayName: string
+CitationSourceProps	interface CitationSourceProps extends Omit<ComponentPropsWithoutRef<"li">, "children" | "sourceId">
+CitationSourceProps.children	children?: ReactNode
+CitationSourceProps.sourceId	sourceId: string
+CitationSources	const CitationSources: import("react").ForwardRefExoticComponent<CitationSourcesProps & import("react").RefAttributes<HTMLElement>> & {…}
+CitationSources.displayName	displayName: string
+CitationSourcesProps	interface CitationSourcesProps extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel">
+CitationSourcesProps.children	children?: ReactNode
+CitationSourcesProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Citations	const Citations: (({ sources, numbers, linkTarget, allowedProtocols, children, ...rest }: CitationsProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Citations.displayName	displayName: string
+CitationsProps	interface CitationsProps
+CitationsProps.allowedProtocols	allowedProtocols?: readonly string[]
+CitationsProps.children	children?: ReactNode
+CitationsProps.id	id?: string
+CitationsProps.linkTarget	linkTarget?: "_blank" | "_self"
+CitationsProps.numbers	numbers?: ReadonlyMap<string, number>
+CitationsProps.sources	sources: readonly SourcePart[]
+CodeBlock	const CodeBlock: import("react").ForwardRefExoticComponent<CodeBlockProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+CodeBlock.displayName	displayName: string
+CodeBlockCode	const CodeBlockCode: import("react").ForwardRefExoticComponent<CodeBlockCodeProps & import("react").RefAttributes<HTMLElement>> & {…}
+CodeBlockCode.displayName	displayName: string
+CodeBlockCodeProps	interface CodeBlockCodeProps extends Omit<ComponentPropsWithoutRef<"pre">, "children">
+CodeBlockCodeProps.children	children?: ReactNode
+CodeBlockCopy	const CodeBlockCopy: import("react").ForwardRefExoticComponent<CodeBlockCopyProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+CodeBlockCopy.displayName	displayName: string
+CodeBlockCopyProps	interface CodeBlockCopyProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+CodeBlockCopyProps.children	children?: ReactNode
+CodeBlockHeader	const CodeBlockHeader: import("react").ForwardRefExoticComponent<CodeBlockHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+CodeBlockHeader.displayName	displayName: string
+CodeBlockHeaderProps	interface CodeBlockHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+CodeBlockHeaderProps.asChild	asChild?: boolean
+CodeBlockHeaderProps.children	children?: ReactNode
+CodeBlockLanguage	const CodeBlockLanguage: import("react").ForwardRefExoticComponent<CodeBlockLanguageProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+CodeBlockLanguage.displayName	displayName: string
+CodeBlockLanguageProps	interface CodeBlockLanguageProps extends Omit<ComponentPropsWithoutRef<"span">, "children">
+CodeBlockLanguageProps.children	children?: ReactNode
+CodeBlockProps	interface CodeBlockProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "code" | "copiedDuration" | "copyText" | "defaultWrap" | "highlight" | "language" | "onCopy" | "onWrapChange" | "streaming" | "wrap">
+CodeBlockProps.children	children?: ReactNode
+CodeBlockProps.code	code: string
+CodeBlockProps.copiedDuration	copiedDuration?: number
+CodeBlockProps.copyText	copyText?: (text: string) => Promise<void> | void
+CodeBlockProps.defaultWrap	defaultWrap?: boolean
+CodeBlockProps.highlight	highlight?: (code: string, language: string | undefined) => readonly (readonly HighlightToken[])[]
+CodeBlockProps.language	language?: string
+CodeBlockProps.onCopy	onCopy?: (text: string) => void
+CodeBlockProps.onWrapChange	onWrapChange?: (wrap: boolean) => void
+CodeBlockProps.streaming	streaming?: boolean
+CodeBlockProps.wrap	wrap?: boolean
+CodeBlockWrap	const CodeBlockWrap: import("react").ForwardRefExoticComponent<CodeBlockWrapProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+CodeBlockWrap.displayName	displayName: string
+CodeBlockWrapProps	interface CodeBlockWrapProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+CodeBlockWrapProps.children	children?: ReactNode
+Confirmation	const Confirmation: import("react").ForwardRefExoticComponent<ConfirmationProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Confirmation.displayName	displayName: string
+ConfirmationActions	const ConfirmationActions: import("react").ForwardRefExoticComponent<ConfirmationActionsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ConfirmationActions.displayName	displayName: string
+ConfirmationActionsProps	interface ConfirmationActionsProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+ConfirmationActionsProps.children	children?: ReactNode
+ConfirmationApprove	const ConfirmationApprove: import("react").ForwardRefExoticComponent<ConfirmationApproveProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ConfirmationApprove.displayName	displayName: string
+ConfirmationApproveProps	interface ConfirmationApproveProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ConfirmationApproveProps.children	children?: ReactNode
+ConfirmationDeny	const ConfirmationDeny: import("react").ForwardRefExoticComponent<ConfirmationDenyProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ConfirmationDeny.displayName	displayName: string
+ConfirmationDenyProps	interface ConfirmationDenyProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ConfirmationDenyProps.children	children?: ReactNode
+ConfirmationDescription	const ConfirmationDescription: import("react").ForwardRefExoticComponent<ConfirmationDescriptionProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+ConfirmationDescription.displayName	displayName: string
+ConfirmationDescriptionProps	interface ConfirmationDescriptionProps extends Omit<ComponentPropsWithoutRef<"p">, "children">
+ConfirmationDescriptionProps.children	children?: ReactNode
+ConfirmationDetails	const ConfirmationDetails: import("react").ForwardRefExoticComponent<ConfirmationDetailsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ConfirmationDetails.displayName	displayName: string
+ConfirmationDetailsProps	interface ConfirmationDetailsProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ConfirmationDetailsProps.asChild	asChild?: boolean
+ConfirmationDetailsProps.children	children?: ReactNode
+ConfirmationEdit	const ConfirmationEdit: import("react").ForwardRefExoticComponent<ConfirmationEditProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ConfirmationEdit.displayName	displayName: string
+ConfirmationEditProps	interface ConfirmationEditProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ConfirmationEditProps.children	children?: ReactNode
+ConfirmationEditor	const ConfirmationEditor: import("react").ForwardRefExoticComponent<ConfirmationEditorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ConfirmationEditor.displayName	displayName: string
+ConfirmationEditorProps	interface ConfirmationEditorProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ConfirmationEditorProps.asChild	asChild?: boolean
+ConfirmationEditorProps.children	children?: ReactNode
+ConfirmationProps	interface ConfirmationProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "approveLabel" | "children" | "denyLabel" | "description" | "destructive" | "details" | "editLabel" | "focusOnAppear" | "initialFocus" | "onApprove" | "onDeny" | "onEdit" | "presentation" | "status" | "streaming" | "title">
+ConfirmationProps.announce	announce?: boolean
+ConfirmationProps.approveLabel	approveLabel?: string
+ConfirmationProps.children	children?: ReactNode
+ConfirmationProps.denyLabel	denyLabel?: string
+ConfirmationProps.description	description?: string
+ConfirmationProps.destructive	destructive?: boolean
+ConfirmationProps.details	details?: ReactNode
+ConfirmationProps.editLabel	editLabel?: string
+ConfirmationProps.focusOnAppear	focusOnAppear?: boolean
+ConfirmationProps.initialFocus	initialFocus?: "deny" | "approve"
+ConfirmationProps.onApprove	onApprove?: () => void
+ConfirmationProps.onDeny	onDeny?: () => void
+ConfirmationProps.onEdit	onEdit?: () => void
+ConfirmationProps.presentation	presentation?: "inline" | "dialog"
+ConfirmationProps.status	status: ConfirmationStatus
+ConfirmationProps.streaming	streaming?: boolean
+ConfirmationProps.title	title: string
+ConfirmationResult	const ConfirmationResult: import("react").ForwardRefExoticComponent<ConfirmationResultProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+ConfirmationResult.displayName	displayName: string
+ConfirmationResultProps	interface ConfirmationResultProps extends Omit<ComponentPropsWithoutRef<"p">, "children">
+ConfirmationResultProps.children	children?: ReactNode
+ConfirmationTitle	const ConfirmationTitle: import("react").ForwardRefExoticComponent<ConfirmationTitleProps & import("react").RefAttributes<HTMLHeadingElement>> & {…}
+ConfirmationTitle.displayName	displayName: string
+ConfirmationTitleProps	interface ConfirmationTitleProps extends Omit<ComponentPropsWithoutRef<"h2">, "children" | "headingLevel">
+ConfirmationTitleProps.children	children?: ReactNode
+ConfirmationTitleProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+Message	const Message: import("react").ForwardRefExoticComponent<MessageProps & import("react").RefAttributes<HTMLElement>> & {…}
+Message.displayName	displayName: string
+MessageActions	const MessageActions: import("react").ForwardRefExoticComponent<MessageActionsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageActions.displayName	displayName: string
+MessageActionsProps	interface MessageActionsProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+MessageActionsProps.asChild	asChild?: boolean
+MessageActionsProps.children	children?: ReactNode
+MessageAuthor	const MessageAuthor: import("react").ForwardRefExoticComponent<MessageAuthorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageAuthor.displayName	displayName: string
+MessageAuthorProps	interface MessageAuthorProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+MessageAuthorProps.children	children?: ReactNode
+MessageAvatar	const MessageAvatar: import("react").ForwardRefExoticComponent<MessageAvatarProps & import("react").RefAttributes<HTMLImageElement>> & {…}
+MessageAvatar.displayName	displayName: string
+MessageAvatarProps	interface MessageAvatarProps extends Omit<ComponentPropsWithoutRef<"img">, "children" | "src">
+MessageAvatarProps.children	children?: ReactNode
+MessageAvatarProps.src	src?: string
+MessageBody	const MessageBody: import("react").ForwardRefExoticComponent<MessageBodyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageBody.displayName	displayName: string
+MessageBodyProps	interface MessageBodyProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "part" | "parts">
+MessageBodyProps.children	children?: ReactNode
+MessageBodyProps.part	part?: ReactNode | ((scope: { part: NonNullable<readonly MessagePart[] | undefined> extends readonly (infer Each)[] ? Each : unknown; index: number; }) => ReactNode)
+MessageBodyProps.parts	parts?: readonly MessagePart[]
+MessageFeedback	const MessageFeedback: import("react").ForwardRefExoticComponent<MessageFeedbackProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageFeedback.displayName	displayName: string
+MessageFeedbackProps	interface MessageFeedbackProps extends Omit<ComponentPropsWithoutRef<"div">, "askReasonFor" | "children" | "comment" | "defaultValue" | "downIcon" | "onSubmit" | "onValueChange" | "reasons" | "upIcon" | "value">
+MessageFeedbackProps.askReasonFor	askReasonFor?: "down" | "both" | "none"
+MessageFeedbackProps.children	children?: ReactNode
+MessageFeedbackProps.comment	comment?: boolean
+MessageFeedbackProps.defaultValue	defaultValue?: FeedbackValue
+MessageFeedbackProps.downIcon	downIcon?: ReactNode
+MessageFeedbackProps.onSubmit	onSubmit?: (submission: MessageFeedbackSubmission) => void
+MessageFeedbackProps.onValueChange	onValueChange?: (value: FeedbackValue) => void
+MessageFeedbackProps.reasons	reasons?: readonly CollectionItem[]
+MessageFeedbackProps.upIcon	upIcon?: ReactNode
+MessageFeedbackProps.value	value?: FeedbackValue
+MessageFeedbackReasons	const MessageFeedbackReasons: import("react").ForwardRefExoticComponent<MessageFeedbackReasonsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageFeedbackReasons.displayName	displayName: string
+MessageFeedbackReasonsProps	interface MessageFeedbackReasonsProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+MessageFeedbackReasonsProps.children	children?: ReactNode
+MessageList	const MessageList: import("react").ForwardRefExoticComponent<MessageListProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageList.displayName	displayName: string
+MessageListProps	interface MessageListProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "children" | "count" | "historyThreshold" | "jumpToLatest" | "label" | "labelledBy" | "loadingHistory" | "moreHistory" | "onLeave" | "onLoadHistory" | "onRequestVisible" | "onStuckChange" | "stickThreshold" | "total">
+MessageListProps.announce	announce?: "status" | "sentences" | "complete"
+MessageListProps.children	children?: ReactNode
+MessageListProps.count	count: number
+MessageListProps.historyThreshold	historyThreshold?: number
+MessageListProps.jumpToLatest	jumpToLatest?: ReactNode
+MessageListProps.label	label?: string
+MessageListProps.labelledBy	labelledBy?: string
+MessageListProps.loadingHistory	loadingHistory?: boolean
+MessageListProps.moreHistory	moreHistory?: boolean
+MessageListProps.onLeave	onLeave?: (direction: "before" | "after") => void
+MessageListProps.onLoadHistory	onLoadHistory?: () => void
+MessageListProps.onRequestVisible	onRequestVisible?: (index: number) => void
+MessageListProps.onStuckChange	onStuckChange?: (stuck: boolean) => void
+MessageListProps.stickThreshold	stickThreshold?: number
+MessageListProps.total	total?: number
+MessageProps	interface MessageProps extends Omit<ComponentPropsWithoutRef<"article">, "announce" | "asChild" | "authorName" | "children" | "error" | "index" | "role" | "status">
+MessageProps.announce	announce?: "status" | "sentences" | "complete"
+MessageProps.asChild	asChild?: boolean
+MessageProps.authorName	authorName?: string
+MessageProps.children	children?: ReactNode
+MessageProps.error	error?: { message: string; }
+MessageProps.index	index?: number
+MessageProps.role	role: MessageRole
+MessageProps.status	status?: CoreMessageStatus
+MessageStatus	const MessageStatus: import("react").ForwardRefExoticComponent<MessageStatusProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MessageStatus.displayName	displayName: string
+MessageStatusProps	interface MessageStatusProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+MessageStatusProps.children	children?: ReactNode
+MessageTime	const MessageTime: import("react").ForwardRefExoticComponent<MessageTimeProps & import("react").RefAttributes<HTMLTimeElement>> & {…}
+MessageTime.displayName	displayName: string
+MessageTimeProps	interface MessageTimeProps extends Omit<ComponentPropsWithoutRef<"time">, "asChild" | "children" | "dateTime">
+MessageTimeProps.asChild	asChild?: boolean
+MessageTimeProps.children	children?: ReactNode
+MessageTimeProps.dateTime	dateTime?: string
+PromptAttachment	const PromptAttachment: import("react").ForwardRefExoticComponent<PromptAttachmentProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+PromptAttachment.displayName	displayName: string
+PromptAttachmentError	const PromptAttachmentError: import("react").ForwardRefExoticComponent<PromptAttachmentErrorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptAttachmentError.displayName	displayName: string
+PromptAttachmentErrorProps	interface PromptAttachmentErrorProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+PromptAttachmentErrorProps.children	children?: ReactNode
+PromptAttachmentName	const PromptAttachmentName: import("react").ForwardRefExoticComponent<PromptAttachmentNameProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+PromptAttachmentName.displayName	displayName: string
+PromptAttachmentNameProps	interface PromptAttachmentNameProps extends Omit<ComponentPropsWithoutRef<"span">, "children">
+PromptAttachmentNameProps.children	children?: ReactNode
+PromptAttachmentProgress	const PromptAttachmentProgress: import("react").ForwardRefExoticComponent<PromptAttachmentProgressProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptAttachmentProgress.displayName	displayName: string
+PromptAttachmentProgressProps	interface PromptAttachmentProgressProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+PromptAttachmentProgressProps.asChild	asChild?: boolean
+PromptAttachmentProgressProps.children	children?: ReactNode
+PromptAttachmentProps	interface PromptAttachmentProps extends Omit<ComponentPropsWithoutRef<"li">, "attachment" | "children">
+PromptAttachmentProps.attachment	attachment: CorePromptAttachment
+PromptAttachmentProps.children	children?: ReactNode
+PromptAttachmentRemove	const PromptAttachmentRemove: import("react").ForwardRefExoticComponent<PromptAttachmentRemoveProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PromptAttachmentRemove.displayName	displayName: string
+PromptAttachmentRemoveProps	interface PromptAttachmentRemoveProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+PromptAttachmentRemoveProps.children	children?: ReactNode
+PromptAttachmentRetry	const PromptAttachmentRetry: import("react").ForwardRefExoticComponent<PromptAttachmentRetryProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PromptAttachmentRetry.displayName	displayName: string
+PromptAttachmentRetryProps	interface PromptAttachmentRetryProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+PromptAttachmentRetryProps.children	children?: ReactNode
+PromptAttachments	const PromptAttachments: (({ accept, maxSize, maxFiles, multiple, disabled, attachments, defaultAttachments, onAttachmentsChange, onFilesAccepted, onReject, onRetry, children, ...rest }: PromptAttachmentsProps) => import("react/jsx-runtime").JSX.Element) & {…}
+PromptAttachments.displayName	displayName: string
+PromptAttachmentsDropOverlay	const PromptAttachmentsDropOverlay: import("react").ForwardRefExoticComponent<PromptAttachmentsDropOverlayProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptAttachmentsDropOverlay.displayName	displayName: string
+PromptAttachmentsDropOverlayProps	interface PromptAttachmentsDropOverlayProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+PromptAttachmentsDropOverlayProps.children	children?: ReactNode
+PromptAttachmentsList	const PromptAttachmentsList: import("react").ForwardRefExoticComponent<PromptAttachmentsListProps & import("react").RefAttributes<HTMLUListElement>> & {…}
+PromptAttachmentsList.displayName	displayName: string
+PromptAttachmentsListProps	interface PromptAttachmentsListProps extends Omit<ComponentPropsWithoutRef<"ul">, "children">
+PromptAttachmentsListProps.children	children?: ReactNode
+PromptAttachmentsPick	const PromptAttachmentsPick: import("react").ForwardRefExoticComponent<PromptAttachmentsPickProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PromptAttachmentsPick.displayName	displayName: string
+PromptAttachmentsPickProps	interface PromptAttachmentsPickProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+PromptAttachmentsPickProps.children	children?: ReactNode
+PromptAttachmentsProps	interface PromptAttachmentsProps
+PromptAttachmentsProps.accept	accept?: string
+PromptAttachmentsProps.attachments	attachments?: readonly CorePromptAttachment[]
+PromptAttachmentsProps.children	children?: ReactNode
+PromptAttachmentsProps.defaultAttachments	defaultAttachments?: readonly CorePromptAttachment[]
+PromptAttachmentsProps.disabled	disabled?: boolean
+PromptAttachmentsProps.id	id?: string
+PromptAttachmentsProps.maxFiles	maxFiles?: number
+PromptAttachmentsProps.maxSize	maxSize?: number
+PromptAttachmentsProps.multiple	multiple?: boolean
+PromptAttachmentsProps.onAttachmentsChange	onAttachmentsChange?: (attachments: readonly CorePromptAttachment[]) => void
+PromptAttachmentsProps.onFilesAccepted	onFilesAccepted?: (added: readonly CorePromptAttachment[]) => void
+PromptAttachmentsProps.onReject	onReject?: (rejection: FileRejection) => void
+PromptAttachmentsProps.onRetry	onRetry?: (id: string) => void
+PromptAttachmentsRejections	const PromptAttachmentsRejections: import("react").ForwardRefExoticComponent<PromptAttachmentsRejectionsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptAttachmentsRejections.displayName	displayName: string
+PromptAttachmentsRejectionsProps	interface PromptAttachmentsRejectionsProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+PromptAttachmentsRejectionsProps.children	children?: ReactNode
+PromptInput	const PromptInput: import("react").ForwardRefExoticComponent<PromptInputProps & import("react").RefAttributes<HTMLFormElement>> & {…}
+PromptInput.displayName	displayName: string
+PromptInputHint	const PromptInputHint: import("react").ForwardRefExoticComponent<PromptInputHintProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptInputHint.displayName	displayName: string
+PromptInputHintProps	interface PromptInputHintProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+PromptInputHintProps.children	children?: ReactNode
+PromptInputProps	interface PromptInputProps extends Omit<ComponentPropsWithoutRef<"form">, "asChild" | "attached" | "attachmentsPending" | "children" | "clearOnSubmit" | "defaultValue" | "disabled" | "label" | "maxLength" | "maxRows" | "minRows" | "onStop" | "onSubmit" | "onValueChange" | "streaming" | "submitKey" | "submitWhileStreaming" | "value">
+PromptInputProps.asChild	asChild?: boolean
+PromptInputProps.attached	attached?: boolean
+PromptInputProps.attachmentsPending	attachmentsPending?: boolean
+PromptInputProps.children	children?: ReactNode
+PromptInputProps.clearOnSubmit	clearOnSubmit?: boolean
+PromptInputProps.defaultValue	defaultValue?: string
+PromptInputProps.disabled	disabled?: boolean
+PromptInputProps.label	label?: string
+PromptInputProps.maxLength	maxLength?: number
+PromptInputProps.maxRows	maxRows?: number
+PromptInputProps.minRows	minRows?: number
+PromptInputProps.onStop	onStop?: () => void
+PromptInputProps.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
+PromptInputProps.onValueChange	onValueChange?: (value: string) => void
+PromptInputProps.streaming	streaming?: boolean
+PromptInputProps.submitKey	submitKey?: "enter" | "mod-enter"
+PromptInputProps.submitWhileStreaming	submitWhileStreaming?: boolean
+PromptInputProps.value	value?: string
+PromptInputSubmit	const PromptInputSubmit: import("react").ForwardRefExoticComponent<PromptInputSubmitProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PromptInputSubmit.displayName	displayName: string
+PromptInputSubmitProps	interface PromptInputSubmitProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+PromptInputSubmitProps.children	children?: ReactNode
+PromptInputTextarea	const PromptInputTextarea: import("react").ForwardRefExoticComponent<PromptInputTextareaProps & import("react").RefAttributes<HTMLTextAreaElement>> & {…}
+PromptInputTextarea.displayName	displayName: string
+PromptInputTextareaProps	interface PromptInputTextareaProps extends Omit<ComponentPropsWithoutRef<"textarea">, "children" | "hint">
+PromptInputTextareaProps.children	children?: ReactNode
+PromptInputTextareaProps.hint	hint?: boolean
+PromptInputToolbar	const PromptInputToolbar: import("react").ForwardRefExoticComponent<PromptInputToolbarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptInputToolbar.displayName	displayName: string
+PromptInputToolbarProps	interface PromptInputToolbarProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+PromptInputToolbarProps.asChild	asChild?: boolean
+PromptInputToolbarProps.children	children?: ReactNode
+PromptSubmitDetails	interface PromptSubmitDetails
+PromptSubmitDetails.attachments	attachments: readonly PromptAttachment[]
+PromptSuggestion	const PromptSuggestion: import("react").ForwardRefExoticComponent<PromptSuggestionProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PromptSuggestion.displayName	displayName: string
+PromptSuggestionProps	interface PromptSuggestionProps extends Omit<ComponentPropsWithoutRef<"button">, "children" | "index">
+PromptSuggestionProps.children	children?: ReactNode
+PromptSuggestionProps.index	index: number
+PromptSuggestions	const PromptSuggestions: import("react").ForwardRefExoticComponent<PromptSuggestionsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptSuggestions.displayName	displayName: string
+PromptSuggestionsProps	interface PromptSuggestionsProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "children" | "items" | "label" | "onSelect">
+PromptSuggestionsProps.action	action?: PromptSuggestionAction
+PromptSuggestionsProps.children	children?: ReactNode
+PromptSuggestionsProps.items	items: readonly CollectionItem[]
+PromptSuggestionsProps.label	label?: string
+PromptSuggestionsProps.onSelect	onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void
+PromptTrigger	const PromptTrigger: (({ triggers, onSelect, loop, measureCaret, onQueryChange, children, ...rest }: PromptTriggerProps) => import("react/jsx-runtime").JSX.Element) & {…}
+PromptTrigger.displayName	displayName: string
+PromptTriggerEmpty	const PromptTriggerEmpty: import("react").ForwardRefExoticComponent<PromptTriggerEmptyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptTriggerEmpty.displayName	displayName: string
+PromptTriggerEmptyProps	interface PromptTriggerEmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+PromptTriggerEmptyProps.children	children?: ReactNode
+PromptTriggerItem	const PromptTriggerItem: import("react").ForwardRefExoticComponent<PromptTriggerItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptTriggerItem.displayName	displayName: string
+PromptTriggerItemProps	interface PromptTriggerItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "index">
+PromptTriggerItemProps.children	children?: ReactNode
+PromptTriggerItemProps.index	index: number
+PromptTriggerPopup	const PromptTriggerPopup: import("react").ForwardRefExoticComponent<PromptTriggerPopupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PromptTriggerPopup.displayName	displayName: string
+PromptTriggerPopupProps	interface PromptTriggerPopupProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "item">
+PromptTriggerPopupProps.children	children?: ReactNode
+PromptTriggerPopupProps.item	item?: ReactNode | ((scope: { item: NonNullable<ReturnType<PromptTriggerController["getItems"]>> extends readonly (infer Each)[] ? Each : unknown; index: number; }) => ReactNode)
+PromptTriggerProps	interface PromptTriggerProps
+PromptTriggerProps.children	children?: ReactNode
+PromptTriggerProps.id	id?: string
+PromptTriggerProps.loop	loop?: boolean
+PromptTriggerProps.measureCaret	measureCaret?: CaretMeasure
+PromptTriggerProps.onQueryChange	onQueryChange?: (kind: string, query: string) => void
+PromptTriggerProps.onSelect	onSelect?: (kind: string, item: CorePromptTriggerItem) => unknown
+PromptTriggerProps.triggers	triggers: readonly PromptTriggerDefinition[]
+Reasoning	const Reasoning: import("react").ForwardRefExoticComponent<ReasoningProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Reasoning.displayName	displayName: string
+ReasoningContent	const ReasoningContent: import("react").ForwardRefExoticComponent<ReasoningContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ReasoningContent.displayName	displayName: string
+ReasoningContentProps	interface ReasoningContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+ReasoningContentProps.children	children?: ReactNode
+ReasoningProps	interface ReasoningProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "defaultOpen" | "duration" | "onOpenChange" | "open" | "redacted" | "startedAt" | "streaming">
+ReasoningProps.asChild	asChild?: boolean
+ReasoningProps.children	children?: ReactNode
+ReasoningProps.defaultOpen	defaultOpen?: boolean
+ReasoningProps.duration	duration?: number
+ReasoningProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ReasoningProps.open	open?: boolean
+ReasoningProps.redacted	redacted?: boolean
+ReasoningProps.startedAt	startedAt?: number
+ReasoningProps.streaming	streaming?: boolean
+ReasoningTrigger	const ReasoningTrigger: import("react").ForwardRefExoticComponent<ReasoningTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ReasoningTrigger.displayName	displayName: string
+ReasoningTriggerProps	interface ReasoningTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ReasoningTriggerProps.children	children?: ReactNode
+ResponseError	const ResponseError: import("react").ForwardRefExoticComponent<ResponseErrorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ResponseError.displayName	displayName: string
+ResponseErrorDetails	const ResponseErrorDetails: import("react").ForwardRefExoticComponent<ResponseErrorDetailsProps & import("react").RefAttributes<HTMLElement>> & {…}
+ResponseErrorDetails.displayName	displayName: string
+ResponseErrorDetailsProps	interface ResponseErrorDetailsProps extends Omit<ComponentPropsWithoutRef<"pre">, "children">
+ResponseErrorDetailsProps.children	children?: ReactNode
+ResponseErrorProps	interface ResponseErrorProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "children" | "defaultOpen" | "details" | "headingLevel" | "message" | "onOpenChange" | "onRetry" | "open" | "retryable" | "retrying" | "title">
+ResponseErrorProps.announce	announce?: boolean
+ResponseErrorProps.children	children?: ReactNode
+ResponseErrorProps.defaultOpen	defaultOpen?: boolean
+ResponseErrorProps.details	details?: string
+ResponseErrorProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ResponseErrorProps.message	message?: string
+ResponseErrorProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ResponseErrorProps.onRetry	onRetry?: () => void
+ResponseErrorProps.open	open?: boolean
+ResponseErrorProps.retryable	retryable?: boolean
+ResponseErrorProps.retrying	retrying?: boolean
+ResponseErrorProps.title	title?: string
+ResponseErrorRetry	const ResponseErrorRetry: import("react").ForwardRefExoticComponent<ResponseErrorRetryProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ResponseErrorRetry.displayName	displayName: string
+ResponseErrorRetryProps	interface ResponseErrorRetryProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ResponseErrorRetryProps.children	children?: ReactNode
+SourceCard	const SourceCard: import("react").ForwardRefExoticComponent<SourceCardProps & import("react").RefAttributes<HTMLElement>> & {…}
+SourceCard.displayName	displayName: string
+SourceCardProps	interface SourceCardProps extends Omit<HTMLAttributes<HTMLElement>, "allowedProtocols" | "children" | "icon" | "linkTarget" | "onOpen" | "source">
+SourceCardProps.allowedProtocols	allowedProtocols?: readonly string[]
+SourceCardProps.children	children?: ReactNode
+SourceCardProps.icon	icon?: ReactNode
+SourceCardProps.linkTarget	linkTarget?: "_blank" | "_self"
+SourceCardProps.onOpen	onOpen?: () => void
+SourceCardProps.source	source: SourcePart
+StreamingText	const StreamingText: import("react").ForwardRefExoticComponent<StreamingTextProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+StreamingText.displayName	displayName: string
+StreamingTextProps	interface StreamingTextProps extends Omit<ComponentPropsWithoutRef<"div">, "allowImage" | "allowedProtocols" | "announce" | "announceInterval" | "announcePause" | "children" | "citation" | "citations" | "code" | "headingOffset" | "linkHost" | "linkTarget" | "markdown" | "sourceNumbers" | "streaming" | "text">
+StreamingTextProps.allowImage	allowImage?: (url: URL) => boolean
+StreamingTextProps.allowedProtocols	allowedProtocols?: readonly string[]
+StreamingTextProps.announce	announce?: "status" | "sentences" | "complete" | "off"
+StreamingTextProps.announceInterval	announceInterval?: number
+StreamingTextProps.announcePause	announcePause?: number
+StreamingTextProps.children	children?: ReactNode
+StreamingTextProps.citation	citation?: ReactNode | ((scope: { citation: NonNullable<NonNullable<NonNullable<ReturnType<StreamingTextController["getBlocks"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "inlines" extends keyof Each ? Each["inlines"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+StreamingTextProps.citations	citations?: readonly CitationRef[]
+StreamingTextProps.code	code?: ReactNode | ((scope: { code: ReturnType<typeof fenceCode>; language: NonNullable<NonNullable<ReturnType<StreamingTextController["getBlocks"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "language" extends keyof Each ? Each["language"] : undefined : never : never; streaming: boolean; }) => ReactNode)
+StreamingTextProps.headingOffset	headingOffset?: number
+StreamingTextProps.linkHost	linkHost?: "mismatch" | "always" | "never"
+StreamingTextProps.linkTarget	linkTarget?: "_blank" | "_self"
+StreamingTextProps.markdown	markdown?: boolean
+StreamingTextProps.sourceNumbers	sourceNumbers?: ReadonlyMap<string, number>
+StreamingTextProps.streaming	streaming?: boolean
+StreamingTextProps.text	text?: string
+StreamingTextSlots	interface StreamingTextSlots
+StreamingTextSlots.renderCitation	renderCitation?: (citation: CitationNode) => ReactNode
+StreamingTextSlots.renderCode	renderCode?: (code: { code: string; language: string | undefined; streaming: boolean; }) => ReactNode
+StreamingTextView	const StreamingTextView: import("react").ForwardRefExoticComponent<StreamingTextViewProps & import("react").RefAttributes<HTMLDivElement>>
+StreamingTextViewProps	interface StreamingTextViewProps extends StreamingTextSlots, Omit<HTMLAttributes<HTMLDivElement>, "children">
+StreamingTextViewProps.controller	controller: StreamingTextController
+TaskList	const TaskList: import("react").ForwardRefExoticComponent<TaskListProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+TaskList.displayName	displayName: string
+TaskListItem	const TaskListItem: import("react").ForwardRefExoticComponent<TaskListItemProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+TaskListItem.displayName	displayName: string
+TaskListItemProps	interface TaskListItemProps extends Omit<ComponentPropsWithoutRef<"li">, "children" | "task">
+TaskListItemProps.children	children?: ReactNode
+TaskListItemProps.task	task: Task
+TaskListProps	interface TaskListProps extends Omit<ComponentPropsWithoutRef<"div">, "announce" | "children" | "headingLevel" | "label" | "tasks">
+TaskListProps.announce	announce?: TaskListAnnounce
+TaskListProps.children	children?: ReactNode
+TaskListProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+TaskListProps.label	label?: string
+TaskListProps.tasks	tasks: readonly Task[]
+ToolCall	const ToolCall: import("react").ForwardRefExoticComponent<ToolCallProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ToolCall.displayName	displayName: string
+ToolCallApproval	const ToolCallApproval: import("react").ForwardRefExoticComponent<ToolCallApprovalProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ToolCallApproval.displayName	displayName: string
+ToolCallApprovalProps	interface ToolCallApprovalProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ToolCallApprovalProps.asChild	asChild?: boolean
+ToolCallApprovalProps.children	children?: ReactNode
+ToolCallContent	const ToolCallContent: import("react").ForwardRefExoticComponent<ToolCallContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ToolCallContent.displayName	displayName: string
+ToolCallContentProps	interface ToolCallContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+ToolCallContentProps.children	children?: ReactNode
+ToolCallInput	const ToolCallInput: import("react").ForwardRefExoticComponent<ToolCallInputProps & import("react").RefAttributes<HTMLElement>> & {…}
+ToolCallInput.displayName	displayName: string
+ToolCallInputProps	interface ToolCallInputProps extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel">
+ToolCallInputProps.children	children?: ReactNode
+ToolCallInputProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallOutput	const ToolCallOutput: import("react").ForwardRefExoticComponent<ToolCallOutputProps & import("react").RefAttributes<HTMLElement>> & {…}
+ToolCallOutput.displayName	displayName: string
+ToolCallOutputProps	interface ToolCallOutputProps extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel">
+ToolCallOutputProps.children	children?: ReactNode
+ToolCallOutputProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
+ToolCallProps	interface ToolCallProps extends Omit<ComponentPropsWithoutRef<"div">, "approval" | "children" | "defaultOpen" | "error" | "formatValue" | "input" | "inputSummary" | "maxChars" | "name" | "onOpenChange" | "open" | "output" | "status" | "title">
+ToolCallProps.approval	approval?: ReactNode
+ToolCallProps.children	children?: ReactNode
+ToolCallProps.defaultOpen	defaultOpen?: boolean
+ToolCallProps.error	error?: string
+ToolCallProps.formatValue	formatValue?: (value: unknown) => string
+ToolCallProps.input	input?: unknown
+ToolCallProps.inputSummary	inputSummary?: string
+ToolCallProps.maxChars	maxChars?: number
+ToolCallProps.name	name: string
+ToolCallProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ToolCallProps.open	open?: boolean
+ToolCallProps.output	output?: unknown
+ToolCallProps.status	status: CoreToolCallStatus
+ToolCallProps.title	title?: string
+ToolCallStatus	const ToolCallStatus: import("react").ForwardRefExoticComponent<ToolCallStatusProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+ToolCallStatus.displayName	displayName: string
+ToolCallStatusProps	interface ToolCallStatusProps extends Omit<ComponentPropsWithoutRef<"span">, "children">
+ToolCallStatusProps.children	children?: ReactNode
+ToolCallTrigger	const ToolCallTrigger: import("react").ForwardRefExoticComponent<ToolCallTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ToolCallTrigger.displayName	displayName: string
+ToolCallTriggerProps	interface ToolCallTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+ToolCallTriggerProps.children	children?: ReactNode
+UsageMeter	const UsageMeter: import("react").ForwardRefExoticComponent<UsageMeterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+UsageMeter.displayName	displayName: string
+UsageMeterProps	interface UsageMeterProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "compact" | "label" | "max" | "thresholds" | "used" | "valueText">
+UsageMeterProps.children	children?: ReactNode
+UsageMeterProps.compact	compact?: boolean
+UsageMeterProps.label	label?: string
+UsageMeterProps.max	max: number
+UsageMeterProps.thresholds	thresholds?: UsageThresholds
+UsageMeterProps.used	used: number
+UsageMeterProps.valueText	valueText?: string
+WorkingStatus	const WorkingStatus: import("react").ForwardRefExoticComponent<WorkingStatusProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+WorkingStatus.displayName	displayName: string
+WorkingStatusProps	interface WorkingStatusProps extends Omit<ComponentPropsWithoutRef<"div">, "active" | "children" | "label" | "minLabelInterval" | "remindEvery" | "showElapsed" | "startedAt">
+WorkingStatusProps.active	active?: boolean
+WorkingStatusProps.children	children?: ReactNode
+WorkingStatusProps.label	label?: string
+WorkingStatusProps.minLabelInterval	minLabelInterval?: number
+WorkingStatusProps.remindEvery	remindEvery?: number
+WorkingStatusProps.showElapsed	showElapsed?: boolean
+WorkingStatusProps.startedAt	startedAt?: number
+useAiConfig	function useAiConfig(): AiConfig
+useAnnouncer	function useAnnouncer(): ProvidedConfig["announcer"]
+useReducedMotion	function useReducedMotion(): boolean
+internal:AiStrings	as in core/ai.sig.txt
+internal:AiTextKey	as in core/ai.sig.txt
+internal:AiTextValues	as in core/ai.sig.txt
+internal:CaretMeasure	as in core/ai.sig.txt
+internal:CitationNode	as in core/ai.sig.txt
+internal:CitationRef	as in core/ai.sig.txt
+internal:CollectionItem	as in core/index.sig.txt
+internal:ConfirmationStatus	as in core/ai.sig.txt
+internal:FeedbackValue	as in core/ai.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:HighlightToken	as in core/ai.sig.txt
+internal:MessageFeedbackSubmission	as in core/ai.sig.txt
+internal:MessagePart	as in core/ai.sig.txt
+internal:MessageRole	as in core/ai.sig.txt
+internal:MessageStatus	as in core/ai.sig.txt
+internal:PromptAttachment	as in core/ai.sig.txt
+internal:PromptSuggestionAction	as in core/ai.sig.txt
+internal:PromptTriggerController	as in core/ai.sig.txt
+internal:PromptTriggerDefinition	as in core/ai.sig.txt
+internal:PromptTriggerItem	as in core/ai.sig.txt
+internal:ProvidedConfig	interface ProvidedConfig
+internal:ProvidedConfig.announce	readonly announce: AnnounceMode
+internal:ProvidedConfig.announcer	readonly announcer: Announcer | undefined
+internal:ProvidedConfig.dir	readonly dir: TextDirection
+internal:ProvidedConfig.locale	readonly locale: string
+internal:ProvidedConfig.provided	readonly provided: boolean
+internal:ProvidedConfig.strings	readonly strings: WeiStringsOverride | undefined
+internal:SourcePart	as in core/ai.sig.txt
+internal:StreamingTextController	as in core/ai.sig.txt
+internal:Task	as in core/ai.sig.txt
+internal:TaskListAnnounce	as in core/ai.sig.txt
+internal:ToolCallStatus	as in core/ai.sig.txt
+internal:UsageThresholds	as in core/ai.sig.txt
+internal:WeiUIProviderProps	as in react/index.sig.txt
+internal:fenceCode	as in core/ai.sig.txt
+internal:AnnounceMode	as in core/ai.sig.txt
+internal:Announcer	as in core/ai.sig.txt
+internal:TextDirection	as in core/index.sig.txt
+internal:WeiStringsOverride	as in core/index.sig.txt

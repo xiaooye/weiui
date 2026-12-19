@@ -1,0 +1,10 @@
+WuiLinkElement	class WuiLinkElement extends WuiElement<WuiLinkEventMap>
+WuiLinkElement.external	external: boolean | undefined
+WuiLinkElement.family	static readonly family: Family
+WuiLinkElement.href	href: string | undefined
+WuiLinkElement.showExternalIcon	showExternalIcon: boolean
+WuiLinkElement.underline	underline: "always" | "hover" | "none"
+WuiLinkEventMap	interface WuiLinkEventMap extends HTMLElementEventMap
+defineLink	function defineLink(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

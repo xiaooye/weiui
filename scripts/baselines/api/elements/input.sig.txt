@@ -1,0 +1,19 @@
+WuiInputElement	class WuiInputElement extends WuiElement<WuiInputEventMap>
+WuiInputElement.clearable	clearable: boolean
+WuiInputElement.disabled	disabled: boolean | undefined
+WuiInputElement.family	static readonly family: Family
+WuiInputElement.invalid	invalid: boolean | undefined
+WuiInputElement.maxLength	maxLength: number | undefined
+WuiInputElement.purpose	purpose: InputPurpose | undefined
+WuiInputElement.readOnly	readOnly: boolean
+WuiInputElement.revealable	revealable: boolean
+WuiInputElement.showCount	showCount: boolean
+WuiInputElement.size	size: "sm" | "md" | "lg"
+WuiInputElement.type	type: string | undefined
+WuiInputElement.value	value: string
+WuiInputEventMap	interface WuiInputEventMap extends HTMLElementEventMap
+WuiInputEventMap."value-change"	"value-change": CustomEvent<string>
+defineInput	function defineInput(): void
+internal:Family	as in elements/index.sig.txt
+internal:InputPurpose	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

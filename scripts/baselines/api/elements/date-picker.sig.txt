@@ -1,0 +1,28 @@
+WuiDatePickerElement	class WuiDatePickerElement extends WuiFormElement<WuiDatePickerEventMap>
+WuiDatePickerElement.clearable	clearable: boolean
+WuiDatePickerElement.disabled	disabled: boolean
+WuiDatePickerElement.family	static readonly family: Family
+WuiDatePickerElement.firstDayOfWeek	firstDayOfWeek: CalendarWeekday
+WuiDatePickerElement.isDateDisabled	isDateDisabled: ((date: Date) => boolean) | undefined
+WuiDatePickerElement.label	label: string | undefined
+WuiDatePickerElement.locale	locale: string | undefined
+WuiDatePickerElement.max	max: Date | undefined
+WuiDatePickerElement.min	min: Date | undefined
+WuiDatePickerElement.mode	mode: CalendarMode
+WuiDatePickerElement.monthChoice	monthChoice: boolean
+WuiDatePickerElement.name	name: string | undefined
+WuiDatePickerElement.onRangeChange	onRangeChange: ((range: [ Date, Date ]) => void) | undefined
+WuiDatePickerElement.placeholder	placeholder: string | undefined
+WuiDatePickerElement.presets	presets: readonly DatePickerPreset[] | undefined
+WuiDatePickerElement.range	range: CalendarRange | undefined
+WuiDatePickerElement.value	value: Date | null
+WuiDatePickerElement.variant	variant: "trigger" | "input"
+WuiDatePickerEventMap	interface WuiDatePickerEventMap extends HTMLElementEventMap
+WuiDatePickerEventMap."value-change"	"value-change": CustomEvent<Date | null>
+defineDatePicker	function defineDatePicker(): void
+internal:CalendarMode	as in core/index.sig.txt
+internal:CalendarRange	as in core/index.sig.txt
+internal:CalendarWeekday	as in core/index.sig.txt
+internal:DatePickerPreset	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

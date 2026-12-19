@@ -1,0 +1,11 @@
+WuiDialogElement	class WuiDialogElement extends WuiElement<WuiDialogEventMap>
+WuiDialogElement.family	static readonly family: Family
+WuiDialogElement.modal	modal: boolean
+WuiDialogElement.open	open: boolean
+WuiDialogEventMap	interface WuiDialogEventMap extends HTMLElementEventMap
+WuiDialogEventMap."escape-key-down"	"escape-key-down": CustomEvent<KeyboardEvent>
+WuiDialogEventMap."interact-outside"	"interact-outside": CustomEvent<MouseEvent>
+WuiDialogEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineDialog	function defineDialog(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

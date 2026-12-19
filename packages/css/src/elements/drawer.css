@@ -113,14 +113,6 @@
     padding-inline: var(--wui-spacing-6);
     border-block-end: 1px solid var(--wui-color-border);
   }
-  .wui-drawer__content {
-    flex: 1;
-    padding-block: var(--wui-spacing-6);
-    padding-inline: var(--wui-spacing-6);
-    overflow-block: auto;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
   .wui-drawer__footer {
     padding-block: var(--wui-spacing-4);
     padding-inline: var(--wui-spacing-6);

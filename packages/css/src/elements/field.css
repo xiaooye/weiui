@@ -45,9 +45,4 @@
   .wui-field[data-disabled] {
     opacity: 0.6;
   }
-
-  .wui-field__required {
-    color: var(--wui-color-destructive-text);
-    margin-inline-start: var(--wui-spacing-1);
-  }
 }

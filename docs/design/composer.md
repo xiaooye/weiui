@@ -522,3 +522,10 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 体积：`@wx-dev/ui/genui` 实测 214515 字节，超过上限 213400（Core 这批的增长叠在这个分支更大的 GenUI 目录上）。只把这一行更新为 225300（`check-size --write` 给的值），其余行保持主会话的；`treeshake.txt` 用主会话的。体积表里属于这个分支的行因此是九行。
 - 跑了的：脚本测试 74 条；`pnpm check:changed --no-browser` 7 分 19 秒，除体积外全部通过；改上限后 `check:size` 157 项通过。没跑：浏览器整套；文档站端到端（接下来三个浏览器整跑）。
 - **导出里宿主的 `display: contents` 补丁这次不去掉**（`bindings.ts`：节点有布局样式、家族有自有元素时，样式放在自有元素上、宿主不成盒）。读过主会话新写的宿主样式：与补丁不冲突（行内样式优先；按钮靠列方向 flex 的拉伸跟随宿主，没有落在按钮自身上的规则）。主会话自己列的没收的——`wui-label` 仍是行内、`iconOnly` 的宿主设宽度不生效、另有 28 个宿主没逐个过——去掉补丁会让这些差异直接进导出的代码。**阻塞条件**：主会话把宿主盒子收完，再去补丁并在三个浏览器里对四端几何。
+
+### 合并主会话的签名比对与契约检查（2026-12-19）
+
+- 合入 `36cc36f7`：`check:api` 现在连签名一起比（每个入口多一个 `.sig.txt`）；新检查 `check:contract`（蓝图能写出的每个 `wui-*` 类与 data 属性在 `packages/css` 里要有选择器，反过来组件类要有人写）；删了 10 条没人写的 CSS 规则。无冲突；`check:contract` 在 `CHECKS` 和 `verify` 链里都在。
+- 我这边做的：`pnpm api:update` 生成这个分支入口的签名快照——变化只有 `genui/{index,react,extended,layout,react__chart,react__data-table,react__editor,react__extended}.sig.txt` 和 `mcp/index.sig.txt` 九个文件，别的入口的快照没有变。被删的 10 个类名在画布、演练场、引擎、GenUI、MCP、预览脚本、端到端里都没有写（唯一命中是元素标签名 `wui-tooltip`，不是类）。
+- 跑了的：脚本测试 85 条；`pnpm check:changed --no-browser` 8 分 18 秒，除 `check:api`（缺签名快照，更新后通过：146 个入口）外全部通过，含新的 `check:contract`。没跑：浏览器整套；文档站端到端（接下来整跑）。
+- 焦点兜底（`7658d5fb`）在“子项对齐”弹层上的实测：鼠标点开再按 Esc，Chromium、Firefox 各 10/10 回到触发按钮，WebKit 0/10——焦点落在 `<main class="wc-editor">`。触发按钮就是 Popover 自己的触发器部件、带 `aria-controls`；推断是 WebKit 点按钮时把焦点给了最近的可聚焦祖先（`main`），不是 `body`，Core “焦点在 body 时”那一级没触发。标记已发主会话；测试保持键盘打开的写法。

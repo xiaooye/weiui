@@ -1,0 +1,16 @@
+WuiTextareaElement	class WuiTextareaElement extends WuiElement<WuiTextareaEventMap>
+WuiTextareaElement.autosize	autosize: boolean
+WuiTextareaElement.disabled	disabled: boolean | undefined
+WuiTextareaElement.family	static readonly family: Family
+WuiTextareaElement.invalid	invalid: boolean | undefined
+WuiTextareaElement.maxLength	maxLength: number | undefined
+WuiTextareaElement.maxRows	maxRows: number
+WuiTextareaElement.minRows	minRows: number
+WuiTextareaElement.showCount	showCount: boolean
+WuiTextareaElement.size	size: "sm" | "md" | "lg"
+WuiTextareaElement.value	value: string
+WuiTextareaEventMap	interface WuiTextareaEventMap extends HTMLElementEventMap
+WuiTextareaEventMap."value-change"	"value-change": CustomEvent<string>
+defineTextarea	function defineTextarea(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

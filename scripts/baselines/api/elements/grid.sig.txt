@@ -1,0 +1,21 @@
+WuiGridElement	class WuiGridElement extends WuiVisualElement
+WuiGridElement.alignContent	alignContent: "normal" | "start" | "end" | "center" | "stretch" | "space-between" | "space-around" | "space-evenly" | undefined
+WuiGridElement.alignItems	alignItems: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiGridElement.autoColumns	autoColumns: string | undefined
+WuiGridElement.autoFlow	autoFlow: "row" | "column" | "dense" | "row dense" | "column dense" | undefined
+WuiGridElement.autoRows	autoRows: string | undefined
+WuiGridElement.columnGap	columnGap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiGridElement.columns	columns: number | undefined
+WuiGridElement.family	static readonly family: VisualFamily
+WuiGridElement.gap	gap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiGridElement.inline	inline: boolean | undefined
+WuiGridElement.justifyContent	justifyContent: "normal" | "start" | "end" | "center" | "stretch" | "space-between" | "space-around" | "space-evenly" | undefined
+WuiGridElement.justifyItems	justifyItems: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline" | undefined
+WuiGridElement.rowGap	rowGap: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | undefined
+WuiGridElement.rows	rows: number | undefined
+WuiGridElement.templateAreas	templateAreas: string | undefined
+WuiGridElement.templateColumns	templateColumns: string | undefined
+WuiGridElement.templateRows	templateRows: string | undefined
+defineGrid	function defineGrid(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

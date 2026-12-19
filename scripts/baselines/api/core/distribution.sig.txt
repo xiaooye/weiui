@@ -1,0 +1,11 @@
+BundledUnit	type BundledUnit = (typeof bundledUnits)[number]
+bundledUnits	const bundledUnits: readonly [ "a11y", "core", "css", "elements", "genui", "icons", "react", "svelte", "tokens", "vue" ]
+cliCommand	const cliCommand
+cliPackageName	const cliPackageName
+docsUrl	const docsUrl
+mcpCommand	const mcpCommand
+mcpPackageName	const mcpPackageName
+packageName	const packageName
+publicModule	function publicModule(specifier: string): string | undefined
+publicPackage	function publicPackage(specifier: string): string | undefined
+publicText	function publicText(source: string): string

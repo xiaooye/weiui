@@ -1,0 +1,14 @@
+ComponentRegistryEntry	interface ComponentRegistryEntry
+ComponentRegistryEntry.category	readonly category: "visual" | "interactive" | "composite" | "integration"
+ComponentRegistryEntry.component	readonly component?: string
+ComponentRegistryEntry.frameworks	readonly frameworks: Readonly<Record<WeiFramework, boolean>>
+ComponentRegistryEntry.name	readonly name: string
+ComponentRegistryEntry.notes	readonly notes?: string
+ComponentRegistryEntry.parts	readonly parts: readonly string[]
+ComponentRegistryEntry.portability	readonly portability: PortabilityClass
+ComponentRegistryEntry.status	readonly status: "stable" | "preview" | "ecosystem"
+PortabilityClass	type PortabilityClass = "A" | "B" | "C" | "D"
+WeiFramework	type WeiFramework = "react" | "vue" | "svelte" | "elements"
+componentRegistry	const componentRegistry: readonly ComponentRegistryEntry[]
+getComponentMetadata	function getComponentMetadata(name: string): ComponentRegistryEntry | undefined
+listComponentsForFramework	function listComponentsForFramework(framework: WeiFramework): readonly ComponentRegistryEntry[]

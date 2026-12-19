@@ -105,16 +105,6 @@
 
   /* Tooltip styling (reuses the Tooltip primitive; content is already positioned
    * via floating-ui, we just supply the visual chrome). */
-  .wui-speed-dial__tooltip {
-    background-color: var(--wui-color-foreground);
-    color: var(--wui-color-background);
-    padding-block: var(--wui-spacing-1);
-    padding-inline: var(--wui-spacing-2);
-    border-radius: var(--wui-shape-radius-sm);
-    font-size: var(--wui-font-size-sm);
-    box-shadow: var(--wui-elevation-1);
-    pointer-events: none;
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .wui-speed-dial__trigger {

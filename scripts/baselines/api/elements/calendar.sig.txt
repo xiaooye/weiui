@@ -1,0 +1,24 @@
+WuiCalendarElement	class WuiCalendarElement extends WuiElement<WuiCalendarEventMap>
+WuiCalendarElement.autoFocus	autoFocus: boolean
+WuiCalendarElement.disabled	disabled: boolean
+WuiCalendarElement.family	static readonly family: Family
+WuiCalendarElement.firstDayOfWeek	firstDayOfWeek: CalendarWeekday
+WuiCalendarElement.isDateDisabled	isDateDisabled: ((date: Date) => boolean) | undefined
+WuiCalendarElement.label	label: string | undefined
+WuiCalendarElement.locale	locale: string | undefined
+WuiCalendarElement.max	max: Date | undefined
+WuiCalendarElement.min	min: Date | undefined
+WuiCalendarElement.mode	mode: CalendarMode
+WuiCalendarElement.monthChoice	monthChoice: boolean
+WuiCalendarElement.onRangeChange	onRangeChange: ((range: [ Date, Date ]) => void) | undefined
+WuiCalendarElement.range	range: CalendarRange | undefined
+WuiCalendarElement.value	value: Date | null
+WuiCalendarElement.yearRange	yearRange: readonly [ number, number ] | undefined
+WuiCalendarEventMap	interface WuiCalendarEventMap extends HTMLElementEventMap
+WuiCalendarEventMap."value-change"	"value-change": CustomEvent<Date | null>
+defineCalendar	function defineCalendar(): void
+internal:CalendarMode	as in core/index.sig.txt
+internal:CalendarRange	as in core/index.sig.txt
+internal:CalendarWeekday	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

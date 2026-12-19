@@ -1,0 +1,7 @@
+GetComponentDeps	interface GetComponentDeps
+GetComponentDeps.loadComponent	loadComponent: (name: string) => Promise<RegistryComponentSchema>
+GetComponentInput	interface GetComponentInput
+GetComponentInput.name	name: string
+GetComponentOutput	type GetComponentOutput = string
+getComponent	function getComponent(deps: GetComponentDeps, input: GetComponentInput): Promise<GetComponentOutput>
+internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt

@@ -1,0 +1,19 @@
+WuiTreeViewElement	class WuiTreeViewElement extends WuiElement<WuiTreeViewEventMap>
+WuiTreeViewElement.checkboxes	checkboxes: boolean
+WuiTreeViewElement.expanded	expanded: readonly string[]
+WuiTreeViewElement.family	static readonly family: Family
+WuiTreeViewElement.label	label: string | undefined
+WuiTreeViewElement.loadChildren	loadChildren: ((node: TreeNode<string>) => Promise<readonly TreeNode<string>[]>) | undefined
+WuiTreeViewElement.nodes	nodes: readonly TreeNode<string>[]
+WuiTreeViewElement.selected	selected: string
+WuiTreeViewElement.selectedIds	selectedIds: readonly string[]
+WuiTreeViewElement.selectionMode	selectionMode: TreeViewSelectionMode
+WuiTreeViewEventMap	interface WuiTreeViewEventMap extends HTMLElementEventMap
+WuiTreeViewEventMap."expanded-change"	"expanded-change": CustomEvent<readonly string[]>
+WuiTreeViewEventMap."selected-change"	"selected-change": CustomEvent<string>
+WuiTreeViewEventMap."selected-ids-change"	"selected-ids-change": CustomEvent<readonly string[]>
+defineTreeView	function defineTreeView(): void
+internal:Family	as in elements/index.sig.txt
+internal:TreeNode	as in core/index.sig.txt
+internal:TreeViewSelectionMode	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

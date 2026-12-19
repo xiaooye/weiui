@@ -1,0 +1,13 @@
+WuiProgressBarElement	class WuiProgressBarElement extends WuiElement<WuiProgressBarEventMap>
+WuiProgressBarElement.color	color: "primary" | "success" | "destructive" | "warning"
+WuiProgressBarElement.family	static readonly family: Family
+WuiProgressBarElement.indeterminate	indeterminate: boolean
+WuiProgressBarElement.label	label: string | undefined
+WuiProgressBarElement.max	max: number
+WuiProgressBarElement.showLabel	showLabel: boolean
+WuiProgressBarElement.size	size: "sm" | "md" | "lg"
+WuiProgressBarElement.value	value: number
+WuiProgressBarEventMap	interface WuiProgressBarEventMap extends HTMLElementEventMap
+defineProgressBar	function defineProgressBar(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,762 @@
+Accordion	function Accordion({ children, type, defaultValue, value, onValueChange, }: AccordionProps): import("react/jsx-runtime").JSX.Element
+AccordionContent	function AccordionContent({ children, ...props }: AccordionContentProps): import("react/jsx-runtime").JSX.Element | null
+AccordionContentProps	interface AccordionContentProps extends HTMLAttributes<HTMLDivElement>
+AccordionContentProps.children	children: ReactNode
+AccordionItem	function AccordionItem({ value, children }: AccordionItemProps): import("react/jsx-runtime").JSX.Element
+AccordionItemProps	interface AccordionItemProps
+AccordionItemProps.children	children: ReactNode
+AccordionItemProps.value	value: string
+AccordionProps	interface AccordionProps
+AccordionProps.children	children: ReactNode
+AccordionProps.defaultValue	defaultValue?: string[]
+AccordionProps.onValueChange	onValueChange?: (value: string[]) => void
+AccordionProps.type	type?: "single" | "multiple"
+AccordionProps.value	value?: string[]
+AccordionTrigger	function AccordionTrigger({ children, ...props }: AccordionTriggerProps): import("react/jsx-runtime").JSX.Element
+AccordionTriggerProps	interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+AccordionTriggerProps.children	children: ReactNode
+Combobox	function Combobox({ children, defaultValue, onValueChange }: ComboboxProps): import("react/jsx-runtime").JSX.Element
+ComboboxContent	function ComboboxContent({ children, ...props }: ComboboxContentProps): import("react/jsx-runtime").JSX.Element | null
+ComboboxContentProps	interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement>
+ComboboxContentProps.children	children: ReactNode
+ComboboxEmpty	function ComboboxEmpty({ children }: ComboboxEmptyProps): import("react/jsx-runtime").JSX.Element
+ComboboxEmptyProps	interface ComboboxEmptyProps
+ComboboxEmptyProps.children	children: ReactNode
+ComboboxInput	function ComboboxInput({ onChange, ...props }: ComboboxInputProps): import("react/jsx-runtime").JSX.Element
+ComboboxInputProps	interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value">
+ComboboxInputProps.placeholder	placeholder?: string
+ComboboxItem	function ComboboxItem({ value, children, disabled, ...props }: ComboboxItemProps): import("react/jsx-runtime").JSX.Element
+ComboboxItemProps	interface ComboboxItemProps extends HTMLAttributes<HTMLDivElement>
+ComboboxItemProps.children	children: ReactNode
+ComboboxItemProps.disabled	disabled?: boolean
+ComboboxItemProps.value	value: string
+ComboboxProps	interface ComboboxProps
+ComboboxProps.children	children: ReactNode
+ComboboxProps.defaultValue	defaultValue?: string
+ComboboxProps.onValueChange	onValueChange?: (value: string) => void
+DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
+DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
+DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
+DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
+DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
+DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
+DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
+DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
+DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
+DIAGNOSTIC_CODES.WUI204	readonly WUI204: "A message part has a type no renderer handles"
+DIAGNOSTIC_CODES.WUI205	readonly WUI205: "A destructive confirmation was asked to focus Approve first (ignored: Deny is focused)"
+DIAGNOSTIC_CODES.WUI206	readonly WUI206: "Images or a custom renderer were allowed in model output without an allow-list"
+DIAGNOSTIC_CODES.WUI207	readonly WUI207: "A citation marker names a source that is not in the message"
+DIAGNOSTIC_CODES.WUI208	readonly WUI208: "An AI component announces with no announcer around it"
+DIAGNOSTIC_CODES.WUI209	readonly WUI209: "A usage meter's value is outside 0…max, or max is not positive"
+DIAGNOSTIC_CODES.WUI210	readonly WUI210: "A prompt trigger is not one character, or two triggers share one"
+DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
+DiagnosticsConfig	interface DiagnosticsConfig
+DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
+Dialog	function Dialog({ children, ...disclosureProps }: DialogProps): import("react/jsx-runtime").JSX.Element
+DialogClose	function DialogClose({ children, asChild, ...props }: DialogCloseProps): import("react/jsx-runtime").JSX.Element
+DialogCloseProps	interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement>
+DialogCloseProps.asChild	asChild?: boolean
+DialogCloseProps.children	children: ReactNode
+DialogContent	function DialogContent({ children, ...props }: DialogContentProps): import("react/jsx-runtime").JSX.Element | null
+DialogContentProps	interface DialogContentProps extends HTMLAttributes<HTMLDialogElement>
+DialogContentProps.children	children: ReactNode
+DialogDescription	function DialogDescription({ children, ...props }: DialogDescriptionProps): import("react/jsx-runtime").JSX.Element
+DialogDescriptionProps	interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement>
+DialogDescriptionProps.children	children: ReactNode
+DialogProps	interface DialogProps extends UseDisclosureProps
+DialogProps.children	children: ReactNode
+DialogTitle	function DialogTitle({ children, ...props }: DialogTitleProps): import("react/jsx-runtime").JSX.Element
+DialogTitleProps	interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement>
+DialogTitleProps.children	children: ReactNode
+DialogTrigger	function DialogTrigger({ children, asChild, ...props }: DialogTriggerProps): import("react/jsx-runtime").JSX.Element
+DialogTriggerProps	interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+DialogTriggerProps.asChild	asChild?: boolean
+DialogTriggerProps.children	children: ReactNode
+FieldValidation	interface FieldValidation
+FieldValidation.controlId	controlId: { current: string | undefined; }
+FieldValidation.error	error: string | undefined
+FieldValidation.formAnnounces	formAnnounces: boolean
+FieldValidation.onBlur	onBlur?: (event: SyntheticEvent) => void
+FieldValidation.onInput	onInput?: (event: SyntheticEvent) => void
+FieldValidation.pending	pending: boolean
+FormValidationContext	const FormValidationContext: import("react").Context<FormValidationController<unknown> | null>
+KeyValue	type KeyValue = (typeof Keys)[keyof typeof Keys]
+Keys	const Keys: {…}
+Keys.ArrowDown	readonly ArrowDown: "ArrowDown"
+Keys.ArrowLeft	readonly ArrowLeft: "ArrowLeft"
+Keys.ArrowRight	readonly ArrowRight: "ArrowRight"
+Keys.ArrowUp	readonly ArrowUp: "ArrowUp"
+Keys.End	readonly End: "End"
+Keys.Enter	readonly Enter: "Enter"
+Keys.Escape	readonly Escape: "Escape"
+Keys.Home	readonly Home: "Home"
+Keys.Space	readonly Space: " "
+Keys.Tab	readonly Tab: "Tab"
+Menu	function Menu({ children }: MenuProps): import("react/jsx-runtime").JSX.Element
+MenuContent	function MenuContent({ children, ...props }: MenuContentProps): import("react/jsx-runtime").JSX.Element | null
+MenuContentProps	interface MenuContentProps extends HTMLAttributes<HTMLDivElement>
+MenuContentProps.children	children: ReactNode
+MenuItem	function MenuItem({ children, onSelect, _menuIndex, ...props }: MenuItemProps): import("react/jsx-runtime").JSX.Element
+MenuItemProps	interface MenuItemProps extends HTMLAttributes<HTMLDivElement>
+MenuItemProps._menuIndex	_menuIndex?: number
+MenuItemProps.children	children: ReactNode
+MenuItemProps.onSelect	onSelect?: () => void
+MenuProps	interface MenuProps
+MenuProps.children	children: ReactNode
+MenuSeparator	function MenuSeparator({ ...props }: MenuSeparatorProps): import("react/jsx-runtime").JSX.Element
+MenuSeparator#2	namespace MenuSeparator
+MenuSeparatorProps	interface MenuSeparatorProps extends HTMLAttributes<HTMLDivElement>
+MenuTrigger	function MenuTrigger({ children, asChild, ...props }: MenuTriggerProps): import("react/jsx-runtime").JSX.Element
+MenuTriggerProps	interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+MenuTriggerProps.asChild	asChild?: boolean
+MenuTriggerProps.children	children: ReactNode
+Popover	function Popover({ children }: PopoverProps): import("react/jsx-runtime").JSX.Element
+PopoverClose	function PopoverClose({ children, ...props }: PopoverCloseProps): import("react/jsx-runtime").JSX.Element
+PopoverCloseProps	interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PopoverCloseProps.children	children: ReactNode
+PopoverContent	function PopoverContent({ children, ...props }: PopoverContentProps): import("react/jsx-runtime").JSX.Element | null
+PopoverContentProps	interface PopoverContentProps extends HTMLAttributes<HTMLDivElement>
+PopoverContentProps.children	children: ReactNode
+PopoverProps	interface PopoverProps
+PopoverProps.children	children: ReactNode
+PopoverTrigger	function PopoverTrigger({ children, asChild, ...props }: PopoverTriggerProps): import("react/jsx-runtime").JSX.Element
+PopoverTriggerProps	interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+PopoverTriggerProps.asChild	asChild?: boolean
+PopoverTriggerProps.children	children: ReactNode
+Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react/jsx-runtime").JSX.Element
+SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react/jsx-runtime").JSX.Element | null
+SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
+SelectContentProps.children	children: ReactNode
+SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react/jsx-runtime").JSX.Element
+SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
+SelectItemProps.children	children: ReactNode
+SelectItemProps.disabled	disabled?: boolean
+SelectItemProps.value	value: string
+SelectProps	interface SelectProps
+SelectProps.children	children: ReactNode
+SelectProps.defaultValue	defaultValue?: string
+SelectProps.form	form?: string
+SelectProps.name	name?: string
+SelectProps.onValueChange	onValueChange?: (value: string) => void
+SelectProps.required	required?: boolean
+SelectProps.value	value?: string
+SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react/jsx-runtime").JSX.Element
+SelectTriggerProps	interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+SelectTriggerProps.children	children: ReactNode
+SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react/jsx-runtime").JSX.Element
+SelectValueProps	interface SelectValueProps
+SelectValueProps.placeholder	placeholder?: string
+Tabs	function Tabs({ children, defaultValue, value, onValueChange, ...rest }: TabsProps): import("react/jsx-runtime").JSX.Element
+TabsContent	function TabsContent({ value, children, ...props }: TabsContentProps): import("react/jsx-runtime").JSX.Element | null
+TabsContentProps	interface TabsContentProps extends HTMLAttributes<HTMLDivElement>
+TabsContentProps.children	children: ReactNode
+TabsContentProps.ref	ref?: Ref<HTMLDivElement>
+TabsContentProps.value	value: string
+TabsList	function TabsList({ children, orientation, loop, activationMode, ...props }: TabsListProps): import("react/jsx-runtime").JSX.Element
+TabsListProps	interface TabsListProps extends HTMLAttributes<HTMLDivElement>
+TabsListProps.activationMode	activationMode?: TabsActivationMode
+TabsListProps.children	children: ReactNode
+TabsListProps.loop	loop?: boolean
+TabsListProps.orientation	orientation?: "horizontal" | "vertical"
+TabsListProps.ref	ref?: Ref<HTMLDivElement>
+TabsProps	interface TabsProps extends HTMLAttributes<HTMLDivElement>
+TabsProps.children	children: ReactNode
+TabsProps.defaultValue	defaultValue?: string
+TabsProps.onValueChange	onValueChange?: (value: string) => void
+TabsProps.value	value?: string
+TabsTrigger	function TabsTrigger({ value, children, ...props }: TabsTriggerProps): import("react/jsx-runtime").JSX.Element
+TabsTriggerProps	interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+TabsTriggerProps.children	children: ReactNode
+TabsTriggerProps.ref	ref?: Ref<HTMLButtonElement>
+TabsTriggerProps.value	value: string
+Tooltip	function Tooltip({ children, openDelay }: TooltipProps): import("react/jsx-runtime").JSX.Element
+TooltipContent	function TooltipContent({ children, ...props }: TooltipContentProps): import("react/jsx-runtime").JSX.Element | null
+TooltipContentProps	interface TooltipContentProps extends HTMLAttributes<HTMLDivElement>
+TooltipContentProps.children	children: ReactNode
+TooltipProps	interface TooltipProps
+TooltipProps.children	children: ReactNode
+TooltipProps.openDelay	openDelay?: number
+TooltipTrigger	function TooltipTrigger({ children }: TooltipTriggerProps): import("react/jsx-runtime").JSX.Element
+TooltipTriggerProps	interface TooltipTriggerProps
+TooltipTriggerProps.children	children: ReactNode
+UseAccordionOptions	interface UseAccordionOptions
+UseAccordionOptions.closedContent	closedContent?: "hidden" | "inert"
+UseAccordionOptions.defaultValue	defaultValue?: readonly string[]
+UseAccordionOptions.id	id?: string
+UseAccordionOptions.onValueChange	onValueChange?: (value: string[]) => void
+UseAccordionOptions.type	type?: "single" | "multiple"
+UseAccordionOptions.value	value?: readonly string[]
+UseAlertOptions	interface UseAlertOptions
+UseAlertOptions.color	color?: AlertVariant
+UseAlertOptions.onDismiss	onDismiss?: () => void
+UseAutoCompleteOptions	interface UseAutoCompleteOptions
+UseAutoCompleteOptions.allowCustomValue	allowCustomValue?: boolean
+UseAutoCompleteOptions.autoHighlight	autoHighlight?: boolean
+UseAutoCompleteOptions.defaultInputValue	defaultInputValue?: string
+UseAutoCompleteOptions.defaultValue	defaultValue?: string
+UseAutoCompleteOptions.diagnostics	diagnostics?: false
+UseAutoCompleteOptions.disabled	disabled?: boolean
+UseAutoCompleteOptions.filter	filter?: ListboxFilter
+UseAutoCompleteOptions.id	id?: string
+UseAutoCompleteOptions.inputValue	inputValue?: string
+UseAutoCompleteOptions.items	items: readonly CollectionItem[]
+UseAutoCompleteOptions.loading	loading?: boolean
+UseAutoCompleteOptions.loop	loop?: boolean
+UseAutoCompleteOptions.onInputValueChange	onInputValueChange?: (inputValue: string) => void
+UseAutoCompleteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseAutoCompleteOptions.onValueChange	onValueChange?: (value: string) => void
+UseAutoCompleteOptions.open	open?: boolean
+UseAutoCompleteOptions.openOnFocus	openOnFocus?: boolean
+UseAutoCompleteOptions.value	value?: string
+UseCalendarOptions	interface UseCalendarOptions
+UseCalendarOptions.autoFocus	autoFocus?: boolean
+UseCalendarOptions.defaultValue	defaultValue?: Date | null
+UseCalendarOptions.disabled	disabled?: boolean
+UseCalendarOptions.firstDayOfWeek	firstDayOfWeek?: CalendarWeekday
+UseCalendarOptions.id	id?: string
+UseCalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+UseCalendarOptions.label	label?: string
+UseCalendarOptions.locale	locale?: string
+UseCalendarOptions.max	max?: Date
+UseCalendarOptions.min	min?: Date
+UseCalendarOptions.mode	mode?: "single" | "range"
+UseCalendarOptions.monthChoice	monthChoice?: boolean
+UseCalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseCalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+UseCalendarOptions.range	range?: CalendarRange
+UseCalendarOptions.value	value?: Date | null
+UseCalendarOptions.yearRange	yearRange?: readonly [ number, number ]
+UseCheckboxOptions	interface UseCheckboxOptions
+UseCheckboxOptions.checked	checked?: boolean
+UseCheckboxOptions.defaultChecked	defaultChecked?: boolean
+UseCheckboxOptions.defaultIndeterminate	defaultIndeterminate?: boolean
+UseCheckboxOptions.diagnostics	diagnostics?: false
+UseCheckboxOptions.disabled	disabled?: boolean
+UseCheckboxOptions.field	field?: FieldController | null
+UseCheckboxOptions.id	id?: string
+UseCheckboxOptions.indeterminate	indeterminate?: boolean
+UseCheckboxOptions.invalid	invalid?: boolean
+UseCheckboxOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+UseColorPickerOptions	interface UseColorPickerOptions
+UseColorPickerOptions.defaultAlpha	defaultAlpha?: number
+UseColorPickerOptions.defaultValue	defaultValue?: string
+UseColorPickerOptions.disabled	disabled?: boolean
+UseColorPickerOptions.format	format?: ColorPickerFormat
+UseColorPickerOptions.id	id?: string
+UseColorPickerOptions.label	label?: string
+UseColorPickerOptions.onFormatChange	onFormatChange?: (format: ColorPickerFormat) => void
+UseColorPickerOptions.onValueChange	onValueChange?: (color: string) => void
+UseColorPickerOptions.showAlpha	showAlpha?: boolean
+UseColorPickerOptions.swatches	swatches?: readonly string[]
+UseColorPickerOptions.value	value?: string
+UseComboboxOptions	interface UseComboboxOptions
+UseComboboxOptions.autoHighlight	autoHighlight?: boolean
+UseComboboxOptions.defaultInputValue	defaultInputValue?: string
+UseComboboxOptions.defaultValue	defaultValue?: string
+UseComboboxOptions.disabled	disabled?: boolean
+UseComboboxOptions.filter	filter?: ListboxFilter
+UseComboboxOptions.id	id?: string
+UseComboboxOptions.inputValue	inputValue?: string
+UseComboboxOptions.loop	loop?: boolean
+UseComboboxOptions.onInputValueChange	onInputValueChange?: (value: string) => void
+UseComboboxOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseComboboxOptions.onValueChange	onValueChange?: (value: string) => void
+UseComboboxOptions.open	open?: boolean
+UseComboboxOptions.openOnFocus	openOnFocus?: boolean
+UseComboboxOptions.value	value?: string
+UseCommandPaletteOptions	interface UseCommandPaletteOptions<Item extends CommandPaletteItem>
+UseCommandPaletteOptions.filter	filter?: CommandPaletteFilter<Item>
+UseCommandPaletteOptions.id	id?: string
+UseCommandPaletteOptions.items	items: readonly Item[]
+UseCommandPaletteOptions.label	label?: string
+UseCommandPaletteOptions.loading	loading?: boolean
+UseCommandPaletteOptions.modal	modal?: boolean
+UseCommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseCommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
+UseCommandPaletteOptions.open	open?: boolean
+UseCommandPaletteOptions.recent	recent?: CommandPaletteRecent
+UseDatePickerOptions	interface UseDatePickerOptions
+UseDatePickerOptions.clearable	clearable?: boolean
+UseDatePickerOptions.defaultValue	defaultValue?: Date | null
+UseDatePickerOptions.disabled	disabled?: boolean
+UseDatePickerOptions.id	id?: string
+UseDatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+UseDatePickerOptions.label	label?: string
+UseDatePickerOptions.locale	locale?: string
+UseDatePickerOptions.max	max?: Date
+UseDatePickerOptions.min	min?: Date
+UseDatePickerOptions.mode	mode?: "single" | "range"
+UseDatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+UseDatePickerOptions.onValueChange	onValueChange?: (date: Date | null) => void
+UseDatePickerOptions.placeholder	placeholder?: string
+UseDatePickerOptions.range	range?: CalendarRange
+UseDatePickerOptions.value	value?: Date | null
+UseDialogOptions	interface UseDialogOptions
+UseDialogOptions.defaultOpen	defaultOpen?: boolean
+UseDialogOptions.id	id?: string
+UseDialogOptions.modal	modal?: boolean
+UseDialogOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseDialogOptions.open	open?: boolean
+UseDisclosureProps	interface UseDisclosureProps
+UseDisclosureProps.defaultOpen	defaultOpen?: boolean
+UseDisclosureProps.onOpenChange	onOpenChange?: (open: boolean) => void
+UseDisclosureProps.open	open?: boolean
+UseDisclosureReturn	interface UseDisclosureReturn
+UseDisclosureReturn.getContentProps	getContentProps: () => { hidden: boolean; }
+UseDisclosureReturn.getDisclosureProps	getDisclosureProps: () => { "aria-expanded": boolean; }
+UseDisclosureReturn.isOpen	isOpen: boolean
+UseDisclosureReturn.onClose	onClose: () => void
+UseDisclosureReturn.onOpen	onOpen: () => void
+UseDisclosureReturn.onToggle	onToggle: () => void
+UseDrawerOptions	interface UseDrawerOptions
+UseDrawerOptions.defaultOpen	defaultOpen?: boolean
+UseDrawerOptions.id	id?: string
+UseDrawerOptions.modal	modal?: boolean
+UseDrawerOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseDrawerOptions.open	open?: boolean
+UseDrawerOptions.side	side?: DrawerSide
+UseFieldOptions	interface UseFieldOptions
+UseFieldOptions.announceError	announceError?: boolean
+UseFieldOptions.disabled	disabled?: boolean
+UseFieldOptions.error	error?: string
+UseFieldOptions.form	form?: FormValidationController<unknown> | null
+UseFieldOptions.hasDescription	hasDescription?: boolean
+UseFieldOptions.id	id?: string
+UseFieldOptions.labelled	labelled?: boolean
+UseFieldOptions.name	name?: string
+UseFieldOptions.required	required?: boolean
+UseFieldOptions.success	success?: boolean | string
+UseFieldOptions.validate	validate?: StandardSchemaV1
+UseFieldOptions.validating	validating?: boolean
+UseFieldValidationOptions	interface UseFieldValidationOptions
+UseFieldValidationOptions.name	name?: string
+UseFieldValidationOptions.validate	validate?: StandardSchemaV1
+UseFileUploadOptions	interface UseFileUploadOptions
+UseFileUploadOptions.accept	accept?: string
+UseFileUploadOptions.disabled	disabled?: boolean
+UseFileUploadOptions.files	files?: readonly File[]
+UseFileUploadOptions.label	label?: string
+UseFileUploadOptions.maxFiles	maxFiles?: number
+UseFileUploadOptions.maxSize	maxSize?: number
+UseFileUploadOptions.multiple	multiple?: boolean
+UseFileUploadOptions.onError	onError?: (rejection: FileRejection<File>) => void
+UseFileUploadOptions.onFilesAdd	onFilesAdd?: (accepted: File[], details: { rejections: readonly FileRejection<File>[]; }) => void
+UseFileUploadOptions.onFilesChange	onFilesChange?: (files: File[]) => void
+UseFileUploadOptions.openPicker	openPicker?: () => void
+UseFileUploadOptions.progress	progress?: Record<string, number>
+UseFileUploadOptions.thumbnails	thumbnails?: boolean
+UseFloatingMenuOptions	interface UseFloatingMenuOptions
+UseFloatingMenuOptions.align	align?: FloatingAlign
+UseFloatingMenuOptions.arrowRef	arrowRef?: MutableRefObject<HTMLElement | null>
+UseFloatingMenuOptions.collisionPadding	collisionPadding?: number
+UseFloatingMenuOptions.offsetPx	offsetPx?: number
+UseFloatingMenuOptions.open	open: boolean
+UseFloatingMenuOptions.side	side?: FloatingSide
+UseFormValidationOptions	interface UseFormValidationOptions<Output = FormValues>
+UseFormValidationOptions.firstCheck	firstCheck?: FormFirstCheck
+UseFormValidationOptions.id	id?: string
+UseFormValidationOptions.nativeConstraints	nativeConstraints?: boolean
+UseFormValidationOptions.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Record<string, string>>) => void
+UseFormValidationOptions.onValidSubmit	onValidSubmit?: (values: Output, details: { submitter: unknown; }) => void
+UseFormValidationOptions.schema	schema?: StandardSchemaV1<unknown, Output>
+UseFormValidationOptions.values	values?: unknown
+UseInputNumberOptions	interface UseInputNumberOptions
+UseInputNumberOptions.defaultValue	defaultValue?: number
+UseInputNumberOptions.diagnostics	diagnostics?: false
+UseInputNumberOptions.disabled	disabled?: boolean
+UseInputNumberOptions.formatOptions	formatOptions?: Intl.NumberFormatOptions
+UseInputNumberOptions.formatValueText	formatValueText?: (value: number) => string
+UseInputNumberOptions.id	id?: string
+UseInputNumberOptions.inputId	inputId?: string
+UseInputNumberOptions.label	label?: string | null
+UseInputNumberOptions.labelledBy	labelledBy?: string
+UseInputNumberOptions.locale	locale?: string
+UseInputNumberOptions.max	max?: number
+UseInputNumberOptions.min	min?: number
+UseInputNumberOptions.onValueChange	onValueChange?: (value: number) => void
+UseInputNumberOptions.step	step?: number
+UseInputNumberOptions.value	value?: number
+UseInputOTPOptions	interface UseInputOTPOptions
+UseInputOTPOptions.defaultValue	defaultValue?: string
+UseInputOTPOptions.disabled	disabled?: boolean
+UseInputOTPOptions.field	field?: FieldController | null
+UseInputOTPOptions.groups	groups?: readonly number[]
+UseInputOTPOptions.id	id?: string
+UseInputOTPOptions.label	label?: string
+UseInputOTPOptions.length	length?: number
+UseInputOTPOptions.onComplete	onComplete?: (value: string) => void
+UseInputOTPOptions.onValueChange	onValueChange?: (value: string) => void
+UseInputOTPOptions.pattern	pattern?: OtpPattern
+UseInputOTPOptions.value	value?: string
+UseInputOptions	interface UseInputOptions
+UseInputOptions.clearable	clearable?: boolean
+UseInputOptions.defaultValue	defaultValue?: string
+UseInputOptions.describedBy	describedBy?: string
+UseInputOptions.disabled	disabled?: boolean
+UseInputOptions.field	field?: FieldController | null
+UseInputOptions.id	id?: string
+UseInputOptions.invalid	invalid?: boolean
+UseInputOptions.maxLength	maxLength?: number
+UseInputOptions.onClear	onClear?: () => void
+UseInputOptions.purpose	purpose?: InputPurpose
+UseInputOptions.readOnly	readOnly?: boolean
+UseInputOptions.revealable	revealable?: boolean
+UseInputOptions.showCount	showCount?: boolean
+UseInputOptions.type	type?: string
+UseInputOptions.value	value?: string
+UseKeyboardNavProps	interface UseKeyboardNavProps
+UseKeyboardNavProps.itemCount	itemCount: number
+UseKeyboardNavProps.loop	loop?: boolean
+UseKeyboardNavProps.onSelect	onSelect?: (index: number) => void
+UseKeyboardNavProps.orientation	orientation?: "horizontal" | "vertical"
+UseKeyboardNavReturn	interface UseKeyboardNavReturn
+UseKeyboardNavReturn.activeIndex	activeIndex: number
+UseKeyboardNavReturn.getItemProps	getItemProps: (index: number) => { tabIndex: number; onKeyDown: (e: React.KeyboardEvent) => void; }
+UseKeyboardNavReturn.setActiveIndex	setActiveIndex: (index: number) => void
+UseMenuOptions	interface UseMenuOptions
+UseMenuOptions.defaultOpen	defaultOpen?: boolean
+UseMenuOptions.id	id?: string
+UseMenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseMenuOptions.open	open?: boolean
+UseMultiSelectOptions	interface UseMultiSelectOptions<Item extends CollectionItem>
+UseMultiSelectOptions.creatable	creatable?: boolean
+UseMultiSelectOptions.defaultValue	defaultValue?: readonly string[]
+UseMultiSelectOptions.diagnostics	diagnostics?: false
+UseMultiSelectOptions.disabled	disabled?: boolean
+UseMultiSelectOptions.grouped	grouped?: boolean
+UseMultiSelectOptions.id	id?: string
+UseMultiSelectOptions.items	items: readonly Item[]
+UseMultiSelectOptions.label	label?: string
+UseMultiSelectOptions.loading	loading?: boolean
+UseMultiSelectOptions.loop	loop?: boolean
+UseMultiSelectOptions.max	max?: number
+UseMultiSelectOptions.onCreate	onCreate?: (value: string) => void
+UseMultiSelectOptions.onValueChange	onValueChange?: (value: string[]) => void
+UseMultiSelectOptions.value	value?: readonly string[]
+UsePaginationOptions	interface UsePaginationOptions
+UsePaginationOptions.defaultPage	defaultPage?: number
+UsePaginationOptions.defaultPageSize	defaultPageSize?: number
+UsePaginationOptions.id	id?: string
+UsePaginationOptions.onPageChange	onPageChange?: (page: number) => void
+UsePaginationOptions.onPageSizeChange	onPageSizeChange?: (size: number) => void
+UsePaginationOptions.page	page?: number
+UsePaginationOptions.pageSize	pageSize?: number
+UsePaginationOptions.siblingCount	siblingCount?: number
+UsePaginationOptions.size	size?: string
+UsePaginationOptions.total	total?: number
+UsePaginationOptions.totalPages	totalPages: number
+UsePopoverOptions	interface UsePopoverOptions
+UsePopoverOptions.defaultOpen	defaultOpen?: boolean
+UsePopoverOptions.id	id?: string
+UsePopoverOptions.modal	modal?: boolean
+UsePopoverOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UsePopoverOptions.open	open?: boolean
+UsePopoverOptions.stickyOnScroll	stickyOnScroll?: boolean
+UseRadioGroupOptions	interface UseRadioGroupOptions
+UseRadioGroupOptions.defaultValue	defaultValue?: string
+UseRadioGroupOptions.disabled	disabled?: boolean
+UseRadioGroupOptions.id	id?: string
+UseRadioGroupOptions.invalid	invalid?: boolean
+UseRadioGroupOptions.name	name?: string
+UseRadioGroupOptions.onValueChange	onValueChange?: (value: string) => void
+UseRadioGroupOptions.orientation	orientation?: "horizontal" | "vertical"
+UseRadioGroupOptions.required	required?: boolean
+UseRadioGroupOptions.value	value?: string
+UseRatingOptions	interface UseRatingOptions
+UseRatingOptions.allowClear	allowClear?: boolean
+UseRatingOptions.allowHalf	allowHalf?: boolean
+UseRatingOptions.defaultValue	defaultValue?: number
+UseRatingOptions.diagnostics	diagnostics?: false
+UseRatingOptions.disabled	disabled?: boolean
+UseRatingOptions.id	id?: string
+UseRatingOptions.label	label?: string
+UseRatingOptions.max	max?: number
+UseRatingOptions.onValueChange	onValueChange?: (value: number) => void
+UseRatingOptions.readOnly	readOnly?: boolean
+UseRatingOptions.value	value?: number
+UseSelectOptions	interface UseSelectOptions
+UseSelectOptions.defaultValue	defaultValue?: string
+UseSelectOptions.id	id?: string
+UseSelectOptions.loop	loop?: boolean
+UseSelectOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseSelectOptions.onValueChange	onValueChange?: (value: string) => void
+UseSelectOptions.open	open?: boolean
+UseSelectOptions.value	value?: string
+UseSidebarOptions	interface UseSidebarOptions
+UseSidebarOptions.collapsed	collapsed?: boolean
+UseSidebarOptions.defaultCollapsed	defaultCollapsed?: boolean
+UseSidebarOptions.diagnostics	diagnostics?: false
+UseSidebarOptions.id	id?: string
+UseSidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
+UseSliderOptions	interface UseSliderOptions
+UseSliderOptions.defaultValue	defaultValue?: SliderValue
+UseSliderOptions.diagnostics	diagnostics?: false
+UseSliderOptions.disabled	disabled?: boolean
+UseSliderOptions.formatValueText	formatValueText?: (value: number) => string
+UseSliderOptions.id	id?: string
+UseSliderOptions.label	label?: string
+UseSliderOptions.max	max?: number
+UseSliderOptions.min	min?: number
+UseSliderOptions.onValueChange	onValueChange?: (value: number | number[]) => void
+UseSliderOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSliderOptions.step	step?: number
+UseSliderOptions.value	value?: SliderValue
+UseSpeedDialOptions	interface UseSpeedDialOptions
+UseSpeedDialOptions.closeDelay	closeDelay?: number
+UseSpeedDialOptions.defaultOpen	defaultOpen?: boolean
+UseSpeedDialOptions.direction	direction?: SpeedDialDirection
+UseSpeedDialOptions.id	id?: string
+UseSpeedDialOptions.label	label?: string
+UseSpeedDialOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseSpeedDialOptions.open	open?: boolean
+UseSpeedDialOptions.trigger	trigger?: SpeedDialTriggerMode
+UseSplitterOptions	interface UseSplitterOptions
+UseSplitterOptions.defaultSizes	defaultSizes?: readonly number[]
+UseSplitterOptions.id	id?: string
+UseSplitterOptions.onSizesChange	onSizesChange?: (sizes: number[]) => void
+UseSplitterOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSplitterOptions.panels	panels: readonly SplitterPanelConstraints[]
+UseSplitterOptions.sizes	sizes?: readonly number[]
+UseStepperOptions	interface UseStepperOptions
+UseStepperOptions.activeStep	activeStep?: number
+UseStepperOptions.defaultActiveStep	defaultActiveStep?: number
+UseStepperOptions.id	id?: string
+UseStepperOptions.onActiveStepChange	onActiveStepChange?: (index: number) => void
+UseStepperOptions.orientation	orientation?: "horizontal" | "vertical"
+UseSwitchOptions	interface UseSwitchOptions
+UseSwitchOptions.checked	checked?: boolean
+UseSwitchOptions.defaultChecked	defaultChecked?: boolean
+UseSwitchOptions.diagnostics	diagnostics?: false
+UseSwitchOptions.disabled	disabled?: boolean
+UseSwitchOptions.field	field?: FieldController | null
+UseSwitchOptions.id	id?: string
+UseSwitchOptions.invalid	invalid?: boolean
+UseSwitchOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+UseTabsOptions	interface UseTabsOptions
+UseTabsOptions.activationMode	activationMode?: TabsActivationMode
+UseTabsOptions.defaultValue	defaultValue?: string
+UseTabsOptions.id	id?: string
+UseTabsOptions.loop	loop?: boolean
+UseTabsOptions.onValueChange	onValueChange?: (value: string) => void
+UseTabsOptions.orientation	orientation?: TabsOrientation
+UseTabsOptions.value	value?: string
+UseTextareaOptions	interface UseTextareaOptions
+UseTextareaOptions.autosize	autosize?: boolean
+UseTextareaOptions.defaultValue	defaultValue?: string
+UseTextareaOptions.describedBy	describedBy?: string
+UseTextareaOptions.disabled	disabled?: boolean
+UseTextareaOptions.field	field?: FieldController | null
+UseTextareaOptions.id	id?: string
+UseTextareaOptions.invalid	invalid?: boolean
+UseTextareaOptions.maxLength	maxLength?: number
+UseTextareaOptions.maxRows	maxRows?: number
+UseTextareaOptions.minRows	minRows?: number
+UseTextareaOptions.value	value?: string
+UseToastOptions	interface UseToastOptions
+UseToastOptions.duration	duration: number
+UseToastOptions.onDismiss	onDismiss: () => void
+UseToastOptions.urgent	urgent?: boolean
+UseToggleGroupOptions	interface UseToggleGroupOptions
+UseToggleGroupOptions.defaultValue	defaultValue?: ToggleGroupValue
+UseToggleGroupOptions.diagnostics	diagnostics?: false
+UseToggleGroupOptions.disabled	disabled?: boolean
+UseToggleGroupOptions.firstItem	firstItem?: string
+UseToggleGroupOptions.id	id?: string
+UseToggleGroupOptions.label	label?: string
+UseToggleGroupOptions.onValueChange	onValueChange?: (value: ToggleGroupValue) => void
+UseToggleGroupOptions.orientation	orientation?: "horizontal" | "vertical"
+UseToggleGroupOptions.type	type?: "single" | "multiple"
+UseToggleGroupOptions.value	value?: ToggleGroupValue
+UseToggleProps	interface UseToggleProps
+UseToggleProps.defaultPressed	defaultPressed?: boolean
+UseToggleProps.onPressedChange	onPressedChange?: (pressed: boolean) => void
+UseToggleProps.pressed	pressed?: boolean
+UseTooltipOptions	interface UseTooltipOptions
+UseTooltipOptions.closeDelay	closeDelay?: number
+UseTooltipOptions.defaultOpen	defaultOpen?: boolean
+UseTooltipOptions.group	group?: TooltipGroup
+UseTooltipOptions.id	id?: string
+UseTooltipOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+UseTooltipOptions.open	open?: boolean
+UseTooltipOptions.openDelay	openDelay?: number
+UseTransferOptions	interface UseTransferOptions<Item extends CollectionItem>
+UseTransferOptions.defaultTargetValues	defaultTargetValues?: readonly string[]
+UseTransferOptions.filter	filter?: ListboxFilter<Item>
+UseTransferOptions.id	id?: string
+UseTransferOptions.onTargetValuesChange	onTargetValuesChange?: (values: string[], details: TransferChangeDetails<Item>) => void
+UseTransferOptions.sourceItems	sourceItems: readonly Item[]
+UseTransferOptions.sourceTitle	sourceTitle?: string
+UseTransferOptions.targetItems	targetItems?: readonly Item[]
+UseTransferOptions.targetTitle	targetTitle?: string
+UseTransferOptions.targetValues	targetValues?: readonly string[]
+UseTreeViewOptions	interface UseTreeViewOptions<Node extends TreeViewNode>
+UseTreeViewOptions.checkboxes	checkboxes?: boolean
+UseTreeViewOptions.defaultExpanded	defaultExpanded?: readonly string[]
+UseTreeViewOptions.defaultSelectedIds	defaultSelectedIds?: readonly string[]
+UseTreeViewOptions.expanded	expanded?: readonly string[]
+UseTreeViewOptions.id	id?: string
+UseTreeViewOptions.label	label?: string
+UseTreeViewOptions.loadChildren	loadChildren?: (node: Node) => Promise<readonly Node[]>
+UseTreeViewOptions.nodes	nodes: readonly Node[]
+UseTreeViewOptions.onExpandedChange	onExpandedChange?: (expanded: string[]) => void
+UseTreeViewOptions.onSelectedChange	onSelectedChange?: (id: string) => void
+UseTreeViewOptions.onSelectedIdsChange	onSelectedIdsChange?: (ids: string[]) => void
+UseTreeViewOptions.selected	selected?: string
+UseTreeViewOptions.selectedIds	selectedIds?: readonly string[]
+UseTreeViewOptions.selectionMode	selectionMode?: "single" | "multiple"
+WeiUIConfig	interface WeiUIConfig
+WeiUIConfig.announce	readonly announce: AnnounceMode
+WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.dir	readonly dir: TextDirection
+WeiUIConfig.format	readonly format: WeiFormat
+WeiUIConfig.locale	readonly locale: string
+WeiUIConfig.provided	readonly provided: boolean
+WeiUIConfig.strings	readonly strings: WeiUIStrings
+WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react/jsx-runtime").JSX.Element
+WeiUIProviderProps	interface WeiUIProviderProps
+WeiUIProviderProps.announce	announce?: AnnounceMode
+WeiUIProviderProps.announcer	announcer?: Announcer
+WeiUIProviderProps.children	children?: ReactNode
+WeiUIProviderProps.dir	dir?: TextDirection
+WeiUIProviderProps.locale	locale?: string
+WeiUIProviderProps.strings	strings?: WeiStringsOverride
+announce	function announce(message: string, priority?: "polite" | "assertive"): void
+configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
+getFirstFocusable	function getFirstFocusable(container: HTMLElement): HTMLElement | null
+getFocusableElements	function getFocusableElements(container: HTMLElement): HTMLElement[]
+isShortcutDefinition	function isShortcutDefinition(shortcut: string): boolean
+useAccordion	function useAccordion(options: UseAccordionOptions): AccordionController
+useAlert	function useAlert(options: UseAlertOptions): AlertController
+useAutoComplete	function useAutoComplete(options: UseAutoCompleteOptions): ComboboxController
+useCalendar	function useCalendar(options: UseCalendarOptions): CalendarController
+useCheckbox	function useCheckbox(options: UseCheckboxOptions): ChoiceController
+useColorPicker	function useColorPicker(options: UseColorPickerOptions): ColorPickerController
+useCombobox	function useCombobox(options: UseComboboxOptions): ComboboxController
+useCommandPalette	function useCommandPalette<Item extends CommandPaletteItem>(options: UseCommandPaletteOptions<Item>): CommandPaletteController<Item>
+useControllable	function useControllable<T>(props: { value?: T; defaultValue: T; onChange?: (value: T) => void; }): [ T, (next: T) => void ]
+useDatePicker	function useDatePicker(options: UseDatePickerOptions): DatePickerController
+useDialog	function useDialog(options: UseDialogOptions): DialogController
+useDisclosure	function useDisclosure(props?: UseDisclosureProps): UseDisclosureReturn
+useDrawer	function useDrawer(options: UseDrawerOptions): DrawerController
+useEnvironment	function useEnvironment<Fact extends EnvironmentFact>(fact: Fact): EnvironmentFacts[Fact]
+useField	function useField(options: UseFieldOptions): FieldController
+useFieldValidation	function useFieldValidation(options: UseFieldValidationOptions): FieldValidation
+useFileUpload	function useFileUpload(options: UseFileUploadOptions): FileUploadController<File>
+useFloatingMenu	function useFloatingMenu(options: UseFloatingMenuOptions): UseFloatingReturn
+useFocusTrap	function useFocusTrap(containerRef: RefObject<HTMLElement | null>, active: boolean): void
+useFormValidation	function useFormValidation<Output = FormValues>(options: UseFormValidationOptions<Output>): FormValidationController<Output>
+useFormValidationContext	function useFormValidationContext(): FormValidationController<unknown> | null
+useFormValidationState	function useFormValidationState(validation: FormValidationController<unknown> | null | undefined): FormValidationState | undefined
+useId	function useId(prefix?: string): string
+useInput	function useInput(options: UseInputOptions): InputController
+useInputNumber	function useInputNumber(options: UseInputNumberOptions): InputNumberController
+useInputOTP	function useInputOTP(options: UseInputOTPOptions): InputOTPController
+useKeyboardNav	function useKeyboardNav(props: UseKeyboardNavProps): UseKeyboardNavReturn
+useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
+useMenu	function useMenu(options?: UseMenuOptions): MenuController
+useMultiSelect	function useMultiSelect<Item extends CollectionItem>(options: UseMultiSelectOptions<Item>): MultiSelectController<Item>
+useOutsideClick	function useOutsideClick(ref: RefObject<HTMLElement | null>, handler: () => void, active: boolean, ignoreRef?: RefObject<HTMLElement | null>): void
+usePagination	function usePagination(options: UsePaginationOptions): PaginationController
+usePopover	function usePopover(options?: UsePopoverOptions): PopoverController
+useRadioGroup	function useRadioGroup(options: UseRadioGroupOptions): RadioGroupController
+useRating	function useRating(options: UseRatingOptions): RatingController
+useSelect	function useSelect(options: UseSelectOptions): SelectController
+useShortcut	function useShortcut(shortcut: string): ShortcutDisplay
+useShortcut#2	function useShortcut(shortcut: string | undefined): ShortcutDisplay | undefined
+useSidebar	function useSidebar(options: UseSidebarOptions): SidebarController
+useSlider	function useSlider(options: UseSliderOptions): SliderController
+useSpeedDial	function useSpeedDial(options?: UseSpeedDialOptions): SpeedDialController
+useSplitter	function useSplitter(options: UseSplitterOptions): SplitterController
+useStepper	function useStepper(options: UseStepperOptions): StepperController
+useStrings	function useStrings<Group extends WeiUIStringGroup>(group: Group): { strings: WeiCoreStrings[Group]; format: WeiFormat; locale: string; dir: TextDirection; }
+useSwitch	function useSwitch(options: UseSwitchOptions): ChoiceController
+useTabs	function useTabs(options: UseTabsOptions): TabsController
+useTextarea	function useTextarea(options: UseTextareaOptions): TextareaController
+useToast	function useToast(options: UseToastOptions): ToastController
+useToggle	function useToggle(props?: UseToggleProps): { isPressed: boolean; onToggle: () => void; getToggleProps: () => { "aria-pressed": boolean; role: "switch"; }; }
+useToggleGroup	function useToggleGroup(options: UseToggleGroupOptions): ToggleGroupController
+useTooltip	function useTooltip(options?: UseTooltipOptions): TooltipController
+useTransfer	function useTransfer<Item extends CollectionItem>(options: UseTransferOptions<Item>): TransferController<Item>
+useTreeView	function useTreeView<Node extends TreeViewNode>(options: UseTreeViewOptions<Node>): TreeViewController<Node>
+useWeiUI	function useWeiUI(): WeiUIConfig
+internal:AccordionController	as in core/index.sig.txt
+internal:AlertController	as in core/index.sig.txt
+internal:AlertVariant	as in core/index.sig.txt
+internal:AnnounceMode	as in core/ai.sig.txt
+internal:Announcer	as in core/ai.sig.txt
+internal:CalendarController	as in core/index.sig.txt
+internal:CalendarRange	as in core/index.sig.txt
+internal:CalendarWeekday	as in core/index.sig.txt
+internal:ChoiceController	as in core/index.sig.txt
+internal:CollectionItem	as in core/index.sig.txt
+internal:ColorPickerController	as in core/index.sig.txt
+internal:ColorPickerFormat	as in core/index.sig.txt
+internal:ComboboxController	as in core/index.sig.txt
+internal:CommandPaletteController	as in core/index.sig.txt
+internal:CommandPaletteFilter	as in core/index.sig.txt
+internal:CommandPaletteItem	as in core/index.sig.txt
+internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:DatePickerController	as in core/index.sig.txt
+internal:DialogController	as in core/index.sig.txt
+internal:DrawerController	as in core/index.sig.txt
+internal:DrawerSide	as in core/index.sig.txt
+internal:EnvironmentFact	as in core/environment.sig.txt
+internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FieldController	as in core/index.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:FileUploadController	as in core/index.sig.txt
+internal:FloatingAlign	type internal:FloatingAlign = "start" | "center" | "end"
+internal:FloatingSide	type internal:FloatingSide = "top" | "bottom" | "start" | "end" | "left" | "right"
+internal:FormFirstCheck	as in core/index.sig.txt
+internal:FormValidationController	as in core/index.sig.txt
+internal:FormValidationState	as in core/index.sig.txt
+internal:FormValues	as in core/index.sig.txt
+internal:InputController	as in core/index.sig.txt
+internal:InputNumberController	as in core/index.sig.txt
+internal:InputOTPController	as in core/index.sig.txt
+internal:InputPurpose	as in core/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:MenuController	as in core/index.sig.txt
+internal:MultiSelectController	as in core/index.sig.txt
+internal:OtpPattern	as in core/index.sig.txt
+internal:PaginationController	as in core/index.sig.txt
+internal:PopoverController	as in core/index.sig.txt
+internal:RadioGroupController	as in core/index.sig.txt
+internal:RatingController	as in core/index.sig.txt
+internal:SelectController	as in core/index.sig.txt
+internal:ShortcutDisplay	as in core/index.sig.txt
+internal:SidebarController	as in core/index.sig.txt
+internal:SliderController	as in core/index.sig.txt
+internal:SliderValue	as in core/index.sig.txt
+internal:SpeedDialController	as in core/index.sig.txt
+internal:SpeedDialDirection	as in core/index.sig.txt
+internal:SpeedDialTriggerMode	as in core/index.sig.txt
+internal:SplitterController	as in core/index.sig.txt
+internal:SplitterPanelConstraints	as in core/index.sig.txt
+internal:StandardSchemaV1	as in core/index.sig.txt
+internal:StepperController	as in core/index.sig.txt
+internal:TabsActivationMode	type internal:TabsActivationMode = "automatic" | "manual"
+internal:TabsActivationMode@2	as in core/index.sig.txt
+internal:TabsController	as in core/index.sig.txt
+internal:TabsOrientation	as in core/index.sig.txt
+internal:TextDirection	as in core/index.sig.txt
+internal:TextareaController	as in core/index.sig.txt
+internal:ToastController	as in core/index.sig.txt
+internal:ToggleGroupController	as in core/index.sig.txt
+internal:ToggleGroupValue	as in core/index.sig.txt
+internal:TooltipController	as in core/index.sig.txt
+internal:TooltipGroup	as in core/index.sig.txt
+internal:TransferChangeDetails	as in core/index.sig.txt
+internal:TransferController	as in core/index.sig.txt
+internal:TreeViewController	as in core/index.sig.txt
+internal:TreeViewNode	as in core/index.sig.txt
+internal:WeiCoreStrings	as in core/index.sig.txt
+internal:WeiFormat	as in core/index.sig.txt
+internal:WeiStrings	as in core/index.sig.txt
+internal:WeiStringsOverride	as in core/index.sig.txt
+internal:WeiUIStringGroup	as in react/index.sig.txt
+internal:WeiUIStrings	as in react/index.sig.txt
