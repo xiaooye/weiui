@@ -1,0 +1,7 @@
+WuiAppBarElement	class WuiAppBarElement extends WuiVisualElement
+WuiAppBarElement.color	color: "surface" | "primary" | "transparent"
+WuiAppBarElement.family	static readonly family: VisualFamily
+WuiAppBarElement.position	position: "static" | "sticky" | "fixed"
+defineAppBar	function defineAppBar(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

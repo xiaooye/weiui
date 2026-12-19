@@ -1,0 +1,28 @@
+WuiAutoCompleteElement	class WuiAutoCompleteElement extends WuiFormElement<WuiAutoCompleteEventMap>
+WuiAutoCompleteElement.allowCustomValue	allowCustomValue: boolean
+WuiAutoCompleteElement.autoHighlight	autoHighlight: boolean
+WuiAutoCompleteElement.clearable	clearable: boolean
+WuiAutoCompleteElement.disabled	disabled: boolean
+WuiAutoCompleteElement.emptyText	emptyText: string | undefined
+WuiAutoCompleteElement.family	static readonly family: Family
+WuiAutoCompleteElement.filter	filter: ListboxFilter | undefined
+WuiAutoCompleteElement.inputValue	inputValue: string
+WuiAutoCompleteElement.label	label: string | undefined
+WuiAutoCompleteElement.loading	loading: boolean
+WuiAutoCompleteElement.loop	loop: boolean
+WuiAutoCompleteElement.name	name: string | undefined
+WuiAutoCompleteElement.open	open: boolean
+WuiAutoCompleteElement.openOnFocus	openOnFocus: boolean
+WuiAutoCompleteElement.options	options: readonly CollectionItem[]
+WuiAutoCompleteElement.placeholder	placeholder: string | undefined
+WuiAutoCompleteElement.required	required: boolean
+WuiAutoCompleteElement.value	value: string
+WuiAutoCompleteEventMap	interface WuiAutoCompleteEventMap extends HTMLElementEventMap
+WuiAutoCompleteEventMap."input-value-change"	"input-value-change": CustomEvent<string>
+WuiAutoCompleteEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiAutoCompleteEventMap."value-change"	"value-change": CustomEvent<string>
+defineAutoComplete	function defineAutoComplete(): void
+internal:CollectionItem	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

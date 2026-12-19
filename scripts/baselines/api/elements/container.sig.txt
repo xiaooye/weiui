@@ -1,0 +1,6 @@
+WuiContainerElement	class WuiContainerElement extends WuiVisualElement
+WuiContainerElement.family	static readonly family: VisualFamily
+WuiContainerElement.maxWidth	maxWidth: string | undefined
+defineContainer	function defineContainer(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

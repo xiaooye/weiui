@@ -1,0 +1,15 @@
+WuiFormElement	class WuiFormElement extends WuiElement<WuiFormEventMap>
+WuiFormElement.family	static readonly family: Family
+WuiFormElement.firstCheck	firstCheck: FormFirstCheck
+WuiFormElement.nativeConstraints	nativeConstraints: boolean
+WuiFormElement.onInvalidSubmit	onInvalidSubmit: ((errors: Readonly<Record<string, string>>) => void) | undefined
+WuiFormElement.onValidSubmit	onValidSubmit: ((values: FormOutput<StandardSchemaV1 | undefined>, details: { submitter: unknown; }) => void) | undefined
+WuiFormElement.schema	schema: StandardSchemaV1 | undefined
+WuiFormElement.values	values: unknown | undefined
+WuiFormEventMap	interface WuiFormEventMap extends HTMLElementEventMap
+defineForm	function defineForm(): void
+internal:Family	as in elements/index.sig.txt
+internal:FormFirstCheck	as in core/index.sig.txt
+internal:FormOutput	as in core/index.sig.txt
+internal:StandardSchemaV1	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

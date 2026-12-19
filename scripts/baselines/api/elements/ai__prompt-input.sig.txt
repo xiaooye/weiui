@@ -1,0 +1,23 @@
+WuiPromptInputElement	class WuiPromptInputElement extends WuiElement<WuiPromptInputEventMap>
+WuiPromptInputElement.attached	attached: boolean | undefined
+WuiPromptInputElement.attachmentsPending	attachmentsPending: boolean | undefined
+WuiPromptInputElement.clearOnSubmit	clearOnSubmit: boolean
+WuiPromptInputElement.disabled	disabled: boolean
+WuiPromptInputElement.family	static readonly family: Family
+WuiPromptInputElement.label	label: string | undefined
+WuiPromptInputElement.maxLength	maxLength: number | undefined
+WuiPromptInputElement.maxRows	maxRows: number
+WuiPromptInputElement.minRows	minRows: number
+WuiPromptInputElement.onSubmit	onSubmit: ((value: string, details: PromptSubmitDetails) => unknown) | undefined
+WuiPromptInputElement.streaming	streaming: boolean
+WuiPromptInputElement.submitKey	submitKey: "enter" | "mod-enter"
+WuiPromptInputElement.submitWhileStreaming	submitWhileStreaming: boolean
+WuiPromptInputElement.value	value: string
+WuiPromptInputEventMap	interface WuiPromptInputEventMap extends HTMLElementEventMap
+WuiPromptInputEventMap."prompt-submit"	"prompt-submit": CustomEvent<{ value: string; } & PromptSubmitDetails>
+WuiPromptInputEventMap."value-change"	"value-change": CustomEvent<string>
+WuiPromptInputEventMap.stop	stop: CustomEvent<unknown>
+definePromptInput	function definePromptInput(): void
+internal:Family	as in elements/index.sig.txt
+internal:PromptSubmitDetails	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

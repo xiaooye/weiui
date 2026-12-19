@@ -1,0 +1,26 @@
+INSPECT_CHECK_CODES	const INSPECT_CHECK_CODES: Readonly<{ readonly overlay: "WUI102"; readonly name: "WUI103"; readonly label: "WUI104"; readonly trigger: "WUI108"; }>
+INSPECT_CODES	const INSPECT_CODES: readonly InspectCode[]
+InspectCode	type InspectCode = PartCheckCode
+InspectProblem	interface InspectProblem
+InspectProblem.code	code: InspectCode
+InspectProblem.component	component: string
+InspectProblem.element	element: Element
+InspectProblem.message	message: string
+InspectProblem.part	part: string
+InspectProblem.root	root: Element
+InspectedComponent	interface InspectedComponent
+InspectedComponent.component	readonly component: string
+InspectedComponent.name	readonly name: string
+InspectedComponent.parts	readonly parts: readonly InspectedPart[]
+InspectedComponent.root	readonly root?: string
+InspectedComponent.scope	readonly scope?: string
+InspectedPart	interface InspectedPart
+InspectedPart.checks	readonly checks: PartChecks
+InspectedPart.find	readonly find?: string
+InspectedPart.part	readonly part: string
+InspectedPart.tag	readonly tag?: string
+InspectedPart.within	readonly within?: readonly string[]
+inspect	function inspect(root: ParentNode): InspectProblem[]
+internal:PartCheckCode	type internal:PartCheckCode = (typeof PART_CHECK_CODES)[keyof PartChecks]
+internal:PartChecks	as in core/index.sig.txt
+internal:PART_CHECK_CODES	const internal:PART_CHECK_CODES: Readonly<{ readonly overlay: "WUI102"; readonly name: "WUI103"; readonly label: "WUI104"; readonly trigger: "WUI108"; }>

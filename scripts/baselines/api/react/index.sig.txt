@@ -1,0 +1,1379 @@
+Accordion	const Accordion: import("react").ForwardRefExoticComponent<AccordionProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Accordion.displayName	displayName: string
+AccordionContent	const AccordionContent: import("react").ForwardRefExoticComponent<AccordionContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AccordionContent.displayName	displayName: string
+AccordionContentProps	interface AccordionContentProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+AccordionContentProps.children	children?: ReactNode
+AccordionItem	const AccordionItem: import("react").ForwardRefExoticComponent<AccordionItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AccordionItem.displayName	displayName: string
+AccordionItemProps	interface AccordionItemProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "disabled" | "open" | "value">
+AccordionItemProps.asChild	asChild?: boolean
+AccordionItemProps.children	children?: ReactNode | ((scope: { open: ReturnType<AccordionController["isExpanded"]>; }) => ReactNode)
+AccordionItemProps.disabled	disabled?: boolean
+AccordionItemProps.open	open?: boolean
+AccordionItemProps.value	value: string
+AccordionProps	interface AccordionProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "defaultValue" | "onValueChange" | "type" | "value">
+AccordionProps.asChild	asChild?: boolean
+AccordionProps.children	children?: ReactNode | ((scope: { value: readonly string[]; }) => ReactNode)
+AccordionProps.defaultValue	defaultValue?: readonly string[]
+AccordionProps.onValueChange	onValueChange?: (value: string[]) => void
+AccordionProps.type	type?: AccordionType
+AccordionProps.value	value?: readonly string[]
+AccordionTrigger	const AccordionTrigger: import("react").ForwardRefExoticComponent<AccordionTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+AccordionTrigger.displayName	displayName: string
+AccordionTriggerProps	interface AccordionTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children" | "disabled" | "headingLevel">
+AccordionTriggerProps.children	children?: ReactNode
+AccordionTriggerProps.disabled	disabled?: boolean
+AccordionTriggerProps.headingLevel	headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+Alert	const Alert: import("react").ForwardRefExoticComponent<AlertProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Alert.displayName	displayName: string
+AlertDescription	const AlertDescription: import("react").ForwardRefExoticComponent<AlertDescriptionProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+AlertDescription.displayName	displayName: string
+AlertProps	interface AlertProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "children" | "color" | "dismissible" | "icon" | "onDismiss">
+AlertProps.action	action?: ReactNode
+AlertProps.children	children?: ReactNode
+AlertProps.color	color?: AlertVariant
+AlertProps.dismissible	dismissible?: boolean
+AlertProps.icon	icon?: ReactNode
+AlertProps.onDismiss	onDismiss?: () => void
+AlertTitle	const AlertTitle: import("react").ForwardRefExoticComponent<AlertTitleProps & import("react").RefAttributes<HTMLHeadingElement>> & {…}
+AlertTitle.displayName	displayName: string
+AppBar	const AppBar: import("react").ForwardRefExoticComponent<AppBarProps & import("react").RefAttributes<HTMLElement>> & {…}
+AppBar.displayName	displayName: string
+AppBarActions	const AppBarActions: import("react").ForwardRefExoticComponent<AppBarActionsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AppBarActions.displayName	displayName: string
+AppBarBrand	const AppBarBrand: import("react").ForwardRefExoticComponent<AppBarBrandProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AppBarBrand.displayName	displayName: string
+AppBarLink	const AppBarLink: import("react").ForwardRefExoticComponent<AppBarLinkProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+AppBarLink.displayName	displayName: string
+AppBarLinkProps	interface AppBarLinkProps extends Omit<ComponentPropsWithoutRef<"button">, "active" | "asChild" | "children">
+AppBarLinkProps.active	active?: boolean
+AppBarLinkProps.asChild	asChild?: boolean
+AppBarLinkProps.children	children?: ReactNode
+AppBarNav	const AppBarNav: import("react").ForwardRefExoticComponent<AppBarNavProps & import("react").RefAttributes<HTMLElement>> & {…}
+AppBarNav.displayName	displayName: string
+AppBarProps	interface AppBarProps extends Omit<ComponentPropsWithoutRef<"header">, "asChild" | "children" | "color" | "position">
+AppBarProps.asChild	asChild?: boolean
+AppBarProps.children	children?: ReactNode
+AppBarProps.color	color?: "surface" | "primary" | "transparent"
+AppBarProps.position	position?: "static" | "sticky" | "fixed"
+AspectRatio	const AspectRatio: import("react").ForwardRefExoticComponent<AspectRatioProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AspectRatio.displayName	displayName: string
+AspectRatioProps	interface AspectRatioProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "ratio">
+AspectRatioProps.asChild	asChild?: boolean
+AspectRatioProps.children	children?: ReactNode
+AspectRatioProps.ratio	ratio?: number
+AutoComplete	const AutoComplete: import("react").ForwardRefExoticComponent<AutoCompleteProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AutoComplete.displayName	displayName: string
+AutoCompleteProps	interface AutoCompleteProps extends Omit<ComponentPropsWithoutRef<"div">, "allowCustomValue" | "autoHighlight" | "children" | "clearable" | "defaultInputValue" | "defaultValue" | "disabled" | "emptyState" | "emptyText" | "filter" | "form" | "inputValue" | "label" | "loading" | "loop" | "name" | "onInputValueChange" | "onOpenChange" | "onValueChange" | "open" | "openOnFocus" | "option" | "options" | "placeholder" | "required" | "value">
+AutoCompleteProps.allowCustomValue	allowCustomValue?: boolean
+AutoCompleteProps.autoHighlight	autoHighlight?: boolean
+AutoCompleteProps.children	children?: ReactNode
+AutoCompleteProps.clearable	clearable?: boolean
+AutoCompleteProps.defaultInputValue	defaultInputValue?: string
+AutoCompleteProps.defaultValue	defaultValue?: string
+AutoCompleteProps.disabled	disabled?: boolean
+AutoCompleteProps.emptyState	emptyState?: ReactNode
+AutoCompleteProps.emptyText	emptyText?: string
+AutoCompleteProps.filter	filter?: ListboxFilter
+AutoCompleteProps.form	form?: string
+AutoCompleteProps.inputValue	inputValue?: string
+AutoCompleteProps.label	label?: string
+AutoCompleteProps.loading	loading?: boolean
+AutoCompleteProps.loop	loop?: boolean
+AutoCompleteProps.name	name?: string
+AutoCompleteProps.onInputValueChange	onInputValueChange?: (value: string) => void
+AutoCompleteProps.onOpenChange	onOpenChange?: (open: boolean) => void
+AutoCompleteProps.onValueChange	onValueChange?: (value: string) => void
+AutoCompleteProps.open	open?: boolean
+AutoCompleteProps.openOnFocus	openOnFocus?: boolean
+AutoCompleteProps.option	option?: ReactNode | ((scope: { option: NonNullable<ReturnType<ComboboxController["getItems"]>> extends readonly (infer Each)[] ? Each : unknown; }) => ReactNode)
+AutoCompleteProps.options	options: readonly CollectionItem[]
+AutoCompleteProps.placeholder	placeholder?: string
+AutoCompleteProps.required	required?: boolean
+AutoCompleteProps.value	value?: string
+Avatar	const Avatar: import("react").ForwardRefExoticComponent<AvatarProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+Avatar.displayName	displayName: string
+AvatarFallback	const AvatarFallback: import("react").ForwardRefExoticComponent<AvatarFallbackProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+AvatarFallback.displayName	displayName: string
+AvatarGroup	const AvatarGroup: import("react").ForwardRefExoticComponent<AvatarGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+AvatarGroup.displayName	displayName: string
+AvatarGroupProps	interface AvatarGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "max">
+AvatarGroupProps.children	children?: ReactNode
+AvatarGroupProps.max	max?: number
+AvatarImage	const AvatarImage: import("react").ForwardRefExoticComponent<AvatarImageProps & import("react").RefAttributes<HTMLImageElement>> & {…}
+AvatarImage.displayName	displayName: string
+AvatarProps	interface AvatarProps extends Omit<ComponentPropsWithoutRef<"span">, "alt" | "children" | "colorFromName" | "name" | "size" | "src">
+AvatarProps.alt	alt?: string
+AvatarProps.children	children?: ReactNode
+AvatarProps.colorFromName	colorFromName?: boolean
+AvatarProps.name	name?: string
+AvatarProps.size	size?: "sm" | "md" | "lg" | "xl"
+AvatarProps.src	src?: string
+Badge	const Badge: import("react").ForwardRefExoticComponent<BadgeProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+Badge.displayName	displayName: string
+BadgeProps	interface BadgeProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children" | "color" | "size" | "variant">
+BadgeProps.asChild	asChild?: boolean
+BadgeProps.children	children?: ReactNode
+BadgeProps.color	color?: "primary" | "destructive" | "success" | "warning"
+BadgeProps.size	size?: "sm" | "md" | "lg"
+BadgeProps.variant	variant?: "solid" | "soft" | "outline"
+BottomNav	const BottomNav: import("react").ForwardRefExoticComponent<BottomNavProps & import("react").RefAttributes<HTMLElement>> & {…}
+BottomNav.displayName	displayName: string
+BottomNavItem	const BottomNavItem: import("react").ForwardRefExoticComponent<BottomNavItemProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+BottomNavItem.displayName	displayName: string
+BottomNavItemProps	interface BottomNavItemProps extends Omit<ComponentPropsWithoutRef<"button">, "active" | "badge" | "children" | "icon" | "label" | "value">
+BottomNavItemProps.active	active?: boolean
+BottomNavItemProps.badge	badge?: ReactNode
+BottomNavItemProps.children	children?: ReactNode
+BottomNavItemProps.icon	icon?: ReactNode
+BottomNavItemProps.label	label: string
+BottomNavItemProps.value	value?: string
+BottomNavProps	interface BottomNavProps extends Omit<ComponentPropsWithoutRef<"nav">, "asChild" | "children" | "defaultValue" | "onValueChange" | "showLabels" | "value">
+BottomNavProps.asChild	asChild?: boolean
+BottomNavProps.children	children?: ReactNode
+BottomNavProps.defaultValue	defaultValue?: string
+BottomNavProps.onValueChange	onValueChange?: (value: string) => void
+BottomNavProps.showLabels	showLabels?: "always" | "active" | "never"
+BottomNavProps.value	value?: string
+Breadcrumb	const Breadcrumb: import("react").ForwardRefExoticComponent<BreadcrumbProps & import("react").RefAttributes<HTMLElement>> & {…}
+Breadcrumb.displayName	displayName: string
+BreadcrumbEllipsis	const BreadcrumbEllipsis: import("react").ForwardRefExoticComponent<BreadcrumbEllipsisProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+BreadcrumbEllipsis.displayName	displayName: string
+BreadcrumbEllipsisProps	interface BreadcrumbEllipsisProps extends Omit<ComponentPropsWithoutRef<"li">, "children">
+BreadcrumbEllipsisProps.children	children?: ReactNode
+BreadcrumbItem	const BreadcrumbItem: import("react").ForwardRefExoticComponent<BreadcrumbItemProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+BreadcrumbItem.displayName	displayName: string
+BreadcrumbItemProps	interface BreadcrumbItemProps extends Omit<ComponentPropsWithoutRef<"li">, "active" | "children">
+BreadcrumbItemProps.active	active?: boolean
+BreadcrumbItemProps.children	children?: ReactNode
+BreadcrumbProps	interface BreadcrumbProps extends Omit<ComponentPropsWithoutRef<"nav">, "children" | "maxItems">
+BreadcrumbProps.children	children?: ReactNode
+BreadcrumbProps.maxItems	maxItems?: number
+BreadcrumbSeparator	const BreadcrumbSeparator: import("react").ForwardRefExoticComponent<BreadcrumbSeparatorProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+BreadcrumbSeparator.displayName	displayName: string
+Button	const Button: import("react").ForwardRefExoticComponent<ButtonProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+Button.displayName	displayName: string
+ButtonGroup	const ButtonGroup: import("react").ForwardRefExoticComponent<ButtonGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ButtonGroup.displayName	displayName: string
+ButtonGroupProps	interface ButtonGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "orientation" | "size" | "variant">
+ButtonGroupProps.asChild	asChild?: boolean
+ButtonGroupProps.children	children?: ReactNode
+ButtonGroupProps.orientation	orientation?: "horizontal" | "vertical"
+ButtonGroupProps.size	size?: "sm" | "md" | "lg" | "xl" | "icon"
+ButtonGroupProps.variant	variant?: "attached" | "spaced"
+ButtonProps	interface ButtonProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "color" | "disabled" | "endIcon" | "fullWidth" | "iconOnly" | "loading" | "size" | "startIcon" | "variant">
+ButtonProps.asChild	asChild?: boolean
+ButtonProps.children	children?: ReactNode
+ButtonProps.color	color?: "primary" | "destructive" | "success" | "warning"
+ButtonProps.disabled	disabled?: boolean
+ButtonProps.endIcon	endIcon?: ReactNode
+ButtonProps.fullWidth	fullWidth?: boolean
+ButtonProps.iconOnly	iconOnly?: boolean
+ButtonProps.loading	loading?: boolean
+ButtonProps.size	size?: "sm" | "md" | "lg" | "xl" | "icon"
+ButtonProps.startIcon	startIcon?: ReactNode
+ButtonProps.variant	variant?: "solid" | "outline" | "ghost" | "soft" | "link"
+ButtonVariants	type ButtonVariants = Parameters<typeof buttonVariants>[0]
+Calendar	const Calendar: import("react").ForwardRefExoticComponent<CalendarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Calendar.displayName	displayName: string
+CalendarProps	interface CalendarProps extends Omit<ComponentPropsWithoutRef<"div">, "autoFocus" | "children" | "day" | "defaultValue" | "disabled" | "firstDayOfWeek" | "isDateDisabled" | "label" | "locale" | "max" | "min" | "mode" | "monthChoice" | "onRangeChange" | "onValueChange" | "range" | "value" | "yearRange">
+CalendarProps.autoFocus	autoFocus?: boolean
+CalendarProps.children	children?: ReactNode
+CalendarProps.day	day?: ReactNode | ((scope: { date: NonNullable<NonNullable<NonNullable<ReturnType<CalendarController["getWeeks"]>> extends readonly (infer Each)[] ? Each : unknown> extends infer Each ? Each extends unknown ? "days" extends keyof Each ? Each["days"] : undefined : never : never> extends readonly (infer Each)[] ? Each : unknown; state: ReturnType<CalendarController["getDayState"]>; }) => ReactNode)
+CalendarProps.defaultValue	defaultValue?: Date | null
+CalendarProps.disabled	disabled?: boolean
+CalendarProps.firstDayOfWeek	firstDayOfWeek?: CalendarWeekday
+CalendarProps.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+CalendarProps.label	label?: string
+CalendarProps.locale	locale?: string
+CalendarProps.max	max?: Date
+CalendarProps.min	min?: Date
+CalendarProps.mode	mode?: CalendarMode
+CalendarProps.monthChoice	monthChoice?: boolean
+CalendarProps.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+CalendarProps.onValueChange	onValueChange?: (date: Date) => void
+CalendarProps.range	range?: CalendarRange
+CalendarProps.value	value?: Date | null
+CalendarProps.yearRange	yearRange?: readonly [ number, number ]
+Card	const Card: import("react").ForwardRefExoticComponent<CardProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Card.displayName	displayName: string
+CardContent	const CardContent: import("react").ForwardRefExoticComponent<CardContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+CardContent.displayName	displayName: string
+CardFooter	const CardFooter: import("react").ForwardRefExoticComponent<CardFooterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+CardFooter.displayName	displayName: string
+CardHeader	const CardHeader: import("react").ForwardRefExoticComponent<CardHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+CardHeader.displayName	displayName: string
+CardProps	interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "variant">
+CardProps.asChild	asChild?: boolean
+CardProps.children	children?: ReactNode
+CardProps.variant	variant?: "elevated" | "outlined" | "filled"
+Checkbox	const Checkbox: import("react").ForwardRefExoticComponent<CheckboxProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+Checkbox.displayName	displayName: string
+CheckboxProps	interface CheckboxProps extends Omit<ComponentPropsWithoutRef<"input">, "checked" | "children" | "color" | "defaultChecked" | "defaultIndeterminate" | "description" | "disabled" | "error" | "indeterminate" | "invalid" | "label" | "onCheckedChange" | "size">
+CheckboxProps.checked	checked?: boolean
+CheckboxProps.children	children?: ReactNode | ((scope: { checked: ReturnType<ChoiceController["isChecked"]>; indeterminate: ReturnType<ChoiceController["isIndeterminate"]>; }) => ReactNode)
+CheckboxProps.color	color?: "primary" | "success" | "warning" | "destructive"
+CheckboxProps.defaultChecked	defaultChecked?: boolean
+CheckboxProps.defaultIndeterminate	defaultIndeterminate?: boolean
+CheckboxProps.description	description?: string | ReactNode
+CheckboxProps.disabled	disabled?: boolean
+CheckboxProps.error	error?: boolean | string
+CheckboxProps.indeterminate	indeterminate?: boolean
+CheckboxProps.invalid	invalid?: boolean
+CheckboxProps.label	label?: string
+CheckboxProps.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+CheckboxProps.size	size?: "sm" | "md" | "lg"
+Chip	const Chip: import("react").ForwardRefExoticComponent<ChipProps & import("react").RefAttributes<HTMLElement>> & {…}
+Chip.displayName	displayName: string
+ChipProps	interface ChipProps extends Omit<ComponentPropsWithoutRef<"button">, "children" | "color" | "disabled" | "icon" | "onRemove" | "size" | "variant">
+ChipProps.children	children?: ReactNode
+ChipProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
+ChipProps.disabled	disabled?: boolean
+ChipProps.icon	icon?: ReactNode
+ChipProps.onRemove	onRemove?: () => void
+ChipProps.size	size?: "sm" | "md" | "lg"
+ChipProps.variant	variant?: "filled" | "outlined"
+Code	const Code: import("react").ForwardRefExoticComponent<CodeProps & import("react").RefAttributes<HTMLElement>> & {…}
+Code.displayName	displayName: string
+CodeProps	interface CodeProps extends Omit<ComponentPropsWithoutRef<"code">, "children" | "inline">
+CodeProps.children	children?: ReactNode
+CodeProps.inline	inline?: boolean
+ColorPicker	const ColorPicker: import("react").ForwardRefExoticComponent<ColorPickerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ColorPicker.displayName	displayName: string
+ColorPickerProps	interface ColorPickerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultAlpha" | "defaultValue" | "disabled" | "form" | "format" | "label" | "name" | "onFormatChange" | "onValueChange" | "showAlpha" | "showFormatToggle" | "swatches" | "value" | "variant">
+ColorPickerProps.children	children?: ReactNode
+ColorPickerProps.defaultAlpha	defaultAlpha?: number
+ColorPickerProps.defaultValue	defaultValue?: string
+ColorPickerProps.disabled	disabled?: boolean
+ColorPickerProps.form	form?: string
+ColorPickerProps.format	format?: ColorPickerFormat
+ColorPickerProps.label	label?: string
+ColorPickerProps.name	name?: string
+ColorPickerProps.onFormatChange	onFormatChange?: (format: ColorPickerFormat) => void
+ColorPickerProps.onValueChange	onValueChange?: (color: string) => void
+ColorPickerProps.showAlpha	showAlpha?: boolean
+ColorPickerProps.showFormatToggle	showFormatToggle?: boolean
+ColorPickerProps.swatches	swatches?: readonly string[]
+ColorPickerProps.value	value?: string
+ColorPickerProps.variant	variant?: "popover" | "inline"
+Combobox	const Combobox: import("react").ForwardRefExoticComponent<ComboboxProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Combobox.displayName	displayName: string
+ComboboxContent	const ComboboxContent: import("react").ForwardRefExoticComponent<ComboboxContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ComboboxContent.displayName	displayName: string
+ComboboxContentProps	interface ComboboxContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ComboboxContentProps.asChild	asChild?: boolean
+ComboboxContentProps.children	children?: ReactNode
+ComboboxEmpty	const ComboboxEmpty: import("react").ForwardRefExoticComponent<ComboboxEmptyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ComboboxEmpty.displayName	displayName: string
+ComboboxEmptyProps	interface ComboboxEmptyProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+ComboboxEmptyProps.asChild	asChild?: boolean
+ComboboxEmptyProps.children	children?: ReactNode
+ComboboxInput	const ComboboxInput: import("react").ForwardRefExoticComponent<ComboboxInputProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+ComboboxInput.displayName	displayName: string
+ComboboxInputProps	interface ComboboxInputProps extends Omit<ComponentPropsWithoutRef<"input">, "children">
+ComboboxInputProps.children	children?: ReactNode
+ComboboxItem	const ComboboxItem: import("react").ForwardRefExoticComponent<ComboboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ComboboxItem.displayName	displayName: string
+ComboboxItemProps	interface ComboboxItemProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "disabled" | "value">
+ComboboxItemProps.asChild	asChild?: boolean
+ComboboxItemProps.children	children?: ReactNode
+ComboboxItemProps.disabled	disabled?: boolean
+ComboboxItemProps.value	value: string
+ComboboxProps	interface ComboboxProps extends Omit<ComponentPropsWithoutRef<"div">, "autoHighlight" | "children" | "defaultInputValue" | "defaultValue" | "disabled" | "filter" | "form" | "inputValue" | "loop" | "name" | "onInputValueChange" | "onOpenChange" | "onValueChange" | "open" | "openOnFocus" | "required" | "value">
+ComboboxProps.autoHighlight	autoHighlight?: boolean
+ComboboxProps.children	children?: ReactNode | ((scope: { value: string; inputValue: string; open: ReturnType<ComboboxController["isOpen"]>; }) => ReactNode)
+ComboboxProps.defaultInputValue	defaultInputValue?: string
+ComboboxProps.defaultValue	defaultValue?: string
+ComboboxProps.disabled	disabled?: boolean
+ComboboxProps.filter	filter?: ListboxFilter
+ComboboxProps.form	form?: string
+ComboboxProps.inputValue	inputValue?: string
+ComboboxProps.loop	loop?: boolean
+ComboboxProps.name	name?: string
+ComboboxProps.onInputValueChange	onInputValueChange?: (value: string) => void
+ComboboxProps.onOpenChange	onOpenChange?: (open: boolean) => void
+ComboboxProps.onValueChange	onValueChange?: (value: string) => void
+ComboboxProps.open	open?: boolean
+ComboboxProps.openOnFocus	openOnFocus?: boolean
+ComboboxProps.required	required?: boolean
+ComboboxProps.value	value?: string
+CommandPalette	const CommandPalette: import("react").ForwardRefExoticComponent<CommandPaletteProps & import("react").RefAttributes<HTMLDialogElement>> & {…}
+CommandPalette.displayName	displayName: string
+CommandPaletteItem	type CommandPaletteItem = CoreCommandPaletteItem<ReactNode>
+CommandPaletteProps	interface CommandPaletteProps extends Omit<ComponentPropsWithoutRef<"dialog">, "children" | "emptyState" | "emptyText" | "filter" | "inline" | "items" | "label" | "loading" | "loadingLabel" | "modal" | "onInteractOutside" | "onOpenChange" | "onSelect" | "open" | "placeholder" | "recent" | "to">
+CommandPaletteProps.children	children?: ReactNode
+CommandPaletteProps.emptyState	emptyState?: ReactNode
+CommandPaletteProps.emptyText	emptyText?: string
+CommandPaletteProps.filter	filter?: CommandPaletteFilter<CommandPaletteItem<ReactNode>>
+CommandPaletteProps.inline	inline?: boolean
+CommandPaletteProps.items	items: readonly CommandPaletteItem<ReactNode>[]
+CommandPaletteProps.label	label?: string
+CommandPaletteProps.loading	loading?: boolean
+CommandPaletteProps.loadingLabel	loadingLabel?: string
+CommandPaletteProps.modal	modal?: boolean
+CommandPaletteProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+CommandPaletteProps.onOpenChange	onOpenChange?: (open: boolean) => void
+CommandPaletteProps.onSelect	onSelect?: (item: CommandPaletteItem<ReactNode>) => void
+CommandPaletteProps.open	open?: boolean
+CommandPaletteProps.placeholder	placeholder?: string
+CommandPaletteProps.recent	recent?: CommandPaletteRecent
+CommandPaletteProps.to	to?: string
+Container	const Container: import("react").ForwardRefExoticComponent<ContainerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Container.displayName	displayName: string
+ContainerProps	interface ContainerProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "maxWidth">
+ContainerProps.asChild	asChild?: boolean
+ContainerProps.children	children?: ReactNode
+ContainerProps.maxWidth	maxWidth?: string
+DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
+DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
+DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
+DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
+DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
+DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
+DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
+DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
+DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
+DIAGNOSTIC_CODES.WUI204	readonly WUI204: "A message part has a type no renderer handles"
+DIAGNOSTIC_CODES.WUI205	readonly WUI205: "A destructive confirmation was asked to focus Approve first (ignored: Deny is focused)"
+DIAGNOSTIC_CODES.WUI206	readonly WUI206: "Images or a custom renderer were allowed in model output without an allow-list"
+DIAGNOSTIC_CODES.WUI207	readonly WUI207: "A citation marker names a source that is not in the message"
+DIAGNOSTIC_CODES.WUI208	readonly WUI208: "An AI component announces with no announcer around it"
+DIAGNOSTIC_CODES.WUI209	readonly WUI209: "A usage meter's value is outside 0…max, or max is not positive"
+DIAGNOSTIC_CODES.WUI210	readonly WUI210: "A prompt trigger is not one character, or two triggers share one"
+DatePicker	const DatePicker: import("react").ForwardRefExoticComponent<DatePickerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+DatePicker.displayName	displayName: string
+DatePickerProps	interface DatePickerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "clearable" | "defaultValue" | "disabled" | "firstDayOfWeek" | "form" | "isDateDisabled" | "label" | "locale" | "max" | "min" | "mode" | "monthChoice" | "name" | "onRangeChange" | "onValueChange" | "placeholder" | "presets" | "range" | "topSlot" | "value" | "variant">
+DatePickerProps.children	children?: ReactNode
+DatePickerProps.clearable	clearable?: boolean
+DatePickerProps.defaultValue	defaultValue?: Date | null
+DatePickerProps.disabled	disabled?: boolean
+DatePickerProps.firstDayOfWeek	firstDayOfWeek?: CalendarWeekday
+DatePickerProps.form	form?: string
+DatePickerProps.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+DatePickerProps.label	label?: string
+DatePickerProps.locale	locale?: string
+DatePickerProps.max	max?: Date
+DatePickerProps.min	min?: Date
+DatePickerProps.mode	mode?: CalendarMode
+DatePickerProps.monthChoice	monthChoice?: boolean
+DatePickerProps.name	name?: string
+DatePickerProps.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+DatePickerProps.onValueChange	onValueChange?: (value: Date | null) => void
+DatePickerProps.placeholder	placeholder?: string
+DatePickerProps.presets	presets?: readonly DatePickerPreset[]
+DatePickerProps.range	range?: CalendarRange
+DatePickerProps.topSlot	topSlot?: ReactNode
+DatePickerProps.value	value?: Date | null
+DatePickerProps.variant	variant?: "trigger" | "input"
+DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
+DiagnosticsConfig	interface DiagnosticsConfig
+DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
+Dialog	const Dialog: (({ modal, open, defaultOpen, onOpenChange, children, ...rest }: DialogProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Dialog.displayName	displayName: string
+DialogClose	const DialogClose: import("react").ForwardRefExoticComponent<DialogCloseProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+DialogClose.displayName	displayName: string
+DialogCloseProps	interface DialogCloseProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+DialogCloseProps.asChild	asChild?: boolean
+DialogCloseProps.children	children?: ReactNode
+DialogContent	const DialogContent: import("react").ForwardRefExoticComponent<DialogContentProps & import("react").RefAttributes<HTMLDialogElement>> & {…}
+DialogContent.displayName	displayName: string
+DialogContentProps	interface DialogContentProps extends Omit<ComponentPropsWithoutRef<"dialog">, "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "size" | "to">
+DialogContentProps.asChild	asChild?: boolean
+DialogContentProps.children	children?: ReactNode
+DialogContentProps.inline	inline?: boolean
+DialogContentProps.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
+DialogContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+DialogContentProps.size	size?: DialogSize
+DialogContentProps.to	to?: string
+DialogDescription	const DialogDescription: import("react").ForwardRefExoticComponent<DialogDescriptionProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+DialogDescription.displayName	displayName: string
+DialogDescriptionProps	interface DialogDescriptionProps extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children">
+DialogDescriptionProps.asChild	asChild?: boolean
+DialogDescriptionProps.children	children?: ReactNode
+DialogOverlay	const DialogOverlay: import("react").ForwardRefExoticComponent<DialogOverlayProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+DialogOverlay.displayName	displayName: string
+DialogOverlayProps	interface DialogOverlayProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+DialogOverlayProps.children	children?: ReactNode
+DialogProps	interface DialogProps
+DialogProps.children	children?: ReactNode | ((scope: { open: ReturnType<DialogController["isOpen"]>; close: DialogController["close"]; }) => ReactNode)
+DialogProps.defaultOpen	defaultOpen?: boolean
+DialogProps.id	id?: string
+DialogProps.modal	modal?: boolean
+DialogProps.onOpenChange	onOpenChange?: (open: boolean) => void
+DialogProps.open	open?: boolean
+DialogSize	type DialogSize = "sm" | "md" | "lg" | "full"
+DialogTitle	const DialogTitle: import("react").ForwardRefExoticComponent<DialogTitleProps & import("react").RefAttributes<HTMLHeadingElement>> & {…}
+DialogTitle.displayName	displayName: string
+DialogTitleProps	interface DialogTitleProps extends Omit<ComponentPropsWithoutRef<"h2">, "asChild" | "children">
+DialogTitleProps.asChild	asChild?: boolean
+DialogTitleProps.children	children?: ReactNode
+DialogTrigger	const DialogTrigger: import("react").ForwardRefExoticComponent<DialogTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+DialogTrigger.displayName	displayName: string
+DialogTriggerProps	interface DialogTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+DialogTriggerProps.asChild	asChild?: boolean
+DialogTriggerProps.children	children?: ReactNode
+Divider	const Divider: import("react").ForwardRefExoticComponent<DividerProps & import("react").RefAttributes<HTMLHRElement>> & {…}
+Divider.displayName	displayName: string
+DividerProps	interface DividerProps extends Omit<ComponentPropsWithoutRef<"hr">, "children" | "orientation">
+DividerProps.children	children?: ReactNode
+DividerProps.orientation	orientation?: "horizontal" | "vertical"
+Drawer	const Drawer: (({ side, open, defaultOpen, modal, onOpenChange, children, ...rest }: DrawerProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Drawer.displayName	displayName: string
+DrawerClose	const DrawerClose: import("react").ForwardRefExoticComponent<DrawerCloseProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+DrawerClose.displayName	displayName: string
+DrawerCloseProps	interface DrawerCloseProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+DrawerCloseProps.asChild	asChild?: boolean
+DrawerCloseProps.children	children?: ReactNode
+DrawerContent	const DrawerContent: import("react").ForwardRefExoticComponent<DrawerContentProps & import("react").RefAttributes<HTMLDialogElement>> & {…}
+DrawerContent.displayName	displayName: string
+DrawerContentProps	interface DrawerContentProps extends Omit<ComponentPropsWithoutRef<"dialog">, "asChild" | "children" | "inline" | "onEscapeKeyDown" | "onInteractOutside" | "to">
+DrawerContentProps.asChild	asChild?: boolean
+DrawerContentProps.children	children?: ReactNode
+DrawerContentProps.inline	inline?: boolean
+DrawerContentProps.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
+DrawerContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+DrawerContentProps.to	to?: string
+DrawerFooter	const DrawerFooter: import("react").ForwardRefExoticComponent<DrawerFooterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+DrawerFooter.displayName	displayName: string
+DrawerHeader	const DrawerHeader: import("react").ForwardRefExoticComponent<DrawerHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+DrawerHeader.displayName	displayName: string
+DrawerProps	interface DrawerProps
+DrawerProps.children	children?: ReactNode | ((scope: { open: ReturnType<DrawerController["isOpen"]>; close: DrawerController["close"]; }) => ReactNode)
+DrawerProps.defaultOpen	defaultOpen?: boolean
+DrawerProps.id	id?: string
+DrawerProps.modal	modal?: boolean
+DrawerProps.onOpenChange	onOpenChange?: (open: boolean) => void
+DrawerProps.open	open?: boolean
+DrawerProps.side	side?: DrawerSide
+DrawerTrigger	const DrawerTrigger: import("react").ForwardRefExoticComponent<DrawerTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+DrawerTrigger.displayName	displayName: string
+DrawerTriggerProps	interface DrawerTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+DrawerTriggerProps.asChild	asChild?: boolean
+DrawerTriggerProps.children	children?: ReactNode
+EmptyState	const EmptyState: import("react").ForwardRefExoticComponent<EmptyStateProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+EmptyState.displayName	displayName: string
+EmptyStateProps	interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<"div">, "action" | "children" | "description" | "icon" | "illustration" | "orientation" | "size" | "title">
+EmptyStateProps.action	action?: ReactNode
+EmptyStateProps.children	children?: ReactNode
+EmptyStateProps.description	description?: string
+EmptyStateProps.icon	icon?: ReactNode
+EmptyStateProps.illustration	illustration?: ReactNode
+EmptyStateProps.orientation	orientation?: "vertical" | "horizontal"
+EmptyStateProps.size	size?: "sm" | "md" | "lg"
+EmptyStateProps.title	title: string
+Field	const Field: import("react").ForwardRefExoticComponent<FieldProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Field.displayName	displayName: string
+FieldControl	const FieldControl: import("react").ForwardRefExoticComponent<FieldControlProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+FieldControl.displayName	displayName: string
+FieldDescription	const FieldDescription: import("react").ForwardRefExoticComponent<FieldDescriptionProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+FieldDescription.displayName	displayName: string
+FieldLabel	const FieldLabel: import("react").ForwardRefExoticComponent<FieldLabelProps & import("react").RefAttributes<HTMLLabelElement>> & {…}
+FieldLabel.displayName	displayName: string
+FieldProps	interface FieldProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "disabled" | "error" | "name" | "required" | "success" | "validate" | "validating">
+FieldProps.children	children?: ReactNode
+FieldProps.disabled	disabled?: boolean
+FieldProps.error	error?: string
+FieldProps.name	name?: string
+FieldProps.required	required?: boolean
+FieldProps.success	success?: boolean | string
+FieldProps.validate	validate?: StandardSchemaV1
+FieldProps.validating	validating?: boolean
+FileUpload	const FileUpload: import("react").ForwardRefExoticComponent<FileUploadProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+FileUpload.displayName	displayName: string
+FileUploadProps	interface FileUploadProps extends Omit<ComponentPropsWithoutRef<"div">, "accept" | "children" | "disabled" | "files" | "form" | "hint" | "label" | "maxFiles" | "maxSize" | "multiple" | "name" | "onError" | "onFilesAdd" | "onFilesChange" | "progress" | "required" | "thumbnails">
+FileUploadProps.accept	accept?: string
+FileUploadProps.children	children?: ReactNode
+FileUploadProps.disabled	disabled?: boolean
+FileUploadProps.files	files?: readonly File[]
+FileUploadProps.form	form?: string
+FileUploadProps.hint	hint?: string
+FileUploadProps.label	label?: string
+FileUploadProps.maxFiles	maxFiles?: number
+FileUploadProps.maxSize	maxSize?: number
+FileUploadProps.multiple	multiple?: boolean
+FileUploadProps.name	name?: string
+FileUploadProps.onError	onError?: (rejection: FileRejection<File>) => void
+FileUploadProps.onFilesAdd	onFilesAdd?: (accepted: File[], details: { rejections: readonly FileRejection<File>[]; }) => void
+FileUploadProps.onFilesChange	onFilesChange?: (files: File[]) => void
+FileUploadProps.progress	progress?: Readonly<Record<string, number>>
+FileUploadProps.required	required?: boolean
+FileUploadProps.thumbnails	thumbnails?: boolean
+Form	const Form: (<Schema extends StandardSchemaV1 | undefined = undefined>(props: FormProps<Schema> & RefAttributes<HTMLFormElement>) => ReactElement | null) & {…}
+Form.displayName	displayName: string
+FormErrorSummary	const FormErrorSummary: import("react").ForwardRefExoticComponent<FormErrorSummaryProps & RefAttributes<HTMLDivElement>> & {…}
+FormErrorSummary.displayName	displayName: string
+FormErrorSummaryProps	interface FormErrorSummaryProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "title">
+FormErrorSummaryProps.children	children?: ReactNode
+FormErrorSummaryProps.title	title?: string | ReactNode
+FormProps	interface FormProps<Schema extends StandardSchemaV1 | undefined = undefined> extends Omit<ComponentPropsWithoutRef<"form">, "children" | "firstCheck" | "nativeConstraints" | "onInvalidSubmit" | "onValidSubmit" | "schema" | "values">
+FormProps.children	children?: ReactNode
+FormProps.firstCheck	firstCheck?: FormFirstCheck
+FormProps.nativeConstraints	nativeConstraints?: boolean
+FormProps.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Record<string, string>>) => void
+FormProps.onValidSubmit	onValidSubmit?: (values: FormOutput<Schema>, details: { submitter: unknown; }) => void
+FormProps.schema	schema?: Schema
+FormProps.values	values?: unknown
+Grid	const Grid: import("react").ForwardRefExoticComponent<GridProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Grid.displayName	displayName: string
+GridItem	const GridItem: import("react").ForwardRefExoticComponent<GridItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+GridItem.displayName	displayName: string
+GridItemProps	interface GridItemProps extends Omit<ComponentPropsWithoutRef<"div">, "alignSelf" | "area" | "asChild" | "children" | "column" | "columnSpan" | "justifySelf" | "row" | "rowSpan">
+GridItemProps.alignSelf	alignSelf?: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline"
+GridItemProps.area	area?: string
+GridItemProps.asChild	asChild?: boolean
+GridItemProps.children	children?: ReactNode
+GridItemProps.column	column?: string
+GridItemProps.columnSpan	columnSpan?: number
+GridItemProps.justifySelf	justifySelf?: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline"
+GridItemProps.row	row?: string
+GridItemProps.rowSpan	rowSpan?: number
+GridProps	interface GridProps extends Omit<ComponentPropsWithoutRef<"div">, "alignContent" | "alignItems" | "asChild" | "autoColumns" | "autoFlow" | "autoRows" | "children" | "columnGap" | "columns" | "gap" | "inline" | "justifyContent" | "justifyItems" | "rowGap" | "rows" | "templateAreas" | "templateColumns" | "templateRows">
+GridProps.alignContent	alignContent?: "normal" | "start" | "end" | "center" | "stretch" | "space-between" | "space-around" | "space-evenly"
+GridProps.alignItems	alignItems?: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline"
+GridProps.asChild	asChild?: boolean
+GridProps.autoColumns	autoColumns?: string
+GridProps.autoFlow	autoFlow?: "row" | "column" | "dense" | "row dense" | "column dense"
+GridProps.autoRows	autoRows?: string
+GridProps.children	children?: ReactNode
+GridProps.columnGap	columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+GridProps.columns	columns?: number
+GridProps.gap	gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+GridProps.inline	inline?: boolean
+GridProps.justifyContent	justifyContent?: "normal" | "start" | "end" | "center" | "stretch" | "space-between" | "space-around" | "space-evenly"
+GridProps.justifyItems	justifyItems?: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "baseline" | "first baseline" | "last baseline"
+GridProps.rowGap	rowGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+GridProps.rows	rows?: number
+GridProps.templateAreas	templateAreas?: string
+GridProps.templateColumns	templateColumns?: string
+GridProps.templateRows	templateRows?: string
+Heading	const Heading: import("react").ForwardRefExoticComponent<HeadingProps & import("react").RefAttributes<HTMLHeadingElement>> & {…}
+Heading.displayName	displayName: string
+HeadingProps	interface HeadingProps extends Omit<ComponentPropsWithoutRef<"h2">, "children" | "level">
+HeadingProps.children	children?: ReactNode
+HeadingProps.level	level?: 1 | 2 | 3 | 4 | 5 | 6
+Input	const Input: import("react").ForwardRefExoticComponent<InputProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+Input.displayName	displayName: string
+InputNumber	const InputNumber: import("react").ForwardRefExoticComponent<InputNumberProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+InputNumber.displayName	displayName: string
+InputNumberProps	interface InputNumberProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "formatOptions" | "formatValueText" | "locale" | "max" | "min" | "name" | "onValueChange" | "prefix" | "required" | "step" | "suffix" | "value">
+InputNumberProps.children	children?: ReactNode
+InputNumberProps.defaultValue	defaultValue?: number
+InputNumberProps.disabled	disabled?: boolean
+InputNumberProps.form	form?: string
+InputNumberProps.formatOptions	formatOptions?: Intl.NumberFormatOptions
+InputNumberProps.formatValueText	formatValueText?: (value: number) => string
+InputNumberProps.locale	locale?: string
+InputNumberProps.max	max?: number
+InputNumberProps.min	min?: number
+InputNumberProps.name	name?: string
+InputNumberProps.onValueChange	onValueChange?: (value: number) => void
+InputNumberProps.prefix	prefix?: ReactNode
+InputNumberProps.required	required?: boolean
+InputNumberProps.step	step?: number
+InputNumberProps.suffix	suffix?: ReactNode
+InputNumberProps.value	value?: number
+InputOTP	const InputOTP: import("react").ForwardRefExoticComponent<InputOTPProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+InputOTP.displayName	displayName: string
+InputOTPProps	interface InputOTPProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "groups" | "length" | "name" | "onComplete" | "onValueChange" | "pattern" | "required" | "value">
+InputOTPProps.children	children?: ReactNode
+InputOTPProps.defaultValue	defaultValue?: string
+InputOTPProps.disabled	disabled?: boolean
+InputOTPProps.form	form?: string
+InputOTPProps.groups	groups?: readonly number[]
+InputOTPProps.length	length?: number
+InputOTPProps.name	name?: string
+InputOTPProps.onComplete	onComplete?: (value: string) => void
+InputOTPProps.onValueChange	onValueChange?: (value: string) => void
+InputOTPProps.pattern	pattern?: OtpPattern
+InputOTPProps.required	required?: boolean
+InputOTPProps.value	value?: string
+InputProps	interface InputProps extends Omit<ComponentPropsWithoutRef<"input">, "children" | "clearable" | "defaultValue" | "disabled" | "endAddon" | "invalid" | "maxLength" | "onValueChange" | "prefix" | "purpose" | "readOnly" | "revealable" | "showCount" | "size" | "startAddon" | "suffix" | "type" | "value">
+InputProps.children	children?: ReactNode
+InputProps.clearable	clearable?: boolean
+InputProps.defaultValue	defaultValue?: string
+InputProps.disabled	disabled?: boolean
+InputProps.endAddon	endAddon?: ReactNode
+InputProps.invalid	invalid?: boolean
+InputProps.maxLength	maxLength?: number
+InputProps.onValueChange	onValueChange?: (value: string) => void
+InputProps.prefix	prefix?: ReactNode
+InputProps.purpose	purpose?: InputPurpose
+InputProps.readOnly	readOnly?: boolean
+InputProps.revealable	revealable?: boolean
+InputProps.showCount	showCount?: boolean
+InputProps.size	size?: "sm" | "md" | "lg"
+InputProps.startAddon	startAddon?: ReactNode
+InputProps.suffix	suffix?: ReactNode
+InputProps.type	type?: string
+InputProps.value	value?: string
+Kbd	const Kbd: import("react").ForwardRefExoticComponent<KbdProps & import("react").RefAttributes<HTMLElement>> & {…}
+Kbd.displayName	displayName: string
+KbdProps	interface KbdProps extends Omit<ComponentPropsWithoutRef<"kbd">, "children" | "shortcut">
+KbdProps.children	children?: ReactNode
+KbdProps.shortcut	shortcut?: string
+Label	const Label: import("react").ForwardRefExoticComponent<LabelProps & import("react").RefAttributes<HTMLLabelElement>> & {…}
+Label.displayName	displayName: string
+LabelProps	interface LabelProps extends Omit<ComponentPropsWithoutRef<"label">, "children" | "disabled" | "required" | "size">
+LabelProps.children	children?: ReactNode
+LabelProps.disabled	disabled?: boolean
+LabelProps.required	required?: boolean
+LabelProps.size	size?: "sm" | "md" | "lg"
+Link	const Link: import("react").ForwardRefExoticComponent<LinkProps & import("react").RefAttributes<HTMLAnchorElement>> & {…}
+Link.displayName	displayName: string
+LinkProps	interface LinkProps extends Omit<ComponentPropsWithoutRef<"a">, "asChild" | "children" | "external" | "href" | "showExternalIcon" | "underline">
+LinkProps.asChild	asChild?: boolean
+LinkProps.children	children?: ReactNode
+LinkProps.external	external?: boolean
+LinkProps.href	href?: string
+LinkProps.showExternalIcon	showExternalIcon?: boolean
+LinkProps.underline	underline?: "always" | "hover" | "none"
+Menu	const Menu: (({ open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: MenuProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Menu.displayName	displayName: string
+MenuCheckboxItem	const MenuCheckboxItem: import("react").ForwardRefExoticComponent<MenuCheckboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuCheckboxItem.displayName	displayName: string
+MenuCheckboxItemProps	interface MenuCheckboxItemProps extends Omit<ComponentPropsWithoutRef<"div">, "checked" | "children" | "defaultChecked" | "disabled" | "onCheckedChange" | "onSelect" | "shortcut">
+MenuCheckboxItemProps.checked	checked?: boolean
+MenuCheckboxItemProps.children	children?: ReactNode
+MenuCheckboxItemProps.defaultChecked	defaultChecked?: boolean
+MenuCheckboxItemProps.disabled	disabled?: boolean
+MenuCheckboxItemProps.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+MenuCheckboxItemProps.onSelect	onSelect?: () => void
+MenuCheckboxItemProps.shortcut	shortcut?: string
+MenuContent	const MenuContent: import("react").ForwardRefExoticComponent<MenuContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuContent.displayName	displayName: string
+MenuContentProps	interface MenuContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "inline" | "onInteractOutside" | "to">
+MenuContentProps.asChild	asChild?: boolean
+MenuContentProps.children	children?: ReactNode
+MenuContentProps.inline	inline?: boolean
+MenuContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+MenuContentProps.to	to?: string
+MenuGroup	const MenuGroup: import("react").ForwardRefExoticComponent<MenuGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuGroup.displayName	displayName: string
+MenuGroupProps	interface MenuGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+MenuGroupProps.asChild	asChild?: boolean
+MenuGroupProps.children	children?: ReactNode
+MenuItem	const MenuItem: import("react").ForwardRefExoticComponent<MenuItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuItem.displayName	displayName: string
+MenuItemProps	interface MenuItemProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "disabled" | "onSelect" | "shortcut">
+MenuItemProps.children	children?: ReactNode
+MenuItemProps.disabled	disabled?: boolean
+MenuItemProps.onSelect	onSelect?: () => void
+MenuItemProps.shortcut	shortcut?: string
+MenuLabel	const MenuLabel: import("react").ForwardRefExoticComponent<MenuLabelProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuLabel.displayName	displayName: string
+MenuLabelProps	interface MenuLabelProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+MenuLabelProps.asChild	asChild?: boolean
+MenuLabelProps.children	children?: ReactNode
+MenuProps	interface MenuProps
+MenuProps.align	align?: "start" | "center" | "end"
+MenuProps.children	children?: ReactNode | ((scope: { open: ReturnType<MenuController["isOpen"]>; }) => ReactNode)
+MenuProps.defaultOpen	defaultOpen?: boolean
+MenuProps.id	id?: string
+MenuProps.offset	offset?: number
+MenuProps.onOpenChange	onOpenChange?: (open: boolean) => void
+MenuProps.open	open?: boolean
+MenuProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
+MenuRadioItem	const MenuRadioItem: import("react").ForwardRefExoticComponent<MenuRadioItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuRadioItem.displayName	displayName: string
+MenuRadioItemProps	interface MenuRadioItemProps extends Omit<ComponentPropsWithoutRef<"div">, "checked" | "children" | "disabled" | "onSelect" | "shortcut" | "value">
+MenuRadioItemProps.checked	checked?: boolean
+MenuRadioItemProps.children	children?: ReactNode
+MenuRadioItemProps.disabled	disabled?: boolean
+MenuRadioItemProps.onSelect	onSelect?: (value: string) => void
+MenuRadioItemProps.shortcut	shortcut?: string
+MenuRadioItemProps.value	value: string
+MenuSeparator	const MenuSeparator: import("react").ForwardRefExoticComponent<MenuSeparatorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MenuSeparator.displayName	displayName: string
+MenuSeparatorProps	interface MenuSeparatorProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+MenuSeparatorProps.children	children?: ReactNode
+MenuTrigger	const MenuTrigger: import("react").ForwardRefExoticComponent<MenuTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+MenuTrigger.displayName	displayName: string
+MenuTriggerProps	interface MenuTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+MenuTriggerProps.asChild	asChild?: boolean
+MenuTriggerProps.children	children?: ReactNode
+MultiSelect	const MultiSelect: import("react").ForwardRefExoticComponent<MultiSelectProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+MultiSelect.displayName	displayName: string
+MultiSelectProps	interface MultiSelectProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "creatable" | "defaultValue" | "disabled" | "form" | "grouped" | "label" | "loading" | "loop" | "max" | "name" | "onCreate" | "onValueChange" | "options" | "placeholder" | "required" | "selectAll" | "value">
+MultiSelectProps.children	children?: ReactNode
+MultiSelectProps.creatable	creatable?: boolean
+MultiSelectProps.defaultValue	defaultValue?: readonly string[]
+MultiSelectProps.disabled	disabled?: boolean
+MultiSelectProps.form	form?: string
+MultiSelectProps.grouped	grouped?: boolean
+MultiSelectProps.label	label?: string
+MultiSelectProps.loading	loading?: boolean
+MultiSelectProps.loop	loop?: boolean
+MultiSelectProps.max	max?: number
+MultiSelectProps.name	name?: string
+MultiSelectProps.onCreate	onCreate?: (value: string) => void
+MultiSelectProps.onValueChange	onValueChange?: (value: string[]) => void
+MultiSelectProps.options	options: readonly MultiSelectOption[]
+MultiSelectProps.placeholder	placeholder?: string
+MultiSelectProps.required	required?: boolean
+MultiSelectProps.selectAll	selectAll?: boolean
+MultiSelectProps.value	value?: readonly string[]
+Pagination	const Pagination: import("react").ForwardRefExoticComponent<PaginationProps & import("react").RefAttributes<HTMLElement>> & {…}
+Pagination.displayName	displayName: string
+PaginationProps	interface PaginationProps extends Omit<ComponentPropsWithoutRef<"nav">, "children" | "defaultPage" | "defaultPageSize" | "jumpInput" | "onPageChange" | "onPageSizeChange" | "page" | "pageSize" | "pageSizeOptions" | "showFirstLast" | "showTotal" | "siblingCount" | "size" | "total" | "totalPages">
+PaginationProps.children	children?: ReactNode
+PaginationProps.defaultPage	defaultPage?: number
+PaginationProps.defaultPageSize	defaultPageSize?: number
+PaginationProps.jumpInput	jumpInput?: boolean
+PaginationProps.onPageChange	onPageChange?: (page: number) => void
+PaginationProps.onPageSizeChange	onPageSizeChange?: (pageSize: number) => void
+PaginationProps.page	page?: number
+PaginationProps.pageSize	pageSize?: number
+PaginationProps.pageSizeOptions	pageSizeOptions?: number[]
+PaginationProps.showFirstLast	showFirstLast?: boolean
+PaginationProps.showTotal	showTotal?: boolean
+PaginationProps.siblingCount	siblingCount?: number
+PaginationProps.size	size?: "sm" | "md" | "lg"
+PaginationProps.total	total?: number
+PaginationProps.totalPages	totalPages?: number
+Popover	const Popover: (({ modal, stickyOnScroll, open, defaultOpen, side, align, offset, collisionPadding, onOpenChange, children, ...rest }: PopoverProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Popover.displayName	displayName: string
+PopoverArrow	const PopoverArrow: import("react").ForwardRefExoticComponent<PopoverArrowProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+PopoverArrow.displayName	displayName: string
+PopoverArrowProps	interface PopoverArrowProps extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size">
+PopoverArrowProps.children	children?: ReactNode
+PopoverArrowProps.size	size?: number
+PopoverClose	const PopoverClose: import("react").ForwardRefExoticComponent<PopoverCloseProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PopoverClose.displayName	displayName: string
+PopoverCloseProps	interface PopoverCloseProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+PopoverCloseProps.asChild	asChild?: boolean
+PopoverCloseProps.children	children?: ReactNode
+PopoverContent	const PopoverContent: import("react").ForwardRefExoticComponent<PopoverContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+PopoverContent.displayName	displayName: string
+PopoverContentProps	interface PopoverContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "onCloseAutoFocus" | "onEscapeKeyDown" | "onInteractOutside" | "onOpenAutoFocus">
+PopoverContentProps.asChild	asChild?: boolean
+PopoverContentProps.children	children?: ReactNode
+PopoverContentProps.onCloseAutoFocus	onCloseAutoFocus?: (event: Event) => void
+PopoverContentProps.onEscapeKeyDown	onEscapeKeyDown?: (event: KeyboardEvent) => void
+PopoverContentProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+PopoverContentProps.onOpenAutoFocus	onOpenAutoFocus?: (event: Event) => void
+PopoverProps	interface PopoverProps
+PopoverProps.align	align?: "start" | "center" | "end"
+PopoverProps.children	children?: ReactNode | ((scope: { open: ReturnType<PopoverController["isOpen"]>; close: PopoverController["close"]; }) => ReactNode)
+PopoverProps.collisionPadding	collisionPadding?: number
+PopoverProps.defaultOpen	defaultOpen?: boolean
+PopoverProps.id	id?: string
+PopoverProps.modal	modal?: boolean
+PopoverProps.offset	offset?: number
+PopoverProps.onOpenChange	onOpenChange?: (open: boolean) => void
+PopoverProps.open	open?: boolean
+PopoverProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
+PopoverProps.stickyOnScroll	stickyOnScroll?: boolean
+PopoverTrigger	const PopoverTrigger: import("react").ForwardRefExoticComponent<PopoverTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+PopoverTrigger.displayName	displayName: string
+PopoverTriggerProps	interface PopoverTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
+PopoverTriggerProps.asChild	asChild?: boolean
+PopoverTriggerProps.children	children?: ReactNode
+Portal	function Portal({ children, container, disabled }: PortalProps): import("react/jsx-runtime").JSX.Element | null
+Portal#2	namespace Portal
+PortalProps	interface PortalProps
+PortalProps.children	children: ReactNode
+PortalProps.container	container?: Element | null
+PortalProps.disabled	disabled?: boolean
+ProgressBar	const ProgressBar: import("react").ForwardRefExoticComponent<ProgressBarProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ProgressBar.displayName	displayName: string
+ProgressBarProps	interface ProgressBarProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "indeterminate" | "label" | "max" | "showLabel" | "size" | "value">
+ProgressBarProps.children	children?: ReactNode
+ProgressBarProps.color	color?: "primary" | "success" | "destructive" | "warning"
+ProgressBarProps.indeterminate	indeterminate?: boolean
+ProgressBarProps.label	label?: string
+ProgressBarProps.max	max?: number
+ProgressBarProps.showLabel	showLabel?: boolean
+ProgressBarProps.size	size?: "sm" | "md" | "lg"
+ProgressBarProps.value	value?: number
+RadioGroup	const RadioGroup: import("react").ForwardRefExoticComponent<RadioGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+RadioGroup.displayName	displayName: string
+RadioGroupItem	const RadioGroupItem: import("react").ForwardRefExoticComponent<RadioGroupItemProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+RadioGroupItem.displayName	displayName: string
+RadioGroupItemProps	interface RadioGroupItemProps extends Omit<ComponentPropsWithoutRef<"input">, "children" | "description" | "disabled" | "label" | "value">
+RadioGroupItemProps.children	children?: ReactNode
+RadioGroupItemProps.description	description?: string | ReactNode
+RadioGroupItemProps.disabled	disabled?: boolean
+RadioGroupItemProps.label	label?: string
+RadioGroupItemProps.value	value: string
+RadioGroupProps	interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "invalid" | "name" | "onValueChange" | "orientation" | "required" | "size" | "value">
+RadioGroupProps.children	children?: ReactNode | ((scope: { value: string; }) => ReactNode)
+RadioGroupProps.defaultValue	defaultValue?: string
+RadioGroupProps.disabled	disabled?: boolean
+RadioGroupProps.invalid	invalid?: boolean
+RadioGroupProps.name	name?: string
+RadioGroupProps.onValueChange	onValueChange?: (value: string) => void
+RadioGroupProps.orientation	orientation?: RadioGroupOrientation
+RadioGroupProps.required	required?: boolean
+RadioGroupProps.size	size?: "sm" | "md" | "lg"
+RadioGroupProps.value	value?: string
+Rating	const Rating: import("react").ForwardRefExoticComponent<RatingProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Rating.displayName	displayName: string
+RatingProps	interface RatingProps extends Omit<ComponentPropsWithoutRef<"div">, "allowClear" | "allowHalf" | "children" | "defaultValue" | "disabled" | "form" | "icon" | "label" | "max" | "name" | "onValueChange" | "readOnly" | "required" | "value">
+RatingProps.allowClear	allowClear?: boolean
+RatingProps.allowHalf	allowHalf?: boolean
+RatingProps.children	children?: ReactNode
+RatingProps.defaultValue	defaultValue?: number
+RatingProps.disabled	disabled?: boolean
+RatingProps.form	form?: string
+RatingProps.icon	icon?: ReactNode | ((scope: { star: NonNullable<ReturnType<RatingController["getItems"]>> extends readonly (infer Each)[] ? Each : unknown; filled: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each ? Each extends unknown ? "filled" extends keyof Each ? Each["filled"] : undefined : never : never; half: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each ? Each extends unknown ? "half" extends keyof Each ? Each["half"] : undefined : never : never; hovered: NonNullable<ReturnType<RatingController["getItemState"]>> extends infer Each ? Each extends unknown ? "hovered" extends keyof Each ? Each["hovered"] : undefined : never : never; }) => ReactNode)
+RatingProps.label	label?: string
+RatingProps.max	max?: number
+RatingProps.name	name?: string
+RatingProps.onValueChange	onValueChange?: (value: number) => void
+RatingProps.readOnly	readOnly?: boolean
+RatingProps.required	required?: boolean
+RatingProps.value	value?: number
+SearchInput	const SearchInput: import("react").ForwardRefExoticComponent<SearchInputProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+SearchInput.displayName	displayName: string
+SearchInputProps	interface SearchInputProps extends Omit<ComponentPropsWithoutRef<typeof Input>, "type" | "startAddon">
+SearchInputProps.clearable	clearable?: boolean
+Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react/jsx-runtime").JSX.Element
+SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react/jsx-runtime").JSX.Element | null
+SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
+SelectContentProps.children	children: ReactNode
+SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react/jsx-runtime").JSX.Element
+SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
+SelectItemProps.children	children: ReactNode
+SelectItemProps.disabled	disabled?: boolean
+SelectItemProps.value	value: string
+SelectProps	interface SelectProps
+SelectProps.children	children: ReactNode
+SelectProps.defaultValue	defaultValue?: string
+SelectProps.form	form?: string
+SelectProps.name	name?: string
+SelectProps.onValueChange	onValueChange?: (value: string) => void
+SelectProps.required	required?: boolean
+SelectProps.value	value?: string
+SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react/jsx-runtime").JSX.Element
+SelectTriggerProps	interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
+SelectTriggerProps.children	children: ReactNode
+SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react/jsx-runtime").JSX.Element
+SelectValueProps	interface SelectValueProps
+SelectValueProps.placeholder	placeholder?: string
+Sidebar	const Sidebar: import("react").ForwardRefExoticComponent<SidebarProps & import("react").RefAttributes<HTMLElement>> & {…}
+Sidebar.displayName	displayName: string
+SidebarContent	const SidebarContent: import("react").ForwardRefExoticComponent<SidebarContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarContent.displayName	displayName: string
+SidebarFooter	const SidebarFooter: import("react").ForwardRefExoticComponent<SidebarFooterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarFooter.displayName	displayName: string
+SidebarGroup	const SidebarGroup: import("react").ForwardRefExoticComponent<SidebarGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarGroup.displayName	displayName: string
+SidebarGroupLabel	const SidebarGroupLabel: import("react").ForwardRefExoticComponent<SidebarGroupLabelProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarGroupLabel.displayName	displayName: string
+SidebarGroupLabelProps	interface SidebarGroupLabelProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+SidebarGroupLabelProps.asChild	asChild?: boolean
+SidebarGroupLabelProps.children	children?: ReactNode
+SidebarGroupProps	interface SidebarGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+SidebarGroupProps.asChild	asChild?: boolean
+SidebarGroupProps.children	children?: ReactNode
+SidebarHeader	const SidebarHeader: import("react").ForwardRefExoticComponent<SidebarHeaderProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarHeader.displayName	displayName: string
+SidebarItem	const SidebarItem: import("react").ForwardRefExoticComponent<SidebarItemProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+SidebarItem.displayName	displayName: string
+SidebarItemProps	interface SidebarItemProps extends Omit<ComponentPropsWithoutRef<"button">, "active" | "asChild" | "children" | "icon" | "tooltip">
+SidebarItemProps.active	active?: boolean
+SidebarItemProps.asChild	asChild?: boolean
+SidebarItemProps.children	children?: ReactNode
+SidebarItemProps.icon	icon?: ReactNode
+SidebarItemProps.tooltip	tooltip?: string
+SidebarProps	interface SidebarProps extends Omit<ComponentPropsWithoutRef<"aside">, "asChild" | "children" | "collapsed" | "defaultCollapsed" | "onCollapsedChange">
+SidebarProps.asChild	asChild?: boolean
+SidebarProps.children	children?: ReactNode
+SidebarProps.collapsed	collapsed?: boolean
+SidebarProps.defaultCollapsed	defaultCollapsed?: boolean
+SidebarProps.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
+SidebarSubMenu	const SidebarSubMenu: import("react").ForwardRefExoticComponent<SidebarSubMenuProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SidebarSubMenu.displayName	displayName: string
+SidebarSubMenuProps	interface SidebarSubMenuProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultOpen" | "icon" | "label" | "onOpenChange" | "open">
+SidebarSubMenuProps.children	children?: ReactNode
+SidebarSubMenuProps.defaultOpen	defaultOpen?: boolean
+SidebarSubMenuProps.icon	icon?: ReactNode
+SidebarSubMenuProps.label	label?: string | ReactNode
+SidebarSubMenuProps.onOpenChange	onOpenChange?: (open: boolean) => void
+SidebarSubMenuProps.open	open?: boolean
+SidebarTrigger	const SidebarTrigger: import("react").ForwardRefExoticComponent<SidebarTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+SidebarTrigger.displayName	displayName: string
+SidebarTriggerProps	interface SidebarTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
+SidebarTriggerProps.children	children?: ReactNode
+Skeleton	const Skeleton: import("react").ForwardRefExoticComponent<SkeletonProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Skeleton.displayName	displayName: string
+SkeletonProps	interface SkeletonProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "count" | "height" | "variant" | "visible" | "width">
+SkeletonProps.children	children?: ReactNode
+SkeletonProps.count	count?: number
+SkeletonProps.height	height?: string | number
+SkeletonProps.variant	variant?: "text" | "circle" | "rect"
+SkeletonProps.visible	visible?: boolean
+SkeletonProps.width	width?: string | number
+Slider	const Slider: (<Value extends SliderValue = number>(props: SliderProps<Value> & RefAttributes<HTMLDivElement>) => ReactElement | null) & {…}
+Slider.displayName	displayName: string
+SliderMark	const SliderMark: import("react").ForwardRefExoticComponent<SliderMarkProps & RefAttributes<HTMLDivElement>> & {…}
+SliderMark.displayName	displayName: string
+SliderMarkProps	interface SliderMarkProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "value">
+SliderMarkProps.children	children?: ReactNode
+SliderMarkProps.value	value: number
+SliderProps	interface SliderProps<Value extends SliderValue = number> extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "formatValueText" | "label" | "max" | "min" | "name" | "onValueChange" | "orientation" | "showTooltip" | "step" | "value">
+SliderProps.children	children?: ReactNode
+SliderProps.defaultValue	defaultValue?: Value
+SliderProps.disabled	disabled?: boolean
+SliderProps.form	form?: string
+SliderProps.formatValueText	formatValueText?: (value: number) => string
+SliderProps.label	label?: string
+SliderProps.max	max?: number
+SliderProps.min	min?: number
+SliderProps.name	name?: string
+SliderProps.onValueChange	onValueChange?: (value: Value) => void
+SliderProps.orientation	orientation?: SliderOrientation
+SliderProps.showTooltip	showTooltip?: boolean
+SliderProps.step	step?: number
+SliderProps.value	value?: Value
+Spacer	const Spacer: import("react").ForwardRefExoticComponent<SpacerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Spacer.displayName	displayName: string
+SpeedDial	const SpeedDial: import("react").ForwardRefExoticComponent<SpeedDialProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SpeedDial.displayName	displayName: string
+SpeedDialAction	const SpeedDialAction: import("react").ForwardRefExoticComponent<SpeedDialActionProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+SpeedDialAction.displayName	displayName: string
+SpeedDialActionProps	interface SpeedDialActionProps extends Omit<ComponentPropsWithoutRef<"button">, "children" | "label">
+SpeedDialActionProps.children	children?: ReactNode
+SpeedDialActionProps.label	label: string
+SpeedDialDirection	type SpeedDialDirection = "up" | "down" | "left" | "right"
+SpeedDialMenu	const SpeedDialMenu: import("react").ForwardRefExoticComponent<SpeedDialMenuProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SpeedDialMenu.displayName	displayName: string
+SpeedDialMenuProps	interface SpeedDialMenuProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+SpeedDialMenuProps.asChild	asChild?: boolean
+SpeedDialMenuProps.children	children?: ReactNode
+SpeedDialProps	interface SpeedDialProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "closeDelay" | "defaultOpen" | "direction" | "icon" | "label" | "onInteractOutside" | "onOpenChange" | "open" | "trigger">
+SpeedDialProps.children	children?: ReactNode
+SpeedDialProps.closeDelay	closeDelay?: number
+SpeedDialProps.defaultOpen	defaultOpen?: boolean
+SpeedDialProps.direction	direction?: SpeedDialDirection
+SpeedDialProps.icon	icon?: ReactNode
+SpeedDialProps.label	label?: string
+SpeedDialProps.onInteractOutside	onInteractOutside?: (event: MouseEvent) => void
+SpeedDialProps.onOpenChange	onOpenChange?: (open: boolean) => void
+SpeedDialProps.open	open?: boolean
+SpeedDialProps.trigger	trigger?: SpeedDialTriggerMode
+SpeedDialTriggerMode	type SpeedDialTriggerMode = "click" | "hover"
+Spinner	const Spinner: import("react").ForwardRefExoticComponent<SpinnerProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Spinner.displayName	displayName: string
+SpinnerProps	interface SpinnerProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "color" | "label" | "size">
+SpinnerProps.children	children?: ReactNode
+SpinnerProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive"
+SpinnerProps.label	label?: string
+SpinnerProps.size	size?: "sm" | "md" | "lg"
+Splitter	const Splitter: import("react").ForwardRefExoticComponent<SplitterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Splitter.displayName	displayName: string
+SplitterPanel	const SplitterPanel: import("react").ForwardRefExoticComponent<SplitterPanelProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+SplitterPanel.displayName	displayName: string
+SplitterPanelProps	interface SplitterPanelProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "collapsedSize" | "collapsible" | "defaultSize" | "label" | "maxSize" | "minSize">
+SplitterPanelProps.children	children?: ReactNode
+SplitterPanelProps.collapsedSize	collapsedSize?: number
+SplitterPanelProps.collapsible	collapsible?: boolean
+SplitterPanelProps.defaultSize	defaultSize?: number
+SplitterPanelProps.label	label?: string
+SplitterPanelProps.maxSize	maxSize?: number
+SplitterPanelProps.minSize	minSize?: number
+SplitterProps	interface SplitterProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "defaultSizes" | "onSizesChange" | "orientation" | "sizes">
+SplitterProps.asChild	asChild?: boolean
+SplitterProps.children	children?: ReactNode
+SplitterProps.defaultSizes	defaultSizes?: readonly number[]
+SplitterProps.onSizesChange	onSizesChange?: (sizes: number[]) => void
+SplitterProps.orientation	orientation?: SplitterOrientation
+SplitterProps.sizes	sizes?: readonly number[]
+Stack	const Stack: import("react").ForwardRefExoticComponent<StackProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Stack.displayName	displayName: string
+StackItem	const StackItem: import("react").ForwardRefExoticComponent<StackItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+StackItem.displayName	displayName: string
+StackItemProps	interface StackItemProps extends Omit<ComponentPropsWithoutRef<"div">, "alignSelf" | "asChild" | "basis" | "children" | "grow" | "shrink">
+StackItemProps.alignSelf	alignSelf?: "auto" | "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline"
+StackItemProps.asChild	asChild?: boolean
+StackItemProps.basis	basis?: "auto" | "content" | "max-content" | "min-content" | "fit-content" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+StackItemProps.children	children?: ReactNode
+StackItemProps.grow	grow?: number
+StackItemProps.shrink	shrink?: number
+StackProps	interface StackProps extends Omit<ComponentPropsWithoutRef<"div">, "alignContent" | "alignItems" | "asChild" | "children" | "columnGap" | "direction" | "gap" | "inline" | "justifyContent" | "rowGap" | "wrap">
+StackProps.alignContent	alignContent?: "normal" | "start" | "end" | "center" | "flex-start" | "flex-end" | "stretch" | "space-between" | "space-around" | "space-evenly"
+StackProps.alignItems	alignItems?: "normal" | "stretch" | "start" | "end" | "center" | "self-start" | "self-end" | "flex-start" | "flex-end" | "baseline" | "first baseline" | "last baseline"
+StackProps.asChild	asChild?: boolean
+StackProps.children	children?: ReactNode
+StackProps.columnGap	columnGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+StackProps.direction	direction?: "row" | "row-reverse" | "column" | "column-reverse"
+StackProps.gap	gap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+StackProps.inline	inline?: boolean
+StackProps.justifyContent	justifyContent?: "normal" | "start" | "end" | "center" | "flex-start" | "flex-end" | "space-between" | "space-around" | "space-evenly"
+StackProps.rowGap	rowGap?: 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24
+StackProps.wrap	wrap?: "nowrap" | "wrap" | "wrap-reverse"
+Step	const Step: import("react").ForwardRefExoticComponent<StepProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Step.displayName	displayName: string
+StepProps	interface StepProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "completedIcon" | "description" | "error" | "errorIcon" | "icon" | "index" | "label">
+StepProps.children	children?: ReactNode
+StepProps.completedIcon	completedIcon?: ReactNode
+StepProps.description	description?: string | ReactNode
+StepProps.error	error?: boolean
+StepProps.errorIcon	errorIcon?: ReactNode
+StepProps.icon	icon?: ReactNode
+StepProps.index	index?: number
+StepProps.label	label?: string | ReactNode
+StepSeparator	const StepSeparator: import("react").ForwardRefExoticComponent<StepSeparatorProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+StepSeparator.displayName	displayName: string
+StepSeparatorProps	interface StepSeparatorProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "index">
+StepSeparatorProps.children	children?: ReactNode
+StepSeparatorProps.index	index?: number
+Stepper	const Stepper: import("react").ForwardRefExoticComponent<StepperProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Stepper.displayName	displayName: string
+StepperProps	interface StepperProps extends Omit<ComponentPropsWithoutRef<"div">, "activeStep" | "asChild" | "children" | "defaultActiveStep" | "onActiveStepChange" | "orientation">
+StepperProps.activeStep	activeStep?: number
+StepperProps.asChild	asChild?: boolean
+StepperProps.children	children?: ReactNode
+StepperProps.defaultActiveStep	defaultActiveStep?: number
+StepperProps.onActiveStepChange	onActiveStepChange?: (index: number) => void
+StepperProps.orientation	orientation?: StepperOrientation
+Switch	const Switch: import("react").ForwardRefExoticComponent<SwitchProps & import("react").RefAttributes<HTMLInputElement>> & {…}
+Switch.displayName	displayName: string
+SwitchProps	interface SwitchProps extends Omit<ComponentPropsWithoutRef<"input">, "checked" | "children" | "defaultChecked" | "disabled" | "invalid" | "label" | "offLabel" | "onCheckedChange" | "onLabel" | "size">
+SwitchProps.checked	checked?: boolean
+SwitchProps.children	children?: ReactNode | ((scope: { checked: ReturnType<ChoiceController["isChecked"]>; }) => ReactNode)
+SwitchProps.defaultChecked	defaultChecked?: boolean
+SwitchProps.disabled	disabled?: boolean
+SwitchProps.invalid	invalid?: boolean
+SwitchProps.label	label?: string
+SwitchProps.offLabel	offLabel?: ReactNode
+SwitchProps.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+SwitchProps.onLabel	onLabel?: ReactNode
+SwitchProps.size	size?: "sm" | "md" | "lg"
+Tabs	const Tabs: import("react").ForwardRefExoticComponent<TabsProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Tabs.displayName	displayName: string
+TabsContent	const TabsContent: import("react").ForwardRefExoticComponent<TabsContentProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+TabsContent.displayName	displayName: string
+TabsContentProps	interface TabsContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children" | "value">
+TabsContentProps.asChild	asChild?: boolean
+TabsContentProps.children	children?: ReactNode
+TabsContentProps.value	value: string
+TabsList	const TabsList: import("react").ForwardRefExoticComponent<TabsListProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+TabsList.displayName	displayName: string
+TabsListProps	interface TabsListProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+TabsListProps.asChild	asChild?: boolean
+TabsListProps.children	children?: ReactNode
+TabsProps	interface TabsProps extends Omit<ComponentPropsWithoutRef<"div">, "activationMode" | "asChild" | "children" | "defaultValue" | "loop" | "onValueChange" | "orientation" | "value">
+TabsProps.activationMode	activationMode?: TabsActivationMode
+TabsProps.asChild	asChild?: boolean
+TabsProps.children	children?: ReactNode | ((scope: { value: string; }) => ReactNode)
+TabsProps.defaultValue	defaultValue?: string
+TabsProps.loop	loop?: boolean
+TabsProps.onValueChange	onValueChange?: (value: string) => void
+TabsProps.orientation	orientation?: TabsOrientation
+TabsProps.value	value?: string
+TabsTrigger	const TabsTrigger: import("react").ForwardRefExoticComponent<TabsTriggerProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+TabsTrigger.displayName	displayName: string
+TabsTriggerProps	interface TabsTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "disabled" | "value">
+TabsTriggerProps.asChild	asChild?: boolean
+TabsTriggerProps.children	children?: ReactNode
+TabsTriggerProps.disabled	disabled?: boolean
+TabsTriggerProps.value	value: string
+Text	const Text: import("react").ForwardRefExoticComponent<TextProps & import("react").RefAttributes<HTMLParagraphElement>> & {…}
+Text.displayName	displayName: string
+TextProps	interface TextProps extends Omit<ComponentPropsWithoutRef<"p">, "as" | "children" | "color" | "size" | "weight">
+TextProps.as	as?: "p" | "span" | "div"
+TextProps.children	children?: ReactNode
+TextProps.color	color?: "foreground" | "muted" | "primary" | "destructive" | "success"
+TextProps.size	size?: "xs" | "sm" | "base" | "lg" | "xl"
+TextProps.weight	weight?: "regular" | "medium" | "semibold" | "bold"
+Textarea	const Textarea: import("react").ForwardRefExoticComponent<TextareaProps & import("react").RefAttributes<HTMLTextAreaElement>> & {…}
+Textarea.displayName	displayName: string
+TextareaProps	interface TextareaProps extends Omit<ComponentPropsWithoutRef<"textarea">, "autosize" | "children" | "defaultValue" | "disabled" | "invalid" | "maxLength" | "maxRows" | "minRows" | "onValueChange" | "showCount" | "size" | "value">
+TextareaProps.autosize	autosize?: boolean
+TextareaProps.children	children?: ReactNode
+TextareaProps.defaultValue	defaultValue?: string
+TextareaProps.disabled	disabled?: boolean
+TextareaProps.invalid	invalid?: boolean
+TextareaProps.maxLength	maxLength?: number
+TextareaProps.maxRows	maxRows?: number
+TextareaProps.minRows	minRows?: number
+TextareaProps.onValueChange	onValueChange?: (value: string) => void
+TextareaProps.showCount	showCount?: boolean
+TextareaProps.size	size?: "sm" | "md" | "lg"
+TextareaProps.value	value?: string
+Timeline	const Timeline: import("react").ForwardRefExoticComponent<TimelineProps & import("react").RefAttributes<HTMLOListElement>> & {…}
+Timeline.displayName	displayName: string
+TimelineItem	const TimelineItem: import("react").ForwardRefExoticComponent<TimelineItemProps & import("react").RefAttributes<HTMLLIElement>> & {…}
+TimelineItem.displayName	displayName: string
+TimelineItemProps	interface TimelineItemProps extends Omit<ComponentPropsWithoutRef<"li">, "children" | "color" | "description" | "dot" | "time" | "title">
+TimelineItemProps.children	children?: ReactNode
+TimelineItemProps.color	color?: "default" | "primary" | "success" | "warning" | "destructive" | "info"
+TimelineItemProps.description	description?: string | ReactNode
+TimelineItemProps.dot	dot?: ReactNode
+TimelineItemProps.time	time?: string | ReactNode
+TimelineItemProps.title	title?: string | ReactNode
+TimelineProps	interface TimelineProps extends Omit<ComponentPropsWithoutRef<"ol">, "asChild" | "children" | "mode">
+TimelineProps.asChild	asChild?: boolean
+TimelineProps.children	children?: ReactNode
+TimelineProps.mode	mode?: "default" | "alternate" | "left" | "right"
+Toast	const Toast: import("react").ForwardRefExoticComponent<ToastProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Toast.displayName	displayName: string
+ToastAction	interface ToastAction
+ToastAction.label	label: string
+ToastAction.onClick	onClick: () => void
+ToastPosition	type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+ToastProps	interface ToastProps extends Omit<ComponentPropsWithoutRef<"div">, "actionLabel" | "children" | "description" | "duration" | "expanded" | "index" | "onAction" | "onDismiss" | "title" | "total" | "variant">
+ToastProps.actionLabel	actionLabel?: string
+ToastProps.children	children?: ReactNode
+ToastProps.description	description?: string | ReactNode
+ToastProps.duration	duration?: number
+ToastProps.expanded	expanded?: boolean
+ToastProps.index	index?: number
+ToastProps.onAction	onAction?: () => void
+ToastProps.onDismiss	onDismiss?: () => void
+ToastProps.title	title?: string | ReactNode
+ToastProps.total	total?: number
+ToastProps.variant	variant?: "default" | "success" | "destructive" | "warning" | "loading"
+Toaster	const Toaster: import("react").ForwardRefExoticComponent<ToasterProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Toaster.displayName	displayName: string
+ToasterProps	interface ToasterProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "position">
+ToasterProps.children	children?: ReactNode
+ToasterProps.position	position?: ToastPosition
+ToggleGroup	const ToggleGroup: import("react").ForwardRefExoticComponent<ToggleGroupProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+ToggleGroup.displayName	displayName: string
+ToggleGroupItem	const ToggleGroupItem: import("react").ForwardRefExoticComponent<ToggleGroupItemProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
+ToggleGroupItem.displayName	displayName: string
+ToggleGroupItemProps	interface ToggleGroupItemProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children" | "disabled" | "value">
+ToggleGroupItemProps.asChild	asChild?: boolean
+ToggleGroupItemProps.children	children?: ReactNode
+ToggleGroupItemProps.disabled	disabled?: boolean
+ToggleGroupItemProps.value	value: string
+ToggleGroupProps	interface ToggleGroupProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultValue" | "disabled" | "form" | "label" | "name" | "onValueChange" | "orientation" | "required" | "size" | "type" | "value">
+ToggleGroupProps.children	children?: ReactNode | ((scope: { value: ToggleGroupValue; }) => ReactNode)
+ToggleGroupProps.defaultValue	defaultValue?: ToggleGroupValue
+ToggleGroupProps.disabled	disabled?: boolean
+ToggleGroupProps.form	form?: string
+ToggleGroupProps.label	label?: string
+ToggleGroupProps.name	name?: string
+ToggleGroupProps.onValueChange	onValueChange?: (value: ToggleGroupValue) => void
+ToggleGroupProps.orientation	orientation?: ToggleGroupOrientation
+ToggleGroupProps.required	required?: boolean
+ToggleGroupProps.size	size?: "sm" | "md" | "lg"
+ToggleGroupProps.type	type?: ToggleGroupType
+ToggleGroupProps.value	value?: ToggleGroupValue
+Tooltip	const Tooltip: (({ openDelay, closeDelay, open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: TooltipProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Tooltip.displayName	displayName: string
+TooltipArrow	const TooltipArrow: import("react").ForwardRefExoticComponent<TooltipArrowProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+TooltipArrow.displayName	displayName: string
+TooltipArrowProps	interface TooltipArrowProps extends Omit<ComponentPropsWithoutRef<"span">, "children" | "size">
+TooltipArrowProps.children	children?: ReactNode
+TooltipArrowProps.size	size?: number
+TooltipContent	const TooltipContent: import("react").ForwardRefExoticComponent<TooltipContentProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+TooltipContent.displayName	displayName: string
+TooltipContentProps	interface TooltipContentProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children" | "inline" | "to">
+TooltipContentProps.asChild	asChild?: boolean
+TooltipContentProps.children	children?: ReactNode
+TooltipContentProps.inline	inline?: boolean
+TooltipContentProps.to	to?: string
+TooltipProps	interface TooltipProps
+TooltipProps.align	align?: "start" | "center" | "end"
+TooltipProps.children	children?: ReactNode | ((scope: { open: ReturnType<TooltipController["isOpen"]>; }) => ReactNode)
+TooltipProps.closeDelay	closeDelay?: number
+TooltipProps.defaultOpen	defaultOpen?: boolean
+TooltipProps.id	id?: string
+TooltipProps.offset	offset?: number
+TooltipProps.onOpenChange	onOpenChange?: (open: boolean) => void
+TooltipProps.open	open?: boolean
+TooltipProps.openDelay	openDelay?: number
+TooltipProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
+TooltipProvider	const TooltipProvider: (({ openDelay, skipDelayDuration, children, }: TooltipProviderProps) => import("react/jsx-runtime").JSX.Element) & {…}
+TooltipProvider.displayName	displayName: string
+TooltipProviderProps	interface TooltipProviderProps
+TooltipProviderProps.children	children?: ReactNode
+TooltipProviderProps.openDelay	openDelay?: number
+TooltipProviderProps.skipDelayDuration	skipDelayDuration?: number
+TooltipTrigger	const TooltipTrigger: import("react").ForwardRefExoticComponent<TooltipTriggerProps & import("react").RefAttributes<HTMLElement>> & {…}
+TooltipTrigger.displayName	displayName: string
+TooltipTriggerProps	interface TooltipTriggerProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+TooltipTriggerProps.children	children?: ReactNode
+Transfer	const Transfer: import("react").ForwardRefExoticComponent<TransferProps & import("react").RefAttributes<HTMLDivElement>> & {…}
+Transfer.displayName	displayName: string
+TransferItem	interface CollectionItem
+TransferItem.disabled	disabled?: boolean
+TransferItem.label	label: string
+TransferItem.value	value: string
+TransferProps	interface TransferProps extends Omit<ComponentPropsWithoutRef<"div">, "children" | "defaultTargetValues" | "filter" | "form" | "name" | "onTargetValuesChange" | "required" | "searchPlaceholder" | "searchable" | "sourceItems" | "sourceTitle" | "targetItems" | "targetTitle" | "targetValues">
+TransferProps.children	children?: ReactNode
+TransferProps.defaultTargetValues	defaultTargetValues?: readonly string[]
+TransferProps.filter	filter?: ListboxFilter<CollectionItem>
+TransferProps.form	form?: string
+TransferProps.name	name?: string
+TransferProps.onTargetValuesChange	onTargetValuesChange?: (values: string[], details: TransferChangeDetails<CollectionItem>) => void
+TransferProps.required	required?: boolean
+TransferProps.searchPlaceholder	searchPlaceholder?: string
+TransferProps.searchable	searchable?: boolean
+TransferProps.sourceItems	sourceItems: readonly CollectionItem[]
+TransferProps.sourceTitle	sourceTitle?: string
+TransferProps.targetItems	targetItems?: readonly CollectionItem[]
+TransferProps.targetTitle	targetTitle?: string
+TransferProps.targetValues	targetValues?: readonly string[]
+TreeNode	type TreeNode = CoreTreeNode<ReactNode>
+TreeView	const TreeView: import("react").ForwardRefExoticComponent<TreeViewProps & import("react").RefAttributes<HTMLUListElement>> & {…}
+TreeView.displayName	displayName: string
+TreeViewProps	interface TreeViewProps extends Omit<ComponentPropsWithoutRef<"ul">, "checkboxes" | "children" | "defaultExpanded" | "defaultSelectedIds" | "expanded" | "label" | "loadChildren" | "nodes" | "onExpandedChange" | "onSelectedChange" | "onSelectedIdsChange" | "selected" | "selectedIds" | "selectionMode">
+TreeViewProps.checkboxes	checkboxes?: boolean
+TreeViewProps.children	children?: ReactNode
+TreeViewProps.defaultExpanded	defaultExpanded?: readonly string[]
+TreeViewProps.defaultSelectedIds	defaultSelectedIds?: readonly string[]
+TreeViewProps.expanded	expanded?: readonly string[]
+TreeViewProps.label	label?: string
+TreeViewProps.loadChildren	loadChildren?: (node: TreeNode<ReactNode>) => Promise<readonly TreeNode<ReactNode>[]>
+TreeViewProps.nodes	nodes: readonly TreeNode<ReactNode>[]
+TreeViewProps.onExpandedChange	onExpandedChange?: (expanded: string[]) => void
+TreeViewProps.onSelectedChange	onSelectedChange?: (id: string) => void
+TreeViewProps.onSelectedIdsChange	onSelectedIdsChange?: (ids: string[]) => void
+TreeViewProps.selected	selected?: string
+TreeViewProps.selectedIds	selectedIds?: readonly string[]
+TreeViewProps.selectionMode	selectionMode?: TreeViewSelectionMode
+VisuallyHidden	const VisuallyHidden: import("react").ForwardRefExoticComponent<VisuallyHiddenProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
+VisuallyHidden.displayName	displayName: string
+WeiUIConfig	interface WeiUIConfig
+WeiUIConfig.announce	readonly announce: AnnounceMode
+WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.dir	readonly dir: TextDirection
+WeiUIConfig.format	readonly format: WeiFormat
+WeiUIConfig.locale	readonly locale: string
+WeiUIConfig.provided	readonly provided: boolean
+WeiUIConfig.strings	readonly strings: WeiUIStrings
+WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react/jsx-runtime").JSX.Element
+WeiUIProviderProps	interface WeiUIProviderProps
+WeiUIProviderProps.announce	announce?: AnnounceMode
+WeiUIProviderProps.announcer	announcer?: Announcer
+WeiUIProviderProps.children	children?: ReactNode
+WeiUIProviderProps.dir	dir?: TextDirection
+WeiUIProviderProps.locale	locale?: string
+WeiUIProviderProps.strings	strings?: WeiStringsOverride
+addToast	function addToast(props: Omit<ToastItem, "id" | "duration"> & { duration?: number; }): string
+buttonVariants	const buttonVariants: import("tailwind-variants/lite").TVReturnType<{ variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined, "wui-button", { variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined, import("tailwind-variants/lite").TVReturnTypeLike<{ variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined>>
+cn	function cn(...inputs: (string | undefined | null | false)[]): string
+configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
+getToasts	function getToasts(): ToastItem[]
+removeToast	function removeToast(id: string): void
+subscribe	function subscribe(listener: Listener): () => void
+toast	const toast: ShowToast<ReactNode>
+updateToast	function updateToast(id: string, partial: Partial<Omit<ToastItem, "id">>): void
+useEnvironment	function useEnvironment<Fact extends EnvironmentFact>(fact: Fact): EnvironmentFacts[Fact]
+useLocalizedOptions	function useLocalizedOptions<Group extends keyof WeiStrings>(group: Group, locale?: string): { strings: () => Partial<WeiStrings[Group]> | undefined; locale: () => string; }
+useStrings	function useStrings<Group extends WeiUIStringGroup>(group: Group): { strings: WeiCoreStrings[Group]; format: WeiFormat; locale: string; dir: TextDirection; }
+useWeiUI	function useWeiUI(): WeiUIConfig
+internal:AccordionController	as in core/index.sig.txt
+internal:AccordionType	as in core/index.sig.txt
+internal:AlertDescriptionProps	interface AlertDescriptionProps extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children">
+internal:AlertDescriptionProps.asChild	asChild?: boolean
+internal:AlertDescriptionProps.children	children?: ReactNode
+internal:AlertTitleProps	interface AlertTitleProps extends Omit<ComponentPropsWithoutRef<"h5">, "asChild" | "children">
+internal:AlertTitleProps.asChild	asChild?: boolean
+internal:AlertTitleProps.children	children?: ReactNode
+internal:AlertVariant	as in core/index.sig.txt
+internal:AnnounceMode	as in core/ai.sig.txt
+internal:Announcer	as in core/ai.sig.txt
+internal:AppBarActionsProps	interface AppBarActionsProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:AppBarActionsProps.asChild	asChild?: boolean
+internal:AppBarActionsProps.children	children?: ReactNode
+internal:AppBarBrandProps	interface AppBarBrandProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:AppBarBrandProps.asChild	asChild?: boolean
+internal:AppBarBrandProps.children	children?: ReactNode
+internal:AppBarNavProps	interface AppBarNavProps extends Omit<ComponentPropsWithoutRef<"nav">, "asChild" | "children">
+internal:AppBarNavProps.asChild	asChild?: boolean
+internal:AppBarNavProps.children	children?: ReactNode
+internal:AvatarFallbackProps	interface AvatarFallbackProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children">
+internal:AvatarFallbackProps.asChild	asChild?: boolean
+internal:AvatarFallbackProps.children	children?: ReactNode
+internal:AvatarImageProps	interface AvatarImageProps extends Omit<ComponentPropsWithoutRef<"img">, "children">
+internal:AvatarImageProps.children	children?: ReactNode
+internal:BreadcrumbSeparatorProps	interface BreadcrumbSeparatorProps extends Omit<ComponentPropsWithoutRef<"span">, "children">
+internal:BreadcrumbSeparatorProps.children	children?: ReactNode
+internal:CalendarController	as in core/index.sig.txt
+internal:CalendarMode	as in core/index.sig.txt
+internal:CalendarRange	as in core/index.sig.txt
+internal:CalendarWeekday	as in core/index.sig.txt
+internal:CardContentProps	interface CardContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:CardContentProps.asChild	asChild?: boolean
+internal:CardContentProps.children	children?: ReactNode
+internal:CardFooterProps	interface CardFooterProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:CardFooterProps.asChild	asChild?: boolean
+internal:CardFooterProps.children	children?: ReactNode
+internal:CardHeaderProps	interface CardHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:CardHeaderProps.asChild	asChild?: boolean
+internal:CardHeaderProps.children	children?: ReactNode
+internal:ChoiceController	as in core/index.sig.txt
+internal:ColorPickerFormat	as in core/index.sig.txt
+internal:ComboboxController	as in core/index.sig.txt
+internal:CommandPaletteFilter	as in core/index.sig.txt
+internal:CommandPaletteItem	as in core/index.sig.txt
+internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:DatePickerPreset	as in core/index.sig.txt
+internal:DialogController	as in core/index.sig.txt
+internal:DrawerController	as in core/index.sig.txt
+internal:DrawerFooterProps	interface DrawerFooterProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:DrawerFooterProps.asChild	asChild?: boolean
+internal:DrawerFooterProps.children	children?: ReactNode
+internal:DrawerHeaderProps	interface DrawerHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:DrawerHeaderProps.asChild	asChild?: boolean
+internal:DrawerHeaderProps.children	children?: ReactNode
+internal:DrawerSide	as in core/index.sig.txt
+internal:EnvironmentFact	as in core/environment.sig.txt
+internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FieldControlProps	interface FieldControlProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+internal:FieldControlProps.children	children?: ReactNode
+internal:FieldDescriptionProps	interface FieldDescriptionProps extends Omit<ComponentPropsWithoutRef<"p">, "asChild" | "children">
+internal:FieldDescriptionProps.asChild	asChild?: boolean
+internal:FieldDescriptionProps.children	children?: ReactNode
+internal:FieldLabelProps	interface FieldLabelProps extends Omit<ComponentPropsWithoutRef<"label">, "children">
+internal:FieldLabelProps.children	children?: ReactNode
+internal:FileRejection	as in core/index.sig.txt
+internal:FormFirstCheck	as in core/index.sig.txt
+internal:FormOutput	as in core/index.sig.txt
+internal:InputPurpose	as in core/index.sig.txt
+internal:ListboxFilter	as in core/index.sig.txt
+internal:Listener	type internal:Listener = () => void
+internal:MenuController	as in core/index.sig.txt
+internal:MultiSelectOption	as in core/index.sig.txt
+internal:OtpPattern	as in core/index.sig.txt
+internal:PopoverController	as in core/index.sig.txt
+internal:RadioGroupOrientation	as in core/index.sig.txt
+internal:RatingController	as in core/index.sig.txt
+internal:ShowToast	as in core/index.sig.txt
+internal:SidebarContentProps	interface SidebarContentProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:SidebarContentProps.asChild	asChild?: boolean
+internal:SidebarContentProps.children	children?: ReactNode
+internal:SidebarFooterProps	interface SidebarFooterProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:SidebarFooterProps.asChild	asChild?: boolean
+internal:SidebarFooterProps.children	children?: ReactNode
+internal:SidebarHeaderProps	interface SidebarHeaderProps extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children">
+internal:SidebarHeaderProps.asChild	asChild?: boolean
+internal:SidebarHeaderProps.children	children?: ReactNode
+internal:SliderOrientation	as in core/index.sig.txt
+internal:SliderValue	as in core/index.sig.txt
+internal:SpacerProps	interface SpacerProps extends Omit<ComponentPropsWithoutRef<"div">, "children">
+internal:SpacerProps.children	children?: ReactNode
+internal:SplitterOrientation	as in core/index.sig.txt
+internal:StandardSchemaV1	as in core/index.sig.txt
+internal:StepperOrientation	as in core/index.sig.txt
+internal:TabsActivationMode	as in core/index.sig.txt
+internal:TabsOrientation	as in core/index.sig.txt
+internal:TextDirection	as in core/index.sig.txt
+internal:ToastItem	type internal:ToastItem = PageToast<ReactNode>
+internal:ToggleGroupOrientation	as in core/index.sig.txt
+internal:ToggleGroupType	as in core/index.sig.txt
+internal:ToggleGroupValue	as in core/index.sig.txt
+internal:TooltipController	as in core/index.sig.txt
+internal:TransferChangeDetails	as in core/index.sig.txt
+internal:TreeNode	as in core/index.sig.txt
+internal:TreeViewSelectionMode	as in core/index.sig.txt
+internal:VisuallyHiddenProps	interface VisuallyHiddenProps extends Omit<ComponentPropsWithoutRef<"span">, "asChild" | "children">
+internal:VisuallyHiddenProps.asChild	asChild?: boolean
+internal:VisuallyHiddenProps.children	children?: ReactNode
+internal:WeiCoreStrings	as in core/index.sig.txt
+internal:WeiFormat	as in core/index.sig.txt
+internal:WeiStrings	as in core/index.sig.txt
+internal:WeiStringsOverride	as in core/index.sig.txt
+internal:WeiUIStringGroup	type internal:WeiUIStringGroup = keyof WeiCoreStrings
+internal:WeiUIStrings	type internal:WeiUIStrings = WeiCoreStrings & {…}
+internal:WeiUIStrings.ai	readonly ai?: WeiStringsOverride["ai"]
+internal:PageToast	as in core/index.sig.txt

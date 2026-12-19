@@ -41,9 +41,6 @@
     block-size: 4rem;
     font-size: var(--wui-font-size-lg);
   }
-  .wui-avatar--square {
-    border-radius: var(--wui-shape-radius-md);
-  }
 
   .wui-avatar--primary {
     background-color: color-mix(in oklch, var(--wui-color-primary) 18%, transparent);

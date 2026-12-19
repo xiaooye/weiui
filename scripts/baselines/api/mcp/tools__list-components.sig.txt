@@ -1,0 +1,13 @@
+ListComponentsDeps	interface ListComponentsDeps
+ListComponentsDeps.loadIndex	loadIndex: () => Promise<RegistryIndex>
+ListComponentsInput	interface ListComponentsInput
+ListComponentsInput.category	category?: string
+ListComponentsInput.framework	framework?: WeiFramework
+ListComponentsInput.stability	stability?: "stable" | "preview" | "ecosystem"
+ListComponentsOutput	interface ListComponentsOutput
+ListComponentsOutput.components	components: RegistryIndex["components"]
+listCategories	function listCategories(deps: ListComponentsDeps): Promise<string[]>
+listComponents	function listComponents(deps: ListComponentsDeps, input: ListComponentsInput): Promise<ListComponentsOutput>
+renderComponentList	function renderComponentList(output: ListComponentsOutput, input: ListComponentsInput): string
+internal:RegistryIndex	as in mcp/registry-loader.sig.txt
+internal:WeiFramework	as in core/index.sig.txt

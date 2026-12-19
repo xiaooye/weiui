@@ -1,0 +1,18 @@
+WuiToolCallElement	class WuiToolCallElement extends WuiElement<WuiToolCallEventMap>
+WuiToolCallElement.error	error: string | undefined
+WuiToolCallElement.family	static readonly family: Family
+WuiToolCallElement.formatValue	formatValue: ((value: unknown) => string) | undefined
+WuiToolCallElement.input	input: unknown | undefined
+WuiToolCallElement.inputSummary	inputSummary: string | undefined
+WuiToolCallElement.maxChars	maxChars: number
+WuiToolCallElement.name	name: string
+WuiToolCallElement.open	open: boolean
+WuiToolCallElement.output	output: unknown | undefined
+WuiToolCallElement.status	status: ToolCallStatus
+WuiToolCallElement.toolCallTitle	toolCallTitle: string | undefined
+WuiToolCallEventMap	interface WuiToolCallEventMap extends HTMLElementEventMap
+WuiToolCallEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineToolCall	function defineToolCall(): void
+internal:Family	as in elements/index.sig.txt
+internal:ToolCallStatus	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

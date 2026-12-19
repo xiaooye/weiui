@@ -1,0 +1,44 @@
+RegistryComponentSchema	interface RegistryComponentSchema
+RegistryComponentSchema.accessibility	accessibility: string[]
+RegistryComponentSchema.category	category: string
+RegistryComponentSchema.childrenIn	childrenIn?: Record<string, string[]>
+RegistryComponentSchema.compound	compound: string[]
+RegistryComponentSchema.dependencies	dependencies: string[]
+RegistryComponentSchema.description	description: string
+RegistryComponentSchema.docs	docs?: string
+RegistryComponentSchema.examples	examples: RegistryExampleSchema[]
+RegistryComponentSchema.exports	exports?: string[]
+RegistryComponentSchema.importPath	importPath: string
+RegistryComponentSchema.name	name: string
+RegistryComponentSchema.props	props: RegistryPropSchema[]
+RegistryComponentSchema.runtime	runtime?: RegistryRuntimeMetadata
+RegistryComponentSchema.subpathImport	subpathImport: string | null
+RegistryExampleSchema	interface RegistryExampleSchema
+RegistryExampleSchema.code	code: string
+RegistryExampleSchema.label	label: string
+RegistryIndex	interface RegistryIndex
+RegistryIndex.components	components: RegistryIndexEntry[]
+RegistryIndex.generatedAt	generatedAt: string
+RegistryIndex.version	version: string
+RegistryPropSchema	interface RegistryPropSchema
+RegistryPropSchema.default	default?: string
+RegistryPropSchema.description	description: string
+RegistryPropSchema.name	name: string
+RegistryPropSchema.required	required?: boolean
+RegistryPropSchema.type	type: string
+RegistryRuntimeMetadata	interface RegistryRuntimeMetadata
+RegistryRuntimeMetadata.frameworks	frameworks: Readonly<Record<WeiFramework, boolean>>
+RegistryRuntimeMetadata.parts	parts: readonly string[]
+RegistryRuntimeMetadata.portability	portability: PortabilityClass
+RegistryRuntimeMetadata.status	status: "stable" | "preview" | "ecosystem"
+defaultLoadComponent	function defaultLoadComponent(registryDir?: string): (name: string) => Promise<RegistryComponentSchema>
+defaultLoadIndex	function defaultLoadIndex(registryDir?: string): () => Promise<RegistryIndex>
+internal:PortabilityClass	as in core/index.sig.txt
+internal:RegistryIndexEntry	interface RegistryIndexEntry
+internal:RegistryIndexEntry.category	category: string
+internal:RegistryIndexEntry.description	description: string
+internal:RegistryIndexEntry.exports	exports?: string[]
+internal:RegistryIndexEntry.name	name: string
+internal:RegistryIndexEntry.runtime	runtime?: RegistryRuntimeMetadata
+internal:RegistryIndexEntry.url	url: string
+internal:WeiFramework	as in core/index.sig.txt

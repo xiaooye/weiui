@@ -1,0 +1,9 @@
+WuiBottomNavElement	class WuiBottomNavElement extends WuiElement<WuiBottomNavEventMap>
+WuiBottomNavElement.family	static readonly family: Family
+WuiBottomNavElement.showLabels	showLabels: "always" | "active" | "never"
+WuiBottomNavElement.value	value: string
+WuiBottomNavEventMap	interface WuiBottomNavEventMap extends HTMLElementEventMap
+WuiBottomNavEventMap."value-change"	"value-change": CustomEvent<string>
+defineBottomNav	function defineBottomNav(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

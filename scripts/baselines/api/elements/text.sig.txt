@@ -1,0 +1,9 @@
+WuiTextElement	class WuiTextElement extends WuiVisualElement
+WuiTextElement.as	as: "p" | "span" | "div"
+WuiTextElement.color	color: "foreground" | "muted" | "primary" | "destructive" | "success"
+WuiTextElement.family	static readonly family: VisualFamily
+WuiTextElement.size	size: "xs" | "sm" | "base" | "lg" | "xl"
+WuiTextElement.weight	weight: "regular" | "medium" | "semibold" | "bold" | undefined
+defineText	function defineText(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

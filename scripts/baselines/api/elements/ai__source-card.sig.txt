@@ -1,0 +1,11 @@
+WuiSourceCardElement	class WuiSourceCardElement extends WuiElement<WuiSourceCardEventMap>
+WuiSourceCardElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiSourceCardElement.family	static readonly family: Family
+WuiSourceCardElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiSourceCardElement.source	source: SourcePart
+WuiSourceCardEventMap	interface WuiSourceCardEventMap extends HTMLElementEventMap
+WuiSourceCardEventMap.open	open: CustomEvent<unknown>
+defineSourceCard	function defineSourceCard(): void
+internal:Family	as in elements/index.sig.txt
+internal:SourcePart	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

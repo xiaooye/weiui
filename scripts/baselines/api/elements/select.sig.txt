@@ -1,0 +1,14 @@
+WuiSelectElement	class WuiSelectElement extends WuiFormElement<WuiSelectEventMap>
+WuiSelectElement.disabled	disabled: boolean
+WuiSelectElement.family	static readonly family: Family
+WuiSelectElement.loop	loop: boolean
+WuiSelectElement.name	name: string | undefined
+WuiSelectElement.open	open: boolean
+WuiSelectElement.required	required: boolean
+WuiSelectElement.value	value: string
+WuiSelectEventMap	interface WuiSelectEventMap extends HTMLElementEventMap
+WuiSelectEventMap."open-change"	"open-change": CustomEvent<boolean>
+WuiSelectEventMap."value-change"	"value-change": CustomEvent<string>
+defineSelect	function defineSelect(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiFormElement	as in elements/index.sig.txt

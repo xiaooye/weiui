@@ -1,0 +1,12 @@
+GetExampleDeps	interface GetExampleDeps
+GetExampleDeps.loadComponent	loadComponent: (name: string) => Promise<RegistryComponentSchema>
+GetExampleInput	interface GetExampleInput
+GetExampleInput.framework	framework?: WeiFramework
+GetExampleInput.name	name: string
+GetExampleInput.variant	variant?: string
+GetExampleOutput	interface GetExampleOutput
+GetExampleOutput.example	example: RegistryExampleSchema | null
+getExample	function getExample(deps: GetExampleDeps, input: GetExampleInput): Promise<GetExampleOutput>
+internal:RegistryComponentSchema	as in mcp/registry-loader.sig.txt
+internal:RegistryExampleSchema	as in mcp/registry-loader.sig.txt
+internal:WeiFramework	as in core/index.sig.txt

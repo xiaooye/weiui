@@ -1,0 +1,9 @@
+WuiSidebarSubMenuElement	class WuiSidebarSubMenuElement extends WuiElement<WuiSidebarSubMenuEventMap>
+WuiSidebarSubMenuElement.family	static readonly family: Family
+WuiSidebarSubMenuElement.label	label: string | undefined
+WuiSidebarSubMenuElement.open	open: boolean
+WuiSidebarSubMenuEventMap	interface WuiSidebarSubMenuEventMap extends HTMLElementEventMap
+WuiSidebarSubMenuEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineSidebarSubMenu	function defineSidebarSubMenu(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

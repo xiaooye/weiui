@@ -1,0 +1,2 @@
+getContrastRatio	function getContrastRatio(fg: string, bg: string): number
+validateContrastAAA	function validateContrastAAA(fg: string, bg: string, isLargeText?: boolean): { passes: boolean; ratio: number; required: number; }

@@ -1,0 +1,12 @@
+WuiPromptSuggestionsElement	class WuiPromptSuggestionsElement extends WuiElement<WuiPromptSuggestionsEventMap>
+WuiPromptSuggestionsElement.action	action: PromptSuggestionAction
+WuiPromptSuggestionsElement.family	static readonly family: Family
+WuiPromptSuggestionsElement.items	items: readonly CollectionItem[]
+WuiPromptSuggestionsElement.label	label: string | undefined
+WuiPromptSuggestionsEventMap	interface WuiPromptSuggestionsEventMap extends Omit<HTMLElementEventMap, "select">
+WuiPromptSuggestionsEventMap.select	select: CustomEvent<unknown>
+definePromptSuggestions	function definePromptSuggestions(): void
+internal:CollectionItem	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:PromptSuggestionAction	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

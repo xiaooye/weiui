@@ -1,0 +1,7 @@
+WuiKbdElement	class WuiKbdElement extends WuiElement<WuiKbdEventMap>
+WuiKbdElement.family	static readonly family: Family
+WuiKbdElement.shortcut	shortcut: string | undefined
+WuiKbdEventMap	interface WuiKbdEventMap extends HTMLElementEventMap
+defineKbd	function defineKbd(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

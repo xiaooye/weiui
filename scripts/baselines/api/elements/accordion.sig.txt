@@ -1,0 +1,10 @@
+WuiAccordionElement	class WuiAccordionElement extends WuiElement<WuiAccordionEventMap>
+WuiAccordionElement.family	static readonly family: Family
+WuiAccordionElement.type	type: AccordionType
+WuiAccordionElement.value	value: readonly string[]
+WuiAccordionEventMap	interface WuiAccordionEventMap extends HTMLElementEventMap
+WuiAccordionEventMap."value-change"	"value-change": CustomEvent<readonly string[]>
+defineAccordion	function defineAccordion(): void
+internal:AccordionType	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

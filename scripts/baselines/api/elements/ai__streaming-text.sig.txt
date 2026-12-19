@@ -1,0 +1,20 @@
+WuiStreamingTextElement	class WuiStreamingTextElement extends WuiElement<WuiStreamingTextEventMap>
+WuiStreamingTextElement.allowImage	allowImage: ((url: URL) => boolean) | undefined
+WuiStreamingTextElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiStreamingTextElement.announce	announce: "status" | "sentences" | "complete" | "off" | undefined
+WuiStreamingTextElement.announceInterval	announceInterval: number
+WuiStreamingTextElement.announcePause	announcePause: number
+WuiStreamingTextElement.citations	citations: readonly CitationRef[] | undefined
+WuiStreamingTextElement.family	static readonly family: Family
+WuiStreamingTextElement.headingOffset	headingOffset: number
+WuiStreamingTextElement.linkHost	linkHost: "mismatch" | "always" | "never"
+WuiStreamingTextElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiStreamingTextElement.markdown	markdown: boolean
+WuiStreamingTextElement.sourceNumbers	sourceNumbers: ReadonlyMap<string, number> | undefined
+WuiStreamingTextElement.streaming	streaming: boolean
+WuiStreamingTextElement.text	text: string | undefined
+WuiStreamingTextEventMap	interface WuiStreamingTextEventMap extends HTMLElementEventMap
+defineStreamingText	function defineStreamingText(): void
+internal:CitationRef	as in core/ai.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

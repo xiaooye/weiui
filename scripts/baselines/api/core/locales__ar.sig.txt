@@ -1,0 +1,2 @@
+ar	const ar: WeiLocalePack
+internal:WeiLocalePack	as in core/index.sig.txt

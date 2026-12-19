@@ -1,0 +1,12 @@
+WuiWorkingStatusElement	class WuiWorkingStatusElement extends WuiElement<WuiWorkingStatusEventMap>
+WuiWorkingStatusElement.active	active: boolean
+WuiWorkingStatusElement.family	static readonly family: Family
+WuiWorkingStatusElement.label	label: string | undefined
+WuiWorkingStatusElement.minLabelInterval	minLabelInterval: number
+WuiWorkingStatusElement.remindEvery	remindEvery: number
+WuiWorkingStatusElement.showElapsed	showElapsed: boolean
+WuiWorkingStatusElement.startedAt	startedAt: number | undefined
+WuiWorkingStatusEventMap	interface WuiWorkingStatusEventMap extends HTMLElementEventMap
+defineWorkingStatus	function defineWorkingStatus(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

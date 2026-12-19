@@ -1,0 +1,13 @@
+WuiTooltipElement	class WuiTooltipElement extends WuiElement<WuiTooltipEventMap>
+WuiTooltipElement.align	align: "start" | "center" | "end"
+WuiTooltipElement.closeDelay	closeDelay: number
+WuiTooltipElement.family	static readonly family: Family
+WuiTooltipElement.offset	offset: number
+WuiTooltipElement.open	open: boolean
+WuiTooltipElement.openDelay	openDelay: number | undefined
+WuiTooltipElement.side	side: "top" | "bottom" | "start" | "end" | "left" | "right"
+WuiTooltipEventMap	interface WuiTooltipEventMap extends HTMLElementEventMap
+WuiTooltipEventMap."open-change"	"open-change": CustomEvent<boolean>
+defineTooltip	function defineTooltip(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

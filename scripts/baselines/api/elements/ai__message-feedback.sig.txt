@@ -1,0 +1,14 @@
+WuiMessageFeedbackElement	class WuiMessageFeedbackElement extends WuiElement<WuiMessageFeedbackEventMap>
+WuiMessageFeedbackElement.askReasonFor	askReasonFor: "down" | "both" | "none"
+WuiMessageFeedbackElement.comment	comment: boolean
+WuiMessageFeedbackElement.family	static readonly family: Family
+WuiMessageFeedbackElement.reasons	reasons: readonly CollectionItem[] | undefined
+WuiMessageFeedbackElement.value	value: FeedbackValue
+WuiMessageFeedbackEventMap	interface WuiMessageFeedbackEventMap extends Omit<HTMLElementEventMap, "submit">
+WuiMessageFeedbackEventMap."value-change"	"value-change": CustomEvent<FeedbackValue>
+WuiMessageFeedbackEventMap.submit	submit: CustomEvent<unknown>
+defineMessageFeedback	function defineMessageFeedback(): void
+internal:CollectionItem	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:FeedbackValue	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

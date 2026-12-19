@@ -1,0 +1,8 @@
+WuiToasterElement	class WuiToasterElement extends WuiElement<WuiToasterEventMap>
+WuiToasterElement.family	static readonly family: Family
+WuiToasterElement.position	position: ToastPosition
+WuiToasterEventMap	interface WuiToasterEventMap extends HTMLElementEventMap
+defineToaster	function defineToaster(): void
+internal:Family	as in elements/index.sig.txt
+internal:ToastPosition	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

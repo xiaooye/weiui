@@ -1,0 +1,5 @@
+WuiSpacerElement	class WuiSpacerElement extends WuiVisualElement
+WuiSpacerElement.family	static readonly family: VisualFamily
+defineSpacer	function defineSpacer(): void
+internal:VisualFamily	as in elements/index.sig.txt
+internal:WuiVisualElement	as in elements/index.sig.txt

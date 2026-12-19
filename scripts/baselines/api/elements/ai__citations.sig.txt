@@ -1,0 +1,11 @@
+WuiCitationsElement	class WuiCitationsElement extends WuiElement<WuiCitationsEventMap>
+WuiCitationsElement.allowedProtocols	allowedProtocols: readonly string[] | undefined
+WuiCitationsElement.family	static readonly family: Family
+WuiCitationsElement.linkTarget	linkTarget: "_blank" | "_self"
+WuiCitationsElement.numbers	numbers: ReadonlyMap<string, number> | undefined
+WuiCitationsElement.sources	sources: readonly SourcePart[]
+WuiCitationsEventMap	interface WuiCitationsEventMap extends HTMLElementEventMap
+defineCitations	function defineCitations(): void
+internal:Family	as in elements/index.sig.txt
+internal:SourcePart	as in core/ai.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,13 +1,4 @@
 @layer wui-elements {
-  .wui-tooltip {
-    position: relative;
-    display: inline-flex;
-  }
-
-  .wui-tooltip__trigger {
-    display: inline-flex;
-  }
-
   [data-wui-component="tooltip"][data-part="content"] {
     box-sizing: border-box;
     max-inline-size: min(20rem, calc(100vw - 2 * var(--wui-spacing-2)));
@@ -24,7 +15,8 @@
 
   /*
    * Until a runtime places it — in the top layer, against its trigger — or where none does, it sits
-   * above the trigger, from the `.wui-tooltip` root around both.
+   * above the trigger, from its nearest positioned ancestor (no runtime writes a positioned root
+   * around both; the `.wui-tooltip` rule meant for one was never applied and is gone).
    */
   .wui-tooltip__content:not([data-wui-position]) {
     position: absolute;

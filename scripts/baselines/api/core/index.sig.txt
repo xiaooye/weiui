@@ -1,0 +1,2172 @@
+AccordionController	interface AccordionController extends Controller<AccordionState>
+AccordionController.getContentProps	getContentProps(value: string): WeiDOMProps
+AccordionController.getItemProps	getItemProps(value: string, disabled?: boolean): WeiDOMProps
+AccordionController.getRootProps	getRootProps(): WeiDOMProps
+AccordionController.getTriggerProps	getTriggerProps(value: string, disabled?: boolean): WeiDOMProps
+AccordionController.isExpanded	isExpanded(value: string): boolean
+AccordionController.setItemOpen	setItemOpen(value: string, open: boolean | undefined): void
+AccordionController.syncValue	syncValue(value: readonly string[]): void
+AccordionController.toggle	toggle(value: string): void
+AccordionOptions	interface AccordionOptions
+AccordionOptions.closedContent	closedContent?: "hidden" | "inert"
+AccordionOptions.defaultValue	defaultValue?: readonly string[]
+AccordionOptions.id	id: string
+AccordionOptions.onValueChange	onValueChange?: (value: readonly string[]) => void
+AccordionOptions.type	type?: AccordionType | (() => AccordionType)
+AccordionOptions.value	value?: () => readonly string[] | undefined
+AccordionState	interface AccordionState
+AccordionState.expanded	expanded: ReadonlySet<string>
+AccordionType	type AccordionType = "single" | "multiple"
+AlertController	interface AlertController extends Controller<AlertState>
+AlertController.dismiss	dismiss(): void
+AlertController.getActionProps	getActionProps(): WeiDOMProps
+AlertController.getBodyProps	getBodyProps(): WeiDOMProps
+AlertController.getCloseProps	getCloseProps(): WeiDOMProps
+AlertController.getIconProps	getIconProps(): WeiDOMProps
+AlertController.getRootProps	getRootProps(): WeiDOMProps
+AlertController.isDismissed	isDismissed(): boolean
+AlertOptions	interface AlertOptions extends LocalizedOptions<AlertStrings>
+AlertOptions.color	color?: Live<AlertVariant>
+AlertOptions.onDismiss	onDismiss?: () => void
+AlertState	interface AlertState
+AlertState.dismissed	dismissed: boolean
+AlertStrings	interface AlertStrings
+AlertStrings.dismiss	readonly dismiss: string
+AlertVariant	type AlertVariant = "info" | "success" | "warning" | "destructive"
+AutocompleteController	type AutocompleteController = ComboboxController
+AutocompleteOptions	type AutocompleteOptions = Omit<ComboboxOptions, "component">
+AvatarStrings	interface AvatarStrings
+AvatarStrings.more	readonly more: (count: number, format: WeiFormat) => string
+BottomNavStrings	interface BottomNavStrings
+BottomNavStrings.label	readonly label: string
+BreadcrumbStrings	interface BreadcrumbStrings
+BreadcrumbStrings.label	readonly label: string
+BreadcrumbStrings.more	readonly more: string
+COLOR_PICKER_FORMATS	const COLOR_PICKER_FORMATS: readonly ColorPickerFormat[]
+CalendarController	interface CalendarController extends Controller<CalendarState>
+CalendarController.applyFocus	applyFocus(element: unknown): void
+CalendarController.focusDay	focusDay(date: Date): void
+CalendarController.followValue	followValue(held?: Date | null): void
+CalendarController.getCellProps	getCellProps(date: Date): WeiDOMProps
+CalendarController.getDayProps	getDayProps(date: Date): WeiDOMProps
+CalendarController.getDayState	getDayState(date: Date): CalendarDayState
+CalendarController.getGridProps	getGridProps(): WeiDOMProps
+CalendarController.getHeaderProps	getHeaderProps(): WeiDOMProps
+CalendarController.getMonthLabel	getMonthLabel(): string
+CalendarController.getMonthOptions	getMonthOptions(): readonly CalendarMonthOption[]
+CalendarController.getMonthSelectProps	getMonthSelectProps(): WeiDOMProps
+CalendarController.getNextTriggerProps	getNextTriggerProps(): WeiDOMProps
+CalendarController.getPreviousTriggerProps	getPreviousTriggerProps(): WeiDOMProps
+CalendarController.getRange	getRange(): CalendarRange
+CalendarController.getRootProps	getRootProps(): WeiDOMProps
+CalendarController.getTitleProps	getTitleProps(): WeiDOMProps
+CalendarController.getValue	getValue(): Date | null
+CalendarController.getWeekdayProps	getWeekdayProps(weekday: CalendarWeekdayName): WeiDOMProps
+CalendarController.getWeekdays	getWeekdays(): readonly CalendarWeekdayName[]
+CalendarController.getWeeks	getWeeks(): readonly CalendarWeek[]
+CalendarController.getYearOptions	getYearOptions(): readonly number[]
+CalendarController.getYearSelectProps	getYearSelectProps(): WeiDOMProps
+CalendarController.isDayDisabled	isDayDisabled(date: Date): boolean
+CalendarController.select	select(date: Date): void
+CalendarController.showMonth	showMonth(year: number, month: number): void
+CalendarController.showNextMonth	showNextMonth(): void
+CalendarController.showPreviousMonth	showPreviousMonth(): void
+CalendarDayState	interface CalendarDayState
+CalendarDayState.disabled	disabled: boolean
+CalendarDayState.focused	focused: boolean
+CalendarDayState.inRange	inRange: boolean
+CalendarDayState.outside	outside: boolean
+CalendarDayState.rangeEnd	rangeEnd: boolean
+CalendarDayState.rangeStart	rangeStart: boolean
+CalendarDayState.selected	selected: boolean
+CalendarDayState.today	today: boolean
+CalendarMode	type CalendarMode = "single" | "range"
+CalendarMonthOption	interface CalendarMonthOption
+CalendarMonthOption.label	label: string
+CalendarMonthOption.month	month: number
+CalendarOptions	interface CalendarOptions extends LocalizedOptions<CalendarStrings>
+CalendarOptions.autoFocus	autoFocus?: boolean
+CalendarOptions.defaultValue	defaultValue?: Date | null
+CalendarOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+CalendarOptions.disabled	disabled?: Live<boolean>
+CalendarOptions.firstDayOfWeek	firstDayOfWeek?: Live<CalendarWeekday>
+CalendarOptions.id	id: string
+CalendarOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+CalendarOptions.label	label?: Live<string | undefined>
+CalendarOptions.max	max?: Live<Date | undefined>
+CalendarOptions.min	min?: Live<Date | undefined>
+CalendarOptions.mode	mode?: Live<CalendarMode>
+CalendarOptions.monthChoice	monthChoice?: Live<boolean>
+CalendarOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+CalendarOptions.onValueChange	onValueChange?: (date: Date) => void
+CalendarOptions.range	range?: () => CalendarRange | undefined
+CalendarOptions.today	today?: () => Date
+CalendarOptions.value	value?: () => Date | null | undefined
+CalendarOptions.yearRange	yearRange?: Live<readonly [ number, number ] | undefined>
+CalendarRange	type CalendarRange = readonly [ Date | null, Date | null ]
+CalendarState	interface CalendarState
+CalendarState.anchor	anchor: Date | null
+CalendarState.focusPending	focusPending: boolean
+CalendarState.focused	focused: Date
+CalendarState.month	month: number
+CalendarState.range	range: CalendarRange
+CalendarState.value	value: Date | null
+CalendarState.year	year: number
+CalendarStrings	interface CalendarStrings
+CalendarStrings.label	readonly label: string
+CalendarStrings.nextMonth	readonly nextMonth: string
+CalendarStrings.previousMonth	readonly previousMonth: string
+CalendarStrings.selectMonth	readonly selectMonth: string
+CalendarStrings.selectYear	readonly selectYear: string
+CalendarWeek	interface CalendarWeek
+CalendarWeek.days	days: readonly Date[]
+CalendarWeek.key	key: string
+CalendarWeekday	type CalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6
+CalendarWeekdayName	interface CalendarWeekdayName
+CalendarWeekdayName.day	day: CalendarWeekday
+CalendarWeekdayName.label	label: string
+ChartStrings	interface ChartStrings
+ChartStrings.empty	readonly empty: string
+ChartStrings.emptyDescription	readonly emptyDescription: string
+ChipStrings	interface ChipStrings
+ChipStrings.remove	readonly remove: (label: string) => string
+ChoiceController	interface ChoiceController extends Controller<ChoiceState>
+ChoiceController.getControlProps	getControlProps(): WeiDOMProps
+ChoiceController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
+ChoiceController.getErrorProps	getErrorProps(): WeiDOMProps
+ChoiceController.getHiddenInputProps	getHiddenInputProps(name?: string, value?: string, required?: boolean): WeiDOMProps
+ChoiceController.getInputProps	getInputProps(parts?: ChoiceInputParts): WeiDOMProps
+ChoiceController.getLabelProps	getLabelProps(): WeiDOMProps
+ChoiceController.getRootProps	getRootProps(): WeiDOMProps
+ChoiceController.isChecked	isChecked(): boolean
+ChoiceController.isIndeterminate	isIndeterminate(): boolean
+ChoiceController.reset	reset(): void
+ChoiceController.setChecked	setChecked(checked: boolean): void
+ChoiceController.syncChecked	syncChecked(checked: boolean): void
+ChoiceController.toggle	toggle(): void
+ChoiceInputElement	interface ChoiceInputElement extends Element
+ChoiceInputElement.checked	checked: boolean
+ChoiceInputElement.defaultChecked	defaultChecked: boolean
+ChoiceInputElement.indeterminate	indeterminate: boolean
+ChoiceInputParts	interface ChoiceInputParts
+ChoiceInputParts.describedBy	describedBy?: { before?: string; after?: string; }
+ChoiceInputParts.description	description?: boolean
+ChoiceInputParts.error	error?: boolean
+ChoiceOptions	interface ChoiceOptions
+ChoiceOptions.checked	checked?: () => boolean | undefined
+ChoiceOptions.component	component: "checkbox" | "switch"
+ChoiceOptions.control	control?: "element" | "input"
+ChoiceOptions.defaultChecked	defaultChecked?: boolean
+ChoiceOptions.defaultIndeterminate	defaultIndeterminate?: boolean
+ChoiceOptions.disabled	disabled?: Live<boolean | undefined>
+ChoiceOptions.field	field?: Live<FieldController | undefined>
+ChoiceOptions.id	id: string | (() => string)
+ChoiceOptions.indeterminate	indeterminate?: () => boolean | undefined
+ChoiceOptions.invalid	invalid?: Live<boolean | undefined>
+ChoiceOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+ChoiceState	interface ChoiceState
+ChoiceState.checked	checked: boolean
+ChoiceState.indeterminate	indeterminate: boolean
+CollectionItem	interface CollectionItem
+CollectionItem.disabled	disabled?: boolean
+CollectionItem.label	label: string
+CollectionItem.value	value: string
+CollectionStore	interface CollectionStore
+CollectionStore.findByPrefix	findByPrefix(query: string, fromIndex?: number): number
+CollectionStore.items	readonly items: readonly CollectionItem[]
+CollectionStore.nextEnabled	nextEnabled(fromIndex: number, direction: 1 | -1): number
+CollectionStore.setItems	setItems(items: readonly CollectionItem[]): void
+ColorPickerController	interface ColorPickerController extends Controller<ColorPickerState>
+ColorPickerController.commitText	commitText(): void
+ColorPickerController.dispose	dispose(): void
+ColorPickerController.getAlpha	getAlpha(): number
+ColorPickerController.getAlphaProps	getAlphaProps(): WeiDOMProps
+ColorPickerController.getAreaProps	getAreaProps(): WeiDOMProps
+ColorPickerController.getAreaThumbProps	getAreaThumbProps(): WeiDOMProps
+ColorPickerController.getFormat	getFormat(): ColorPickerFormat
+ColorPickerController.getFormatGroupProps	getFormatGroupProps(): WeiDOMProps
+ColorPickerController.getFormatProps	getFormatProps(format: ColorPickerFormat): WeiDOMProps
+ColorPickerController.getFormats	getFormats(): readonly ColorPickerFormat[]
+ColorPickerController.getHsv	getHsv(): HsvColor | undefined
+ColorPickerController.getHueProps	getHueProps(): WeiDOMProps
+ColorPickerController.getInputProps	getInputProps(): WeiDOMProps
+ColorPickerController.getLiveRegionProps	getLiveRegionProps(): WeiDOMProps
+ColorPickerController.getOutput	getOutput(): string
+ColorPickerController.getPreviewProps	getPreviewProps(): WeiDOMProps
+ColorPickerController.getRootProps	getRootProps(): WeiDOMProps
+ColorPickerController.getSwatchGroupProps	getSwatchGroupProps(): WeiDOMProps
+ColorPickerController.getSwatchProps	getSwatchProps(color: string): WeiDOMProps
+ColorPickerController.getValue	getValue(): string
+ColorPickerController.input	input(text: string): void
+ColorPickerController.pickAt	pickAt(point: Point, area: Rect): void
+ColorPickerController.setAlpha	setAlpha(alpha: number): void
+ColorPickerController.setFormat	setFormat(format: ColorPickerFormat): void
+ColorPickerController.setValue	setValue(color: string): void
+ColorPickerFormat	type ColorPickerFormat = "hex" | "rgb" | "hsl" | "oklch"
+ColorPickerOptions	interface ColorPickerOptions extends LocalizedOptions<ColorPickerStrings>
+ColorPickerOptions.defaultAlpha	defaultAlpha?: number
+ColorPickerOptions.defaultValue	defaultValue?: string
+ColorPickerOptions.disabled	disabled?: Live<boolean>
+ColorPickerOptions.format	format?: () => ColorPickerFormat | undefined
+ColorPickerOptions.id	id: string
+ColorPickerOptions.label	label?: Live<string | undefined>
+ColorPickerOptions.measure	measure?: (element: unknown) => Rect | undefined
+ColorPickerOptions.onFormatChange	onFormatChange?: (format: ColorPickerFormat) => void
+ColorPickerOptions.onValueChange	onValueChange?: (color: string) => void
+ColorPickerOptions.scheduler	scheduler?: Scheduler
+ColorPickerOptions.showAlpha	showAlpha?: Live<boolean>
+ColorPickerOptions.swatches	swatches?: Live<readonly string[] | undefined>
+ColorPickerOptions.value	value?: () => string | undefined
+ColorPickerState	interface ColorPickerState
+ColorPickerState.alpha	alpha: number
+ColorPickerState.announcement	announcement: string
+ColorPickerState.draft	draft: string | null
+ColorPickerState.format	format: ColorPickerFormat
+ColorPickerState.value	value: string
+ColorPickerStrings	interface ColorPickerStrings
+ColorPickerStrings.alpha	readonly alpha: string
+ColorPickerStrings.area	readonly area: string
+ColorPickerStrings.areaValue	readonly areaValue: (saturation: number, value: number, format: WeiFormat) => string
+ColorPickerStrings.changed	readonly changed: (color: string) => string
+ColorPickerStrings.format	readonly format: string
+ColorPickerStrings.hue	readonly hue: string
+ColorPickerStrings.label	readonly label: string
+ColorPickerStrings.swatches	readonly swatches: string
+ColorPickerStrings.value	readonly value: string
+ColorPickerStrings.valuePlaceholder	readonly valuePlaceholder: string
+ComboboxController	interface ComboboxController extends Controller<ComboboxState>
+ComboboxController.canClear	canClear(): boolean
+ComboboxController.clear	clear(): void
+ComboboxController.close	close(): void
+ComboboxController.collection	readonly collection: CollectionStore
+ComboboxController.getClearTriggerProps	getClearTriggerProps(label?: string): WeiDOMProps
+ComboboxController.getContentProps	getContentProps(content?: ListboxContentOptions): WeiDOMProps
+ComboboxController.getEmptyProps	getEmptyProps(): WeiDOMProps
+ComboboxController.getHiddenInputProps	getHiddenInputProps(name?: string, required?: boolean, disabled?: boolean): WeiDOMProps
+ComboboxController.getInputProps	getInputProps(): WeiDOMProps
+ComboboxController.getItemProps	getItemProps(index: number): WeiDOMProps
+ComboboxController.getItems	getItems(): readonly CollectionItem[]
+ComboboxController.getLoadingProps	getLoadingProps(): WeiDOMProps
+ComboboxController.getRootProps	getRootProps(): WeiDOMProps
+ComboboxController.getSelectedItem	getSelectedItem(): CollectionItem | undefined
+ComboboxController.getTriggerProps	getTriggerProps(): WeiDOMProps
+ComboboxController.highlight	highlight(index: number): void
+ComboboxController.indexOf	indexOf(value: string): number
+ComboboxController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+ComboboxController.isOpen	isOpen(): boolean
+ComboboxController.open	open(): void
+ComboboxController.select	select(value: string): void
+ComboboxController.setInputValue	setInputValue(value: string): void
+ComboboxController.setItems	setItems(items: readonly CollectionItem[]): void
+ComboboxController.setOpen	setOpen(open: boolean): void
+ComboboxController.syncInputValue	syncInputValue(value: string): void
+ComboboxController.syncItems	syncItems(items: readonly CollectionItem[]): void
+ComboboxController.syncOpen	syncOpen(open: boolean): void
+ComboboxController.syncValue	syncValue(value: string): void
+ComboboxController.toggle	toggle(): void
+ComboboxOptions	interface ComboboxOptions extends SelectOptions, LocalizedOptions<ComboboxStrings>
+ComboboxOptions.allowCustomValue	allowCustomValue?: Live<boolean>
+ComboboxOptions.autoHighlight	autoHighlight?: Live<boolean>
+ComboboxOptions.component	component?: string
+ComboboxOptions.defaultInputValue	defaultInputValue?: string
+ComboboxOptions.disabled	disabled?: Live<boolean>
+ComboboxOptions.filter	filter?: () => ListboxFilter | undefined
+ComboboxOptions.inputValue	inputValue?: () => string | undefined
+ComboboxOptions.items	items?: Live<readonly CollectionItem[]>
+ComboboxOptions.loading	loading?: Live<boolean>
+ComboboxOptions.onInputValueChange	onInputValueChange?: (value: string) => void
+ComboboxOptions.openOnFocus	openOnFocus?: Live<boolean>
+ComboboxState	interface ComboboxState extends SelectState
+ComboboxState.inputValue	inputValue: string
+ComboboxStrings	interface ComboboxStrings
+ComboboxStrings.clear	readonly clear: string
+ComboboxStrings.empty	readonly empty: string
+ComboboxStrings.loading	readonly loading: string
+ComboboxStrings.toggle	readonly toggle: string
+CommandPaletteController	interface CommandPaletteController<Item extends CommandPaletteItem = CommandPaletteItem> extends Controller<CommandPaletteState>
+CommandPaletteController.close	close(): void
+CommandPaletteController.getContentProps	getContentProps(): WeiDOMProps
+CommandPaletteController.getEmptyProps	getEmptyProps(): WeiDOMProps
+CommandPaletteController.getGroupLabelProps	getGroupLabelProps(group: CommandPaletteGroup<Item>): WeiDOMProps
+CommandPaletteController.getGroupProps	getGroupProps(group: CommandPaletteGroup<Item>): WeiDOMProps
+CommandPaletteController.getGroups	getGroups(): readonly CommandPaletteGroup<Item>[]
+CommandPaletteController.getInputProps	getInputProps(): WeiDOMProps
+CommandPaletteController.getItemProps	getItemProps(index: number): WeiDOMProps
+CommandPaletteController.getItems	getItems(): readonly Item[]
+CommandPaletteController.getListProps	getListProps(): WeiDOMProps
+CommandPaletteController.getLoadingProps	getLoadingProps(): WeiDOMProps
+CommandPaletteController.getOverlayProps	getOverlayProps(): WeiDOMProps
+CommandPaletteController.highlight	highlight(index: number): void
+CommandPaletteController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+CommandPaletteController.isModal	isModal(): boolean
+CommandPaletteController.isOpen	isOpen(): boolean
+CommandPaletteController.open	open(): void
+CommandPaletteController.opened	opened(): void
+CommandPaletteController.select	select(item: Item): void
+CommandPaletteController.setOpen	setOpen(open: boolean): void
+CommandPaletteController.setQuery	setQuery(query: string): void
+CommandPaletteController.shortcutKeydown	shortcutKeydown(event: WeiUIEvent): void
+CommandPaletteController.toggle	toggle(): void
+CommandPaletteFilter	type CommandPaletteFilter<Item extends CommandPaletteItem = CommandPaletteItem> = (items: readonly Item[], query: string) => readonly Item[]
+CommandPaletteGroup	interface CommandPaletteGroup<Item extends CommandPaletteItem = CommandPaletteItem>
+CommandPaletteGroup.entries	entries: readonly { item: Item; index: number; }[]
+CommandPaletteGroup.key	key: string
+CommandPaletteGroup.label	label: string | undefined
+CommandPaletteGroup.recent	recent: boolean
+CommandPaletteItem	interface CommandPaletteItem<Icon = unknown>
+CommandPaletteItem.disabled	disabled?: boolean
+CommandPaletteItem.group	group?: string
+CommandPaletteItem.icon	icon?: Icon
+CommandPaletteItem.id	id: string
+CommandPaletteItem.label	label: string
+CommandPaletteItem.onSelect	onSelect?: () => void
+CommandPaletteItem.shortcut	shortcut?: string
+CommandPaletteOptions	interface CommandPaletteOptions<Item extends CommandPaletteItem = CommandPaletteItem> extends LocalizedOptions<CommandPaletteStrings>
+CommandPaletteOptions.filter	filter?: () => CommandPaletteFilter<Item> | undefined
+CommandPaletteOptions.id	id: string
+CommandPaletteOptions.items	items: Live<readonly Item[]>
+CommandPaletteOptions.label	label?: Live<string | undefined>
+CommandPaletteOptions.loading	loading?: Live<boolean>
+CommandPaletteOptions.modal	modal?: Live<boolean | undefined>
+CommandPaletteOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+CommandPaletteOptions.onSelect	onSelect?: (item: Item) => void
+CommandPaletteOptions.open	open?: () => boolean | undefined
+CommandPaletteOptions.outsideInteraction	outsideInteraction?: "overlay" | "reported"
+CommandPaletteOptions.platform	platform?: Live<ShortcutPlatform | undefined>
+CommandPaletteOptions.recent	recent?: Live<CommandPaletteRecent | undefined>
+CommandPaletteRecent	interface CommandPaletteRecent
+CommandPaletteRecent.read	read(): readonly string[]
+CommandPaletteRecent.write	write(ids: readonly string[]): void
+CommandPaletteState	interface CommandPaletteState
+CommandPaletteState.highlightedIndex	highlightedIndex: number
+CommandPaletteState.open	open: boolean
+CommandPaletteState.query	query: string
+CommandPaletteState.recent	recent: readonly string[]
+CommandPaletteStrings	interface CommandPaletteStrings
+CommandPaletteStrings.empty	readonly empty: string
+CommandPaletteStrings.label	readonly label: string
+CommandPaletteStrings.loading	readonly loading: string
+CommandPaletteStrings.placeholder	readonly placeholder: string
+CommandPaletteStrings.recent	readonly recent: string
+ComponentAnatomy	interface ComponentAnatomy<Name extends string = string, Part extends string = string>
+ComponentAnatomy.name	readonly name: Name
+ComponentAnatomy.parts	readonly parts: readonly Part[]
+ComponentRegistryEntry	interface ComponentRegistryEntry
+ComponentRegistryEntry.category	readonly category: "visual" | "interactive" | "composite" | "integration"
+ComponentRegistryEntry.component	readonly component?: string
+ComponentRegistryEntry.frameworks	readonly frameworks: Readonly<Record<WeiFramework, boolean>>
+ComponentRegistryEntry.name	readonly name: string
+ComponentRegistryEntry.notes	readonly notes?: string
+ComponentRegistryEntry.parts	readonly parts: readonly string[]
+ComponentRegistryEntry.portability	readonly portability: PortabilityClass
+ComponentRegistryEntry.status	readonly status: "stable" | "preview" | "ecosystem"
+ControlLabel	interface ControlLabel
+ControlLabel.label	label?: string
+ControlLabel.labelledBy	labelledBy?: string
+Controller	interface Controller<State>
+Controller.getState	getState(): Readonly<State>
+Controller.subscribe	subscribe(listener: (state: Readonly<State>) => void): () => void
+DEFAULT_LOCALE	const DEFAULT_LOCALE
+DIAGNOSTIC_CODES	const DIAGNOSTIC_CODES: {…}
+DIAGNOSTIC_CODES.WUI101	readonly WUI101: "A part is rendered outside its root component"
+DIAGNOSTIC_CODES.WUI102	readonly WUI102: "A dialog, drawer, popover or command palette has no title and no aria-label"
+DIAGNOSTIC_CODES.WUI103	readonly WUI103: "An icon-only button, trigger or close button has no accessible name"
+DIAGNOSTIC_CODES.WUI104	readonly WUI104: "A form control has no label"
+DIAGNOSTIC_CODES.WUI105	readonly WUI105: "An owner-held value has no change handler"
+DIAGNOSTIC_CODES.WUI106	readonly WUI106: "A component switches between owner-held and self-held state"
+DIAGNOSTIC_CODES.WUI107	readonly WUI107: "Two items share the same value"
+DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus"
+DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
+DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
+DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"
+DIAGNOSTIC_CODES.WUI204	readonly WUI204: "A message part has a type no renderer handles"
+DIAGNOSTIC_CODES.WUI205	readonly WUI205: "A destructive confirmation was asked to focus Approve first (ignored: Deny is focused)"
+DIAGNOSTIC_CODES.WUI206	readonly WUI206: "Images or a custom renderer were allowed in model output without an allow-list"
+DIAGNOSTIC_CODES.WUI207	readonly WUI207: "A citation marker names a source that is not in the message"
+DIAGNOSTIC_CODES.WUI208	readonly WUI208: "An AI component announces with no announcer around it"
+DIAGNOSTIC_CODES.WUI209	readonly WUI209: "A usage meter's value is outside 0…max, or max is not positive"
+DIAGNOSTIC_CODES.WUI210	readonly WUI210: "A prompt trigger is not one character, or two triggers share one"
+DataTableStrings	interface DataTableStrings
+DataTableStrings.columns	readonly columns: string
+DataTableStrings.empty	readonly empty: string
+DataTableStrings.filter	readonly filter: (column: string) => string
+DataTableStrings.filterPlaceholder	readonly filterPlaceholder: string
+DataTableStrings.firstPage	readonly firstPage: string
+DataTableStrings.lastPage	readonly lastPage: string
+DataTableStrings.loading	readonly loading: string
+DataTableStrings.nextPage	readonly nextPage: string
+DataTableStrings.pageOf	readonly pageOf: (page: number, pages: number, format: WeiFormat) => string
+DataTableStrings.pinLeft	readonly pinLeft: (column: string) => string
+DataTableStrings.pinRight	readonly pinRight: (column: string) => string
+DataTableStrings.previousPage	readonly previousPage: string
+DataTableStrings.resizeColumn	readonly resizeColumn: (column: string) => string
+DataTableStrings.rowsPerPage	readonly rowsPerPage: string
+DataTableStrings.search	readonly search: string
+DataTableStrings.searchPlaceholder	readonly searchPlaceholder: string
+DataTableStrings.selectAll	readonly selectAll: string
+DataTableStrings.selectRow	readonly selectRow: (row: string) => string
+DataTableStrings.toggleColumn	readonly toggleColumn: (column: string) => string
+DataTableStrings.toggleColumns	readonly toggleColumns: string
+DatePickerController	interface DatePickerController extends Controller<DatePickerState>, Omit<DisclosureController, keyof Controller<DisclosureState>>
+DatePickerController.applyFocus	applyFocus(element: unknown): void
+DatePickerController.canClear	canClear(): boolean
+DatePickerController.choose	choose(date: Date | null): void
+DatePickerController.choosePreset	choosePreset(value: DatePickerPresetValue): void
+DatePickerController.chooseRange	chooseRange(range: readonly [ Date, Date ]): void
+DatePickerController.clear	clear(): void
+DatePickerController.commitText	commitText(): void
+DatePickerController.format	format(date: Date): string
+DatePickerController.getClearProps	getClearProps(): WeiDOMProps
+DatePickerController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
+DatePickerController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
+DatePickerController.getInputProps	getInputProps(): WeiDOMProps
+DatePickerController.getPlaceholder	getPlaceholder(): string
+DatePickerController.getPresetProps	getPresetProps(value: DatePickerPresetValue): WeiDOMProps
+DatePickerController.getPresetsProps	getPresetsProps(): WeiDOMProps
+DatePickerController.getRange	getRange(): CalendarRange
+DatePickerController.getRootProps	getRootProps(): WeiDOMProps
+DatePickerController.getText	getText(): string
+DatePickerController.getTriggerProps	getTriggerProps(): WeiDOMProps
+DatePickerController.getValue	getValue(): Date | null
+DatePickerController.input	input(text: string): void
+DatePickerController.reset	reset(): void
+DatePickerDraft	interface DatePickerDraft
+DatePickerDraft.base	base: Date | null
+DatePickerDraft.text	text: string
+DatePickerOptions	interface DatePickerOptions extends LocalizedOptions<DatePickerStrings>
+DatePickerOptions.clearable	clearable?: Live<boolean>
+DatePickerOptions.defaultValue	defaultValue?: Date | null
+DatePickerOptions.disabled	disabled?: Live<boolean>
+DatePickerOptions.id	id: string
+DatePickerOptions.isDateDisabled	isDateDisabled?: (date: Date) => boolean
+DatePickerOptions.label	label?: Live<string | undefined>
+DatePickerOptions.max	max?: Live<Date | undefined>
+DatePickerOptions.min	min?: Live<Date | undefined>
+DatePickerOptions.mode	mode?: Live<CalendarMode>
+DatePickerOptions.onRangeChange	onRangeChange?: (range: [ Date, Date ]) => void
+DatePickerOptions.onValueChange	onValueChange?: (value: Date | null) => void
+DatePickerOptions.placeholder	placeholder?: Live<string | undefined>
+DatePickerOptions.range	range?: () => CalendarRange | undefined
+DatePickerOptions.value	value?: () => Date | null | undefined
+DatePickerPreset	interface DatePickerPreset
+DatePickerPreset.label	label: string
+DatePickerPreset.value	value: DatePickerPresetValue
+DatePickerPresetValue	type DatePickerPresetValue = Date | readonly [ Date, Date ]
+DatePickerState	interface DatePickerState extends DisclosureState
+DatePickerState.calendarEntry	calendarEntry: number
+DatePickerState.draft	draft: DatePickerDraft | null
+DatePickerState.focusPending	focusPending: "calendar" | "control" | null
+DatePickerState.range	range: CalendarRange
+DatePickerState.value	value: Date | null
+DatePickerStrings	interface DatePickerStrings
+DatePickerStrings.clear	readonly clear: string
+DatePickerStrings.dialog	readonly dialog: string
+DatePickerStrings.placeholder	readonly placeholder: string
+DatePickerStrings.presets	readonly presets: string
+DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
+DiagnosticsConfig	interface DiagnosticsConfig
+DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
+DialogCloseOptions	interface DialogCloseOptions
+DialogCloseOptions.label	label?: string | null
+DialogController	interface DialogController extends DisclosureController
+DialogController.getCloseProps	getCloseProps(options?: DialogCloseOptions): WeiDOMProps
+DialogController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
+DialogController.getOverlayProps	getOverlayProps(): WeiDOMProps
+DialogController.getTitleProps	getTitleProps(): WeiDOMProps
+DialogController.isModal	isModal(): boolean
+DialogOptions	interface DialogOptions extends Omit<DisclosureOptions, "component">, LocalizedOptions<DialogStrings>
+DialogOptions.component	component?: string
+DialogOptions.modal	modal?: boolean | (() => boolean)
+DialogOptions.outsideInteraction	outsideInteraction?: "overlay" | "reported"
+DialogState	interface DialogState extends DisclosureState
+DialogStrings	interface DialogStrings
+DialogStrings.close	readonly close: string
+DisclosureClosedContent	type DisclosureClosedContent = "hidden" | "inert" | "unmounted"
+DisclosureContentOptions	interface DisclosureContentOptions
+DisclosureContentOptions.onEscapeKeyDown	onEscapeKeyDown?: (event: WeiUIEvent) => void
+DisclosureController	interface DisclosureController extends Controller<DisclosureState>
+DisclosureController.close	close(): void
+DisclosureController.getContentProps	getContentProps(options?: DisclosureContentOptions): WeiDOMProps
+DisclosureController.getRootProps	getRootProps(): WeiDOMProps
+DisclosureController.getTriggerProps	getTriggerProps(): WeiDOMProps
+DisclosureController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+DisclosureController.isOpen	isOpen(): boolean
+DisclosureController.open	open(): void
+DisclosureController.setOpen	setOpen(open: boolean): void
+DisclosureController.syncOpen	syncOpen(open: boolean): void
+DisclosureController.toggle	toggle(): void
+DisclosureOptions	interface DisclosureOptions
+DisclosureOptions.closedContent	closedContent?: DisclosureClosedContent
+DisclosureOptions.component	component: string
+DisclosureOptions.defaultOpen	defaultOpen?: boolean
+DisclosureOptions.id	id: string
+DisclosureOptions.ignoreHandledEscape	ignoreHandledEscape?: boolean
+DisclosureOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+DisclosureOptions.open	open?: () => boolean | undefined
+DisclosureState	interface DisclosureState
+DisclosureState.open	open: boolean
+DrawerController	interface DrawerController extends Omit<DialogController, "getState" | "subscribe" | "getTitleProps" | "getDescriptionProps">, Controller<DrawerState>
+DrawerController.getSide	getSide(): DrawerSide
+DrawerOptions	interface DrawerOptions extends Omit<DialogOptions, "component">
+DrawerOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+DrawerOptions.side	side?: DrawerSide | (() => DrawerSide)
+DrawerOptions.swipeable	swipeable?: () => boolean
+DrawerSide	type DrawerSide = "left" | "right" | "top" | "bottom" | "start" | "end"
+DrawerState	interface DrawerState extends DisclosureState
+DrawerState.dragOffset	dragOffset: number
+EditorStrings	interface EditorStrings
+EditorStrings.blockquote	readonly blockquote: string
+EditorStrings.bold	readonly bold: string
+EditorStrings.bulletList	readonly bulletList: string
+EditorStrings.code	readonly code: string
+EditorStrings.codeBlock	readonly codeBlock: string
+EditorStrings.count	readonly count: (characters: number, words: number, format: WeiFormat) => string
+EditorStrings.heading	readonly heading: (level: number, format: WeiFormat) => string
+EditorStrings.image	readonly image: string
+EditorStrings.italic	readonly italic: string
+EditorStrings.link	readonly link: string
+EditorStrings.orderedList	readonly orderedList: string
+EditorStrings.placeholder	readonly placeholder: string
+EditorStrings.redo	readonly redo: string
+EditorStrings.selectionToolbar	readonly selectionToolbar: string
+EditorStrings.strike	readonly strike: string
+EditorStrings.toolbar	readonly toolbar: string
+EditorStrings.undo	readonly undo: string
+FOCUSABLE_SELECTOR	const FOCUSABLE_SELECTOR: string
+FORM_CONTROL_ATTRIBUTE	const FORM_CONTROL_ATTRIBUTE
+FORM_NAME_ATTRIBUTE	const FORM_NAME_ATTRIBUTE
+FieldControlOptions	interface FieldControlOptions
+FieldControlOptions.describedBy	describedBy?: string
+FieldControlOptions.disabled	disabled?: boolean
+FieldControlOptions.id	id?: string
+FieldControlOptions.invalid	invalid?: boolean
+FieldControlOptions.required	required?: boolean
+FieldController	interface FieldController extends Controller<FormValidationState>
+FieldController.connect	connect(): () => void
+FieldController.describedBy	describedBy(existing?: string): string | undefined
+FieldController.getControlProps	getControlProps(own?: FieldControlOptions): WeiDOMProps
+FieldController.getControlWrapperProps	getControlWrapperProps(): WeiDOMProps
+FieldController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
+FieldController.getErrorProps	getErrorProps(): WeiDOMProps
+FieldController.getIds	getIds(): FieldIds
+FieldController.getLabelProps	getLabelProps(): WeiDOMProps
+FieldController.getRequiredMarkProps	getRequiredMarkProps(): WeiDOMProps
+FieldController.getRootProps	getRootProps(): WeiDOMProps
+FieldController.getStatus	getStatus(): FieldStatus
+FieldController.getSuccessProps	getSuccessProps(): WeiDOMProps
+FieldController.getValidatingProps	getValidatingProps(): WeiDOMProps
+FieldDescribing	interface FieldDescribing
+FieldDescribing.descriptionId	descriptionId: string
+FieldDescribing.errorId	errorId: string
+FieldDescribing.hasDescription	hasDescription: boolean
+FieldDescribing.hasError	hasError: boolean
+FieldDescribing.hasSuccess	hasSuccess: boolean
+FieldDescribing.successId	successId: string
+FieldIds	interface FieldIds
+FieldIds.control	control: string
+FieldIds.description	description: string
+FieldIds.error	error: string
+FieldIds.label	label: string
+FieldIds.success	success: string
+FieldOptions	interface FieldOptions
+FieldOptions.announceError	announceError?: Live<boolean | undefined>
+FieldOptions.disabled	disabled?: Live<boolean>
+FieldOptions.error	error?: Live<string | undefined>
+FieldOptions.form	form?: Live<FormValidationController<unknown> | null | undefined>
+FieldOptions.hasDescription	hasDescription?: Live<boolean>
+FieldOptions.id	id: Live<string>
+FieldOptions.labelled	labelled?: Live<boolean>
+FieldOptions.locale	locale?: Live<string | undefined>
+FieldOptions.name	name?: Live<string | undefined>
+FieldOptions.required	required?: Live<boolean>
+FieldOptions.strings	strings?: Live<Partial<FormStrings> | undefined>
+FieldOptions.success	success?: Live<boolean | string | undefined>
+FieldOptions.validate	validate?: Live<StandardSchemaV1 | undefined>
+FieldOptions.validating	validating?: Live<boolean>
+FieldStatus	interface FieldStatus
+FieldStatus.disabled	disabled: boolean
+FieldStatus.error	error: string | undefined
+FieldStatus.hasDescription	hasDescription: boolean
+FieldStatus.hasError	hasError: boolean
+FieldStatus.hasSuccess	hasSuccess: boolean
+FieldStatus.hasSuccessMessage	hasSuccessMessage: boolean
+FieldStatus.labelled	labelled: boolean
+FieldStatus.required	required: boolean
+FieldStatus.validating	validating: boolean
+FieldStrings	interface FieldStrings
+FieldStrings.validating	readonly validating: string
+FileInfo	interface FileInfo
+FileInfo.name	name: string
+FileInfo.size	size: number
+FileInfo.type	type: string
+FileRejection	interface FileRejection<Item extends FileInfo = FileInfo>
+FileRejection.file	file: Item
+FileRejection.message	message: string
+FileRejection.reason	reason: FileRejectionReason
+FileRejectionReason	type FileRejectionReason = "size" | "type" | "count"
+FileUploadController	interface FileUploadController<Item extends FileInfo = FileInfo> extends Controller<FileUploadState<Item>>
+FileUploadController.addFiles	addFiles(incoming: readonly Item[]): void
+FileUploadController.dispose	dispose(): void
+FileUploadController.getDropTargetProps	getDropTargetProps(): WeiDOMProps
+FileUploadController.getDropzoneProps	getDropzoneProps(id?: string): WeiDOMProps
+FileUploadController.getErrorsProps	getErrorsProps(): WeiDOMProps
+FileUploadController.getFiles	getFiles(): readonly Item[]
+FileUploadController.getInputProps	getInputProps(): WeiDOMProps
+FileUploadController.getItemProps	getItemProps(index: number): WeiDOMProps
+FileUploadController.getItemRemoveProps	getItemRemoveProps(index: number): WeiDOMProps
+FileUploadController.getListProps	getListProps(): WeiDOMProps
+FileUploadController.getPreviewUrl	getPreviewUrl(index: number): string | undefined
+FileUploadController.getProgress	getProgress(index: number): number | undefined
+FileUploadController.getProgressBarProps	getProgressBarProps(percent: number): WeiDOMProps
+FileUploadController.getProgressProps	getProgressProps(index: number, percent: number): WeiDOMProps
+FileUploadController.getRootProps	getRootProps(): WeiDOMProps
+FileUploadController.releasePreviews	releasePreviews(): void
+FileUploadController.removeFile	removeFile(index: number): void
+FileUploadController.reset	reset(): void
+FileUploadOptions	interface FileUploadOptions<Item extends FileInfo = FileInfo> extends LocalizedOptions<FileUploadStrings>
+FileUploadOptions.accept	accept?: Live<string | undefined>
+FileUploadOptions.disabled	disabled?: Live<boolean | undefined>
+FileUploadOptions.files	files?: () => readonly Item[] | undefined
+FileUploadOptions.label	label?: Live<string | undefined>
+FileUploadOptions.maxFiles	maxFiles?: Live<number | undefined>
+FileUploadOptions.maxSize	maxSize?: Live<number | undefined>
+FileUploadOptions.multiple	multiple?: Live<boolean | undefined>
+FileUploadOptions.onError	onError?: (rejection: FileRejection<Item>) => void
+FileUploadOptions.onFilesAdd	onFilesAdd?: (accepted: Item[], details: { rejections: readonly FileRejection<Item>[]; }) => void
+FileUploadOptions.onFilesChange	onFilesChange?: (files: Item[]) => void
+FileUploadOptions.openPicker	openPicker?: () => void
+FileUploadOptions.progress	progress?: Live<Readonly<Record<string, number>> | undefined>
+FileUploadOptions.thumbnails	thumbnails?: Live<boolean | undefined>
+FileUploadState	interface FileUploadState<Item extends FileInfo = FileInfo>
+FileUploadState.dragOver	dragOver: boolean
+FileUploadState.files	files: readonly Item[]
+FileUploadState.rejections	rejections: readonly FileRejection<Item>[]
+FileUploadStrings	interface FileUploadStrings
+FileUploadStrings.dropzone	readonly dropzone: string
+FileUploadStrings.input	readonly input: string
+FileUploadStrings.onlyOne	readonly onlyOne: (name: string) => string
+FileUploadStrings.progress	readonly progress: (name: string) => string
+FileUploadStrings.remove	readonly remove: (name: string) => string
+FileUploadStrings.tooLarge	readonly tooLarge: (name: string, maxBytes: number, format: WeiFormat) => string
+FileUploadStrings.tooMany	readonly tooMany: (name: string, maxFiles: number, format: WeiFormat) => string
+FileUploadStrings.wrongType	readonly wrongType: (name: string) => string
+FloatingAlign	type FloatingAlign = "start" | "center" | "end"
+FloatingPlacement	interface FloatingPlacement
+FloatingPlacement.side	side: "top" | "bottom" | "left" | "right"
+FloatingPlacement.x	x: number
+FloatingPlacement.y	y: number
+FloatingPlacementOptions	interface FloatingPlacementOptions
+FloatingPlacementOptions.align	align?: FloatingAlign
+FloatingPlacementOptions.offset	offset?: number
+FloatingPlacementOptions.padding	padding?: number
+FloatingPlacementOptions.rtl	rtl?: boolean
+FloatingPlacementOptions.side	side?: FloatingSide
+FloatingPlacementOptions.viewport	viewport: SizeLike
+FloatingPosition	interface FloatingPosition
+FloatingPosition.placement	placement: Placement
+FloatingPosition.x	x: number
+FloatingPosition.y	y: number
+FloatingSide	type FloatingSide = "top" | "bottom" | "start" | "end" | "left" | "right"
+FocusKeyEvent	interface FocusKeyEvent
+FocusKeyEvent.key	key?: string
+FocusKeyEvent.preventDefault	preventDefault?(): void
+FocusKeyEvent.shiftKey	shiftKey?: boolean
+FocusMove	type FocusMove = "next" | "previous" | "first" | "last"
+FocusTarget	interface FocusTarget
+FocusTarget.disabled	disabled?: boolean
+FocusTarget.focus	focus(options?: { preventScroll?: boolean; }): void
+FormCheckReason	type FormCheckReason = "change" | "blur" | "submit"
+FormErrorEntry	interface FormErrorEntry
+FormErrorEntry.href	href: string | undefined
+FormErrorEntry.message	message: string
+FormErrorEntry.name	name: string
+FormFieldRegistration	interface FormFieldRegistration
+FormFieldRegistration.controlId	controlId?: string | undefined
+FormFieldRegistration.schema	schema?: StandardSchemaV1 | undefined
+FormFirstCheck	type FormFirstCheck = "submit" | "blur"
+FormOutput	type FormOutput<Schema> = Schema extends StandardSchemaV1<unknown, infer Output> ? Output : FormValues
+FormStrings	interface FormStrings
+FormStrings.badInput	readonly badInput: string
+FormStrings.invalid	readonly invalid: string
+FormStrings.patternMismatch	readonly patternMismatch: string
+FormStrings.rangeOverflow	readonly rangeOverflow: (max: string) => string
+FormStrings.rangeUnderflow	readonly rangeUnderflow: (min: string) => string
+FormStrings.stepMismatch	readonly stepMismatch: string
+FormStrings.summary	readonly summary: (count: number, format: WeiFormat) => string
+FormStrings.tooLong	readonly tooLong: (maxLength: number, format: WeiFormat) => string
+FormStrings.tooShort	readonly tooShort: (minLength: number, format: WeiFormat) => string
+FormStrings.typeMismatch	readonly typeMismatch: (type: string) => string
+FormStrings.validating	readonly validating: string
+FormStrings.valueMissing	readonly valueMissing: string
+FormValidationController	interface FormValidationController<Output = FormValues> extends Controller<FormValidationState>
+FormValidationController.checkField	checkField(name: string, reason: FormCheckReason, event?: WeiUIEvent, value?: unknown): void
+FormValidationController.getErrors	getErrors(): readonly FormErrorEntry[]
+FormValidationController.getFieldError	getFieldError(name: string): string | undefined
+FormValidationController.getFieldPending	getFieldPending(name: string): boolean
+FormValidationController.getFormProps	getFormProps(): WeiDOMProps
+FormValidationController.getStatusProps	getStatusProps(): WeiDOMProps
+FormValidationController.getSummaryLinkProps	getSummaryLinkProps(name: string): WeiDOMProps
+FormValidationController.getSummaryProps	getSummaryProps(): WeiDOMProps
+FormValidationController.getSummaryText	getSummaryText(): string
+FormValidationController.getSummaryTitleProps	getSummaryTitleProps(): WeiDOMProps
+FormValidationController.registerField	registerField(name: string, registration: FormFieldRegistration): () => void
+FormValidationController.reset	reset(): void
+FormValidationController.validate	validate(form?: unknown): Promise<{ valid: true; values: Output; } | { valid: false; }>
+FormValidationOptions	interface FormValidationOptions<Output = FormValues> extends LocalizedOptions<FormStrings>
+FormValidationOptions.firstCheck	firstCheck?: Live<FormFirstCheck | undefined>
+FormValidationOptions.id	id: Live<string>
+FormValidationOptions.nativeConstraints	nativeConstraints?: Live<boolean | undefined>
+FormValidationOptions.onInvalidSubmit	onInvalidSubmit?: (errors: Readonly<Record<string, string>>) => void
+FormValidationOptions.onValidSubmit	onValidSubmit?: (values: Output, details: { submitter: unknown; }) => void
+FormValidationOptions.schema	schema?: Live<StandardSchemaV1<unknown, Output> | undefined>
+FormValidationOptions.values	values?: Live<unknown>
+FormValidationState	interface FormValidationState
+FormValidationState.announcement	announcement: string
+FormValidationState.errors	errors: Readonly<Record<string, string>>
+FormValidationState.formErrors	formErrors: readonly string[]
+FormValidationState.pending	pending: readonly string[]
+FormValidationState.submitFailed	submitFailed: boolean
+FormValidationState.submitting	submitting: boolean
+FormValues	type FormValues = Record<string, unknown>
+FrameScheduler	type FrameScheduler = (run: () => void) => () => void
+HiddenFormControlOptions	interface HiddenFormControlOptions
+HiddenFormControlOptions.component	component: string
+HiddenFormControlOptions.controlId	controlId?: string
+HiddenFormControlOptions.disabled	disabled?: boolean
+HiddenFormControlOptions.name	name?: string
+HiddenFormControlOptions.required	required?: boolean
+HiddenFormControlOptions.value	value: string
+HsvColor	interface HsvColor
+HsvColor.h	h: number
+HsvColor.s	s: number
+HsvColor.v	v: number
+INPUT_PURPOSES	const INPUT_PURPOSES: Readonly<Record<InputPurpose, InputPurposeAttributes>>
+InputController	interface InputController extends Controller<InputState>
+InputController.clear	clear(): void
+InputController.getClearProps	getClearProps(): WeiDOMProps
+InputController.getCountProps	getCountProps(): WeiDOMProps
+InputController.getCountText	getCountText(): string
+InputController.getGroupProps	getGroupProps(): WeiDOMProps
+InputController.getInputProps	getInputProps(): WeiDOMProps
+InputController.getRevealProps	getRevealProps(): WeiDOMProps
+InputController.getType	getType(): string | undefined
+InputController.getValue	getValue(): string
+InputController.hasClearButton	hasClearButton(): boolean
+InputController.hasRevealToggle	hasRevealToggle(): boolean
+InputController.isDisabled	isDisabled(): boolean
+InputController.isInvalid	isInvalid(): boolean
+InputController.isRevealed	isRevealed(): boolean
+InputController.setValue	setValue(value: string): void
+InputController.toggleReveal	toggleReveal(): void
+InputNumberController	interface InputNumberController extends Controller<InputNumberState>
+InputNumberController.decrement	decrement(steps?: number): void
+InputNumberController.endEditing	endEditing(): void
+InputNumberController.format	format(value: number): string
+InputNumberController.getDecrementTriggerProps	getDecrementTriggerProps(): WeiDOMProps
+InputNumberController.getIncrementTriggerProps	getIncrementTriggerProps(): WeiDOMProps
+InputNumberController.getInputProps	getInputProps(): WeiDOMProps
+InputNumberController.getRootProps	getRootProps(): WeiDOMProps
+InputNumberController.getText	getText(): string
+InputNumberController.getValue	getValue(): number
+InputNumberController.increment	increment(steps?: number): void
+InputNumberController.input	input(text: string): void
+InputNumberController.reset	reset(): void
+InputNumberController.setValue	setValue(value: number): void
+InputNumberOptions	interface InputNumberOptions extends LocalizedOptions<InputNumberStrings>
+InputNumberOptions.defaultValue	defaultValue?: number
+InputNumberOptions.disabled	disabled?: Live<boolean>
+InputNumberOptions.formatOptions	formatOptions?: Live<Intl.NumberFormatOptions | undefined>
+InputNumberOptions.formatValueText	formatValueText?: (value: number) => string | undefined
+InputNumberOptions.id	id: string
+InputNumberOptions.inputId	inputId?: Live<string | undefined>
+InputNumberOptions.label	label?: Live<string | null | undefined>
+InputNumberOptions.labelledBy	labelledBy?: Live<string | undefined>
+InputNumberOptions.max	max?: Live<number | undefined>
+InputNumberOptions.min	min?: Live<number | undefined>
+InputNumberOptions.onValueChange	onValueChange?: (value: number) => void
+InputNumberOptions.step	step?: Live<number>
+InputNumberOptions.value	value?: () => number | undefined
+InputNumberState	interface InputNumberState
+InputNumberState.draft	draft: string | null
+InputNumberState.value	value: number
+InputNumberStrings	interface InputNumberStrings
+InputNumberStrings.decrement	readonly decrement: string
+InputNumberStrings.increment	readonly increment: string
+InputNumberStrings.label	readonly label: string
+InputOTPController	interface InputOTPController extends Controller<InputOTPState>
+InputOTPController.getLength	getLength(): number
+InputOTPController.getRootProps	getRootProps(): WeiDOMProps
+InputOTPController.getSeparatorProps	getSeparatorProps(): WeiDOMProps
+InputOTPController.getSlotProps	getSlotProps(index: number): WeiDOMProps
+InputOTPController.getValue	getValue(): string
+InputOTPController.hasSeparatorAfter	hasSeparatorAfter(index: number): boolean
+InputOTPController.reset	reset(): void
+InputOTPOptions	interface InputOTPOptions extends LocalizedOptions<InputOTPStrings>
+InputOTPOptions.defaultValue	defaultValue?: string
+InputOTPOptions.disabled	disabled?: Live<boolean | undefined>
+InputOTPOptions.field	field?: Live<FieldController | null | undefined>
+InputOTPOptions.groups	groups?: Live<readonly number[] | undefined>
+InputOTPOptions.id	id?: string
+InputOTPOptions.label	label?: Live<string | undefined>
+InputOTPOptions.length	length?: Live<number>
+InputOTPOptions.onComplete	onComplete?: (value: string) => void
+InputOTPOptions.onValueChange	onValueChange?: (value: string) => void
+InputOTPOptions.pattern	pattern?: Live<OtpPattern | undefined>
+InputOTPOptions.value	value?: () => string | undefined
+InputOTPState	interface InputOTPState
+InputOTPState.active	active: number | undefined
+InputOTPState.value	value: string
+InputOTPStrings	interface InputOTPStrings
+InputOTPStrings.digit	readonly digit: (position: number, count: number, format: WeiFormat) => string
+InputOTPStrings.label	readonly label: string
+InputOptions	interface InputOptions extends LocalizedOptions<InputStrings>
+InputOptions.clearable	clearable?: Live<boolean | undefined>
+InputOptions.defaultValue	defaultValue?: string
+InputOptions.describedBy	describedBy?: Live<string | undefined>
+InputOptions.disabled	disabled?: Live<boolean | undefined>
+InputOptions.field	field?: Live<FieldController | undefined>
+InputOptions.id	id?: Live<string | undefined>
+InputOptions.invalid	invalid?: Live<boolean | undefined>
+InputOptions.maxLength	maxLength?: Live<number | undefined>
+InputOptions.onClear	onClear?: () => void
+InputOptions.purpose	purpose?: Live<InputPurpose | undefined>
+InputOptions.readOnly	readOnly?: Live<boolean | undefined>
+InputOptions.revealable	revealable?: Live<boolean | undefined>
+InputOptions.showCount	showCount?: Live<boolean | undefined>
+InputOptions.type	type?: Live<string | undefined>
+InputOptions.value	value?: () => string | undefined
+InputPurpose	type InputPurpose = "text" | "email" | "tel" | "url" | "search" | "numeric" | "decimal" | "one-time-code" | "current-password" | "new-password" | "suggestions"
+InputPurposeAttributes	interface InputPurposeAttributes
+InputPurposeAttributes.autocapitalize	readonly autocapitalize?: "none" | "sentences" | "words" | "characters"
+InputPurposeAttributes.autocomplete	readonly autocomplete?: string
+InputPurposeAttributes.autocorrect	readonly autocorrect?: "on" | "off"
+InputPurposeAttributes.enterkeyhint	readonly enterkeyhint?: "enter" | "done" | "go" | "next" | "previous" | "search" | "send"
+InputPurposeAttributes.inputmode	readonly inputmode?: "text" | "email" | "tel" | "url" | "search" | "numeric" | "decimal"
+InputPurposeAttributes.spellcheck	readonly spellcheck?: "true" | "false"
+InputState	interface InputState
+InputState.revealed	revealed: boolean
+InputState.value	value: string
+InputStrings	interface InputStrings
+InputStrings.clear	readonly clear: string
+InputStrings.count	readonly count: (length: number, max: number | undefined, format: WeiFormat) => string
+InputStrings.showPassword	readonly showPassword: string
+KbdStrings	interface KbdStrings
+KbdStrings.keyNames	readonly keyNames: Readonly<Record<string, string>>
+KbdStrings.modNeutral	readonly modNeutral: string
+KbdStrings.shortcut	readonly shortcut: (keys: readonly string[], format: WeiFormat) => string
+KeyedEntry	interface KeyedEntry<Item>
+KeyedEntry.index	readonly index: number
+KeyedEntry.item	readonly item: Item
+KeyedEntry.key	readonly key: string
+Layer	interface Layer
+Layer.close	close(): void
+Layer.path	readonly path: "native" | "fallback"
+Layer.placement	readonly placement: "anchor" | "measured" | "none"
+Layer.update	update(): void
+LayerOptions	interface LayerOptions
+LayerOptions.align	align?: FloatingAlign
+LayerOptions.anchor	anchor?: Element | string | null
+LayerOptions.backdrop	backdrop?: HTMLElement | null
+LayerOptions.matchWidth	matchWidth?: boolean
+LayerOptions.measure	measure?: boolean
+LayerOptions.modal	modal?: boolean
+LayerOptions.offset	offset?: number
+LayerOptions.onDismiss	onDismiss?: () => void
+LayerOptions.padding	padding?: number
+LayerOptions.side	side?: FloatingSide
+LayerOptions.within	within?: Element | null | (() => Element | null | undefined)
+LayerSupport	interface LayerSupport
+LayerSupport.anchor	readonly anchor: boolean
+LayerSupport.modal	readonly modal: boolean
+LayerSupport.popover	readonly popover: boolean
+ListboxClosedContent	type ListboxClosedContent = "hidden" | "unmounted"
+ListboxContentOptions	interface ListboxContentOptions
+ListboxContentOptions.label	label?: string
+ListboxContentOptions.labelledBy	labelledBy?: string
+ListboxFilter	type ListboxFilter<Item extends CollectionItem = CollectionItem> = (inputValue: string, item: Item) => boolean
+LivePriority	type LivePriority = "polite" | "assertive"
+LiveRegionElement	interface LiveRegionElement
+LiveRegionElement.ownerDocument	readonly ownerDocument?: Document | null
+LiveRegionElement.textContent	textContent: string | null
+LiveText	interface LiveText
+LiveText.dispose	dispose(): void
+LiveText.say	say(text: string): void
+LiveTextOptions	interface LiveTextOptions
+LiveTextOptions.ready	ready?: boolean
+LiveTextOptions.schedule	schedule?: FrameScheduler
+Localized	interface Localized<Strings>
+Localized.format	format(): WeiFormat
+Localized.locale	locale(): string
+Localized.strings	strings(): Strings
+LocalizedOptions	interface LocalizedOptions<Strings>
+LocalizedOptions.locale	locale?: Live<string | undefined>
+LocalizedOptions.strings	strings?: Live<Partial<Strings> | undefined>
+MenuController	interface MenuController extends Controller<MenuState>
+MenuController.close	close(): void
+MenuController.collection	readonly collection: CollectionStore
+MenuController.getContentProps	getContentProps(): WeiDOMProps
+MenuController.getGroupProps	getGroupProps(key: string | number): WeiDOMProps
+MenuController.getItemIndicatorProps	getItemIndicatorProps(checked?: boolean): WeiDOMProps
+MenuController.getItemProps	getItemProps(index: number, item?: MenuItemOptions): WeiDOMProps
+MenuController.getLabelProps	getLabelProps(key?: string | number): WeiDOMProps
+MenuController.getRootProps	getRootProps(): WeiDOMProps
+MenuController.getSeparatorProps	getSeparatorProps(): WeiDOMProps
+MenuController.getTriggerProps	getTriggerProps(): WeiDOMProps
+MenuController.highlight	highlight(index: number): void
+MenuController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+MenuController.isOpen	isOpen(): boolean
+MenuController.move	move(direction: 1 | -1): void
+MenuController.open	open(): void
+MenuController.setItems	setItems(items: readonly CollectionItem[]): void
+MenuController.setOpen	setOpen(open: boolean): void
+MenuController.syncOpen	syncOpen(open: boolean): void
+MenuController.toggle	toggle(): void
+MenuItemOptions	interface MenuItemOptions
+MenuItemOptions.checked	checked?: boolean
+MenuItemOptions.disabled	disabled?: boolean
+MenuItemOptions.onCheckedChange	onCheckedChange?: (checked: boolean) => void
+MenuItemOptions.onSelect	onSelect?: () => void
+MenuItemOptions.type	type?: MenuItemType
+MenuItemType	type MenuItemType = "item" | "checkbox" | "radio"
+MenuOptions	interface MenuOptions
+MenuOptions.closedContent	closedContent?: DisclosureClosedContent
+MenuOptions.defaultOpen	defaultOpen?: boolean
+MenuOptions.highlightOnOpen	highlightOnOpen?: "none" | "first"
+MenuOptions.id	id: string
+MenuOptions.loop	loop?: boolean
+MenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+MenuOptions.open	open?: () => boolean | undefined
+MenuOptions.triggerAction	triggerAction?: "toggle" | "open"
+MenuState	interface MenuState extends DisclosureState
+MenuState.highlightedIndex	highlightedIndex: number
+MoveFocusOptions	interface MoveFocusOptions
+MoveFocusOptions.direction	direction?: "ltr" | "rtl"
+MoveFocusOptions.loop	loop?: boolean
+MoveFocusOptions.orientation	orientation?: "horizontal" | "vertical" | "both"
+MultiSelectController	interface MultiSelectController<Item extends CollectionItem = CollectionItem> extends Controller<MultiSelectState>
+MultiSelectController.canCreate	canCreate(): boolean
+MultiSelectController.close	close(): void
+MultiSelectController.create	create(): void
+MultiSelectController.getContentProps	getContentProps(): WeiDOMProps
+MultiSelectController.getCreateProps	getCreateProps(): WeiDOMProps
+MultiSelectController.getCreateText	getCreateText(): string
+MultiSelectController.getGroupLabelProps	getGroupLabelProps(): WeiDOMProps
+MultiSelectController.getGroups	getGroups(): readonly MultiSelectGroup<Item>[]
+MultiSelectController.getInputProps	getInputProps(): WeiDOMProps
+MultiSelectController.getItemProps	getItemProps(index: number): WeiDOMProps
+MultiSelectController.getItems	getItems(): readonly Item[]
+MultiSelectController.getLoadingProps	getLoadingProps(): WeiDOMProps
+MultiSelectController.getRootProps	getRootProps(): WeiDOMProps
+MultiSelectController.getSelectAllProps	getSelectAllProps(): WeiDOMProps
+MultiSelectController.getSelectAllText	getSelectAllText(): string
+MultiSelectController.getTriggerProps	getTriggerProps(): WeiDOMProps
+MultiSelectController.getValue	getValue(): readonly string[]
+MultiSelectController.getValueProps	getValueProps(value: string): WeiDOMProps
+MultiSelectController.getValueRemoveProps	getValueRemoveProps(value: string): WeiDOMProps
+MultiSelectController.highlight	highlight(index: number): void
+MultiSelectController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+MultiSelectController.isAllSelected	isAllSelected(): boolean
+MultiSelectController.isOpen	isOpen(): boolean
+MultiSelectController.isSelected	isSelected(value: string): boolean
+MultiSelectController.labelOf	labelOf(value: string): string
+MultiSelectController.open	open(): void
+MultiSelectController.removeLast	removeLast(): void
+MultiSelectController.removeValue	removeValue(value: string): void
+MultiSelectController.setInputValue	setInputValue(value: string): void
+MultiSelectController.setOpen	setOpen(open: boolean): void
+MultiSelectController.syncOpen	syncOpen(open: boolean): void
+MultiSelectController.syncValue	syncValue(value: readonly string[]): void
+MultiSelectController.toggle	toggle(): void
+MultiSelectController.toggleAll	toggleAll(): void
+MultiSelectController.toggleValue	toggleValue(value: string): void
+MultiSelectGroup	interface MultiSelectGroup<Item extends CollectionItem = CollectionItem>
+MultiSelectGroup.items	readonly items: readonly { readonly item: Item; readonly index: number; }[]
+MultiSelectGroup.label	readonly label: string | undefined
+MultiSelectOption	interface MultiSelectOption extends CollectionItem
+MultiSelectOption.group	group?: string
+MultiSelectOptions	interface MultiSelectOptions<Item extends CollectionItem = CollectionItem> extends LocalizedOptions<MultiSelectStrings>
+MultiSelectOptions.closedContent	closedContent?: ListboxClosedContent
+MultiSelectOptions.creatable	creatable?: Live<boolean>
+MultiSelectOptions.defaultValue	defaultValue?: readonly string[]
+MultiSelectOptions.disabled	disabled?: Live<boolean>
+MultiSelectOptions.filter	filter?: () => ListboxFilter<Item> | undefined
+MultiSelectOptions.grouped	grouped?: Live<boolean>
+MultiSelectOptions.id	id: string
+MultiSelectOptions.items	items: Live<readonly Item[]>
+MultiSelectOptions.label	label?: Live<string | undefined>
+MultiSelectOptions.loading	loading?: Live<boolean>
+MultiSelectOptions.loop	loop?: Live<boolean>
+MultiSelectOptions.max	max?: Live<number | undefined>
+MultiSelectOptions.onCreate	onCreate?: (value: string) => void
+MultiSelectOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+MultiSelectOptions.onValueChange	onValueChange?: (value: readonly string[]) => void
+MultiSelectOptions.value	value?: () => readonly string[] | undefined
+MultiSelectState	interface MultiSelectState extends DisclosureState
+MultiSelectState.highlightedIndex	highlightedIndex: number
+MultiSelectState.inputValue	inputValue: string
+MultiSelectState.value	value: readonly string[]
+MultiSelectStrings	interface MultiSelectStrings
+MultiSelectStrings.create	readonly create: (text: string) => string
+MultiSelectStrings.deselectAll	readonly deselectAll: string
+MultiSelectStrings.loading	readonly loading: string
+MultiSelectStrings.placeholder	readonly placeholder: string
+MultiSelectStrings.remove	readonly remove: (label: string) => string
+MultiSelectStrings.search	readonly search: string
+MultiSelectStrings.searchIn	readonly searchIn: (label: string) => string
+MultiSelectStrings.searchPlaceholder	readonly searchPlaceholder: string
+MultiSelectStrings.selectAll	readonly selectAll: string
+NameColor	type NameColor = "primary" | "success" | "warning" | "destructive"
+OVERLAY_FALLBACK_ATTRIBUTE	const OVERLAY_FALLBACK_ATTRIBUTE
+OtpPattern	type OtpPattern = "numeric" | "alphanumeric" | RegExp
+OutsidePressOptions	interface OutsidePressOptions
+OutsidePressOptions.inside	inside: () => readonly (Element | null | undefined)[]
+OutsidePressOptions.onPress	onPress: (event: Event) => void
+OutsidePressOptions.overlay	overlay?: OverlayEntry
+OverlayEntry	interface OverlayEntry
+OverlayEntry.contains	contains(node: unknown): boolean
+OverlayEntry.content	content(): Element | null
+OverlayEntry.isTopmost	isTopmost(): boolean
+OverlayEntry.leave	leave(): void
+OverlayEntry.parent	readonly parent: OverlayEntry | null
+OverlayEntryOptions	interface OverlayEntryOptions
+OverlayEntryOptions.content	content: () => Element | null | undefined
+OverlayEntryOptions.owner	owner?: Element | null
+OverlayEntryOptions.parent	parent?: OverlayEntry | null | (() => OverlayEntry | null | undefined)
+OverlayOptions	interface OverlayOptions extends LayerOptions
+OverlayOptions.anchored	anchored?: boolean
+OverlayOptions.lockScroll	lockScroll?: boolean
+PageToast	interface PageToast<Content = string> extends ToastEntry
+PageToast.action	action?: ToastAction
+PageToast.description	description?: Content
+PageToast.title	title: Content
+PageToast.variant	variant: ToastVariant
+PaginationController	interface PaginationController extends Controller<PaginationState>
+PaginationController.getEllipsisProps	getEllipsisProps(): WeiDOMProps
+PaginationController.getFirstProps	getFirstProps(): WeiDOMProps
+PaginationController.getItemProps	getItemProps(page: number): WeiDOMProps
+PaginationController.getJumpInputProps	getJumpInputProps(): WeiDOMProps
+PaginationController.getLastProps	getLastProps(): WeiDOMProps
+PaginationController.getNextProps	getNextProps(): WeiDOMProps
+PaginationController.getPage	getPage(): number
+PaginationController.getPageItems	getPageItems(): PaginationItem[]
+PaginationController.getPageSize	getPageSize(): number | undefined
+PaginationController.getPageSizeSelectProps	getPageSizeSelectProps(): WeiDOMProps
+PaginationController.getPreviousProps	getPreviousProps(): WeiDOMProps
+PaginationController.getRangeText	getRangeText(): string | undefined
+PaginationController.getRootProps	getRootProps(): WeiDOMProps
+PaginationController.getShownRange	getShownRange(): [ number, number ] | undefined
+PaginationController.goTo	goTo(page: number): void
+PaginationController.setJumpValue	setJumpValue(value: string): void
+PaginationController.setPageSize	setPageSize(pageSize: number): void
+PaginationController.submitJump	submitJump(): void
+PaginationItem	type PaginationItem = { type: "page"; page: number; } | { type: "ellipsis"; side: "start" | "end"; }
+PaginationOptions	interface PaginationOptions extends LocalizedOptions<PaginationStrings>
+PaginationOptions.defaultPage	defaultPage?: number
+PaginationOptions.defaultPageSize	defaultPageSize?: number
+PaginationOptions.id	id: string
+PaginationOptions.onPageChange	onPageChange?: (page: number) => void
+PaginationOptions.onPageSizeChange	onPageSizeChange?: (pageSize: number) => void
+PaginationOptions.page	page?: () => number | undefined
+PaginationOptions.pageSize	pageSize?: () => number | undefined
+PaginationOptions.siblingCount	siblingCount?: number | (() => number)
+PaginationOptions.size	size?: string | (() => string | undefined)
+PaginationOptions.total	total?: number | (() => number | undefined)
+PaginationOptions.totalPages	totalPages: number | (() => number)
+PaginationState	interface PaginationState
+PaginationState.jumpValue	jumpValue: string
+PaginationState.page	page: number
+PaginationState.pageSize	pageSize: number | undefined
+PaginationStrings	interface PaginationStrings
+PaginationStrings.first	readonly first: string
+PaginationStrings.jumpInput	readonly jumpInput: string
+PaginationStrings.jumpLabel	readonly jumpLabel: string
+PaginationStrings.label	readonly label: string
+PaginationStrings.last	readonly last: string
+PaginationStrings.next	readonly next: string
+PaginationStrings.page	readonly page: (page: number, format: WeiFormat) => string
+PaginationStrings.pageSize	readonly pageSize: string
+PaginationStrings.pageSizeLabel	readonly pageSizeLabel: string
+PaginationStrings.previous	readonly previous: string
+PaginationStrings.range	readonly range: (first: number, last: number, total: number, format: WeiFormat) => string
+ParsedShortcut	interface ParsedShortcut
+ParsedShortcut.alt	readonly alt: boolean
+ParsedShortcut.ctrl	readonly ctrl: boolean
+ParsedShortcut.key	readonly key: string
+ParsedShortcut.meta	readonly meta: boolean
+ParsedShortcut.mod	readonly mod: boolean
+ParsedShortcut.shift	readonly shift: boolean
+PartChecks	interface PartChecks
+PartChecks.label	readonly label?: string
+PartChecks.name	readonly name?: string
+PartChecks.overlay	readonly overlay?: readonly [ component: string, titlePart?: string ]
+PartChecks.trigger	readonly trigger?: boolean
+PartElement	interface PartElement
+PartElement.closest	closest(selector: string): unknown
+PartElement.focus	focus(options?: { preventScroll?: boolean; }): void
+PartElement.querySelectorAll	querySelectorAll(selector: string): ArrayLike<unknown>
+Placement	type Placement = "top" | "top-start" | "top-end" | "bottom" | "bottom-start" | "bottom-end" | "left" | "right"
+PluralCategory	type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other"
+PopoverController	interface PopoverController extends DisclosureController
+PopoverController.getArrowProps	getArrowProps(): WeiDOMProps
+PopoverController.getCloseProps	getCloseProps(options?: DialogCloseOptions): WeiDOMProps
+PopoverController.isModal	isModal(): boolean
+PopoverController.scrollOutside	scrollOutside(): void
+PopoverOptions	interface PopoverOptions extends Omit<DisclosureOptions, "component">, LocalizedOptions<PopoverStrings>
+PopoverOptions.modal	modal?: Live<boolean>
+PopoverOptions.stickyOnScroll	stickyOnScroll?: Live<boolean>
+PopoverStrings	interface PopoverStrings
+PopoverStrings.close	readonly close: string
+PortabilityClass	type PortabilityClass = "A" | "B" | "C" | "D"
+PositioningOptions	interface PositioningOptions
+PositioningOptions.offset	offset?: number
+PositioningOptions.padding	padding?: number
+PositioningOptions.placement	placement?: Placement
+PositioningOptions.viewport	viewport?: SizeLike
+ProgressBarStrings	interface ProgressBarStrings
+ProgressBarStrings.label	readonly label: string
+RadioGroupController	interface RadioGroupController extends Controller<RadioGroupState>
+RadioGroupController.getDescriptionProps	getDescriptionProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps
+RadioGroupController.getItemProps	getItemProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps
+RadioGroupController.getLabelProps	getLabelProps(value: string, item?: RadioGroupItemOptions): WeiDOMProps
+RadioGroupController.getRootProps	getRootProps(): WeiDOMProps
+RadioGroupController.isSelected	isSelected(value: string): boolean
+RadioGroupController.select	select(value: string): void
+RadioGroupController.syncValue	syncValue(value: string): void
+RadioGroupItemOptions	interface RadioGroupItemOptions
+RadioGroupItemOptions.describedBy	describedBy?: string
+RadioGroupItemOptions.description	description?: boolean
+RadioGroupItemOptions.disabled	disabled?: boolean
+RadioGroupItemOptions.id	id?: string
+RadioGroupOptions	interface RadioGroupOptions
+RadioGroupOptions.defaultValue	defaultValue?: string
+RadioGroupOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+RadioGroupOptions.disabled	disabled?: boolean | (() => boolean)
+RadioGroupOptions.id	id: string | (() => string)
+RadioGroupOptions.invalid	invalid?: boolean | (() => boolean)
+RadioGroupOptions.name	name?: string | (() => string | undefined)
+RadioGroupOptions.onValueChange	onValueChange?: (value: string) => void
+RadioGroupOptions.orientation	orientation?: RadioGroupOrientation | (() => RadioGroupOrientation)
+RadioGroupOptions.required	required?: boolean | (() => boolean)
+RadioGroupOptions.value	value?: () => string | undefined
+RadioGroupOrientation	type RadioGroupOrientation = "horizontal" | "vertical"
+RadioGroupState	interface RadioGroupState
+RadioGroupState.value	value: string
+RatingController	interface RatingController extends Controller<RatingState>
+RatingController.getItemProps	getItemProps(star: number): WeiDOMProps
+RatingController.getItemState	getItemState(star: number): RatingItemState
+RatingController.getItems	getItems(): readonly number[]
+RatingController.getRootProps	getRootProps(): WeiDOMProps
+RatingController.getValue	getValue(): number
+RatingController.pick	pick(star: number, half?: boolean): void
+RatingController.setValue	setValue(value: number): void
+RatingController.syncValue	syncValue(value: number): void
+RatingItemState	interface RatingItemState
+RatingItemState.checked	checked: boolean
+RatingItemState.filled	filled: boolean
+RatingItemState.half	half: boolean
+RatingItemState.hovered	hovered: boolean
+RatingOptions	interface RatingOptions extends LocalizedOptions<RatingStrings>
+RatingOptions.allowClear	allowClear?: Live<boolean>
+RatingOptions.allowHalf	allowHalf?: Live<boolean>
+RatingOptions.defaultValue	defaultValue?: number
+RatingOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+RatingOptions.disabled	disabled?: Live<boolean>
+RatingOptions.id	id: string
+RatingOptions.label	label?: Live<string | undefined>
+RatingOptions.max	max?: Live<number>
+RatingOptions.measure	measure?: (element: unknown) => RatingRect | undefined
+RatingOptions.onValueChange	onValueChange?: (value: number) => void
+RatingOptions.readOnly	readOnly?: Live<boolean>
+RatingOptions.value	value?: () => number | undefined
+RatingRect	type RatingRect = Pick<Rect, "left" | "width">
+RatingState	interface RatingState
+RatingState.hovered	hovered: number | null
+RatingState.value	value: number
+RatingStrings	interface RatingStrings
+RatingStrings.label	readonly label: string
+RatingStrings.value	readonly value: (stars: number, format: WeiFormat) => string
+RectLike	interface RectLike
+RectLike.height	height: number
+RectLike.width	width: number
+RectLike.x	x: number
+RectLike.y	y: number
+SelectController	interface SelectController extends Controller<SelectState>
+SelectController.close	close(): void
+SelectController.collection	readonly collection: CollectionStore
+SelectController.getContentProps	getContentProps(content?: ListboxContentOptions): WeiDOMProps
+SelectController.getHiddenInputProps	getHiddenInputProps(name?: string, required?: boolean, disabled?: boolean): WeiDOMProps
+SelectController.getItemProps	getItemProps(index: number): WeiDOMProps
+SelectController.getRootProps	getRootProps(): WeiDOMProps
+SelectController.getSelectedItem	getSelectedItem(): CollectionItem | undefined
+SelectController.getTriggerProps	getTriggerProps(): WeiDOMProps
+SelectController.highlight	highlight(index: number): void
+SelectController.indexOf	indexOf(value: string): number
+SelectController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+SelectController.isOpen	isOpen(): boolean
+SelectController.open	open(): void
+SelectController.select	select(value: string): void
+SelectController.setItems	setItems(items: readonly CollectionItem[]): void
+SelectController.setOpen	setOpen(open: boolean): void
+SelectController.syncItems	syncItems(items: readonly CollectionItem[]): void
+SelectController.syncOpen	syncOpen(open: boolean): void
+SelectController.syncValue	syncValue(value: string): void
+SelectController.toggle	toggle(): void
+SelectOptions	interface SelectOptions
+SelectOptions.closedContent	closedContent?: ListboxClosedContent
+SelectOptions.defaultValue	defaultValue?: string
+SelectOptions.id	id: string
+SelectOptions.loop	loop?: Live<boolean>
+SelectOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+SelectOptions.onValueChange	onValueChange?: (value: string) => void
+SelectOptions.open	open?: () => boolean | undefined
+SelectOptions.value	value?: () => string | undefined
+SelectState	interface SelectState extends DisclosureState
+SelectState.highlightedIndex	highlightedIndex: number
+SelectState.value	value: string
+SelectStrings	interface SelectStrings
+SelectStrings.placeholder	readonly placeholder: string
+SemanticPartOptions	interface SemanticPartOptions
+SemanticPartOptions.disabled	disabled?: boolean
+SemanticPartOptions.highlighted	highlighted?: boolean
+SemanticPartOptions.orientation	orientation?: "horizontal" | "vertical"
+SemanticPartOptions.selected	selected?: boolean
+SemanticPartOptions.size	size?: string
+SemanticPartOptions.state	state?: string
+SemanticPartOptions.variant	variant?: string
+ShortcutDisplay	interface ShortcutDisplay
+ShortcutDisplay.keys	readonly keys: readonly string[]
+ShortcutDisplay.label	readonly label: string
+ShortcutDisplay.text	readonly text: string
+ShortcutPlatform	type ShortcutPlatform = EnvironmentFacts["platform"]
+ShowToast	interface ShowToast<Content = string>
+ShowToast.()	(title: Content, options?: ShowToastOptions<Content>): string
+ShowToast.destructive	destructive(title: Content, options?: Omit<ShowToastOptions<Content>, "variant">): string
+ShowToast.dismiss	dismiss(id?: string): void
+ShowToast.promise	promise<Value>(promise: Promise<Value>, messages: ToastPromiseMessages<Value, Content>): Promise<Value>
+ShowToast.success	success(title: Content, options?: Omit<ShowToastOptions<Content>, "variant">): string
+ShowToast.warning	warning(title: Content, options?: Omit<ShowToastOptions<Content>, "variant">): string
+ShowToastOptions	type ShowToastOptions<Content = string> = Partial<Omit<PageToast<Content>, "id" | "title">>
+SidebarController	interface SidebarController extends Controller<SidebarState>
+SidebarController.getContentProps	getContentProps(): WeiDOMProps
+SidebarController.getFooterProps	getFooterProps(): WeiDOMProps
+SidebarController.getGroupLabelProps	getGroupLabelProps(key?: string | number): WeiDOMProps
+SidebarController.getGroupProps	getGroupProps(key?: string | number): WeiDOMProps
+SidebarController.getHeaderProps	getHeaderProps(): WeiDOMProps
+SidebarController.getItemProps	getItemProps(item?: SidebarItemOptions): WeiDOMProps
+SidebarController.getRootProps	getRootProps(): WeiDOMProps
+SidebarController.getTriggerProps	getTriggerProps(): WeiDOMProps
+SidebarController.isCollapsed	isCollapsed(): boolean
+SidebarController.setCollapsed	setCollapsed(collapsed: boolean): void
+SidebarController.toggle	toggle(): void
+SidebarItemOptions	interface SidebarItemOptions
+SidebarItemOptions.active	active?: boolean
+SidebarItemOptions.label	label?: string
+SidebarOptions	interface SidebarOptions
+SidebarOptions.collapsed	collapsed?: () => boolean | undefined
+SidebarOptions.defaultCollapsed	defaultCollapsed?: boolean
+SidebarOptions.id	id: string
+SidebarOptions.onCollapsedChange	onCollapsedChange?: (collapsed: boolean) => void
+SidebarState	interface SidebarState
+SidebarState.collapsed	collapsed: boolean
+SidebarStrings	interface SidebarStrings
+SidebarStrings.toggle	readonly toggle: string
+SidebarSubmenuController	interface SidebarSubmenuController extends Controller<DisclosureState>
+SidebarSubmenuController.getContentProps	getContentProps(): WeiDOMProps
+SidebarSubmenuController.getIndicatorProps	getIndicatorProps(): WeiDOMProps
+SidebarSubmenuController.getRootProps	getRootProps(): WeiDOMProps
+SidebarSubmenuController.getTriggerProps	getTriggerProps(): WeiDOMProps
+SidebarSubmenuController.isOpen	isOpen(): boolean
+SidebarSubmenuController.setOpen	setOpen(open: boolean): void
+SidebarSubmenuController.toggle	toggle(): void
+SidebarSubmenuOptions	interface SidebarSubmenuOptions
+SidebarSubmenuOptions.closedContent	closedContent?: DisclosureClosedContent
+SidebarSubmenuOptions.defaultOpen	defaultOpen?: boolean
+SidebarSubmenuOptions.id	id: string
+SidebarSubmenuOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+SidebarSubmenuOptions.open	open?: () => boolean | undefined
+SizeLike	interface SizeLike
+SizeLike.height	height: number
+SizeLike.width	width: number
+SliderController	interface SliderController<Value extends SliderValue = SliderValue> extends Controller<SliderState>
+SliderController.dragTo	dragTo(point: SliderPoint, track: SliderRect, direction?: SliderDirection): void
+SliderController.endDrag	endDrag(): void
+SliderController.formatValue	formatValue(value: number): string
+SliderController.getHiddenInputProps	getHiddenInputProps(name?: string): WeiDOMProps
+SliderController.getMarkProps	getMarkProps(value: number): WeiDOMProps
+SliderController.getRangeProps	getRangeProps(): WeiDOMProps
+SliderController.getRootProps	getRootProps(): WeiDOMProps
+SliderController.getThumbProps	getThumbProps(index: number): WeiDOMProps
+SliderController.getTooltipProps	getTooltipProps(): WeiDOMProps
+SliderController.getTrackProps	getTrackProps(): WeiDOMProps
+SliderController.getValue	getValue(): Value
+SliderController.getValues	getValues(): readonly number[]
+SliderController.isSingle	isSingle(): boolean
+SliderController.isThumbActive	isThumbActive(index: number): boolean
+SliderController.percent	percent(value: number): number
+SliderController.setThumbValue	setThumbValue(index: number, value: number): number
+SliderController.startDrag	startDrag(point: SliderPoint, track: SliderRect, direction?: SliderDirection): void
+SliderController.syncValue	syncValue(value: SliderValue): void
+SliderController.valueAt	valueAt(point: SliderPoint, track: SliderRect, direction?: SliderDirection): number
+SliderDirection	type SliderDirection = "ltr" | "rtl"
+SliderOptions	interface SliderOptions<Value extends SliderValue = SliderValue> extends LocalizedOptions<SliderStrings>
+SliderOptions.defaultValue	defaultValue?: Value
+SliderOptions.direction	direction?: (element: unknown) => SliderDirection
+SliderOptions.disabled	disabled?: Live<boolean>
+SliderOptions.formatValueText	formatValueText?: (value: number) => string | undefined
+SliderOptions.id	id: string
+SliderOptions.label	label?: Live<string | undefined>
+SliderOptions.max	max?: Live<number>
+SliderOptions.measure	measure?: (element: unknown) => SliderRect | undefined
+SliderOptions.min	min?: Live<number>
+SliderOptions.onValueChange	onValueChange?: (value: Value) => void
+SliderOptions.orientation	orientation?: Live<SliderOrientation>
+SliderOptions.step	step?: Live<number>
+SliderOptions.value	value?: () => Value | undefined
+SliderOrientation	type SliderOrientation = "horizontal" | "vertical"
+SliderPoint	type SliderPoint = Point
+SliderRect	type SliderRect = Rect
+SliderState	interface SliderState
+SliderState.dragging	dragging: number | null
+SliderState.hovered	hovered: number | null
+SliderState.values	values: readonly number[]
+SliderStrings	interface SliderStrings
+SliderStrings.label	readonly label: string
+SliderStrings.thumb	readonly thumb: (label: string, position: number, count: number, format: WeiFormat) => string
+SliderValue	type SliderValue = number | readonly number[]
+SpeedDialController	interface SpeedDialController extends Controller<SpeedDialState>
+SpeedDialController.cancelPending	cancelPending(): void
+SpeedDialController.close	close(): void
+SpeedDialController.getActionProps	getActionProps(index: number, label: string): WeiDOMProps
+SpeedDialController.getMenuProps	getMenuProps(): WeiDOMProps
+SpeedDialController.getRootProps	getRootProps(): WeiDOMProps
+SpeedDialController.getTriggerProps	getTriggerProps(): WeiDOMProps
+SpeedDialController.interactOutside	interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void
+SpeedDialController.isOpen	isOpen(): boolean
+SpeedDialController.menuShown	menuShown(menu: unknown): void
+SpeedDialController.open	open(): void
+SpeedDialController.syncOpen	syncOpen(open: boolean): void
+SpeedDialController.toggle	toggle(): void
+SpeedDialDirection	type SpeedDialDirection = "up" | "down" | "left" | "right"
+SpeedDialOptions	interface SpeedDialOptions extends LocalizedOptions<SpeedDialStrings>
+SpeedDialOptions.closeDelay	closeDelay?: Live<number>
+SpeedDialOptions.defaultOpen	defaultOpen?: boolean
+SpeedDialOptions.direction	direction?: Live<SpeedDialDirection>
+SpeedDialOptions.id	id: string
+SpeedDialOptions.label	label?: Live<string | undefined>
+SpeedDialOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+SpeedDialOptions.open	open?: () => boolean | undefined
+SpeedDialOptions.scheduler	scheduler?: TooltipScheduler
+SpeedDialOptions.trigger	trigger?: Live<SpeedDialTriggerMode>
+SpeedDialState	interface SpeedDialState extends DisclosureState
+SpeedDialStrings	interface SpeedDialStrings
+SpeedDialStrings.close	readonly close: string
+SpeedDialStrings.label	readonly label: string
+SpeedDialStrings.open	readonly open: string
+SpeedDialTriggerMode	type SpeedDialTriggerMode = "click" | "hover"
+SpinnerStrings	interface SpinnerStrings
+SpinnerStrings.label	readonly label: string
+SplitterController	interface SplitterController extends Controller<SplitterState>
+SplitterController.dragTo	dragTo(point: SplitterPoint, root: SplitterRect, direction?: SplitterDirection): void
+SplitterController.endDrag	endDrag(): void
+SplitterController.getHandleProps	getHandleProps(boundary: number): WeiDOMProps
+SplitterController.getPanelProps	getPanelProps(index: number): WeiDOMProps
+SplitterController.getRootProps	getRootProps(): WeiDOMProps
+SplitterController.getSizes	getSizes(): readonly number[]
+SplitterController.resize	resize(boundary: number, delta: number): void
+SplitterController.startDrag	startDrag(boundary: number, point: SplitterPoint, root: SplitterRect, direction?: SplitterDirection): void
+SplitterController.toggleCollapse	toggleCollapse(boundary: number): void
+SplitterDirection	type SplitterDirection = "ltr" | "rtl"
+SplitterOptions	interface SplitterOptions
+SplitterOptions.defaultSizes	defaultSizes?: Live<readonly number[] | undefined>
+SplitterOptions.direction	direction?: (element: unknown) => SplitterDirection
+SplitterOptions.id	id: string
+SplitterOptions.measure	measure?: (element: unknown) => SplitterRect | undefined
+SplitterOptions.onSizesChange	onSizesChange?: (sizes: readonly number[]) => void
+SplitterOptions.orientation	orientation?: Live<SplitterOrientation>
+SplitterOptions.panels	panels: () => readonly SplitterPanelConstraints[]
+SplitterOptions.sizes	sizes?: () => readonly number[] | undefined
+SplitterOrientation	type SplitterOrientation = "horizontal" | "vertical"
+SplitterPanelConstraints	interface SplitterPanelConstraints
+SplitterPanelConstraints.collapsedSize	collapsedSize?: number
+SplitterPanelConstraints.collapsible	collapsible?: boolean
+SplitterPanelConstraints.defaultSize	defaultSize?: number
+SplitterPanelConstraints.label	label?: string
+SplitterPanelConstraints.maxSize	maxSize: number
+SplitterPanelConstraints.minSize	minSize: number
+SplitterPoint	type SplitterPoint = Point
+SplitterRect	type SplitterRect = Rect
+SplitterState	interface SplitterState
+SplitterState.sizes	sizes: readonly number[]
+StandardSchemaV1	interface StandardSchemaV1<Input = unknown, Output = Input>
+StandardSchemaV1."~standard"	readonly "~standard": StandardSchemaV1.Props<Input, Output>
+StandardSchemaV1#2	namespace StandardSchemaV1
+StepperController	interface StepperController extends Controller<StepperState>
+StepperController.getActiveStep	getActiveStep(): number
+StepperController.getRootProps	getRootProps(): WeiDOMProps
+StepperController.getSeparatorProps	getSeparatorProps(index: number): WeiDOMProps
+StepperController.getStepProps	getStepProps(index: number, error?: boolean): WeiDOMProps
+StepperController.getStepState	getStepState(index: number, error?: boolean): StepperStepState
+StepperController.selectStep	selectStep(index: number): void
+StepperOptions	interface StepperOptions
+StepperOptions.activeStep	activeStep?: () => number | undefined
+StepperOptions.clickable	clickable?: boolean | (() => boolean)
+StepperOptions.defaultActiveStep	defaultActiveStep?: number
+StepperOptions.id	id: string
+StepperOptions.onActiveStepChange	onActiveStepChange?: (index: number) => void
+StepperOptions.orientation	orientation?: StepperOrientation | (() => StepperOrientation)
+StepperOrientation	type StepperOrientation = "horizontal" | "vertical"
+StepperState	interface StepperState
+StepperState.activeStep	activeStep: number
+StepperStepState	interface StepperStepState
+StepperStepState.active	active: boolean
+StepperStepState.completed	completed: boolean
+StoreListener	type StoreListener<T> = (state: Readonly<T>) => void
+StoreUpdater	type StoreUpdater<T> = T | ((previous: Readonly<T>) => T)
+SwipeDismissController	interface SwipeDismissController extends Controller<SwipeDismissState>
+SwipeDismissController.getSwipeProps	getSwipeProps(): WeiDOMProps
+SwipeDismissOptions	interface SwipeDismissOptions
+SwipeDismissOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+SwipeDismissOptions.enabled	enabled?: () => boolean
+SwipeDismissOptions.onDismiss	onDismiss: () => void
+SwipeDismissOptions.side	side: DrawerSide | (() => DrawerSide)
+SwipeDismissState	interface SwipeDismissState
+SwipeDismissState.offset	offset: number
+SwipePointerEvent	interface SwipePointerEvent extends WeiUIEvent
+SwipePointerEvent.button	button?: number
+SwipePointerEvent.clientX	clientX?: number
+SwipePointerEvent.clientY	clientY?: number
+SwipePointerEvent.pointerId	pointerId?: number
+SwipePointerEvent.pointerType	pointerType?: string
+SwipePointerEvent.timeStamp	timeStamp?: number
+TabKeyEvent	interface TabKeyEvent
+TabKeyEvent.defaultPrevented	defaultPrevented?: boolean
+TabKeyEvent.key	key?: string
+TabKeyEvent.preventDefault	preventDefault?(): void
+TabKeyEvent.shiftKey	shiftKey?: boolean
+TabKeyEvent.target	target?: unknown
+TabsActivationMode	type TabsActivationMode = "automatic" | "manual"
+TabsController	interface TabsController extends Controller<TabsState>
+TabsController.getContentProps	getContentProps(value: string): WeiDOMProps
+TabsController.getListProps	getListProps(list?: TabsListOptions): WeiDOMProps
+TabsController.getRootProps	getRootProps(): WeiDOMProps
+TabsController.getTriggerProps	getTriggerProps(value: string, disabled?: boolean, list?: TabsListOptions): WeiDOMProps
+TabsController.isSelected	isSelected(value: string): boolean
+TabsController.select	select(value: string): void
+TabsController.syncValue	syncValue(value: string): void
+TabsListOptions	interface TabsListOptions
+TabsListOptions.activationMode	activationMode?: TabsActivationMode
+TabsListOptions.loop	loop?: boolean
+TabsListOptions.orientation	orientation?: TabsOrientation
+TabsOptions	interface TabsOptions
+TabsOptions.activationMode	activationMode?: TabsActivationMode | (() => TabsActivationMode)
+TabsOptions.defaultValue	defaultValue?: string
+TabsOptions.id	id: string
+TabsOptions.loop	loop?: boolean | (() => boolean)
+TabsOptions.onValueChange	onValueChange?: (value: string) => void
+TabsOptions.orientation	orientation?: TabsOrientation | (() => TabsOrientation)
+TabsOptions.value	value?: () => string | undefined
+TabsOrientation	type TabsOrientation = "horizontal" | "vertical"
+TabsState	interface TabsState
+TabsState.value	value: string
+TextDirection	type TextDirection = "ltr" | "rtl"
+TextareaController	interface TextareaController extends Controller<TextareaState>
+TextareaController.fit	fit(metrics: TextareaMetrics): TextareaFit
+TextareaController.getCountProps	getCountProps(): WeiDOMProps
+TextareaController.getCountText	getCountText(): string
+TextareaController.getTextareaProps	getTextareaProps(): WeiDOMProps
+TextareaController.getValue	getValue(): string
+TextareaController.getWrapperProps	getWrapperProps(): WeiDOMProps
+TextareaController.isAutosize	isAutosize(): boolean
+TextareaController.isDisabled	isDisabled(): boolean
+TextareaController.isInvalid	isInvalid(): boolean
+TextareaController.setValue	setValue(value: string): void
+TextareaFit	interface TextareaFit
+TextareaFit.height	height: number
+TextareaFit.overflowY	overflowY: "auto" | "hidden"
+TextareaMetrics	interface TextareaMetrics
+TextareaMetrics.borderY	borderY: number
+TextareaMetrics.lineHeight	lineHeight: number
+TextareaMetrics.paddingY	paddingY: number
+TextareaMetrics.scrollHeight	scrollHeight: number
+TextareaOptions	interface TextareaOptions extends LocalizedOptions<TextareaStrings>
+TextareaOptions.autosize	autosize?: Live<boolean | undefined>
+TextareaOptions.defaultValue	defaultValue?: string
+TextareaOptions.describedBy	describedBy?: Live<string | undefined>
+TextareaOptions.disabled	disabled?: Live<boolean | undefined>
+TextareaOptions.field	field?: Live<FieldController | undefined>
+TextareaOptions.id	id?: Live<string | undefined>
+TextareaOptions.invalid	invalid?: Live<boolean | undefined>
+TextareaOptions.maxLength	maxLength?: Live<number | undefined>
+TextareaOptions.maxRows	maxRows?: Live<number>
+TextareaOptions.minRows	minRows?: Live<number>
+TextareaOptions.value	value?: () => string | undefined
+TextareaState	interface TextareaState
+TextareaState.value	value: string
+TextareaStrings	interface TextareaStrings
+TextareaStrings.count	readonly count: (length: number, max: number | undefined, format: WeiFormat) => string
+ToastAction	interface ToastAction
+ToastAction.label	label: string
+ToastAction.onClick	onClick: () => void
+ToastController	interface ToastController extends Controller<ToastState>
+ToastController.getActionProps	getActionProps(onAction: () => void): WeiDOMProps
+ToastController.getCloseProps	getCloseProps(): WeiDOMProps
+ToastController.getContentProps	getContentProps(): WeiDOMProps
+ToastController.getDescriptionProps	getDescriptionProps(): WeiDOMProps
+ToastController.getRootProps	getRootProps(placement: ToastPlacement): WeiDOMProps
+ToastController.getTitleProps	getTitleProps(): WeiDOMProps
+ToastController.pause	pause(): void
+ToastController.resume	resume(): void
+ToastController.start	start(duration?: number): void
+ToastController.stop	stop(): void
+ToastEntry	interface ToastEntry
+ToastEntry.duration	duration: number
+ToastEntry.id	id: string
+ToastInput	type ToastInput<Toast extends ToastEntry> = Omit<Toast, "id" | "duration"> & {…}
+ToastInput.duration	duration?: number
+ToastOptions	interface ToastOptions extends LocalizedOptions<ToastStrings>
+ToastOptions.duration	duration?: Live<number>
+ToastOptions.now	now?: () => number
+ToastOptions.onDismiss	onDismiss: () => void
+ToastOptions.reducedMotion	reducedMotion?: () => boolean
+ToastOptions.scheduler	scheduler?: Scheduler
+ToastOptions.urgent	urgent?: Live<boolean>
+ToastPlacement	interface ToastPlacement
+ToastPlacement.expanded	expanded: boolean
+ToastPlacement.index	index: number
+ToastPlacement.total	total: number
+ToastPosition	type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
+ToastPromiseMessages	interface ToastPromiseMessages<Value, Content = string>
+ToastPromiseMessages.error	error: Content | ((error: unknown) => Content)
+ToastPromiseMessages.loading	loading: Content
+ToastPromiseMessages.success	success: Content | ((value: Value) => Content)
+ToastQueue	interface ToastQueue<Toast extends ToastEntry = ToastEntry> extends Controller<ToastQueueState<Toast>>
+ToastQueue.add	add(toast: ToastInput<Toast>): string
+ToastQueue.dismiss	dismiss(id: string): void
+ToastQueue.dismissAfter	dismissAfter(id: string, ms: number): () => void
+ToastQueue.dismissAll	dismissAll(): void
+ToastQueue.getToasts	getToasts(): readonly Toast[]
+ToastQueue.update	update(id: string, patch: Partial<Omit<Toast, "id">>): void
+ToastQueueOptions	interface ToastQueueOptions
+ToastQueueOptions.defaultDuration	defaultDuration?: number
+ToastQueueOptions.idPrefix	idPrefix?: string
+ToastQueueOptions.limit	limit?: Live<number>
+ToastQueueOptions.scheduler	scheduler?: Scheduler
+ToastQueueState	interface ToastQueueState<Toast extends ToastEntry = ToastEntry>
+ToastQueueState.toasts	toasts: readonly Toast[]
+ToastState	interface ToastState
+ToastState.offset	offset: Point | null
+ToastState.paused	paused: boolean
+ToastStrings	interface ToastStrings
+ToastStrings.close	readonly close: string
+ToastStrings.region	readonly region: string
+ToastVariant	type ToastVariant = "default" | "success" | "destructive" | "warning" | "loading"
+ToasterController	interface ToasterController<Content = string> extends Controller<ToasterState<Content>>
+ToasterController.announce	announce(text: string): () => void
+ToasterController.dismiss	dismiss(id: string): void
+ToasterController.dismissalOf	dismissalOf(id: string): () => void
+ToasterController.getAnnouncerProps	getAnnouncerProps(): WeiDOMProps
+ToasterController.getPlacement	getPlacement(id: string): ToastPlacement
+ToasterController.getToasts	getToasts(): readonly PageToast<Content>[]
+ToasterController.getViewportProps	getViewportProps(): WeiDOMProps
+ToasterOptions	interface ToasterOptions extends LocalizedOptions<ToastStrings>
+ToasterOptions.position	position?: Live<ToastPosition>
+ToasterOptions.queue	queue?: ToastQueue<PageToast<unknown>>
+ToasterState	interface ToasterState<Content = string>
+ToasterState.announcement	announcement: string
+ToasterState.expanded	expanded: boolean
+ToasterState.toasts	toasts: readonly PageToast<Content>[]
+ToggleGroupController	interface ToggleGroupController extends Controller<ToggleGroupState>
+ToggleGroupController.getItemProps	getItemProps(value: string, disabled?: boolean): WeiDOMProps
+ToggleGroupController.getPressed	getPressed(): readonly string[]
+ToggleGroupController.getRootProps	getRootProps(): WeiDOMProps
+ToggleGroupController.getValue	getValue(): ToggleGroupValue
+ToggleGroupController.isPressed	isPressed(value: string): boolean
+ToggleGroupController.syncValue	syncValue(value: ToggleGroupValue): void
+ToggleGroupController.toggle	toggle(value: string): void
+ToggleGroupOptions	interface ToggleGroupOptions
+ToggleGroupOptions.defaultValue	defaultValue?: ToggleGroupValue
+ToggleGroupOptions.direction	direction?: (element: unknown) => "ltr" | "rtl"
+ToggleGroupOptions.disabled	disabled?: boolean | (() => boolean)
+ToggleGroupOptions.firstItem	firstItem?: () => string | undefined
+ToggleGroupOptions.id	id: string
+ToggleGroupOptions.label	label?: string | (() => string | undefined)
+ToggleGroupOptions.onValueChange	onValueChange?: (value: ToggleGroupValue) => void
+ToggleGroupOptions.orientation	orientation?: ToggleGroupOrientation | (() => ToggleGroupOrientation)
+ToggleGroupOptions.type	type?: ToggleGroupType | (() => ToggleGroupType)
+ToggleGroupOptions.value	value?: () => ToggleGroupValue | undefined
+ToggleGroupOrientation	type ToggleGroupOrientation = "horizontal" | "vertical"
+ToggleGroupState	interface ToggleGroupState
+ToggleGroupState.value	value: readonly string[]
+ToggleGroupType	type ToggleGroupType = "single" | "multiple"
+ToggleGroupValue	type ToggleGroupValue = string | readonly string[]
+TooltipController	interface TooltipController extends Controller<TooltipState>
+TooltipController.cancelPending	cancelPending(): void
+TooltipController.close	close(): void
+TooltipController.dismiss	dismiss(): void
+TooltipController.documentKeyDown	documentKeyDown(event: WeiUIEvent): void
+TooltipController.getArrowProps	getArrowProps(): WeiDOMProps
+TooltipController.getContentProps	getContentProps(): WeiDOMProps
+TooltipController.getRootProps	getRootProps(): WeiDOMProps
+TooltipController.getTriggerProps	getTriggerProps(trigger?: TooltipTriggerOptions): WeiDOMProps
+TooltipController.isOpen	isOpen(): boolean
+TooltipController.open	open(): void
+TooltipController.syncOpen	syncOpen(open: boolean): void
+TooltipGroup	interface TooltipGroup
+TooltipGroup.closed	closed(dismiss?: () => void): void
+TooltipGroup.openDelay	openDelay?(): number | undefined
+TooltipGroup.opened	opened(dismiss?: () => void): void
+TooltipGroup.skipsDelay	skipsDelay(): boolean
+TooltipGroupController	interface TooltipGroupController extends Controller<TooltipGroupState>, Required<TooltipGroup>
+TooltipGroupControllerOptions	interface TooltipGroupControllerOptions
+TooltipGroupControllerOptions.now	now?: () => number
+TooltipGroupControllerOptions.openDelay	openDelay?: Live<number>
+TooltipGroupControllerOptions.skipDelayDuration	skipDelayDuration?: Live<number>
+TooltipGroupOptions	interface TooltipGroupOptions
+TooltipGroupOptions.now	now?: () => number
+TooltipGroupOptions.openDelay	openDelay?: Live<number | undefined>
+TooltipGroupOptions.skipDelayDuration	skipDelayDuration?: Live<number>
+TooltipGroupState	interface TooltipGroupState
+TooltipGroupState.showing	showing: number
+TooltipOptions	interface TooltipOptions
+TooltipOptions.closeDelay	closeDelay?: Live<number>
+TooltipOptions.defaultOpen	defaultOpen?: boolean
+TooltipOptions.group	group?: TooltipGroup
+TooltipOptions.id	id: string
+TooltipOptions.onOpenChange	onOpenChange?: (open: boolean) => void
+TooltipOptions.open	open?: () => boolean | undefined
+TooltipOptions.openDelay	openDelay?: Live<number | undefined>
+TooltipOptions.scheduler	scheduler?: TooltipScheduler
+TooltipScheduler	type TooltipScheduler = Scheduler
+TooltipState	interface TooltipState extends DisclosureState
+TooltipTriggerOptions	interface TooltipTriggerOptions
+TooltipTriggerOptions.describedBy	describedBy?: string
+TransferChangeDetails	interface TransferChangeDetails<Item extends CollectionItem = CollectionItem>
+TransferChangeDetails.source	readonly source: Item[]
+TransferChangeDetails.target	readonly target: Item[]
+TransferController	interface TransferController<Item extends CollectionItem = CollectionItem> extends Controller<TransferState>
+TransferController.canMove	canMove(from: TransferSide, which: TransferMove): boolean
+TransferController.focusItem	focusItem(side: TransferSide, index: number): void
+TransferController.getAll	getAll(side: TransferSide): readonly Item[]
+TransferController.getCheckedState	getCheckedState(side: TransferSide): boolean | "mixed"
+TransferController.getControlsProps	getControlsProps(): WeiDOMProps
+TransferController.getCount	getCount(side: TransferSide): { checked: number; shown: number; }
+TransferController.getItemCheckboxProps	getItemCheckboxProps(side: TransferSide, index: number): WeiDOMProps
+TransferController.getItemProps	getItemProps(side: TransferSide, index: number): WeiDOMProps
+TransferController.getItems	getItems(side: TransferSide): readonly Item[]
+TransferController.getListProps	getListProps(side: TransferSide): WeiDOMProps
+TransferController.getMoveTriggerProps	getMoveTriggerProps(from: TransferSide, which: TransferMove): WeiDOMProps
+TransferController.getPanelProps	getPanelProps(side: TransferSide): WeiDOMProps
+TransferController.getRootProps	getRootProps(): WeiDOMProps
+TransferController.getSearchProps	getSearchProps(side: TransferSide): WeiDOMProps
+TransferController.getSelectAllProps	getSelectAllProps(side: TransferSide): WeiDOMProps
+TransferController.isChecked	isChecked(side: TransferSide, value: string): boolean
+TransferController.move	move(from: TransferSide, which: TransferMove): void
+TransferController.setAllChecked	setAllChecked(side: TransferSide, checked: boolean): void
+TransferController.setSearch	setSearch(side: TransferSide, search: string): void
+TransferController.toggle	toggle(side: TransferSide, value: string): void
+TransferMove	type TransferMove = "checked" | "all"
+TransferOptions	interface TransferOptions<Item extends CollectionItem = CollectionItem> extends LocalizedOptions<TransferStrings>
+TransferOptions.defaultTargetValues	defaultTargetValues?: readonly string[]
+TransferOptions.filter	filter?: () => ListboxFilter<Item> | undefined
+TransferOptions.id	id: string
+TransferOptions.onTargetValuesChange	onTargetValuesChange?: (values: string[], details: TransferChangeDetails<Item>) => void
+TransferOptions.sourceItems	sourceItems: Live<readonly Item[]>
+TransferOptions.sourceTitle	sourceTitle?: Live<string | undefined>
+TransferOptions.targetItems	targetItems?: Live<readonly Item[] | undefined>
+TransferOptions.targetTitle	targetTitle?: Live<string | undefined>
+TransferOptions.targetValues	targetValues?: () => readonly string[] | undefined
+TransferSide	type TransferSide = "source" | "target"
+TransferState	interface TransferState
+TransferState.checked	checked: Readonly<Record<TransferSide, readonly string[]>>
+TransferState.focused	focused: Readonly<Record<TransferSide, number>>
+TransferState.search	search: Readonly<Record<TransferSide, string>>
+TransferState.targetValues	targetValues: readonly string[]
+TransferStrings	interface TransferStrings
+TransferStrings.label	readonly label: string
+TransferStrings.moveAllToSource	readonly moveAllToSource: string
+TransferStrings.moveAllToTarget	readonly moveAllToTarget: string
+TransferStrings.moveSelectedToSource	readonly moveSelectedToSource: string
+TransferStrings.moveSelectedToTarget	readonly moveSelectedToTarget: string
+TransferStrings.search	readonly search: (title: string) => string
+TransferStrings.searchPlaceholder	readonly searchPlaceholder: string
+TransferStrings.selectAll	readonly selectAll: (title: string) => string
+TransferStrings.sourceList	readonly sourceList: string
+TransferStrings.sourceTitle	readonly sourceTitle: string
+TransferStrings.targetList	readonly targetList: string
+TransferStrings.targetTitle	readonly targetTitle: string
+TreeNode	interface TreeNode<Icon = unknown> extends TreeViewNode
+TreeNode.children	children?: readonly TreeNode<Icon>[]
+TreeNode.icon	icon?: Icon
+TreeViewCheckState	type TreeViewCheckState = "checked" | "unchecked" | "indeterminate"
+TreeViewController	interface TreeViewController<Node extends TreeViewNode = TreeViewNode> extends Controller<TreeViewState<Node>>
+TreeViewController.checkState	checkState(node: Node): TreeViewCheckState
+TreeViewController.childrenOf	childrenOf(node: Node): readonly Node[]
+TreeViewController.getBranchProps	getBranchProps(node: Node): WeiDOMProps
+TreeViewController.getCheckboxProps	getCheckboxProps(node: Node): WeiDOMProps
+TreeViewController.getIndicatorProps	getIndicatorProps(node: Node): WeiDOMProps
+TreeViewController.getItemProps	getItemProps(node: Node): WeiDOMProps
+TreeViewController.getNodes	getNodes(): readonly Node[]
+TreeViewController.getRootProps	getRootProps(): WeiDOMProps
+TreeViewController.getTriggerProps	getTriggerProps(node: Node, depth?: number): WeiDOMProps
+TreeViewController.isBranch	isBranch(node: Node): boolean
+TreeViewController.isExpanded	isExpanded(id: string): boolean
+TreeViewController.isLoading	isLoading(id: string): boolean
+TreeViewController.isSelected	isSelected(id: string): boolean
+TreeViewController.select	select(id: string): void
+TreeViewController.toggle	toggle(id: string): void
+TreeViewController.toggleCheck	toggleCheck(id: string): void
+TreeViewNode	interface TreeViewNode
+TreeViewNode.children	children?: readonly TreeViewNode[]
+TreeViewNode.disabled	disabled?: boolean
+TreeViewNode.hasChildren	hasChildren?: boolean
+TreeViewNode.id	id: string
+TreeViewNode.label	label: string
+TreeViewOptions	interface TreeViewOptions<Node extends TreeViewNode = TreeViewNode> extends LocalizedOptions<TreeViewStrings>
+TreeViewOptions.checkboxes	checkboxes?: Live<boolean>
+TreeViewOptions.defaultExpanded	defaultExpanded?: readonly string[]
+TreeViewOptions.defaultSelectedIds	defaultSelectedIds?: readonly string[]
+TreeViewOptions.expanded	expanded?: () => readonly string[] | undefined
+TreeViewOptions.id	id: string
+TreeViewOptions.label	label?: Live<string | undefined>
+TreeViewOptions.loadChildren	loadChildren?: (node: Node) => Promise<readonly Node[]> | undefined
+TreeViewOptions.nodes	nodes: Live<readonly Node[]>
+TreeViewOptions.onExpandedChange	onExpandedChange?: (expanded: readonly string[]) => void
+TreeViewOptions.onSelectedChange	onSelectedChange?: (id: string) => void
+TreeViewOptions.onSelectedIdsChange	onSelectedIdsChange?: (ids: readonly string[]) => void
+TreeViewOptions.selected	selected?: () => string | undefined
+TreeViewOptions.selectedIds	selectedIds?: () => readonly string[] | undefined
+TreeViewOptions.selectionMode	selectionMode?: Live<TreeViewSelectionMode>
+TreeViewSelectionMode	type TreeViewSelectionMode = "single" | "multiple"
+TreeViewState	interface TreeViewState<Node extends TreeViewNode = TreeViewNode>
+TreeViewState.expanded	expanded: ReadonlySet<string>
+TreeViewState.loaded	loaded: ReadonlyMap<string, readonly Node[]>
+TreeViewState.loading	loading: ReadonlySet<string>
+TreeViewState.selected	selected: ReadonlySet<string>
+TreeViewStrings	interface TreeViewStrings
+TreeViewStrings.check	readonly check: (label: string) => string
+TreeViewStrings.label	readonly label: string
+UnanchoredLayerOptions	type UnanchoredLayerOptions = Pick<LayerOptions, "modal" | "onDismiss" | "backdrop" | "within">
+UnanchoredOverlayOptions	interface UnanchoredOverlayOptions extends UnanchoredLayerOptions
+UnanchoredOverlayOptions.lockScroll	lockScroll?: boolean
+WeiAttributeValue	type WeiAttributeValue = string | number | boolean | null | undefined
+WeiCoreStrings	type WeiCoreStrings = Omit<WeiStrings, "ai">
+WeiDOMProps	interface WeiDOMProps
+WeiDOMProps.attributes	attributes?: Readonly<Record<string, WeiAttributeValue>>
+WeiDOMProps.defaultName	defaultName?: boolean
+WeiDOMProps.listeners	listeners?: Readonly<Record<string, WeiEventHandler>>
+WeiDOMProps.style	style?: Readonly<Record<string, WeiStyleValue>>
+WeiEventHandler	type WeiEventHandler = (event: WeiUIEvent) => void
+WeiFormat	interface WeiFormat
+WeiFormat.date	date(value: Date, options?: Intl.DateTimeFormatOptions): string
+WeiFormat.dateRange	dateRange(start: Date, end: Date, options?: Intl.DateTimeFormatOptions): string
+WeiFormat.dir	readonly dir: TextDirection
+WeiFormat.fileSize	fileSize(bytes: number): string
+WeiFormat.list	list(items: readonly string[], options?: Intl.ListFormatOptions): string
+WeiFormat.locale	readonly locale: string
+WeiFormat.number	number(value: number, options?: Intl.NumberFormatOptions): string
+WeiFormat.plural	plural(count: number, type?: Intl.PluralRuleType): PluralCategory
+WeiFramework	type WeiFramework = "react" | "vue" | "svelte" | "elements"
+WeiIds	interface WeiIds
+WeiIds.part	part(part: string, value?: string | number): string
+WeiIds.root	root: string
+WeiLocalePack	interface WeiLocalePack
+WeiLocalePack.dir	readonly dir: "ltr" | "rtl"
+WeiLocalePack.locale	readonly locale: string
+WeiLocalePack.strings	readonly strings: WeiStrings
+WeiStore	interface WeiStore<T>
+WeiStore.getState	getState(): Readonly<T>
+WeiStore.setState	setState(next: StoreUpdater<T>): void
+WeiStore.subscribe	subscribe(listener: StoreListener<T>): () => void
+WeiStringGroup	type WeiStringGroup = keyof WeiStrings
+WeiStrings	interface WeiStrings
+WeiStrings.ai	readonly ai: AiStrings
+WeiStrings.alert	readonly alert: AlertStrings
+WeiStrings.avatar	readonly avatar: AvatarStrings
+WeiStrings.bottomNav	readonly bottomNav: BottomNavStrings
+WeiStrings.breadcrumb	readonly breadcrumb: BreadcrumbStrings
+WeiStrings.calendar	readonly calendar: CalendarStrings
+WeiStrings.chart	readonly chart: ChartStrings
+WeiStrings.chip	readonly chip: ChipStrings
+WeiStrings.colorPicker	readonly colorPicker: ColorPickerStrings
+WeiStrings.combobox	readonly combobox: ComboboxStrings
+WeiStrings.commandPalette	readonly commandPalette: CommandPaletteStrings
+WeiStrings.dataTable	readonly dataTable: DataTableStrings
+WeiStrings.datePicker	readonly datePicker: DatePickerStrings
+WeiStrings.dialog	readonly dialog: DialogStrings
+WeiStrings.editor	readonly editor: EditorStrings
+WeiStrings.field	readonly field: FieldStrings
+WeiStrings.fileUpload	readonly fileUpload: FileUploadStrings
+WeiStrings.form	readonly form: FormStrings
+WeiStrings.input	readonly input: InputStrings
+WeiStrings.inputNumber	readonly inputNumber: InputNumberStrings
+WeiStrings.inputOTP	readonly inputOTP: InputOTPStrings
+WeiStrings.kbd	readonly kbd: KbdStrings
+WeiStrings.multiSelect	readonly multiSelect: MultiSelectStrings
+WeiStrings.pagination	readonly pagination: PaginationStrings
+WeiStrings.popover	readonly popover: PopoverStrings
+WeiStrings.progressBar	readonly progressBar: ProgressBarStrings
+WeiStrings.rating	readonly rating: RatingStrings
+WeiStrings.select	readonly select: SelectStrings
+WeiStrings.sidebar	readonly sidebar: SidebarStrings
+WeiStrings.slider	readonly slider: SliderStrings
+WeiStrings.speedDial	readonly speedDial: SpeedDialStrings
+WeiStrings.spinner	readonly spinner: SpinnerStrings
+WeiStrings.textarea	readonly textarea: TextareaStrings
+WeiStrings.toast	readonly toast: ToastStrings
+WeiStrings.transfer	readonly transfer: TransferStrings
+WeiStrings.treeView	readonly treeView: TreeViewStrings
+WeiStringsOverride	type WeiStringsOverride = { readonly [Group in WeiStringGroup]?: Partial<WeiStrings[Group]>; }
+WeiStyleValue	type WeiStyleValue = string | number | undefined
+WeiUIEvent	interface WeiUIEvent
+WeiUIEvent.currentTarget	currentTarget?: unknown
+WeiUIEvent.defaultPrevented	defaultPrevented?: boolean
+WeiUIEvent.key	key?: string
+WeiUIEvent.preventDefault	preventDefault?: () => void
+WeiUIEvent.target	target?: unknown
+alertStrings	const alertStrings: AlertStrings
+anatomy	const anatomy: {…}
+anatomy."code-block"	"code-block": ComponentAnatomy<"code-block", "root" | "header" | "language" | "copy" | "wrap" | "code" | "line">
+anatomy."color-picker"	"color-picker": ComponentAnatomy<"color-picker", "root" | "input" | "preview" | "area" | "areaThumb" | "slider" | "formatGroup" | "format" | "liveRegion" | "swatchGroup" | "swatch">
+anatomy."command-palette"	"command-palette": ComponentAnatomy<"command-palette", "root" | "item" | "input" | "empty" | "loading" | "overlay" | "list" | "group" | "groupLabel">
+anatomy."date-picker"	"date-picker": ComponentAnatomy<"date-picker", "root" | "trigger" | "content" | "input" | "hiddenInput" | "clear" | "presets" | "preset">
+anatomy."file-upload"	"file-upload": ComponentAnatomy<"file-upload", "root" | "item" | "input" | "list" | "dropzone" | "remove" | "progress" | "progress-bar" | "errors">
+anatomy."input-number"	"input-number": ComponentAnatomy<"input-number", "root" | "input" | "incrementTrigger" | "decrementTrigger">
+anatomy."input-otp"	"input-otp": ComponentAnatomy<"input-otp", "root" | "separator" | "slot">
+anatomy."message-feedback"	"message-feedback": ComponentAnatomy<"message-feedback", "root" | "up" | "down" | "form" | "reasonLabel" | "reasons" | "reason" | "comment" | "submit" | "thanks">
+anatomy."message-list"	"message-list": ComponentAnatomy<"message-list", "root" | "content" | "scroller" | "historyStatus" | "jumpToLatest">
+anatomy."multi-select"	"multi-select": ComponentAnatomy<"multi-select", "root" | "item" | "trigger" | "content" | "input" | "loading" | "groupLabel" | "selectAll" | "create" | "value" | "valueRemove">
+anatomy."prompt-attachments"	"prompt-attachments": ComponentAnatomy<"prompt-attachments", "item" | "input" | "list" | "pick" | "itemName" | "itemProgress" | "itemError" | "itemRetry" | "itemRemove" | "dropOverlay" | "rejections">
+anatomy."prompt-input"	"prompt-input": ComponentAnatomy<"prompt-input", "root" | "submit" | "textarea" | "hint" | "toolbar">
+anatomy."prompt-suggestions"	"prompt-suggestions": ComponentAnatomy<"prompt-suggestions", "root" | "item">
+anatomy."prompt-trigger"	"prompt-trigger": ComponentAnatomy<"prompt-trigger", "item" | "status" | "popup" | "listbox" | "itemLabel" | "itemDescription">
+anatomy."radio-group"	"radio-group": ComponentAnatomy<"radio-group", "root" | "item" | "label" | "description">
+anatomy."response-error"	"response-error": ComponentAnatomy<"response-error", "root" | "title" | "details" | "message" | "detailsTrigger" | "retry">
+anatomy."source-card"	"source-card": ComponentAnatomy<"source-card", "root" | "icon" | "title" | "newTab" | "host" | "kind">
+anatomy."speed-dial"	"speed-dial": ComponentAnatomy<"speed-dial", "root" | "trigger" | "action" | "menu">
+anatomy."streaming-text"	"streaming-text": ComponentAnatomy<"streaming-text", "root" | "newTab" | "host" | "block" | "link" | "image" | "caret">
+anatomy."task-list"	"task-list": ComponentAnatomy<"task-list", "root" | "item" | "header" | "list" | "progress" | "heading" | "itemIcon" | "itemStatus" | "itemTitle" | "itemDetail" | "sublist">
+anatomy."toggle-group"	"toggle-group": ComponentAnatomy<"toggle-group", "root" | "item">
+anatomy."tool-call"	"tool-call": ComponentAnatomy<"tool-call", "root" | "trigger" | "content" | "input" | "summary" | "status" | "name" | "statusIcon" | "inputLabel" | "inputValue" | "output" | "outputLabel" | "outputValue" | "truncated" | "showAll" | "approval">
+anatomy."tree-view"	"tree-view": ComponentAnatomy<"tree-view", "root" | "item" | "trigger" | "indicator" | "checkbox" | "branch">
+anatomy."usage-meter"	"usage-meter": ComponentAnatomy<"usage-meter", "root" | "label" | "value" | "track" | "bar" | "level">
+anatomy."working-status"	"working-status": ComponentAnatomy<"working-status", "root" | "status" | "elapsed" | "indicator">
+anatomy.accordion	accordion: ComponentAnatomy<"accordion", "root" | "item" | "trigger" | "content">
+anatomy.alert	alert: ComponentAnatomy<"alert", "root" | "icon" | "body" | "action" | "close">
+anatomy.autocomplete	autocomplete: ComponentAnatomy<"autocomplete", "root" | "item" | "trigger" | "content" | "input" | "clearTrigger" | "empty" | "loading" | "hiddenInput">
+anatomy.button	button: ComponentAnatomy<"button", "root">
+anatomy.calendar	calendar: ComponentAnatomy<"calendar", "root" | "header" | "previousTrigger" | "nextTrigger" | "title" | "monthSelect" | "yearSelect" | "grid" | "weekday" | "cell" | "day">
+anatomy.checkbox	checkbox: ComponentAnatomy<"checkbox", "root" | "hiddenInput" | "control" | "label" | "description" | "error">
+anatomy.citations	citations: ComponentAnatomy<"citations", "anchor" | "marker" | "preview" | "previewTitle" | "previewHost" | "previewSnippet" | "sources" | "sourcesHeading" | "sourcesList" | "source" | "sourceLink" | "sourceHost" | "sourceKind" | "newTab">
+anatomy.combobox	combobox: ComponentAnatomy<"combobox", "root" | "item" | "trigger" | "content" | "input" | "clearTrigger" | "empty" | "loading" | "hiddenInput">
+anatomy.confirmation	confirmation: ComponentAnatomy<"confirmation", "root" | "title" | "description" | "warning" | "details" | "actions" | "deny" | "edit" | "approve" | "editor" | "result">
+anatomy.dialog	dialog: ComponentAnatomy<"dialog", "root" | "trigger" | "content" | "close" | "title" | "description" | "overlay">
+anatomy.disclosure	disclosure: ComponentAnatomy<"disclosure", "root" | "trigger" | "content">
+anatomy.drawer	drawer: ComponentAnatomy<"drawer", "root" | "trigger" | "content" | "close" | "overlay">
+anatomy.field	field: ComponentAnatomy<"field", "root" | "control" | "label" | "description" | "error" | "required" | "success" | "validating">
+anatomy.form	form: ComponentAnatomy<"form", "root" | "summary" | "summaryTitle" | "summaryLink" | "status">
+anatomy.input	input: ComponentAnatomy<"input", "input" | "group" | "clear" | "reveal" | "count">
+anatomy.menu	menu: ComponentAnatomy<"menu", "root" | "item" | "trigger" | "content" | "label" | "group" | "separator" | "itemIndicator">
+anatomy.message	message: ComponentAnatomy<"message", "root" | "body" | "actions" | "status" | "author" | "avatar" | "time">
+anatomy.pagination	pagination: ComponentAnatomy<"pagination", "root" | "item" | "first" | "previous" | "next" | "last" | "ellipsis" | "pageSizeSelect" | "jumpInput">
+anatomy.popover	popover: ComponentAnatomy<"popover", "root" | "trigger" | "content" | "close" | "arrow">
+anatomy.rating	rating: ComponentAnatomy<"rating", "root" | "item">
+anatomy.reasoning	reasoning: ComponentAnatomy<"reasoning", "root" | "trigger" | "content" | "elapsed" | "redacted">
+anatomy.select	select: ComponentAnatomy<"select", "root" | "item" | "trigger" | "content" | "hiddenInput">
+anatomy.sidebar	sidebar: ComponentAnatomy<"sidebar", "root" | "item" | "trigger" | "content" | "header" | "group" | "groupLabel" | "footer" | "submenu" | "submenuTrigger" | "submenuIndicator" | "submenuContent">
+anatomy.slider	slider: ComponentAnatomy<"slider", "root" | "hiddenInput" | "track" | "range" | "thumb" | "tooltip" | "mark">
+anatomy.splitter	splitter: ComponentAnatomy<"splitter", "root" | "panel" | "handle">
+anatomy.stepper	stepper: ComponentAnatomy<"stepper", "root" | "separator" | "step">
+anatomy.switch	switch: ComponentAnatomy<"switch", "root" | "hiddenInput" | "control" | "label" | "description" | "error">
+anatomy.tabs	tabs: ComponentAnatomy<"tabs", "root" | "trigger" | "content" | "list">
+anatomy.textarea	textarea: ComponentAnatomy<"textarea", "count" | "textarea" | "wrapper">
+anatomy.toast	toast: ComponentAnatomy<"toast", "root" | "content" | "action" | "close" | "title" | "description" | "announcer" | "viewport">
+anatomy.tooltip	tooltip: ComponentAnatomy<"tooltip", "root" | "trigger" | "content" | "arrow">
+anatomy.transfer	transfer: ComponentAnatomy<"transfer", "root" | "item" | "source" | "list" | "selectAll" | "target" | "search" | "itemCheckbox" | "controls" | "moveTrigger">
+announceFormValue	function announceFormValue(input: unknown): void
+announceOnPage	function announceOnPage(document: Document, text: string, priority?: LivePriority): void
+ariaKeyShortcuts	function ariaKeyShortcuts(shortcut: string, platform: ShortcutPlatform): string
+avatarStrings	const avatarStrings: AvatarStrings
+bottomNavStrings	const bottomNavStrings: BottomNavStrings
+breadcrumbStrings	const breadcrumbStrings: BreadcrumbStrings
+calendarStrings	const calendarStrings: CalendarStrings
+chartStrings	const chartStrings: ChartStrings
+checkAccessibleName	function checkAccessibleName(element: Element, component: string): void
+checkControlLabel	function checkControlLabel(element: Element, component: string): void
+checkOverlayName	function checkOverlayName(element: Element, component: string, titlePart?: string): void
+checkTooltipTrigger	function checkTooltipTrigger(element: Element): void
+chipStrings	const chipStrings: ChipStrings
+collapseTrail	function collapseTrail(kinds: readonly string[], maxItems: number | undefined): (number | "ellipsis")[] | undefined
+collectItems	function collectItems(listbox: Element | null | undefined, component: string, itemOf: (element: Element) => CollectionItem | undefined): CollectionItem[]
+colorPickerStrings	const colorPickerStrings: ColorPickerStrings
+comboboxStrings	const comboboxStrings: ComboboxStrings
+commandContains	function commandContains<Item extends CommandPaletteItem>(items: readonly Item[], query: string): readonly Item[]
+commandPaletteStrings	const commandPaletteStrings: CommandPaletteStrings
+componentRegistry	const componentRegistry: readonly ComponentRegistryEntry[]
+computeFloatingPosition	function computeFloatingPosition(anchor: RectLike, floating: SizeLike, options?: PositioningOptions): FloatingPosition
+configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
+constraintMessage	function constraintMessage(control: ControlLike, strings: FormStrings, format: Parameters<FormStrings["summary"]>[1]): string | undefined
+controlOf	function controlOf(content: Element): Element | null
+coreStrings	const coreStrings: WeiCoreStrings
+createAccordionController	function createAccordionController(options: AccordionOptions): AccordionController
+createAlertController	function createAlertController(options?: AlertOptions): AlertController
+createAnatomy	function createAnatomy<const Name extends string, const Parts extends readonly string[]>(name: Name, parts: Parts): ComponentAnatomy<Name, Parts[number]>
+createAutocompleteController	function createAutocompleteController(options: AutocompleteOptions): AutocompleteController
+createCalendarController	function createCalendarController(options: CalendarOptions): CalendarController
+createCheckboxController	function createCheckboxController(options: Omit<ChoiceOptions, "component">): ChoiceController
+createChoiceController	function createChoiceController(options: ChoiceOptions): ChoiceController
+createCollection	function createCollection(initial?: readonly CollectionItem[]): CollectionStore
+createColorPickerController	function createColorPickerController(options: ColorPickerOptions): ColorPickerController
+createComboboxController	function createComboboxController(options: ComboboxOptions): ComboboxController
+createCommandPaletteController	function createCommandPaletteController<Item extends CommandPaletteItem>(options: CommandPaletteOptions<Item>): CommandPaletteController<Item>
+createDatePickerController	function createDatePickerController(options: DatePickerOptions): DatePickerController
+createDialogController	function createDialogController(options: DialogOptions): DialogController
+createDisclosureController	function createDisclosureController(options: DisclosureOptions): DisclosureController
+createDrawerController	function createDrawerController(options: DrawerOptions): DrawerController
+createFieldController	function createFieldController(options: FieldOptions): FieldController
+createFileUploadController	function createFileUploadController<Item extends FileInfo = FileInfo>(options?: FileUploadOptions<Item>): FileUploadController<Item>
+createFormValidationController	function createFormValidationController<Output = FormValues>(options: FormValidationOptions<Output>): FormValidationController<Output>
+createFormat	function createFormat(locale: string): WeiFormat
+createHiddenFormControl	function createHiddenFormControl(options: HiddenFormControlOptions): WeiDOMProps
+createIds	function createIds(component: string, providedId: string): WeiIds
+createInputController	function createInputController(options?: InputOptions): InputController
+createInputNumberController	function createInputNumberController(options: InputNumberOptions): InputNumberController
+createInputOTPController	function createInputOTPController(options?: InputOTPOptions): InputOTPController
+createItemMatcher	function createItemMatcher<Item extends CollectionItem>(): (items: readonly Item[], inputValue: string, filter: ListboxFilter<Item> | undefined) => readonly Item[]
+createLiveText	function createLiveText(region: LiveRegionElement, options?: LiveTextOptions): LiveText
+createMenuController	function createMenuController(options: MenuOptions): MenuController
+createMultiSelectController	function createMultiSelectController<Item extends CollectionItem>(options: MultiSelectOptions<Item>): MultiSelectController<Item>
+createPaginationController	function createPaginationController(options: PaginationOptions): PaginationController
+createPopoverController	function createPopoverController(options: PopoverOptions): PopoverController
+createRadioGroupController	function createRadioGroupController(options: RadioGroupOptions): RadioGroupController
+createRatingController	function createRatingController(options: RatingOptions): RatingController
+createSelectController	function createSelectController(options: SelectOptions): SelectController
+createSidebarController	function createSidebarController(options: SidebarOptions): SidebarController
+createSidebarSubmenuController	function createSidebarSubmenuController(options: SidebarSubmenuOptions): SidebarSubmenuController
+createSliderController	function createSliderController<Value extends SliderValue = SliderValue>(options: SliderOptions<Value>): SliderController<Value>
+createSpeedDialController	function createSpeedDialController(options: SpeedDialOptions): SpeedDialController
+createSplitterController	function createSplitterController(options: SplitterOptions): SplitterController
+createStepperController	function createStepperController(options: StepperOptions): StepperController
+createStore	function createStore<T>(initialState: T): WeiStore<T>
+createSwipeDismissController	function createSwipeDismissController(options: SwipeDismissOptions): SwipeDismissController
+createSwitchController	function createSwitchController(options: Omit<ChoiceOptions, "component">): ChoiceController
+createTabsController	function createTabsController(options: TabsOptions): TabsController
+createTextareaController	function createTextareaController(options?: TextareaOptions): TextareaController
+createToastController	function createToastController(options: ToastOptions): ToastController
+createToastQueue	function createToastQueue<Toast extends ToastEntry = ToastEntry>(options?: ToastQueueOptions): ToastQueue<Toast>
+createToasterController	function createToasterController<Content = string>(options?: ToasterOptions): ToasterController<Content>
+createToggleGroupController	function createToggleGroupController(options: ToggleGroupOptions): ToggleGroupController
+createTooltipController	function createTooltipController(options: TooltipOptions): TooltipController
+createTooltipGroup	function createTooltipGroup(options?: TooltipGroupOptions): TooltipGroup
+createTooltipGroupController	function createTooltipGroupController(options?: TooltipGroupControllerOptions): TooltipGroupController
+createTransferController	function createTransferController<Item extends CollectionItem>(options: TransferOptions<Item>): TransferController<Item>
+createTreeViewController	function createTreeViewController<Node extends TreeViewNode = TreeViewNode>(options: TreeViewOptions<Node>): TreeViewController<Node>
+cssLength	function cssLength(value: string | number | null | undefined): string | undefined
+cssValue	function cssValue(value: string | null | undefined): string | undefined
+dataTableStrings	const dataTableStrings: DataTableStrings
+datePickerStrings	const datePickerStrings: DatePickerStrings
+describeDiagnostic	function describeDiagnostic(what: string, fix: string): string
+diagnosePart	function diagnosePart(element: Element, checks: PartChecks): void
+diagnosticDocsPath	function diagnosticDocsPath(code: DiagnosticCode): string
+diagnosticEnabled	function diagnosticEnabled(code: DiagnosticCode): boolean
+dialogStrings	const dialogStrings: DialogStrings
+directionOf	function directionOf(locale: string): TextDirection
+editorStrings	const editorStrings: EditorStrings
+enStrings	const enStrings: WeiStrings
+enterOverlay	function enterOverlay(document: Document, options: OverlayEntryOptions): OverlayEntry
+fieldControlProps	function fieldControlProps(field: FieldController | undefined, own: FieldControlOptions): WeiDOMProps
+fieldDescribedBy	function fieldDescribedBy(field: FieldDescribing | null, existing: string | undefined): string | undefined
+fieldStrings	const fieldStrings: FieldStrings
+fieldValidityProps	function fieldValidityProps(props: WeiDOMProps, field: FieldController | null | undefined, invalid?: boolean): WeiDOMProps
+fileNames	function fileNames(files: readonly FileInfo[]): string[]
+fileUploadStrings	const fileUploadStrings: FileUploadStrings
+flagOf	function flagOf(given: boolean | string | null | undefined): boolean | undefined
+focusClosestOnRemoval	function focusClosestOnRemoval(element: HTMLElement | null | undefined, selector: string): () => void
+focusFirst	function focusFirst(targets: readonly FocusTarget[], preventScroll?: boolean): boolean
+focusFormControl	function focusFormControl(element: unknown): boolean
+focusOrigin	function focusOrigin(content: Element | null | undefined): HTMLElement | null
+focusPart	function focusPart(root: Element | null | undefined, component: string, part: string): void
+focusableElements	function focusableElements(container: Element | null | undefined): HTMLElement[]
+formControlName	function formControlName(control: unknown): string | undefined
+formControlOf	function formControlOf(event: { target?: unknown; relatedTarget?: unknown; type?: string; }, scope?: unknown): unknown
+formControlTarget	function formControlTarget(control: unknown): unknown
+formFieldInvalid	function formFieldInvalid(form: Pick<FormValidationController<unknown>, "getFieldError"> | null | undefined, name: string | undefined): boolean
+formOf	function formOf(element: Element | null | undefined, form?: string): HTMLFormElement | null
+formStrings	const formStrings: FormStrings
+formValueText	function formValueText(value: unknown): string
+formatColor	function formatColor(hex: string, alpha: number, format: ColorPickerFormat, withAlpha: boolean): string
+formatFor	function formatFor(locale: string): WeiFormat
+formatShortcut	function formatShortcut(shortcut: string, platform: ShortcutPlatform, strings?: KbdStrings, format?: WeiFormat): ShortcutDisplay
+getComponentMetadata	function getComponentMetadata(name: string): ComponentRegistryEntry | undefined
+gridLine	function gridLine(line: string | null | undefined, span: number | null | undefined, area?: string | null): string | undefined
+gridTracks	function gridTracks(template: string | null | undefined, count: number | null | undefined): string | undefined
+hasAccessibleName	function hasAccessibleName(element: Element): boolean
+hasControlLabel	function hasControlLabel(element: Element): boolean
+hexToHsv	function hexToHsv(hex: string): HsvColor | undefined
+hexToRgb	function hexToRgb(hex: string): [ number, number, number ] | undefined
+hsvToHex	function hsvToHex(h: number, s: number, v: number): string
+inGroupOrder	function inGroupOrder<Item extends CollectionItem>(items: readonly Item[]): Item[]
+initialsOf	function initialsOf(name: string | null | undefined): string
+inputNumberStrings	const inputNumberStrings: InputNumberStrings
+inputOTPStrings	const inputOTPStrings: InputOTPStrings
+inputPurposeAttributes	function inputPurposeAttributes(purpose: InputPurpose): Readonly<Record<string, WeiAttributeValue>>
+inputStrings	const inputStrings: InputStrings
+invariant	function invariant(condition: unknown, code: DiagnosticCode, message: string): asserts condition
+isColorInput	function isColorInput(value: string): boolean
+isExternalHref	function isExternalHref(href: string | null | undefined): boolean
+isFormValuePresent	function isFormValuePresent(value: unknown): boolean
+isHexColor	function isHexColor(value: string): boolean
+isKeyboardFocusable	function isKeyboardFocusable(element: Element): boolean
+isOklchColor	function isOklchColor(value: string): boolean
+isPartElement	function isPartElement(value: unknown): value is PartElement
+isProduction	function isProduction(): boolean
+isShortcutDefinition	function isShortcutDefinition(shortcut: string | undefined): boolean
+isStandardSchema	function isStandardSchema(value: unknown): value is StandardSchemaV1
+issueName	function issueName(issue: StandardSchemaV1.Issue): string | undefined
+kbdStrings	const kbdStrings: KbdStrings
+keyedEntries	function keyedEntries<Item extends object>(list: readonly Item[]): KeyedEntry<Item>[]
+labelContains	function labelContains(inputValue: string, item: CollectionItem): boolean
+labelOf	function labelOf(control: unknown): ControlLabel
+layerSupport	function layerSupport(node: unknown): LayerSupport
+leaveElement	function leaveElement(element: Element, direction: "before" | "after"): void
+listComponentsForFramework	function listComponentsForFramework(framework: WeiFramework): readonly ComponentRegistryEntry[]
+listboxName	function listboxName(content: ListboxContentOptions, control: string): { "aria-labelledby"?: string; "aria-label"?: string; }
+localized	function localized<Strings extends object>(defaults: Strings, options: LocalizedOptions<Strings>): Localized<Strings>
+localizedStrings	function localizedStrings<Strings extends object>(defaults: Strings, options: LocalizedOptions<Strings>): Omit<Localized<Strings>, "format">
+lockPageScroll	function lockPageScroll(document: Document): () => void
+matchesAccept	function matchesAccept(file: FileInfo, accept: string): boolean
+matchesShortcut	function matchesShortcut(shortcut: string, event: WeiUIEvent, platform?: ShortcutPlatform): boolean
+measureElement	function measureElement(element: unknown): { left: number; top: number; width: number; height: number; } | undefined
+mergeDOMProps	function mergeDOMProps(...items: readonly WeiDOMProps[]): WeiDOMProps
+mergeStrings	function mergeStrings(base: WeiStrings, override: WeiStringsOverride | undefined): WeiStrings
+mergeStrings#2	function mergeStrings(base: WeiStringsOverride | undefined, override: WeiStringsOverride | undefined): WeiStringsOverride | undefined
+messageOf	function messageOf(given: boolean | string | null | undefined): string | undefined
+moveFocusByKey	function moveFocusByKey<Target extends FocusTarget>(event: FocusKeyEvent & { target?: unknown; }, targets: readonly Target[], options?: "horizontal" | "vertical" | MoveFocusOptions): Target | undefined
+multiSelectStrings	const multiSelectStrings: MultiSelectStrings
+nameColorOf	function nameColorOf(name: string): NameColor
+nextFocusIndex	function nextFocusIndex(current: number, count: number, direction: 1 | -1, loop?: boolean): number
+notePresses	function notePresses(document?: Document | null | undefined): () => void
+numberInputMode	function numberInputMode(step: number, formatOptions: Intl.NumberFormatOptions | undefined, locale: string): "numeric" | "decimal"
+openLayer	function openLayer(content: HTMLElement, options?: LayerOptions): Layer
+openOverlays	function openOverlays(document: Document): readonly OverlayEntry[]
+openUnanchoredLayer	function openUnanchoredLayer(content: HTMLElement, options?: UnanchoredLayerOptions): Layer
+outsideRootMessage	function outsideRootMessage(root: string, part: string | undefined, pkg: string): string
+overlayContainer	function overlayContainer(owner: Element | null | undefined): Element | null
+overlayContaining	function overlayContaining(document: Document, node: unknown): OverlayEntry | undefined
+ownParts	function ownParts(root: PartElement, component: string, part: string, filter?: string): PartElement[]
+paginationStrings	const paginationStrings: PaginationStrings
+parseColor	function parseColor(value: string): { hex: string; alpha?: number; } | undefined
+parseShortcut	function parseShortcut(shortcut: string): ParsedShortcut
+partSelector	function partSelector(component: string, part: string): string
+physicalSide	function physicalSide(side: FloatingSide, rtl?: boolean): FloatingPlacement["side"]
+placeFloating	function placeFloating(anchor: RectLike, floating: SizeLike, options: FloatingPlacementOptions): FloatingPlacement
+popoverStrings	const popoverStrings: PopoverStrings
+positionArea	function positionArea(side: FloatingSide, align: FloatingAlign): string
+preparePageAnnouncer	function preparePageAnnouncer(document: Document): () => void
+pressedOutside	function pressedOutside(event: PressLike, regions: readonly (Element | null | undefined)[]): boolean
+progressBarStrings	const progressBarStrings: ProgressBarStrings
+purposeOfType	function purposeOfType(type: string | undefined): InputPurpose
+ratingStrings	const ratingStrings: RatingStrings
+readDirection	function readDirection(element: unknown): "ltr" | "rtl"
+readFormValues	function readFormValues(form: unknown, submitter?: unknown): FormValues
+registerUniqueValue	function registerUniqueValue(group: object, component: string, item: string, value: string): () => void
+removeKeepingFocus	function removeKeepingFocus(element: Element | null | undefined, remove: () => void): void
+resetChoiceInput	function resetChoiceInput(reset: () => void, isChecked: () => boolean, isIndeterminate: () => boolean, element: ChoiceInputElement | HTMLElement | null | undefined): void
+resetDiagnostics	function resetDiagnostics(): void
+resolveStrings	function resolveStrings<Strings extends object>(defaults: Strings, given: Partial<Strings> | undefined): Strings
+returnFocus	function returnFocus(popup: Element | null | undefined, to: { focus(options?: { preventScroll?: boolean; }): void; } | null | undefined, onlyWhenLost?: boolean): boolean
+rgbToHsl	function rgbToHsl(r: number, g: number, b: number): [ number, number, number ]
+sameCollectionItems	function sameCollectionItems(left: readonly CollectionItem[], right: readonly CollectionItem[]): boolean
+sayInRegion	function sayInRegion(region: LiveRegionElement | null | undefined, text: string): () => void
+selectStrings	const selectStrings: SelectStrings
+semanticPart	function semanticPart(component: string, part: string, options?: SemanticPartOptions): Record<string, WeiAttributeValue>
+showOverlay	function showOverlay(content: HTMLElement, options?: OverlayOptions): () => void
+showUnanchoredOverlay	function showUnanchoredOverlay(content: HTMLElement, options?: UnanchoredOverlayOptions): () => void
+sidebarStrings	const sidebarStrings: SidebarStrings
+sliderStrings	const sliderStrings: SliderStrings
+speedDialMenuSide	function speedDialMenuSide(direction: SpeedDialDirection): FloatingSide
+speedDialStrings	const speedDialStrings: SpeedDialStrings
+spinnerStrings	const spinnerStrings: SpinnerStrings
+stepListboxHighlight	function stepListboxHighlight(items: readonly CollectionItem[], from: number, direction: 1 | -1, loop?: boolean): number
+storedRecent	function storedRecent(key: string): CommandPaletteRecent
+tabStopBeside	function tabStopBeside(element: Element): HTMLElement | null
+textContentOf	function textContentOf(element: { textContent: string | null; } | null | undefined): string
+textValueOf	const textValueOf: (target: unknown) => string | undefined
+textareaStrings	const textareaStrings: TextareaStrings
+toast	const toast: ShowToast<unknown>
+toastQueue	const toastQueue: ToastQueue<PageToast<unknown>>
+toastStrings	const toastStrings: ToastStrings
+toastWords	function toastWords(toast: unknown): string
+trailEllipsisAfter	function trailEllipsisAfter(kinds: readonly string[], at: number, maxItems: number | undefined): boolean
+trailShows	function trailShows(kinds: readonly string[], at: number, maxItems: number | undefined): boolean
+transferStrings	const transferStrings: TransferStrings
+trapFocus	function trapFocus(event: TabKeyEvent, container: Element | null | undefined): boolean
+trapTabKey	function trapTabKey(event: FocusKeyEvent, targets: readonly FocusTarget[], activeIndex: number): number
+treeViewStrings	const treeViewStrings: TreeViewStrings
+warnDuplicate	function warnDuplicate(component: string, item: string, value: string): void
+warnDuplicates	function warnDuplicates(component: string, item: string, values: Iterable<string>): void
+warnOnce	function warnOnce(code: DiagnosticCode, message: string): void
+warnUnnamedOverlay	function warnUnnamedOverlay(component: string, titlePart?: string): void
+watchChoiceReset	function watchChoiceReset(controller: ChoiceController, input: ChoiceInputElement | null | undefined): () => void
+watchFormReset	function watchFormReset(element: Element | null | undefined, onReset: (event: Event) => void, form?: string): () => void
+watchOutsidePress	function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void
+internal:AiStrings	as in core/ai.sig.txt
+internal:ControlLike	interface ControlLike
+internal:ControlLike.checked	checked?: boolean
+internal:ControlLike.disabled	disabled?: boolean
+internal:ControlLike.files	files?: ArrayLike<unknown> | null
+internal:ControlLike.focus	focus?: (options?: { preventScroll?: boolean; }) => void
+internal:ControlLike.form	form?: FormLike | null
+internal:ControlLike.getAttribute	getAttribute?: (name: string) => string | null
+internal:ControlLike.id	id?: string
+internal:ControlLike.max	max?: string
+internal:ControlLike.maxLength	maxLength?: number
+internal:ControlLike.min	min?: string
+internal:ControlLike.minLength	minLength?: number
+internal:ControlLike.multiple	multiple?: boolean
+internal:ControlLike.name	name?: string
+internal:ControlLike.selectedOptions	selectedOptions?: ArrayLike<{ value: string; }>
+internal:ControlLike.type	type?: string
+internal:ControlLike.validationMessage	validationMessage?: string
+internal:ControlLike.validity	validity?: Partial<Record<keyof ValidityState, boolean>>
+internal:ControlLike.value	value?: unknown
+internal:ControlLike.willValidate	willValidate?: boolean
+internal:EnvironmentFacts	as in core/environment.sig.txt
+internal:FailureResult	interface FailureResult
+internal:FailureResult.issues	readonly issues: ReadonlyArray<Issue>
+internal:Issue	interface Issue
+internal:Issue.message	readonly message: string
+internal:Issue.path	readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined
+internal:Live	as in core/ai.sig.txt
+internal:Options	interface Options
+internal:Options.libraryOptions	readonly libraryOptions?: Record<string, unknown> | undefined
+internal:PathSegment	interface PathSegment
+internal:PathSegment.key	readonly key: PropertyKey
+internal:Point	interface Point
+internal:Point.x	x: number
+internal:Point.y	y: number
+internal:PressLike	interface PressLike
+internal:PressLike.clientX	clientX?: unknown
+internal:PressLike.clientY	clientY?: unknown
+internal:PressLike.target	target?: unknown
+internal:Props	interface Props<Input = unknown, Output = Input>
+internal:Props.types	readonly types?: Types<Input, Output> | undefined
+internal:Props.validate	readonly validate: (value: unknown, options?: Options | undefined) => Result<Output> | Promise<Result<Output>>
+internal:Props.vendor	readonly vendor: string
+internal:Props.version	readonly version: 1
+internal:Rect	interface Rect
+internal:Rect.height	height: number
+internal:Rect.left	left: number
+internal:Rect.top	top: number
+internal:Rect.width	width: number
+internal:Result	type internal:Result<Output> = SuccessResult<Output> | FailureResult
+internal:Scheduler	as in core/ai.sig.txt
+internal:SuccessResult	interface SuccessResult<Output>
+internal:SuccessResult.issues	readonly issues?: undefined
+internal:SuccessResult.value	readonly value: Output
+internal:Types	interface Types<Input = unknown, Output = Input>
+internal:Types.input	readonly input: Input
+internal:Types.output	readonly output: Output
+internal:FormLike	interface FormLike
+internal:FormLike.elements	elements: ArrayLike<ControlLike>
+internal:FormLike.requestSubmit	requestSubmit?: (submitter?: unknown) => void
+internal:FormLike.submit	submit?: () => void

@@ -1,0 +1,18 @@
+WuiPaginationElement	class WuiPaginationElement extends WuiElement<WuiPaginationEventMap>
+WuiPaginationElement.family	static readonly family: Family
+WuiPaginationElement.jumpInput	jumpInput: boolean
+WuiPaginationElement.page	page: number
+WuiPaginationElement.pageSize	pageSize: number
+WuiPaginationElement.pageSizeOptions	pageSizeOptions: number[] | undefined
+WuiPaginationElement.showFirstLast	showFirstLast: boolean
+WuiPaginationElement.showTotal	showTotal: boolean
+WuiPaginationElement.siblingCount	siblingCount: number
+WuiPaginationElement.size	size: "sm" | "md" | "lg"
+WuiPaginationElement.total	total: number | undefined
+WuiPaginationElement.totalPages	totalPages: number
+WuiPaginationEventMap	interface WuiPaginationEventMap extends HTMLElementEventMap
+WuiPaginationEventMap."page-change"	"page-change": CustomEvent<number>
+WuiPaginationEventMap."page-size-change"	"page-size-change": CustomEvent<number>
+definePagination	function definePagination(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

@@ -1,0 +1,23 @@
+WuiFileUploadElement	class WuiFileUploadElement extends WuiElement<WuiFileUploadEventMap>
+WuiFileUploadElement.accept	accept: string | undefined
+WuiFileUploadElement.disabled	disabled: boolean
+WuiFileUploadElement.family	static readonly family: Family
+WuiFileUploadElement.files	files: readonly File[]
+WuiFileUploadElement.form	form: string | undefined
+WuiFileUploadElement.hint	hint: string | undefined
+WuiFileUploadElement.label	label: string | undefined
+WuiFileUploadElement.maxFiles	maxFiles: number | undefined
+WuiFileUploadElement.maxSize	maxSize: number | undefined
+WuiFileUploadElement.multiple	multiple: boolean
+WuiFileUploadElement.name	name: string | undefined
+WuiFileUploadElement.onError	onError: ((rejection: FileRejection<File>) => void) | undefined
+WuiFileUploadElement.onFilesAdd	onFilesAdd: ((accepted: File[], details: { rejections: readonly FileRejection<File>[]; }) => void) | undefined
+WuiFileUploadElement.progress	progress: Readonly<Record<string, number>> | undefined
+WuiFileUploadElement.required	required: boolean
+WuiFileUploadElement.thumbnails	thumbnails: boolean
+WuiFileUploadEventMap	interface WuiFileUploadEventMap extends HTMLElementEventMap
+WuiFileUploadEventMap."files-change"	"files-change": CustomEvent<readonly File[]>
+defineFileUpload	function defineFileUpload(): void
+internal:Family	as in elements/index.sig.txt
+internal:FileRejection	as in core/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

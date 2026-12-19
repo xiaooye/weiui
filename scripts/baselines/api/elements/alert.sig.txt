@@ -1,0 +1,10 @@
+WuiAlertElement	class WuiAlertElement extends WuiElement<WuiAlertEventMap>
+WuiAlertElement.color	color: AlertVariant
+WuiAlertElement.dismissible	dismissible: boolean
+WuiAlertElement.family	static readonly family: Family
+WuiAlertEventMap	interface WuiAlertEventMap extends HTMLElementEventMap
+WuiAlertEventMap.dismiss	dismiss: CustomEvent<unknown>
+defineAlert	function defineAlert(): void
+internal:AlertVariant	as in core/index.sig.txt
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

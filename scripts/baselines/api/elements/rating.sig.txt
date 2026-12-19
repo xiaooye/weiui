@@ -1,0 +1,17 @@
+WuiRatingElement	class WuiRatingElement extends WuiElement<WuiRatingEventMap>
+WuiRatingElement.allowClear	allowClear: boolean
+WuiRatingElement.allowHalf	allowHalf: boolean
+WuiRatingElement.disabled	disabled: boolean
+WuiRatingElement.family	static readonly family: Family
+WuiRatingElement.form	form: string | undefined
+WuiRatingElement.label	label: string | undefined
+WuiRatingElement.max	max: number
+WuiRatingElement.name	name: string | undefined
+WuiRatingElement.readOnly	readOnly: boolean
+WuiRatingElement.required	required: boolean
+WuiRatingElement.value	value: number
+WuiRatingEventMap	interface WuiRatingEventMap extends HTMLElementEventMap
+WuiRatingEventMap."value-change"	"value-change": CustomEvent<number>
+defineRating	function defineRating(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt

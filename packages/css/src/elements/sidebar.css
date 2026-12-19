@@ -81,9 +81,6 @@
   .wui-sidebar[data-collapsed] .wui-sidebar__footer {
     padding-inline: var(--wui-spacing-2);
   }
-  .wui-sidebar[data-collapsed] .wui-sidebar__brand-label {
-    display: none;
-  }
   @media (hover: hover) {
     .wui-sidebar__item:hover {
       background-color: color-mix(in oklch, var(--wui-color-primary) 8%, transparent);

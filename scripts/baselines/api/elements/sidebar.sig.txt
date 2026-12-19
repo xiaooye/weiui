@@ -1,0 +1,8 @@
+WuiSidebarElement	class WuiSidebarElement extends WuiElement<WuiSidebarEventMap>
+WuiSidebarElement.collapsed	collapsed: boolean
+WuiSidebarElement.family	static readonly family: Family
+WuiSidebarEventMap	interface WuiSidebarEventMap extends HTMLElementEventMap
+WuiSidebarEventMap."collapsed-change"	"collapsed-change": CustomEvent<boolean>
+defineSidebar	function defineSidebar(): void
+internal:Family	as in elements/index.sig.txt
+internal:WuiElement	as in elements/index.sig.txt
