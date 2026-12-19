@@ -1249,7 +1249,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
             </fieldset>
           )}
           {fileIssues.length > 0 && (
-            <div className="wc-refused" role="alert">
+            <div className="wc-refused wc-file-refused" role="alert">
               <p>
                 <strong>{f.refused}</strong>
               </p>
@@ -1474,11 +1474,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <Button color="destructive" variant="outline" onClick={remove}>
                 {t.remove}
               </Button>
-              {selection.length > 1 && (
-                <span className="wc-help">
-                  {format(t.selectedCount, { count: selection.length })}
-                </span>
-              )}
+              {/* How many are selected shows on the layout bar, whose line keeps its height. */}
             </div>
           )}
           {mode === "design" && loaded && (

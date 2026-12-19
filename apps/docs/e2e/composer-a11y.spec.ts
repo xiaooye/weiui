@@ -124,6 +124,26 @@ interface State {
 const STATES: readonly State[] = [
   { name: "a node selected", reach: selected, shows: (scene) => scene.handle("end") },
   {
+    name: "the layout bar's alignment panel open",
+    shows: (scene) => scene.page.locator(".wc-align-pop"),
+    reach: async (scene, words, locale) => {
+      const { catalog } = await import("@weiui/composer-engine");
+      const doc = await signIn(locale);
+      const container = doc.nodes.find((node) => {
+        const entry: { flow?: unknown } | undefined = Reflect.get(catalog, node.component);
+        return entry?.flow !== undefined;
+      });
+      if (!container) throw new Error("The Sign in template has no container");
+      await scene.open(doc, words.composer);
+      await scene.select(container.id);
+      // Opened at the page's top, where it is scanned: a scroll of the page closes a popover.
+      await scene.page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expect.poll(() => scene.page.evaluate(() => window.scrollY), SHORT).toBe(0);
+      await scene.page.locator("#wc-bar-align").click(SHORT);
+      await expect(scene.page.locator(".wc-align-pop")).toBeVisible(SHORT);
+    },
+  },
+  {
     name: "the design menu open",
     shows: (scene) => scene.page.getByRole("menu"),
     reach: async (scene, words, locale) => {

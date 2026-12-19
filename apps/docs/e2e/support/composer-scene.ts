@@ -163,6 +163,50 @@ export class Scene {
     await expect(this.stage).toBeInViewport({ ratio: 1, ...SHORT });
   }
 
+  /**
+   * Where the canvas is on the page: the top edge of `.wc-board` in page pixels (its place in the
+   * document, whatever the scroll), and how far the page is scrolled.
+   */
+  boardPlace(): Promise<{ top: number; scrollY: number }> {
+    return this.page.evaluate(() => {
+      const board = document.querySelector(".wc-board");
+      if (!board) throw new Error("No .wc-board on the page");
+      return { top: board.getBoundingClientRect().top + window.scrollY, scrollY: window.scrollY };
+    });
+  }
+  /**
+   * Records `boardPlace` at every frame from now on (until the page reloads), so that a jump that
+   * comes and goes between two checks is seen too: read with `boardSpread`.
+   */
+  async watchBoard() {
+    await this.page.evaluate(() => {
+      const seen = { top: [] as number[], scrollY: [] as number[] };
+      Reflect.set(window, "__board", seen);
+      const tick = () => {
+        if (Reflect.get(window, "__board") !== seen) return;
+        const board = document.querySelector(".wc-board");
+        if (board) {
+          seen.top.push(board.getBoundingClientRect().top + window.scrollY);
+          seen.scrollY.push(window.scrollY);
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  /** How far the board's top and the page's scroll went apart over the frames `watchBoard` saw. */
+  boardSpread(): Promise<{ top: number; scrollY: number; frames: number }> {
+    return this.page.evaluate(() => {
+      const seen = Reflect.get(window, "__board") as
+        | { top: number[]; scrollY: number[] }
+        | undefined;
+      if (!seen) throw new Error("watchBoard was not called on this page");
+      const spread = (values: number[]) =>
+        values.length ? Math.max(...values) - Math.min(...values) : 0;
+      return { top: spread(seen.top), scrollY: spread(seen.scrollY), frames: seen.top.length };
+    });
+  }
+
   /** The union of the boxes drawn for node `id`, in viewport pixels. */
   async box(id: string): Promise<Box> {
     await expect(this.node(id).first()).toBeAttached(SHORT);

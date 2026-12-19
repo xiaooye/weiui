@@ -61,6 +61,9 @@
     font-weight: 600;
   }
   .wc-editor .wc-panel {
+    /* Holds what is placed absolutely inside it (visually hidden labels): they scroll and clip
+       with the panel, instead of making the page as long as the panel's content. */
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--wui-spacing-4);
@@ -192,6 +195,12 @@
     gap: var(--wui-spacing-2) var(--wui-spacing-4);
     padding: var(--wui-spacing-2) var(--wui-spacing-3);
     border-block-end: var(--wc-line);
+  }
+  /* The zoom's percentage is as wide at 25 % as at 400 %. */
+  .wc-viewbar [data-zoom] {
+    display: inline-block;
+    min-inline-size: 4ch;
+    font-variant-numeric: tabular-nums;
   }
   .wc-choices {
     margin: 0;
@@ -747,10 +756,12 @@
     background: var(--wui-color-muted);
     border-radius: var(--wc-radius);
   }
+  /* Two lines kept for what the workbench says, so a shorter message does not shorten the page. */
   .wc-status {
     margin-block: var(--wui-spacing-2) 0;
     font-size: 0.9rem;
-    min-block-size: 1.5em;
+    line-height: 1.5;
+    min-block-size: 3lh;
     overflow-wrap: anywhere;
   }
 
@@ -765,7 +776,18 @@
     inline-size: min(20rem, 100%);
     font-weight: 600;
   }
+  /*
+   * Whether the design is saved changes on its own as it is edited: it has a slot of its own, as
+   * tall as a button and of a width set here, not by its words, so the bar breaks its lines the
+   * same whatever it says (two lines of it fit in the slot).
+   */
   .wc-save {
+    display: flex;
+    align-items: center;
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    max-inline-size: 36rem;
+    min-block-size: 44px;
     font-size: 0.875rem;
     color: var(--wui-color-muted-foreground);
     overflow-wrap: anywhere;
@@ -774,6 +796,22 @@
   .wc-save[data-state="unavailable"],
   .wc-save[data-state="conflict"] {
     color: var(--wui-color-destructive);
+  }
+  /*
+   * A file the Composer refused: held at the viewport's bottom until it is closed, wherever the page
+   * is scrolled, instead of pushing the workbench down where the design bar is.
+   */
+  .wc-file-refused {
+    position: fixed;
+    inset-block-end: var(--wui-spacing-4);
+    inset-inline-end: var(--wui-spacing-4);
+    z-index: var(--wui-zIndex-toast);
+    box-sizing: border-box;
+    inline-size: min(32rem, calc(100vw - 2 * var(--wui-spacing-4)));
+    max-block-size: 50vh;
+    overflow: auto;
+    background: var(--wui-color-background);
+    box-shadow: var(--wui-shadow-md);
   }
   .wc-refused .wui-button {
     margin-block-start: var(--wui-spacing-2);
@@ -979,23 +1017,105 @@
 
 /* Layout fields and layout bar (LayoutFields.tsx, LayoutBar.tsx): one section, kept at the end. */
 @layer wui-docs {
+  /*
+   * The layout bar is one line of a fixed height, whatever is selected and however wide the
+   * page: its row is a label's line over a 44px control, and room below it for the scrollbar it
+   * shows when its content is wider than the board (it never wraps). Choosing another node changes
+   * what is on it, never its height, so the canvas under it stays where it is.
+   */
   .wc-layoutbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--wui-spacing-2) var(--wui-spacing-4);
-    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    --wc-bar-label: 1.25rem;
+    --wc-bar-row: calc(var(--wc-bar-label) + var(--wui-spacing-1) + 44px);
+    --wc-bar-scroll: var(--wui-spacing-4);
+    position: relative;
     border-block-end: var(--wc-line);
   }
+  .wc-layoutbar-strip {
+    box-sizing: border-box;
+    block-size: calc(var(--wc-bar-row) + 2 * var(--wui-spacing-2) + var(--wc-bar-scroll));
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    overflow: auto hidden;
+    scrollbar-width: thin;
+  }
+  .wc-layoutbar-row {
+    /* Holds the visually hidden legends, so they scroll and clip with the strip. */
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: var(--wui-spacing-4);
+    block-size: var(--wc-bar-row);
+    min-inline-size: max-content;
+  }
+  .wc-layoutbar .wc-label {
+    line-height: var(--wc-bar-label);
+    white-space: nowrap;
+  }
   .wc-layoutbar-target {
-    align-self: center;
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    white-space: nowrap;
   }
   .wc-layoutbar-item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--wui-spacing-2);
+    display: grid;
+    align-content: end;
+    gap: var(--wui-spacing-1);
     min-inline-size: 0;
+  }
+  .wc-layoutbar-size {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--wui-spacing-4);
+  }
+  .wc-layoutbar-wrap {
+    margin-inline-start: auto;
+  }
+  .wc-layoutbar-row .wc-seg {
+    flex-wrap: nowrap;
+  }
+  /* A refusal floats under the bar, over the canvas, instead of making the bar taller. */
+  .wc-layoutbar-refusal {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: var(--wui-spacing-3);
+    z-index: var(--wui-zIndex-dropdown);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    color: var(--wui-color-destructive);
+    border: 1px solid currentColor;
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-background);
+    box-shadow: var(--wui-shadow-md);
+  }
+  .wc-align-trigger {
+    gap: var(--wui-spacing-2);
+    white-space: nowrap;
+  }
+  .wc-align-glyph {
+    display: grid;
+    grid-template-columns: repeat(3, 4px);
+    gap: 2px;
+  }
+  .wc-align-glyph > span {
+    inline-size: 4px;
+    block-size: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+  }
+  .wc-align-glyph > span[data-on] {
+    opacity: 1;
+    scale: 1.5;
+  }
+  .wc-align-pop {
+    display: grid;
+    gap: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    color: var(--wui-color-foreground);
+    background: var(--wui-surface-overlay);
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-md);
   }
   .wc-seg-field,
   .wc-pad-field,
@@ -1073,6 +1193,10 @@
     cursor: pointer;
   }
   @media (prefers-reduced-motion: no-preference) {
+    /* What the bar holds fades in as the selection changes; its box stays as it is. */
+    .wc-layoutbar-row {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
     .wc-editor .wc-pad-cell {
       transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
     }

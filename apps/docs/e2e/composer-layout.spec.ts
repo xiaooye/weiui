@@ -4,6 +4,7 @@ import {
   expect,
   nodeOf,
   type Point,
+  type Scene,
   SHORT,
   test,
   VIEWPORT,
@@ -249,8 +250,14 @@ test.describe("layout bar and fields", () => {
     expect(nodeOf(await scene.read(), "root").component).toBe("Stack");
   });
 
-  test("the alignment pad aligns a row's children", async ({ scene }) => {
+  test("the alignment pad aligns a row's children", async ({ scene, page }) => {
     await scene.select("row");
+    // The pad opens from the bar's button, which names the alignment there is now.
+    const trigger = scene.layoutBar.getByRole("button", { name: /^Children's alignment: Not set/ });
+    await trigger.click(SHORT);
+    await expect(
+      page.getByRole("dialog", { name: "Children's alignment and padding" }),
+    ).toBeVisible(SHORT);
     await scene.changes(() =>
       scene.layoutBar.getByRole("button", { name: "Middle center", exact: true }).click(SHORT),
     );
@@ -258,6 +265,38 @@ test.describe("layout bar and fields", () => {
       alignItems: "center",
       justify: "center",
     });
+    await expect(
+      scene.layoutBar.getByRole("button", { name: /^Children's alignment: Middle center/ }),
+    ).toBeVisible(SHORT);
+  });
+
+  test("the alignment pad opens and closes by keyboard, focus back on its button", async ({
+    scene,
+    page,
+  }) => {
+    await scene.select("row");
+    const trigger = scene.layoutBar.getByRole("button", { name: /^Children's alignment/ });
+    // Tab from the arrangement's buttons to the alignment's: its focus shows.
+    await scene.tabTo(scene.layoutBar.getByRole("button", { name: "Row", exact: true }), trigger);
+    expect(await scene.focusShown()).toBe("shown");
+    await page.keyboard.press("Enter");
+    const panel = page.getByRole("dialog", { name: "Children's alignment and padding" });
+    await expect(panel).toBeVisible(SHORT);
+    // Focus is in the panel, on the pad; an arrow key moves it to the next cell, which shows it.
+    const cell = panel.getByRole("button", { name: "Top center", exact: true });
+    await scene.pressTo(panel.locator(".wc-pad-cell"), "Tab", 20);
+    await scene.pressTo(cell, "ArrowRight", 3);
+    expect(await scene.focusShown()).toBe("shown");
+    // Measured once the panel has finished opening (it may grow into place as it fades in).
+    await panel.evaluate((element) =>
+      Promise.all(element.getAnimations({ subtree: true }).map((each) => each.finished)),
+    );
+    const box = await cell.boundingBox(SHORT);
+    expect(box?.width).toBeGreaterThanOrEqual(43.5);
+    expect(box?.height).toBeGreaterThanOrEqual(43.5);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0, SHORT);
+    await expect(trigger).toBeFocused(SHORT);
   });
 
   test("a value the engine refuses is explained on its field, the document unchanged", async ({
@@ -276,5 +315,156 @@ test.describe("layout bar and fields", () => {
     await expect(refusal).not.toBeEmpty();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     expect(layoutOf(await scene.read(), "a")).not.toHaveProperty("minWidth");
+  });
+});
+
+/** Every kind of node to choose: a container, a leaf, a grid's child, a freely placed one. */
+const KINDS: Design = {
+  version: "1.1",
+  locale: "en",
+  root: "root",
+  nodes: [
+    { id: "root", component: "Stack", props: { gap: 4 }, children: ["a", "row", "grid", "free"] },
+    { id: "a", component: "Button", children: "Alpha" },
+    { id: "row", component: "Stack", props: { direction: "row", gap: 4 }, children: ["b", "c"] },
+    { id: "b", component: "Button", children: "Beta" },
+    { id: "c", component: "Button", children: "Gamma" },
+    { id: "grid", component: "Grid", props: { columns: 2 }, children: ["g1", "g2"] },
+    { id: "g1", component: "Button", children: "One" },
+    { id: "g2", component: "Button", children: "Two" },
+    {
+      id: "free",
+      component: "Stack",
+      props: { gap: 2 },
+      children: ["pin", "sib"],
+      layout: { height: 50 },
+    },
+    {
+      id: "pin",
+      component: "Button",
+      children: "Pinned",
+      layout: { position: "absolute", inset: { top: 2, start: 2 } },
+    },
+    { id: "sib", component: "Button", children: "Sibling" },
+  ],
+};
+
+/**
+ * The canvas stays where it is on the page while the selection and what the workbench says
+ * change: its top edge in page pixels and the page's scroll, within a pixel, at each step and at
+ * every frame in between. The page is framed as far down as it goes at 1600 × 1200, so a page
+ * that got shorter would show as a scroll the browser had to take back.
+ */
+test.describe("the canvas stays put", () => {
+  const still = async (scene: Scene, start: { top: number; scrollY: number }, what: string) => {
+    await scene.settled();
+    const now = await scene.boardPlace();
+    expect(Math.abs(now.top - start.top), `${what}: the board's top`).toBeLessThanOrEqual(1);
+    expect(Math.abs(now.scrollY - start.scrollY), `${what}: the page's scroll`).toBeLessThanOrEqual(
+      1,
+    );
+  };
+  const spreadIsFlat = async (scene: Scene) => {
+    const spread = await scene.boardSpread();
+    expect(spread.frames).toBeGreaterThan(0);
+    expect(spread.top, "the board's top over every frame").toBeLessThanOrEqual(1);
+    expect(spread.scrollY, "the page's scroll over every frame").toBeLessThanOrEqual(1);
+  };
+
+  test("choosing the root, a container, a leaf, a grid's child, a placed node or two", async ({
+    scene,
+    page,
+  }) => {
+    await scene.open(KINDS);
+    await scene.select("root");
+    const start = await scene.boardPlace();
+    await scene.watchBoard();
+    for (const [what, id] of [
+      ["a container", "row"],
+      ["a leaf", "a"],
+      ["a grid's child", "g1"],
+      ["a freely placed node", "pin"],
+      ["the grid", "grid"],
+      ["the root", "root"],
+    ] as const) {
+      await scene.select(id);
+      await still(scene, start, what);
+    }
+    await scene.select("b");
+    await scene.layer("c").click({ modifiers: ["ControlOrMeta"], ...SHORT });
+    await expect.poll(async () => (await scene.selected()).sort(), SHORT).toEqual(["b", "c"]);
+    await expect(scene.layoutBar).toContainText("2 selected", SHORT);
+    await still(scene, start, "two siblings");
+    // Nothing chosen is not a state the workbench reaches: Ctrl on the one chosen keeps it (the
+    // bar's line for it is in the unit tests).
+    await scene.select("a");
+    await scene.layer("a").click({ modifiers: ["ControlOrMeta"], ...SHORT });
+    await expect.poll(() => scene.selected(), SHORT).toEqual(["a"]);
+    await still(scene, start, "the one chosen, chosen again with Ctrl");
+    await scene.select("row");
+    await still(scene, start, "a container again");
+    await spreadIsFlat(scene);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      VIEWPORT.width,
+    );
+  });
+
+  test("hovering, dragging and the status line leave the canvas where it is", async ({
+    scene,
+    page,
+  }) => {
+    await scene.select("row");
+    const start = await scene.boardPlace();
+    await scene.watchBoard();
+    const over = await scene.point("b");
+    await page.mouse.move(over.x, over.y, { steps: 4 });
+    await still(scene, start, "a node hovered");
+    const from = await scene.point("b");
+    await scene.drag(from, await scene.point("c", { inline: 0.8 }), {
+      change: false,
+      during: () => page.keyboard.press("Escape"),
+    });
+    await still(scene, start, "a drag, cancelled");
+    // Undo and redo each say what they did in the status line.
+    await scene.select("row");
+    await scene.changes(() =>
+      scene.layoutBar.getByRole("button", { name: "Column", exact: true }).click(SHORT),
+    );
+    // By key: the bar's Undo button is above the framed workbench, and clicking it would scroll.
+    await scene.stage.focus(SHORT);
+    await scene.changes(() => page.keyboard.press("ControlOrMeta+z"));
+    await expect(scene.status).not.toBeEmpty(SHORT);
+    await still(scene, start, "the status line");
+    await spreadIsFlat(scene);
+  });
+
+  test("saving on its own and a refused file leave the canvas where it is", async ({
+    scene,
+    page,
+  }) => {
+    // A design of this browser's own, which saves itself as it is edited.
+    await scene.start();
+    await expect(scene.saveState).toHaveAttribute("data-state", "saved", SHORT);
+    const start = await scene.boardPlace();
+    await scene.watchBoard();
+    const button = await scene.entry("Button");
+    await scene.changes(() => page.mouse.click(button.x, button.y));
+    await expect(scene.saveState).toHaveAttribute("data-state", "saved", SHORT);
+    await still(scene, start, "saved on its own");
+
+    await page.locator('.wc-docbar input[type="file"]').setInputFiles({
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{"),
+    });
+    const refused = page.locator(".wc-refused[role=alert]");
+    await expect(refused).toBeVisible(SHORT);
+    await still(scene, start, "a file refused");
+    // It is held in view, at the viewport's bottom: closed where it is, nothing scrolled to it.
+    await expect(refused).toBeInViewport(SHORT);
+    await refused.getByRole("button").click(SHORT);
+    await expect(refused).toHaveCount(0, SHORT);
+    await still(scene, start, "the refusal closed");
+    await spreadIsFlat(scene);
   });
 });

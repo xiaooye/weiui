@@ -11,8 +11,8 @@ import {
   type LayoutPatch,
   type Value,
 } from "@weiui/composer-engine";
-import { boxlessReason } from "@weiui/genui/layout";
-import { Button, Kbd, SelectItem } from "@weiui/react";
+import { boxlessReason, type GenLayout, type LayoutFlow } from "@weiui/genui/layout";
+import { Button, Kbd, Popover, PopoverContent, PopoverTrigger, SelectItem } from "@weiui/react";
 import { type ReactNode, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { Choice } from "./Inspector";
@@ -30,6 +30,8 @@ import {
   arrangementOf,
   barControlOf,
   DIRECTION_KEY,
+  PAD_PLACES,
+  padCellOf,
   rearrange,
 } from "./layout-model";
 import { nodeOf } from "./model";
@@ -50,11 +52,45 @@ function valueLabel(l: LayoutMessages, value: Value | undefined): string {
 const propLabel = (l: LayoutMessages, key: string) =>
   Object.hasOwn(l.props, key) ? l.props[key as keyof typeof l.props] : key;
 
+/** How a container aligns its children, in words: its pad cell, else what is set, else "not set". */
+function alignmentText(l: LayoutMessages, flow: LayoutFlow, layout: GenLayout | undefined): string {
+  const cell = padCellOf(flow, layout);
+  if (cell)
+    return format(l.cell, { row: l.cellRows[cell.row], column: l.cellColumns[cell.column] });
+  const { alignItems, justify } = layout ?? {};
+  if (alignItems === undefined && justify === undefined) return l.alignUnset;
+  if (alignItems === "stretch" && justify === undefined) return l.stretch;
+  if (justify === "between" && alignItems === undefined) return l.between;
+  return format(l.alignOther, {
+    alignItems: alignItems === "stretch" ? l.stretch : (alignItems ?? "–"),
+    justify: justify === "between" ? l.between : (justify ?? "–"),
+  });
+}
+
+/** The pad in small: nine dots, the one the children are at filled. */
+function AlignGlyph({ flow, layout }: { flow: LayoutFlow; layout: GenLayout | undefined }) {
+  const cell = padCellOf(flow, layout);
+  return (
+    <span className="wc-align-glyph" aria-hidden="true">
+      {PAD_PLACES.flatMap((row) =>
+        PAD_PLACES.map((column) => (
+          <span
+            key={`${row}-${column}`}
+            data-on={cell?.row === row && cell.column === column ? "" : undefined}
+          />
+        )),
+      )}
+    </span>
+  );
+}
+
 /**
  * The bar over the canvas for the selected node: for a flow container, how it lays out its
  * children (row, column or grid; its own props, read from its catalog entry; padding and the
  * alignment pad); for any other node with a box, hug or fill each way; and, for the selection,
- * wrapping it in a row, a column or a grid, or unwrapping a container.
+ * wrapping it in a row, a column or a grid, or unwrapping a container. The pad and the padding
+ * open from a button that names the alignment; the bar is one line of the same height whatever
+ * is selected (composer.css), so choosing a node never moves the canvas under it.
  */
 export function LayoutBar({
   doc,
@@ -186,7 +222,6 @@ export function LayoutBar({
     return (
       <div key={field.key} className="wc-layoutbar-item" data-invalid={issue ? "" : undefined}>
         {shown}
-        {issue && error && <Refusal id={error} issue={issue} />}
       </div>
     );
   };
@@ -196,106 +231,156 @@ export function LayoutBar({
     ["column", t.wrapColumn, "alt+c"],
     ["grid", t.wrapGrid, "alt+g"],
   ];
+  const flow = arrangement ?? "column";
+  // A refusal of a field on the bar itself (the pad's and the padding's show in their panel).
+  const floating =
+    refused && node && refused.id === node.id && refused.key !== "pad" && refused.key !== "padding"
+      ? refused
+      : undefined;
+  // What the bar is about: the node, else how many are selected, else what to do.
+  const target = node ? (
+    <>
+      <code>{node.component}</code> {node.id}
+    </>
+  ) : selection.length > 1 ? (
+    format(t.selectedCount, { count: selection.length })
+  ) : selection.length === 0 ? (
+    l.nothing
+  ) : null;
+  // One line of a fixed height whatever is selected: what does not fit scrolls sideways, and the
+  // alignment pad opens from a button. A refusal floats under the bar (composer.css), so choosing
+  // another node never moves the canvas.
   return (
     <section className="wc-layoutbar" aria-label={l.bar}>
-      {node && (
-        <span className="wc-help wc-layoutbar-target">
-          <code>{node.component}</code> {node.id}
-        </span>
-      )}
-      {node && kind !== undefined && (
-        <>
-          <Segmented<Arrangement>
-            id="wc-bar-arrangement"
-            label={l.arrangement}
-            value={arrangement}
-            options={ARRANGEMENTS.map((value) => ({ value, label: l.arrangements[value] }))}
-            onPick={(next) => {
-              if (next !== arrangement) arrange(next);
-            }}
-          />
-          {entry?.fields.filter((field) => field.key !== DIRECTION_KEY).map(fieldControl)}
-          <div className="wc-layoutbar-item">
-            <LengthInput
-              id="wc-bar-padding"
-              label={l.padding}
-              value={typeof node.layout?.padding === "object" ? undefined : node.layout?.padding}
-              issue={issueOf("padding")}
-              l={l}
-              onWrite={(next) => writeLayout("padding", { padding: next })}
-            />
-          </div>
-          <div className="wc-layoutbar-item">
-            <AlignPad
-              id="wc-bar-pad"
-              flow={arrangement ?? "column"}
-              kind={kind}
-              layout={node.layout}
-              issue={issueOf("pad")}
-              l={l}
-              onWrite={(patch) => writeLayout("pad", patch)}
-            />
-          </div>
-        </>
-      )}
-      {node && kind === undefined && boxed && (
-        <fieldset className="wc-layoutbar-item wc-layoutbar-size">
-          <legend className="wc-visually-hidden">{l.sizeGroup}</legend>
-          {(["width", "height"] as const).map((axis) => {
-            const value = node.layout?.[axis];
-            const quick = value === "hug" || value === "fill" ? value : undefined;
-            const issue = issueOf(axis);
-            const error = issue ? `wc-bar-${axis}-error` : undefined;
-            return (
-              <div key={axis} data-invalid={issue ? "" : undefined}>
-                <Segmented<"hug" | "fill">
-                  id={`wc-bar-${axis}`}
-                  label={l[axis]}
-                  value={quick}
-                  describedBy={error}
-                  invalid={!!issue}
-                  options={[
-                    { value: "hug", label: l.sizes.hug },
-                    { value: "fill", label: l.sizes.fill },
-                  ]}
-                  // The pressed one again takes it off: the component's own size.
-                  onPick={(next) => writeLayout(axis, { [axis]: next === quick ? null : next })}
+      <div className="wc-layoutbar-strip">
+        <div className="wc-layoutbar-row">
+          {target !== null && <span className="wc-help wc-layoutbar-target">{target}</span>}
+          {node && kind !== undefined && (
+            <>
+              <div className="wc-layoutbar-item">
+                <Segmented<Arrangement>
+                  id="wc-bar-arrangement"
+                  label={l.arrangement}
+                  value={arrangement}
+                  options={ARRANGEMENTS.map((value) => ({ value, label: l.arrangements[value] }))}
+                  onPick={(next) => {
+                    if (next !== arrangement) arrange(next);
+                  }}
                 />
-                {issue && error && <Refusal id={error} issue={issue} />}
               </div>
-            );
-          })}
-        </fieldset>
-      )}
-      {!solo && (
-        <fieldset className="wc-seg-field wc-layoutbar-wrap">
-          <legend className="wc-visually-hidden">{l.wrapGroup}</legend>
-          <div className="wc-seg" data-rove-group="">
-            {wrapping.map(([layout, label, shortcut], index) => (
-              <Button
-                key={layout}
-                size="sm"
-                variant="outline"
-                tabIndex={index === 0 ? 0 : -1}
-                data-rove=""
-                onKeyDown={(e) => roveKeys(e)}
-                onClick={() => wrap(layout)}
+              {entry?.fields.filter((field) => field.key !== DIRECTION_KEY).map(fieldControl)}
+              <div
+                className="wc-layoutbar-item"
+                data-invalid={issueOf("pad") || issueOf("padding") ? "" : undefined}
               >
-                {label} <Kbd shortcut={shortcut} />
-              </Button>
-            ))}
-            <Button
-              size="sm"
-              variant="outline"
-              tabIndex={-1}
-              data-rove=""
-              onKeyDown={(e) => roveKeys(e)}
-              onClick={unwrap}
-            >
-              {t.unwrap} <Kbd shortcut="alt+u" />
-            </Button>
-          </div>
-        </fieldset>
+                <span className="wc-label" aria-hidden="true">
+                  {l.children}
+                </span>
+                <Popover side="bottom" align="start">
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="wc-bar-align"
+                      size="sm"
+                      variant="outline"
+                      className="wc-align-trigger"
+                      aria-label={format(l.alignOpen, {
+                        value: alignmentText(l, flow, node.layout),
+                      })}
+                    >
+                      <AlignGlyph flow={flow} layout={node.layout} />
+                      <span>{alignmentText(l, flow, node.layout)}</span>
+                      <span aria-hidden="true">▾</span>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="wc-align-pop" aria-label={l.alignPanel}>
+                    <AlignPad
+                      id="wc-bar-pad"
+                      flow={flow}
+                      kind={kind}
+                      layout={node.layout}
+                      issue={issueOf("pad")}
+                      l={l}
+                      onWrite={(patch) => writeLayout("pad", patch)}
+                    />
+                    <LengthInput
+                      id="wc-bar-padding"
+                      label={l.padding}
+                      value={
+                        typeof node.layout?.padding === "object" ? undefined : node.layout?.padding
+                      }
+                      issue={issueOf("padding")}
+                      l={l}
+                      onWrite={(next) => writeLayout("padding", { padding: next })}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </>
+          )}
+          {node && kind === undefined && boxed && (
+            <fieldset className="wc-layoutbar-item wc-layoutbar-size">
+              <legend className="wc-visually-hidden">{l.sizeGroup}</legend>
+              {(["width", "height"] as const).map((axis) => {
+                const value = node.layout?.[axis];
+                const quick = value === "hug" || value === "fill" ? value : undefined;
+                const issue = issueOf(axis);
+                const error = issue ? `wc-bar-${axis}-error` : undefined;
+                return (
+                  <div key={axis} data-invalid={issue ? "" : undefined}>
+                    <Segmented<"hug" | "fill">
+                      id={`wc-bar-${axis}`}
+                      label={l[axis]}
+                      value={quick}
+                      describedBy={error}
+                      invalid={!!issue}
+                      options={[
+                        { value: "hug", label: l.sizes.hug },
+                        { value: "fill", label: l.sizes.fill },
+                      ]}
+                      // The pressed one again takes it off: the component's own size.
+                      onPick={(next) => writeLayout(axis, { [axis]: next === quick ? null : next })}
+                    />
+                  </div>
+                );
+              })}
+            </fieldset>
+          )}
+          {!solo && (
+            <fieldset className="wc-seg-field wc-layoutbar-wrap">
+              <legend className="wc-visually-hidden">{l.wrapGroup}</legend>
+              <div className="wc-seg" data-rove-group="">
+                {wrapping.map(([layout, label, shortcut], index) => (
+                  <Button
+                    key={layout}
+                    size="sm"
+                    variant="outline"
+                    tabIndex={index === 0 ? 0 : -1}
+                    data-rove=""
+                    onKeyDown={(e) => roveKeys(e)}
+                    onClick={() => wrap(layout)}
+                  >
+                    {label} <Kbd shortcut={shortcut} />
+                  </Button>
+                ))}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  tabIndex={-1}
+                  data-rove=""
+                  onKeyDown={(e) => roveKeys(e)}
+                  onClick={unwrap}
+                >
+                  {t.unwrap} <Kbd shortcut="alt+u" />
+                </Button>
+              </div>
+            </fieldset>
+          )}
+        </div>
+      </div>
+      {floating && (
+        <div className="wc-layoutbar-refusal">
+          <Refusal id={`wc-bar-${floating.key}-error`} issue={floating.issue} />
+        </div>
       )}
     </section>
   );

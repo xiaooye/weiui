@@ -56,11 +56,17 @@ function inspect(id: string, commit = vi.fn(), doc = sample()) {
   return commit;
 }
 
-function bar(id: string, commit = vi.fn(), locale: "en" | "zh" = "en", doc = sample()) {
+function bar(
+  id: string,
+  commit = vi.fn(),
+  locale: "en" | "zh" = "en",
+  doc = sample(),
+  selection: readonly string[] = [id],
+) {
   render(
     <LayoutBar
       doc={doc}
-      selection={[id]}
+      selection={selection}
       selected={id}
       locale={locale}
       commit={commit}
@@ -220,7 +226,8 @@ describe("the inspector's layout fields", () => {
 });
 
 describe("the layout bar", () => {
-  it("shows a container's arrangement, its props from the catalog and the pad", () => {
+  it("shows a container's arrangement, its props from the catalog and the pad", async () => {
+    const user = userEvent.setup();
     bar("box");
     const arrangement = screen.getByRole("group", { name: "Lay out children as" });
     expect(within(arrangement).getByRole("button", { name: "Row" })).toHaveAttribute(
@@ -229,7 +236,12 @@ describe("the layout bar", () => {
     );
     expect(screen.getByRole("button", { name: "Wrap" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("combobox", { name: "Gap" })).toBeInTheDocument();
-    const pad = screen.getByRole("group", { name: "Children's alignment" });
+    // The pad and the padding are a button away, the button naming the alignment now.
+    expect(screen.queryByRole("group", { name: "Children's alignment" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: /^Children's alignment: Not set/ }));
+    const panel = screen.getByRole("dialog", { name: "Children's alignment and padding" });
+    expect(within(panel).getByRole("spinbutton", { name: "Padding" })).toBeInTheDocument();
+    const pad = within(panel).getByRole("group", { name: "Children's alignment" });
     expect(within(pad).getAllByRole("button", { pressed: false }).length).toBeGreaterThanOrEqual(9);
     expect(within(pad).getByRole("button", { name: "Bottom end" })).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Width" })).toBeNull();
@@ -243,6 +255,7 @@ describe("the layout bar", () => {
       [{ type: "prop", id: "box", key: "wrap", value: true }],
       { verb: "Wrap: On", select: "box" },
     );
+    await user.click(screen.getByRole("button", { name: /^Children's alignment/ }));
     await user.click(screen.getByRole("button", { name: "Bottom center" }));
     expect(commit).toHaveBeenLastCalledWith(
       [{ type: "layout", id: "box", layout: { alignItems: "end", justify: "center" } }],
@@ -303,6 +316,7 @@ describe("the layout bar", () => {
     expect(grid).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     expect(row).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: /^Children's alignment/ }));
     const pad = screen.getByRole("group", { name: "Children's alignment" });
     const cells = within(pad).getAllByRole("button").slice(0, 9);
     cells[0]?.focus();
@@ -310,9 +324,63 @@ describe("the layout bar", () => {
     expect(cells[3]).toHaveFocus();
   });
 
-  it("speaks Chinese", () => {
+  it("speaks Chinese", async () => {
+    const user = userEvent.setup();
     bar("box", vi.fn(), "zh");
     expect(screen.getByRole("group", { name: "子项排成" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^子项对齐：未设置/ }));
+    expect(screen.getByRole("dialog", { name: "子项对齐和内边距" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "底部居中" })).toBeInTheDocument();
+  });
+
+  it("names the alignment on its button; Escape closes the pad and gives the button focus back", async () => {
+    const user = userEvent.setup();
+    const doc = sample();
+    const box = doc.nodes.find((node) => node.id === "box");
+    if (box) box.layout = { alignItems: "center", justify: "end" };
+    bar("box", vi.fn(), "en", doc);
+    // In a row the rows of the pad are `alignItems`, its columns `justify`.
+    const trigger = screen.getByRole("button", { name: /^Children's alignment: Middle end/ });
+    expect(trigger).toHaveTextContent("Middle end");
+    expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+    await user.click(trigger);
+    expect(screen.getByRole("button", { name: "Middle end" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("holds the same line whatever is selected: the node, a count, or what to do", () => {
+    const strips = (selection: readonly string[], id = selection[0] ?? "") => {
+      bar(id, vi.fn(), "en", sample(), selection);
+      const strip = document.querySelector(
+        ".wc-layoutbar > .wc-layoutbar-strip > .wc-layoutbar-row",
+      );
+      const text = document.querySelector(".wc-layoutbar-target")?.textContent;
+      document.body.innerHTML = "";
+      return { strip: strip !== null, text };
+    };
+    expect(strips(["box"])).toEqual({ strip: true, text: "Stack box" });
+    expect(strips(["a"])).toEqual({ strip: true, text: "Button a" });
+    expect(strips(["a", "b"])).toEqual({ strip: true, text: "2 selected" });
+    expect(strips([], "")).toEqual({ strip: true, text: "Select a node to change its layout" });
+  });
+
+  it("shows a refusal of the bar's own field under the bar, not in its line", async () => {
+    const user = userEvent.setup();
+    const doc = sample();
+    const b = doc.nodes.find((node) => node.id === "b");
+    if (b) b.layout = { align: "center" };
+    bar("b", vi.fn(engine(doc)), "en", doc);
+    const height = screen.getByRole("group", { name: "Height" });
+    await user.click(within(height).getByRole("button", { name: "Fill" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.closest(".wc-layoutbar-refusal")).not.toBeNull();
+    expect(alert.closest(".wc-layoutbar-strip")).toBeNull();
+    expect(height).toHaveAttribute("aria-invalid", "true");
+    expect(height).toHaveAttribute("aria-describedby", alert.id);
   });
 });
