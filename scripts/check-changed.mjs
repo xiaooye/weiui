@@ -6,7 +6,8 @@
 //   options: --base <ref>   changes since <ref> (default HEAD), plus uncommitted and untracked
 //            --files a,b    these files instead of asking git
 //            --bail         stop at the first failure (default: finish the unrelated steps)
-//            --no-browser   leave the browser tests out of the run
+//            --no-browser   leave the browser tests out of the run (not even listed)
+//            --no-cache     run every planned step, even one that passed on the same inputs
 //            --browser-grep <re>   when the browser plan is the whole suite: run only the
 //                           chromium, webkit and chromium-touch projects, `-g <re>`
 //
@@ -23,11 +24,28 @@
 // scripts/browser-affected.mjs, when it is bounded. Every step prints one line with its time; a
 // table at the end says what ran (passed, failed, how much came from turbo's cache), what did not
 // and why. Exit 1 when a step failed, 2 on a usage error.
+//
+// The script steps are cached (scripts/lib/check-cache.mjs): a step that passed on exactly the
+// inputs the table gives it — the files it reads, its scripts, the builds it reads — is not run
+// again; the line says `cache hit`, and a miss names the inputs that changed. Failures are never
+// recorded. `--no-cache` runs them all. `pnpm verify` never uses this cache.
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { changedFiles, fileList } from "./lib/changed-files.mjs";
-import { loadContext, planChecks, ROOT } from "./lib/checks.mjs";
+import {
+  buildKinds,
+  cacheable,
+  cacheKey,
+  hashFile,
+  lookup,
+  outputFiles,
+  repositoryFiles,
+  settle,
+  stepInputs,
+  turboBuildHashes,
+} from "./lib/check-cache.mjs";
+import { CHECKS, loadContext, partName, planChecks, ROOT } from "./lib/checks.mjs";
 import { watchTree } from "./lib/process-tree.mjs";
 
 /** The bounded stand-in for a full browser run: three engines / environments, one pattern. */
@@ -50,6 +68,7 @@ function parseArgs(argv) {
     else if (arg === "--json") options.json = true;
     else if (arg === "--bail") options.bail = true;
     else if (arg === "--no-browser") options.noBrowser = true;
+    else if (arg === "--no-cache") options.noCache = true;
     else if (arg.startsWith("--browser-grep")) options.browserGrep = value();
     else if (arg.startsWith("--base")) options.base = value();
     else if (arg.startsWith("--files")) options.files = fileList(value());
@@ -108,6 +127,12 @@ async function browserPlan(plan, options) {
     return {
       planned: false,
       why: "no changed file is under packages/ (browser-affected.mjs, rule 1)",
+    };
+  // Left out: not even listed (the listing is a Playwright run of its own).
+  if (options.noBrowser)
+    return {
+      planned: false,
+      why: "left out (--no-browser); `pnpm test:browser:plan --json` lists what the change reaches",
     };
   const source = options.files ? ["--files", options.files.join(",")] : ["--base", options.base];
   if (!options.json) console.error("Planning the browser tests (playwright --list)…");
@@ -224,18 +249,86 @@ function browserLine(browser) {
   return `${size} — ${browser.why}`;
 }
 
+// ───────────────────────────── the cache ─────────────────────────────
+
+/** Computes the inputs of the cacheable steps (scripts/lib/check-cache.mjs) for one run. */
+function cacheInputs(context) {
+  let files;
+  let turboHashes;
+  const byName = new Map(context.packages.map((pkg) => [pkg.name, pkg]));
+  return {
+    /**
+     * `null` when the step is not cached. Call after the builds it reads are done. With `part`,
+     * the inputs of that part of the step (`check:generated`'s runtimes).
+     */
+    inputs(name, part) {
+      const step = CHECKS.find((each) => each.name === name);
+      if (!step || !cacheable(step)) return null;
+      const chosen = part && step.parts.find((each) => each.name === part);
+      const check = chosen ? { ...chosen, name: partName(step, chosen) } : step;
+      files ??= repositoryFiles();
+      const kinds = buildKinds(check.builtFrom ?? [], context);
+      const builds = {};
+      const turboNames = Object.keys(kinds).filter((each) => kinds[each].kind === "turbo");
+      if (turboNames.length > 0 && !turboHashes) {
+        // One dry run for every build a step reads; the build step has run by now.
+        const all = buildKinds(
+          [...new Set(CHECKS.flatMap((each) => each.builtFrom ?? []))],
+          context,
+        );
+        turboHashes = turboBuildHashes(
+          Object.keys(all).filter((each) => all[each].kind === "turbo"),
+        );
+      }
+      for (const [pkg, kind] of Object.entries(kinds))
+        builds[pkg] =
+          kind.kind === "turbo"
+            ? { kind: "turbo", hash: turboHashes[pkg] }
+            : { kind: "files", files: outputFiles(byName.get(pkg), kind.outputs) };
+      const memo = new Map();
+      return stepInputs(check, {
+        files,
+        scriptFiles: context.scriptFiles[check.name] ?? [],
+        builds,
+        hash: (file) => {
+          if (!memo.has(file)) memo.set(file, hashFile(file));
+          return memo.get(file);
+        },
+        env: { ...process.env },
+        node: `${process.version} ${process.platform} ${process.arch}`,
+      });
+    },
+  };
+}
+
+/** The cache's word for a result: the summary column and the step line. */
+function cacheText(result) {
+  if (result.cache === "hit") return `cache hit (passed ${result.passedAt})`;
+  if (result.cache !== "miss") return "";
+  const ran = result.ran ? `; ran ${result.ran.join(", ")}, the rest from the cache` : "";
+  if (result.ran && result.ran.length === Object.keys(result.parts).length)
+    return `cache miss (${result.changedCount ?? "no earlier pass"}${result.changedInputs ? ` changed: ${result.changedInputs.slice(0, 3).join(", ")}` : ""})`;
+  if (result.ran) return `cache partly hit${ran}`;
+  if (result.changedInputs === undefined) return "cache miss (no earlier pass)";
+  const shown = result.changedInputs.slice(0, 3).join(", ");
+  const more = result.changedCount > 3 ? ` +${result.changedCount - 3}` : "";
+  return `cache miss (${result.changedCount} changed: ${shown}${more})`;
+}
+
 // ───────────────────────────── running the plan ─────────────────────────────
 
-async function runPlan(plan, browser, options) {
+async function runPlan(plan, browser, options, context) {
   const started = Date.now();
+  const cache = options.noCache ? null : cacheInputs(context);
   const results = new Map();
   let failed = false;
   const report = (result) => {
     results.set(result.name, result);
     const status = { passed: "PASS", failed: "FAIL", skipped: "SKIP" }[result.status];
-    const cache = result.cached ? `  cache ${result.cached}` : "";
+    const cached = result.cached ? `  cache ${result.cached}` : "";
+    const scriptCache = cacheText(result) ? `  ${cacheText(result)}` : "";
     console.log(
-      `${status}  ${result.name.padEnd(18)} ${clock(result.seconds)}${cache}${result.note ? `  ${result.note}` : ""}`,
+      `${status}  ${result.name.padEnd(18)} ${clock(result.seconds)}${cached}${scriptCache}${result.note ? `  ${result.note}` : ""}`,
     );
     if (result.status === "failed" && result.output)
       console.log(
@@ -252,12 +345,47 @@ async function runPlan(plan, browser, options) {
   async function runOne(step) {
     if (failed && options.bail) return skip(step, "not started (--bail)");
     const since = Date.now();
+    const parts = CHECKS.find((each) => each.name === step.name)?.parts;
+    if (parts && cache) return report(await runParts(step, parts, since));
+    const inputs = step.turbo || !cache ? null : cache.inputs(step.name);
+    const key = inputs && cacheKey(inputs);
+    const found = inputs && lookup(step.name, key, inputs);
+    if (found?.hit) {
+      const result = {
+        name: step.name,
+        status: "passed",
+        seconds: seconds(since),
+        cache: "hit",
+        passedAt: found.pass.at,
+        cacheKey: key.slice(0, 16),
+      };
+      report(result);
+      return result;
+    }
     const { code, output } = await pnpm(step.argv);
     const result = {
       name: step.name,
       status: code === 0 ? "passed" : "failed",
       seconds: seconds(since),
     };
+    if (inputs) {
+      result.cache = "miss";
+      result.cacheKey = key.slice(0, 16);
+      if (found.of) {
+        result.changedCount = found.changed.length;
+        result.changedInputs = found.changed.slice(0, 8);
+        result.lastPass = found.of;
+      }
+      if (code === 0)
+        result.recorded = settle({
+          name: step.name,
+          key,
+          inputs,
+          code,
+          seconds: result.seconds,
+          inputsAfter: cache.inputs(step.name),
+        });
+    } else if (!step.turbo) result.cache = options.noCache ? "off" : "not cached";
     if (step.turbo) {
       const cached = /Cached:\s+(\d+) cached, (\d+) total/.exec(output);
       if (cached)
@@ -269,6 +397,74 @@ async function runPlan(plan, browser, options) {
       result.exitCode = code;
     }
     report(result);
+    return result;
+  }
+
+  /** A step made of parts: each part looked up on its own, the missed ones run together. */
+  async function runParts(step, parts, since) {
+    const looked = parts.map((part) => {
+      const inputs = cache.inputs(step.name, part.name);
+      const key = cacheKey(inputs);
+      return {
+        part: part.name,
+        inputs,
+        key,
+        found: lookup(`${step.name}/${part.name}`, key, inputs),
+      };
+    });
+    const missed = looked.filter((each) => !each.found.hit);
+    const result = {
+      name: step.name,
+      status: "passed",
+      cache: missed.length === 0 ? "hit" : "miss",
+    };
+    result.parts = Object.fromEntries(
+      looked.map(({ part, found }) => [
+        part,
+        found.hit
+          ? { cache: "hit", passedAt: found.pass.at }
+          : {
+              cache: "miss",
+              ...(found.of
+                ? { changedCount: found.changed.length, changedInputs: found.changed.slice(0, 8) }
+                : {}),
+            },
+      ]),
+    );
+    if (missed.length === 0) {
+      result.passedAt = looked.map(({ found }) => found.pass.at).sort()[0];
+      result.seconds = seconds(since);
+      return result;
+    }
+    const changed = [...new Set(missed.flatMap(({ found }) => found.changed ?? []))];
+    if (missed.some(({ found }) => found.of)) {
+      result.changedCount = changed.length;
+      result.changedInputs = changed.slice(0, 8);
+    }
+    result.ran = missed.map(({ part }) => part);
+    const { code, output } = await execute(process.execPath, [
+      join(ROOT, "scripts", "check-generated.mjs"),
+      ...result.ran,
+    ]);
+    result.seconds = seconds(since);
+    // Each generator is independent: a part that printed `ok` passed even when another failed.
+    const passed = new Set([...output.matchAll(/^ok\s+(\S+)/gm)].map((match) => match[1]));
+    for (const each of missed)
+      if (passed.has(each.part))
+        settle({
+          name: `${step.name}/${each.part}`,
+          key: each.key,
+          inputs: each.inputs,
+          code: 0,
+          seconds: result.seconds,
+          inputsAfter: cache.inputs(step.name, each.part),
+        });
+    if (code !== 0) {
+      failed = true;
+      result.status = "failed";
+      result.output = output;
+      result.exitCode = code;
+    }
     return result;
   }
 
@@ -324,7 +520,7 @@ async function runPlan(plan, browser, options) {
     const result = results.get(step.name);
     if (result)
       console.log(
-        `  ${{ passed: "PASS", failed: "FAIL", skipped: "SKIP" }[result.status].padEnd(5)} ${step.name.padEnd(18)} ${clock(result.seconds).padStart(7)}${result.cached ? `  cached ${result.cached}` : ""}${result.note ? `  ${result.note}` : ""}`,
+        `  ${{ passed: "PASS", failed: "FAIL", skipped: "SKIP" }[result.status].padEnd(5)} ${step.name.padEnd(18)} ${clock(result.seconds).padStart(7)}${result.cached ? `  cached ${result.cached}` : ""}${cacheText(result) ? `  ${cacheText(result)}` : ""}${result.note ? `  ${result.note}` : ""}`,
       );
     else
       console.log(
@@ -352,10 +548,49 @@ async function runPlan(plan, browser, options) {
   return ok ? 0 : 1;
 }
 
+/**
+ * For `--plan`: whether each planned script step would come from the cache. A step that reads a
+ * build is decided after the build (`after build`); the others are looked up now.
+ */
+function predictCache(plan, context) {
+  const cache = cacheInputs(context);
+  for (const step of plan.steps) {
+    if (!step.run || step.turbo) continue;
+    const check = CHECKS.find((each) => each.name === step.name);
+    if (!cacheable(check)) step.cache = "not cached";
+    else if (check.builtFrom) step.cache = "after build";
+    else if (check.parts) {
+      step.parts = Object.fromEntries(
+        check.parts.map((part) => {
+          const inputs = cache.inputs(step.name, part.name);
+          const found = lookup(partName(check, part), cacheKey(inputs), inputs);
+          return [
+            part.name,
+            found.hit
+              ? { cache: "hit" }
+              : {
+                  cache: "miss",
+                  ...(found.of ? { changedInputs: found.changed.slice(0, 8) } : {}),
+                },
+          ];
+        }),
+      );
+      const hits = Object.values(step.parts).filter((each) => each.cache === "hit").length;
+      step.cache = hits === check.parts.length ? "hit" : hits === 0 ? "miss" : "partly hit";
+    } else {
+      const inputs = cache.inputs(step.name);
+      const found = lookup(step.name, cacheKey(inputs), inputs);
+      step.cache = found.hit ? "hit" : "miss";
+      if (!found.hit && found.of) step.changedInputs = found.changed.slice(0, 8);
+    }
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const files = options.files ?? changedFiles(options.base);
-  const plan = planChecks(files, loadContext());
+  const context = loadContext();
+  const plan = planChecks(files, context);
   plan.base = options.files ? null : options.base;
   if (plan.changed.length === 0) {
     const empty = { ...plan, browser: { planned: false, why: "nothing changed" } };
@@ -364,10 +599,11 @@ async function main() {
     return;
   }
   const browser = await browserPlan(plan, options);
+  if (options.mode === "plan" && !options.noCache) predictCache(plan, context);
   if (options.json && options.mode === "plan") console.log(JSON.stringify({ ...plan, browser }));
   else printPlan(plan, browser);
   if (options.mode !== "run") return;
-  process.exitCode = await runPlan(plan, browser, options);
+  process.exitCode = await runPlan(plan, browser, options, context);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
