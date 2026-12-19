@@ -33,8 +33,9 @@ export interface PromptInputProps
   /**
    * Sends the text, with the attachments. Answer `false` to veto the send: nothing is cleared. A
    * promise that rejects or resolves to `false` gives the text (and keeps the attachments) back.
+   * Without one, a send is done at once, as a form without a handler's is.
    */
-  onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
+  onSubmit?: (value: string, details: PromptSubmitDetails) => unknown;
   ref?: Ref<HTMLFormElement>;
   children?: ReactNode;
 }
@@ -87,7 +88,7 @@ export function PromptInput({
     clearOnSubmit,
     onSubmit: (text) => {
       const sent = files?.getAttachments() ?? [];
-      const result = onSubmit(text, { attachments: sent });
+      const result = onSubmit?.(text, { attachments: sent });
       if (result === false || files === undefined || sent.length === 0) return result;
       if (clearOnSubmit === false) return result;
       // The attachments go with the text; they stay until a pending send is known to have gone.

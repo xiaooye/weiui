@@ -34,6 +34,7 @@ import {
   planBlueprints,
   walk,
 } from "../../core/src/blueprint/index";
+import { splitTop } from "../../core/src/blueprint/types-text";
 import { componentSpecs } from "../../core/src/spec/spec.generated";
 import { examples } from "./examples";
 import { type Anatomy, type InnerNode, type PartAnatomy, pageOf, printMarkup } from "./markup";
@@ -744,6 +745,25 @@ function buildFamily(
         description: `${part.name} asks before ${ASK_STEPS[kind] ?? kind}, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step.`,
         on: part.name,
       })),
+      // A callback reported as an event too (`asProp({ event })`): its arguments as the detail.
+      ...(part.root
+        ? plan.options.flatMap((option) => {
+            if (option.event === undefined || option.callback === undefined) return [];
+            const [first, second] = callbackParams(option.callback);
+            const detail =
+              first === undefined
+                ? "undefined"
+                : `{ ${first.name}: ${first.type} }${second === undefined ? "" : ` & ${second.type}`}`;
+            return [
+              {
+                name: option.event,
+                ...concrete(detail, [], params),
+                description: `\`${option.name}\` as an event, for a page that sets no property: dispatched on its element each time ${part.name} hands a ${first?.name ?? "value"} over, before the \`${option.name}\` set (if any) is called, with ${second === undefined ? `the ${first?.name ?? "value"}` : `the ${first?.name} and the fields of its ${second.name}`} as the detail; it bubbles.`,
+                on: part.name,
+              },
+            ];
+          })
+        : []),
       ...part.events.map((event) => ({
         name: event,
         ts: "unknown",
@@ -877,6 +897,17 @@ const BEHAVIOR_MODULES: Readonly<Record<string, string>> = {
 };
 
 /** The event a part asks the page with, from its ask's prop (`onEscapeKeyDown` → `escape-key-down`). */
+/** A callback's parameters as its type writes them (`(value: string, details: D) => unknown`). */
+const callbackParams = (type: string) => {
+  const head = splitTop(type.trim(), "=>")[0] ?? "()";
+  return splitTop(head.slice(1, -1), ",").map((each) => {
+    const at = each.indexOf(":");
+    return {
+      name: (at < 0 ? each : each.slice(0, at)).trim().replace(/\?$/, ""),
+      type: at < 0 ? "unknown" : each.slice(at + 1).trim(),
+    };
+  });
+};
 const askEvent = (prop: string) => kebab(prop.replace(/^on(?=[A-Z])/, ""));
 /** The DOM event an ask carries, and the step it is asked before, by its kind. */
 const ASK_EVENTS: Readonly<Record<string, string>> = {
@@ -1940,11 +1971,19 @@ class Compiler {
           const value = this.ex(option.value, c);
           if (option.accessor) return `${q(option.name)}: () => ${value}`;
           // A callback Core calls as it needs it (one the page sets once the element is up): read
-          // from the element then, not once, as it is created.
-          const read = /^x\.p\("(\w+)"\)$/.exec(value)?.[1];
-          const prop = root.props.find((each) => each.name === read);
-          if (prop?.type.kinds.every((kind) => kind === "function"))
-            return `get ${q(option.name)}() { return ${value}; }`;
+          // from the element then, not once, as it is created (the plan's `getter`).
+          // A callback reported as an event too (`asProp({ event })`): the event goes out as Core
+          // calls it, then the page's callback, if it set one, is called and answers.
+          if (option.event !== undefined && option.callback !== undefined) {
+            const names = callbackParams(option.callback).map((each) => each.name);
+            const [first, second] = names;
+            const detail =
+              first === undefined
+                ? ""
+                : `, { ${first}${second === undefined ? "" : `, ...(${second} as object)`} }`;
+            return `get ${q(option.name)}() { const given = ${value} as ((...args: unknown[]) => unknown) | undefined; return (${names.map((name) => `${name}: unknown`).join(", ")}) => { x.emit(${q(option.event)}${detail}); return given?.(${names.join(", ")}); }; }`;
+          }
+          if (option.getter === true) return `get ${q(option.name)}() { return ${value}; }`;
           // A callback offered while the page listens (`listens`): the page may start listening
           // once the element is up (a confirmation's Edit).
           if (/(^|[^\w.])ls\(/.test(value)) return `get ${q(option.name)}() { return ${value}; }`;

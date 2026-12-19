@@ -4,7 +4,14 @@
  */
 import type { PromptAttachment, PromptTriggerDefinition } from "@weiui/core/ai";
 import type { FixtureName } from "@weiui/scenarios";
-import { type Component, ref } from "vue";
+import { type Component, defineComponent, h, ref } from "vue";
+import {
+  AiProvider,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+} from "../../../ai";
 import { fixture } from "./shared";
 
 /** The list of what was sent, as every group B fixture shows it: the same text may come twice. */
@@ -91,6 +98,40 @@ const sending = () => {
 
 export const aiPromptFixtures: Partial<Record<FixtureName, Component>> = {
   "ai-prompt": prompt(),
+  // No @submit: it sends as a form without a handler does. A render function, so the type check
+  // sees PromptInput given no props at all.
+  "ai-prompt-unhandled": defineComponent({
+    setup: () => () =>
+      h(AiProvider, null, () =>
+        h(PromptInput, null, () => [
+          h(PromptInputTextarea),
+          h(PromptInputToolbar, null, () => h(PromptInputSubmit)),
+        ]),
+      ),
+  }),
+  // The handler bound as a value the page's state picks, as `:on-submit="handler"` is written.
+  "ai-prompt-replaced-handler": fixture(
+    `
+  <AiProvider>
+    <PromptInput :on-submit="replaced ? second : first">
+      <PromptInputTextarea />
+      <PromptInputToolbar>
+        <PromptInputSubmit />
+      </PromptInputToolbar>
+    </PromptInput>
+    <button type="button" @click="replaced = true">Replace handler</button>
+    ${SENT}
+  </AiProvider>
+`,
+    () => {
+      const sent = ref<string[]>([]);
+      const replaced = ref(false);
+      const by = (name: string) => (text: string) => {
+        sent.value = [...sent.value, `${name}: ${text}`];
+      };
+      return { sent, replaced, first: by("first"), second: by("second") };
+    },
+  ),
   "ai-prompt-attachments": fixture(
     `
   <AiProvider>

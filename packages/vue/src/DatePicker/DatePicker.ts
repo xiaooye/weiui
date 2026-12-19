@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/date-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated cac531c5f73b7fc0
+// @generated 6c5fe4245eb2d325
 import {
   announceFormValue,
   type CalendarMode,
@@ -131,14 +131,18 @@ export const DatePicker = /* @__PURE__ */ defineComponent({
         defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", value),
         range: () => props.range,
-        onRangeChange: props.onRangeChange,
+        get onRangeChange() {
+          return props.onRangeChange;
+        },
         disabled: () => props.disabled,
         label: () => props.label,
         placeholder: () => props.placeholder,
         clearable: () => props.clearable,
         min: () => props.min,
         max: () => props.max,
-        isDateDisabled: props.isDateDisabled,
+        get isDateDisabled() {
+          return props.isDateDisabled;
+        },
         locale: () => props.locale ?? env().locale,
         strings: () => env().strings?.datePicker,
       }),

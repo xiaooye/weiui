@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b3e7dc345bbff60c
+// @generated b73c3e8409486502
 import {
   createPromptInputController,
   type PromptInputController,
@@ -43,11 +43,12 @@ export const PromptInput = /* @__PURE__ */ defineComponent({
     /**
      * Sends the text, with the attachments of its `attachments`. It may answer `false` to veto
      * the send: the text stays as it is. A promise is waited on: if it rejects or resolves to
-     * `false`, the text comes back into a textarea that is still empty. Anything else is a send.
+     * `false`, the text comes back into a textarea that is still empty. Anything else is a send,
+     * and so is no `onSubmit` at all: a send that is done at once, as a form without a handler
+     * is.
      */
     onSubmit: {
       type: Function as PropType<(value: string, details: PromptSubmitDetails) => unknown>,
-      required: true,
     },
     /** A response is streaming: the button is Stop, and sending waits. */
     streaming: { type: Boolean, default: false },
@@ -87,7 +88,9 @@ export const PromptInput = /* @__PURE__ */ defineComponent({
         defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", value),
         label: () => props.label,
-        onSubmit: (value: string, details: PromptSubmitDetails) => props.onSubmit(value, details),
+        get onSubmit() {
+          return props.onSubmit;
+        },
         onStop: () => emit("stop"),
         streaming: () => props.streaming,
         submitWhileStreaming: () => props.submitWhileStreaming,

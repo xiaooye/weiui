@@ -5,6 +5,7 @@
  */
 import type { FixtureName } from "@weiui/scenarios";
 import type { Component } from "svelte";
+import type { PromptInputProps } from "../../ai.ts";
 
 /** A fixture and the props it is mounted with. */
 /**
@@ -112,6 +113,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   "input-number-disabled": [() => import("./fixtures/fields/InputNumberDisabled.svelte")],
   "input-otp": [() => import("./fixtures/fields/InputOTP.svelte")],
   "input-otp-disabled": [() => import("./fixtures/fields/InputOTPDisabled.svelte")],
+  "input-otp-replaced-handler": [() => import("./fixtures/fields/InputOTPReplacedHandler.svelte")],
   "file-upload": [() => import("./fixtures/fields/FileUpload.svelte")],
   "file-upload-disabled": [() => import("./fixtures/fields/FileUploadDisabled.svelte")],
   "form-validation": [() => import("./fixtures/fields/FormValidation.svelte")],
@@ -184,6 +186,12 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   "ai-code-block": [() => import("./fixtures/ai/CodeBlock.svelte")],
   // AI: prompt.
   "ai-prompt": [() => import("./fixtures/ai/Prompt.svelte")],
+  // Typed as PromptInput's own props, so the type check sees a prompt given no onSubmit.
+  "ai-prompt-unhandled": [
+    () => import("./fixtures/ai/PromptUnhandled.svelte"),
+    {} satisfies Omit<PromptInputProps, "children">,
+  ],
+  "ai-prompt-replaced-handler": [() => import("./fixtures/ai/PromptReplacedHandler.svelte")],
   "ai-prompt-attachments": [() => import("./fixtures/ai/PromptAttachments.svelte")],
   "ai-prompt-trigger": [() => import("./fixtures/ai/PromptTrigger.svelte")],
   "ai-prompt-suggestions": [() => import("./fixtures/ai/Prompt.svelte"), { suggestions: "fill" }],

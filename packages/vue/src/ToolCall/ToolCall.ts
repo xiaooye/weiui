@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 77154e1618555e76
+// @generated 071866ceaa25a4c4
 import {
   type ToolCallStatus as CoreToolCallStatus,
   createToolCallController,
@@ -69,7 +69,9 @@ export const ToolCall = /* @__PURE__ */ defineComponent({
         defaultOpen: props.defaultOpen,
         onOpenChange: (value) => emit("update:open", value),
         maxChars: () => props.maxChars,
-        formatValue: props.formatValue,
+        get formatValue() {
+          return props.formatValue;
+        },
         closedContent: "unmounted",
         strings: () => env().strings?.ai,
         locale: () => env().locale,

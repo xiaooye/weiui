@@ -160,6 +160,32 @@ function InputNumberFixture() {
   );
 }
 
+/** A code whose `onComplete` the page's state picks: "first", then "second" once replaced. */
+function InputOTPReplacedHandlerFixture() {
+  const [completed, setCompleted] = useState<readonly string[]>([]);
+  const [replaced, setReplaced] = useState(false);
+  const by = (name: string) => (code: string) =>
+    setCompleted((list) => [...list, `${name}: ${code}`]);
+  return (
+    <>
+      <InputOTP
+        aria-label="PIN"
+        length={4}
+        pattern="numeric"
+        onComplete={replaced ? by("second") : by("first")}
+      />
+      <button type="button" onClick={() => setReplaced(true)}>
+        Replace handler
+      </button>
+      <ul aria-label="Completed">
+        {completed.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function InputOTPFixture() {
   return (
     <FormHarness>
@@ -249,6 +275,7 @@ export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
   "input-otp-disabled": () => (
     <InputOTP aria-label="PIN" length={4} pattern="numeric" defaultValue="12" disabled />
   ),
+  "input-otp-replaced-handler": InputOTPReplacedHandlerFixture,
   "file-upload": FileUploadFixture,
   "file-upload-disabled": () => <FileUpload label="Attachments" disabled />,
   "form-validation": FormValidationFixture,

@@ -25,6 +25,20 @@ function setup(overrides: Partial<PromptInputOptions> = {}) {
 }
 
 describe("createPromptInputController", () => {
+  it("without onSubmit, a send is done at once and empties the textarea, as a form's", () => {
+    const controller = createPromptInputController({ id: "p" });
+    const type = (value: string) =>
+      fire(controller.getTextareaProps(), "input", { currentTarget: { value } });
+    type("Hello");
+    fire(controller.getTextareaProps(), "keydown", { key: "Enter" });
+    expect(controller.getValue()).toBe("");
+    expect(controller.getSubmitState()).toBe("empty");
+    type("Again");
+    fire(controller.getRootProps(), "submit");
+    expect(controller.getValue()).toBe("");
+    expect(controller.submit("A suggestion")).toBe(true);
+  });
+
   it("names the form and the textarea, describes it with the hint, and starts empty", () => {
     const { controller } = setup();
     expect(controller.getRootProps().attributes).toMatchObject({

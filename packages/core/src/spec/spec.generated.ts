@@ -4712,6 +4712,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "form-value",
         "form-reset",
         "disabled-is-inert",
+        "a-replaced-handler-is-the-one-called",
       ],
     },
   },
@@ -6537,9 +6538,9 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "onSubmit",
         type: "(value: string, details: PromptSubmitDetails) => unknown",
-        optional: false,
+        optional: true,
         description:
-          "Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send.",
+          "Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send, and so is no `onSubmit` at all: a send that is done at once, as a form without a handler is.",
       },
       {
         name: "onStop",
@@ -6636,7 +6637,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "submit",
         description:
-          "Sends the text, or `value` in its place (a suggestion: the draft is then left alone). Returns whether it was handed to `onSubmit` and not vetoed.",
+          "Sends the text, or `value` in its place (a suggestion: the draft is then left alone). Returns whether it was sent: handed to `onSubmit` (if any) and not vetoed.",
       },
       { name: "stop" },
       {
@@ -6735,6 +6736,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "typing-allowed-while-streaming",
         "enter-while-streaming-explains",
         "focus-stays-in-textarea-after-send",
+        "submits-without-a-handler",
+        "a-replaced-handler-is-the-one-called",
       ],
     },
   },

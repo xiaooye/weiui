@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/tree-view.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 3c6d92cf848b5abe -->
+<!-- @generated fa75ca38ce10dcc1 -->
 <script lang="ts">
 import { createTreeViewController, type TreeNode, type TreeViewController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -66,7 +66,9 @@ const binding = bindController(() =>
       onSelectedIdsChange?.(value);
     },
     checkboxes: () => checkboxes,
-    loadChildren: loadChildren,
+    get loadChildren() {
+      return loadChildren;
+    },
     label: () => label,
     locale: () => env().locale,
     strings: () => env().strings?.treeView,

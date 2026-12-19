@@ -386,7 +386,7 @@ walks.
 - PromptInputToolbar: `data-part="toolbar"` on a `<div>`.
 - PromptInputSubmit: `data-part="submit"` on a `<button>`.
 - Attributes: `label`, `streaming`, `submit-while-streaming`, `submit-key`, `attached`, `attachments-pending`, `min-rows`, `max-rows`, `max-length`, `disabled`, `clear-on-submit`, `value`.
-- Events: `value-change`, `stop`.
+- Events: `value-change`, `prompt-submit`, `stop`.
 
 ```html
 <wui-prompt-input>

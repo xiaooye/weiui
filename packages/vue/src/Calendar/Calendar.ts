@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/calendar.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2bbc3ad439f9b612
+// @generated 5d1d1759aa1ebb50
 import {
   type CalendarController,
   type CalendarDayState,
@@ -107,10 +107,14 @@ export const Calendar = /* @__PURE__ */ defineComponent({
         defaultValue: props.defaultValue,
         onValueChange: (value) => emit("update:modelValue", value),
         range: () => props.range,
-        onRangeChange: props.onRangeChange,
+        get onRangeChange() {
+          return props.onRangeChange;
+        },
         min: () => props.min,
         max: () => props.max,
-        isDateDisabled: props.isDateDisabled,
+        get isDateDisabled() {
+          return props.isDateDisabled;
+        },
         disabled: () => props.disabled,
         firstDayOfWeek: () => props.firstDayOfWeek,
         label: () => props.label,

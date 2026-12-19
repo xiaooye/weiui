@@ -35,7 +35,10 @@ export const promptInput = blueprint({
   options: {
     value: asModel(),
     label: asProp({ optional: true }),
-    onSubmit: asProp({ required: true }),
+    // A prop, not an emit: its answer counts (`false` vetoes, a promise is waited on). A custom
+    // element reports each send as `prompt-submit` too, for a page of markup alone; not `submit`,
+    // the name of the native event its own form lets bubble.
+    onSubmit: asProp({ event: "prompt-submit" }),
     onStop: from(emit("stop")),
     streaming: asProp(),
     submitWhileStreaming: asProp(),

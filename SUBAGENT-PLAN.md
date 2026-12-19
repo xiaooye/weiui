@@ -28,6 +28,16 @@
 
 **闸门的节奏（用户 2026-12-19 改定，取代“每批都跑完整 verify 和浏览器全量”）**：每批提交前只跑受影响的部分——`lint`、`check:exemptions`、改过的包的 `typecheck` 与测试、相关的 `check:*`（动了蓝图 / 生成器就 `check:generated`、`check:spec`；动了导出就 `check:api`；等等）、`pnpm test:browser:affected`（含触屏项目）。完整的 `pnpm verify` 和十项目浏览器全量只在里程碑收尾、推送到 main 之前跑一次。报告里写明这一批跑了哪些、没跑哪些。
 
+**2026-12-19 已提交（本地）**：`e1a9ca3b`（Playwright 防护 + 全量闸）、`3377fa9e`（Stack / Grid、浮层三处及后续、抽屉窄屏留边、MessageList 不跳动、Input 原生属性、safe-storage）、`d09d6e78`（文档站页头遮挡焦点，2.4.11）、`ada54098`（`inspect(root)`，入口是 `@weiui/core/inspect`，报 WUI102 / 103 / 104 / 108）。Composer 已合入前两个（它本地 `033d409f`），后两个等它当前一批落地后合。
+
+**记入里程碑二**：
+
+- 结构诊断码（如 WUI109“部件不在该在的父部件里”，“必需”“只能一次”要先在蓝图补数据）：Composer 答画布不需要（引擎按目录校验父子关系，导出前 `markup.ts` 再校验）。将来若为手写代码的使用者加，定好码号和文字后告诉 Composer，它在 `packages/mcp/src/diagnostics-table.ts` 里加。
+- Elements 带控制器的 60 多个组件从 `@weiui/core` 总入口导入：打包器能摇掉，但直接用单个入口文件的人拿到整个 Core；要拆小得先在 Core 给控制器开更窄的子入口。
+- Select、Combobox、MultiSelect、AutoComplete、DatePicker 没有 `onInteractOutside`（前三者控制器已支持，加 `asks` 即可；后两者控制器里没有 `interactOutside`）。
+
+**未解释的一处**：最后一轮浏览器全量里 Vue 在 WebKit 上 `overlays-not-modal` 的非模态抽屉两条（顶层 / 回退）失败——背后按钮收到了点击，抽屉 5 秒内没关；单独 `--repeat-each=5` 共 220 条全过，只在满载时出现。可能是 Vue 绑定里区域外按下的监听挂得晚。里程碑收尾那次全量前要查。
+
 **跨会话消息一律用 `delivery: "steer"`（用户 2026-12-19 要求：排队的消息在对方长回合里送不到）。**
 
 - 接下来的顺序：主题页重做（演练场不在本会话，见上面用户决定的第 3 点） → Elements 四处不一致（已做，待闸门） → G 组加 H-3（含 Elements DatePicker 逐键慢的原因） → D-1 及同批（F-3、F-5、H-6） → H-1、H-2、H-4 → F-1、F-2、F-4、E-2 → `wcag.md` 剩余缺口 → 逐条核对 ROADMAP、关闭里程碑一 → 经用户已同意的那一次快进推送到 main（只这一个动作，推送前重读 `.github/workflows`） → 用户更新文档站后开始里程碑二。

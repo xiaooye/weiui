@@ -590,6 +590,18 @@ export type OptionBinding =
        * (`toast-title`). (Added 2026-12-17.)
        */
       readonly hostName?: string;
+      /**
+       * A callback a custom element also reports as an event of this name (kebab case), for a
+       * page written as markup alone, which sets no property (added 2026-12-19): dispatched on the
+       * element each time the controller calls the callback, before it calls the one the page
+       * set, carrying the first argument by its name and the second's fields (`{ value,
+       * attachments }`); it bubbles and is not cancelable. The callback's answer is the page's, as
+       * without it. Vue, Svelte and React have the prop alone. Only for a callback whose absence
+       * the controller takes as an answer of `undefined` (`options.onSubmit?.(…)`): the element
+       * hands the controller a function whether or not one is set. The name may not be one a
+       * native event bubbling out of the component's own elements has (`submit`).
+       */
+      readonly event?: string;
     }
   /**
    * Owner-held state: the option `name`, `default<Name>` and `on<Name>Change` together are one
@@ -916,6 +928,7 @@ export const asProp = (
     required?: boolean;
     type?: string;
     hostName?: string;
+    event?: string;
   } = {},
 ): OptionBinding => ({ $: "prop", ...options });
 export const asModel = (options: { current?: Expr } = {}): OptionBinding => ({

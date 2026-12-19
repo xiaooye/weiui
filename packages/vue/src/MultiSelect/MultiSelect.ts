@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/multi-select.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d7bcfe13b558857f
+// @generated 24f23c6fde3996b1
 import {
   announceFormValue,
   createMultiSelectController,
@@ -102,7 +102,9 @@ export const MultiSelect = /* @__PURE__ */ defineComponent({
         onValueChange: (value) => emit("update:modelValue", [...value]),
         max: () => props.max,
         creatable: () => props.creatable,
-        onCreate: props.onCreate,
+        get onCreate() {
+          return props.onCreate;
+        },
         disabled: () => props.disabled,
         loading: () => props.loading,
         loop: () => props.loop,

@@ -57,6 +57,24 @@ export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
   "input-otp-disabled": fixture(`
     <InputOTP aria-label="PIN" :length="4" pattern="numeric" default-value="12" disabled />
   `),
+  // The handler bound as a value the page's state picks, as `:on-complete="handler"` is written.
+  "input-otp-replaced-handler": fixture(
+    `
+    <InputOTP aria-label="PIN" :length="4" pattern="numeric" :on-complete="replaced ? second : first" />
+    <button type="button" @click="replaced = true">Replace handler</button>
+    <ul aria-label="Completed">
+      <li v-for="(text, index) in completed" :key="index">{{ text }}</li>
+    </ul>
+  `,
+    () => {
+      const completed = ref<string[]>([]);
+      const replaced = ref(false);
+      const by = (name: string) => (code: string) => {
+        completed.value = [...completed.value, `${name}: ${code}`];
+      };
+      return { completed, replaced, first: by("first"), second: by("second") };
+    },
+  ),
   "file-upload": fixture(`
     <FormHarness>
       <FileUpload

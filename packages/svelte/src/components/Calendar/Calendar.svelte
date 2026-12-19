@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/calendar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7c38c52cf6243d1a -->
+<!-- @generated bb257501e0d4332d -->
 <script lang="ts">
 import { createCalendarController, readDirection } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -49,10 +49,14 @@ const binding = bindController(() =>
       onValueChange?.(value);
     },
     range: () => range,
-    onRangeChange: onRangeChange,
+    get onRangeChange() {
+      return onRangeChange;
+    },
     min: () => min,
     max: () => max,
-    isDateDisabled: isDateDisabled,
+    get isDateDisabled() {
+      return isDateDisabled;
+    },
     disabled: () => disabled,
     firstDayOfWeek: () => firstDayOfWeek,
     label: () => label,

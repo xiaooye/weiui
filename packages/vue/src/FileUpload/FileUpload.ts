@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 240c15f8394160c6
+// @generated b316b7506802135f
 import {
   announceFormValue,
   createFileUploadController,
@@ -92,8 +92,12 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
           files: () => props.files,
           onFilesChange: (value) => emit("update:files", [...value]),
           progress: () => props.progress,
-          onError: props.onError,
-          onFilesAdd: props.onFilesAdd,
+          get onError() {
+            return props.onError;
+          },
+          get onFilesAdd() {
+            return props.onFilesAdd;
+          },
           openPicker: () => openFilePicker(input.value),
           thumbnails: () => props.thumbnails,
           locale: () => env().locale,

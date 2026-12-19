@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated a33c13ae5255134c
+// @generated c0f1001f300a4aaa
 import {
   announceFormValue,
   type ColorPickerController,
@@ -83,7 +83,9 @@ export const ColorPicker = /* @__PURE__ */ defineComponent({
           showAlpha: () => props.showAlpha,
           defaultAlpha: props.defaultAlpha,
           format: () => props.format,
-          onFormatChange: props.onFormatChange,
+          get onFormatChange() {
+            return props.onFormatChange;
+          },
           measure: measureElement,
           swatches: () => props.swatches,
           locale: () => env().locale,

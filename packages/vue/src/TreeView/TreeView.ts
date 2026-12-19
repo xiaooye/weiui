@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tree-view.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e1ff7bec8c19d2e7
+// @generated f99257c05e3ece58
 import {
   createTreeViewController,
   type TreeNode,
@@ -80,7 +80,9 @@ export const TreeView = /* @__PURE__ */ defineComponent({
         defaultSelectedIds: props.defaultSelectedIds,
         onSelectedIdsChange: (value) => emit("update:selectedIds", [...value]),
         checkboxes: () => props.checkboxes,
-        loadChildren: props.loadChildren,
+        get loadChildren() {
+          return props.loadChildren;
+        },
         label: () => props.label,
         locale: () => env().locale,
         strings: () => env().strings?.treeView,

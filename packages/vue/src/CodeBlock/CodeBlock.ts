@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fcdde1afa79e15b6
+// @generated 9cf3c282c476bef4
 import {
   AI_STRINGS,
   type CodeBlockController,
@@ -82,8 +82,12 @@ export const CodeBlock = /* @__PURE__ */ defineComponent({
           wrap: () => props.wrap,
           defaultWrap: props.defaultWrap,
           onWrapChange: (value) => emit("update:wrap", value),
-          highlight: props.highlight,
-          copyText: props.copyText,
+          get highlight() {
+            return props.highlight;
+          },
+          get copyText() {
+            return props.copyText;
+          },
           copiedDuration: props.copiedDuration,
           onCopy: listens("copy") ? (text: string) => emit("copy", text) : undefined,
           strings: () => env().strings?.ai,

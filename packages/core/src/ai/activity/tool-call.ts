@@ -122,7 +122,8 @@ const COMPONENT = "tool-call";
 export function createToolCallController(options: ToolCallOptions): ToolCallController {
   const ids = createIds(COMPONENT, options.id);
   const text = aiTextFor(options);
-  const format = options.formatValue ?? formatValue;
+  // Read as it formats, not once: a runtime hands the owner's current function over (2026-12-19).
+  const format = (value: unknown) => (options.formatValue ?? formatValue)(value);
   const disclosure = createDisclosureController({
     id: options.id,
     component: COMPONENT,

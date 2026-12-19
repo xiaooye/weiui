@@ -21,9 +21,10 @@ export interface UsePromptInputOptions {
   label?: string;
   /**
    * Sends the text. Answer `false` to veto the send, and nothing is cleared; a promise that
-   * rejects or resolves to `false` gives the text back to a textarea that is still empty.
+   * rejects or resolves to `false` gives the text back to a textarea that is still empty. Without
+   * one, a send is done at once, as a form without a handler's is.
    */
-  onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
+  onSubmit?: (value: string, details: PromptSubmitDetails) => unknown;
   /** Stop was pressed while a response streams. */
   onStop?: () => void;
   /** A response is streaming: the button is Stop, and Enter explains rather than sends. */
@@ -68,7 +69,7 @@ export function usePromptInput(options: UsePromptInputOptions): PromptInputContr
       value: () => latest.current.value,
       onValueChange: (value) => latest.current.onValueChange?.(value),
       label: () => latest.current.label,
-      onSubmit: (value, details) => latest.current.onSubmit(value, details),
+      onSubmit: (value, details) => latest.current.onSubmit?.(value, details),
       onStop: () => latest.current.onStop?.(),
       streaming: () => latest.current.streaming ?? false,
       submitWhileStreaming: () => latest.current.submitWhileStreaming ?? false,

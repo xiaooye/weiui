@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 920e59c3cf56da5c
+// @generated 21b6019c5b0f29c4
 import {
   type CaretMeasure,
   type PromptTriggerItem as CorePromptTriggerItem,
@@ -61,10 +61,14 @@ export const PromptTrigger = /* @__PURE__ */ defineComponent({
         onQueryChange: listens("queryChange")
           ? (kind: string, query: string) => emit("queryChange", kind, query)
           : undefined,
-        onSelect: props.onSelect,
+        get onSelect() {
+          return props.onSelect;
+        },
         loop: () => props.loop,
         closedContent: "unmounted",
-        measureCaret: props.measureCaret,
+        get measureCaret() {
+          return props.measureCaret;
+        },
         strings: () => env().strings?.ai,
         locale: () => env().locale,
         announcer: env().announcer,
