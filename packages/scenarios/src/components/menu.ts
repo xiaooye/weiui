@@ -1,6 +1,6 @@
 import { popupOf } from "../a11y";
 import type { Driver } from "../driver";
-import { expectInteractOutsideAsked } from "../harness";
+import { expectInspectFindsNothing, expectInteractOutsideAsked } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Menu Button: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
@@ -18,6 +18,17 @@ async function openWith(t: Driver, key: string) {
 }
 
 export const menuScenarios = defineScenarios("Menu", [
+  {
+    id: "inspect-finds-nothing-when-open",
+    title: "Open, the menu and its items pass every development check `inspect` makes",
+    fixture: "menu",
+    async run(t) {
+      await t.mount("menu");
+      await t.click(actions(t));
+      t.getByRole("menu");
+      expectInspectFindsNothing(t, "on the open menu");
+    },
+  },
   {
     id: "closed-initially",
     title:

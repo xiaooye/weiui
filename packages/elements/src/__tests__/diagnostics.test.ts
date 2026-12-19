@@ -4,6 +4,7 @@
  * (`runtime/checks.ts`).
  */
 import { resetDiagnostics } from "@weiui/core";
+import { inspect } from "@weiui/core/inspect";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineAll } from "../index";
 import { flush, mount } from "./run";
@@ -121,5 +122,48 @@ describe("diagnostics in development", () => {
     );
     await flush();
     expect(reported()).toEqual(["[WeiUI WUI107] "]);
+  });
+});
+
+/*
+ * Core's `inspect` runs the same checks over the page: on the upgraded elements it finds what they
+ * print, on the same element, owned by its `wui-*` element or the root part inside it (the
+ * elements' tags are what its table says).
+ */
+describe("inspect finds what the elements report", () => {
+  it.each([
+    [
+      "WUI103",
+      `<wui-button icon-only><button type="button"><svg aria-hidden="true"></svg></button></wui-button>`,
+      "wui-button",
+      "button",
+    ],
+    ["WUI104", `<wui-input><input placeholder="Name"></wui-input>`, "wui-input", "input"],
+    [
+      "WUI102",
+      `<wui-dialog open><button data-part="trigger" type="button">Open</button>
+        <dialog data-part="content"><p>Body</p></dialog></wui-dialog>`,
+      "wui-dialog",
+      "dialog",
+    ],
+    [
+      "WUI108",
+      `<wui-tooltip><span data-part="trigger">Hint</span><span data-part="content">More</span></wui-tooltip>`,
+      "wui-tooltip",
+      "span",
+    ],
+  ])("%s", async (code, html, host, tag) => {
+    mount(html);
+    await flush();
+    expect(reported()).toEqual([`[WeiUI ${code}] `]);
+    const found = inspect(document);
+    expect(found.map((each) => each.code)).toEqual([code]);
+    expect(found[0]?.element.localName).toBe(tag);
+    // The nearest root: the `wui-*` element, or the root part's own element inside it (a button).
+    const root = found[0]?.root as Element;
+    expect(root === document.querySelector(host) || root.parentElement?.localName === host).toBe(
+      true,
+    );
+    expect(String(warn.mock.calls[0]?.[0])).toContain(found[0]?.message);
   });
 });

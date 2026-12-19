@@ -8,7 +8,7 @@
  * module of its own that a production build drops (it asks `process.env.NODE_ENV` there, as that
  * exact expression): nothing here runs in production, and nothing here runs at import.
  */
-import { describeDiagnostic, warnOnce } from "./diagnostics";
+import { type DiagnosticCode, describeDiagnostic, warnOnce } from "./diagnostics";
 
 /**
  * What to check on one part's element, as a generator reads it off the part's plan
@@ -25,16 +25,31 @@ export interface PartChecks {
   readonly trigger?: boolean;
 }
 
-/** Runs a part's checks on its mounted element. */
-export function diagnosePart(element: Element, checks: PartChecks): void {
+export interface PartProblem {
+  readonly code: DiagnosticCode;
+  readonly message: string;
+}
+
+const report = (problem: PartProblem | undefined) => {
+  if (problem !== undefined) warnOnce(problem.code, problem.message);
+};
+
+export function partProblems(element: Element, checks: PartChecks): PartProblem[] {
+  const found: (PartProblem | undefined)[] = [];
   if (checks.overlay !== undefined) {
     const role = element.getAttribute("role");
     if (element.tagName === "DIALOG" || role === "dialog" || role === "alertdialog")
-      checkOverlayName(element, checks.overlay[0], checks.overlay[1]);
+      found.push(overlayNameProblem(element, checks.overlay[0], checks.overlay[1]));
   }
-  if (checks.label !== undefined) checkControlLabel(element, checks.label);
-  if (checks.trigger) checkTooltipTrigger(element);
-  if (checks.name !== undefined) checkAccessibleName(element, checks.name);
+  if (checks.label !== undefined) found.push(controlLabelProblem(element, checks.label));
+  if (checks.trigger) found.push(tooltipTriggerProblem(element));
+  if (checks.name !== undefined) found.push(accessibleNameProblem(element, checks.name));
+  return found.filter((problem): problem is PartProblem => problem !== undefined);
+}
+
+/** Runs a part's checks on its mounted element. */
+export function diagnosePart(element: Element, checks: PartChecks): void {
+  for (const problem of partProblems(element, checks)) report(problem);
 }
 
 /** What WUI101 says: `part` (or some part of `root`) was rendered outside `root`. */
@@ -84,14 +99,18 @@ export function hasAccessibleName(element: Element): boolean {
 
 /** Icon-only buttons, triggers and close buttons: nothing a screen reader could say for them. */
 export function checkAccessibleName(element: Element, component: string): void {
-  if (hasAccessibleName(element)) return;
-  warnOnce(
-    "WUI103",
-    describeDiagnostic(
+  report(accessibleNameProblem(element, component));
+}
+
+function accessibleNameProblem(element: Element, component: string): PartProblem | undefined {
+  if (hasAccessibleName(element)) return undefined;
+  return {
+    code: "WUI103",
+    message: describeDiagnostic(
       `This ${component} has no accessible name: it holds only an icon, so a screen reader can only say "button"`,
       `add aria-label="…" to the ${component} (for example aria-label="Close"), or put visible or visually hidden text inside it`,
     ),
-  );
+  };
 }
 
 /**
@@ -99,17 +118,29 @@ export function checkAccessibleName(element: Element, component: string): void {
  * aria-labelledby.
  */
 export function checkOverlayName(element: Element, component: string, titlePart?: string): void {
-  if (!ownLabel(element)) warnUnnamedOverlay(component, titlePart);
+  report(overlayNameProblem(element, component, titlePart));
+}
+
+function overlayNameProblem(
+  element: Element,
+  component: string,
+  titlePart?: string,
+): PartProblem | undefined {
+  return ownLabel(element) ? undefined : unnamedOverlay(component, titlePart);
 }
 
 export function warnUnnamedOverlay(component: string, titlePart?: string): void {
-  warnOnce(
-    "WUI102",
-    describeDiagnostic(
+  report(unnamedOverlay(component, titlePart));
+}
+
+function unnamedOverlay(component: string, titlePart?: string): PartProblem {
+  return {
+    code: "WUI102",
+    message: describeDiagnostic(
       `The ${component} content has no accessible name: it has ${titlePart ? `no ${titlePart}, ` : ""}no aria-label and no aria-labelledby`,
       `${titlePart ? `render a <${titlePart}> inside the content, or ` : ""}give the content aria-label="…" (or aria-labelledby="the id of a heading")`,
     ),
-  );
+  };
 }
 
 /** Whether a form control is named by a `Field` label, a `<label>`, or an aria attribute. */
@@ -128,15 +159,19 @@ export function hasControlLabel(element: Element): boolean {
 }
 
 export function checkControlLabel(element: Element, component: string): void {
-  if (element.getAttribute("type") === "hidden") return;
-  if (hasControlLabel(element)) return;
-  warnOnce(
-    "WUI104",
-    describeDiagnostic(
+  report(controlLabelProblem(element, component));
+}
+
+function controlLabelProblem(element: Element, component: string): PartProblem | undefined {
+  if (element.getAttribute("type") === "hidden") return undefined;
+  if (hasControlLabel(element)) return undefined;
+  return {
+    code: "WUI104",
+    message: describeDiagnostic(
       `This ${component} has no label: no Field label, no aria-label or aria-labelledby, and no wrapping <label>`,
       `put it in a <Field> with a <FieldLabel>, or give it aria-label="…", or wrap it in a <label>`,
     ),
-  );
+  };
 }
 
 /** Whether the keyboard can reach an element: a natively focusable one, or one with a tabindex. */
@@ -149,15 +184,19 @@ export function isKeyboardFocusable(element: Element): boolean {
 
 /** A trigger passes when it is focusable itself or holds something that is: focus within opens it. */
 export function checkTooltipTrigger(element: Element): void {
-  if (isKeyboardFocusable(element)) return;
-  if (Array.from(element.querySelectorAll(FOCUSABLE)).some(isKeyboardFocusable)) return;
-  warnOnce(
-    "WUI108",
-    describeDiagnostic(
+  report(tooltipTriggerProblem(element));
+}
+
+function tooltipTriggerProblem(element: Element): PartProblem | undefined {
+  if (isKeyboardFocusable(element)) return undefined;
+  if (Array.from(element.querySelectorAll(FOCUSABLE)).some(isKeyboardFocusable)) return undefined;
+  return {
+    code: "WUI108",
+    message: describeDiagnostic(
       `A Tooltip trigger (<${element.tagName.toLowerCase()}>) cannot receive keyboard focus, so a keyboard user can never open the tooltip`,
       `make the trigger a <button> or a link, or give it a tabindex of 0, instead of text or a plain element`,
     ),
-  );
+  };
 }
 
 /** Reports two items of one group that share a value. */

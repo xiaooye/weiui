@@ -1838,7 +1838,8 @@ export type { TypeInfo, ValueKind } from "./types-text";
 
 /* ── Diagnostics ─────────────────────────────────────────────────────────────────────────────── */
 
-function planElements(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanElement[] {
+/** Every element of a part's render plan, in order, through its conditions and lists. */
+export function planElements(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanElement[] {
   for (const node of nodes) {
     if (typeof node === "string") continue;
     if (node.$ === "el") {

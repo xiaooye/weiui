@@ -12,6 +12,9 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as aiControllers from "../src/ai";
+import { blueprintFiles, planBlueprints } from "../src/blueprint";
+import { coreTypes } from "../src/blueprint/core-types";
+import { inspectTable } from "../src/blueprint/inspect-table";
 import * as controllers from "../src/controllers";
 import { componentCatalog, coreComponentOf } from "../src/registry-catalog";
 import { componentFacts } from "../src/spec/facts";
@@ -24,6 +27,7 @@ const core = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(core, "..", "..");
 const specFile = join(core, "src", "spec", "spec.generated.ts");
 const partsFile = join(core, "src", "spec", "parts.generated.ts");
+const inspectFile = join(core, "src", "inspect.generated.ts");
 const mode = process.argv.includes("--write") ? "write" : "check";
 const problems: string[] = [];
 
@@ -271,6 +275,18 @@ const files = new Map([
           components.map((component) => [component, componentParts.get(component)]),
         ),
       )} as const;\n`,
+  ],
+  [
+    inspectFile,
+    // What `inspect` checks, from the blueprints read against this specification.
+    `${header.replace("Core's controllers and src/spec/samples.ts", "Core's blueprints (`partChecks`)")}import type { InspectedComponent } from "./inspect";\n\n` +
+      "/** Each component's parts that have development checks, and how a page shows them. */\n" +
+      `export const inspectedComponents: readonly InspectedComponent[] = ${JSON.stringify(
+        inspectTable(
+          planBlueprints(Object.values(blueprintFiles), finished, coreTypes(core).kinds),
+          finished,
+        ),
+      )};\n`,
   ],
 ]);
 

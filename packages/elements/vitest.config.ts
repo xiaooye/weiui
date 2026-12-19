@@ -11,6 +11,7 @@ export default defineConfig({
       { find: /^@weiui\/core\/controllers$/, replacement: core("controllers.ts") },
       { find: /^@weiui\/core\/ai$/, replacement: core("ai/index.ts") },
       { find: /^@weiui\/core\/dom$/, replacement: core("dom.ts") },
+      { find: /^@weiui\/core\/inspect$/, replacement: core("inspect.ts") },
       { find: /^@weiui\/core\/spec$/, replacement: core("spec/index.ts") },
       // The behavior scenarios every runtime runs: a private workspace package, read from source.
       {

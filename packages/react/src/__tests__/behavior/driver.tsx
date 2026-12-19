@@ -3,6 +3,7 @@
  * every user action settle inside `act`, so state updates and effects (focus moves) have run
  * before a scenario looks.
  */
+import { inspect } from "@weiui/core/inspect";
 import { createDomDriver, type Driver, type RuntimeAdapter } from "@weiui/scenarios";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,6 +15,7 @@ import { reactFixtures } from "./fixtures";
 
 export const reactAdapter: RuntimeAdapter = {
   name: "react",
+  inspect,
   async mount(fixture, container) {
     const Fixture = reactFixtures[fixture as keyof typeof reactFixtures];
     if (Fixture === undefined) throw new Error(`React has no fixture "${fixture}"`);

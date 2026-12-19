@@ -1,3 +1,4 @@
+import { inspect } from "@weiui/core/inspect";
 import {
   createDomDriver,
   type FixtureName,
@@ -23,6 +24,7 @@ export const knownFailures: Record<string, string> = {};
  */
 const vueAdapter: RuntimeAdapter = {
   name: "vue",
+  inspect,
   async mount(fixture, container) {
     const component = vueFixtures[fixture as FixtureName];
     if (component === undefined) throw new Error(`Vue has no fixture "${fixture}"`);

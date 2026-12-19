@@ -1,9 +1,20 @@
+import { expectInspectFindsNothing } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Checkbox: https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/
 // WAI-ARIA APG, Switch: https://www.w3.org/WAI/ARIA/apg/patterns/switch/
 
 export const checkboxScenarios = defineScenarios("Checkbox", [
+  {
+    id: "inspect-finds-nothing",
+    title: "The labelled checkboxes pass every development check `inspect` makes",
+    fixture: "checkbox",
+    async run(t) {
+      await t.mount("checkbox");
+      t.getAllByRole("checkbox");
+      expectInspectFindsNothing(t, "on the checkboxes");
+    },
+  },
   {
     id: "named-with-state",
     title: "Each checkbox is named by its label and reads its state: unchecked, mixed, disabled",
