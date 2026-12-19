@@ -1,10 +1,28 @@
 import { existsSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium, defineConfig, devices } from "@playwright/test";
 
 /** The dev server's port: `WUI_PORT` when set (another server may hold 3000), else 3000. */
 const port = Number(process.env.WUI_PORT ?? 3000);
+
+/**
+ * The same steps as the package's `dev` script (generate the API reference and the locale routes,
+ * then `next dev`), run with this process's own Node on the package's own dependencies: it needs
+ * neither `pnpm` nor `npx` on PATH. Resolved from the working directory, the package directory.
+ */
+function devServerCommand(): string {
+  const require = createRequire(join(process.cwd(), "package.json"));
+  const node = JSON.stringify(process.execPath);
+  const tsx = JSON.stringify(require.resolve("tsx/cli"));
+  const next = JSON.stringify(require.resolve("next/dist/bin/next"));
+  return [
+    `${node} ${tsx} scripts/build-api-reference.ts`,
+    `${node} ${tsx} scripts/build-locale-routes.ts`,
+    `${node} ${next} dev --port ${port}`,
+  ].join(" && ");
+}
 
 /**
  * The headless Chromium to launch when Playwright's own build is missing: the newest other build of
@@ -62,7 +80,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm dev --port ${port}`,
+    command: devServerCommand(),
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

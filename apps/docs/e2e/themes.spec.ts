@@ -144,4 +144,65 @@ test.describe("theme builder", () => {
     await expect(page).toHaveURL(/\/themes\?brand=%23e11d48&density=spacious$/);
     await expect.poll(() => previewCss(page)).toBe(css);
   });
+
+  // The builder keeps the address in step with `history.replaceState` and handles no `popstate`:
+  // back and forward are the browser's own, so these use real navigations, not synthetic events.
+  test("back and forward restore each address's theme", async ({ page }) => {
+    // Compile both routes once, so the steps below do not wait on a first-visit build.
+    await page.goto("/themes");
+    await page.goto("/docs/getting-started");
+
+    await page.goto("/themes?brand=%23e11d48");
+    await expect(page.getByLabel("Brand color", { exact: true })).toHaveValue("#e11d48");
+    await expect.poll(() => previewCss(page)).not.toBeNull();
+    const first = await previewCss(page);
+
+    await page.goto("/themes?brand=%2316a34a&density=spacious");
+    const brand = page.getByLabel("Brand color", { exact: true });
+    await expect(brand).toHaveValue("#16a34a");
+    await expect(page.getByRole("radio", { name: "Spacious" })).toBeChecked();
+    await expect.poll(() => previewCss(page)).not.toBe(first);
+    const second = await previewCss(page);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/themes\?brand=%23e11d48$/);
+    await expect(page.getByLabel("Brand color", { exact: true })).toHaveValue("#e11d48");
+    await expect(page.getByRole("radio", { name: "Spacious" })).not.toBeChecked();
+    await expect.poll(() => previewCss(page)).toBe(first);
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/themes\?brand=%2316a34a&density=spacious$/);
+    await expect(page.getByLabel("Brand color", { exact: true })).toHaveValue("#16a34a");
+    await expect(page.getByRole("radio", { name: "Spacious" })).toBeChecked();
+    await expect.poll(() => previewCss(page)).toBe(second);
+  });
+
+  test("leaving the builder and coming back with the browser's back keeps the edited theme", async ({
+    page,
+  }) => {
+    // Compile both routes once, so the steps below do not wait on a first-visit build.
+    await page.goto("/docs/getting-started");
+    await page.goto("/themes");
+
+    // Two edits, each written to the address.
+    await setBrand(page, "Brand color", "#e11d48");
+    await page.getByRole("radio", { name: "Spacious" }).click();
+    await expect(page).toHaveURL(/\/themes\?brand=%23e11d48&density=spacious$/);
+    const css = await previewCss(page);
+
+    await page.locator('a[href="/docs/getting-started"]').first().click();
+    await expect(page).toHaveURL(/\/docs\/getting-started$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/themes\?brand=%23e11d48&density=spacious$/);
+    await expect(page.getByLabel("Brand color", { exact: true })).toHaveValue("#e11d48");
+    await expect(page.getByRole("radio", { name: "Spacious" })).toBeChecked();
+    await expect.poll(() => previewCss(page)).toBe(css);
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/docs\/getting-started$/);
+    await page.goBack();
+    await expect(page.getByLabel("Brand color", { exact: true })).toHaveValue("#e11d48");
+    await expect.poll(() => previewCss(page)).toBe(css);
+  });
 });
