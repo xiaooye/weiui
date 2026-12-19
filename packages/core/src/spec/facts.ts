@@ -100,6 +100,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "close-button-returns-focus",
       "trigger-toggles",
       "outside-press-closes-and-keeps-focus",
+      "scroll-outside-closes-and-returns-focus",
       "open-initially",
     ],
   },

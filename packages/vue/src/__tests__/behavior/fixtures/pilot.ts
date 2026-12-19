@@ -66,6 +66,7 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
       </PopoverContent>
     </Popover>
     <button type="button">Elsewhere</button>
+    <textarea aria-label="Notes" rows="2" readonly :value="'Notes '.repeat(60)"></textarea>
   `),
   menu: fixture(
     `

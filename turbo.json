@@ -3,10 +3,24 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
     },
     "test": {
       "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs"
+      ],
       "passThroughEnv": ["WUI_VITEST_PROGRESS"]
     },
     "test:watch": {
@@ -14,7 +28,13 @@
       "persistent": true
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json"
+      ]
     },
     "dev": {
       "cache": false,
@@ -24,6 +44,289 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
       "cache": false
+    },
+    "@wx-dev/ui#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/scripts/lib/assembled.mjs",
+        "$TURBO_ROOT$/scripts/lib/scratch-dir.mjs",
+        "$TURBO_ROOT$/LICENSE"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/core#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/css/src/utilities/layout.css",
+        "$TURBO_ROOT$/packages/tokens/src/primitives/spacing.json"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/react#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/react#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ]
+    },
+    "@weiui/react#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/vue#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/vue#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ]
+    },
+    "@weiui/vue#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/svelte#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/svelte#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ]
+    },
+    "@weiui/svelte#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/elements#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/elements#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ]
+    },
+    "@weiui/elements#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/scenarios/src/**"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/browser-tests#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/core/src/**",
+        "$TURBO_ROOT$/packages/react/src/**",
+        "$TURBO_ROOT$/packages/vue/src/**",
+        "$TURBO_ROOT$/packages/svelte/src/**",
+        "$TURBO_ROOT$/packages/elements/src/**",
+        "$TURBO_ROOT$/packages/elements/scripts/**"
+      ]
+    },
+    "@weiui/composer-engine#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/elements/scripts/**",
+        "$TURBO_ROOT$/scripts/baselines/api/**"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "@weiui/cli#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/apps/docs/src/**",
+        "$TURBO_ROOT$/apps/docs/scripts/**",
+        "$TURBO_ROOT$/packages/react/src/**"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/cli#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/MIGRATION.md"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/mcp#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/apps/docs/src/**",
+        "$TURBO_ROOT$/apps/docs/scripts/**",
+        "$TURBO_ROOT$/packages/react/src/**"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
+    },
+    "@weiui/docs#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/mcp/src/**",
+        "$TURBO_ROOT$/packages/cli/src/**",
+        "$TURBO_ROOT$/packages/scenarios/src/**",
+        "$TURBO_ROOT$/packages/elements/scripts/**",
+        "$TURBO_ROOT$/packages/react/README.md",
+        "$TURBO_ROOT$/packages/vue/README.md",
+        "$TURBO_ROOT$/packages/svelte/README.md",
+        "$TURBO_ROOT$/packages/elements/README.md",
+        "$TURBO_ROOT$/docs/design/agent-readiness.md"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+    },
+    "@weiui/docs#typecheck": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/mcp/src/**",
+        "$TURBO_ROOT$/packages/cli/src/**",
+        "$TURBO_ROOT$/packages/scenarios/src/**",
+        "$TURBO_ROOT$/packages/elements/scripts/**",
+        "$TURBO_ROOT$/packages/react/README.md",
+        "$TURBO_ROOT$/packages/vue/README.md",
+        "$TURBO_ROOT$/packages/svelte/README.md",
+        "$TURBO_ROOT$/packages/elements/README.md",
+        "$TURBO_ROOT$/docs/design/agent-readiness.md"
+      ]
+    },
+    "@weiui/docs#test": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/scripts/vitest-guard.mjs",
+        "$TURBO_ROOT$/scripts/lib/vitest-progress-reporter.mjs",
+        "$TURBO_ROOT$/packages/mcp/src/**",
+        "$TURBO_ROOT$/packages/cli/src/**",
+        "$TURBO_ROOT$/packages/scenarios/src/**",
+        "$TURBO_ROOT$/packages/elements/scripts/**",
+        "$TURBO_ROOT$/packages/react/README.md",
+        "$TURBO_ROOT$/packages/vue/README.md",
+        "$TURBO_ROOT$/packages/svelte/README.md",
+        "$TURBO_ROOT$/packages/elements/README.md",
+        "$TURBO_ROOT$/docs/design/agent-readiness.md"
+      ],
+      "passThroughEnv": ["WUI_VITEST_PROGRESS"]
     }
   }
 }

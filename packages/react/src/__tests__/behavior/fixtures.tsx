@@ -131,6 +131,7 @@ function PopoverFixture() {
       <button type="button" style={BELOW}>
         Elsewhere
       </button>
+      <textarea aria-label="Notes" rows={2} readOnly defaultValue={"Notes ".repeat(60)} />
     </>
   );
 }

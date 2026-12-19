@@ -6217,6 +6217,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "close-button-returns-focus",
         "trigger-toggles",
         "outside-press-closes-and-keeps-focus",
+        "scroll-outside-closes-and-returns-focus",
         "open-initially",
       ],
     },

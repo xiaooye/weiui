@@ -180,6 +180,11 @@ export function buildSchema(siteUrl: string): Record<string, unknown> {
         properties: {
           name: strings,
           parent: { type: ["string", "null"] },
+          via: {
+            ...stringList,
+            description:
+              "Optional wrapper parts that may sit between this part and its parent, one at a time.",
+          },
           methods: stringList,
           unmarked: { const: true },
           roles: stringList,
