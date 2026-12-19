@@ -68,6 +68,9 @@ export default defineConfig({
           include: ["src/**/*.test.ts"],
           exclude: ["src/**/*.ssr.test.ts"],
           server: { deps: { inline: [/svelte/] } },
+          // Every behavior fixture rendered for the server, in plain Node, before the tests:
+          // `hydration/hydration.test.ts` hydrates what it sent.
+          globalSetup: ["./src/__tests__/hydration/server-render.ts"],
         },
       },
       {

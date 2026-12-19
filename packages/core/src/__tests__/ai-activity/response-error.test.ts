@@ -76,4 +76,11 @@ describe("createResponseErrorController", () => {
     loud.controller.appear();
     expect(loud.flush()).toEqual(["assertive: Something went wrong. The model is overloaded."]);
   });
+
+  it("appears again (a mount effect run twice, the element moved): announced once", () => {
+    const { controller, flush } = responseError({ announce: true });
+    controller.appear();
+    controller.appear();
+    expect(flush()).toEqual(["assertive: Something went wrong. The model is overloaded."]);
+  });
 });

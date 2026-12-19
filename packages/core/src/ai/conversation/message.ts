@@ -88,6 +88,8 @@ export function createMessageController(options: MessageOptions): MessageControl
   const store = createStore<MessageState>({ status: live(options.status ?? "complete") });
   let baseline = true;
   let arrivedOnce = false;
+  /** The list was told it arrived (`messageAppended`). */
+  let appendedOnce = false;
   const listeners = new Set<() => void>();
 
   const role = () => live(options.role);
@@ -160,7 +162,9 @@ export function createMessageController(options: MessageOptions): MessageControl
       if (list === undefined) return () => {};
       const unregister = list.register(ids.root);
       const at = place();
-      if (at?.list.arrival(at.index)) {
+      // Placed again (a mount effect run twice, the element moved): its arrival counted once.
+      if (!appendedOnce && at?.list.arrival(at.index)) {
+        appendedOnce = true;
         at.list.messageAppended(role());
         arrived();
       }

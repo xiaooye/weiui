@@ -109,11 +109,16 @@ export function createResponseErrorController(
     options.onRetry?.();
   };
 
+  /** It has appeared: once, though a mount effect runs twice or the element is moved. */
+  let appeared = false;
+
   return {
     ...baseController(store),
     retry,
     syncRetrying: (next) => updateStore(store, { retrying: next }),
     appear() {
+      if (appeared) return;
+      appeared = true;
       if (!live(options.announce ?? false)) return;
       const message = live(options.message);
       announceThrough(

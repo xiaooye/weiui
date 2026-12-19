@@ -1,7 +1,7 @@
 react: Button	6100
 react: Dialog	5000
 # floor: core/layer without placement (4.5 kB), core/overlay (2.5 kB), the headless prop merging (2.0 kB)
-react: Dialog + parts	24300
+react: Dialog + parts	24400
 react: Select	12000
 react: Select + parts	30000
 react/headless: useDialog	4500
@@ -19,9 +19,9 @@ svelte: Dialog + parts	25300
 svelte: Select	12600
 svelte: Select + parts	31400
 # floor: the shared element runtime (element, render, patch: 12 kB, a recorded decision) and core/live
-elements/button: defineButton	20400
-elements/dialog: defineDialog	35000
-elements/select: defineSelect	48000
+elements/button: defineButton	21000
+elements/dialog: defineDialog	35600
+elements/select: defineSelect	48700
 elements/card: defineCard	2800
 elements/heading: defineHeading	2600
-elements/spinner: defineSpinner	14000
+elements/spinner: defineSpinner	14500

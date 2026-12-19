@@ -2,6 +2,9 @@
 /* One mistake each (`which`), for `diagnostics.test.ts`. */
 import {
   Button,
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -28,6 +31,11 @@ let { which }: { which: string } = $props();
   <Input placeholder="Name" />
 {:else if which === "field-input"}
   <Field><FieldLabel>Name</FieldLabel><Input /></Field>
+{:else if which === "field-combobox"}
+  <Field>
+    <FieldLabel>City</FieldLabel>
+    <Combobox><ComboboxInput /><ComboboxContent></ComboboxContent></Combobox>
+  </Field>
 {:else if which === "dialog"}
   <Dialog defaultOpen><DialogContent><p>Body</p></DialogContent></Dialog>
 {:else if which === "titled-dialog"}

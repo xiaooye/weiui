@@ -23,7 +23,7 @@ export const knownFailures: Record<string, string> = {};
  * millisecond the event was first handled — a listener the event itself caused to be attached —
  * and a driver, unlike a user, can press the next key within that millisecond.
  */
-const vueAdapter: RuntimeAdapter = {
+export const vueAdapter: RuntimeAdapter = {
   name: "vue",
   inspect,
   async mount(fixture, container) {
@@ -44,6 +44,26 @@ const vueAdapter: RuntimeAdapter = {
     await nextTick();
   },
 };
+
+/**
+ * Fake timers for every scenario, so one can move the clock with `advance(ms)`: timeouts,
+ * intervals and `Date`. They follow the real clock too, so a scenario that never calls `advance`
+ * runs as it would with real timers; animation frames and microtasks stay real.
+ */
+export function installScenarioClock(): void {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
+      shouldAdvanceTime: true,
+    });
+  });
+  afterEach(() => {
+    // jsdom runs animation frames on an interval started with the first frame asked for: run what
+    // is waiting before the fake timers go, so that frames start afresh in the next scenario.
+    for (let round = 0; round < 10 && vi.getTimerCount() > 0; round += 1) vi.runOnlyPendingTimers();
+    vi.useRealTimers();
+  });
+}
 
 /**
  * Components with scenarios but no Core controller, so no entry in the specification to record
@@ -87,22 +107,7 @@ export const withoutController = [
  * parallel. The wiring test fails on any fixture Vue does not provide.
  */
 export function runBehavior(component: string): void {
-  // Fake timers for every scenario, so one can move the clock with `advance(ms)`: timeouts,
-  // intervals and `Date`. They follow the real clock too, so a scenario that never calls `advance`
-  // runs as it would with real timers; animation frames and microtasks stay real.
-  beforeEach(() => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"],
-      shouldAdvanceTime: true,
-    });
-  });
-  afterEach(() => {
-    // jsdom runs animation frames on an interval started with the first frame asked for: run what
-    // is waiting before the fake timers go, so that frames start afresh in the next scenario.
-    for (let round = 0; round < 10 && vi.getTimerCount() > 0; round += 1) vi.runOnlyPendingTimers();
-    vi.useRealTimers();
-  });
-
+  installScenarioClock();
   const driver = createDomDriver(vueAdapter);
   afterEach(() => driver.cleanup());
   const cases = scenarioCases(knownFailures).filter(

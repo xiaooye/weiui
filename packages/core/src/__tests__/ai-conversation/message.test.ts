@@ -192,4 +192,48 @@ describe("createMessageController: in a list", () => {
     controller.placed();
     expect(said).toEqual([]);
   });
+
+  /** A list of one, released (unseen counts), with a second message appended and not synced yet. */
+  const appendedBeforeSync = () => {
+    const state = { count: 1 };
+    const list = createMessageListController({ id: "log", count: () => state.count });
+    list.sync();
+    list.intent("toward-start");
+    state.count = 2;
+    return list;
+  };
+
+  it("placed twice (a runtime's mount effect run again): one arrival, one unseen", () => {
+    const list = appendedBeforeSync();
+    const { controller, said } = setup({ list, index: 1, status: "streaming" });
+    controller.syncStatus("streaming");
+    const first = controller.placed();
+    first();
+    const second = controller.placed();
+    expect(list.getState().unseen).toBe(1);
+    expect(said).toEqual(["polite/status: Responding"]);
+    second();
+  });
+
+  it("placed again after its unregister: not a new arrival; the ID registers again", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const list = appendedBeforeSync();
+    const { controller } = setup({ list, index: 1 });
+    controller.placed()();
+    list.sync();
+    controller.placed()();
+    const again = controller.placed();
+    expect(list.getState().unseen).toBe(1);
+    expect(warn).not.toHaveBeenCalled();
+    again();
+  });
+
+  it("placed while still registered: the ID twice is still WUI202", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const list = appendedBeforeSync();
+    const { controller } = setup({ list, index: 1 });
+    controller.placed();
+    controller.placed();
+    expect(warn.mock.calls.flat().join(" ")).toContain("WUI202");
+  });
 });

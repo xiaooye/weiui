@@ -47,6 +47,11 @@ describe("diagnostics in development", () => {
     expect(reported()).toEqual(["[WeiUI WUI104] "]);
   });
 
+  it("WUI104: none for a control the Field's label names by aria-labelledby (a combobox's input)", async () => {
+    await show("field-combobox");
+    expect(reported()).toEqual([]);
+  });
+
   it("WUI102: an open Dialog with no title and no label", async () => {
     await show("dialog");
     expect(reported()).toEqual(["[WeiUI WUI102] "]);

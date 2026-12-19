@@ -201,11 +201,13 @@ function StreamingTextFixture() {
  * A test DOM lays nothing out: a code block's code gets the widths a browser would give it from
  * the moment it is on the page (the code measures itself in its own layout effect, before any
  * effect around it runs). Every other element keeps the test DOM's widths. A browser lays the
- * page out (its root has a width): there the code's own widths stand.
+ * page out (its root has a width): there the code's own widths stand. A server has no page: the
+ * client's render, which runs before the layout effect, widens it.
  */
 let wideCode = false;
 function widenCode(): void {
-  if (wideCode || document.documentElement.getBoundingClientRect().width > 0) return;
+  if (wideCode || typeof document === "undefined") return;
+  if (document.documentElement.getBoundingClientRect().width > 0) return;
   wideCode = true;
   const widths = { scrollWidth: 900, clientWidth: 400 };
   for (const [name, value] of Object.entries(widths)) {

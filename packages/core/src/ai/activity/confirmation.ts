@@ -152,6 +152,7 @@ export function createConfirmationController(options: ConfirmationOptions): Conf
 
   /** Whether focus was on one of the buttons last time it moved. */
   let focusOnButton = false;
+  let appeared = false;
 
   // The owner's status, read as it is now: the parts follow it in the same render that changes it.
   const status = () => live(options.status);
@@ -247,6 +248,9 @@ export function createConfirmationController(options: ConfirmationOptions): Conf
       return move ? "result" : undefined;
     },
     appear() {
+      // Once, though a mount effect runs twice or the element is moved.
+      if (appeared) return;
+      appeared = true;
       if (pending()) say(text("confirmation.announce", { title: live(options.title) }));
     },
     isPending: pending,

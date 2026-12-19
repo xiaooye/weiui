@@ -140,6 +140,13 @@ describe("createConfirmationController", () => {
     expect(flush()).toEqual(["polite: Approval needed: Delete 3 files", "polite: Denied"]);
   });
 
+  it("appears again (a mount effect run twice, the element moved): announced once", () => {
+    const { controller, flush } = confirmation();
+    controller.appear();
+    controller.appear();
+    expect(flush()).toEqual(["polite: Approval needed: Delete 3 files"]);
+  });
+
   it("stays silent with announce off", () => {
     const { controller, flush } = confirmation({ announce: false });
     controller.appear();

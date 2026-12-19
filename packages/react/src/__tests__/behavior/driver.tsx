@@ -5,7 +5,7 @@
  */
 import { inspect } from "@weiui/core/inspect";
 import { createDomDriver, type Driver, type RuntimeAdapter } from "@weiui/scenarios";
-import { act } from "react";
+import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
 import { reactFixtures } from "./fixtures";
@@ -13,30 +13,53 @@ import { reactFixtures } from "./fixtures";
 // `act` is how this driver waits for React: tell React the environment is one that uses it.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-export const reactAdapter: RuntimeAdapter = {
-  name: "react",
-  inspect,
-  async mount(fixture, container) {
-    const Fixture = reactFixtures[fixture as keyof typeof reactFixtures];
-    if (Fixture === undefined) throw new Error(`React has no fixture "${fixture}"`);
-    const root = createRoot(container);
-    root.render(<Fixture />);
-    return () => root.unmount();
-  },
-  async settle(action) {
-    await act(async () => {
-      await action();
-    });
-  },
-  // The behavior run installs the test runner's fake timers (`installScenarioClock`); this moves them.
-  advance(ms) {
-    if (!vi.isFakeTimers())
-      throw new Error(
-        "advance(ms) needs fake timers: call installScenarioClock() in the test file",
+/** How the driver mounts a fixture. */
+export interface ReactDriverOptions {
+  /**
+   * Mounts the fixture inside `<StrictMode>`: React then runs every component's body, effect and
+   * ref callback twice on mount, so an effect that does not clean up after itself, or a ref
+   * callback that is not idempotent, shows in the same scenarios. @default false
+   */
+  strict?: boolean;
+}
+
+export function createReactAdapter(options: ReactDriverOptions = {}): RuntimeAdapter {
+  return {
+    // The runtime's name, which a scenario may read (`t.runtime`): the same in StrictMode.
+    name: "react",
+    inspect,
+    async mount(fixture, container) {
+      const Fixture = reactFixtures[fixture as keyof typeof reactFixtures];
+      if (Fixture === undefined) throw new Error(`React has no fixture "${fixture}"`);
+      const root = createRoot(container);
+      root.render(
+        options.strict === true ? (
+          <StrictMode>
+            <Fixture />
+          </StrictMode>
+        ) : (
+          <Fixture />
+        ),
       );
-    vi.advanceTimersByTime(ms);
-  },
-};
+      return () => root.unmount();
+    },
+    async settle(action) {
+      await act(async () => {
+        await action();
+      });
+    },
+    // The behavior run installs the test runner's fake timers (`installScenarioClock`); this moves them.
+    advance(ms) {
+      if (!vi.isFakeTimers())
+        throw new Error(
+          "advance(ms) needs fake timers: call installScenarioClock() in the test file",
+        );
+      vi.advanceTimersByTime(ms);
+    },
+  };
+}
+
+export const reactAdapter: RuntimeAdapter = createReactAdapter();
 
 /**
  * Fake timers for every scenario of the run, so a scenario can move the clock with `advance(ms)`:
@@ -60,6 +83,6 @@ export function installScenarioClock(): void {
   });
 }
 
-export function createReactDriver(): Driver {
-  return createDomDriver(reactAdapter);
+export function createReactDriver(options: ReactDriverOptions = {}): Driver {
+  return createDomDriver(options.strict === true ? createReactAdapter(options) : reactAdapter);
 }
