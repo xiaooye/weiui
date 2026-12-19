@@ -36,6 +36,10 @@
 - Elements 带控制器的 60 多个组件从 `@weiui/core` 总入口导入：打包器能摇掉，但直接用单个入口文件的人拿到整个 Core；要拆小得先在 Core 给控制器开更窄的子入口。
 - Select、Combobox、MultiSelect、AutoComplete、DatePicker 没有 `onInteractOutside`（前三者控制器已支持，加 `asks` 即可；后两者控制器里没有 `interactOutside`）。
 
+**待修（Composer 2026-12-19 报，Core 的缺陷，排在流水线第一步交稿之后）**：浮层关闭时归还焦点会把页面滚走。`packages/core/src/overlay.ts` 归还焦点的两处 `to.focus()`（约 :99、:105）没带 `{ preventScroll: true }`。WebKit 上：页面已下滚 286px、Popover 开着，页面再滚 1px → Popover 因外部滚动关闭 → `returnFocus` 调 `focus()` → 页面被平滑滚回 0（站点根有 `scroll-behavior: smooth`），与用户刚做的滚动相反；Chromium / Firefox 未观察到。要定的是：因外部滚动而关闭时该不该归还焦点（与“非模态浮层被区域外按下关闭不归还”同理，倾向不归还），以及其余归还一律 `preventScroll`（但触发器在视野外时键盘用户需要看到焦点去了哪——Escape 关闭时不能一刀切地不滚）。要有真实浏览器检查（WebKit，页面有 smooth 滚动）。
+
+**2026-12-19 续提交**：`7e05c5a2`（打包检查的临时目录按工作树隔离）、`f6e254f4`（PromptInput `onSubmit` 可选、Elements 的 `prompt-submit` 事件、Vue / Svelte 回调读最新值）、`6d7ebee7`（规范加 `via`，分组里的条目合法）。Composer 等的几项到此全部交付。
+
 **未解释的一处**：最后一轮浏览器全量里 Vue 在 WebKit 上 `overlays-not-modal` 的非模态抽屉两条（顶层 / 回退）失败——背后按钮收到了点击，抽屉 5 秒内没关；单独 `--repeat-each=5` 共 220 条全过，只在满载时出现。可能是 Vue 绑定里区域外按下的监听挂得晚。里程碑收尾那次全量前要查。
 
 **跨会话消息一律用 `delivery: "steer"`（用户 2026-12-19 要求：排队的消息在对方长回合里送不到）。**

@@ -72,6 +72,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { changedFiles, fileList, git } from "./lib/changed-files.mjs";
 import { watchTree } from "./lib/process-tree.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1055,31 +1056,9 @@ const listedTotal = (catalog) =>
     );
   })(catalog.suites);
 
-const git = (...args) => {
-  const result = spawnSync("git", args, {
-    cwd: ROOT,
-    encoding: "utf8",
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr.trim()}`);
-  return result.stdout;
-};
-
-/** Committed since the base's merge base, staged, unstaged and untracked. */
-export function changedFiles(base) {
-  const lines = (text) =>
-    text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-  return [
-    ...new Set([
-      ...lines(git("diff", "--name-only", `${base}...`)),
-      ...lines(git("diff", "--name-only", "HEAD")),
-      ...lines(git("ls-files", "--others", "--exclude-standard")),
-    ]),
-  ].sort();
-}
+// Changed files (committed since the base, uncommitted, untracked): scripts/lib/changed-files.mjs,
+// shared with scripts/check-changed.mjs.
+export { changedFiles };
 
 /** The (project, runtime, fixture) entries of known/findings.json that differ from the base's. */
 function findingsDiff(base) {
@@ -1128,11 +1107,7 @@ function parseArgs(argv) {
     else if (arg === "--json") options.json = true;
     else if (arg === "--dump-model") options.dumpModel = true;
     else if (arg.startsWith("--base")) options.base = value();
-    else if (arg.startsWith("--files"))
-      options.files = value()
-        .split(",")
-        .map((file) => file.trim().replaceAll("\\", "/"))
-        .filter(Boolean);
+    else if (arg.startsWith("--files")) options.files = fileList(value());
     else if (arg.startsWith("--project-timeout")) options.projectTimeout = Number(value());
     else if (arg.startsWith("--project")) options.projects = value().split(",");
     else if (arg.startsWith("--port")) options.port = Number(value());

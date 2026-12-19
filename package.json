@@ -11,6 +11,7 @@
     "test:browser": "pnpm --filter @weiui/browser-tests test:browser",
     "test:browser:affected": "node scripts/browser-affected.mjs run",
     "test:browser:plan": "node scripts/browser-affected.mjs plan",
+    "check:changed": "node scripts/check-changed.mjs",
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
