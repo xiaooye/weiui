@@ -64,6 +64,16 @@
 
 **未解释的一处**：最后一轮浏览器全量里 Vue 在 WebKit 上 `overlays-not-modal` 的非模态抽屉两条（顶层 / 回退）失败——背后按钮收到了点击，抽屉 5 秒内没关；单独 `--repeat-each=5` 共 220 条全过，只在满载时出现。可能是 Vue 绑定里区域外按下的监听挂得晚。里程碑收尾那次全量前要查。
 
+**同日六续（都已本地提交，未推送）**：`91e381fd`、`e473171b`、`16969e25`、`b83a397a`（Elements 槽认领与初值、文档站端到端自启动、七个宿主盒子、WebKit 退场按帧等待）；`7658d5fb`（Core：`notePresses`，`focusOrigin` 归还目标四级，已关闭的浮层在退场期间 `inert`）；`36cc36f7`（`check:api` 比到类型签名；新 `check:contract`：蓝图写的类与 CSS 的选择器互相对得上，删 10 条死规则）；`b56c133b`（`focusOrigin`：打开时有焦点的元素包着最近一次指针按下的控件时归还给该控件，最近一次输入是按键时不变——WebKit 把按下的焦点给可聚焦祖先，修前 Dialog / Drawer / Popover / CommandPalette 四端 32/64 失败；React DataTable 根加 `data-wui-component`、选择框有目标尺寸、点选择格不再触发 `onRowClick`；Card 自身是链接或按钮时有悬浮与焦点样式；Tooltip 的测量与回退路径进了真浏览器检查）；`5f3d9a2d`（H-4：`pnpm coverage:interactions` 与 `check:coverage`，说明在 `docs/design/interaction-coverage.md`）。
+
+**Composer 已合并（2026-12-19）**：`feat/composer`（`bb4faa9d`）合进本分支，合并提交 `bc7984ea`；唯一冲突 `docs/design/pipeline.md`，两段都留；按锁文件装过一次（`vue-tsc`、`svelte-check`）；合并后的树 `check:changed --no-browser` 22 步全过，没跑 browser-tests、文档站端到端、verify。旧工作台与旧演练场 69 个文件已删，`/playground` 是 Composer 的单组件模式；`packages/composer-engine` 的 `*.generated.ts` 由 `pnpm --filter @weiui/composer-engine catalog:update` 生成，改 Elements 的 anatomy / `markup.ts` 或 API 基线后要重跑。合并之后 composer / playground / genui / mcp 等目录归谁改，等用户定；在那之前本会话仍不动它们。Composer 自己挂着的事记在 `docs/design/composer.md`。
+
+**交互覆盖率现状（H-4 第一步）**：规范推出 2228 项，已覆盖 534（24.0%），未覆盖 822，无法判定 872。全部 524 个方法无法判定（规范没有“动作 → 方法”）；键表只有 4 个组件有；状态未覆盖的 521 项里 401 项纯场景看不到。人工核对 Switch / Menu / Dialog：45 项“已覆盖”错 3 项（Switch 两种渲染模式的属性记在同一个部件名下），其余判定无错。六个组件一条场景都没有：Choice、SidebarSubmenu、Disclosure、Toaster、SwipeDismiss、TooltipGroup。**下一步**：先让 `spec.ts` 记下键表、动作到方法、默认值、属性是否可缺、部件的元素、焦点去向（清单在 `interaction-coverage.md`），再按清单补场景。
+
+**今天查实、要记住的**：(1) 多个构建同时跑会把 `apps/docs/.next/cache/webpack` 写坏，Next 报 `'X' is not exported from __barrel_optimize__…@weiui/react`（每次名字不同、`dist` 完好），删掉该缓存目录即可——**同时在跑的子代理里只让一个跑构建**；(2) WebKit 四个进程并行时 `elements overlay-trigger-focus: a dialog` 60 次里 4 次超时（焦点最终回到触发器，晚于 5 秒；`7658d5fb` 的检查同样），单进程 60/60——归到“需要用户在真实 Safari 上确认满载表现”；(3) `36cc36f7` 的签名打印有两处错（程序没设 lib，`ReadonlyMap` 打成 `any`；可选的 `unknown` 打成 `{}`），“公开接口弱类型 352 条”的数字因此偏高，正在修并重新生成基线；(4) Playwright 现在带的三个引擎都支持 CSS 锚点定位。
+
+**在做（2026-12-19 合并后）**：签名打印两处错 + `api:update`；Elements Input 的 `prefix` / `suffix` 槽（Composer 报，未复核）与同类；React Chart、Editor 根上没有 `data-wui-component`、控件没被目标尺寸审计量到。**待排**：文档站 `chrome.css` 的 `.wui-docs-pager__card:hover` 与库自带的卡片悬浮样式叠加；四端 props 名与可选性一致的断言（要跨包的测试包）；1024px 下站点页头横向溢出（Composer 报）。
+
 **跨会话消息一律用 `delivery: "steer"`（用户 2026-12-19 要求：排队的消息在对方长回合里送不到）。**
 
 - 接下来的顺序：主题页重做（演练场不在本会话，见上面用户决定的第 3 点） → Elements 四处不一致（已做，待闸门） → G 组加 H-3（含 Elements DatePicker 逐键慢的原因） → D-1 及同批（F-3、F-5、H-6） → H-1、H-2、H-4 → F-1、F-2、F-4、E-2 → `wcag.md` 剩余缺口 → 逐条核对 ROADMAP、关闭里程碑一 → 经用户已同意的那一次快进推送到 main（只这一个动作，推送前重读 `.github/workflows`） → 用户更新文档站后开始里程碑二。

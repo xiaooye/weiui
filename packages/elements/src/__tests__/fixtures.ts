@@ -954,6 +954,9 @@ const written = {
   ),
   /* Fields: number, code and file fields, and a form that validates them. */
   "input-number": fixture(harness(example("InputNumber")), formHarness),
+  "input-affixes": fixture(
+    family("Input", { "aria-label": "Price", $slots: { prefix: "$", suffix: "USD" } }),
+  ),
   "input-number-affixes": fixture(
     family("InputNumber", {
       "aria-label": "Price",

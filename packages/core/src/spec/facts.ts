@@ -358,6 +358,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "disabled-is-inert",
       "form-value",
       "form-reset",
+      "affixes-in-the-group",
     ],
   },
   InputNumber: {

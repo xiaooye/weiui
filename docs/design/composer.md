@@ -529,3 +529,11 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 我这边做的：`pnpm api:update` 生成这个分支入口的签名快照——变化只有 `genui/{index,react,extended,layout,react__chart,react__data-table,react__editor,react__extended}.sig.txt` 和 `mcp/index.sig.txt` 九个文件，别的入口的快照没有变。被删的 10 个类名在画布、演练场、引擎、GenUI、MCP、预览脚本、端到端里都没有写（唯一命中是元素标签名 `wui-tooltip`，不是类）。
 - 跑了的：脚本测试 85 条；`pnpm check:changed --no-browser` 8 分 18 秒，除 `check:api`（缺签名快照，更新后通过：146 个入口）外全部通过，含新的 `check:contract`。没跑：浏览器整套；文档站端到端（接下来整跑）。
 - 焦点兜底（`7658d5fb`）在“子项对齐”弹层上的实测：鼠标点开再按 Esc，Chromium、Firefox 各 10/10 回到触发按钮，WebKit 0/10——焦点落在 `<main class="wc-editor">`。触发按钮就是 Popover 自己的触发器部件、带 `aria-controls`；推断是 WebKit 点按钮时把焦点给了最近的可聚焦祖先（`main`），不是 `body`，Core “焦点在 body 时”那一级没触发。标记已发主会话；测试保持键盘打开的写法。
+
+### 合并回主分支之后（2026-12-19）
+
+- 主会话把 `feat/composer`（`bb4faa9d`）合进了 `refactor/core-behavior`（`bc7984ea`，本地）。之后这个分支从 `bc7984ea` 起，只有三个提交：两条测试改动和一次合并（到主会话的 `c6d8b083`）。
+- **“子项对齐”弹层用鼠标打开再按 Esc，焦点回到按钮**：Core 的 `b56c133b` 修掉了 WebKit 上的缺口（打开时有焦点的元素包着最近一次指针按下的控件时，焦点归还给那个控件；原来落在工作台可聚焦的 `<main>` 上，10 次全败）。布局条那条测试加了鼠标打开的一段，键盘打开的一段保留；三个浏览器各重复 10 次全过。
+- **“自由定位的节点拖出很远仍留在父容器内”在 Chromium 上约五次败一次**（之前两次整轮里“败 1 条、重跑全过”就是它）：父容器的盒子在拖动前量、节点的盒子在拖动后量；中间 `window.scrollY` 从 287 变成 0（`scene.select` 用的 `locator.click` 点图层行时测试工具自己滚了页面——页面脚本没有滚动调用，画布的滚动区 `.wc-board` 全程 `scrollTop` 为 0，改用 `page.mouse.click` 点同一行 30 次都不滚），`read()` 又把页面摆回 287，两个盒子差 287 px。文档每次都是对的；“选中不让整页滚”没有被破坏。改为拖动之后同一时刻量两个盒子，断言不变；Chromium 30/30，Firefox、WebKit 各 10/10。没查清：行在视野内时测试工具为什么还滚页面；别的测试也用 `scene.select`，目前没见到因此失败的。
+- 合入 `b56c133b`、`5f3d9a2d`（`check:coverage`）、`c6d8b083`（Elements Input 的 `prefix` / `suffix` 写在带 `<input>` 的宿主里时被认出——这边报的那条；打印器和生成物没变，`catalog:update` 后引擎生成文件无差异）、`b9085812`（签名程序加库，GenUI / MCP 的 `.sig.txt` 没变）。
+- 跑了的：脚本测试 94 条；`pnpm check:changed --no-browser` 4 分 25 秒，21 步全部通过（含新的 `check:coverage`），`tokens:validate` 因所读未变没跑。没跑：浏览器整套；合入 `c6d8b083` 之后的文档站端到端（`composer-layout.spec.ts` 整份在 `cbdf4184` / `eabb0a77` 上三个浏览器各 25 条通过；WebKit 有一遍在预热的 `page.goto` 上 30 秒超时一条，重跑全过）。

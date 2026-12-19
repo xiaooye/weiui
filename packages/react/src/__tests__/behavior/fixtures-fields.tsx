@@ -265,6 +265,7 @@ export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
     </Field>
   ),
   "input-number": InputNumberFixture,
+  "input-affixes": () => <Input aria-label="Price" prefix="$" suffix="USD" />,
   "input-number-affixes": () => (
     <InputNumber aria-label="Price" locale="en" prefix="$" suffix="USD" />
   ),

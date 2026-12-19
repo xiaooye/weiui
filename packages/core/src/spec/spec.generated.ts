@@ -4355,6 +4355,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
         "disabled-is-inert",
         "form-value",
         "form-reset",
+        "affixes-in-the-group",
       ],
     },
   },
