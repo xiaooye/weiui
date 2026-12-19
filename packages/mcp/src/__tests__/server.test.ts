@@ -35,13 +35,19 @@ describe("server declaration", () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "check_usage",
+      "describe_design",
+      "edit_design",
+      "export_design",
       "get_component",
       "get_diagnostic",
       "get_example",
       "get_migration",
       "get_tokens",
       "list_components",
+      "open_in_composer",
+      "read_design",
       "search_components",
+      "start_design",
     ]);
     for (const tool of tools) {
       expect(tool.description, tool.name).toMatch(/\b(Call|call|Find)\b/);

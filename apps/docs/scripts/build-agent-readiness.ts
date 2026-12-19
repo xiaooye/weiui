@@ -496,7 +496,7 @@ export function pageTools(facts: AgentFacts): PageTool[] {
       name: "open_playground",
       title: "Open the playground",
       description:
-        "Open the WeiUI playground in this tab on one component, to try its props live and copy the code. Call it when the user wants to see or try a component. Find the name first with search_components.",
+        "Open the WeiUI playground in this tab on one component: the Composer on that component alone, its props set from its specification, rendered by React, Vue, Svelte and Elements, with its code in all four. Call it when the user wants to see or try a component. Find the name first with search_components; a name the playground does not offer opens its default component, and the page says so.",
       inputSchema: {
         type: "object",
         properties: {
@@ -592,11 +592,11 @@ export async function readFacts(publicDir: string, siteUrl: string): Promise<Age
     components: Array<{ name: string }>;
   };
   const mcpPackage = JSON.parse(readFileSync(MCP_PACKAGE_JSON, "utf8")) as AgentFacts["mcpPackage"];
-  // The playground's own encoder, with a placeholder for the name.
+  // The playground's own address, with `{name}` where the name goes.
   // `src` is CommonJS under tsx and this folder an ES-module scope: take the export from either shape.
-  const playground = await import("../src/app/(en)/playground/lib/playground-state");
-  const { encodeState } = (playground as { default?: typeof playground }).default ?? playground;
-  const query = encodeState({ component: "__NAME__", props: {}, theme: "auto", viewport: "full" });
+  const playground = await import("../src/lib/playground");
+  const { PLAYGROUND_TEMPLATE } =
+    (playground as { default?: typeof playground }).default ?? playground;
   const pages = readDocs();
   const { PREFIXED_LOCALES, LOCALE_INFO } = (i18n as { default?: typeof i18n }).default ?? i18n;
   const languages = Object.fromEntries(
@@ -623,7 +623,7 @@ export async function readFacts(publicDir: string, siteUrl: string): Promise<Age
     mcpPackage,
     docs: buildDocs({ registryDir }),
     componentNames: index.components.map((component) => component.name),
-    playgroundTemplate: `/playground?${query.replace("__NAME__", "{name}")}`,
+    playgroundTemplate: PLAYGROUND_TEMPLATE,
   };
 }
 

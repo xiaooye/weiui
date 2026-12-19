@@ -1063,6 +1063,8 @@ export function maskOfType(type: string): number {
       return ARRAY;
     case "dateOrRange":
       return STRING | OBJECT;
+    case "record":
+      return OBJECT;
     default:
       return KNOWN;
   }

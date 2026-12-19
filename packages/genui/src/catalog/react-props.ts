@@ -38,8 +38,21 @@ function mentionsReactNode(prop: ts.Symbol, type: ts.Type, checker: ts.TypeCheck
   return /\bReactNode\b/.test(checker.typeToString(type));
 }
 
-/** The JSON form of one member of a union, or why it has none. */
-function scalarOf(type: ts.Type, checker: ts.TypeChecker): PropType | "function" | "other" {
+/** An object a record could stand for: a row type, a type parameter, a union of them. */
+function isObjectLike(type: ts.Type): boolean {
+  if (type.flags & ts.TypeFlags.TypeParameter) return true;
+  if (type.isUnionOrIntersection()) return type.types.every(isObjectLike);
+  return (type.flags & ts.TypeFlags.Object) !== 0 && type.getCallSignatures().length === 0;
+}
+
+/**
+ * The JSON form of one member of a union, or why it has none: `records` for a list of objects
+ * (`TData[]`, `Record<string, unknown>[]`), which a profile may narrow to a list of flat records.
+ */
+function scalarOf(
+  type: ts.Type,
+  checker: ts.TypeChecker,
+): PropType | "function" | "other" | "records" {
   if (type.flags & ts.TypeFlags.BooleanLike) return { type: "boolean" };
   // A `Date` is a calendar day to a document: ISO 8601 text, `YYYY-MM-DD`.
   if (type.getSymbol()?.getName() === "Date" && type.getProperty("getTime") !== undefined) {
@@ -60,7 +73,9 @@ function scalarOf(type: ts.Type, checker: ts.TypeChecker): PropType | "function"
       const [only] = items.alternatives;
       if (only !== undefined && only.type !== "array") return { type: "array", items: only };
     }
-    return "other";
+    return element !== undefined && isObjectLike(element) && !checker.isArrayType(element)
+      ? "records"
+      : "other";
   }
   if (type.getCallSignatures().length > 0) return "function";
   return "other";
@@ -103,7 +118,10 @@ function shapeOfType(type: ts.Type, checker: ts.TypeChecker): ReactPropShape {
   for (const member of members) {
     const scalar = scalarOf(member, checker);
     if (scalar === "function") functions++;
-    else if (scalar === "other") return { kind: "other", text: checker.typeToString(type) };
+    else if (scalar === "records" && members.length === 1) {
+      return { kind: "other", text: checker.typeToString(type), records: true };
+    } else if (scalar === "other" || scalar === "records")
+      return { kind: "other", text: checker.typeToString(type) };
     else scalars.push(scalar);
   }
   if (functions > 0) {

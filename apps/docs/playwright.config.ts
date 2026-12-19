@@ -17,10 +17,16 @@ function devServerCommand(): string {
   const node = JSON.stringify(process.execPath);
   const tsx = JSON.stringify(require.resolve("tsx/cli"));
   const next = JSON.stringify(require.resolve("next/dist/bin/next"));
+  // The production build, built beforehand (`PLAYWRIGHT_PRODUCTION`): served as it is.
+  if (process.env.PLAYWRIGHT_PRODUCTION)
+    return `${node} ${next} start --port ${port} --hostname 127.0.0.1`;
   return [
+    // The Composer's four runtime previews are pages this script writes.
+    `${node} scripts/build-composer-previews.mjs`,
     `${node} ${tsx} scripts/build-api-reference.ts`,
     `${node} ${tsx} scripts/build-locale-routes.ts`,
-    `${node} ${next} dev --port ${port}`,
+    // On this machine only: a development server is not for the network.
+    `${node} ${next} dev --port ${port} --hostname 127.0.0.1`,
   ].join(" && ");
 }
 
@@ -53,17 +59,26 @@ function otherChromium(): string | undefined {
   return undefined;
 }
 
-const chromiumBuild = otherChromium();
-if (chromiumBuild !== undefined && process.env.TEST_WORKER_INDEX === undefined)
+/** `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names the Chromium to launch; unset, the search above decides. */
+const chromiumBuild = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ?? otherChromium();
+if (
+  chromiumBuild !== undefined &&
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH === undefined &&
+  process.env.TEST_WORKER_INDEX === undefined
+)
   console.warn(`Playwright's own Chromium build is not installed: using ${chromiumBuild}`);
+
+/** The Composer's files also run in Firefox and WebKit: its canvas works by pointer and geometry. */
+const composerSpecs = /[\\/]composer(?:-[\w-]+)?\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./e2e",
+  outputDir: "./.turbo/playwright/results",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: "html",
+  reporter: [["html", { outputFolder: ".turbo/playwright/report" }]],
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
@@ -78,6 +93,8 @@ export default defineConfig({
           : { launchOptions: { executablePath: chromiumBuild } }),
       },
     },
+    { name: "firefox", testMatch: composerSpecs, use: devices["Desktop Firefox"] },
+    { name: "webkit", testMatch: composerSpecs, use: devices["Desktop Safari"] },
   ],
   webServer: {
     command: devServerCommand(),

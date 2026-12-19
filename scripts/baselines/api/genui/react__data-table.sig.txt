@@ -1,0 +1,4 @@
+dataTableAdapters	const dataTableAdapters: Readonly<Record<string, Adapter>>
+dataTableComponents	const dataTableComponents: ReactComponents
+internal:Adapter	as in genui/react.sig.txt
+internal:ReactComponents	as in genui/react.sig.txt

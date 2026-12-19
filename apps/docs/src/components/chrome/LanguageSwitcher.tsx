@@ -27,7 +27,11 @@ const SWITCHED_KEY = "wui-locale-switched";
  * document load; the keyboard focus, which a new document would drop at its top, is put back on
  * this button.
  */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({
+  onLocaleChange,
+}: {
+  onLocaleChange?: (locale: Locale) => void;
+} = {}) {
   const pathname = usePathname() ?? "/";
   const current = localeOfPath(pathname);
   const messages = useMessages();
@@ -46,6 +50,8 @@ export function LanguageSwitcher() {
 
   const choose = (locale: Locale) => {
     if (locale === current) return;
+    // A live editor can switch in place without losing its document or undo history.
+    if (onLocaleChange) return onLocaleChange(locale);
     try {
       sessionStorage.setItem(SWITCHED_KEY, "1");
     } catch {

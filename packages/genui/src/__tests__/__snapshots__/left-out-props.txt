@@ -342,3 +342,508 @@ Splitter.panel.children: a node's children are its `children`
 Splitter.panels: a function or accessor in the specification
 Splitter.measure: a function or accessor in the specification
 Splitter.direction: a function or accessor in the specification
+Dialog.id: ids in the page belong to the host
+Dialog.open: its state: bind `open` to data
+Dialog.defaultOpen: its state: bind `open` to data
+Dialog.onOpenChange: a function
+Dialog.children: a node's children are its `children`
+Dialog.trigger.children: a node's children are its `children`
+Dialog.trigger.asChild: clones a child element, and a document has none
+Dialog.trigger.disabled: the Button it holds is disabled or not
+Dialog.content.onInteractOutside: a function
+Dialog.content.onEscapeKeyDown: a function
+Dialog.content.to: where the content renders is the host's page, not the document's
+Dialog.content.inline: where the content renders is the host's page, not the document's
+Dialog.content.children: a node's children are its `children`
+Dialog.content.asChild: clones a child element, and a document has none
+Dialog.title.children: a node's children are its `children`
+Dialog.title.asChild: clones a child element, and a document has none
+Dialog.description.children: a node's children are its `children`
+Dialog.description.asChild: clones a child element, and a document has none
+Dialog.close.children: a node's children are its `children`
+Dialog.close.asChild: clones a child element, and a document has none
+Dialog.component: not a prop of Dialog
+Dialog.outsideInteraction: not a prop of Dialog
+Dialog.closedContent: not a prop of Dialog
+Dialog.ignoreHandledEscape: not a prop of Dialog
+Dialog.locale: the document's locale applies
+Dialog.strings: no JSON form in the specification
+Drawer.id: ids in the page belong to the host
+Drawer.open: its state: bind `open` to data
+Drawer.defaultOpen: its state: bind `open` to data
+Drawer.onOpenChange: a function
+Drawer.children: a node's children are its `children`
+Drawer.trigger.children: a node's children are its `children`
+Drawer.trigger.asChild: clones a child element, and a document has none
+Drawer.trigger.disabled: the Button it holds is disabled or not
+Drawer.content.onInteractOutside: a function
+Drawer.content.onEscapeKeyDown: a function
+Drawer.content.to: where the content renders is the host's page, not the document's
+Drawer.content.inline: where the content renders is the host's page, not the document's
+Drawer.content.children: a node's children are its `children`
+Drawer.content.asChild: clones a child element, and a document has none
+Drawer.close.children: a node's children are its `children`
+Drawer.close.asChild: clones a child element, and a document has none
+Drawer.swipeable: a function or accessor in the specification
+Drawer.direction: not a prop of Drawer
+Drawer.closedContent: not a prop of Drawer
+Drawer.locale: the document's locale applies
+Drawer.strings: no JSON form in the specification
+Drawer.ignoreHandledEscape: not a prop of Drawer
+Drawer.outsideInteraction: not a prop of Drawer
+Popover.id: ids in the page belong to the host
+Popover.open: its state: bind `open` to data
+Popover.defaultOpen: its state: bind `open` to data
+Popover.onOpenChange: a function
+Popover.children: a node's children are its `children`
+Popover.trigger.children: a node's children are its `children`
+Popover.trigger.asChild: clones a child element, and a document has none
+Popover.trigger.disabled: the Button it holds is disabled or not
+Popover.content.onInteractOutside: a function
+Popover.content.onEscapeKeyDown: a function
+Popover.content.onOpenAutoFocus: a function
+Popover.content.onCloseAutoFocus: a function
+Popover.content.children: a node's children are its `children`
+Popover.content.asChild: clones a child element, and a document has none
+Popover.close.children: a node's children are its `children`
+Popover.close.asChild: clones a child element, and a document has none
+Popover.arrow.children: a node's children are its `children`
+Popover.closedContent: not a prop of Popover
+Popover.ignoreHandledEscape: not a prop of Popover
+Popover.locale: the document's locale applies
+Popover.strings: no JSON form in the specification
+Tooltip.id: ids in the page belong to the host
+Tooltip.open: its state: bind `open` to data
+Tooltip.defaultOpen: its state: bind `open` to data
+Tooltip.onOpenChange: a function
+Tooltip.children: a node's children are its `children`
+Tooltip.trigger.children: a node's children are its `children`
+Tooltip.content.to: where the content renders is the host's page, not the document's
+Tooltip.content.inline: where the content renders is the host's page, not the document's
+Tooltip.content.children: a node's children are its `children`
+Tooltip.content.asChild: clones a child element, and a document has none
+Tooltip.group: no JSON form in the specification
+Tooltip.scheduler: a function or accessor in the specification
+Menu.id: ids in the page belong to the host
+Menu.open: its state: bind `open` to data
+Menu.defaultOpen: its state: bind `open` to data
+Menu.onOpenChange: a function
+Menu.children: a node's children are its `children`
+Menu.trigger.children: a node's children are its `children`
+Menu.trigger.asChild: clones a child element, and a document has none
+Menu.trigger.disabled: the Button it holds is disabled or not
+Menu.content.onInteractOutside: a function
+Menu.content.to: where the content renders is the host's page, not the document's
+Menu.content.inline: where the content renders is the host's page, not the document's
+Menu.content.children: a node's children are its `children`
+Menu.content.asChild: clones a child element, and a document has none
+Menu.item.onSelect: a function
+Menu.item.children: a node's children are its `children`
+Menu.separator.children: a node's children are its `children`
+Menu.label.children: a node's children are its `children`
+Menu.label.asChild: clones a child element, and a document has none
+Menu.group.children: a node's children are its `children`
+Menu.group.asChild: clones a child element, and a document has none
+Menu.loop: not a prop of Menu
+Menu.highlightOnOpen: not a prop of Menu
+Menu.triggerAction: not a prop of Menu
+Menu.closedContent: not a prop of Menu
+Spacer.children: a node's children are its `children`
+AspectRatio.children: a node's children are its `children`
+AspectRatio.asChild: clones a child element, and a document has none
+AvatarGroup.children: a node's children are its `children`
+VisuallyHidden.children: a node's children are its `children`
+VisuallyHidden.asChild: clones a child element, and a document has none
+Label.children: a node's children are its `children`
+SearchInput.defaultValue: its state: bind `value` to data
+SearchInput.id: ids in the page belong to the host
+SearchInput.children: a node's children are its `children`
+SearchInput.value: its state: bind `value` to data
+SearchInput.onValueChange: a function
+SearchInput.purpose: autocomplete hints for credentials and one-time codes: a generated form never asks the browser to fill them
+SearchInput.type: not a prop of SearchInput
+SearchInput.describedBy: not a prop of SearchInput
+SearchInput.field: no JSON form in the specification
+SearchInput.onClear: a function or accessor in the specification
+SearchInput.locale: the document's locale applies
+SearchInput.strings: no JSON form in the specification
+TooltipProvider.children: a node's children are its `children`
+Portal.children: a node's children are its `children`
+Portal.container: where the content renders is the host's page, not the document's
+Portal.disabled: where the content renders is the host's page, not the document's
+Breadcrumb.children: a node's children are its `children`
+Breadcrumb.item.children: a node's children are its `children`
+Breadcrumb.separator.children: a node's children are its `children`
+AppBar.color: the bar takes the page's surface colour
+AppBar.children: a node's children are its `children`
+AppBar.asChild: clones a child element, and a document has none
+AppBar.brand.children: a node's children are its `children`
+AppBar.brand.asChild: clones a child element, and a document has none
+AppBar.nav.children: a node's children are its `children`
+AppBar.nav.asChild: clones a child element, and a document has none
+AppBar.link.children: a node's children are its `children`
+AppBar.link.asChild: clones a child element, and a document has none
+AppBar.actions.children: a node's children are its `children`
+AppBar.actions.asChild: clones a child element, and a document has none
+BottomNav.value: the bar holds the current page itself: `defaultValue` sets the first
+BottomNav.onValueChange: a function
+BottomNav.children: a node's children are its `children`
+BottomNav.asChild: clones a child element, and a document has none
+BottomNav.item.active: the bar's current page says which one it is
+BottomNav.item.icon: a mark the component draws: a document carries no icons
+BottomNav.item.badge: drawn only beside an icon, which a document does not carry
+BottomNav.item.children: a node's children are its `children`
+Sidebar.collapsed: its state: bind `collapsed` to data
+Sidebar.defaultCollapsed: its state: bind `collapsed` to data
+Sidebar.onCollapsedChange: a function
+Sidebar.children: a node's children are its `children`
+Sidebar.asChild: clones a child element, and a document has none
+Sidebar.id: ids in the page belong to the host
+Sidebar.trigger.children: a node's children are its `children`
+Sidebar.header.children: a node's children are its `children`
+Sidebar.header.asChild: clones a child element, and a document has none
+Sidebar.content.children: a node's children are its `children`
+Sidebar.content.asChild: clones a child element, and a document has none
+Sidebar.footer.children: a node's children are its `children`
+Sidebar.footer.asChild: clones a child element, and a document has none
+Sidebar.group.children: a node's children are its `children`
+Sidebar.group.asChild: clones a child element, and a document has none
+Sidebar.groupLabel.children: a node's children are its `children`
+Sidebar.groupLabel.asChild: clones a child element, and a document has none
+Sidebar.item.icon: a mark the component draws: a document carries no icons
+Sidebar.item.children: a node's children are its `children`
+Sidebar.item.asChild: clones a child element, and a document has none
+SidebarSubMenu.open: its state: bind `open` to data
+SidebarSubMenu.defaultOpen: its state: bind `open` to data
+SidebarSubMenu.onOpenChange: a function
+SidebarSubMenu.icon: a mark the component draws: a document carries no icons
+SidebarSubMenu.children: a node's children are its `children`
+SidebarSubMenu.id: ids in the page belong to the host
+SidebarSubMenu.item.icon: a mark the component draws: a document carries no icons
+SidebarSubMenu.item.children: a node's children are its `children`
+SidebarSubMenu.item.asChild: clones a child element, and a document has none
+SidebarSubMenu.closedContent: not a prop of SidebarSubMenu
+CommandPalette.items: its items are its item children
+CommandPalette.open: its state: bind `open` to data
+CommandPalette.onSelect: a function
+CommandPalette.filter: a function
+CommandPalette.recent: no JSON form (CommandPaletteRecent | undefined)
+CommandPalette.loading: commands load through the host, which a document has none of
+CommandPalette.loadingLabel: commands load through the host, which a document has none of
+CommandPalette.onInteractOutside: a function
+CommandPalette.to: where the content renders is the host's page, not the document's
+CommandPalette.inline: where the content renders is the host's page, not the document's
+CommandPalette.onOpenChange: a function
+CommandPalette.emptyState: emptyText says it
+CommandPalette.children: a node's children are its `children`
+CommandPalette.id: ids in the page belong to the host
+CommandPalette.item.id: ids in the page belong to the host
+CommandPalette.item.icon: a mark the component draws: a document carries no icons
+CommandPalette.item.onSelect: a function
+CommandPalette.outsideInteraction: not a prop of CommandPalette
+CommandPalette.platform: no JSON form in the specification
+CommandPalette.locale: the document's locale applies
+CommandPalette.strings: no JSON form in the specification
+Toast.index: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.total: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.expanded: the Toaster that stacks toasts places each one: a lone toast has no stack
+Toast.onDismiss: a function
+Toast.onAction: a function
+Toast.children: a node's children are its `children`
+Toast.scheduler: a function or accessor in the specification
+Toast.now: a function or accessor in the specification
+Toast.reducedMotion: a function or accessor in the specification
+Toast.urgent: not a prop of Toast
+Toast.locale: the document's locale applies
+Toast.strings: no JSON form in the specification
+Toaster.children: a node's children are its `children`
+Toaster.queue: no JSON form in the specification
+Toaster.locale: the document's locale applies
+Toaster.strings: no JSON form in the specification
+FileUpload.files: files are not JSON: the person's device holds them
+FileUpload.progress: upload progress is the host's to report
+FileUpload.onError: a function
+FileUpload.onFilesAdd: a function
+FileUpload.form: names a form element of the host page
+FileUpload.onFilesChange: a function
+FileUpload.children: a node's children are its `children`
+FileUpload.openPicker: a function or accessor in the specification
+FileUpload.locale: the document's locale applies
+FileUpload.strings: no JSON form in the specification
+InputOTP.value: its state: bind `value` to data
+InputOTP.defaultValue: its state: bind `value` to data
+InputOTP.pattern: no JSON form (OtpPattern | undefined)
+InputOTP.onComplete: a function
+InputOTP.form: names a form element of the host page
+InputOTP.onValueChange: a function
+InputOTP.children: a node's children are its `children`
+InputOTP.id: ids in the page belong to the host
+InputOTP.field: no JSON form in the specification
+InputOTP.locale: the document's locale applies
+InputOTP.strings: no JSON form in the specification
+SpeedDial.open: its state: bind `open` to data
+SpeedDial.defaultOpen: its state: bind `open` to data
+SpeedDial.onInteractOutside: a function
+SpeedDial.onOpenChange: a function
+SpeedDial.icon: a mark the component draws: a document carries no icons
+SpeedDial.children: a node's children are its `children`
+SpeedDial.id: ids in the page belong to the host
+SpeedDial.action.children: a node's children are its `children`
+SpeedDial.scheduler: a function or accessor in the specification
+SpeedDial.locale: the document's locale applies
+SpeedDial.strings: no JSON form in the specification
+Form.schema: GenUI checks the controls against the catalog: a document holds no validation code
+Form.values: no JSON form (unknown)
+Form.onValidSubmit: a function
+Form.onInvalidSubmit: a function
+Form.children: a node's children are its `children`
+Form.id: ids in the page belong to the host
+Form.locale: the document's locale applies
+Form.strings: no JSON form in the specification
+PromptInput.value: its state: bind `value` to data
+PromptInput.defaultValue: its state: bind `value` to data
+PromptInput.onSubmit: a function
+PromptInput.streaming: stopping a response is the host's own handler
+PromptInput.submitWhileStreaming: stopping a response is the host's own handler
+PromptInput.attached: attachments are the host's: a document attaches no files
+PromptInput.attachmentsPending: attachments are the host's: a document attaches no files
+PromptInput.onValueChange: a function
+PromptInput.onStop: a function
+PromptInput.children: a node's children are its `children`
+PromptInput.asChild: clones a child element, and a document has none
+PromptInput.id: ids in the page belong to the host
+PromptInput.attachments: no JSON form in the specification
+PromptInput.trigger: no JSON form in the specification
+PromptInput.strings: no JSON form in the specification
+PromptInput.locale: the document's locale applies
+PromptInput.announcer: no JSON form in the specification
+PromptInput.scheduler: a function or accessor in the specification
+PromptInput.reducedMotion: a function or accessor in the specification
+PromptSuggestions.items: its items are its item children
+PromptSuggestions.action: it fills or sends a PromptInput's text: in a document each item runs its action
+PromptSuggestions.onSelect: a function
+PromptSuggestions.children: a node's children are its `children`
+PromptSuggestions.id: ids in the page belong to the host
+PromptSuggestions.prompt: no JSON form in the specification
+PromptSuggestions.strings: no JSON form in the specification
+PromptSuggestions.locale: the document's locale applies
+PromptSuggestions.announcer: no JSON form in the specification
+PromptSuggestions.scheduler: a function or accessor in the specification
+PromptSuggestions.reducedMotion: a function or accessor in the specification
+PromptAttachments.id: ids in the page belong to the host
+PromptAttachments.attachments: no JSON form (readonly PromptAttachment[] | undefined)
+PromptAttachments.defaultAttachments: no JSON form (readonly PromptAttachment[] | undefined)
+PromptAttachments.onAttachmentsChange: a function
+PromptAttachments.onFilesAccepted: a function
+PromptAttachments.onReject: a function
+PromptAttachments.onRetry: a function
+PromptAttachments.children: a node's children are its `children`
+PromptAttachments.openPicker: a function or accessor in the specification
+PromptAttachments.strings: no JSON form in the specification
+PromptAttachments.locale: the document's locale applies
+PromptAttachments.announcer: no JSON form in the specification
+PromptAttachments.scheduler: a function or accessor in the specification
+PromptAttachments.reducedMotion: a function or accessor in the specification
+MessageList.labelledBy: ids in the page belong to the host
+MessageList.count: the number of its Message children
+MessageList.moreHistory: earlier messages load through the host's handler
+MessageList.loadingHistory: earlier messages load through the host's handler
+MessageList.historyThreshold: earlier messages load through the host's handler
+MessageList.onLoadHistory: a function
+MessageList.onStuckChange: a function
+MessageList.onRequestVisible: a function
+MessageList.onLeave: a function
+MessageList.children: a node's children are its `children`
+MessageList.id: ids in the page belong to the host
+MessageList.strings: no JSON form in the specification
+MessageList.locale: the document's locale applies
+MessageList.announcer: no JSON form in the specification
+MessageList.scheduler: a function or accessor in the specification
+MessageList.reducedMotion: a function or accessor in the specification
+Message.error: no JSON form ({ message: string; } | undefined)
+Message.index: its place among its MessageList's children
+Message.children: a node's children are its `children`
+Message.asChild: clones a child element, and a document has none
+Message.id: ids in the page belong to the host
+Message.list: no JSON form in the specification
+Message.strings: no JSON form in the specification
+Message.locale: the document's locale applies
+Message.announcer: no JSON form in the specification
+Message.scheduler: a function or accessor in the specification
+Message.reducedMotion: a function or accessor in the specification
+StreamingText.streaming: a document gives settled content: GenUI streams the document itself
+StreamingText.citations: no JSON form (readonly CitationRef[] | undefined)
+StreamingText.sourceNumbers: no JSON form (ReadonlyMap<string, number> | undefined)
+StreamingText.allowedProtocols: the host's link policy (createCatalog's links) checks every URL a document gives
+StreamingText.allowImage: a function
+StreamingText.announceInterval: a document gives settled content: GenUI streams the document itself
+StreamingText.announcePause: a document gives settled content: GenUI streams the document itself
+StreamingText.citation: no JSON form (ReactNode | ((scope: { citation: InlineNode; }) => ReactNode))
+StreamingText.code: no JSON form (ReactNode | ((scope: { code: string; language: string | undefined; streaming: boolean; }) => ReactNode))
+StreamingText.children: a node's children are its `children`
+StreamingText.id: ids in the page belong to the host
+StreamingText.initialText: not a prop of StreamingText
+StreamingText.frame: a function or accessor in the specification
+StreamingText.strings: no JSON form in the specification
+StreamingText.locale: the document's locale applies
+StreamingText.announcer: no JSON form in the specification
+StreamingText.scheduler: a function or accessor in the specification
+StreamingText.reducedMotion: a function or accessor in the specification
+CodeBlock.streaming: a document gives settled content: GenUI streams the document itself
+CodeBlock.wrap: the person toggles it: defaultWrap sets the first
+CodeBlock.highlight: a function
+CodeBlock.copyText: a function
+CodeBlock.onWrapChange: a function
+CodeBlock.onCopy: a function
+CodeBlock.children: a node's children are its `children`
+CodeBlock.id: ids in the page belong to the host
+CodeBlock.strings: no JSON form in the specification
+CodeBlock.locale: the document's locale applies
+CodeBlock.announcer: no JSON form in the specification
+CodeBlock.scheduler: a function or accessor in the specification
+CodeBlock.reducedMotion: a function or accessor in the specification
+Reasoning.streaming: a document gives settled content: GenUI streams the document itself
+Reasoning.startedAt: a time on the page's clock, which a document does not know
+Reasoning.open: its state: bind `open` to data
+Reasoning.defaultOpen: its state: bind `open` to data
+Reasoning.onOpenChange: a function
+Reasoning.children: a node's children are its `children`
+Reasoning.asChild: clones a child element, and a document has none
+Reasoning.id: ids in the page belong to the host
+Reasoning.closedContent: not a prop of Reasoning
+Reasoning.now: a function or accessor in the specification
+Reasoning.strings: no JSON form in the specification
+Reasoning.locale: the document's locale applies
+Reasoning.announcer: no JSON form in the specification
+Reasoning.scheduler: a function or accessor in the specification
+Reasoning.reducedMotion: a function or accessor in the specification
+ToolCall.input: no JSON form (unknown)
+ToolCall.output: no JSON form (unknown)
+ToolCall.open: its state: bind `open` to data
+ToolCall.defaultOpen: its state: bind `open` to data
+ToolCall.formatValue: a function
+ToolCall.onOpenChange: a function
+ToolCall.approval: a slot: a child node fills it
+ToolCall.children: a node's children are its `children`
+ToolCall.id: ids in the page belong to the host
+ToolCall.closedContent: not a prop of ToolCall
+ToolCall.strings: no JSON form in the specification
+ToolCall.locale: the document's locale applies
+ToolCall.announcer: no JSON form in the specification
+ToolCall.scheduler: a function or accessor in the specification
+ToolCall.reducedMotion: a function or accessor in the specification
+Confirmation.streaming: a document gives settled content: GenUI streams the document itself
+Confirmation.presentation: a dialog leaves the generated region: a document's confirmation stays inline
+Confirmation.focusOnAppear: focus is the person's: a document never moves it
+Confirmation.initialFocus: focus is the person's: a document never moves it
+Confirmation.onApprove: a function
+Confirmation.onDeny: a function
+Confirmation.onEdit: a function
+Confirmation.children: a node's children are its `children`
+Confirmation.id: ids in the page belong to the host
+Confirmation.strings: no JSON form in the specification
+Confirmation.locale: the document's locale applies
+Confirmation.announcer: no JSON form in the specification
+Confirmation.scheduler: a function or accessor in the specification
+Confirmation.reducedMotion: a function or accessor in the specification
+ResponseError.open: its state: bind `open` to data
+ResponseError.defaultOpen: its state: bind `open` to data
+ResponseError.onOpenChange: a function
+ResponseError.onRetry: a function
+ResponseError.children: a node's children are its `children`
+ResponseError.id: ids in the page belong to the host
+ResponseError.closedContent: not a prop of ResponseError
+ResponseError.strings: no JSON form in the specification
+ResponseError.locale: the document's locale applies
+ResponseError.announcer: no JSON form in the specification
+ResponseError.scheduler: a function or accessor in the specification
+ResponseError.reducedMotion: a function or accessor in the specification
+WorkingStatus.startedAt: a time on the page's clock, which a document does not know
+WorkingStatus.showElapsed: counts from startedAt, a time on the page's clock
+WorkingStatus.remindEvery: a timer that only a live process needs: a document shows a settled state
+WorkingStatus.minLabelInterval: a timer that only a live process needs: a document shows a settled state
+WorkingStatus.children: a node's children are its `children`
+WorkingStatus.now: a function or accessor in the specification
+WorkingStatus.strings: no JSON form in the specification
+WorkingStatus.locale: the document's locale applies
+WorkingStatus.announcer: no JSON form in the specification
+WorkingStatus.scheduler: a function or accessor in the specification
+WorkingStatus.reducedMotion: a function or accessor in the specification
+TaskList.tasks: its items are its item children
+TaskList.children: a node's children are its `children`
+TaskList.id: ids in the page belong to the host
+TaskList.item.children: a node's children are its `children`
+TaskList.strings: no JSON form in the specification
+TaskList.locale: the document's locale applies
+TaskList.announcer: no JSON form in the specification
+TaskList.scheduler: a function or accessor in the specification
+TaskList.reducedMotion: a function or accessor in the specification
+Citations.id: ids in the page belong to the host
+Citations.sources: its items are its item children
+Citations.numbers: no JSON form (ReadonlyMap<string, number> | undefined)
+Citations.allowedProtocols: the host's link policy (createCatalog's links) checks every URL a document gives
+Citations.children: a node's children are its `children`
+Citations.source.type: every item is a source
+Citations.strings: no JSON form in the specification
+Citations.locale: the document's locale applies
+Citations.announcer: no JSON form in the specification
+Citations.scheduler: a function or accessor in the specification
+Citations.reducedMotion: a function or accessor in the specification
+SourceCard.source: its fields are the card's own props
+SourceCard.allowedProtocols: the host's link policy (createCatalog's links) checks every URL a document gives
+SourceCard.onOpen: a function
+SourceCard.icon: a mark the component draws: a document carries no icons
+SourceCard.children: a node's children are its `children`
+SourceCard.id: ids in the page belong to the host
+SourceCard.type: it is a source
+SourceCard.sourceId: a lone card is cited by no text
+SourceCard.strings: no JSON form in the specification
+SourceCard.locale: the document's locale applies
+SourceCard.announcer: no JSON form in the specification
+SourceCard.scheduler: a function or accessor in the specification
+SourceCard.reducedMotion: a function or accessor in the specification
+MessageFeedback.value: its state: bind `value` to data
+MessageFeedback.defaultValue: its state: bind `value` to data
+MessageFeedback.reasons: its reasons are its reason children
+MessageFeedback.onValueChange: a function
+MessageFeedback.onSubmit: a function
+MessageFeedback.upIcon: a mark the component draws: a document carries no icons
+MessageFeedback.downIcon: a mark the component draws: a document carries no icons
+MessageFeedback.children: a node's children are its `children`
+MessageFeedback.id: ids in the page belong to the host
+MessageFeedback.strings: no JSON form in the specification
+MessageFeedback.locale: the document's locale applies
+MessageFeedback.announcer: no JSON form in the specification
+MessageFeedback.scheduler: a function or accessor in the specification
+MessageFeedback.reducedMotion: a function or accessor in the specification
+Editor.value: the text is the person's: defaultValue sets the first
+Editor.onValueChange: a function
+Editor.onMarkdownChange: a function
+Editor.className: styling belongs to the host
+Editor.extensions: no JSON form (Extensions | undefined)
+Editor.onImageUpload: a function
+DataTable.columns[]: only accessorKey, header, enableSorting, enableHiding, enableColumnFilter, enableResizing, size: its other fields are functions or objects
+DataTable.className: styling belongs to the host
+DataTable.manualPagination: the host's server drives it: a document's rows are all its rows
+DataTable.manualSorting: the host's server drives it: a document's rows are all its rows
+DataTable.manualFiltering: the host's server drives it: a document's rows are all its rows
+DataTable.rowCount: the host's server drives it: a document's rows are all its rows
+DataTable.onPaginationChange: a function
+DataTable.onSortingChange: a function
+DataTable.onGlobalFilterChange: a function
+DataTable.onRowSelectionChange: a function
+DataTable.loading: a node's `loading` shows its loading state
+DataTable.loadingText: a node's `loading` shows its loading state
+DataTable.enableExpanding: an expanded row draws renderSubRow, a function
+DataTable.renderSubRow: a function
+DataTable.getRowCanExpand: a function
+DataTable.onRowClick: a function
+DataTable.getRowId: a function
+DataTable.data-testid: test ids belong to the host's tests
+DataTable.ref: no JSON form (Ref<HTMLDivElement> | undefined)
+Chart.className: styling belongs to the host
+Chart.colors: the series take the theme's palette: a document sets no colors
+Chart.xAxisFormatter: a function
+Chart.yAxisFormatter: a function
+Chart.tooltip: the chart draws its own tooltip
+Chart.legend: the chart draws its own legend

@@ -322,7 +322,7 @@ describe("WebMCP", () => {
       );
     }
     const playground = module.tools.at(-1)?.run;
-    expect(playground?.template).toMatch(/^\/playground\?c=\{name\}&/);
+    expect(playground?.template).toBe("/playground?component={name}");
     expect(playground?.names).toEqual(facts.componentNames);
   });
 });

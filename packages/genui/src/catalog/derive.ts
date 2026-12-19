@@ -31,8 +31,11 @@ export type ReactPropShape =
   /** `ReactNode`: a document gives it text. */
   | { readonly kind: "node" }
   | { readonly kind: "function" }
-  /** An object, a tuple, a mix of functions and values: no JSON form. */
-  | { readonly kind: "other"; readonly text: string };
+  /**
+   * An object, a tuple, a mix of functions and values: no JSON form. `records`: a list of objects,
+   * which a profile may narrow to a list of flat records (`{ type: "record" }` items).
+   */
+  | { readonly kind: "other"; readonly text: string; readonly records?: true };
 
 /** One prop of a React component's declared props. */
 export interface ReactProp {
@@ -135,6 +138,13 @@ export function parseSpecType(text: string, aliases: AliasTable, depth = 0): Par
   return null;
 }
 
+/** The JSON type an accessor option returns: `() => boolean | undefined` is a boolean. */
+export function accessorType(text: string, aliases: AliasTable): PropType | undefined {
+  const returned = /^\(\)\s*=>\s*([\s\S]+)$/.exec(text.trim())?.[1];
+  const parsed = returned === undefined ? null : parseSpecType(returned, aliases);
+  return typeof parsed === "object" && parsed !== null ? parsed : undefined;
+}
+
 function mergeUnion(values: readonly PropType[]): PropType | null {
   if (values.length === 1) return values[0] ?? null;
   const kinds = new Set(values.map((value) => value.type));
@@ -186,6 +196,18 @@ export function isNarrowing(narrow: PropType, wide: PropType): boolean {
   if (wide.type === "array") {
     return narrow.type === "array" && isNarrowing(narrow.items, wide.items);
   }
+  if (wide.type === "record") {
+    if (narrow.type !== "record") return false;
+    if (wide.fields === undefined) return true;
+    const fields = wide.fields;
+    return (
+      narrow.fields !== undefined &&
+      Object.entries(narrow.fields).every(
+        ([key, field]) => Object.hasOwn(fields, key) && isNarrowing(field, fields[key] as PropType),
+      ) &&
+      (wide.required ?? []).every((key) => narrow.required?.includes(key))
+    );
+  }
   return narrow.type === wide.type;
 }
 
@@ -204,7 +226,9 @@ function specOf(
 ): ComponentSpec | undefined {
   if (entry.component === undefined) return undefined;
   const candidates = specs.filter((spec) => spec.component === entry.component);
-  return candidates.find((spec) => spec.name === entry.name) ?? candidates[0];
+  return (
+    candidates.find((spec) => spec.name.toLowerCase() === entry.name.toLowerCase()) ?? candidates[0]
+  );
 }
 
 /** The nearest exposed ancestor of `part`, by the specification's part parents. */
@@ -281,9 +305,18 @@ export const DOM_ATTRIBUTES: Readonly<Record<string, (context: AttributeContext)
 
 /** A control without a visible label of its own takes its accessible name as `label`. */
 const ACCESSIBLE_NAME = "Accessible name, when no Field.label names it.";
+/** A part a profile marks `named`: its `label` is what assistive technology announces it by. */
+const OWN_NAME = "Its accessible name: what a screen reader announces it by.";
+
+/** What a declared list of objects admits: a list of any flat records, which a profile narrows. */
+const RECORDS: PropType = { type: "array", items: { type: "record" } };
 
 /** Props whose strings are URLs, by name, and the check each passes. */
-const FORMATS: Readonly<Record<string, "url" | "image">> = { href: "url", src: "image" };
+const FORMATS: Readonly<Record<string, "url" | "image">> = {
+  href: "url",
+  url: "url",
+  src: "image",
+};
 /** A string prop named like a URL must have a format: no URL reaches a component unchecked. */
 const URL_NAME = /(href|src|url|uri|action)$/i;
 
@@ -368,7 +401,7 @@ export function deriveProps(input: EntryInput): {
       }
       if (prop.inherited) {
         if (prop.name === "aria-label") {
-          if (kind !== "control" || ownLabel) continue;
+          if ((kind !== "control" && decisions.named !== true) || ownLabel) continue;
           as = "label";
         } else if (
           DOM_ATTRIBUTES[prop.name]?.(context) !== true &&
@@ -397,12 +430,35 @@ export function deriveProps(input: EntryInput): {
         skip(as, "a function");
         continue;
       }
-      if (prop.shape.kind === "other") {
+      // A list of objects is a list of flat records where a profile narrows it to one.
+      const records =
+        prop.shape.kind === "other" &&
+        prop.shape.records === true &&
+        Object.hasOwn(decisions.narrow ?? {}, as)
+          ? RECORDS
+          : undefined;
+      if (prop.shape.kind === "other" && records === undefined) {
         skip(as, `no JSON form (${prop.shape.text})`);
         continue;
       }
+      const item = decisions.narrow?.[as];
+      if (records !== undefined && item?.type === "array" && item.items.type === "record") {
+        const fields = item.items.fields;
+        if (fields !== undefined) {
+          skip(
+            `${as}[]`,
+            `only ${Object.keys(fields).join(", ")}: its other fields are functions or objects`,
+          );
+        }
+      }
       const alternatives: readonly PropType[] =
-        prop.shape.kind === "node" ? [{ type: "string" }] : prop.shape.alternatives;
+        records !== undefined
+          ? [records]
+          : prop.shape.kind === "node"
+            ? [{ type: "string" }]
+            : prop.shape.kind === "json"
+              ? prop.shape.alternatives
+              : [];
 
       const specified = ownerStateNames.includes(as) ? undefined : specType(spec, as, aliases);
       const narrow = Object.hasOwn(decisions.narrow ?? {}, as) ? decisions.narrow?.[as] : undefined;
@@ -444,14 +500,17 @@ export function deriveProps(input: EntryInput): {
       ) {
         throw new Error(`${name}.${as}: a URL prop with no format (give it one in FORMATS)`);
       }
+      const ownName = as === "label" && prop.name === "aria-label" && decisions.named === true;
       const description =
         as === "label" && prop.name === "aria-label"
-          ? ACCESSIBLE_NAME
+          ? ownName
+            ? OWN_NAME
+            : ACCESSIBLE_NAME
           : (specified?.description ?? firstSentence(prop.description));
       props[as] = {
         type,
         ...(description === undefined ? {} : { description }),
-        ...(!prop.optional && !prop.inherited ? { required: true as const } : {}),
+        ...((!prop.optional && !prop.inherited) || ownName ? { required: true as const } : {}),
         source: specified === undefined ? "runtime" : "spec",
       };
     }
@@ -464,6 +523,9 @@ export function deriveProps(input: EntryInput): {
   }
   for (const prop of Object.keys(decisions.rename ?? {})) {
     if (!renamed.has(prop)) throw new Error(`${name}.${prop}: renamed, but not a prop`);
+  }
+  if (decisions.named === true && props.label === undefined) {
+    throw new Error(`${name}: named, but ${exports.join("/")} takes no aria-label`);
   }
   return { props, considered: seen };
 }
@@ -495,7 +557,10 @@ export function deriveCatalog({
   for (const [name, profile] of Object.entries(profiles)) {
     const entry = registry.find((candidate) => candidate.name === name);
     if (entry === undefined) throw new Error(`${name}: not in the registry`);
-    if (entry.status === "ecosystem") throw new Error(`${name}: an ecosystem integration`);
+    // An ecosystem integration has only a React subpath: its profile says so.
+    if (entry.status === "ecosystem" && profile.reactOnly !== true) {
+      throw new Error(`${name}: an ecosystem integration, which only React draws (reactOnly)`);
+    }
     const spec = specOf(entry, specs);
     const slots = Object.keys(profile.slots ?? {});
 
@@ -504,11 +569,18 @@ export function deriveCatalog({
       const state = profile.state;
       const defaultName = `default${state[0]?.toUpperCase()}${state.slice(1)}`;
       const options = spec?.options ?? [];
-      if (!options.some((o) => o.name === state) || !options.some((o) => o.name === defaultName)) {
-        throw new Error(`${name}: the specification holds no ${state} / ${defaultName} state`);
+      const stateOption = options.find((o) => o.name === state);
+      // A state with no default (`open` alone) is the owner's: its type is what the accessor returns.
+      const defaulted = options.some((o) => o.name === defaultName);
+      if (stateOption === undefined) {
+        throw new Error(`${name}: the specification holds no ${state} state`);
       }
-      stateType = specType(spec, defaultName, aliases)?.type;
-      if (stateType === undefined) throw new Error(`${name}.${defaultName}: no JSON form`);
+      stateType = defaulted
+        ? specType(spec, defaultName, aliases)?.type
+        : accessorType(stateOption.type, aliases);
+      if (stateType === undefined) {
+        throw new Error(`${name}.${defaulted ? defaultName : state}: no JSON form`);
+      }
       if (profile.range !== undefined) {
         if (stateType.type !== "string" || stateType.format !== "date") {
           throw new Error(`${name}: a range state needs a date state`);
@@ -539,6 +611,16 @@ export function deriveCatalog({
         source: "spec",
       };
     }
+    const own: Record<string, PropDef> = {};
+    for (const [prop, def] of Object.entries(profile.adapterProps ?? {})) {
+      if (Object.hasOwn(props, prop)) throw new Error(`${name}.${prop}: the component declares it`);
+      own[prop] = {
+        type: def.type,
+        description: def.description,
+        ...(def.required === true ? { required: true as const } : {}),
+        source: "adapter",
+      };
+    }
 
     const partEntries: CatalogComponentData[] = [];
     const exposed = new Set(Object.keys(profile.parts ?? {}));
@@ -549,7 +631,7 @@ export function deriveCatalog({
         name: partName,
         component: name,
         part,
-        status: entry.status as "stable" | "preview",
+        status: entry.status,
         kind: "part",
         description: partProfile.description,
         props: deriveProps({
@@ -565,9 +647,13 @@ export function deriveCatalog({
         }).props,
         children: partProfile.children,
         accepts: [...(partProfile.accepts ?? [])],
-        parent: exposedParent(name, part, spec, exposed),
+        parent:
+          partProfile.parent === undefined
+            ? exposedParent(name, part, spec, exposed)
+            : `${name}.${partProfile.parent}`,
         slots: {},
-        events: [],
+        events: [...(partProfile.events ?? [])],
+        ...(partProfile.requires === undefined ? {} : { requires: [...partProfile.requires] }),
       });
     }
     // The specification's options no prop or part took: each with the reason.
@@ -595,36 +681,52 @@ export function deriveCatalog({
     const root: CatalogComponentData = {
       name,
       component: name,
-      status: entry.status as "stable" | "preview",
+      status: entry.status,
       kind: profile.kind,
       description: profile.description,
-      props,
+      props: { ...own, ...props },
       ...(profile.state === undefined ? {} : { state: profile.state }),
       children: profile.children,
       accepts: [...(profile.accepts ?? [])],
+      ...(profile.parent === undefined ? {} : { parent: profile.parent }),
       slots: profile.slots ?? {},
       events: profile.events ?? [],
+      ...(profile.optIn === undefined ? {} : { optIn: { risk: profile.optIn } }),
+      ...(profile.reactOnly === true ? { reactOnly: true as const } : {}),
+      ...(profile.flow === undefined ? {} : { flow: profile.flow }),
+      ...(profile.example === undefined ? {} : { example: profile.example }),
     };
     const all = [root, ...partEntries];
     for (const part of partEntries) {
       const parent = all.find((candidate) => candidate.name === part.parent);
-      if (parent === undefined || parent.children === "none" || parent.children === "text") {
-        throw new Error(`${part.name}: its parent ${part.parent} takes no child nodes`);
+      if (
+        parent === undefined ||
+        parent.children === "none" ||
+        parent.children === "text" ||
+        parent.children === "node"
+      ) {
+        throw new Error(`${part.name}: its parent ${part.parent} takes no child parts`);
       }
       (parent.accepts as string[]).unshift(part.name);
+    }
+    for (const part of partEntries) {
+      for (const required of part.requires ?? []) {
+        if (!partEntries.some((child) => child.name === required && child.parent === part.name)) {
+          throw new Error(`${part.name}: requires ${required}, which is not a part it holds`);
+        }
+      }
     }
     components.push(...all);
   }
   return { data: { version: 1, components }, skipped };
 }
 
-/** Stable registry components neither profiled nor deliberately left out: each needs a decision. */
+/** Registry components neither profiled nor deliberately left out: each needs a decision. */
 export function undecidedComponents(
   registry: readonly ComponentRegistryEntry[],
   profiles: Readonly<Record<string, ComponentProfile>> = componentProfiles,
 ): string[] {
   return registry
-    .filter((entry) => entry.status === "stable")
     .map((entry) => entry.name)
     .filter((name) => profiles[name] === undefined && notExposed[name] === undefined);
 }

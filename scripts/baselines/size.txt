@@ -111,9 +111,15 @@
 @wx-dev/ui/elements/tree-view	168500
 @wx-dev/ui/elements/visually-hidden	1900
 @wx-dev/ui/elements/ai	279600
-@wx-dev/ui/genui	213400
+@wx-dev/ui/genui	225300
 @wx-dev/ui/genui/react	354800
+@wx-dev/ui/genui/extended	13200
+@wx-dev/ui/genui/layout	6700
 @wx-dev/ui/genui/react/standard	405600
+@wx-dev/ui/genui/react/extended	472900
+@wx-dev/ui/genui/react/editor	239700
+@wx-dev/ui/genui/react/data-table	241600
+@wx-dev/ui/genui/react/chart	245000
 @wx-dev/ui/icons	15300
 @wx-dev/ui/icons/react	16300
 @wx-dev/ui/icons/vue	16200
@@ -132,8 +138,8 @@
 @wx-dev/ui/tokens	15300
 @wx-dev/ui/vue	373100
 @wx-dev/ui/vue/ai	282900
-@wx-dev/ui-mcp (tarball)	90800
-@wx-dev/ui-mcp	30800
+@wx-dev/ui-mcp (tarball)	142400
+@wx-dev/ui-mcp	80900
 @wx-dev/ui-mcp/tools/list-components	800
 @wx-dev/ui-mcp/tools/get-component	4400
 @wx-dev/ui-mcp/tools/search-components	800

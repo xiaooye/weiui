@@ -31,8 +31,25 @@ export interface ActionDefinition {
 }
 
 export interface CatalogOptions {
-  /** The components a document may use, by name; their parts come with them. @default DEFAULT_COMPONENTS */
+  /**
+   * The components a document may use, by name; their parts come with them. An opt-in component
+   * is allowed only here, by name, and only when `extend` brings its data.
+   * @default DEFAULT_COMPONENTS
+   */
   readonly components?: readonly string[];
+  /**
+   * More mapped components the host brings: pass `extendedCatalog` from `@weiui/genui/extended`.
+   * Bringing the data opens nothing: a component from `extend` is in the catalog only when
+   * `components` names it. A name that is also a built-in one is refused. For every component the
+   * package maps:
+   *
+   *   createCatalog({
+   *     extend: extendedCatalog,
+   *     components: [...ALL_COMPONENTS, ...Object.keys(OPT_IN_COMPONENTS)],
+   *     preview: true,
+   *   })
+   */
+  readonly extend?: readonly CatalogComponentData[];
   /** Allows preview components in `components`. @default false */
   readonly preview?: boolean;
   readonly actions?: Readonly<Record<string, ActionDefinition>>;
@@ -44,6 +61,13 @@ export interface CatalogOptions {
    * loads: a rendered image URL is how injected instructions leak data.
    */
   readonly allowImage?: (url: URL) => boolean;
+  /**
+   * Lets a node carry a `layout`: its size, alignment, grid span, absolute placement and, on a
+   * Stack or Grid, its padding and how it places its children. Tokens and percentages only. Off,
+   * a node with `layout` is refused, and the schema and the prompt do not mention it.
+   * @default false
+   */
+  readonly layout?: boolean;
 }
 
 export interface Catalog {
@@ -53,19 +77,20 @@ export interface Catalog {
   readonly limits: GenLimits;
   readonly links: Required<LinkPolicy>;
   readonly allowImage: ((url: URL) => boolean) | undefined;
+  /** Whether a node may carry a `layout`. */
+  readonly layout: boolean;
 }
 
 const data = catalogData.components;
+const roots = data.filter((entry) => entry.part === undefined);
 
-/** Every stable component the package maps, in catalog order. */
-export const DEFAULT_COMPONENTS: readonly string[] = data
-  .filter((entry) => entry.status === "stable" && entry.part === undefined)
+/** Every stable component the package maps. */
+export const DEFAULT_COMPONENTS: readonly string[] = roots
+  .filter((entry) => entry.status === "stable")
   .map((entry) => entry.name);
 
-/** Every component the package maps, preview ones included. */
-export const ALL_COMPONENTS: readonly string[] = data
-  .filter((entry) => entry.part === undefined)
-  .map((entry) => entry.name);
+/** Every built-in component, preview ones included. */
+export const ALL_COMPONENTS: readonly string[] = roots.map((entry) => entry.name);
 
 const ACTION_NAME = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
 const FLOW: ReadonlySet<ComponentKind> = new Set([
@@ -82,7 +107,8 @@ function resolve(tokens: readonly string[], allowed: readonly CatalogComponentDa
     if (token.startsWith("@")) {
       const kind = token.slice(1);
       for (const entry of allowed) {
-        if (entry.part !== undefined) continue;
+        // A part, or a component that sits only in one place, is in no group.
+        if (entry.part !== undefined || entry.parent !== undefined) continue;
         if (kind === "flow" ? FLOW.has(entry.kind) : entry.kind === kind) out.add(entry.name);
       }
     } else if (allowed.some((entry) => entry.name === token)) {
@@ -94,17 +120,32 @@ function resolve(tokens: readonly string[], allowed: readonly CatalogComponentDa
 
 export function createCatalog(options: CatalogOptions = {}): Catalog {
   const names = options.components ?? DEFAULT_COMPONENTS;
+  const builtIn = new Set(data.map((entry) => entry.name));
+  const extended = new Set<string>();
+  for (const entry of options.extend ?? []) {
+    if (builtIn.has(entry.name) || extended.has(entry.name)) {
+      throw new Error(
+        `@weiui/genui: extend: "${entry.name}" is already a component of the catalog`,
+      );
+    }
+    extended.add(entry.name);
+  }
+  const pool = [...data, ...(options.extend ?? [])];
   for (const name of names) {
-    const entry = data.find((candidate) => candidate.name === name && candidate.part === undefined);
+    const entry = pool.find((candidate) => candidate.name === name && candidate.part === undefined);
     if (entry === undefined) {
-      throw new Error(`@weiui/genui: "${name}" is not a component the catalog maps`);
+      const hint =
+        options.extend === undefined
+          ? " (an opt-in component needs its data: pass extend: extendedCatalog from @weiui/genui/extended)"
+          : "";
+      throw new Error(`@weiui/genui: "${name}" is not a component the catalog maps${hint}`);
     }
     if (entry.status === "preview" && options.preview !== true) {
       throw new Error(`@weiui/genui: "${name}" is a preview component; pass preview: true`);
     }
   }
   const wanted = new Set(names);
-  const allowed = data.filter((entry) => wanted.has(entry.component));
+  const allowed = pool.filter((entry) => wanted.has(entry.component));
   const components = new Map<string, CatalogComponent>();
   for (const entry of allowed) {
     components.set(entry.name, {
@@ -129,5 +170,6 @@ export function createCatalog(options: CatalogOptions = {}): Catalog {
     limits: { ...DEFAULT_LIMITS, ...options.limits },
     links: { allowedProtocols: options.links?.allowedProtocols ?? DEFAULT_ALLOWED_PROTOCOLS },
     allowImage: options.allowImage,
+    layout: options.layout === true,
   };
 }

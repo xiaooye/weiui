@@ -15,10 +15,13 @@
  * around it, never to the page. Destructive actions wait for the user in a Confirmation.
  */
 
+import { OVERLAY_FALLBACK_ATTRIBUTE } from "@weiui/core";
 import { AiProvider, Confirmation, useAnnouncer } from "@weiui/react/ai";
 import {
   Component,
+  type CSSProperties,
   createContext,
+  forwardRef,
   memo,
   type ReactNode,
   Suspense,
@@ -65,11 +68,20 @@ import {
   walkInstances,
 } from "../instances";
 import { jsonEqual, parsePointer } from "../json";
+import { flowOf, type NodeFlow } from "../layout/rules";
+import { layoutStyle } from "../layout/style";
 import { anchorsOf, parseRef, type Scope, toPointer } from "../refs";
 import { type GenSource, staticSource } from "../stream";
 import { instanceText } from "../text";
 import { validateDocument } from "../validate";
-import { type Adapter, adapters, type ComponentMap, type ReactComponents } from "./adapters";
+import {
+  type Adapter,
+  adapters,
+  type ComponentMap,
+  type FormCheck,
+  type NodeAttrs,
+  type ReactComponents,
+} from "./adapters";
 
 export interface GenUIStrings {
   /** Announced when a stream starts drawing. */
@@ -86,6 +98,10 @@ export interface GenUIStrings {
   readonly error: string;
   /** Announced when a form will not submit: some of its fields need attention. */
   readonly invalid: string;
+  /** A field's error, in a component that is itself the form (Form): it needs a value. */
+  readonly fieldRequired: string;
+  /** A field's error, in a component that is itself the form (Form): its value is not one it takes. */
+  readonly fieldInvalid: string;
 }
 
 export const DEFAULT_GENUI_STRINGS: GenUIStrings = {
@@ -96,12 +112,19 @@ export const DEFAULT_GENUI_STRINGS: GenUIStrings = {
   loading: "Loading",
   error: "Something went wrong.",
   invalid: "Some fields need attention.",
+  fieldRequired: "Fill in this field.",
+  fieldInvalid: "Check this value.",
 };
 
 export interface GenUIProps {
   readonly catalog: Catalog;
   /** The components to render with, by `@weiui/react` export name (`standardComponents`). */
   readonly components: ReactComponents;
+  /**
+   * Adapters for the opt-in components the catalog allows, by catalog name (`extendedAdapters`
+   * from `@weiui/genui/react/extended`). They add to the built-in ones, never replace one.
+   */
+  readonly adapters?: Readonly<Record<string, Adapter>>;
   /** A whole document: validated here in tolerant mode. */
   readonly document?: GenDocumentInput | GenTree;
   /** A stream (`createDocumentStream`, `createPatchStream`): rendered as it grows. */
@@ -131,6 +154,15 @@ export interface GenUIProps {
   /** The accessible name of the region the interface is drawn in. */
   readonly label?: string;
   readonly className?: string;
+  /**
+   * Everything the interface draws stays inside the region it is drawn in: overlays render where
+   * they are written, out of the browser's top layer; a Portal's content goes to the end of the
+   * region, not to the body; no overlay is modal to the page, which stays usable around it. For a
+   * host that shows the interface as part of its own page (a preview, a design canvas). An element
+   * placed `fixed` is placed against the region's nearest transformed ancestor: the host gives it
+   * one where it wants it held. @default false
+   */
+  readonly contained?: boolean;
 }
 
 /** A tiny store: a value, and who to tell when it changes. */
@@ -206,6 +238,7 @@ function createMarks(): FormMarks {
 interface RenderContext {
   readonly catalog: Catalog;
   readonly components: ReactComponents;
+  readonly adapters: Readonly<Record<string, Adapter>>;
   readonly source: GenSource;
   readonly data: DataStore;
   readonly local: LocalStore;
@@ -221,11 +254,66 @@ interface RenderContext {
   readonly strings: GenUIStrings;
   readonly reject: (errors: readonly GenError[]) => void;
   readonly speak: (text: string, priority: "polite" | "assertive") => void;
+  /** Where content that leaves its place goes (see `AdapterProps.container`). */
+  readonly container: HTMLElement | null | undefined;
+  /** Whether the event being handled now happened on the host's page, outside a contained region. */
+  readonly fromHost: () => boolean;
 }
 
 const Context = createContext<RenderContext | null>(null);
 /** The item a node inside a repeat shows. */
 const ScopeContext = createContext<Scope | undefined>(undefined);
+/** How the closest node around lays out its children: what a node's layout resolves against. */
+const FlowContext = createContext<NodeFlow>(flowOf(undefined, {}));
+/** A form GenUI wraps a node with a layout in: no box of its own, so the node is the box. */
+const NO_BOX = { display: "contents" } as const;
+
+/** Layout declarations as React's style: `inline-size` → `inlineSize`. */
+function reactStyle(declarations: Readonly<Record<string, string>>): CSSProperties | undefined {
+  const entries = Object.entries(declarations);
+  if (entries.length === 0) return undefined;
+  return Object.fromEntries(
+    entries.map(([name, value]) => [
+      name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+      value,
+    ]),
+  );
+}
+
+/** Whether a child of the node is positioned absolutely: the node is then what it is placed in. */
+function useAbsoluteChild(node: GenNode, on: boolean): boolean {
+  const { source } = useRender();
+  const read = () => {
+    if (!on || typeof node.children === "string") return false;
+    const nodes = source.getSnapshot().nodes;
+    return [...node.children, ...Object.values(node.slots).flat()].some(
+      (id) => nodes.get(id)?.layout?.position === "absolute",
+    );
+  };
+  return useSyncExternalStore(on ? source.subscribe : NO_SUBSCRIBE, read, read);
+}
+const NO_SUBSCRIBE = () => () => {};
+
+/** The props an `asChild` part merges onto its one child, for the node with this id. */
+const HandedContext = createContext<
+  { readonly id: string; readonly props: Readonly<Record<string, unknown>> } | undefined
+>(undefined);
+
+/**
+ * A part's one child node (`children: "node"`), as the element its component's `asChild` merges
+ * props onto: it hands them, the ref with them, to that node, whose adapter puts them on its own
+ * element. An overlay's trigger so gives its Button the state, handlers and anchor it needs.
+ */
+const Handed = forwardRef<unknown, { readonly node: string }>(function Handed(
+  { node, ...props },
+  ref,
+) {
+  return (
+    <HandedContext.Provider value={{ id: node, props: { ...props, ref } }}>
+      <NodeView id={node} />
+    </HandedContext.Provider>
+  );
+});
 
 function useRender(): RenderContext {
   const context = useContext(Context);
@@ -432,6 +520,7 @@ function useCollected(
   key: string,
   owner: string | undefined,
   parts: readonly string[] | undefined,
+  groups: Readonly<Record<string, string>> = {},
 ): Readonly<Record<string, readonly CollectedItem[]>> {
   const { plan } = useRender();
   const last = useRef(NO_ITEMS);
@@ -440,7 +529,11 @@ function useCollected(
     const instance = findInstance(plan.get().root, key);
     const next: Record<string, CollectedItem[]> = {};
     for (const part of parts) {
-      next[part] = instance === undefined ? [] : collectItems(instance, `${owner}.${part}`);
+      const inner = Object.hasOwn(groups, part) ? groups[part] : undefined;
+      next[part] =
+        instance === undefined
+          ? []
+          : collectItems(instance, `${owner}.${part}`, `${owner}.${inner ?? part}`);
     }
     if (jsonEqual(next, last.current)) return last.current;
     last.current = next;
@@ -487,10 +580,19 @@ function useResolved(
   return useSyncExternalStore(subscribe, read, read);
 }
 
-function Loading({ id, instance }: { id: string; instance: string }) {
+function Loading({
+  id,
+  instance,
+  style,
+}: {
+  id: string;
+  instance: string;
+  style: CSSProperties | undefined;
+}) {
   const { strings } = useRender();
   return (
     <span
+      style={style}
       role="img"
       aria-label={strings.loading}
       aria-busy="true"
@@ -502,11 +604,28 @@ function Loading({ id, instance }: { id: string; instance: string }) {
   );
 }
 
-function ErrorNote({ id, instance, text }: { id: string; instance: string; text: string }) {
+function ErrorNote({
+  id,
+  instance,
+  text,
+  style,
+}: {
+  id: string;
+  instance: string;
+  text: string;
+  style: CSSProperties | undefined;
+}) {
   const { speak } = useRender();
   useEffect(() => speak(text, "assertive"), [speak, text]);
   return (
-    <span role="note" data-genui-note="error" data-genui-node={id} data-genui-instance={instance}>
+    <span
+      role="note"
+      data-genui-note="error"
+      data-genui-node={id}
+      data-genui-instance={instance}
+      // In the node's place, with its box: a block, as the node's own element would be one.
+      style={style === undefined ? undefined : { display: "block", ...style }}
+    >
       {text}
     </span>
   );
@@ -543,24 +662,38 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   const entry = catalog.components.get(node.component);
   const resolved = useResolved(node, entry, scope);
   const key = instanceKey(node.id, scope);
-  const collected = useCollected(key, entry?.component, adapters[node.component]?.collects);
+  const adapter: Adapter | undefined = context.adapters[node.component];
+  const collected = useCollected(key, entry?.component, adapter?.collects, adapter?.groups);
+  const handed = useContext(HandedContext);
   const marked = useSyncExternalStore(
     marks.subscribe,
     () => marks.get().has(key),
     () => false,
   );
+  const parentFlow = useContext(FlowContext);
+  const absoluteChild = useAbsoluteChild(node, catalog.layout);
   if (!resolved.shown) return null;
-  if (resolved.loading) return <Loading id={node.id} instance={key} />;
+  // The node's box in its parent, and how it lays out its own children.
+  const ownFlow = flowOf(entry?.flow, resolved.props);
+  const style = catalog.layout
+    ? reactStyle(
+        layoutStyle(node.layout, parentFlow.flow, {
+          wrap: parentFlow.wrap,
+          absoluteChild,
+        }),
+      )
+    : undefined;
+  if (resolved.loading) return <Loading id={node.id} instance={key} style={style} />;
   if (resolved.error !== undefined) {
     return (
       <ErrorNote
         id={node.id}
         instance={key}
         text={resolved.error === true ? strings.error : resolved.error}
+        style={style}
       />
     );
   }
-  const adapter: Adapter | undefined = adapters[node.component];
   if (entry === undefined || adapter === undefined) {
     return <Note id={node.id} text={strings.unavailable} kind="unavailable" />;
   }
@@ -572,14 +705,24 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     C[name] = found;
   }
 
-  const fire = (event: GenEvent, values?: JsonObject) => {
-    const result = dispatcher.dispatch(node, event, store.get(), {
-      ...(scope === undefined ? {} : { scope }),
+  const dispatch = (
+    target: GenNode,
+    where: Scope | undefined,
+    event: GenEvent,
+    values?: JsonObject,
+  ) => {
+    const result = dispatcher.dispatch(target, event, store.get(), {
+      ...(where === undefined ? {} : { scope: where }),
       locale: context.locale(),
       ...(context.timeZone === undefined ? {} : { timeZone: context.timeZone }),
       ...(values === undefined ? {} : { values }),
     });
     if (result.status === "rejected") reject(result.errors);
+  };
+  const fire = (event: GenEvent, values?: JsonObject) => dispatch(node, scope, event, values);
+  const fireItem = (item: CollectedItem, event: GenEvent) => {
+    const found = findInstance(context.plan.get().root, item.key);
+    if (found !== undefined) dispatch(found.node, item.scope, event);
   };
   const stateProp = entry.state;
   const props: Record<string, JsonValue> = { ...resolved.props };
@@ -590,6 +733,9 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       : {
           value: props[stateProp],
           set(value: JsonValue) {
+            // A contained interface changes only by what happens inside it: an overlay that a
+            // press, a key or focus on the host's page would close stays as it is.
+            if (context.fromHost()) return;
             const path = resolved.statePath;
             if (path !== undefined) {
               store.write(toPointer(path), value, anchorsOf(scope, path, store.get()));
@@ -612,11 +758,12 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   for (const [slot, ids] of Object.entries(node.slots)) {
     slots[slot] = ids.map((child) => <NodeView key={child} id={child} />);
   }
-  const attrs: Record<string, string> = {
+  const attrs: NodeAttrs = {
     "data-genui-node": node.id,
     "data-genui-instance": key,
+    ...(marked ? { "aria-invalid": "true" } : {}),
+    ...(style === undefined ? {} : { style }),
   };
-  if (marked) attrs["aria-invalid"] = "true";
   // This node's parts as they show now (a repeat's included), for an adapter that needs them.
   const parts = (part: string): Instance[] => {
     const instance = findInstance(context.plan.get().root, key);
@@ -639,8 +786,27 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       ))}
     </ScopeContext.Provider>
   );
+  // GenUI's own form check, for a component that is the form itself: the same collection and
+  // marks as the form GenUI wraps a node in, each invalid control's error by its name.
+  const checkForm = (): FormCheck => {
+    const instance = findInstance(context.plan.get().root, key);
+    if (instance === undefined) return { errors: [{ name: node.id, message: strings.invalid }] };
+    const collected = collectForm(instance, catalog);
+    if (collected.invalid.length === 0) {
+      marks.set(NO_MARKS);
+      return { values: collected.values };
+    }
+    marks.set(new Set(collected.invalid.map((control) => control.key)));
+    return {
+      errors: collected.invalid.map((control) => ({
+        name: control.name,
+        message: control.reason === "required" ? strings.fieldRequired : strings.fieldInvalid,
+      })),
+    };
+  };
+  const only = entry.children === "node" ? node.children[0] : undefined;
   const Render = adapter.render;
-  const rendered = (
+  const drawn = (
     <Render
       node={node}
       props={props}
@@ -654,12 +820,23 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       labelOf={labelOf}
       items={items}
       contentOf={contentOf}
+      fireItem={fireItem}
+      checkForm={checkForm}
+      onlyChild={only === undefined ? undefined : <Handed node={only} />}
+      handed={handed?.id === node.id ? handed.props : undefined}
+      container={context.container}
     >
       {children}
     </Render>
   );
+  // Its children resolve their layout against it: with layout off, nothing changes.
+  const rendered = catalog.layout ? (
+    <FlowContext.Provider value={ownFlow}>{drawn}</FlowContext.Provider>
+  ) : (
+    drawn
+  );
   const live = node.live === undefined ? null : <LiveText instance={key} priority={node.live} />;
-  if (node.on.submit === undefined) {
+  if (node.on.submit === undefined || adapter.submits === true) {
     return live === null ? (
       rendered
     ) : (
@@ -672,6 +849,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   return (
     <form
       data-genui-form=""
+      style={style === undefined ? undefined : NO_BOX}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
@@ -789,6 +967,12 @@ function focusChain(element: Element | null, region: Element): string[] {
   return chain;
 }
 
+/** What a person does on a page: in a contained interface, what lands outside it is the host's. */
+const HOST_EVENTS = ["pointerdown", "mousedown", "click", "keydown", "focusin", "scroll"] as const;
+
+/** A contained interface's layer draws no box of its own: what it holds is laid out in its place. */
+const LAYER = { display: "contents" } as const;
+
 /** Renders a generated interface: a whole document, or a stream as it arrives. */
 export function GenUI(props: GenUIProps) {
   return (
@@ -800,6 +984,18 @@ export function GenUI(props: GenUIProps) {
 
 function Renderer(props: GenUIProps) {
   const { catalog, components, document, stream, label, className } = props;
+  const contained = props.contained === true;
+  // A contained interface's own layer, at the end of its region: what a Portal holds goes there.
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
+  const container = contained ? layer : undefined;
+  /** Set while an event on the host's page, outside the region, is being handled. */
+  const host = useRef(false);
+  const extra = props.adapters;
+  // The host's adapters add to the built-in ones: a built-in one is never replaced.
+  const allAdapters = useMemo(
+    () => (extra === undefined ? adapters : { ...extra, ...adapters }),
+    [extra],
+  );
   const politeness = props.politeness ?? "polite";
   const latest = useRef(props);
   latest.current = props;
@@ -898,6 +1094,7 @@ function Renderer(props: GenUIProps) {
     return {
       catalog,
       components,
+      adapters: allAdapters,
       source,
       data,
       local,
@@ -911,10 +1108,13 @@ function Renderer(props: GenUIProps) {
       strings,
       reject: (errors) => latest.current.onReject?.(errors),
       speak: (text, priority) => announcer?.announce(text, { priority }),
+      container,
+      fromHost: () => host.current,
     };
   }, [
     catalog,
     components,
+    allAdapters,
     source,
     data,
     local,
@@ -924,6 +1124,7 @@ function Renderer(props: GenUIProps) {
     announcer,
     timeZone,
     hostLocale,
+    container,
   ]);
 
   // Focus: remember where it is in the interface; when an update removes it, move it to the
@@ -947,6 +1148,30 @@ function Renderer(props: GenUIProps) {
       element.removeEventListener("focusout", onFocusOut);
     };
   }, []);
+  // A contained interface: notes each press, key, focus and scroll on the page, before anything on
+  // the page hears it (on the window, capturing), as the host's when it lands outside the region,
+  // until the event has been handled everywhere.
+  useEffect(() => {
+    const element = region.current;
+    if (!contained || element === null) return;
+    const page = element.ownerDocument.defaultView;
+    if (page === null) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const note = (event: Event) => {
+      const target = event.target;
+      host.current = !(target instanceof Node && element.contains(target));
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        host.current = false;
+      }, 0);
+    };
+    for (const type of HOST_EVENTS) page.addEventListener(type, note, true);
+    return () => {
+      clearTimeout(timer);
+      host.current = false;
+      for (const type of HOST_EVENTS) page.removeEventListener(type, note, true);
+    };
+  }, [contained]);
   // Subscribed so that this runs after every change of the data as well as of the tree.
   useSyncExternalStore(data.subscribe, data.get, data.get);
   useLayoutEffect(() => {
@@ -975,9 +1200,12 @@ function Renderer(props: GenUIProps) {
         data-state={tree.status}
         aria-busy={streaming || undefined}
         {...(label === undefined ? {} : { role: "region", "aria-label": label })}
+        // Core keeps every overlay inside on its fallback path: no top layer, no inert page.
+        {...(contained ? { [OVERLAY_FALLBACK_ATTRIBUTE]: "fallback" } : {})}
         className={className}
       >
         {tree.root === undefined ? null : <NodeView id={tree.root} />}
+        {contained ? <div ref={setLayer} data-genui-layer="" style={LAYER} /> : null}
       </div>
       <ConfirmationView />
       <Announcements status={tree.status} drawn={tree.nodes.size > 0} politeness={politeness} />

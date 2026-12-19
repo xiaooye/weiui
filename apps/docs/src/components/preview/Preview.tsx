@@ -1,5 +1,6 @@
 "use client";
 
+import { components as composable } from "@weiui/composer-engine/catalog";
 import {
   Button,
   Code,
@@ -17,9 +18,10 @@ import {
 } from "@weiui/react";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import { PALETTE_ITEMS } from "../../app/(en)/composer/lib/component-tree";
-import { useMessages } from "../../i18n/client";
+import { useLocale, useMessages } from "../../i18n/client";
+import { localizePath } from "../../i18n/config";
 import { format } from "../../i18n/index";
+import { playgroundHref } from "../../lib/playground";
 import { PreviewFrame } from "./PreviewFrame";
 
 export interface PreviewProps {
@@ -41,7 +43,12 @@ export function Preview({ children, code, label, component }: PreviewProps) {
   const messages = useMessages();
   const t = messages.preview;
 
-  const isComposable = component !== undefined && PALETTE_ITEMS.some((p) => p.type === component);
+  const locale = useLocale();
+  // The Composer's catalog holds it: the playground opens on it.
+  const playground =
+    component && composable.includes(component)
+      ? localizePath(playgroundHref(component), locale)
+      : undefined;
 
   const onCopy = async () => {
     if (!code) return;
@@ -132,15 +139,9 @@ export function Preview({ children, code, label, component }: PreviewProps) {
                 </TooltipContent>
               </Tooltip>
             )}
-            {isComposable ? (
-              <Link
-                href={`/composer?add=${
-                  // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked
-                  encodeURIComponent(component!)
-                }`}
-                className="wui-preview__edit-link"
-              >
-                {t.editInComposer} <span aria-hidden="true">→</span>
+            {playground ? (
+              <Link href={playground} className="wui-preview__edit-link">
+                {t.openInPlayground} <span aria-hidden="true">→</span>
               </Link>
             ) : null}
           </Stack>

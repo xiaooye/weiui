@@ -23,7 +23,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json`
 }
 ```
 
-Restart Claude Desktop. The five tools below appear in the tool picker.
+Restart Claude Desktop. The fourteen tools below appear in the tool picker.
 
 ### CLI smoke test
 
@@ -45,6 +45,51 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 | `get_diagnostic`    | A `WUI` code appeared (usage rule or development diagnostic): meaning and fix. |
 | `get_migration`     | An old name or prop no longer type-checks: the current one.                    |
 | `get_tokens`        | You need a color, spacing, radius or shadow: the `--wui-*` variable.           |
+| `start_design`      | You begin a Composer design: blank, from a template, or from a Composer link.  |
+| `describe_design`   | Before editing a design: its components, fields, commands and layout lengths.  |
+| `read_design`       | You need a design, or one node of it, and the revision an edit must name.      |
+| `edit_design`       | You change a design: a batch of commands, all or nothing, with what changed.   |
+| `export_design`     | The design is ready: React, Vue, Svelte, custom elements, or its JSON.         |
+| `open_in_composer`  | A person should see the design: a link that opens it in the Composer.          |
+
+A design is the JSON document the Composer saves. The `weiui-mcp` command reads and writes the
+`.json` file you name; a server reached over HTTP reads no files, so pass the design as `document`
+and it answers with the new one.
+
+A node may carry a `layout`: its size, alignment, grid span or absolute placement. The `layout`
+command of `edit_design` writes it as a patch (a key set to `null` is removed, `"layout": null`
+removes it all). A length is written two ways only: a whole number of spacing units, 0–480 (one
+unit is `--wui-spacing-1`, 4px by default), or a percentage, `"0%"`–`"100%"`; never px or CSS.
+`export_design` writes it as each runtime's inline style.
+
+The `replace` command turns a node into another component where it is (a Stack into a Grid, the
+root into another container): its id, its children or text, its place and its slot stay, and the
+changes report it as `replaced`. It is refused, with the components the node could become, when
+its parent does not take the new one or the new one does not take what the node holds.
+
+A design travels between you and the Composer as a link, `…/composer#design=…`: the design
+itself is in the fragment, which a browser sends to no server. `open_in_composer` answers
+`{ url, bytes, compressed, revision, note }` for a person to open (a design too large for a link is
+refused with `reason: "too-large"` and the advice to import the file). The person hands a design
+back with **Copy for agent** in the Composer's Design menu; pass that link as `link` to
+`read_design`, `edit_design` or `export_design`, or to `start_design` with a `file` to save it. A
+link is untrusted: its length and what it unpacks to are capped, and nothing is fetched.
+
+Copy for agent's text also carries, on a line of its own, the accessibility diagnostics Core's
+`inspect` found on the design as the Composer drew it, with the revision they are of. `read_design`
+answers them as `diagnostics` (each with the fix from `get_diagnostic`'s table and a whole `docs`
+address) only when that revision is the document's; otherwise `diagnostics` is `null` and `note`
+says why. A design file may carry the same `{ revision, diagnostics }` as `diagnostics`; a broken
+one is read as none, never as a broken design. Read with `id` or `depth`, only the problems of the
+nodes answered are given, and `diagnosticsTotal` counts the design's. `edit_design` and
+`start_design` write the diagnostics given only while the document keeps their revision (an edit
+drops them): for the new revision's, `open_in_composer`, Copy for agent, then `read_design`; or,
+where the person has the Composer sync the file's folder (its Design menu, Chromium and Firefox),
+the Composer loads the edit and writes the new revision's diagnostics back into the file within
+about a second, so `read_design` the file again. Files are written whole: a temporary file beside
+the target, flushed, then renamed over it. Links
+point at the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) for a local docs server,
+such as `http://localhost:3000/composer`.
 
 Resources: `weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`,
 `weiui://docs/tokens` and `weiui://docs/components/{name}` serve the same files as `weiui docs`.

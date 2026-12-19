@@ -50,6 +50,14 @@ import {
   UNSAFE_KEYS,
 } from "./format";
 import { defineOwn, hasOwn, isPlainObject, parsePointer, sanitizeJson } from "./json";
+import {
+  flowOf,
+  type GenLayout,
+  type LayoutFlow,
+  type LayoutProblem,
+  placeProblems,
+  validateLayout,
+} from "./layout/rules";
 import { checkParams, type ParamsSchema } from "./params";
 import { type DataRef, isRepeatName, parseRef } from "./refs";
 
@@ -113,6 +121,10 @@ function describeType(type: PropType): string {
       return `a list of ${describeType(type.items)}`;
     case "dateOrRange":
       return 'a calendar date, "YYYY-MM-DD", or a range { "start": date, "end": date }';
+    case "record":
+      return type.fields === undefined
+        ? "an object whose values are text, numbers, true or false, or null"
+        : `an object of ${Object.keys(type.fields).join(", ")}`;
   }
 }
 
@@ -209,6 +221,50 @@ export function checkValue(
         const checked = checkValue(item, type.items, catalog, `${path}.${index}`, nodeId);
         if ("error" in checked) return checked;
         if ("value" in checked) out.push(checked.value);
+      }
+      return { value: out };
+    }
+    case "record": {
+      if (!isPlainObject(value))
+        return fail("invalid-prop", `Expected an object, got ${kind(value)}.`);
+      const out: JsonObject = {};
+      for (const required of type.required ?? []) {
+        if (!Object.hasOwn(value, required) || value[required] === null)
+          return fail("invalid-prop", `"${required}" is missing.`);
+      }
+      for (const [key, item] of Object.entries(value)) {
+        const field =
+          type.fields === undefined
+            ? undefined
+            : Object.hasOwn(type.fields, key)
+              ? type.fields[key]
+              : null;
+        if (field === null) return fail("invalid-prop", `"${key.slice(0, 40)}" is not a field.`);
+        if (field === undefined) {
+          if (item !== null && typeof item === "object") {
+            return fail(
+              "invalid-prop",
+              `"${key.slice(0, 40)}" holds ${kind(item)}: a record is flat.`,
+            );
+          }
+          const checked =
+            item === null || typeof item === "boolean"
+              ? { value: item }
+              : checkValue(
+                  item,
+                  typeof item === "number" ? { type: "number" } : { type: "string" },
+                  catalog,
+                  `${path}.${key}`,
+                  nodeId,
+                );
+          if ("error" in checked) return checked;
+          if ("value" in checked) defineOwn(out, key, checked.value);
+          continue;
+        }
+        if (item === null) continue;
+        const checked = checkValue(item, field, catalog, `${path}.${key}`, nodeId);
+        if ("error" in checked) return checked;
+        if ("value" in checked) defineOwn(out, key, checked.value);
       }
       return { value: out };
     }
@@ -721,6 +777,7 @@ export function validateNode(
     return { node: undefined, errors };
   }
   for (const key of Object.keys(raw)) {
+    if (key === "layout" && catalog.layout) continue;
     if (!(NODE_FIELDS as readonly string[]).includes(key)) {
       errors.push(
         genError(
@@ -729,7 +786,7 @@ export function validateNode(
           `"${key.slice(0, 40)}" is not a field of a node.`,
           lenient
             ? "A newer version's field: ignored here."
-            : `A node has ${NODE_FIELDS.join(", ")}.`,
+            : `A node has ${NODE_FIELDS.join(", ")}${catalog.layout ? ", layout" : ""}.`,
           id,
           lenient ? "warning" : "error",
         ),
@@ -962,6 +1019,17 @@ export function validateNode(
     }
   }
 
+  let layout: GenLayout | undefined;
+  if (raw.layout !== undefined && catalog.layout) {
+    const checked = validateLayout(raw.layout, {
+      component: entry.name,
+      ...(entry.flow === undefined ? {} : { container: entry.flow }),
+    });
+    layout = checked.layout;
+    // Still arriving, a value may be cut short: what is whole shows, the rest is judged at the end.
+    if (!streaming) errors.push(...checked.problems.map((found) => layoutError(found, at, id)));
+  }
+
   const node: GenNode = {
     id,
     component: entry.name,
@@ -976,9 +1044,33 @@ export function validateNode(
     ...(loading === undefined ? {} : { loading }),
     ...(error === undefined ? {} : { error }),
     ...(live === undefined ? {} : { live }),
+    ...(layout === undefined ? {} : { layout }),
     streaming,
   };
   return { node, errors };
+}
+
+function layoutError(found: LayoutProblem, at: string, id: string): GenError {
+  const path = found.path === "" ? `${at}.layout` : `${at}.layout.${found.path}`;
+  return genError("invalid-layout", path, found.message, found.hint, id);
+}
+
+/**
+ * `child` with what of its layout its parent's flow refuses left out (`align` against `fill`,
+ * `span` outside a grid), and why. A parent whose direction is computed is taken as written: the
+ * renderer resolves what it then shows (an explicit `align` wins). The root's parent is a block.
+ */
+function placeLayout(parent: LayoutFlow, child: GenNode, errors: GenError[]): GenNode {
+  if (child.layout === undefined) return child;
+  const found = placeProblems(child.layout, parent);
+  if (found.length === 0) return child;
+  const layout: Record<string, unknown> = { ...child.layout };
+  for (const problem of found) {
+    delete layout[problem.path];
+    errors.push(layoutError(problem, `nodes.${child.id}`, child.id));
+  }
+  const { layout: _, ...rest } = child;
+  return Object.keys(layout).length === 0 ? rest : { ...rest, layout: layout as GenLayout };
 }
 
 /** Every data reference a node reads, with where: for the scope checks of `buildTree`. */
@@ -1033,7 +1125,12 @@ function checkChildren(
 ): readonly string[] | string {
   const rule = entry.children;
   const wantsText = rule === "text" || rule === "text-or-nodes";
-  const wantsNodes = rule === "nodes" || rule === "text-or-nodes";
+  // A component with slots lists what fills them among its children, whatever else it takes.
+  const wantsNodes =
+    rule === "nodes" ||
+    rule === "text-or-nodes" ||
+    rule === "node" ||
+    (rule === "none" && Object.keys(entry.slots).length > 0);
   if (raw === undefined) return wantsNodes && !wantsText ? [] : rule === "none" ? [] : "";
   if (typeof raw === "string") {
     if (!wantsText) {
@@ -1318,8 +1415,23 @@ function refusal(
       `${parent.component} cannot hold ${child.component}.`,
       entry.accepts.size > 0
         ? `${parent.component} holds: ${list(entry.accepts)}.`
-        : `${parent.component} holds no child nodes.`,
+        : Object.keys(entry.slots).length > 0
+          ? `${parent.component} holds nodes only in its slots: give "${child.id}" "slot": ${Object.keys(
+              entry.slots,
+            )
+              .map((name) => `"${name}"`)
+              .join(" or ")}.`
+          : `${parent.component} holds no child nodes.`,
       parent.id,
+    );
+  }
+  if (entry.children === "node" && child.each !== undefined) {
+    return genError(
+      "invalid-repeat",
+      `nodes.${child.id}.each`,
+      `"${child.id}" is the one child of ${parent.component}: it cannot repeat.`,
+      "Leave each out.",
+      child.id,
     );
   }
   return undefined;
@@ -1361,7 +1473,7 @@ export function buildTree(
       genError(
         "disallowed-child",
         "root",
-        `The root is ${rootNode.component}, a part that must sit in ${rootEntry.parent}.`,
+        `The root is ${rootNode.component}, ${rootEntry.part === undefined ? "a component" : "a part"} that must sit in ${rootEntry.parent}.`,
         "Make the root a component such as Stack or Card.",
         root,
       ),
@@ -1469,13 +1581,28 @@ export function buildTree(
     const kept: string[] = [];
     const slots: Record<string, string[]> = {};
     const visits: { node: GenNode; reach: Reach; dropEmpty: boolean }[] = [];
+    // A child still being written is judged against its parent once it is whole.
+    const place = (child: GenNode): GenNode =>
+      catalog.layout && !child.streaming
+        ? placeLayout(flowOf(entry.flow, node.props).flow, child, errors)
+        : child;
     for (const childId of node.children) {
       const child = placeable(node, childId, depth);
       if (child === undefined) {
         if (partial && !nodes.has(childId)) kept.push(childId);
         continue;
       }
-      const refused = refusal(node, entry, child, catalog);
+      const refused =
+        refusal(node, entry, child, catalog) ??
+        (entry.children === "node" && child.slot === undefined && kept.length > 0
+          ? genError(
+              "invalid-children",
+              `nodes.${node.id}.children`,
+              `${node.component} holds exactly one child node.`,
+              `Keep "${kept[0]}" and remove "${childId}".`,
+              node.id,
+            )
+          : undefined);
       if (refused !== undefined) {
         // A child still being written may yet say which slot it fills: it holds its place.
         if (partial && child.streaming) kept.push(childId);
@@ -1511,18 +1638,44 @@ export function buildTree(
           childDropsEmpty = true;
         } else {
           seen.add(emptyId);
-          visits.push({ node: child, reach: inner, dropEmpty: false });
-          visits.push({ node: empty, reach: inner, dropEmpty: false });
+          visits.push({ node: place(child), reach: inner, dropEmpty: false });
+          visits.push({ node: place(empty), reach: inner, dropEmpty: false });
           continue;
         }
       }
-      visits.push({ node: child, reach: inner, dropEmpty: childDropsEmpty });
+      visits.push({ node: place(child), reach: inner, dropEmpty: childDropsEmpty });
+    }
+    if (!partial && entry.children === "node" && kept.length === 0) {
+      errors.push(
+        genError(
+          "invalid-children",
+          `nodes.${node.id}.children`,
+          `${node.component} holds exactly one child node; it has none.`,
+          `List the id of one ${list(entry.accepts)}.`,
+          node.id,
+        ),
+      );
+    }
+    for (const required of partial ? [] : (entry.requires ?? [])) {
+      if (!kept.some((id) => nodes.get(id)?.component === required)) {
+        errors.push(
+          genError(
+            "invalid-children",
+            `nodes.${node.id}.children`,
+            `${node.component} needs a ${required}: it is what names it.`,
+            `Add a ${required} node and list its id first.`,
+            node.id,
+          ),
+        );
+      }
     }
     out.set(node.id, adjust(node, kept, slots, drop));
     for (const next of visits) visit(next.node, depth + 1, next.reach, next.dropEmpty);
     onPath.delete(node.id);
   };
-  visit(rootNode, 1, { names: [], repeats: 0, inForm: false }, false);
+  const placedRoot =
+    catalog.layout && !rootNode.streaming ? placeLayout("block", rootNode, errors) : rootNode;
+  visit(placedRoot, 1, { names: [], repeats: 0, inForm: false }, false);
 
   if (!partial) {
     for (const id of nodes.keys()) {

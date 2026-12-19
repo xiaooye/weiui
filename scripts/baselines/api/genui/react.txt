@@ -3,6 +3,7 @@ AdapterProps	type
 AnyComponent	type
 ComponentMap	type
 DEFAULT_GENUI_STRINGS	value
+FormCheck	type
 GenUI	value
 GenUIProps	type
 GenUIStrings	type

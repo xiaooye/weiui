@@ -40,6 +40,7 @@ function nodeInput(node: GenNode): GenNodeInput {
   if (node.loading !== undefined) out.loading = node.loading as JsonValue;
   if (node.error !== undefined) out.error = node.error as JsonValue;
   if (node.live !== undefined) out.live = node.live;
+  if (node.layout !== undefined) out.layout = JSON.parse(JSON.stringify(node.layout)) as JsonObject;
   const children =
     typeof node.children === "string"
       ? node.children

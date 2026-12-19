@@ -51,11 +51,10 @@ const status = (text: string, label?: string) =>
   tag("p", { role: "status", ...(label === undefined ? {} : { "aria-label": label }) }, text);
 const label = (target: string, text: string) => tag("label", { for: target }, text);
 
-/** The form harness (`FORM_HARNESS`): a form "Order" around the content, its buttons and status. */
-/** An icon given to a Button's icon slot, as a consumer marks it (`slot="start-icon"`). */
-const icon = (slot: "start-icon" | "end-icon", text: string) => tag("span", { slot }, text);
+/** An icon-only Button: its icon in its `startIcon` slot, its name its `aria-label`. */
 const iconOnly = (label: string) =>
-  family("Button", { iconOnly: true, "aria-label": label }, icon("start-icon", "✕"));
+  family("Button", { iconOnly: true, "aria-label": label, $slots: { startIcon: "✕" } });
+/** The form harness (`FORM_HARNESS`): a form "Order" around the content, its buttons and status. */
 const harness = (...content: Child[]) =>
   tag(
     "form",
@@ -649,7 +648,7 @@ const written = {
   // consumer's content goes into it, as in `menu-open-initially` (a `wui-button` would nest buttons).
   "menu-open-initially-as-child": menuOpenInitially(),
   "button-icons": fixture([
-    family("Button", {}, icon("start-icon", "★"), "Save", icon("end-icon", "→")),
+    family("Button", { $slots: { startIcon: "★", endIcon: "→" } }, "Save"),
     iconOnly("Close"),
     family("Stack", {}, iconOnly("Close in column")),
     family("Stack", { direction: "row" }, iconOnly("Close in row")),
@@ -846,11 +845,10 @@ const written = {
         "Gluten-free",
       ),
       family("Chip", { $host: { id: "archived" }, disabled: true }, "Archived"),
-      // The icon in the button the chip forwards to, marked for its slot, as a button's icons are.
+      // The icon in the button the chip forwards to: the printer marks it for its slot there.
       family(
         "Chip",
-        { $host: { id: "starred" }, "aria-pressed": "false" },
-        tag("span", { slot: "icon" }, "★"),
+        { $host: { id: "starred" }, "aria-pressed": "false", $slots: { icon: "★" } },
         "Starred",
       ),
       button("After"),

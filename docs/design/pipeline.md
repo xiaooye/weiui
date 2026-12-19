@@ -234,6 +234,12 @@ Vitest's answer is right but is per package and almost the whole package each ti
 
 `pnpm check:coverage` (after `check:contract`) holds the interactions the specification derives for each component against the scenarios that exercise them; the derivation, the judgement, the numbers and the gate are in `interaction-coverage.md`. It is a cached source step: its row in `scripts/lib/checks.mjs` reads `packages/core/src/**`, `packages/scenarios/src/**`, React's behavior `fixtures*.tsx` and its baseline (its scripts through `scripts`). Probes (`check:changed --plan --json --files <file>,package.json`, after a recorded pass): this page edited, a file it does not read: `hit`; one `t.press("Escape")` deleted from `packages/scenarios/src/components/ai-activity.ts`: `miss` naming that file, and the run fails naming `Citations / keyboard / marker: Escape`; the press put back: `hit` again. Alone it takes 0.4–2.5 s (10 s once, on a loaded machine).
 
+## Composer's reads (registered on the `feat/composer` branch)
+
+- `@weiui/composer-engine#build` reads, without declaring them, `packages/elements/scripts/**` (`scripts/catalog.ts` imports `markup.ts` and the generated anatomy by relative path) and `scripts/baselines/api/**` (the entry points' exported names). Core's blueprints and GenUI's catalog are read from the sources of declared dependencies, so they arrive through `^build`. Tests and the type check read only the package and the builds of what it declares.
+- The build does not write back into its own inputs: without `--write`, `catalog.ts` only compares `src/*.generated.ts` with what it derives and fails on drift. Only `catalog:update` (not a turbo task) rewrites them, and the files are committed inputs. The outputs are `dist/**` alone.
+- MCP, the CLI and the docs depend on the engine in `package.json`; the docs' four-runtime preview (`scripts/build-composer-previews.mjs`) reaches the runtimes through declared dependencies (`@weiui/vue`, `svelte`, `elements`) and the engine's `dist`, so it has no cross read. `check:fixtures` reads the engine's `dist` (`builtFrom`).
+
 ## Not done yet
 
 - **G-0, the comparison**: how the ten reference libraries run these steps. It needs research on the web.

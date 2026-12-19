@@ -16,9 +16,16 @@ import type { CatalogComponent, PropType } from "./catalog/types";
 import { DATE_PATTERN } from "./dates";
 import { EXPRESSION_OPS } from "./expr";
 import { GEN_EVENTS, GENUI_VERSION, ID_PATTERN, type JsonObject } from "./format";
+import {
+  boxlessReason,
+  LAYOUT_MAX_LAYER,
+  LAYOUT_MAX_SPAN,
+  LAYOUT_MAX_UNITS,
+  PERCENT_PATTERN,
+} from "./layout/rules";
 import type { ParamsSchema } from "./params";
 import { REF_PATTERN, REPEAT_NAME_PATTERN } from "./refs";
-import { GEN_FIELDS } from "./stream";
+import { fieldsOf } from "./stream";
 
 export interface SchemaOptions {
   /** No descriptions or titles. @default false */
@@ -84,6 +91,21 @@ function propSchema(
       break;
     case "dateOrRange":
       out.$ref = "#/$defs/dates";
+      break;
+    case "record":
+      out.type = "object";
+      if (type.fields === undefined) {
+        out.additionalProperties = { type: ["string", "number", "boolean", "null"] };
+      } else {
+        out.properties = Object.fromEntries(
+          Object.entries(type.fields).map(([key, field]) => [
+            key,
+            propSchema(field, catalog, undefined, full),
+          ]),
+        );
+        if (type.required !== undefined) out.required = [...type.required];
+        out.additionalProperties = false;
+      }
       break;
   }
   if (full && description !== undefined) out.description = description;
@@ -186,6 +208,9 @@ function nodeSchema(
     properties.loading = { $ref: "#/$defs/binding" };
     properties.error = { $ref: "#/$defs/binding" };
     properties.live = { enum: ["polite", "assertive"] };
+    if (catalog.layout && boxlessReason(entry.name) === undefined) {
+      properties.layout = { $ref: "#/$defs/layout" };
+    }
   }
   const text: JsonObject = full
     ? { type: "string", maxLength: catalog.limits.maxTextLength }
@@ -194,6 +219,16 @@ function nodeSchema(
   if (entry.children === "text") properties.children = text;
   else if (entry.children === "nodes") properties.children = ids;
   else if (entry.children === "text-or-nodes") properties.children = { anyOf: [text, ids] };
+  else if (entry.children === "node") {
+    properties.children = {
+      type: "array",
+      items: { $ref: "#/$defs/id" },
+      minItems: 1,
+      maxItems: 1,
+    };
+  }
+  // No children of its own, but slots: what fills a slot is listed among its children.
+  else if (Object.keys(entry.slots).length > 0) properties.children = ids;
   const events = entry.events.filter((event) => GEN_EVENTS.includes(event));
   if (events.length > 0 && catalog.actions.size > 0) {
     properties.on = {
@@ -305,7 +340,11 @@ function definitions(catalog: Catalog, full: boolean): JsonObject {
       },
       required: ["id", "component"],
     };
+    if (catalog.layout) {
+      ((defs.node as JsonObject).properties as JsonObject).layout = { $ref: "#/$defs/layout" };
+    }
   }
+  if (catalog.layout) Object.assign(defs, layoutDefinitions(full));
   if (full) {
     (defs.id as JsonObject).description = "A node id, unique in the document.";
     (defs.pointer as JsonObject).description = 'A JSON Pointer into data, such as "/form/email".';
@@ -344,6 +383,56 @@ function definitions(catalog: Catalog, full: boolean): JsonObject {
     defs[entry.name] = nodeSchema(entry, catalog, slotNames, full);
   }
   return defs;
+}
+
+/** A node's `layout`, said once: the validator adds what depends on the component and its parent. */
+function layoutDefinitions(full: boolean): JsonObject {
+  const length = { $ref: "#/$defs/layoutLength" };
+  const size = { anyOf: [{ enum: ["hug", "fill"] }, length] };
+  const align = { enum: ["start", "center", "end", "stretch"] };
+  const count = { type: "integer", minimum: 1, maximum: LAYOUT_MAX_SPAN };
+  const layout: JsonObject = {
+    type: "object",
+    properties: {
+      width: size,
+      height: size,
+      minWidth: length,
+      maxWidth: length,
+      minHeight: length,
+      maxHeight: length,
+      align,
+      span: {
+        type: "object",
+        properties: { columns: count, rows: count },
+        additionalProperties: false,
+      },
+      position: { const: "absolute" },
+      inset: { $ref: "#/$defs/layoutSides" },
+      layer: { type: "integer", minimum: 0, maximum: LAYOUT_MAX_LAYER },
+      padding: { anyOf: [length, { $ref: "#/$defs/layoutSides" }] },
+    },
+    additionalProperties: false,
+  };
+  const layoutLength: JsonObject = {
+    anyOf: [
+      { type: "integer", minimum: 0, maximum: LAYOUT_MAX_UNITS },
+      { type: "string", pattern: PERCENT_PATTERN },
+    ],
+  };
+  if (full) {
+    layout.description =
+      'The node\'s box. width/height: "hug" (its content\'s size), "fill" (the space its parent gives that way) or a length. align: itself across its parent\'s axis. span: cells in a Grid parent. position "absolute": out of flow, placed by inset against its parent, layer stacks it (inset and layer only then). padding: on a Stack or Grid only; how a Stack or Grid places its children is its props (alignItems, justifyContent…), not its layout.';
+    layoutLength.description = `Spacing units, 0–${LAYOUT_MAX_UNITS} (one unit is 4px by default), or a percentage "0%"–"100%". No px or CSS.`;
+  }
+  return {
+    layoutLength,
+    layoutSides: {
+      type: "object",
+      properties: { top: length, bottom: length, start: length, end: length },
+      additionalProperties: false,
+    },
+    layout,
+  };
 }
 
 /** Any node of the catalog. */
@@ -450,9 +539,11 @@ export function patchSchema(
     ),
     op(
       "field",
-      { id, field: { enum: [...GEN_FIELDS] }, value: {} },
+      { id, field: { enum: [...fieldsOf(catalog)] }, value: {} },
       ["id", "field", "value"],
-      "Sets a node's when, each, loading, error, live or slot; null removes it.",
+      catalog.layout
+        ? "Sets a node's when, each, loading, error, live, slot or layout; null removes it."
+        : "Sets a node's when, each, loading, error, live or slot; null removes it.",
     ),
     op("root", { id }, ["id"], "Sets the root node."),
     op(

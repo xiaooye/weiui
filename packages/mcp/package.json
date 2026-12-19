@@ -106,10 +106,12 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
     "@weiui/core": "workspace:*",
+    "@weiui/genui": "workspace:*",
     "zod": "^3.23.0"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@weiui/composer-engine": "workspace:*",
     "@weiui/tokens": "workspace:*",
     "tsup": "^8.3",
     "typescript": "^5.8",

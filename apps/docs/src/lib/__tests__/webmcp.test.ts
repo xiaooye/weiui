@@ -23,7 +23,7 @@ const playground: PageTool = {
   inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] },
   run: {
     kind: "navigate",
-    template: "/playground?c={name}&p=e30%3D",
+    template: "/playground?component={name}",
     names: ["Button", "DataTable"],
   },
 };
@@ -122,7 +122,7 @@ describe("executorOf", () => {
   it("opens the playground on a known name, in its own case, and refuses an unknown one", async () => {
     const page = scope();
     const opened = await executorOf(playground, page)({ name: "datatable" });
-    expect(page.assigned).toEqual(["/playground?c=DataTable&p=e30%3D"]);
+    expect(page.assigned).toEqual(["/playground?component=DataTable"]);
     expect(opened.isError).toBeUndefined();
     const refused = await executorOf(playground, page)({ name: "Nope" });
     expect(refused.isError).toBe(true);

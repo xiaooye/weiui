@@ -156,8 +156,20 @@ describe("validateDocument", () => {
       },
       catalog,
     );
-    // EmptyState takes no children: a slot filler is still listed among them.
-    expect(ok.errors.map((e) => e.code)).toEqual(["invalid-children", "unreachable"]);
+    // EmptyState takes no children of its own: what fills its slot is listed among them.
+    expect(ok.errors).toEqual([]);
+    expect(ok.tree?.nodes.get("root")?.slots).toEqual({ action: ["x"] });
+    const unslotted = validateDocument(
+      doc([
+        { id: "root", component: "EmptyState", props: { title: "None" }, children: ["x"] },
+        { id: "x", component: "Button", children: "Add" },
+      ]),
+      catalog,
+    );
+    expect(unslotted.errors.map((e) => e.code)).toEqual(["disallowed-child", "unreachable"]);
+    expect(unslotted.errors[0]?.hint).toBe(
+      'EmptyState holds nodes only in its slots: give "x" "slot": "action".',
+    );
     const alert = (slot: string, component: string) =>
       doc([
         { id: "root", component: "Alert", children: ["x"] },

@@ -10,6 +10,7 @@ export {
   type AnyComponent,
   adapters,
   type ComponentMap,
+  type FormCheck,
   type NodeState,
   type ReactComponents,
 } from "./adapters";

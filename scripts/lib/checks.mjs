@@ -69,6 +69,10 @@ export const CROSS_READS = {
     ],
     why: "the adapters import the runtimes' behavior fixtures and Core's inspector by relative path; Elements' fixtures import its generated anatomy.",
   },
+  "@weiui/composer-engine#build": {
+    reads: ["packages/elements/scripts/**", "scripts/baselines/api/**"],
+    why: "scripts/catalog.ts imports Elements' markup.ts and generated anatomy by relative path (Elements is not a declared dependency) and reads the entry points' exported names in scripts/baselines/api; Core's blueprints and GenUI's catalog are read from the declared dependencies' sources, so their changes arrive through ^build.",
+  },
   "@weiui/cli#test": {
     reads: ["MIGRATION.md"],
     why: "src/migrate/__tests__/migrate.test.ts reads the repository's MIGRATION.md.",
@@ -273,9 +277,9 @@ export const CHECKS = [
     name: "check:fixtures",
     scripts: ["scripts/check-runtime-fixtures.mjs"],
     reads: ["fixtures/runtimes/**"],
-    builtFrom: [UI, "@weiui/core"],
+    builtFrom: [UI, "@weiui/core", "@weiui/composer-engine"],
     build: true,
-    why: "Type-checks and bundles the fixture apps under fixtures/runtimes against the packed tarballs; runs the CLI and the MCP tools from theirs; reads the package name from Core's built dist/distribution.js.",
+    why: "Type-checks and bundles the fixture apps under fixtures/runtimes against the packed tarballs; runs the CLI and the MCP tools from theirs; Composer's part exports 9 designs x 4 runtimes with packages/composer-engine/dist and checks them with vue-tsc and svelte-check; reads the package name from Core's built dist/distribution.js.",
   },
   {
     name: "check:agents",

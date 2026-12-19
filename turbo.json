@@ -288,6 +288,18 @@
         "$TURBO_ROOT$/packages/elements/scripts/**"
       ]
     },
+    "@weiui/composer-engine#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "$TURBO_ROOT$/packages/elements/scripts/**",
+        "$TURBO_ROOT$/scripts/baselines/api/**"
+      ],
+      "outputs": ["dist/**"]
+    },
     "@weiui/cli#build": {
       "dependsOn": ["^build", "@weiui/docs#build:registry"],
       "inputs": [

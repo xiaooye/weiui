@@ -41,8 +41,8 @@ export const catalogData: CatalogData = {
         },
         rowGap: {
           type: {
-            type: "number",
-            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+            type: "integer",
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
           },
           description:
             "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
@@ -50,8 +50,8 @@ export const catalogData: CatalogData = {
         },
         columnGap: {
           type: {
-            type: "number",
-            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+            type: "integer",
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
           },
           description:
             "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
@@ -60,17 +60,7 @@ export const catalogData: CatalogData = {
         justifyContent: {
           type: {
             type: "string",
-            enum: [
-              "center",
-              "normal",
-              "start",
-              "end",
-              "flex-start",
-              "flex-end",
-              "space-between",
-              "space-around",
-              "space-evenly",
-            ],
+            enum: ["start", "center", "end", "space-between", "space-around", "space-evenly"],
           },
           description: "How the free space on the main axis is shared out, CSS `justify-content`.",
           source: "runtime",
@@ -78,20 +68,7 @@ export const catalogData: CatalogData = {
         alignItems: {
           type: {
             type: "string",
-            enum: [
-              "center",
-              "normal",
-              "start",
-              "end",
-              "flex-start",
-              "flex-end",
-              "stretch",
-              "self-start",
-              "self-end",
-              "baseline",
-              "first baseline",
-              "last baseline",
-            ],
+            enum: ["start", "center", "end", "stretch", "baseline"],
           },
           description:
             "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it.",
@@ -101,12 +78,9 @@ export const catalogData: CatalogData = {
           type: {
             type: "string",
             enum: [
-              "center",
-              "normal",
               "start",
+              "center",
               "end",
-              "flex-start",
-              "flex-end",
               "space-between",
               "space-around",
               "space-evenly",
@@ -130,6 +104,7 @@ export const catalogData: CatalogData = {
       accepts: ["@flow"],
       slots: {},
       events: ["submit"],
+      flow: "stack",
     },
     {
       name: "Grid",
@@ -150,7 +125,9 @@ export const catalogData: CatalogData = {
         },
         rows: {
           type: {
-            type: "number",
+            type: "integer",
+            minimum: 1,
+            maximum: 12,
           },
           description:
             "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it.",
@@ -176,8 +153,8 @@ export const catalogData: CatalogData = {
         },
         rowGap: {
           type: {
-            type: "number",
-            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+            type: "integer",
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
           },
           description:
             "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
@@ -185,8 +162,8 @@ export const catalogData: CatalogData = {
         },
         columnGap: {
           type: {
-            type: "number",
-            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+            type: "integer",
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
           },
           description:
             "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
@@ -195,18 +172,7 @@ export const catalogData: CatalogData = {
         justifyItems: {
           type: {
             type: "string",
-            enum: [
-              "center",
-              "normal",
-              "start",
-              "end",
-              "stretch",
-              "self-start",
-              "self-end",
-              "baseline",
-              "first baseline",
-              "last baseline",
-            ],
+            enum: ["start", "center", "end", "stretch"],
           },
           description:
             "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it.",
@@ -215,18 +181,7 @@ export const catalogData: CatalogData = {
         alignItems: {
           type: {
             type: "string",
-            enum: [
-              "center",
-              "normal",
-              "start",
-              "end",
-              "stretch",
-              "self-start",
-              "self-end",
-              "baseline",
-              "first baseline",
-              "last baseline",
-            ],
+            enum: ["start", "center", "end", "stretch", "baseline"],
           },
           description:
             "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it.",
@@ -236,9 +191,8 @@ export const catalogData: CatalogData = {
           type: {
             type: "string",
             enum: [
-              "center",
-              "normal",
               "start",
+              "center",
               "end",
               "space-between",
               "space-around",
@@ -254,9 +208,8 @@ export const catalogData: CatalogData = {
           type: {
             type: "string",
             enum: [
-              "center",
-              "normal",
               "start",
+              "center",
               "end",
               "space-between",
               "space-around",
@@ -281,6 +234,7 @@ export const catalogData: CatalogData = {
       accepts: ["@flow"],
       slots: {},
       events: ["submit"],
+      flow: "grid",
     },
     {
       name: "Container",

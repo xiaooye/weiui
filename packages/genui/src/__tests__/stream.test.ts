@@ -5,27 +5,41 @@ import { createDocumentStream } from "../stream";
 import { validateDocument } from "../validate";
 import { catalog, documents } from "./fixtures/documents";
 
-/** Every node is the catalog's, every edge goes to a node or a child not yet written. */
-function expectValidTree(tree: GenTree, where: string) {
-  if (tree.root !== undefined && tree.nodes.size > 0)
-    expect(tree.nodes.has(tree.root), where).toBe(true);
+/**
+ * What is wrong with a tree, as `where: …` lines: a node not the catalog's, a prop its entry does
+ * not have, an edge to a node its parent does not accept, or to no node once the stream is done;
+ * with `clean`, any error. Plain checks, not an `expect` each: the tests that check the tree after
+ * every character check it some 10⁵ times, and an `expect` per node and prop was most of their time.
+ */
+function treeProblems(tree: GenTree, where: string, clean = false): string[] {
+  const problems: string[] = [];
+  if (clean && tree.errors.length > 0) problems.push(`${where}: ${JSON.stringify(tree.errors)}`);
+  if (tree.root !== undefined && tree.nodes.size > 0 && !tree.nodes.has(tree.root))
+    problems.push(`${where}: no root ${tree.root}`);
   for (const node of tree.nodes.values()) {
     const entry = catalog.components.get(node.component);
-    expect(entry, `${where}: ${node.component}`).toBeDefined();
+    if (entry === undefined) {
+      problems.push(`${where}: ${node.component}`);
+      continue;
+    }
     for (const key of Object.keys(node.props))
-      expect(entry?.props[key], `${where}: ${node.id}.${key}`).toBeDefined();
+      if (entry.props[key] === undefined) problems.push(`${where}: ${node.id}.${key}`);
     if (typeof node.children !== "string") {
       for (const child of node.children) {
         const found = tree.nodes.get(child);
-        if (found === undefined)
-          expect(tree.status, `${where}: dangling ${child}`).toBe("streaming");
-        else
-          expect(entry?.accepts.has(found.component), `${where}: ${child} in ${node.id}`).toBe(
-            true,
-          );
+        if (found === undefined) {
+          if (tree.status !== "streaming") problems.push(`${where}: dangling ${child}`);
+        } else if (!entry.accepts.has(found.component))
+          problems.push(`${where}: ${child} in ${node.id}`);
       }
     }
   }
+  return problems;
+}
+
+/** Every node is the catalog's, every edge goes to a node or a child not yet written. */
+function expectValidTree(tree: GenTree, where: string) {
+  expect(treeProblems(tree, where)).toEqual([]);
 }
 
 const settled = (tree: GenTree) =>
@@ -41,11 +55,10 @@ describe("createDocumentStream", () => {
     for (const [format, text] of Object.entries(texts(doc))) {
       it(`yields a valid tree after every character of the ${name} (${format})`, () => {
         const stream = createDocumentStream(catalog);
-        for (let i = 0; i < text.length; i++) {
-          const tree = stream.push(text[i] as string);
-          expectValidTree(tree, `${name}@${i}`);
-          expect(tree.errors, `${name}@${i}`).toEqual([]);
-        }
+        const problems: string[] = [];
+        for (let i = 0; i < text.length; i++)
+          problems.push(...treeProblems(stream.push(text[i] as string), `${name}@${i}`, true));
+        expect(problems).toEqual([]);
         const final = stream.end();
         expect(final.status).toBe("complete");
         expect(final.errors).toEqual([]);
@@ -59,14 +72,14 @@ describe("createDocumentStream", () => {
     const doc = documents.settingsPanel;
     const text = JSON.stringify(doc);
     const expected = settled(validateDocument(doc, catalog).tree as GenTree);
+    const problems: string[] = [];
     for (let cut = 0; cut <= text.length; cut++) {
       const stream = createDocumentStream(catalog);
-      const partial = stream.push(text.slice(0, cut));
-      expectValidTree(partial, `cut@${cut}`);
-      expect(partial.errors).toEqual([]);
+      problems.push(...treeProblems(stream.push(text.slice(0, cut)), `cut@${cut}`, true));
       stream.push(text.slice(cut));
       expect(settled(stream.end())).toEqual(expected);
     }
+    expect(problems).toEqual([]);
   });
 
   it("gives the same tree whatever the chunk sizes", () => {

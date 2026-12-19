@@ -1,0 +1,4 @@
+editorAdapters	const editorAdapters: Readonly<Record<string, Adapter>>
+editorComponents	const editorComponents: ReactComponents
+internal:Adapter	as in genui/react.sig.txt
+internal:ReactComponents	as in genui/react.sig.txt

@@ -1,4 +1,6 @@
 CreateServerOptions	interface CreateServerOptions
+CreateServerOptions.composerUrl	composerUrl?: string
+CreateServerOptions.designFiles	designFiles?: boolean
 CreateServerOptions.docsDir	docsDir?: string
 CreateServerOptions.loadComponent	loadComponent?: (name: string) => Promise<RegistryComponentSchema>
 CreateServerOptions.loadDocs	loadDocs?: () => Promise<DocsFiles>

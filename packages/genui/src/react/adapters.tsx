@@ -5,12 +5,14 @@
  * (`uses`, looked up in the host's component map) and how a node's props, state, children and
  * slots reach them. Plain mapping, no behavior: the components do the rest. Every adapter puts
  * `attrs` (the node's identity, for focus restoration and form errors) on its outermost element.
+ * These are the default catalog's; an opt-in group's adapters live in a module of their own
+ * (`overlays.tsx`), which only `@weiui/genui/react/extended` brings into a bundle.
  */
 
 import { LINK_REL } from "@weiui/core/ai";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
-import type { GenEvent, GenNode, JsonValue } from "../format";
+import type { GenEvent, GenNode, JsonObject, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
 
 /**
@@ -27,7 +29,18 @@ export type ComponentMap = Record<string, AnyComponent>;
 
 /** What an adapter passes: any props. */
 type Open = ComponentType<Record<string, unknown>>;
-const open = (component: AnyComponent | undefined) => component as Open;
+export const open = (component: AnyComponent | undefined) => component as Open;
+
+/**
+ * The attributes for a node's outermost element: its identity (`data-genui-node`,
+ * `data-genui-instance`), `aria-invalid`, and, when it has a layout (`createCatalog({ layout })`),
+ * its `style`. An adapter that sets a style of its own puts the layout's over it:
+ * `style={{ ...own, ...attrs.style }}`.
+ */
+export interface NodeAttrs {
+  readonly [attribute: `data-${string}` | `aria-${string}`]: string | undefined;
+  readonly style?: CSSProperties;
+}
 
 export interface NodeState {
   readonly value: JsonValue | undefined;
@@ -41,11 +54,12 @@ export interface AdapterProps {
   readonly state: NodeState | undefined;
   readonly children: ReactNode;
   readonly slots: Readonly<Record<string, ReactNode>>;
-  readonly fire: (event: GenEvent) => void;
+  /** Fires an event of this node; a component that `submits` gives the values it submits. */
+  readonly fire: (event: GenEvent, values?: JsonObject) => void;
   /** The components this adapter `uses`, all present. */
   readonly C: Readonly<ComponentMap>;
-  /** Attributes for the outermost element: `data-genui-node`, `data-genui-instance`, `aria-invalid`. */
-  readonly attrs: Readonly<Record<string, string>>;
+  /** Attributes for the outermost element: the node's identity, and its layout's style. */
+  readonly attrs: NodeAttrs;
   /** The language the interface formats in. */
   readonly locale: string;
   /** The first value of a part among this node's descendants (the first tab, for a default). */
@@ -56,7 +70,38 @@ export interface AdapterProps {
   readonly items: (part: string) => readonly CollectedItem[];
   /** What an item's child nodes render (a Splitter panel's content). */
   readonly contentOf: (item: CollectedItem) => ReactNode;
+  /** Fires an event of a collected item's own node (a menu item's `press`). */
+  readonly fireItem: (item: CollectedItem, event: GenEvent) => void;
+  /**
+   * For a component that is itself the form (Form): checks the controls inside as the form GenUI
+   * wraps a node in does, marks the invalid ones, and gives the values to submit, or each invalid
+   * control's error by its `name` (its id when it has none).
+   */
+  readonly checkForm: () => FormCheck;
+  /**
+   * The one child node of a part whose children are one node (an overlay's trigger), as the
+   * element its component's `asChild` merges props onto: they reach the child node's own element.
+   */
+  readonly onlyChild: ReactNode;
+  /**
+   * The props such a part merges onto this node's element (the trigger's state, handlers and
+   * ref), when this node is its one child: the adapter spreads them on its outermost element,
+   * under its own props, and runs its own handler first.
+   */
+  readonly handed: Readonly<Record<string, unknown>> | undefined;
+  /**
+   * Where content the component would move out of its place goes (a Portal's, an overlay's):
+   * `undefined` where the host leaves that to each component (the body, the browser's top layer);
+   * otherwise the host asked for a contained interface (`GenUI`'s `contained`), and this is the
+   * element at the end of its region such content renders into, `null` until it is there.
+   */
+  readonly container: HTMLElement | null | undefined;
 }
+
+/** What GenUI's form check found: the values to submit, or the errors that stop it. */
+export type FormCheck =
+  | { readonly values: JsonObject }
+  | { readonly errors: readonly { readonly name: string; readonly message: string }[] };
 
 export interface Adapter {
   readonly uses: readonly string[];
@@ -65,10 +110,20 @@ export interface Adapter {
    * plan and passed as `items`, and their own nodes render nothing.
    */
   readonly collects?: readonly string[];
+  /**
+   * For a collected part that groups items of another (a menu's group, its items), by part: the
+   * part its `items` are. @default the same part (a tree's branch)
+   */
+  readonly groups?: Readonly<Record<string, string>>;
   readonly render: ComponentType<AdapterProps>;
+  /**
+   * The component submits by itself (a prompt box, a feedback form): its adapter fires `submit`
+   * with the values it submits, and its node is not wrapped in a form of GenUI's.
+   */
+  readonly submits?: true;
 }
 
-const omit = (props: Readonly<Record<string, JsonValue>>, ...names: string[]) => {
+export const omit = (props: Readonly<Record<string, JsonValue>>, ...names: string[]) => {
   const out: Record<string, JsonValue> = {};
   for (const [key, value] of Object.entries(props)) if (!names.includes(key)) out[key] = value;
   return out;
@@ -79,8 +134,23 @@ const list = (value: JsonValue | undefined): string[] =>
 
 const text = (value: JsonValue | undefined): string => (typeof value === "string" ? value : "");
 
+/** A records prop's rows (a table's, a chart's): the validated list, each a flat object. */
+export const records = (value: JsonValue | undefined): JsonObject[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (item): item is JsonObject =>
+          typeof item === "object" && item !== null && !Array.isArray(item),
+      )
+    : [];
+
 /** A part the component takes as data: its owner renders it. */
-const collected: Adapter = { uses: [], render: () => null };
+export const collected: Adapter = { uses: [], render: () => null };
+
+/** The identity of a collected item's node, for the element its owner draws for it. */
+export const itemAttrs = (item: CollectedItem) => ({
+  "data-genui-node": item.id,
+  "data-genui-instance": item.key,
+});
 
 /** A list's items as `{ value, label }` options, with what else each holds. */
 const optionsOf = (items: readonly CollectedItem[]) =>
@@ -92,18 +162,17 @@ const optionsOf = (items: readonly CollectedItem[]) =>
 
 /**
  * The node's attributes on an element of its own, for a component that takes none: what focus
- * restoration and forms find it by. The element has no box (`display: contents`) and no role.
+ * restoration and forms find it by. The element has no box (`display: contents`) and no role,
+ * unless the node has a layout: then it is the node's box, the component laid out inside it.
  */
-function Contents({
-  attrs,
-  children,
-}: {
-  attrs: Readonly<Record<string, string>>;
-  children: ReactNode;
-}) {
-  const { "aria-invalid": invalid, ...rest } = attrs;
+export function Contents({ attrs, children }: { attrs: NodeAttrs; children: ReactNode }) {
+  const { "aria-invalid": invalid, style, ...rest } = attrs;
   return (
-    <div {...rest} data-genui-invalid={invalid === "true" ? "" : undefined} style={CONTENTS}>
+    <div
+      {...rest}
+      data-genui-invalid={invalid === "true" ? "" : undefined}
+      style={style ?? CONTENTS}
+    >
       {children}
     </div>
   );
@@ -156,7 +225,7 @@ const treeOf = (items: readonly CollectedItem[]): TreeNodeData[] =>
   }));
 
 /** `<Name {...props}>{children}</Name>`. */
-function plain(name: string, takesChildren = true): Adapter {
+export function plain(name: string, takesChildren = true): Adapter {
   return {
     uses: [name],
     render: ({ C, props, attrs, children }) => {
@@ -172,12 +241,19 @@ function plain(name: string, takesChildren = true): Adapter {
   };
 }
 
-function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
+export function withAccessibleName(props: Readonly<Record<string, JsonValue>>) {
   const { label, ...rest } = props;
   return typeof label === "string" ? { ...rest, "aria-label": label } : rest;
 }
 
 /** Adapters by catalog name: `Card`, `Card.header`. */
+/**
+ * An overlay's content that takes `inline` (rendered where it is written, not moved to `to`): in
+ * a contained interface it is asked to stay in its place.
+ */
+export const inlineIn = (container: HTMLElement | null | undefined, placed = true) =>
+  placed && container !== undefined ? { inline: true } : {};
+
 export const adapters: Readonly<Record<string, Adapter>> = {
   Stack: plain("Stack"),
   Grid: plain("Grid"),
@@ -230,10 +306,20 @@ export const adapters: Readonly<Record<string, Adapter>> = {
   },
   Button: {
     uses: ["Button"],
-    render: ({ C, props, attrs, children, fire }) => {
+    render: ({ C, props, attrs, children, fire, handed }) => {
       const Button = open(C.Button);
+      const { onClick, ...given } = handed ?? {};
       return (
-        <Button {...props} {...attrs} type={props.type ?? "button"} onClick={() => fire("press")}>
+        <Button
+          {...given}
+          {...props}
+          type={props.type ?? "button"}
+          {...attrs}
+          onClick={(event: unknown) => {
+            fire("press");
+            if (typeof onClick === "function") onClick(event);
+          }}
+        >
           {children}
         </Button>
       );
@@ -620,7 +706,7 @@ export const adapters: Readonly<Record<string, Adapter>> = {
         <Stepper {...props} {...attrs}>
           {items("step").flatMap((step, index) => [
             ...(index === 0 ? [] : [<Separator key={`${step.key}-separator`} index={index - 1} />]),
-            <Step key={step.key} {...step.props} index={index} />,
+            <Step key={step.key} {...step.props} {...itemAttrs(step)} index={index} />,
           ])}
         </Stepper>
       );

@@ -1,7 +1,8 @@
 // The fixture apps under fixtures/runtimes, built against the packed tarballs installed in a scratch
 // project (scripts/lib/assembled.mjs), never against workspace links:
 //
-// - each runtime's fixture type-checks under `moduleResolution` `bundler` and `node16`
+// - each runtime's fixture type-checks under `moduleResolution` `bundler` and `node16`; `.vue` and
+//   `.svelte` components whole, template included, with vue-tsc and svelte-check
 // - a React app importing one component bundles without the AI components, another runtime or the
 //   icons (tree-shaking through `sideEffects`)
 // - without the integrations' optional peers, `/react` imports and bundles, and an integration
@@ -10,9 +11,9 @@
 //
 // Fixture sources are written with the internal unit names; they go through the public-name step
 // (`publicText`) on the way in, as the docs do, so the published name is spelled in one place.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
 import { consumer, root } from "./lib/assembled.mjs";
@@ -42,6 +43,187 @@ const typed = [
   await placeFixture(full, join(fixtures, "svelte", "usage.ts"), "svelte.ts", publicText),
   await placeFixture(full, join(fixtures, "elements", "usage.ts"), "elements.ts", publicText),
 ];
+// Single-file components, checked whole (script and template) by vue-tsc and svelte-check.
+const components = {
+  vue: [await placeFixture(full, join(fixtures, "vue", "main.vue"), "vue-main.vue", publicText)],
+  svelte: [
+    await placeFixture(
+      full,
+      join(fixtures, "svelte", "main.svelte"),
+      "svelte-main.svelte",
+      publicText,
+    ),
+  ],
+};
+// Composer already emits public specifiers. Never rewrite its output (including user text).
+const {
+  checkDocument,
+  createDocument,
+  DocumentError,
+  edit,
+  exportCode,
+  openEditor,
+  refuse,
+  renderPlan,
+  starter,
+  templateDocument,
+  templateNames,
+} = await import(pathToFileURL(join(root, "packages", "composer-engine", "dist", "index.js")).href);
+const targets = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
+
+// A design built the way a writer builds one: through the editor's commands, each checked.
+function designed(name, ...steps) {
+  let state = openEditor(createDocument("en", "blank"));
+  for (const step of steps)
+    for (const command of step(state)) {
+      const issue = refuse(state.doc, command);
+      if (issue) problems.push(`Composer design ${name}: ${command.type}: ${issue.message}`);
+      else state = edit(state, command);
+    }
+  return state.doc;
+}
+const insert = (component, parent, index, id, extra = {}) => [
+  () => [{ type: "insert", component, at: { parent, index }, id, ...extra }],
+];
+const place = (id, layout) => [() => [{ type: "layout", id, layout }]];
+const start = (component, parent, index) => [
+  (state) => starter(state.doc, component, { parent, index }),
+];
+const layoutDocument = designed(
+  "layout",
+  ...insert("Button", "root", 0, "fixed", { text: "Fixed" }),
+  ...place("fixed", { width: 120 }),
+  ...insert("Button", "root", 1, "fill", { text: "Fill" }),
+  ...place("fill", { width: "fill" }),
+  ...insert("Text", "root", 2, "half", { text: "Half" }),
+  ...place("half", { width: "50%" }),
+  ...insert("Stack", "root", 3, "pinned"),
+  ...place("pinned", { height: 120 }),
+  ...insert("Badge", "pinned", 0, "corner", { text: "New" }),
+  ...place("corner", { position: "absolute", inset: { top: 8, start: 8 }, layer: 1 }),
+  ...insert("Grid", "root", 4, "grid", { props: { columns: 3 } }),
+  ...insert("Button", "grid", 0, "wide", { text: "Wide" }),
+  ...place("wide", { span: { columns: 2 } }),
+  ...insert("Button", "grid", 1, "narrow", { text: "Narrow" }),
+  ...insert("Stack", "root", 5, "padded"),
+  ...place("padded", { padding: 4 }),
+  ...insert("Text", "padded", 0, "inner", { text: "Padded" }),
+  ...start("Menu", "root", 6),
+  ...insert("Menu.group", "n4", 3, "menu-group"),
+  ...insert("Menu.item", "menu-group", 0, "menu-grouped", { text: "Grouped" }),
+  ...place("n1", { width: 200 }),
+  ...start("Sidebar", "root", 7),
+  // How a Stack places its children is its props: a reversed row that wraps, its rows spaced
+  // apart, its items spread along the line and centred across it; a filling child on that line.
+  ...insert("Stack", "root", 8, "flow", {
+    props: {
+      direction: "row-reverse",
+      wrap: "wrap",
+      gap: 2,
+      rowGap: 4,
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+  }),
+  ...insert("Button", "flow", 0, "flow-fill", { text: "Fill" }),
+  ...place("flow-fill", { width: "fill" }),
+  ...insert("Badge", "flow", 1, "flow-tag", { text: "Tag" }),
+);
+const reactOnly = checkDocument({
+  ...createDocument("en", "blank"),
+  nodes: [
+    { id: "root", component: "Stack", children: ["chart", "table"] },
+    {
+      id: "chart",
+      component: "Chart",
+      props: {
+        kind: "bar",
+        data: [
+          { month: "Jan", sales: 3, cost: 1 },
+          { month: "Feb", sales: 5, cost: 2 },
+        ],
+        dataKeys: ["sales", "cost"],
+        xKey: "month",
+      },
+    },
+    {
+      id: "table",
+      component: "DataTable",
+      props: {
+        data: [{ name: "Ada", age: 36 }],
+        columns: [{ accessorKey: "name", header: "Name" }],
+      },
+    },
+  ],
+});
+const designs = [
+  { name: "blank", document: createDocument("en", "blank") },
+  ...templateNames.flatMap((template) =>
+    ["en", "zh"].map((locale) => ({
+      name: `${template}-${locale}`,
+      document: templateDocument(template, locale),
+    })),
+  ),
+  { name: "layout", document: layoutDocument },
+  { name: "react-only", document: reactOnly.doc ?? reactOnly.issues, only: "react" },
+];
+let exported = 0;
+let refused = 0;
+for (const { name, document, only } of designs) {
+  const accepted = checkDocument(document);
+  if (!accepted.doc) {
+    problems.push(
+      `Composer design ${name}: the engine does not accept it: ${JSON.stringify(accepted.issues)}`,
+    );
+    continue;
+  }
+  const plan = renderPlan(accepted.doc);
+  for (const [target, extension] of Object.entries(targets)) {
+    const label = `Composer ${name}/${target}`;
+    if (only && target !== only) {
+      // The runtimes without the component get the engine's refusal, not code.
+      try {
+        exportCode(plan, target);
+        problems.push(`${label}: exported code for a React-only design`);
+      } catch (error) {
+        const issues = error instanceof DocumentError ? error.issues : [];
+        if (issues.length === 0 || issues.some((issue) => issue.code !== "not-in-runtime"))
+          problems.push(`${label}: not the engine's refusal: ${error.message}`);
+        else refused += 1;
+      }
+      continue;
+    }
+    try {
+      const source = exportCode(plan, target);
+      const entry = join(full.dir, `composer-${name}-${target}.${extension}`);
+      writeFileSync(entry, source);
+      // TypeScript checks TSX directly and the Elements page's inline module; the `.vue` and
+      // `.svelte` components go whole to vue-tsc and svelte-check.
+      let script = entry;
+      if (target === "elements") {
+        const block = source.match(/<script\b[^>]*>([\s\S]*?)<\/script>/);
+        if (!block) throw new Error(`Missing script in ${entry}`);
+        script = join(full.dir, `composer-${name}-${target}.ts`);
+        writeFileSync(script, block[1]);
+      }
+      if (target in components) components[target].push(entry);
+      else typed.push(script);
+      await bundle(full, target === "elements" ? script : entry, {
+        server: false,
+        outfile: join(full.dir, "out", `composer-${name}-${target}.js`),
+      });
+      exported += 1;
+    } catch (error) {
+      problems.push(`${label}: ${error.message}`);
+    }
+  }
+}
+report.push(
+  `Composer: ${designs.length} designs (blank, ${templateNames.length} templates in en and zh, layout and new parts, React-only Chart and DataTable) x 4 runtimes: ${exported} exported, type-checked and bundled, ${refused} refused as React only`,
+);
+// Only this TypeScript program reads env.d.ts: it follows `@wx-dev/ui/svelte`'s re-exports of
+// `.svelte` files, which plain TypeScript cannot read, as `any`. vue-tsc and svelte-check below get
+// tsconfigs that list their own files and never see it.
 writeFileSync(join(full.dir, "env.d.ts"), 'declare module "*.svelte";\ndeclare module "*.css";\n');
 for (const [mode, options] of [
   ["bundler", { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler }],
@@ -62,6 +244,115 @@ for (const [mode, options] of [
     );
 }
 report.push(`type-check: ${typed.length} fixtures under bundler and node16`);
+
+// ── type-check the components whole, template included, as a Vue or Svelte consumer does ──────
+// The workspace's vue-tsc and svelte-check run in the scratch project (they bring their own
+// TypeScript; `vue` and `svelte` resolve from the scratch project's links), one process per tool
+// and resolution mode for all its files, the four at once. Each reads a tsconfig listing exactly
+// its files, with the options of the TypeScript check above.
+function toolBin(name) {
+  const dir = join(root, "node_modules", name);
+  const { bin } = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+  return join(dir, typeof bin === "string" ? bin : bin[name]);
+}
+function runTool(file, args) {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, [file, ...args], { cwd: full.dir });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk;
+    });
+    child.on("error", (error) => done({ status: -1, stdout, stderr: String(error) }));
+    child.on("close", (status) => done({ status, stdout, stderr }));
+  });
+}
+// tsc's `--pretty false` output: `file(line,col): error TSn: message`, continued on indented lines.
+function tscDiagnostics({ stdout }) {
+  const found = [];
+  for (const line of stdout.split(/\r?\n/)) {
+    if (line.trim() === "") continue;
+    if (/^\s/.test(line) && found.length > 0) found[found.length - 1].message += ` ${line.trim()}`;
+    else {
+      const match = /^(.+?)\(\d+,\d+\): (?:error|warning) TS\d+: (.*)$/.exec(line);
+      found.push(match ? { file: basename(match[1]), message: match[2] } : { message: line });
+    }
+  }
+  return found;
+}
+// svelte-check's `--output machine-verbose`: one JSON object per diagnostic, then `COMPLETED`.
+function svelteCheckDiagnostics({ stdout }) {
+  const found = [];
+  let completed = false;
+  for (const line of stdout.split(/\r?\n/)) {
+    const match = /^\d+ (\{.*\})$/.exec(line);
+    if (match) {
+      const d = JSON.parse(match[1]);
+      found.push({
+        file: basename(d.filename),
+        message: `${d.type === "ERROR" ? "" : `${d.type.toLowerCase()}: `}${d.message}`,
+      });
+    } else if (/^\d+ COMPLETED /.test(line)) completed = true;
+  }
+  return completed ? found : undefined;
+}
+const tools = {
+  "vue-tsc": {
+    files: components.vue,
+    bin: toolBin("vue-tsc"),
+    args: (tsconfig) => ["-p", tsconfig, "--pretty", "false"],
+    diagnostics: tscDiagnostics,
+  },
+  "svelte-check": {
+    files: components.svelte,
+    bin: toolBin("svelte-check"),
+    args: (tsconfig) => [
+      "--workspace",
+      full.dir,
+      "--tsconfig",
+      tsconfig,
+      "--output",
+      "machine-verbose",
+    ],
+    diagnostics: svelteCheckDiagnostics,
+  },
+};
+const resolutions = { bundler: "esnext", node16: "node16" };
+const runs = [];
+for (const [tool, { files, bin, args, diagnostics }] of Object.entries(tools))
+  for (const [mode, module] of Object.entries(resolutions)) {
+    const tsconfig = join(full.dir, `tsconfig.${tool}.${mode}.json`);
+    const compilerOptions = { module, moduleResolution: mode, target: "es2022", strict: true };
+    Object.assign(compilerOptions, { noEmit: true, skipLibCheck: true, types: [] });
+    writeFileSync(tsconfig, `${JSON.stringify({ compilerOptions, files }, null, 2)}\n`);
+    runs.push(
+      runTool(bin, args(tsconfig)).then((run) => ({ tool, mode, run, found: diagnostics(run) })),
+    );
+  }
+// A diagnostic both modes give is one line; one only a mode gives names that mode.
+const seen = new Map();
+for (const { tool, mode, run, found } of await Promise.all(runs)) {
+  if (found === undefined || (run.status !== 0 && found.length === 0)) {
+    const output = (run.stderr || run.stdout).trim().split("\n")[0];
+    problems.push(`type-check (${tool}, ${mode}): did not run (exit ${run.status}): ${output}`);
+    continue;
+  }
+  for (const { file, message } of found) {
+    const key = `${tool}\0${file ? `${file}: ` : ""}${message}`;
+    seen.set(key, [...(seen.get(key) ?? []), mode]);
+  }
+}
+for (const [key, modes] of seen) {
+  const [tool, line] = key.split("\0");
+  const which = modes.length === Object.keys(resolutions).length ? "" : `, ${modes.join(", ")}`;
+  problems.push(`type-check (${tool}${which}): ${line}`);
+}
+report.push(
+  `type-check, templates included: ${components.vue.length} .vue with vue-tsc, ${components.svelte.length} .svelte with svelte-check (Composer's and the hand-written fixture), under bundler and node16`,
+);
 
 // ── tree-shaking: one React component pulls in nothing else ────────────────────────────────────
 const shaken = await bundle(full, typed[0], {

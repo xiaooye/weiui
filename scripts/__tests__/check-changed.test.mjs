@@ -84,14 +84,27 @@ test("globs: ** spans directories, * stays within one", () => {
 
 test("a runtime component's source: that runtime, what depends on it, the tarball checks", () => {
   const result = plan("packages/vue/src/components/Button.ts");
-  assert.deepEqual(rebuilt(result), ["@weiui/vue", "@wx-dev/ui"]);
+  // On this branch the docs site depends on the Vue runtime (the Composer's four-runtime preview).
+  assert.deepEqual(rebuilt(result), ["@weiui/docs", "@weiui/vue", "@wx-dev/ui"]);
   // check:parity reads every runtime's build: built too, from the cache when unchanged.
   assert.ok(packagesOf(result, "build").includes("@weiui/react"));
-  assert.deepEqual(packagesOf(result, "typecheck"), ["@weiui/browser-tests", "@weiui/vue"]);
-  assert.deepEqual(packagesOf(result, "test"), ["@weiui/vue", "@wx-dev/ui"]);
-  for (const name of [...TARBALL, "check:generated", "check:parity", "evals:test", "lint"])
+  assert.deepEqual(packagesOf(result, "typecheck"), [
+    "@weiui/browser-tests",
+    "@weiui/docs",
+    "@weiui/vue",
+  ]);
+  assert.deepEqual(packagesOf(result, "test"), ["@weiui/docs", "@weiui/vue", "@wx-dev/ui"]);
+  // check:agents serves the built docs site, which is rebuilt above for the same reason.
+  for (const name of [
+    ...TARBALL,
+    "check:generated",
+    "check:parity",
+    "check:agents",
+    "evals:test",
+    "lint",
+  ])
     assert.ok(ran(result).includes(name), name);
-  for (const name of ["check:spec", "check:consistency", "check:agents", "tokens:validate"])
+  for (const name of ["check:spec", "check:consistency", "tokens:validate"])
     assert.ok(notRun(result).includes(name), name);
   assert.equal(result.browserRelevant, true);
   assert.equal(result.everything, false);
@@ -269,4 +282,22 @@ test("build output is ignored", () => {
   const result = plan("packages/core/dist/index.js");
   assert.deepEqual(result.changed, []);
   assert.deepEqual(ran(result), []);
+});
+
+test("Composer's engine: its sources reach MCP, the CLI and the docs; Elements' scripts reach the engine's build", () => {
+  const engine = plan("packages/composer-engine/src/editor.ts");
+  for (const task of ["build", "typecheck", "test"])
+    for (const name of ["@weiui/composer-engine", "@weiui/mcp", "@weiui/cli", "@weiui/docs"])
+      assert.ok(packagesOf(engine, task).includes(name), `${task} ${name}`);
+  for (const name of ["check:fixtures", "check:api", "check:size", "check:agents"])
+    assert.ok(ran(engine).includes(name), name);
+  // scripts/catalog.ts imports Elements' markup.ts by relative path, without a dependency.
+  const markup = plan("packages/elements/scripts/markup.ts");
+  assert.ok(packagesOf(markup, "build").includes("@weiui/composer-engine"));
+  assert.ok(packagesOf(markup, "test").includes("@weiui/composer-engine"));
+  // check:fixtures exports designs with the engine's build: built for it even when nothing else reaches it.
+  const fixtures = plan("fixtures/runtimes/react/main.tsx");
+  assert.ok(ran(fixtures).includes("check:fixtures"));
+  assert.ok(rebuilt(fixtures).length === 0);
+  assert.ok(packagesOf(fixtures, "build").includes("@weiui/composer-engine"));
 });

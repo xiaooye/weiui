@@ -1,0 +1,53 @@
+FlowKind	type FlowKind = "stack" | "grid"
+GenLayout	interface GenLayout
+GenLayout.align	readonly align?: LayoutAlign
+GenLayout.height	readonly height?: LayoutSize
+GenLayout.inset	readonly inset?: LayoutSides
+GenLayout.layer	readonly layer?: number
+GenLayout.maxHeight	readonly maxHeight?: LayoutLength
+GenLayout.maxWidth	readonly maxWidth?: LayoutLength
+GenLayout.minHeight	readonly minHeight?: LayoutLength
+GenLayout.minWidth	readonly minWidth?: LayoutLength
+GenLayout.padding	readonly padding?: LayoutLength | LayoutSides
+GenLayout.position	readonly position?: "absolute"
+GenLayout.span	readonly span?: { readonly columns?: number; readonly rows?: number; }
+GenLayout.width	readonly width?: LayoutSize
+LAYOUT_KEYS	const LAYOUT_KEYS: readonly (keyof GenLayout)[]
+LAYOUT_MAX_LAYER	const LAYOUT_MAX_LAYER
+LAYOUT_MAX_SPAN	const LAYOUT_MAX_SPAN
+LAYOUT_MAX_UNITS	const LAYOUT_MAX_UNITS
+LayoutAlign	type LayoutAlign = "start" | "center" | "end" | "stretch"
+LayoutCheckOptions	interface LayoutCheckOptions
+LayoutCheckOptions.component	readonly component?: string
+LayoutCheckOptions.container	readonly container?: FlowKind
+LayoutCheckOptions.parent	readonly parent?: LayoutFlow
+LayoutContext	interface LayoutContext
+LayoutContext.absoluteChild	readonly absoluteChild?: boolean
+LayoutContext.wrap	readonly wrap?: boolean
+LayoutFlow	type LayoutFlow = "row" | "column" | "grid" | "block"
+LayoutLength	type LayoutLength = number | `${number}%`
+LayoutProblem	interface LayoutProblem
+LayoutProblem.hint	readonly hint: string
+LayoutProblem.message	readonly message: string
+LayoutProblem.path	readonly path: string
+LayoutSides	interface LayoutSides
+LayoutSides.bottom	readonly bottom?: LayoutLength
+LayoutSides.end	readonly end?: LayoutLength
+LayoutSides.start	readonly start?: LayoutLength
+LayoutSides.top	readonly top?: LayoutLength
+LayoutSize	type LayoutSize = "hug" | "fill" | LayoutLength
+LayoutStyle	type LayoutStyle = Readonly<Record<string, string>>
+MOVED_TO_PROPS	const MOVED_TO_PROPS: {…}
+MOVED_TO_PROPS.alignItems	readonly alignItems: { readonly stack: "alignItems"; readonly grid: "alignItems"; }
+MOVED_TO_PROPS.justify	readonly justify: { readonly stack: "justifyContent"; readonly grid: "justifyItems"; }
+MovedLayoutKey	type MovedLayoutKey = keyof typeof MOVED_TO_PROPS
+NodeFlow	interface NodeFlow
+NodeFlow.flow	readonly flow: LayoutFlow
+NodeFlow.wrap	readonly wrap: boolean
+boxlessReason	function boxlessReason(component: string): string | undefined
+flowOf	function flowOf(kind: FlowKind | undefined, props: Readonly<Record<string, unknown>>): NodeFlow
+isMovedLayoutKey	function isMovedLayoutKey(key: string): key is MovedLayoutKey
+layoutLength	function layoutLength(value: LayoutLength): string
+layoutStyle	function layoutStyle(layout: GenLayout | undefined, parent: LayoutFlow, context?: LayoutContext): LayoutStyle
+movedProblem	function movedProblem(key: MovedLayoutKey, container: FlowKind | undefined, component?: string): LayoutProblem
+validateLayout	function validateLayout(raw: unknown, options?: LayoutCheckOptions): { readonly layout: GenLayout | undefined; readonly problems: readonly LayoutProblem[]; }
