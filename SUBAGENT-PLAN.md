@@ -72,7 +72,11 @@
 
 **今天查实、要记住的**：(1) 多个构建同时跑会把 `apps/docs/.next/cache/webpack` 写坏，Next 报 `'X' is not exported from __barrel_optimize__…@weiui/react`（每次名字不同、`dist` 完好），删掉该缓存目录即可——**同时在跑的子代理里只让一个跑构建**；(2) WebKit 四个进程并行时 `elements overlay-trigger-focus: a dialog` 60 次里 4 次超时（焦点最终回到触发器，晚于 5 秒；`7658d5fb` 的检查同样），单进程 60/60——归到“需要用户在真实 Safari 上确认满载表现”；(3) `36cc36f7` 的签名打印有两处错（程序没设 lib，`ReadonlyMap` 打成 `any`；可选的 `unknown` 打成 `{}`），“公开接口弱类型 352 条”的数字因此偏高，正在修并重新生成基线；(4) Playwright 现在带的三个引擎都支持 CSS 锚点定位。
 
-**在做（2026-12-19 合并后）**：签名打印两处错 + `api:update`；Elements Input 的 `prefix` / `suffix` 槽（Composer 报，未复核）与同类；React Chart、Editor 根上没有 `data-wui-component`、控件没被目标尺寸审计量到。**待排**：文档站 `chrome.css` 的 `.wui-docs-pager__card:hover` 与库自带的卡片悬浮样式叠加；四端 props 名与可选性一致的断言（要跨包的测试包）；1024px 下站点页头横向溢出（Composer 报）。
+**待排（合并后记下的）**：文档站 `chrome.css` 的 `.wui-docs-pager__card:hover` 与库自带的卡片悬浮样式叠加；四端 props 名与可选性一致的断言（要跨包的测试包）；1024px 下站点页头横向溢出（Composer 报）。
+
+**同日七续（合并之后，都已本地提交，未推送）**：`b9085812`（`check:api` 的签名程序加 ES2022 与 DOM 库、可选的 `unknown` 不再打成 `{}`；弱类型成员实为 482：unknown 398、any 75 全是 Vue emit 返回、object 9）；`c6d8b083`（Elements Input 写了 `<input>` 时前后缀槽不生效；React Chart / Editor 根加 `data-wui-component`，集成组件里第三方渲染的控件进目标尺寸审计，Brush 手柄有了目标尺寸的热区）；`4a25c32f`（快进合入 Composer 的三个提交）；`a5725a28`（**F-4 不联网部分做完**：四端水合测试各 128–131 个 fixture、React 636 条场景在 StrictMode 下再跑一遍；修掉 React 浮层传送在服务端 / 首次客户端渲染不一致与默认打开的 Dialog / Drawer / CommandPalette 水合后不显示、Core `message.placed()` 与 `Confirmation.appear()` / `ResponseError.appear()` 重复调用重复计数或播报、Svelte 诊断过早误报 WUI104）；`6a611153`（Elements 宿主上的名字到内部控件，15 个组件；`host-boxes.spec.ts` 对照全部有 fixture 的宿主，20 个宿主定了 display；Label 3px、纯图标按钮宿主宽度）；`05224d34`（vitest-guard 在收集前失败时不再打印 passed；`pnpm size:raise` 只上调超线预算）；`879a8add`（Elements 认领使用者写的无标记包裹元素：Checkbox / RadioGroup 的 row、Breadcrumb 的 `<ol>`、Citations 的 `<sup>`；Slider、FileUpload 组件上的 `aria-label` 到控件）。F-4 剩“真实框架应用从打好的包安装、构建、服务端渲染”，要联网，随 D-1。
+
+**在做**：写在组件上的 `aria-label` / `aria-labelledby` / `aria-describedby` 到带角色的控件——全部组件列表、跨部件的蓝图扩展（Select、CodeBlock、WorkingStatus）、MessageList、DatePicker（Elements 渲染按钮而另三端渲染 combobox 的结构差异先定性）、生成式浏览器检查；Breadcrumb 不写 `<ol>` 时给诊断（不移动使用者节点）；靠真实计时的场景改用测试时钟（React SpeedDial 悬停延时那条满载时失败过一次）。**不做、已告知 Composer**：Switch 的 `.wui-switch__control` 在 Elements 里不写轨道标签时缺 class——要先改它的 `markup.ts` 打印规则。**基线规矩**：体积预算超线时用 `pnpm size:raise`，不用 `size:update`（后者重写全部 157 行，等于放宽没超线的）。
 
 **跨会话消息一律用 `delivery: "steer"`（用户 2026-12-19 要求：排队的消息在对方长回合里送不到）。**
 
