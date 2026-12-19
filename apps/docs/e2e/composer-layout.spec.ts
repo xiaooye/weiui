@@ -747,9 +747,23 @@ test.describe("the alignment popover gives the page back as it closes", () => {
       `scrollY ${opened} → ${scrolled} → ${after}`,
     ).toBeLessThanOrEqual(1);
 
+    // Opened with the pointer (placed by the drawn box, so no auto-scroll moves the page) and
+    // closed with Esc: focus is back on the button even where the pointer gives the button no
+    // focus (WebKit gives the nearest focusable ancestor), because Core returns focus to the
+    // control the last pointer press was on.
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    const box = await trigger.boundingBox(SHORT);
+    if (!box) throw new Error("the alignment button has no box");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(panel).toBeVisible(SHORT);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0, SHORT);
+    await expect(trigger).toBeFocused(SHORT);
+
     // Opened again from the button, by keyboard, and closed with Esc: focus is back on the button,
-    // the page still in place. (Opened with a pointer, WebKit gives the button no focus, and Core
-    // returns focus to what had it then: measured in WebKit, Esc then left the button unfocused.)
+    // the page still in place.
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(panel).toBeVisible(SHORT);
