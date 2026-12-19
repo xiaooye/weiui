@@ -2625,11 +2625,14 @@ function anatomyOf(family: Family): Anatomy {
     const holder = outermost(part.render).find(
       (each) => each !== own && elementsOf([each]).includes(own),
     );
-    const parentSpec = spec?.parts.find((each) => each.name === specOf(part))?.parent;
+    const specPart = spec?.parts.find((each) => each.name === specOf(part));
+    const parentSpec = specPart?.parent;
     const within = Object.keys(part.uses.items)[0];
     const parent =
       (parentSpec ? markerOfSpec.get(parentSpec) : undefined) ??
       (within === undefined ? undefined : markers[within]);
+    // The optional wrappers between it and its parent (a menu's group), by their markers.
+    const via = (specPart?.via ?? []).flatMap((each) => markerOfSpec.get(each) ?? []);
     const local = new Set(part.models.filter((model) => model.local).map((model) => model.name));
     const props: Record<string, string> = {};
     for (const prop of part.props) {
@@ -2651,6 +2654,7 @@ function anatomyOf(family: Family): Anatomy {
       tag: typeof own.tag === "string" ? own.tag : "",
       ...(holder !== undefined && typeof holder.tag === "string" ? { holder: holder.tag } : {}),
       ...(parent === undefined || parent === marker ? {} : { parent }),
+      ...(parent === undefined || via.length === 0 ? {} : { via }),
       props,
       ...(text.length === 0 ? {} : { text }),
       ...(Object.keys(defaults).length === 0 ? {} : { defaults }),

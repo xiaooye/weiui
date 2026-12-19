@@ -2412,6 +2412,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "item",
         parent: "list",
+        via: ["group"],
         methods: ["getItemProps"],
         roles: ["option"],
         attributes: [
@@ -2428,7 +2429,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "empty",
-        parent: "list",
+        parent: "root",
         methods: ["getEmptyProps"],
         roles: [],
         attributes: [],
@@ -2437,7 +2438,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "loading",
-        parent: "list",
+        parent: "root",
         methods: ["getLoadingProps"],
         roles: ["status"],
         attributes: [
@@ -4821,6 +4822,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "item",
         parent: "content",
+        via: ["group"],
         methods: ["getItemProps"],
         roles: ["menuitem", "menuitemcheckbox", "menuitemradio"],
         attributes: [
@@ -4851,6 +4853,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "separator",
         parent: "content",
+        via: ["group"],
         methods: ["getSeparatorProps"],
         roles: ["separator"],
         attributes: [],
@@ -4860,6 +4863,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "label",
         parent: "content",
+        via: ["group"],
         methods: ["getLabelProps"],
         roles: [],
         attributes: [{ name: "id" }],
@@ -4868,7 +4872,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       },
       {
         name: "group",
-        parent: "root",
+        parent: "content",
         methods: ["getGroupProps"],
         roles: ["group"],
         attributes: [{ name: "aria-labelledby" }],
@@ -7932,6 +7936,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
       {
         name: "item",
         parent: "root",
+        via: ["group"],
         methods: ["getItemProps"],
         roles: [],
         attributes: [

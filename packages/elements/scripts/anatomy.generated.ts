@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 9e5ebe6501cd8ba4
+// @generated 9648b6eb600175b4
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1192,6 +1192,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: { disabled: "data-disabled", shortcut: "data-shortcut" },
         inner: [{ slot: "default" }],
       },
@@ -1199,6 +1200,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuCheckboxItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {
           disabled: "data-disabled",
           shortcut: "data-shortcut",
@@ -1211,6 +1213,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuRadioItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {
           disabled: "data-disabled",
           shortcut: "data-shortcut",
@@ -1219,15 +1222,28 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         },
         inner: [{ slot: "default" }],
       },
-      group: { name: "MenuGroup", tag: "div", props: {}, inner: [{ slot: "default" }] },
-      label: {
-        name: "MenuLabel",
+      group: {
+        name: "MenuGroup",
         tag: "div",
         parent: "content",
         props: {},
         inner: [{ slot: "default" }],
       },
-      separator: { name: "MenuSeparator", tag: "div", parent: "content", props: {} },
+      label: {
+        name: "MenuLabel",
+        tag: "div",
+        parent: "content",
+        via: ["group"],
+        props: {},
+        inner: [{ slot: "default" }],
+      },
+      separator: {
+        name: "MenuSeparator",
+        tag: "div",
+        parent: "content",
+        via: ["group"],
+        props: {},
+      },
     },
   },
   MultiSelect: {

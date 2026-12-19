@@ -31,8 +31,9 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
     group: "list",
     groupLabel: "group",
     item: "list",
-    empty: "list",
-    loading: "list",
+    // Beside the listbox, not in it: a listbox holds options only.
+    empty: "root",
+    loading: "root",
   },
   "date-picker": { preset: "presets" },
   dialog: { title: "content", description: "content", close: "content" },
@@ -43,6 +44,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
     itemIndicator: "item",
     separator: "content",
     label: "content",
+    group: "content",
   },
   "multi-select": {
     item: "content",
@@ -67,4 +69,19 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   ...conversationParents,
   ...promptParents,
   ...activityParents,
+};
+
+/**
+ * The optional wrappers a part may sit in, between it and its parent: by `data-wui-component`,
+ * child part → the parts that may come between (a menu's item straight in its content, or in a
+ * group there). Each wrapper sits in the same parent itself. `pnpm spec:update` writes each part's
+ * `via` into the specification from this, and fails on a name that is not a part of the component
+ * or a wrapper that does not sit where the part does.
+ */
+export const partVia: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> = {
+  "command-palette": { item: ["group"] },
+  // Every item the menu collects is looked for in its groups too (MenuContent's `collect.through`);
+  // the headings and separators between them go in a group as well.
+  menu: { item: ["group"], separator: ["group"], label: ["group"] },
+  sidebar: { item: ["group"] },
 };
