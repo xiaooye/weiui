@@ -340,7 +340,6 @@ describe("renderPlan of the opt-in components", () => {
       "MenuItem",
       "MenuSeparator",
       "MenuLabel",
-      "MenuGroup",
     ]);
   });
 

@@ -1,6 +1,14 @@
-import { createDocument, designJson } from "@weiui/composer-engine";
+import {
+  createDocument,
+  decodeShare as decodeLink,
+  designJson,
+  parseDesign,
+  revisionOf,
+  shareFragment,
+} from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
-import { decodeShare, encodeShare, isLong, isShare, LONG_LINK } from "../share";
+import { messagesOf } from "../../../../i18n";
+import { agentHandoff, decodeShare, encodeShare, isLong, isShare, LONG_LINK } from "../share";
 
 const text = designJson({ name: "Digest · 摘要", document: createDocument("zh") });
 const none = { CompressionStream: undefined, DecompressionStream: undefined };
@@ -46,5 +54,48 @@ describe("share link codec", () => {
   it("calls a link long past the threshold", () => {
     expect(isLong("x".repeat(LONG_LINK))).toBe(false);
     expect(isLong("x".repeat(LONG_LINK + 1))).toBe(true);
+  });
+});
+
+describe("copy for agent", () => {
+  const design = { name: "Digest · 摘要", document: createDocument("zh") };
+  const page = "https://ui.wei-dev.com/composer";
+
+  it.each(["en", "zh"] as const)(
+    "copies, in %s, the link with the design's name, its revision and the tool that reads it",
+    async (locale) => {
+      const { url, text } = await agentHandoff(
+        design,
+        page,
+        messagesOf(locale).composer.files.agentText,
+      );
+      expect(url).toMatch(/^https:\/\/ui\.wei-dev\.com\/composer#design=1\.z\./);
+      expect(text).toContain("WeiUI Composer");
+      expect(text).toContain(design.name);
+      expect(text).toContain(revisionOf(design.document));
+      expect(text).toContain("read_design");
+      expect(text.trimEnd().endsWith(url)).toBe(true);
+      // The agent's server finds the link in the whole note and reads the same design.
+      const decoded = await decodeLink(shareFragment(text) ?? "");
+      expect(decoded).toEqual({ ok: true, text: designJson(design) });
+      const read = parseDesign(decoded.ok ? decoded.text : "");
+      expect(read.design && revisionOf(read.design.document)).toBe(revisionOf(design.document));
+    },
+  );
+
+  it("opens a link that unpacks too far as a broken one, as before", async () => {
+    const zeros = new ReadableStream<BufferSource>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(4 * 1024 * 1024 + 1));
+        controller.close();
+      },
+    });
+    const bomb = zeros.pipeThrough(new CompressionStream("deflate-raw"));
+    const packed = new Uint8Array(await new Response(bomb).arrayBuffer());
+    const data = btoa(String.fromCharCode(...packed))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+    expect(await decodeShare(`#design=1.z.${data}`)).toEqual({ ok: false, reason: "corrupt" });
   });
 });

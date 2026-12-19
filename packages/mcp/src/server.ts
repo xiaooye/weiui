@@ -10,9 +10,11 @@ import type { RegistryComponentSchema, RegistryIndex } from "./registry-types.js
 import type { TokenTable } from "./tokens.js";
 import { checkUsageFiles, renderUsage } from "./tools/check-usage.js";
 import {
+  COMPOSER_URL,
   describeDesign,
   editDesign,
   exportDesign,
+  openInComposer,
   readDesign,
   startDesign,
 } from "./tools/design.js";
@@ -48,6 +50,12 @@ export interface CreateServerOptions {
    * `document` and nothing is read or written.
    */
   designFiles?: boolean;
+  /**
+   * The Composer page `open_in_composer` links to: a local docs server's
+   * (`http://localhost:3000/composer`) while developing. The published site's by default; `run()`
+   * takes it from `WEIUI_COMPOSER_URL`.
+   */
+  composerUrl?: string;
 }
 
 /** What the server says about itself when a client connects: where to start and what not to do. */
@@ -56,6 +64,7 @@ export const SERVER_INSTRUCTIONS = [
   "Start with search_components or list_components, then get_component. Write the code, then run check_usage on it.",
   "Use design tokens (get_tokens), never raw colors or physical sides; get_diagnostic explains a WUI code; get_migration maps an old name to the new one.",
   "A Composer design is a JSON file: start_design makes one (blank or from a template), describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
+  "To show a person a design, open_in_composer gives a link that opens it in the Composer; a Composer link a person gives you is read as `link` by read_design, or saved to a file with start_design.",
   "Offline docs are also resources: weiui://docs/index.",
 ].join(" ");
 
@@ -272,6 +281,12 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       .union([z.string(), z.record(z.unknown())])
       .optional()
       .describe("The design itself, as an object or as JSON text."),
+    link: z
+      .string()
+      .optional()
+      .describe(
+        "A Composer link that carries the design (…/composer#design=…), its #design=… part, or the whole text the Composer's Copy for agent gives. Read as untrusted: capped, never fetched.",
+      ),
   };
 
   server.registerTool(
@@ -306,7 +321,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       },
       annotations: readOnly,
     },
-    async (input) => json(readDesign(input, access)),
+    async (input) => json(await readDesign(input, access)),
   );
 
   server.registerTool(
@@ -335,14 +350,14 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           }
         : readOnly,
     },
-    async (input) => json(editDesign(input, access)),
+    async (input) => json(await editDesign(input, access)),
   );
 
   server.registerTool(
     "start_design",
     {
       title: "Start a design",
-      description: `A new Composer design, blank or built from a template (${templateList()
+      description: `A new Composer design, blank, from a Composer link a person gave you (\`link\`: the design it carries, as it is) or built from a template (${templateList()
         .map(({ name, description }) => `${name}: ${description}`)
         .join(
           " ",
@@ -362,6 +377,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           .optional()
           .describe("The language of its text. en by default."),
         name: z.string().max(120).optional().describe("The template's title by default."),
+        link: source.link,
       },
       annotations: access.files
         ? {
@@ -372,7 +388,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           }
         : readOnly,
     },
-    async (input) => json(startDesign(input, access)),
+    async (input) => json(await startDesign(input, access)),
   );
 
   server.registerTool(
@@ -384,7 +400,25 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       inputSchema: { ...source, target: z.enum(["react", "vue", "svelte", "elements", "json"]) },
       annotations: readOnly,
     },
-    async (input) => json(exportDesign(input, access)),
+    async (input) => json(await exportDesign(input, access)),
+  );
+
+  const composer = options.composerUrl ?? COMPOSER_URL;
+  server.registerTool(
+    "open_in_composer",
+    {
+      title: "Open a design in the Composer",
+      description: `A link that opens a Composer design in the browser, for a person to see and change: the design itself rides in the link after #, which no browser sends to a server, and opens as an unsaved copy. Call it when a design is ready to show. Answers { url, bytes (the link's length), compressed, revision, note (what to tell the person) }; a design too large for a link is refused with what to do instead. The person hands changes back with the Composer's Copy for agent: read that with read_design's \`link\`. The page is ${composer} unless \`base\` names another.`,
+      inputSchema: {
+        ...source,
+        base: z
+          .string()
+          .optional()
+          .describe("The Composer page to open, e.g. http://localhost:3000/composer."),
+      },
+      annotations: readOnly,
+    },
+    async (input) => json(await openInComposer(input, access, composer)),
   );
 
   // Resources: the bundled offline docs, the same files `weiui docs <Name>` prints.
@@ -434,7 +468,8 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
 }
 
 export async function run(): Promise<void> {
-  const server = createServer({ designFiles: true });
+  const composerUrl = process.env.WEIUI_COMPOSER_URL;
+  const server = createServer({ designFiles: true, ...(composerUrl ? { composerUrl } : {}) });
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`[${mcpPackageName}] ready — awaiting stdio messages`);

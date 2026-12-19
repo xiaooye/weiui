@@ -135,6 +135,7 @@ export const KIT_TOOLS: Readonly<Record<"code" | "design", Readonly<Record<strin
     read_design: "",
     edit_design: "change it with commands",
     export_design: "its code for a runtime",
+    open_in_composer: "a link that opens it in the Composer; read one back with `link`",
   },
 };
 

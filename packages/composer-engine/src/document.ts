@@ -15,7 +15,9 @@ import {
   type Field,
   isComponent,
   isContainer,
+  type Row,
   rules,
+  type Scalar,
   type Value,
 } from "./catalog.js";
 
@@ -81,10 +83,26 @@ export function makeNode(id: string, component: Component, locale: Language): De
       props[field.key] = initial(field, id, name);
   }
   // What GenUI's profile gives it to start with (a chart's few rows), over the empty values above.
-  for (const [key, value] of Object.entries(rules.components.get(component)?.example ?? {}))
-    props[key] = value as Value;
+  for (const [key, value] of Object.entries(rules.components.get(component)?.example ?? {})) {
+    if (!isValue(value)) throw new Error(`${component}.${key}: an example a design cannot hold`);
+    props[key] = value;
+  }
   if (Object.keys(props).length) node.props = props;
   return node;
+}
+
+const isScalar = (value: unknown): value is Scalar =>
+  typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+/** A list's record: flat, each cell a scalar or null. */
+const isRow = (value: unknown): value is Row =>
+  isRecord(value) && Object.values(value).every((cell) => cell === null || isScalar(cell));
+/** JSON that is a prop's value in a design: what `Value` says, read from JSON of any shape. */
+function isValue(value: unknown): value is Value {
+  if (isScalar(value)) return true;
+  if (Array.isArray(value)) return value.every(isScalar) || value.every(isRow);
+  return isRecord(value) && typeof value.start === "string" && typeof value.end === "string";
 }
 
 /** What a node that must hold one node is given: the first leaf it accepts (a trigger's Button). */

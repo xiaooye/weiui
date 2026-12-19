@@ -232,6 +232,7 @@ export const en = {
       download: "Download file",
       upload: "Import file…",
       share: "Copy share link",
+      copyForAgent: "Copy for agent",
       theme: "Theme…",
       open: "Open a design",
       broken: "{id}: does not read, download it",
@@ -268,6 +269,13 @@ export const en = {
       linkLong: "This link is {count} characters long",
       linkLongBody: "Some apps cut links this long. Copy it anyway, or send the file instead.",
       linkFailed: "The link could not be copied. Copy it from the field below.",
+      agentCopied:
+        "Copied for an agent: paste it into its chat. The design is in the link; nothing is sent to a server.",
+      agentText:
+        "A WeiUI Composer design, “{name}”, revision {revision}. Read it with the WeiUI MCP tool read_design, passing the link below as `link` (start_design with `link` and `file` saves it as a file). The design is inside the link itself:\n{url}",
+      agentTitle: "Text for the agent",
+      agentFailed: "The text could not be copied. Copy it from the field below.",
+      copyText: "Copy text",
       link: "Share link",
       copyLink: "Copy link",
       sendFile: "Download the file",

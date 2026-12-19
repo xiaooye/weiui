@@ -560,6 +560,31 @@ describe("starter", () => {
     const list = parentOf(state.doc, trigger.id) as DesignNode;
     expect(parentOf(state.doc, list.id)?.component).toBe("Tabs");
   });
+
+  it("leaves out a part that only regroups parts placed elsewhere: no empty Menu.group", () => {
+    let state = start();
+    for (const command of starter(state.doc, "Menu", at("root", 0))) state = edit(state, command);
+    const added = state.doc.nodes.filter((node) => catalog[node.component].owner === "Menu");
+    expect(added.map((node) => node.component)).not.toContain("Menu.group");
+    const content = added.find((node) => node.component === "Menu.content") as DesignNode;
+    expect(childrenOf(content).map((id) => get(state.doc, id).component)).toEqual([
+      "Menu.item",
+      "Menu.separator",
+      "Menu.label",
+    ]);
+    expect(checkDocument(state.doc).issues).toEqual([]);
+    // A group is still the person's to add, and takes the items moved into it.
+    expect(canPlace(state.doc, at(content.id, 0), undefined, "Menu.group")).toBe(true);
+  });
+
+  it("still starts a part that holds itself: a tree's and a task list's item", () => {
+    for (const owner of ["TreeView", "TaskList"] as const) {
+      const names = starter(start().doc, owner, at("root", 0)).map((command) =>
+        command.type === "insert" ? command.component : command.type,
+      );
+      expect(names).toContain(`${owner}.item`);
+    }
+  });
 });
 
 describe("stepLayer", () => {

@@ -120,6 +120,30 @@ describe("the playground: the Composer on one component", () => {
     expect(map.get("weiui-composer:design:d-mine")).toBe("{}");
   });
 
+  it("copies the scratch design for an agent: a Composer link with the tool that reads it", async () => {
+    const user = userEvent.setup();
+    at("/playground?component=Dialog");
+    render(<PlaygroundPage />);
+    await user.click(await screen.findByRole("button", { name: "Copy for agent" }));
+    const text = await navigator.clipboard.readText();
+    expect(text).toContain("WeiUI Composer design, “Dialog”, revision ");
+    expect(text).toContain("read_design");
+    expect(text).toMatch(/\nhttp:\/\/localhost(:\d+)?\/composer#design=1\.z\.[\w-]+$/);
+    expect(await screen.findByText(/Copied for an agent/)).toBeInTheDocument();
+  });
+
+  it("shows the text to copy by hand when the clipboard refuses it", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new Error("denied"));
+    render(<PlaygroundPage />);
+    await user.click(await screen.findByRole("button", { name: "Copy for agent" }));
+    const dialog = await screen.findByRole("dialog", { name: "Text for the agent" });
+    const field = within(dialog).getByRole("textbox", { name: "Text for the agent" });
+    expect((field as HTMLTextAreaElement).value).toMatch(/read_design[\s\S]*#design=1\.z\./);
+    await user.click(within(dialog).getByRole("button", { name: "Copy text" }));
+    expect(await navigator.clipboard.readText()).toBe((field as HTMLTextAreaElement).value);
+  });
+
   it("lists every offered component in the picker, with the palette's marks", async () => {
     const user = userEvent.setup();
     render(<PlaygroundPage />);

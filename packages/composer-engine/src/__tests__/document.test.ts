@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Component, catalog, components, slotFor, takes } from "../catalog.js";
+import { type Component, catalog, components, rules, slotFor, takes } from "../catalog.js";
 import {
   checkDocument,
   createDocument,
@@ -260,6 +260,26 @@ describe("makeNode", () => {
 
   it("gives a required `value` the node's id, so siblings differ", () => {
     expect(makeNode("one", "Tabs.trigger", "en").props?.value).toBe("one");
+  });
+
+  it.each(["Chart", "DataTable"] as const)(
+    "starts a new %s with its profile's example data, in a valid document",
+    (name) => {
+      const example = rules.components.get(name)?.example;
+      expect(example).toBeDefined();
+      const node = makeNode("a", name, "en");
+      expect(node.props).toMatchObject(example ?? {});
+      expect(node.props?.data).toEqual(expect.arrayContaining([expect.any(Object)]));
+      const doc = { ...blank(), nodes: [{ ...blank().nodes[0], children: ["a"] }, node] };
+      expect(checkDocument(doc).issues).toEqual([]);
+    },
+  );
+
+  it("leaves a component with no example as its fields make it", () => {
+    const plain = components.filter((name) => !rules.components.get(name)?.example);
+    expect(plain.length).toBeGreaterThan(components.length / 2);
+    expect(makeNode("a", "Switch", "en").props).toEqual({ label: "Switch" });
+    expect(makeNode("a", "Tabs.trigger", "en").props).toEqual({ value: "a" });
   });
 
   /** The nodes from the top container down to `name`, each inside the one it needs. */

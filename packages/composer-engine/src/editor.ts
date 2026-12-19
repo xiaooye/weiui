@@ -4,6 +4,7 @@ import {
   type Component,
   catalog,
   components,
+  type Entry,
   holdsText,
   isComponent,
   isContainer,
@@ -757,10 +758,26 @@ export function starter(
   };
   add(component, id, at);
   if (catalog[component].part) return commands;
+  /**
+   * A part that only regroups parts with a place of their own (a menu's group, around items that
+   * sit in its content): each of those goes to its own place, so it would start empty and draw
+   * nothing. A part that holds itself (a tree's item) is not one.
+   */
+  const regroups = (entry: Entry) =>
+    entry.accepts.length > 0 &&
+    entry.accepts.every((name) => {
+      const held = catalog[name];
+      return (
+        name !== entry.name &&
+        held.owner === component &&
+        !!held.part &&
+        (held.parent ?? component) !== entry.name
+      );
+    });
   let shared: string | undefined;
   for (const name of components) {
     const entry = catalog[name];
-    if (placed.has(name) || entry.owner !== component || !entry.part) continue;
+    if (placed.has(name) || entry.owner !== component || !entry.part || regroups(entry)) continue;
     const parent = placed.get(entry.parent ?? component);
     if (!parent) continue;
     const partId = fresh();

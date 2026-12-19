@@ -6,13 +6,17 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
   createDocument,
   type Document,
+  decodeShare,
   designJson,
+  encodeShare,
   exportJson,
+  MAX_SHARE_BYTES,
   revisionOf,
   templateDocument,
 } from "@weiui/composer-engine";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createServer } from "../server.js";
+import { COMPOSER_URL } from "../tools/design.js";
 
 /** What a design tool answers: every field is optional, as a refusal leaves most of them out. */
 interface Answer {
@@ -23,6 +27,12 @@ interface Answer {
   readonly components?: Readonly<Record<string, unknown>>;
   readonly commands?: Readonly<Record<string, unknown>>;
   readonly notInCatalog?: unknown;
+  readonly url?: string;
+  readonly bytes?: number;
+  readonly compressed?: boolean;
+  readonly note?: string;
+  readonly reason?: string;
+  readonly links?: string;
   readonly changes?: unknown;
   readonly cut?: unknown;
   readonly path?: unknown;
@@ -48,9 +58,10 @@ const DESIGN_TOOLS = [
   "edit_design",
   "export_design",
   "start_design",
+  "open_in_composer",
 ];
 
-async function connect(options: { designFiles?: boolean }) {
+async function connect(options: { designFiles?: boolean; composerUrl?: string }) {
   const server = createServer(options);
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "test", version: "0" });
@@ -499,7 +510,7 @@ describe("design tools without files", () => {
     await client.close();
   });
 
-  it("reports readOnlyHint on all five tools", async () => {
+  it("reports readOnlyHint on all six tools", async () => {
     const { tools } = await client.listTools();
     for (const name of DESIGN_TOOLS) {
       expect(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, name).toBe(true);
@@ -711,5 +722,175 @@ describe("design files and templates", () => {
       path: "template",
       allowed: ["login", "settings", "conversation"],
     });
+  });
+});
+
+describe("Composer links", () => {
+  let files: Client;
+  let open: Client;
+  let dir: string;
+  beforeAll(async () => {
+    files = await connect({ designFiles: true });
+    open = await connect({ composerUrl: "http://localhost:3000/composer" });
+  });
+  afterAll(async () => {
+    await files.close();
+    await open.close();
+  });
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "weiui-design-link-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const theme = { brand: "#0f766e", density: "compact" as const };
+  const design = { name: "Digest · 摘要", theme, document: createDocument("zh") };
+  const seed = (name = "page.json") => {
+    const path = join(dir, name);
+    writeFileSync(path, designJson(design));
+    return path;
+  };
+  /** A link the Composer would make for `text`. */
+  const linkOf = async (text: string) =>
+    `https://ui.wei-dev.com/composer${await encodeShare(text)}`;
+
+  it("open_in_composer links a design file to the published Composer, compressed", async () => {
+    const { answer, error } = await call(files, "open_in_composer", { file: seed() });
+    expect(error).toBe(false);
+    expect(COMPOSER_URL).toBe("https://ui.wei-dev.com/composer");
+    expect(answer.url).toMatch(/^https:\/\/ui\.wei-dev\.com\/composer#design=1\.z\.[\w-]+$/);
+    expect(answer.bytes).toBe(answer.url?.length);
+    expect(answer.compressed).toBe(true);
+    expect(answer.revision).toBe(revisionOf(design.document));
+    expect(answer.note).toContain("Digest · 摘要");
+    const hash = (answer.url ?? "").slice((answer.url ?? "").indexOf("#"));
+    expect(await decodeShare(hash)).toEqual({ ok: true, text: designJson(design) });
+  });
+
+  it("open_in_composer takes the page from the server's option or from `base`", async () => {
+    const document = designJson(design);
+    const local = await call(open, "open_in_composer", { document });
+    expect(local.answer.url).toMatch(/^http:\/\/localhost:3000\/composer#design=1\.z\./);
+    const given = await call(open, "open_in_composer", {
+      document,
+      base: "http://127.0.0.1:4000/zh/composer#old",
+    });
+    expect(given.answer.url).toMatch(/^http:\/\/127\.0\.0\.1:4000\/zh\/composer#design=1\.z\./);
+    for (const base of ["javascript:alert(1)", "not a page"]) {
+      const { answer, error } = await call(open, "open_in_composer", { document, base });
+      expect(error, base).toBe(true);
+      expect(answer.issues?.[0]?.path, base).toBe("base");
+    }
+  });
+
+  it("open_in_composer refuses a design too large for a link, saying to import the file", async () => {
+    const path = join(dir, "large.json");
+    const texts = Array.from({ length: 150 }, (_, index) => ({
+      id: `t${index}`,
+      component: "Text",
+      children: `${index} `.repeat(5000).slice(0, 9000),
+    }));
+    const document = {
+      ...createDocument("en", "blank"),
+      nodes: [{ id: "root", component: "Stack", children: texts.map((t) => t.id) }, ...texts],
+    };
+    writeFileSync(path, designJson({ name: "Large", document } as never));
+    const { answer, error } = await call(files, "open_in_composer", { file: path });
+    expect(error).toBe(true);
+    expect(answer.reason).toBe("too-large");
+    expect(answer.url).toBeUndefined();
+    expect(answer.issues?.[0]).toMatchObject({
+      path: "file",
+      hint: expect.stringContaining("Import file"),
+    });
+  });
+
+  it("read_design reads the design a link carries: a whole link, its fragment, or without #", async () => {
+    const link = await linkOf(designJson(design));
+    const hash = link.slice(link.indexOf("#"));
+    for (const given of [link, hash, hash.slice(1)]) {
+      const { answer, error } = await call(open, "read_design", { link: given });
+      expect(error, given).toBe(false);
+      expect(answer).toMatchObject({ ok: true, name: design.name, theme });
+      expect(answer.revision).toBe(revisionOf(design.document));
+    }
+  });
+
+  it("round-trips: open_in_composer's link reads back as the same design", async () => {
+    const made = await call(files, "open_in_composer", { file: seed() });
+    const read = await call(files, "read_design", { link: made.answer.url });
+    expect(read.answer.revision).toBe(made.answer.revision);
+  });
+
+  it("start_design saves a link's design to a new file, never over one", async () => {
+    const link = await linkOf(designJson(design));
+    const path = join(dir, "from-link.json");
+    const { answer, error } = await call(files, "start_design", { link, file: path });
+    expect(error).toBe(false);
+    expect(answer.revision).toBe(revisionOf(design.document));
+    expect(readFileSync(path, "utf8")).toBe(designJson(design));
+    const again = await call(files, "start_design", { link, file: path });
+    expect(again.error).toBe(true);
+    expect(again.answer.issues?.[0]?.path).toBe("file");
+    const renamed = await call(open, "start_design", { link, name: "Mine" });
+    expect(renamed.answer.document).toMatchObject({ format: "weiui-composer", name: "Mine" });
+    const mixed = await call(open, "start_design", { link, template: "login" });
+    expect(mixed.error).toBe(true);
+    expect(mixed.answer.issues?.[0]?.path).toBe("template");
+  });
+
+  it("edit_design and export_design take a link as the design", async () => {
+    const link = await linkOf(designJson(design));
+    const edited = await call(open, "edit_design", {
+      link,
+      base: revisionOf(design.document),
+      commands: [insert("Divider", 0, "rule")],
+    });
+    expect(edited.error).toBe(false);
+    expect(edited.answer.document).toMatchObject({ format: "weiui-composer", name: design.name });
+    const exported = await call(open, "export_design", { link, target: "react" });
+    expect(exported.answer.code).toContain("import { Stack");
+  });
+
+  it("refuses a link with no design, a damaged one, a newer one and a deflate bomb", async () => {
+    const bomb = new Blob([new Uint8Array(MAX_SHARE_BYTES + 1)])
+      .stream()
+      .pipeThrough(new CompressionStream("deflate-raw"));
+    const packed = new Uint8Array(await new Response(bomb).arrayBuffer());
+    const data = btoa(String.fromCharCode(...packed))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+    for (const [link, reason] of [
+      ["https://ui.wei-dev.com/composer", "corrupt"],
+      ["https://ui.wei-dev.com/composer#design=1.z.!!!", "corrupt"],
+      ["#design=1.z.AAAA", "corrupt"],
+      ["#design=9.z.AAAA", "version"],
+      [`#design=1.z.${data.replace(/=+$/, "")}`, "too-large"],
+      [`#design=1.b.${"A".repeat(3 * 1024 * 1024)}`, "too-large"],
+    ] as const) {
+      const { answer, error } = await call(open, "read_design", { link });
+      expect(error, link.slice(0, 40)).toBe(true);
+      expect(answer.reason, link.slice(0, 40)).toBe(reason);
+      expect(answer.issues?.[0]?.path).toBe("link");
+    }
+  });
+
+  it("refuses a link whose design the envelope check refuses, with its issues", async () => {
+    const link = await linkOf(JSON.stringify({ format: "weiui-composer", version: 99 }));
+    const { answer, error } = await call(open, "read_design", { link });
+    expect(error).toBe(true);
+    expect(answer.reason).toBeUndefined();
+    expect(answer.issues?.[0]).toMatchObject({ code: "unsupported-version", path: "version" });
+  });
+
+  it("takes one source: a link with a file or a document is refused", async () => {
+    const link = await linkOf(designJson(design));
+    const { error } = await call(files, "read_design", { link, document: createDocument() });
+    expect(error).toBe(true);
+  });
+
+  it("describe_design says how a design travels to and from the Composer", async () => {
+    const { answer } = await call(open, "describe_design");
+    expect(answer.links).toContain("open_in_composer");
   });
 });

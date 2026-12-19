@@ -42,7 +42,7 @@ The Model Context Protocol server lets an agent ask while it works. Add it to yo
 }
 ```
 
-Twelve tools:
+Fourteen tools:
 
 | Tool | The agent calls it when |
 |------|-------------------------|
@@ -54,11 +54,14 @@ Twelve tools:
 | `get_diagnostic` | a `WUI` code appeared (a usage rule or a development diagnostic): its meaning and fix |
 | `get_migration` | an old name or prop no longer type-checks: the current one |
 | `get_tokens` | it needs a color, a spacing, a radius or a shadow: the `--wui-*` variable |
-| `start_design` | it begins a Composer design: blank, or from a template (sign in, settings) |
+| `start_design` | it begins a Composer design: blank, from a template (sign in, settings), or from a Composer link a person gave it |
 | `describe_design` | before editing a Composer design: its components, fields and commands |
-| `read_design` | it needs a design, or one node of it, and the revision an edit must name |
+| `read_design` | it needs a design, or one node of it, and the revision an edit must name; also from a Composer link (`link`) |
 | `edit_design` | it changes a design: a batch of commands, all or nothing, with what changed |
 | `export_design` | the design is ready: React, Vue, Svelte, custom elements, or its JSON |
+| `open_in_composer` | a person should see the design: a link that opens it in the Composer |
+
+A design goes between an agent and the Composer as a link, with nothing uploaded: the design itself is in the part after `#`, which a browser sends to no server. `open_in_composer` gives the agent a link to hand over; the person opens it, changes the design, and chooses **Copy for agent** in the Composer's Design menu, which copies the link with a note naming the tool to read it with and the design's revision. The agent reads it with `read_design` (or saves it to a file with `start_design`) by passing it as `link`. A link is read as untrusted input: its length and what it unpacks to are capped, and nothing is fetched. The weiui-mcp command links to the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) to use a local one.
 
 The same documents are served as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
 

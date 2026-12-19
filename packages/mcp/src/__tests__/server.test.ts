@@ -44,6 +44,7 @@ describe("server declaration", () => {
       "get_migration",
       "get_tokens",
       "list_components",
+      "open_in_composer",
       "read_design",
       "search_components",
       "start_design",

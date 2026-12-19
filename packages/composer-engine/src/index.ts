@@ -7,4 +7,5 @@ export * from "./file.js";
 export * from "./layout.js";
 export * from "./plan.js";
 export * from "./protocol.js";
+export * from "./share.js";
 export * from "./templates.js";

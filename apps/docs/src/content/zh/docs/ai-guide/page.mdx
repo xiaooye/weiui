@@ -42,7 +42,7 @@ Model Context Protocol 服务器让代理可以边干边问。把它加到你的
 }
 ```
 
-十二个工具：
+十四个工具：
 
 | 工具 | 代理在什么时候调用 |
 |------|-------------------------|
@@ -54,11 +54,14 @@ Model Context Protocol 服务器让代理可以边干边问。把它加到你的
 | `get_diagnostic` | 出现了某个 `WUI` 代码（用法规则或开发期诊断）时：它的含义和修法 |
 | `get_migration` | 旧的名称或属性不再通过类型检查时：现在的写法 |
 | `get_tokens` | 需要颜色、间距、圆角或阴影时：对应的 `--wui-*` 变量 |
-| `start_design` | 开始一份 Composer 设计：空白，或从模板（登录、设置）起步 |
+| `start_design` | 开始一份 Composer 设计：空白、从模板（登录、设置）起步，或从人给它的 Composer 链接起步 |
 | `describe_design` | 编辑 Composer 设计之前：可用的组件、字段和命令 |
-| `read_design` | 需要一份设计或其中一个节点，以及编辑时要带上的修订号 |
+| `read_design` | 需要一份设计或其中一个节点，以及编辑时要带上的修订号；也可读 Composer 链接（`link`） |
 | `edit_design` | 修改设计时：一批命令，要么全部生效要么都不生效，并返回改了什么 |
 | `export_design` | 设计完成时：React、Vue、Svelte、自定义元素，或它的 JSON |
+| `open_in_composer` | 要让人看这份设计时：一个在 Composer 里打开它的链接 |
+
+设计在代理和 Composer 之间以链接传递，不上传任何东西：设计本身在 `#` 之后的部分里，浏览器不会把它发给任何服务器。`open_in_composer` 给代理一个可以交给人的链接；人打开它、修改设计，再在 Composer 的“设计”菜单里选**复制给代理**，复制下来的是链接和一段说明，写着用哪个工具读它、设计的修订号。代理把它作为 `link` 传给 `read_design` 读入（或用 `start_design` 存成文件）。链接按不可信输入处理：长度和解压后的大小都有上限，也不发起任何请求。weiui-mcp 命令默认链接到线上的 Composer；设置 `WEIUI_COMPOSER_URL`（或传 `base`）可改用本地的。
 
 同样的文档也作为资源提供（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`），下面的 CLI 则可以离线提供。
 

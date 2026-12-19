@@ -111,7 +111,7 @@ import {
 } from "./model";
 import { marksOf } from "./Palette";
 import { RuntimePreview } from "./RuntimePreview";
-import { decodeShare, encodeShare, isLong, isShare } from "./share";
+import { agentHandoff, decodeShare, encodeShare, isLong, isShare } from "./share";
 import { ThemePanel } from "./ThemePanel";
 import { type CommitOptions, Workbench } from "./Workbench";
 
@@ -227,7 +227,8 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   const [trash, setTrash] = useState<{ id: string; name: string; text: string }>();
   const [conflict, setConflict] = useState<Conflict>();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [shared, setShared] = useState<{ url: string; long: boolean }>();
+  /** A link to copy by hand: too long to copy unasked, or the clipboard refused. `agent`: the note around it. */
+  const [shared, setShared] = useState<{ url: string; long: boolean; agent?: string }>();
   const [themeOpen, setThemeOpen] = useState(false);
   const [themeCode, setThemeCode] = useState<"css" | "code">();
   const [dropping, setDropping] = useState(false);
@@ -411,6 +412,23 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
       notify(f.linkCopied);
     } catch {
       setShared({ url, long: false });
+    }
+  }
+  /**
+   * The design's link with a note for an agent (its name, its revision, the MCP tool that reads it),
+   * to paste into the agent's chat. The playground's scratch design goes as the Composer's.
+   */
+  async function copyForAgent() {
+    const handoff = await agentHandoff(
+      solo ? { name: picked, document: doc } : design,
+      `${window.location.origin}${localizePath("/composer", locale)}`,
+      f.agentText,
+    );
+    try {
+      await navigator.clipboard.writeText(handoff.text);
+      notify(f.agentCopied);
+    } catch {
+      setShared({ url: handoff.url, long: false, agent: handoff.text });
     }
   }
   function resolve(choice: "theirs" | "mine" | "copy" | "close") {
@@ -1103,6 +1121,9 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <Button variant="soft" disabled={!ready} onClick={() => void openInComposer()}>
                 {p.openInComposer}
               </Button>
+              <Button variant="ghost" disabled={!ready} onClick={() => void copyForAgent()}>
+                {f.copyForAgent}
+              </Button>
               {ready && (
                 <span className="wc-save" data-state={saving}>
                   {saveText}
@@ -1163,6 +1184,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                   <MenuItem onSelect={downloadFile}>{f.download}</MenuItem>
                   <MenuItem onSelect={() => picker.current?.click()}>{f.upload}</MenuItem>
                   <MenuItem onSelect={() => void share()}>{f.share}</MenuItem>
+                  <MenuItem onSelect={() => void copyForAgent()}>{f.copyForAgent}</MenuItem>
                   <MenuItem disabled={!docId} onSelect={() => setConfirmDelete(true)}>
                     {f.remove}
                   </MenuItem>
@@ -1256,32 +1278,48 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
           <Dialog open={!!shared} onOpenChange={(open) => !open && setShared(undefined)}>
             <DialogContent>
               <DialogTitle>
-                {shared?.long ? format(f.linkLong, { count: shared.url.length }) : f.link}
+                {shared?.long
+                  ? format(f.linkLong, { count: shared.url.length })
+                  : shared?.agent
+                    ? f.agentTitle
+                    : f.link}
               </DialogTitle>
-              <DialogDescription>{shared?.long ? f.linkLongBody : f.linkFailed}</DialogDescription>
+              <DialogDescription>
+                {shared?.long ? f.linkLongBody : shared?.agent ? f.agentFailed : f.linkFailed}
+              </DialogDescription>
               <label className="wc-visually-hidden" htmlFor="wc-share-url">
-                {f.link}
+                {shared?.agent ? f.agentTitle : f.link}
               </label>
-              <Input
-                id="wc-share-url"
-                readOnly
-                value={shared?.url ?? ""}
-                onFocus={(e) => e.currentTarget.select()}
-              />
+              {shared?.agent ? (
+                <Textarea
+                  id="wc-share-url"
+                  readOnly
+                  rows={6}
+                  value={shared.agent}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              ) : (
+                <Input
+                  id="wc-share-url"
+                  readOnly
+                  value={shared?.url ?? ""}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              )}
               <div className="wc-row wc-dialog-actions">
                 <Button
                   variant="outline"
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(shared?.url ?? "");
-                      notify(f.linkCopied);
+                      await navigator.clipboard.writeText(shared?.agent ?? shared?.url ?? "");
+                      notify(shared?.agent ? f.agentCopied : f.linkCopied);
                       setShared(undefined);
                     } catch {
                       notify(t.copyFailed);
                     }
                   }}
                 >
-                  {f.copyLink}
+                  {shared?.agent ? f.copyText : f.copyLink}
                 </Button>
                 <Button
                   onClick={() => {

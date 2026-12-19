@@ -1,0 +1,367 @@
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
+
+/**
+ * A scene for the Composer's canvas: it opens a given design and drives the canvas by node id —
+ * where a node is, a drag from one point to another, the document as it stands now.
+ *
+ * - Nothing leaves the machine: every request to a host other than `localhost` or `127.0.0.1` is
+ *   aborted before the first navigation (the docs site's dev mode loads an analytics script).
+ * - A test fails on any `pageerror` it did not declare with `scene.allowError`.
+ */
+
+export type Point = { x: number; y: number };
+export type Box = { x: number; y: number; width: number; height: number };
+
+export interface DesignNode {
+  id: string;
+  component: string;
+  props?: Record<string, unknown>;
+  children?: string | readonly string[];
+  layout?: Record<string, unknown>;
+  slot?: string;
+}
+export interface Design {
+  version: "1.1";
+  locale: "en" | "zh";
+  root: string;
+  nodes: readonly DesignNode[];
+}
+
+/**
+ * The viewport a Composer spec uses (`test.use({ viewport: VIEWPORT })`; a project's device would
+ * otherwise set 1280 × 720): the palette, the layout bar and the whole canvas in view at once.
+ */
+export const VIEWPORT = { width: 1600, height: 1200 } as const;
+
+/** A short wait for anything that is on screen or about to be. */
+export const SHORT = { timeout: 5000 } as const;
+const LOCAL = new Set(["localhost", "127.0.0.1"]);
+
+/** The fragment a share link carries the design in, uncompressed (`share.ts`, `1.b.`). */
+export function shareHash(design: Design): string {
+  return `#design=1.b.${Buffer.from(JSON.stringify(design), "utf8").toString("base64url")}`;
+}
+
+/** The node `id` of `doc`; fails the test when it is missing. */
+export function nodeOf(doc: Design, id: string): DesignNode {
+  const node = doc.nodes.find((each) => each.id === id);
+  if (!node) throw new Error(`No node "${id}" in the document`);
+  return node;
+}
+/** The child ids of `id` (none when it holds text). */
+export function childrenOf(doc: Design, id: string): readonly string[] {
+  const children = nodeOf(doc, id).children;
+  return Array.isArray(children) ? children : [];
+}
+/** The id of the node that holds `id`, or undefined for the root. */
+export function parentOf(doc: Design, id: string): string | undefined {
+  return doc.nodes.find((node) => Array.isArray(node.children) && node.children.includes(id))?.id;
+}
+
+export interface DragOptions {
+  /** Pointer moves between the threshold and the target. */
+  steps?: number;
+  /** Runs with the pointer over the target and the button still down. */
+  during?: () => Promise<void>;
+  /** Held from just after the press until after the release. */
+  hold?: "Alt" | "Shift";
+  /** Whether the drop is meant to change the document (default true); false waits for the drag to end. */
+  change?: boolean;
+}
+
+export class Scene {
+  private allowed: RegExp[] = [];
+  readonly errors: string[] = [];
+
+  constructor(readonly page: Page) {
+    page.on("pageerror", (error) => {
+      if (!this.allowed.some((pattern) => pattern.test(error.message)))
+        this.errors.push(error.message);
+    });
+  }
+
+  /** A `pageerror` this test expects, so it does not fail the test. */
+  allowError(pattern: RegExp) {
+    this.allowed.push(pattern);
+  }
+
+  get stage(): Locator {
+    return this.page.locator(".wc-stage");
+  }
+  get status(): Locator {
+    return this.page.locator(".wc-status");
+  }
+  /** The bar above the workbench: modes, Undo, Redo. */
+  get bar(): Locator {
+    return this.page.locator(".wc-bar");
+  }
+  get layoutBar(): Locator {
+    return this.page.locator(".wc-layoutbar");
+  }
+  /** The canvas element(s) drawn for node `id`. */
+  node(id: string): Locator {
+    return this.page.locator(`.wc-design [data-genui-node="${id}"]`);
+  }
+  /** The row of node `id` in the layer tree. */
+  layer(id: string): Locator {
+    return this.page.locator(`[data-layer="${id}"]`);
+  }
+  /** The selection outline the canvas draws around the selected node. */
+  get selection(): Locator {
+    return this.page.locator(".wc-selection:not([data-extra])");
+  }
+  /** A resize handle of the selected node (`end`, `bottom`, `bottom-end`, …). */
+  handle(name: string): Locator {
+    return this.page.locator(`.wc-handle-point[data-handle="${name}"]`);
+  }
+  /** The middle of a resize handle of the selected node. */
+  async handleAt(name: string): Promise<Point> {
+    const handle = this.handle(name);
+    await expect(handle).toBeVisible(SHORT);
+    return at((await handle.boundingBox(SHORT)) as Box, 0.5, 0.5);
+  }
+
+  /**
+   * Opens `design` from a share link. The Composer opens a link as an unsaved copy: nothing is
+   * written to storage, and editing, undo and the JSON view work as on a saved design.
+   */
+  async open(design: Design, path = "/composer") {
+    await this.page.goto(`${path}${shareHash(design)}`);
+    await expect(this.stage).toBeVisible({ timeout: 30000 });
+    await expect(this.layer(design.root)).toBeVisible(SHORT);
+    for (const node of design.nodes) await expect(this.layer(node.id)).toHaveCount(1, SHORT);
+    await this.frame();
+  }
+
+  /**
+   * Scrolls the page so the workbench starts at the top of the viewport: the palette, the layout
+   * bar and the canvas in view, so nothing scrolls between measuring and pointing.
+   */
+  async frame() {
+    // Scrolled as far as it goes; the page may end before the workbench reaches the top.
+    const framed = () =>
+      this.page.evaluate(() => {
+        const workbench = document.querySelector(".wc-workbench");
+        if (!workbench) return "no workbench";
+        const top = workbench.getBoundingClientRect().top;
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        // Scrolling goes by whole pixels: within one of the mark is there.
+        if (top < 9.5 || window.scrollY >= end - 1) return "framed";
+        window.scrollBy({ top: top - 8, behavior: "instant" });
+        return `top ${top}, scrolled ${window.scrollY} of ${end}`;
+      });
+    await expect.poll(framed, SHORT).toBe("framed");
+    await expect(this.stage).toBeInViewport({ ratio: 1, ...SHORT });
+  }
+
+  /** The union of the boxes drawn for node `id`, in viewport pixels. */
+  async box(id: string): Promise<Box> {
+    await expect(this.node(id).first()).toBeAttached(SHORT);
+    await this.settled();
+    const box = await this.node(id).evaluateAll((elements) => {
+      const rects = elements
+        .map((element) => element.getBoundingClientRect())
+        .filter((rect) => rect.width > 0 || rect.height > 0);
+      if (!rects.length) return undefined;
+      const left = Math.min(...rects.map((rect) => rect.left));
+      const top = Math.min(...rects.map((rect) => rect.top));
+      const right = Math.max(...rects.map((rect) => rect.right));
+      const bottom = Math.max(...rects.map((rect) => rect.bottom));
+      return { x: left, y: top, width: right - left, height: bottom - top };
+    });
+    if (!box) throw new Error(`Node "${id}" has no box on the canvas`);
+    return box;
+  }
+
+  /**
+   * Waits for the canvas's own motion to end: after a change the nodes that moved fly from where
+   * they were (a transform), and the selection outline glides to its node; a box measured meanwhile
+   * is somewhere in between. Endless animations are not waited.
+   */
+  async settled() {
+    await this.page.evaluate(() =>
+      Promise.all(
+        (document.querySelector(".wc-surface")?.getAnimations({ subtree: true }) ?? [])
+          .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ).then(() => undefined),
+    );
+  }
+
+  /** A point inside node `id`: `inline` and `block` from 0 (start, top) to 1 (end, bottom). */
+  async point(id: string, { inline = 0.5, block = 0.5 } = {}): Promise<Point> {
+    return at(await this.box(id), inline, block);
+  }
+
+  /** The middle of the palette entry for `component`, found with the palette's own search. */
+  async entry(component: string): Promise<Point> {
+    await this.page.locator("#wc-palette-search").fill(component, SHORT);
+    const entry = this.page.locator(`.wc-entry[data-add="${component}"]`).first();
+    await expect(entry).toBeVisible(SHORT);
+    return at((await entry.boundingBox(SHORT)) as Box, 0.5, 0.5);
+  }
+
+  /** Something that changes whenever the document does: the drawn design and the layer tree. */
+  fingerprint(): Promise<string> {
+    return this.page.evaluate(
+      () =>
+        `${document.querySelector(".wc-design")?.innerHTML ?? ""}|${[
+          ...document.querySelectorAll("[data-layer]"),
+        ]
+          .map((row) => row.getAttribute("data-layer"))
+          .join(",")}`,
+    );
+  }
+  /** Runs `act` and waits until the document has changed. */
+  async changes(act: () => Promise<void>) {
+    const before = await this.fingerprint();
+    await act();
+    await expect.poll(() => this.fingerprint(), SHORT).not.toBe(before);
+  }
+
+  private async inView(point: Point, what: string) {
+    const size = this.page.viewportSize();
+    if (!size) return;
+    // Firefox reports a pointer outside the viewport at a wrong place with no button down.
+    expect(
+      point.x >= 0 && point.y >= 0 && point.x < size.width && point.y < size.height,
+      `${what} (${Math.round(point.x)}, ${Math.round(point.y)}) is inside the ${size.width}×${size.height} viewport`,
+    ).toBe(true);
+  }
+
+  /**
+   * Presses at `from`, moves past the drag threshold, moves to `to` in steps and releases; then
+   * waits for the document to change (or, with `change: false`, for the drag to end).
+   */
+  async drag(from: Point, to: Point, options: DragOptions = {}) {
+    const { steps = 10, during, hold, change = true } = options;
+    const nudge = { x: from.x + (to.x >= from.x ? 8 : -8), y: from.y + (to.y >= from.y ? 8 : -8) };
+    await this.inView(from, "drag start");
+    await this.inView(nudge, "drag threshold");
+    await this.inView(to, "drag target");
+    const before = change ? await this.fingerprint() : "";
+    const mouse = this.page.mouse;
+    await mouse.move(from.x, from.y);
+    await mouse.down();
+    if (hold) await this.page.keyboard.down(hold);
+    await mouse.move(nudge.x, nudge.y, { steps: 2 });
+    await mouse.move(to.x, to.y, { steps });
+    if (during) await during();
+    await mouse.up();
+    if (hold) await this.page.keyboard.up(hold);
+    await expect(this.page.locator(".wc-workbench[data-dragging]")).toHaveCount(0, SHORT);
+    await expect(this.page.locator(".wc-surface[data-gesture]")).toHaveCount(0, SHORT);
+    if (change) await expect.poll(() => this.fingerprint(), SHORT).not.toBe(before);
+  }
+
+  /** Switches the workbench's mode by its button. */
+  async mode(name: "Design" | "Preview" | "Code" | "JSON") {
+    await this.bar.getByRole("button", { name, exact: true }).click(SHORT);
+  }
+
+  /**
+   * The document as it stands, read from the JSON view (`#wc-json`, the GenUI document the
+   * Composer exports); then back to the design. The selection is kept, but the workbench is drawn
+   * anew: focus is on the Design button afterwards, not where it was.
+   */
+  async read(): Promise<Design> {
+    await this.mode("JSON");
+    const text = await this.page.locator("#wc-json").inputValue(SHORT);
+    await this.mode("Design");
+    await expect(this.stage).toBeVisible(SHORT);
+    const doc = JSON.parse(text) as Design;
+    await expect(this.node(doc.root).first()).toBeAttached(SHORT);
+    await this.frame();
+    return doc;
+  }
+
+  /** Selects node `id` by its row in the layer tree. */
+  async select(id: string) {
+    await this.layer(id).click(SHORT);
+    await expect(this.page.locator(`[data-layer-item="${id}"]`)).toHaveAttribute(
+      "aria-selected",
+      "true",
+      SHORT,
+    );
+    await expect(this.selection).toHaveAttribute("data-selected", id, SHORT);
+  }
+  /** The ids selected in the layer tree, the primary one first is not guaranteed. */
+  selected(): Promise<string[]> {
+    return this.page
+      .locator('[role="treeitem"][aria-selected="true"]')
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-layer-item") ?? ""));
+  }
+
+  /**
+   * The child ids of `id` as the layer tree shows them: the document's structure without leaving
+   * the design (and so without moving focus). Only nodes whose rows are open are listed.
+   */
+  treeChildren(id: string): Promise<string[]> {
+    return this.page
+      .locator(`[data-layer-item="${id}"] > [role="group"] > [role="treeitem"]`)
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-layer-item") ?? ""));
+  }
+
+  /** Presses Tab from `start` until `target` has focus: the way a keyboard reaches it. */
+  async tabTo(start: Locator, target: Locator, limit = 40) {
+    await start.focus(SHORT);
+    for (let step = 0; step < limit; step++) {
+      if (await target.evaluate((element) => element === document.activeElement)) return;
+      await this.page.keyboard.press("Tab");
+    }
+    await expect(target).toBeFocused(SHORT);
+  }
+
+  /**
+   * How the focused element shows its focus: "shown" when it matches `:focus-visible` and draws an
+   * outline (a layer row's ring is drawn on its inner row), else what is missing.
+   */
+  focusShown(): Promise<string> {
+    return this.page.evaluate(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body) return "focus lost to the page";
+      const name = `${active.tagName.toLowerCase()}.${active.className}`;
+      if (!active.matches(":focus-visible")) return `${name} is not :focus-visible`;
+      const ring = active.matches(".wc-layer")
+        ? (active.querySelector(":scope > .wc-layer-row") ?? active)
+        : active;
+      const style = getComputedStyle(ring);
+      return style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0
+        ? "shown"
+        : `${name} draws no outline`;
+    });
+  }
+
+  async undo() {
+    await this.changes(() =>
+      this.bar.getByRole("button", { name: "Undo", exact: true }).click(SHORT),
+    );
+  }
+  async redo() {
+    await this.changes(() =>
+      this.bar.getByRole("button", { name: "Redo", exact: true }).click(SHORT),
+    );
+  }
+}
+
+/** A point at fractions of a box. */
+export const at = (box: Box, inline: number, block: number): Point => ({
+  x: box.x + box.width * inline,
+  y: box.y + box.height * block,
+});
+
+export const test = base.extend<{ scene: Scene }>({
+  context: async ({ context }, use) => {
+    await context.route("**/*", (route) =>
+      LOCAL.has(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),
+    );
+    await use(context);
+  },
+  scene: async ({ page }, use) => {
+    const scene = new Scene(page);
+    await use(scene);
+    expect(scene.errors, "page errors").toEqual([]);
+  },
+});
+
+export { expect };
