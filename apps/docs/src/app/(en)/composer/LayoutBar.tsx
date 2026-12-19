@@ -32,7 +32,7 @@ import {
   DIRECTION_KEY,
   rearrange,
 } from "./layout-model";
-import { freshId, nodeOf } from "./model";
+import { nodeOf } from "./model";
 
 const UNSET = "\u0000unset";
 
@@ -65,7 +65,6 @@ export function LayoutBar({
   commit,
   wrap,
   unwrap,
-  notify,
 }: {
   doc: DesignDocument;
   selection: readonly string[];
@@ -75,7 +74,6 @@ export function LayoutBar({
   commit: BarCommit;
   wrap(layout: Layout): void;
   unwrap(): void;
-  notify(text: string): void;
 }) {
   const t = messagesOf(locale).composer;
   const l = t.layoutPanel;
@@ -109,11 +107,8 @@ export function LayoutBar({
   };
   const arrange = (to: Arrangement) => {
     if (!node) return;
-    const found = rearrange(doc, node.id, to, freshId(doc));
-    if ("blocked" in found) {
-      if (found.blocked === "root") notify(l.rootRearrange);
-      return;
-    }
+    const found = rearrange(doc, node.id, to);
+    if ("blocked" in found) return;
     commit(found.commands, { verb: l.rearranged, select: found.select });
   };
 

@@ -7,16 +7,14 @@
  */
 
 import type { Box, LayoutPatch } from "@weiui/composer-engine";
-import type {
-  GenLayout,
-  LayoutFlow,
-  LayoutLength,
-  LayoutSides,
-  LayoutSize,
+import {
+  type GenLayout,
+  LAYOUT_MAX_UNITS,
+  type LayoutFlow,
+  type LayoutLength,
+  type LayoutSides,
+  type LayoutSize,
 } from "@weiui/genui/layout";
-
-/** The largest length in spacing units a layout takes. */
-export const MAX_UNITS = 480;
 
 export type Side = "top" | "bottom" | "start" | "end";
 /** A resize handle: an edge or a corner, named by its logical sides. */
@@ -119,7 +117,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
 
 /** Design pixels as whole spacing units, 0–480. */
 export const toUnits = (px: number, unit: number): number =>
-  clamp(Math.round(px / (unit || 4)), 0, MAX_UNITS);
+  clamp(Math.round(px / (unit || 4)), 0, LAYOUT_MAX_UNITS);
 
 /** Design pixels as a whole percentage of `base`, 0–100 %. */
 export const toPercent = (px: number, base: number): `${number}%` =>
@@ -360,7 +358,7 @@ function unchanged(layout: GenLayout | undefined, patch: Record<string, unknown>
  */
 function reachOf(geometry: Geometry, side: Side): { most: number; fill?: number } {
   const axis = axisOf(side);
-  const cap = MAX_UNITS * geometry.unit;
+  const cap = LAYOUT_MAX_UNITS * geometry.unit;
   if (positioned(geometry)) {
     const placed = placedIn(geometry.box, geometry.parent, geometry.rtl);
     const whole =
@@ -404,7 +402,7 @@ export function dragResize(
     const size = sizeOf(geometry.box, key);
     const { most, fill } = reachOf(geometry, side);
     // Already past its reach, it is not pulled in by a drag out.
-    const upper = Math.min(MAX_UNITS * geometry.unit, Math.max(most, size));
+    const upper = Math.min(LAYOUT_MAX_UNITS * geometry.unit, Math.max(most, size));
     const raw = size + grow;
     const target = clamp(raw, 0, upper);
     const base = sizeOf(parent, key);
@@ -451,7 +449,7 @@ export function stepResize(
       : [
           typeof current === "number" ? current : toUnits(size, geometry.unit),
           Math.floor(most / (geometry.unit || 4)),
-          MAX_UNITS,
+          LAYOUT_MAX_UNITS,
         ];
     const next = clamp(
       step > 0 ? Math.min(from + step, Math.max(from, upper)) : from + step,

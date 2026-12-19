@@ -57,7 +57,6 @@ function inspect(id: string, commit = vi.fn(), doc = sample()) {
 }
 
 function bar(id: string, commit = vi.fn(), locale: "en" | "zh" = "en", doc = sample()) {
-  const notify = vi.fn();
   render(
     <LayoutBar
       doc={doc}
@@ -67,10 +66,9 @@ function bar(id: string, commit = vi.fn(), locale: "en" | "zh" = "en", doc = sam
       commit={commit}
       wrap={vi.fn()}
       unwrap={vi.fn()}
-      notify={notify}
     />,
   );
-  return { commit, notify };
+  return { commit };
 }
 
 afterEach(() => {
@@ -87,6 +85,26 @@ describe("the inspector's layout fields", () => {
       [{ type: "layout", id: "b", layout: { width: "fill" } }],
       "Layout changed",
     );
+  });
+
+  it("shows the pixels of a unit as the canvas measures it", () => {
+    // A design drawn with a theme whose spacing unit is 5 px: the probe is 100 units wide.
+    document.body.innerHTML = '<div class="wc-design"></div>';
+    const width = vi
+      .spyOn(HTMLElement.prototype, "offsetWidth", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return this.parentElement?.classList.contains("wc-design") ? 500 : 0;
+      });
+    const doc = sample();
+    const node = { id: "b", component: "Button" as const, children: "B", layout: { width: 16 } };
+    inspect("b", vi.fn(), {
+      ...doc,
+      nodes: doc.nodes.map((each) => (each.id === "b" ? node : each)),
+    });
+    expect(screen.getByRole("spinbutton", { name: "Width amount" })).toHaveAccessibleDescription(
+      /16 units = 80 px \(one unit is a spacing token step: 5 px here\)/,
+    );
+    width.mockRestore();
   });
 
   it("writes a fixed length with its unit, and shows its pixels", async () => {
@@ -237,21 +255,22 @@ describe("the layout bar", () => {
     );
     await user.click(screen.getByRole("button", { name: "Grid" }));
     const [commands, options] = commit.mock.lastCall ?? [];
-    expect(options).toEqual({ verb: "Container changed", select: "n1" });
-    expect((commands as Command[]).map((command) => command.type)).toEqual([
-      "insert",
-      "move",
-      "move",
-      "remove",
+    expect(options).toEqual({ verb: "Container changed", select: "box" });
+    expect(commands as Command[]).toEqual([
+      { type: "replace", id: "box", component: "Grid", props: expect.any(Object) },
     ]);
   });
 
-  it("says why the root cannot become a grid", async () => {
+  it("turns the root into a grid in place, in one command", async () => {
     const user = userEvent.setup();
-    const { commit, notify } = bar("root");
+    const { commit } = bar("root");
     await user.click(screen.getByRole("button", { name: "Grid" }));
-    expect(commit).not.toHaveBeenCalled();
-    expect(notify).toHaveBeenCalledWith(expect.stringMatching(/no command/));
+    expect(commit).toHaveBeenCalledTimes(1);
+    const [commands, options] = commit.mock.lastCall ?? [];
+    expect(options).toEqual({ verb: "Container changed", select: "root" });
+    expect(commands as Command[]).toEqual([
+      { type: "replace", id: "root", component: "Grid", props: expect.any(Object) },
+    ]);
   });
 
   it("offers hug and fill for a node that is not a container, and nothing for one with no box", async () => {

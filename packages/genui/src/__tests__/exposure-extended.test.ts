@@ -166,6 +166,13 @@ describe("group B structure", () => {
         { id: "i", component: "Sidebar.item", children: "Home" },
       ]),
     ).toEqual(["disallowed-child nodes.root.children", "unreachable nodes.i"]);
+    // Its groups are in its body, between header and footer.
+    expect(
+      codes([
+        { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["g"] },
+        { id: "g", component: "Sidebar.group", children: [] },
+      ]),
+    ).toEqual(["disallowed-child nodes.root.children", "unreachable nodes.g"]);
     expect(codes([{ id: "root", component: "Sidebar", children: [] }])).toEqual([
       "missing-prop nodes.root.props.label",
     ]);
@@ -189,7 +196,8 @@ describe("group B structure", () => {
     expect(catalog.components.get("Stack")?.accepts.has("SidebarSubMenu")).toBe(false);
     expect(catalog.components.get("Sidebar.group")?.accepts.has("SidebarSubMenu")).toBe(true);
     const sidebar = (holder: GenNodeInput[]): GenNodeInput[] => [
-      { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["g"] },
+      { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["b"] },
+      { id: "b", component: "Sidebar.content", children: ["g"] },
       { id: "g", component: "Sidebar.group", children: ["sm"] },
       ...holder,
     ];
@@ -227,7 +235,8 @@ describe("group B structure", () => {
     }
     expect(
       codes([
-        { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["g"] },
+        { id: "root", component: "Sidebar", props: { label: "Site" }, children: ["b"] },
+        { id: "b", component: "Sidebar.content", children: ["g"] },
         { id: "g", component: "Sidebar.group", children: ["sm"] },
         {
           id: "sm",

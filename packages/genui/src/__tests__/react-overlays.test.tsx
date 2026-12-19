@@ -11,6 +11,7 @@ import { dataTableAdapters, dataTableComponents } from "../react/data-table";
 import { editorAdapters, editorComponents } from "../react/editor";
 import { extendedAdapters, extendedComponents } from "../react/extended";
 import { standardComponents } from "../react/standard";
+import { validateDocument } from "../validate";
 
 afterEach(cleanup);
 
@@ -174,6 +175,61 @@ describe("opt-in overlays", () => {
     expect(drawn("s")).not.toBeNull();
     fireEvent.click(items[0] as HTMLElement);
     expect(archive).toHaveBeenCalledWith({}, expect.objectContaining({ nodeId: "i" }));
+  });
+
+  it("draws a Menu's group with its items, named by its label, the keys moving through it", () => {
+    const archive = vi.fn();
+    const nodes: GenNodeInput[] = overlay(
+      "Menu",
+      { id: "c", component: "Menu.content", children: ["i", "g"] },
+      [
+        { id: "i", component: "Menu.item", children: "Open" },
+        { id: "g", component: "Menu.group", children: ["l", "a", "s", "d"] },
+        { id: "l", component: "Menu.label", children: "Project" },
+        {
+          id: "a",
+          component: "Menu.item",
+          on: { press: { action: "archive" } },
+          children: "Archive",
+        },
+        { id: "s", component: "Menu.separator" },
+        { id: "d", component: "Menu.item", children: "Delete" },
+      ],
+    );
+    expect(validateDocument(doc(nodes), catalog).errors).toEqual([]);
+    view(nodes, { archive });
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((item) => item.getAttribute("data-genui-node"))).toEqual(["i", "a", "d"]);
+    const group = drawn("g");
+    expect(group?.getAttribute("role")).toBe("group");
+    expect(group?.getAttribute("aria-labelledby")).toBe(drawn("l")?.id);
+    expect(group?.contains(items[1] as HTMLElement)).toBe(true);
+    expect(group?.contains(drawn("s"))).toBe(true);
+    fireEvent.click(items[1] as HTMLElement);
+    expect(archive).toHaveBeenCalledWith({}, expect.objectContaining({ nodeId: "a" }));
+  });
+
+  it("refuses a Menu's group outside its content, and an item of another component in it", () => {
+    const group: GenNodeInput[] = [
+      { id: "g", component: "Menu.group", children: ["a"] },
+      { id: "a", component: "Menu.item", children: "Archive" },
+    ];
+    const outside = validateDocument(
+      doc([{ id: "o", component: "Menu", children: ["g"] }, ...group]),
+      catalog,
+    ).errors;
+    expect(outside.map((error) => error.code)).toContain("disallowed-child");
+    const foreign = validateDocument(
+      doc(
+        overlay("Menu", { id: "c", component: "Menu.content", children: ["g"] }, [
+          { id: "g", component: "Menu.group", children: ["x"] },
+          { id: "x", component: "Button", children: "Go" },
+        ]),
+      ),
+      catalog,
+    ).errors;
+    expect(foreign.map((error) => error.code)).toContain("disallowed-child");
   });
 
   it("shows an overlay as unavailable when the host passes no extended adapters", () => {

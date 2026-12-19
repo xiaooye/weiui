@@ -193,30 +193,31 @@ describe("the bar's controls, from a prop's type", () => {
 
 describe("turning a container into another", () => {
   it("turns a row into a column with its direction prop", () => {
-    const found = rearrange(nested(), "box", "column", "n1");
+    const found = rearrange(nested(), "box", "column");
     expect(found).toEqual({
       commands: [{ type: "prop", id: "box", key: "direction", value: "column" }],
       select: "box",
     });
   });
 
-  it("says nothing changes for the arrangement it has, and that the root cannot be replaced", () => {
-    expect(rearrange(nested(), "box", "row", "n1")).toEqual({ blocked: "same" });
-    expect(rearrange(nested(), "root", "grid", "n1")).toEqual({ blocked: "root" });
-    expect(rearrange(nested(), "save", "grid", "n1")).toEqual({ blocked: "unsupported" });
+  it("says nothing changes for the arrangement it has, or for a node that is no container", () => {
+    expect(rearrange(nested(), "box", "row")).toEqual({ blocked: "same" });
+    expect(rearrange(nested(), "save", "grid")).toEqual({ blocked: "unsupported" });
   });
 
-  it("turns a stack into a grid in one step of the history, keeping what the grid takes", () => {
+  it("turns a stack into a grid in place: one command, one step of the history, the same id", () => {
     const doc = nested();
-    const found = rearrange(doc, "box", "grid", "n1");
+    const found = rearrange(doc, "box", "grid");
     if (!("commands" in found)) throw new Error("refused");
+    expect(found.commands).toHaveLength(1);
+    expect(found.select).toBe("box");
     const state = openEditor(doc);
     const result = apply(state, found.commands);
     if (!result.ok) throw new Error(result.issues[0]?.message);
     const next = result.editor.doc;
     const root = next.nodes.find((node) => node.id === "root");
-    const grid = next.nodes.find((node) => node.id === "n1");
-    expect(root && childrenOf(root)).toEqual(["n1", "save"]);
+    const grid = next.nodes.find((node) => node.id === "box");
+    expect(root && childrenOf(root)).toEqual(["box", "save"]);
     expect(grid?.component).toBe(
       Object.values(catalog).find((entry) => entry.flow === "grid")?.name,
     );
@@ -224,23 +225,35 @@ describe("turning a container into another", () => {
     expect(grid?.props).toEqual({ gap: 2, columns: 2 });
     // A grid's children sit in cells: "between" is GenUI's to refuse, and is left out.
     expect(grid?.layout).toEqual({ padding: 2, width: "fill" });
-    expect(next.nodes.some((node) => node.id === "box")).toBe(false);
+    expect(result.editor.past).toHaveLength(1);
+    expect(result.changes).toContainEqual({
+      type: "replaced",
+      id: "box",
+      before: "Stack",
+      after: grid?.component,
+    });
     expect(edit(result.editor, { type: "undo" }).doc).toEqual(state.doc);
   });
 
-  it("turns a grid back into a row", () => {
+  it("turns a grid back into a row, and the root too", () => {
     const doc = nested();
-    const first = rearrange(doc, "box", "grid", "n1");
+    const first = rearrange(doc, "box", "grid");
     if (!("commands" in first)) throw new Error("refused");
     const result = apply(openEditor(doc), first.commands);
     if (!result.ok) throw new Error("refused");
-    const back = rearrange(result.editor.doc, "n1", "row", "n2");
+    const back = rearrange(result.editor.doc, "box", "row");
     if (!("commands" in back)) throw new Error("refused");
     const again = apply(result.editor, back.commands);
     if (!again.ok) throw new Error(again.issues[0]?.message);
-    const row = again.editor.doc.nodes.find((node) => node.id === "n2");
+    const row = again.editor.doc.nodes.find((node) => node.id === "box");
     expect(row?.props).toEqual({ gap: 2, direction: "row" });
     expect(row && childrenOf(row)).toEqual(["a", "b"]);
+    const root = rearrange(doc, "root", "grid");
+    if (!("commands" in root)) throw new Error("refused");
+    const turned = apply(openEditor(doc), root.commands);
+    if (!turned.ok) throw new Error(turned.issues[0]?.message);
+    expect(turned.editor.doc.root).toBe("root");
+    expect(turned.editor.doc.nodes.find((node) => node.id === "root")?.component).toBe("Grid");
   });
 });
 

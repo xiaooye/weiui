@@ -23,6 +23,7 @@ import { Button, Input } from "@weiui/react";
 import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
 import { format, type messagesOf } from "../../../i18n";
 import {
+  canvasUnit,
   flowPatch,
   type LengthUnit,
   lengthOf,
@@ -35,6 +36,7 @@ import {
   pixelsOf,
   type SizeMode,
   sizeModeOf,
+  UNIT_PX,
 } from "./layout-model";
 
 type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
@@ -172,6 +174,12 @@ export function LengthInput({
   };
   const number = Number(amount);
   const showPixels = unit === "units" && amount.trim() !== "" && Number.isFinite(number);
+  // One unit as the canvas draws it now (a theme may change it): measured after each render that
+  // shows the pixels, so a change of theme shows at the next one.
+  const [unitPx, setUnitPx] = useState(UNIT_PX);
+  useEffect(() => {
+    if (showPixels) setUnitPx(canvasUnit());
+  });
   const pixels = showPixels ? `${id}-px` : undefined;
   const error = issue ? `${id}-error` : undefined;
   return (
@@ -226,7 +234,7 @@ export function LengthInput({
       </div>
       {showPixels && (
         <p id={pixels} className="wc-help">
-          {format(l.pixels, { units: number, px: pixelsOf(number) })}
+          {format(l.pixels, { units: number, px: pixelsOf(number, unitPx), unit: unitPx })}
         </p>
       )}
       {issue && error && <Refusal id={error} issue={issue} />}

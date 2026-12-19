@@ -88,29 +88,32 @@ export function flowOf(
   return wrap ? flows.columnWrap : flows.column;
 }
 
-/** The bounds, as the schema and the prompt state them. */
+/** The bounds, as the schema and the prompt state them: the most spacing units a length takes… */
 export const LAYOUT_MAX_UNITS = 480;
+/** …the most grid cells a `span` takes each way (from 1)… */
 export const LAYOUT_MAX_SPAN = 12;
+/** …and the highest `layer` (from 0). */
 export const LAYOUT_MAX_LAYER = 10;
 export const PERCENT_PATTERN = "^(100|[1-9]?[0-9])%$";
 const PERCENT = new RegExp(PERCENT_PATTERN);
 
-export const LAYOUT_KEYS = [
-  "width",
-  "height",
-  "minWidth",
-  "maxWidth",
-  "minHeight",
-  "maxHeight",
-  "align",
-  "span",
-  "position",
-  "inset",
-  "layer",
-  "padding",
-  "alignItems",
-  "justify",
-] as const;
+/** Every key a layout has, in the order the prompt lists them: the compiler keeps it to `GenLayout`'s. */
+export const LAYOUT_KEYS = Object.keys({
+  width: 1,
+  height: 1,
+  minWidth: 1,
+  maxWidth: 1,
+  minHeight: 1,
+  maxHeight: 1,
+  align: 1,
+  span: 1,
+  position: 1,
+  inset: 1,
+  layer: 1,
+  padding: 1,
+  alignItems: 1,
+  justify: 1,
+} satisfies Record<keyof GenLayout, 1>) as readonly (keyof GenLayout)[];
 const CONTAINER_KEYS: ReadonlySet<string> = new Set(["padding", "alignItems", "justify"]);
 const ALIGN: readonly string[] = ["start", "center", "end", "stretch"];
 const JUSTIFY: readonly string[] = ["start", "center", "end", "between"];
@@ -136,6 +139,7 @@ const BOXLESS: Readonly<Record<string, string>> = (() => {
     "CommandPalette.item",
     "SpeedDial.action",
     "Menu.item",
+    "Menu.group",
     "PromptSuggestions.item",
     "Confirmation.approve",
     "Confirmation.deny",

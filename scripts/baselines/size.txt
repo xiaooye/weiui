@@ -136,7 +136,7 @@
 @wx-dev/ui/vue	364400
 @wx-dev/ui/vue/ai	279600
 @wx-dev/ui-mcp (tarball)	128400
-@wx-dev/ui-mcp	71800
+@wx-dev/ui-mcp	75900
 @wx-dev/ui-mcp/tools/list-components	800
 @wx-dev/ui-mcp/tools/get-component	4400
 @wx-dev/ui-mcp/tools/search-components	800

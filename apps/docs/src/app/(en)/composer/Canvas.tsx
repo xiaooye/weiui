@@ -17,7 +17,6 @@ import { GenUI } from "@weiui/genui/react";
 import { extendedAdapters, extendedComponents } from "@weiui/genui/react/extended";
 import { standardComponents } from "@weiui/genui/react/standard";
 import { Button, Textarea } from "@weiui/react";
-import { UsageMeter } from "@weiui/react/ai";
 import {
   type ComponentProps,
   type CSSProperties,
@@ -773,6 +772,10 @@ export function Canvas({
   /**
    * Follows the pointer until it is released (`end(true)`), cancelled or Escape is pressed
    * (`end(false)`); Alt held or let go mid-drag is a move too. Escape goes no farther than here.
+   * A move with no button down is a release no `pointerup` reached the page with (let go outside
+   * it): it ends where the pointer last was. The pointer's capture lost before its release (its
+   * element gone, another taking it) and the window losing focus cancel. Another pointer's events
+   * (a second finger) are not this gesture's.
    */
   function track(
     e: PointerEvent,
@@ -781,7 +784,18 @@ export function Canvas({
   ) {
     let point = { x: e.clientX, y: e.clientY };
     let alt = e.altKey;
+    const pointerId = e.pointerId;
+    const other = (event: Event) =>
+      event instanceof MouseEvent &&
+      "pointerId" in event &&
+      (event as globalThis.PointerEvent).pointerId !== pointerId;
     const onMove = (event: globalThis.PointerEvent) => {
+      if (other(event)) return;
+      if (event.buttons === 0) {
+        stop();
+        end(true);
+        return;
+      }
       point = { x: event.clientX, y: event.clientY };
       alt = event.altKey;
       move(point, alt);
@@ -798,11 +812,13 @@ export function Canvas({
         move(point, alt);
       }
     };
-    const onUp = () => {
+    const onUp = (event: Event) => {
+      if (other(event)) return;
       stop();
       end(true);
     };
-    const onCancel = () => {
+    const onCancel = (event: Event) => {
+      if (other(event)) return;
       stop();
       end(false);
     };
@@ -810,6 +826,7 @@ export function Canvas({
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("lostpointercapture", onCancel);
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("keyup", onKey, true);
       window.removeEventListener("blur", onCancel);
@@ -817,6 +834,7 @@ export function Canvas({
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("lostpointercapture", onCancel);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("keyup", onKey, true);
     window.addEventListener("blur", onCancel);
@@ -1128,11 +1146,9 @@ export function Canvas({
                 <GenUI
                   key={`${key}|${ready}`}
                   catalog={rules}
-                  // UsageMeter is a preview component the extended entry names but does not carry.
                   components={{
                     ...standardComponents,
                     ...extendedComponents,
-                    UsageMeter,
                     ...integrated.components,
                   }}
                   adapters={{ ...extendedAdapters, ...integrated.adapters }}

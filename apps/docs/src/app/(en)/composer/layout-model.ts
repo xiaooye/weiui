@@ -22,19 +22,17 @@ import type { PropType } from "@weiui/genui";
 import {
   type FlowKind,
   type GenLayout,
+  LAYOUT_MAX_UNITS,
   type LayoutAlign,
   type LayoutFlow,
   type LayoutJustify,
   type LayoutLength,
   type LayoutSize,
-  validateLayout,
 } from "@weiui/genui/layout";
 import { parentGives } from "./resize-model";
 
 /** One spacing unit in pixels, as `--wui-spacing-1` is by default: what the fields show beside units. */
 export const UNIT_PX = 4;
-/** The most units a length takes, as GenUI's schema states it. */
-export const MAX_UNITS = 480;
 
 export type SizeMode = "hug" | "fill" | "fixed";
 /** What a width or height is: unset (the component's own), hug, fill or a fixed length. */
@@ -69,7 +67,7 @@ export const pixelsOf = (units: number, unit = UNIT_PX) => units * unit;
 export function lengthFromPixels(pixels: number, unit: number, parent: number): LayoutLength {
   const size = Math.max(0, pixels);
   const units = Math.round(size / (unit > 0 ? unit : UNIT_PX));
-  if (units <= MAX_UNITS) return units;
+  if (units <= LAYOUT_MAX_UNITS) return units;
   const percent = parent > 0 ? Math.round((size / parent) * 100) : 100;
   return `${Math.min(100, Math.max(0, percent))}%`;
 }
@@ -215,18 +213,18 @@ export function flowComponent(kind: FlowKind): Component | undefined {
 const fieldOf = (component: Component, key: string): Field | undefined =>
   catalog[component].fields.find((field) => field.key === key);
 
-/** Why a container cannot be turned into another arrangement, or the batch that turns it. */
+/** Why a container cannot be turned into another arrangement, or the command that turns it. */
 export type Rearranged =
   | { readonly commands: readonly Command[]; readonly select: string }
-  | { readonly blocked: "same" | "root" | "unsupported" };
+  | { readonly blocked: "same" | "unsupported" };
 
 /**
- * The batch that lays a container's children out the other way: within one component, its
- * `direction` prop; between a stack and a grid, a new container where it is (the props both have
- * and its own layout kept, what the new one refuses of it left out), its children moved in, and it
- * removed. One batch: one step of the history. The root cannot be replaced that way.
+ * The command that lays a container's children out the other way: within one component, its
+ * `direction` prop; between a stack and a grid, a `replace` of its component in place (the root's
+ * too), with the props both have; the engine leaves out what the new one refuses of its layout.
+ * One command: one step of the history, and the node keeps its id.
  */
-export function rearrange(doc: Document, id: string, to: Arrangement, fresh: string): Rearranged {
+export function rearrange(doc: Document, id: string, to: Arrangement): Rearranged {
   const node = doc.nodes.find((each) => each.id === id);
   const now = node ? arrangementOf(node) : undefined;
   if (!node || now === undefined) return { blocked: "unsupported" };
@@ -242,10 +240,7 @@ export function rearrange(doc: Document, id: string, to: Arrangement, fresh: str
     };
   }
   const target = flowComponent(kind);
-  const parent = parentOf(doc, id);
   if (!target) return { blocked: "unsupported" };
-  if (!parent) return { blocked: "root" };
-  const kids = childrenOf(node);
   const props: Record<string, Value> = {};
   for (const field of catalog[target].fields) {
     const value = node.props?.[field.key];
@@ -255,30 +250,12 @@ export function rearrange(doc: Document, id: string, to: Arrangement, fresh: str
   if (columns && (columns.type.type === "integer" || columns.type.type === "number")) {
     const low = Math.max(2, columns.type.minimum ?? 1);
     const high = columns.type.maximum ?? 12;
-    props.columns = Math.min(high, Math.max(low, kids.length));
+    props.columns = Math.min(high, Math.max(low, childrenOf(node).length));
   }
   const direction = fieldOf(target, DIRECTION_KEY);
   if (direction?.type.type === "string" && direction.type.enum?.includes(to))
     props[DIRECTION_KEY] = to;
-  const commands: Command[] = [
-    {
-      type: "insert",
-      component: target,
-      at: { parent: parent.id, index: childrenOf(parent).indexOf(id) },
-      id: fresh,
-      props,
-    },
-    ...kids.map(
-      (child, index): Command => ({ type: "move", id: child, at: { parent: fresh, index } }),
-    ),
-    { type: "remove", id },
-  ];
-  if (node.layout) {
-    // What the new container takes of the old one's layout, by GenUI's own rules.
-    const kept = validateLayout(node.layout, { component: target, container: kind }).layout;
-    if (kept) commands.push({ type: "layout", id: fresh, layout: kept });
-  }
-  return { commands, select: fresh };
+  return { commands: [{ type: "replace", id, component: target, props }], select: id };
 }
 
 /** The layout key an engine refusal is about: `layout.inset.top` is `inset`. */
@@ -300,6 +277,15 @@ export function spacingUnit(at: HTMLElement): number {
   const width = probe.offsetWidth / 100;
   probe.remove();
   return width > 0 ? width : UNIT_PX;
+}
+
+/**
+ * One spacing unit in CSS pixels on the canvas, as `spacingUnit` measures it in the drawn design
+ * (whose theme may change it); `UNIT_PX` when no design is drawn to measure.
+ */
+export function canvasUnit(root: ParentNode = document): number {
+  const design = root.querySelector<HTMLElement>(".wc-design");
+  return design ? spacingUnit(design) : UNIT_PX;
 }
 
 /** The scale an element is drawn at: its box on screen over its own size. */

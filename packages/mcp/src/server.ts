@@ -313,7 +313,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     "edit_design",
     {
       title: "Edit a design",
-      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. A \`layout\` command sets a node's box (size, alignment, grid span, absolute placement) as a patch, a key set to null removed; a move, a wrap or a prop that leaves part of a layout wrong removes that part, and the changes say so. ${
+      description: `Change a Composer design with a batch of commands, all or nothing: one refused command changes nothing, and each issue names the command, the node and what may be written instead. Call it with the revision read_design gave as \`base\`; when the design changed since, nothing is applied and you read again. A \`layout\` command sets a node's box (size, alignment, grid span, absolute placement) as a patch, a key set to null removed; a move, a wrap, a replace or a prop that leaves part of a layout wrong removes that part, and the changes say so. A \`replace\` command turns a node into another component in place (a Stack into a Grid, the root too), its id and children kept; the changes say \`replaced\`. ${
         access.files
           ? "With `file` the file is written and the answer holds the new revision and what changed; a file that does not exist is made."
           : "The answer holds the new document, its revision and what changed; nothing is stored here."

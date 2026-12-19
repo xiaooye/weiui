@@ -15,7 +15,7 @@
  * prop types and writes `catalog.generated.ts`; the runtime never imports it.
  */
 
-import type { GenEvent } from "../format";
+import type { GenEvent, JsonValue } from "../format";
 import type { FlowKind } from "../layout/rules";
 import type { ChildrenRule, ComponentKind, PropType } from "./types";
 
@@ -87,6 +87,11 @@ export interface ComponentProfile extends PropDecisions {
    * Props no React export declares, which the adapter reads itself (Chart's `kind`, the chart
    * export it draws), each with its type and what it does: listed before the derived ones.
    */
+  /**
+   * Props that show it working, where its required props' bare values (an empty list) show
+   * nothing: what a tool adds a new one with. The drift test checks them against its props.
+   */
+  readonly example?: Readonly<Record<string, JsonValue>>;
   readonly adapterProps?: Readonly<
     Record<
       string,
@@ -674,6 +679,13 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       },
       separator: { description: "A rule between groups of items.", children: "none" },
       label: { description: "A heading over the items after it.", children: "text" },
+      // The specification leaves a group at the root; MenuContent numbers only the items it holds.
+      group: {
+        description: "Items that belong together: a Menu.label in it names the group.",
+        parent: "content",
+        children: "nodes",
+        accepts: ["Menu.label", "Menu.item", "Menu.separator"],
+      },
     },
   },
 
@@ -821,11 +833,29 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     children: "nodes",
     parts: {
       trigger: { description: "The button that collapses or expands it.", children: "none" },
+      header: {
+        description: "Its top: the name of what it navigates.",
+        children: "text-or-nodes",
+        accepts: ["@inline", "Heading"],
+      },
+      content: {
+        description: "Its body, between header and footer: its groups.",
+        children: "nodes",
+      },
+      footer: {
+        description: "Its bottom: a short note, or an action.",
+        children: "text-or-nodes",
+        accepts: ["@inline", "Button"],
+      },
+      // The specification leaves a group at the root; the body that grows between header and
+      // footer (SidebarContent) is where the groups go.
       group: {
-        description: "A group of items.",
+        description: "A group of items: a Sidebar.groupLabel in it names the group.",
+        parent: "content",
         children: "nodes",
         accepts: ["SidebarSubMenu"],
       },
+      groupLabel: { description: "The group's name, over its items.", children: "text" },
       item: {
         description: "One page: give it an `on.press` action.",
         parent: "group",
@@ -1239,6 +1269,16 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       enableExpanding: "an expanded row draws renderSubRow, a function",
       "data-testid": "test ids belong to the host's tests",
     },
+    example: {
+      data: [
+        { name: "Ada", role: "Engineer" },
+        { name: "Grace", role: "Admiral" },
+      ],
+      columns: [
+        { accessorKey: "name", header: "Name" },
+        { accessorKey: "role", header: "Role" },
+      ],
+    },
     children: "none",
     events: ["change", "press"],
   },
@@ -1261,6 +1301,16 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       colors: "the series take the theme's palette: a document sets no colors",
       tooltip: "the chart draws its own tooltip",
       legend: "the chart draws its own legend",
+    },
+    example: {
+      kind: "bar",
+      data: [
+        { month: "Jan", sales: 12 },
+        { month: "Feb", sales: 18 },
+        { month: "Mar", sales: 15 },
+      ],
+      dataKeys: ["sales"],
+      xKey: "month",
     },
     children: "none",
   },

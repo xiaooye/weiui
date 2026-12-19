@@ -1,4 +1,4 @@
-import type { GenEvent } from "../format";
+import type { GenEvent, JsonValue } from "../format";
 import type { FlowKind } from "../layout/rules";
 
 /** The type of a prop: what JSON may stand for it. A subset of JSON Schema, kept that way. */
@@ -97,6 +97,11 @@ export interface CatalogComponentData {
    * when `wrap`; `grid`: in cells). What a child's layout is resolved against; absent, a block.
    */
   readonly flow?: FlowKind;
+  /**
+   * Props that show it working, valid against its props: what a tool adds a new one with where the
+   * required props' bare values show nothing (a chart's few rows and its series).
+   */
+  readonly example?: Readonly<Record<string, JsonValue>>;
 }
 
 export interface CatalogData {

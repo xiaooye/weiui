@@ -43,6 +43,7 @@ import {
   Label,
   Menu,
   MenuContent,
+  MenuGroup,
   MenuItem,
   MenuLabel,
   MenuSeparator,
@@ -55,7 +56,11 @@ import {
   Portal,
   SearchInput,
   Sidebar,
+  SidebarContent,
+  SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
   SidebarItem,
   SidebarSubMenu,
   SidebarTrigger,
@@ -94,6 +99,7 @@ import {
   StreamingText,
   TaskList,
   ToolCall,
+  UsageMeter,
   WorkingStatus,
 } from "@weiui/react/ai";
 import type { Adapter, ReactComponents } from "./adapters";
@@ -103,7 +109,10 @@ import { layoutAdapters } from "./layout";
 import { navigationAdapters } from "./navigation";
 import { overlayAdapters } from "./overlays";
 
-/** Every `@weiui/react` component the opt-in components render with, by export name. */
+/**
+ * Every `@weiui/react` component the opt-in components render with, and the default catalog's
+ * preview ones (UsageMeter, from `@weiui/react/ai`), by export name.
+ */
 export const extendedComponents: ReactComponents = {
   CommandPalette,
   FileUpload,
@@ -122,7 +131,11 @@ export const extendedComponents: ReactComponents = {
   BottomNav,
   BottomNavItem,
   Sidebar,
+  SidebarContent,
+  SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
   SidebarItem,
   SidebarSubMenu,
   SidebarTrigger,
@@ -143,6 +156,7 @@ export const extendedComponents: ReactComponents = {
   Label,
   Menu,
   MenuContent,
+  MenuGroup,
   MenuItem,
   MenuLabel,
   MenuSeparator,
@@ -183,6 +197,7 @@ export const extendedComponents: ReactComponents = {
   StreamingText,
   TaskList,
   ToolCall,
+  UsageMeter,
   WorkingStatus,
 };
 

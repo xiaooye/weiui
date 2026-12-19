@@ -340,7 +340,22 @@ describe("renderPlan of the opt-in components", () => {
       "MenuItem",
       "MenuSeparator",
       "MenuLabel",
+      "MenuGroup",
     ]);
+  });
+
+  it("starts a Sidebar with its header, its body holding a named group, and its footer", () => {
+    const exports = (node: PlanNode) => node.children.map((child) => (child as PlanNode).export);
+    const sidebar = started("Sidebar");
+    expect(exports(sidebar)).toEqual([
+      "SidebarTrigger",
+      "SidebarHeader",
+      "SidebarContent",
+      "SidebarFooter",
+    ]);
+    const body = nodeAt(sidebar, 2);
+    expect(exports(body)).toEqual(["SidebarGroup"]);
+    expect(exports(nodeAt(body, 0))).toEqual(["SidebarGroupLabel", "SidebarItem"]);
   });
 
   it("places a part in the part it sits in: an app bar's link in its navigation", () => {

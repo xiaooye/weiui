@@ -109,6 +109,21 @@ describe("the registry", () => {
       for (const uses of adapter?.uses ?? []) expect(components[uses], uses).toBeDefined();
     }
   });
+
+  // The catalog above opens the stable components and the opt-in ones: a preview component of the
+  // default catalog (UsageMeter) is in neither list, so this reads the generated data itself.
+  it("draws every entry of both generated catalogs, preview ones included", () => {
+    const entries = [...catalogData.components, ...extendedCatalogData.components];
+    expect(entries.some((entry) => entry.name === "UsageMeter")).toBe(true);
+    const missing = entries.flatMap((entry) => {
+      const adapter = adapters[entry.name] ?? standardAdapters[entry.name];
+      if (adapter === undefined) return [`${entry.name}: no adapter`];
+      return adapter.uses
+        .filter((uses) => components[uses] === undefined)
+        .map((uses) => `${entry.name}: no ${uses} in the component maps`);
+    });
+    expect(missing).toEqual([]);
+  });
 });
 
 describe("prompting", () => {
@@ -450,6 +465,42 @@ describe("records", () => {
     expect(describeCatalog(catalog)).toContain("{key: text|number|bool|null}[]");
     expect(describeCatalog(catalog)).toMatch(/columns.*\{accessorKey: text, header\?: text/);
     expect(describeCatalog(createCatalog())).not.toContain("{key:");
+  });
+
+  // A tool adds a new one with its example (Composer's starter): bare required props, an empty
+  // list, show "No data" and an empty table.
+  it.each(["Chart", "DataTable"])(
+    "gives %s an example that is valid and shows its rows",
+    (name) => {
+      const example = catalog.components.get(name)?.example;
+      expect(example, name).toBeDefined();
+      const node: GenNodeInput = { id: "c", component: name, props: example ?? {} };
+      expect(validateDocument(doc([node]), catalog).errors).toEqual([]);
+      view([node]);
+      expect(drawn("c")?.textContent).not.toContain("No data");
+      const rows = (example?.data ?? []) as JsonObject[];
+      expect(rows.length).toBeGreaterThan(1);
+      if (name === "DataTable") {
+        const cells = [...(drawn("c")?.querySelectorAll("td") ?? [])].map(
+          (cell) => cell.textContent,
+        );
+        expect(cells).toEqual(expect.arrayContaining(rows.map((row) => String(row.name))));
+      }
+      cleanup();
+      view([{ ...node, props: { ...example, data: [] } }]);
+      if (name === "Chart") expect(drawn("c")?.textContent).toContain("No data");
+    },
+  );
+
+  it("gives an example only where its props are checked, in either catalog", () => {
+    const entries = [...catalogData.components, ...extendedCatalogData.components];
+    const withExample = entries.filter((entry) => entry.example !== undefined);
+    expect(withExample.map((entry) => entry.name).sort()).toEqual(["Chart", "DataTable"]);
+    for (const entry of withExample) {
+      for (const key of Object.keys(entry.example ?? {})) {
+        expect(Object.hasOwn(entry.props, key), `${entry.name}.${key}`).toBe(true);
+      }
+    }
   });
 
   it("refuses a chart of no kind it draws", () => {

@@ -520,6 +520,7 @@ function useCollected(
   key: string,
   owner: string | undefined,
   parts: readonly string[] | undefined,
+  groups: Readonly<Record<string, string>> = {},
 ): Readonly<Record<string, readonly CollectedItem[]>> {
   const { plan } = useRender();
   const last = useRef(NO_ITEMS);
@@ -528,7 +529,11 @@ function useCollected(
     const instance = findInstance(plan.get().root, key);
     const next: Record<string, CollectedItem[]> = {};
     for (const part of parts) {
-      next[part] = instance === undefined ? [] : collectItems(instance, `${owner}.${part}`);
+      const inner = Object.hasOwn(groups, part) ? groups[part] : undefined;
+      next[part] =
+        instance === undefined
+          ? []
+          : collectItems(instance, `${owner}.${part}`, `${owner}.${inner ?? part}`);
     }
     if (jsonEqual(next, last.current)) return last.current;
     last.current = next;
@@ -658,7 +663,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   const resolved = useResolved(node, entry, scope);
   const key = instanceKey(node.id, scope);
   const adapter: Adapter | undefined = context.adapters[node.component];
-  const collected = useCollected(key, entry?.component, adapter?.collects);
+  const collected = useCollected(key, entry?.component, adapter?.collects, adapter?.groups);
   const handed = useContext(HandedContext);
   const marked = useSyncExternalStore(
     marks.subscribe,

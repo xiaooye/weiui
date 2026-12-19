@@ -80,6 +80,9 @@ export function makeNode(id: string, component: Component, locale: Language): De
     if (field.required || (field.key === "label" && children !== "text"))
       props[field.key] = initial(field, id, name);
   }
+  // What GenUI's profile gives it to start with (a chart's few rows), over the empty values above.
+  for (const [key, value] of Object.entries(rules.components.get(component)?.example ?? {}))
+    props[key] = value as Value;
   if (Object.keys(props).length) node.props = props;
   return node;
 }

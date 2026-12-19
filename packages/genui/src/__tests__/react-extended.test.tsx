@@ -12,6 +12,7 @@ import { dataTableAdapters, dataTableComponents } from "../react/data-table";
 import { editorAdapters, editorComponents } from "../react/editor";
 import { extendedAdapters, extendedComponents } from "../react/extended";
 import { standardComponents } from "../react/standard";
+import { validateDocument } from "../validate";
 
 /*
  * The opt-in components beyond the overlays (`react-overlays.test.tsx`), by group: each draws from
@@ -259,9 +260,10 @@ describe("group B: navigation and page chrome", () => {
           component: "Sidebar",
           props: { label: "Site" },
           bind: { collapsed: "/collapsed" },
-          children: ["tr", "g"],
+          children: ["tr", "b"],
         },
         { id: "tr", component: "Sidebar.trigger" },
+        { id: "b", component: "Sidebar.content", children: ["g"] },
         { id: "g", component: "Sidebar.group", children: ["i1", "sm"] },
         { id: "i1", component: "Sidebar.item", on: { press: { action: "go" } }, children: "Home" },
         { id: "sm", component: "SidebarSubMenu", props: { label: "More" }, children: ["i2"] },
@@ -284,6 +286,41 @@ describe("group B: navigation and page chrome", () => {
     expect(go).toHaveBeenLastCalledWith({}, expect.objectContaining({ nodeId: "i2" }));
     fireEvent.click(drawn("tr") as HTMLElement);
     expect(onDataChange).toHaveBeenLastCalledWith(expect.objectContaining({ collapsed: true }));
+  });
+
+  it("draws a Sidebar's header, content and footer, each group named by its label", () => {
+    const go = vi.fn();
+    const nodes: GenNodeInput[] = [
+      {
+        id: "sb",
+        component: "Sidebar",
+        props: { label: "Site" },
+        children: ["hd", "ct", "ft"],
+      },
+      { id: "hd", component: "Sidebar.header", children: "Acme" },
+      { id: "ct", component: "Sidebar.content", children: ["g"] },
+      { id: "g", component: "Sidebar.group", children: ["gl", "i1"] },
+      { id: "gl", component: "Sidebar.groupLabel", children: "Overview" },
+      { id: "i1", component: "Sidebar.item", on: { press: { action: "go" } }, children: "Home" },
+      { id: "ft", component: "Sidebar.footer", children: "v1.0" },
+    ];
+    expect(validateDocument(doc(nodes), catalog).errors).toEqual([]);
+    view(nodes, { actions: { go } });
+    expect(drawn("hd")?.textContent).toBe("Acme");
+    expect(drawn("ft")?.textContent).toBe("v1.0");
+    expect(drawn("ct")?.contains(drawn("g"))).toBe(true);
+    expect(drawn("g")?.getAttribute("aria-labelledby")).toBe(drawn("gl")?.id);
+    fireEvent.click(drawn("i1") as HTMLElement);
+    expect(go).toHaveBeenLastCalledWith({}, expect.objectContaining({ nodeId: "i1" }));
+    const stray = validateDocument(
+      doc([
+        { id: "sb", component: "Sidebar", props: { label: "Site" }, children: ["ct"] },
+        { id: "ct", component: "Sidebar.content", children: ["gl"] },
+        { id: "gl", component: "Sidebar.groupLabel", children: "Overview" },
+      ]),
+      catalog,
+    ).errors;
+    expect(stray.map((error) => error.code)).toContain("disallowed-child");
   });
 
   it("opens a SpeedDial and runs an action, each action marked with its node", () => {

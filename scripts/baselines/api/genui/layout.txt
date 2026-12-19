@@ -1,5 +1,9 @@
 FlowKind	type
 GenLayout	type
+LAYOUT_KEYS	value
+LAYOUT_MAX_LAYER	value
+LAYOUT_MAX_SPAN	value
+LAYOUT_MAX_UNITS	value
 LayoutAlign	type
 LayoutCheckOptions	type
 LayoutContext	type

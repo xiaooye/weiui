@@ -1,11 +1,19 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { createServer } from "@weiui/mcp";
 import { componentFacts, partTag } from "@weiui/mcp/component-facts";
 import { diagnosticEntries } from "@weiui/mcp/diagnostics";
 import { lintCode } from "@weiui/mcp/lint";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { KIT_RULES, kitExample, mainBlock } from "../agent-kit/content.js";
+import {
+  compactBlock,
+  KIT_RULES,
+  KIT_TOOLS,
+  kitExample,
+  mainBlock,
+  skillBody,
+} from "../agent-kit/content.js";
 import { describePlan, parseAgents, runAgentKit } from "../agent-kit/index.js";
 import { END, GENERATED, START } from "../agent-kit/write.js";
 import { runInit } from "../commands/init.js";
@@ -55,7 +63,56 @@ const ALL_FILES = [
   ".github/copilot-instructions.md",
 ];
 
+/**
+ * The tools the MCP server registers, asked as a client asks (`initialize`, then `tools/list`),
+ * over a transport of the test's own: the server's answer, not its source.
+ */
+async function registeredTools(): Promise<string[]> {
+  const server = createServer();
+  let reply: ((message: unknown) => void) | undefined;
+  const transport = {
+    onmessage: undefined as ((message: unknown) => void) | undefined,
+    async start() {},
+    async send(message: unknown) {
+      reply?.(message);
+    },
+    async close() {},
+  };
+  await server.connect(transport);
+  const ask = (id: number, method: string, params: Record<string, unknown>) =>
+    new Promise<unknown>((resolve) => {
+      reply = (message) => {
+        if (typeof message === "object" && message !== null && "id" in message && message.id === id)
+          resolve(message);
+      };
+      transport.onmessage?.({ jsonrpc: "2.0", id, method, params });
+    });
+  await ask(1, "initialize", {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "agent-kit-test", version: "0" },
+  });
+  transport.onmessage?.({ jsonrpc: "2.0", method: "notifications/initialized" });
+  const listed = (await ask(2, "tools/list", {})) as {
+    result?: { tools?: readonly { name: string }[] };
+  };
+  await server.close();
+  return (listed.result?.tools ?? []).map((tool) => tool.name);
+}
+
 describe("agent kit content", () => {
+  it("names every tool the MCP server registers, and no other, in every block", async () => {
+    const registered = await registeredTools();
+    expect(registered.length).toBeGreaterThan(0);
+    const named = [...Object.keys(KIT_TOOLS.code), ...Object.keys(KIT_TOOLS.design)];
+    expect([...named].sort()).toEqual([...registered].sort());
+    for (const framework of ["react", "vue"] as const) {
+      for (const block of [mainBlock(framework), compactBlock(framework), skillBody(framework)]) {
+        for (const name of named) expect(block, name).toContain(`\`${name}\``);
+      }
+    }
+  });
+
   it("keeps the main block under 120 lines", () => {
     for (const framework of ["react", "vue", "svelte", "elements"] as const)
       expect(lineCount(mainBlock(framework)), framework).toBeLessThan(120);

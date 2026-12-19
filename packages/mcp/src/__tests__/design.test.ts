@@ -106,6 +106,7 @@ describe("design tools with files", () => {
       "move",
       "prop",
       "remove",
+      "replace",
       "text",
       "unwrap",
       "wrap",
@@ -133,6 +134,31 @@ describe("design tools with files", () => {
       commands: [{ type: "unwrap", id: "root" }],
     });
     expect(refused.answer.ok).toBe(false);
+  });
+
+  it("edit_design replaces the root's component in place, saying so", async () => {
+    const path = file();
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("Heading", 0, "title"), { type: "replace", id: "root", component: "Grid" }],
+    });
+    expect(error).toBe(false);
+    expect(answer.changes).toContainEqual({
+      type: "replaced",
+      id: "root",
+      before: "Stack",
+      after: "Grid",
+    });
+    const written = JSON.parse(readFileSync(path, "utf8"));
+    const nodes = (written.document ?? written).nodes as {
+      id: string;
+      component: string;
+      children?: unknown;
+    }[];
+    expect(nodes.find((node) => node.id === "root")).toMatchObject({
+      component: "Grid",
+      children: ["title"],
+    });
   });
 
   it("describe_design gives only the components asked for", async () => {

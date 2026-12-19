@@ -436,6 +436,8 @@ Menu.item.children: a node's children are its `children`
 Menu.separator.children: a node's children are its `children`
 Menu.label.children: a node's children are its `children`
 Menu.label.asChild: clones a child element, and a document has none
+Menu.group.children: a node's children are its `children`
+Menu.group.asChild: clones a child element, and a document has none
 Menu.loop: not a prop of Menu
 Menu.highlightOnOpen: not a prop of Menu
 Menu.triggerAction: not a prop of Menu
@@ -492,8 +494,16 @@ Sidebar.children: a node's children are its `children`
 Sidebar.asChild: clones a child element, and a document has none
 Sidebar.id: ids in the page belong to the host
 Sidebar.trigger.children: a node's children are its `children`
+Sidebar.header.children: a node's children are its `children`
+Sidebar.header.asChild: clones a child element, and a document has none
+Sidebar.content.children: a node's children are its `children`
+Sidebar.content.asChild: clones a child element, and a document has none
+Sidebar.footer.children: a node's children are its `children`
+Sidebar.footer.asChild: clones a child element, and a document has none
 Sidebar.group.children: a node's children are its `children`
 Sidebar.group.asChild: clones a child element, and a document has none
+Sidebar.groupLabel.children: a node's children are its `children`
+Sidebar.groupLabel.asChild: clones a child element, and a document has none
 Sidebar.item.icon: a mark the component draws: a document carries no icons
 Sidebar.item.children: a node's children are its `children`
 Sidebar.item.asChild: clones a child element, and a document has none

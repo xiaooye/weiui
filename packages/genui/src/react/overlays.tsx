@@ -7,6 +7,7 @@
  */
 
 import type { ReactNode } from "react";
+import type { CollectedItem } from "../instances";
 import {
   type Adapter,
   Contents,
@@ -95,6 +96,14 @@ function placedContent(name: string): Adapter {
   };
 }
 
+/**
+ * One node among the items a menu's content draws: keyed, where a Fragment's children would be
+ * flattened into MenuContent's numbering, and lose the key.
+ */
+function Place({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}
+
 export const overlayAdapters: Readonly<Record<string, Adapter>> = {
   Dialog: root("Dialog", true),
   "Dialog.trigger": trigger("DialogTrigger"),
@@ -117,32 +126,47 @@ export const overlayAdapters: Readonly<Record<string, Adapter>> = {
   Menu: root("Menu"),
   "Menu.trigger": trigger("MenuTrigger"),
   "Menu.content": {
-    uses: ["MenuContent", "MenuItem"],
-    collects: ["item"],
-    render: ({ C, props, attrs, node, children, items, fireItem, container }) => {
+    uses: ["MenuContent", "MenuItem", "MenuGroup"],
+    collects: ["item", "group"],
+    groups: { group: "item" },
+    render: ({ C, props, attrs, node, children, items, fireItem, contentOf, container }) => {
       const Content = open(C.MenuContent);
       const Item = open(C.MenuItem);
-      // MenuContent numbers the MenuItem elements among its own children, so an item is drawn
-      // here, from its node, in its place; a separator or label renders as any node does.
+      const Group = open(C.MenuGroup);
+      // MenuContent numbers the MenuItem elements among its own children and in its MenuGroup
+      // elements, so an item and a group are drawn here, from their nodes, in their place; a
+      // separator or label renders as any node does.
       const drawn: readonly ReactNode[] = Array.isArray(children) ? children : [];
+      const draw = (item: CollectedItem) => (
+        <Item
+          key={item.key}
+          {...item.props}
+          {...itemAttrs(item)}
+          onSelect={() => fireItem(item, "press")}
+        >
+          {item.text}
+        </Item>
+      );
       const all = items("item");
+      const groups = items("group");
       return (
         <Content {...props} {...inlineIn(container)} {...attrs}>
           {(typeof node.children === "string" ? [] : node.children).flatMap<ReactNode>(
             (id, index) => {
               const own = all.filter((item) => item.id === id);
-              return own.length === 0
-                ? [drawn[index]]
-                : own.map((item) => (
-                    <Item
-                      key={item.key}
-                      {...item.props}
-                      {...itemAttrs(item)}
-                      onSelect={() => fireItem(item, "press")}
-                    >
-                      {item.text}
-                    </Item>
-                  ));
+              const grouped = groups.filter((group) => group.id === id);
+              if (own.length > 0) return own.map(draw);
+              if (grouped.length === 0) return [drawn[index]];
+              return grouped.map((group) => (
+                <Group key={group.key} {...group.props} {...itemAttrs(group)}>
+                  {group.children.flatMap<ReactNode>((child) => {
+                    const inner = group.items.filter((item) => item.id === child);
+                    return inner.length > 0
+                      ? inner.map(draw)
+                      : [<Place key={child}>{contentOf({ ...group, children: [child] })}</Place>];
+                  })}
+                </Group>
+              ));
             },
           )}
         </Content>
@@ -152,4 +176,5 @@ export const overlayAdapters: Readonly<Record<string, Adapter>> = {
   "Menu.item": collected,
   "Menu.separator": plain("MenuSeparator", false),
   "Menu.label": plain("MenuLabel"),
+  "Menu.group": collected,
 };

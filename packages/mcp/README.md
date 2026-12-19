@@ -61,6 +61,11 @@ removes it all). A length is written two ways only: a whole number of spacing un
 unit is `--wui-spacing-1`, 4px by default), or a percentage, `"0%"`–`"100%"`; never px or CSS.
 `export_design` writes it as each runtime's inline style.
 
+The `replace` command turns a node into another component where it is (a Stack into a Grid, the
+root into another container): its id, its children or text, its place and its slot stay, and the
+changes report it as `replaced`. It is refused, with the components the node could become, when
+its parent does not take the new one or the new one does not take what the node holds.
+
 Resources: `weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`,
 `weiui://docs/tokens` and `weiui://docs/components/{name}` serve the same files as `weiui docs`.
 

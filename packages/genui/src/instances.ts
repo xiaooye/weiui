@@ -317,15 +317,20 @@ export interface CollectedItem {
   readonly props: Readonly<Record<string, JsonValue>>;
   readonly text?: string;
   readonly children: readonly string[];
-  /** Items of the same part in it: a tree's branch. */
+  /** The items in it: of the same part (a tree's branch), or of the part it holds (a menu group's). */
   readonly items: readonly CollectedItem[];
 }
 
 /**
  * The instances of `component` (a part) directly in `instance`, a repeat's included, each with the
- * items of the same part in it. One that is loading or failed is left out: it is no item yet.
+ * items of `inner` in it: of the same part by default (a tree's branch), or of the part a group
+ * holds (a menu group's items). One that is loading or failed is left out: it is no item yet.
  */
-export function collectItems(instance: Instance, component: string): CollectedItem[] {
+export function collectItems(
+  instance: Instance,
+  component: string,
+  inner: string = component,
+): CollectedItem[] {
   const out: CollectedItem[] = [];
   for (const child of instance.children) {
     const { node, resolved } = child;
@@ -337,7 +342,7 @@ export function collectItems(instance: Instance, component: string): CollectedIt
       props: resolved.props,
       ...(resolved.text === undefined ? {} : { text: resolved.text }),
       children: typeof node.children === "string" ? [] : node.children,
-      items: collectItems(child, component),
+      items: collectItems(child, inner),
     });
   }
   return out;

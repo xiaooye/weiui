@@ -113,10 +113,40 @@ export function kitExample(framework: CliFramework): string {
     .join("\n");
 }
 
+/**
+ * The MCP server's tools, each with what it is for (empty: its name says it), in the order the kit
+ * names them. A test holds the names to the tools the server registers: one it adds or drops
+ * fails until it is here.
+ */
+export const KIT_TOOLS: Readonly<Record<"code" | "design", Readonly<Record<string, string>>>> = {
+  code: {
+    search_components: "find by need",
+    list_components: "every component, by category",
+    get_component: "parts, options, example",
+    get_example: "",
+    get_tokens: "",
+    get_diagnostic: "a WUI code",
+    get_migration: "old name to new",
+    check_usage: "lint your files",
+  },
+  design: {
+    start_design: "a new Composer design file, blank or from a template",
+    describe_design: "what a design may hold",
+    read_design: "",
+    edit_design: "change it with commands",
+    export_design: "its code for a runtime",
+  },
+};
+
+const toolList = (tools: Readonly<Record<string, string>>) =>
+  Object.entries(tools)
+    .map(([name, use]) => (use ? `\`${name}\` (${use})` : `\`${name}\``))
+    .join(", ");
+
 const lookup = (framework: CliFramework): string[] => [
   `This project uses WeiUI (\`${packageFor(framework)}\`). Do not guess a component, a part or a prop: look it up.`,
   "",
-  `- MCP server \`weiui\` (\`npx -y ${mcpPackageName}\`), if connected: \`search_components\` (find by need), \`get_component\` (parts, options, example), \`get_example\`, \`get_tokens\`, \`get_diagnostic\` (a WUI code), \`get_migration\` (old name to new), \`check_usage\` (lint your files).`,
+  `- MCP server \`weiui\` (\`npx -y ${mcpPackageName}\`), if connected: ${toolList(KIT_TOOLS.code)}. Designs (a JSON file the Composer opens): ${toolList(KIT_TOOLS.design)}.`,
   "- Without MCP: `npx weiui describe <Name>`, `npx weiui docs <Name>` (offline page), `npx weiui list`, `npx weiui docs diagnostics`, `npx weiui docs tokens`.",
 ];
 

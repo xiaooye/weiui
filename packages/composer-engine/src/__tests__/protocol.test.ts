@@ -256,15 +256,14 @@ describe("diff", () => {
     });
   });
 
-  it("reports a node that became another component as removed and added", () => {
+  it("reports a node that became another component as replaced, the same node", () => {
     const next = structuredClone(before);
     const node = next.nodes.find((item) => item.id === "save");
     if (node) {
       node.component = "Badge";
     }
     expect(diff(before, next)).toEqual([
-      { type: "removed", id: "save", component: "Button" },
-      { type: "added", id: "save", component: "Badge", parent: "root", index: 3 },
+      { type: "replaced", id: "save", before: "Button", after: "Badge" },
     ]);
   });
 });
@@ -393,6 +392,7 @@ describe("describe", () => {
       "move",
       "prop",
       "remove",
+      "replace",
       "text",
       "unwrap",
       "wrap",
@@ -568,5 +568,113 @@ describe("malformed commands", () => {
       path: "commands.0.id",
       message: expect.stringContaining("ghost"),
     });
+  });
+});
+
+describe("replace through apply", () => {
+  const find = (doc: Document, id: string) => doc.nodes.find((node) => node.id === id);
+  const boxed = () =>
+    applied(start(), [
+      insert("Stack", at("root", 4), "box", { props: { direction: "row", gap: 2 } }),
+      insert("Badge", at("box", 0), "tag"),
+      insert("Badge", at("box", 1), "other"),
+      {
+        type: "layout",
+        id: "box",
+        layout: { width: "fill", padding: 2, justify: "between" },
+      },
+    ]).editor;
+
+  it("turns a stack into a grid in place: the same id, children, place; one step of the history", () => {
+    const state = boxed();
+    const result = applied(state, [{ type: "replace", id: "box", component: "Grid" }]);
+    const doc = result.editor.doc;
+    const grid = find(doc, "box");
+    expect(grid?.component).toBe("Grid");
+    expect(grid?.children).toEqual(["tag", "other"]);
+    expect(find(doc, "root")?.children).toEqual(["title", "detail", "updates", "save", "box"]);
+    // Left out, the props the grid has too are kept; direction is not one of them.
+    expect(grid?.props).toEqual({ gap: 2 });
+    // A grid's children sit in cells: "between" goes, as after a move.
+    expect(grid?.layout).toEqual({ width: "fill", padding: 2 });
+    expect(result.editor.past).toHaveLength(state.past.length + 1);
+    expect(result.changes).toEqual([
+      { type: "replaced", id: "box", before: "Stack", after: "Grid" },
+      { type: "prop", id: "box", key: "direction", before: "row" },
+      {
+        type: "layout",
+        id: "box",
+        before: { width: "fill", padding: 2, justify: "between" },
+        after: { width: "fill", padding: 2 },
+      },
+    ]);
+    const undone = applied(result.editor, [{ type: "undo" }]);
+    expect(undone.editor.doc).toEqual(state.doc);
+    expect(undone.changes).toContainEqual({
+      type: "replaced",
+      id: "box",
+      before: "Grid",
+      after: "Stack",
+    });
+    expect(applied(undone.editor, [{ type: "redo" }]).editor.doc).toEqual(doc);
+  });
+
+  it("writes the props given, and leaves the children what the new container refuses of their layout", () => {
+    const grid = applied(boxed(), [
+      { type: "replace", id: "box", component: "Grid", props: { columns: 3 } },
+      { type: "layout", id: "tag", layout: { span: { columns: 2 } } },
+    ]).editor;
+    expect(find(grid.doc, "box")?.props).toEqual({ columns: 3 });
+    const back = applied(grid, [
+      { type: "replace", id: "box", component: "Stack", props: { direction: "row" } },
+    ]);
+    expect(find(back.editor.doc, "tag")?.layout).toBeUndefined();
+    expect(back.changes).toContainEqual({
+      type: "layout",
+      id: "tag",
+      before: { span: { columns: 2 } },
+    });
+  });
+
+  it("replaces the root with another container, and nothing changes for the same component", () => {
+    const state = start();
+    const result = applied(state, [{ type: "replace", id: "root", component: "Grid" }]);
+    expect(result.editor.doc.root).toBe("root");
+    expect(find(result.editor.doc, "root")?.component).toBe("Grid");
+    expect(find(result.editor.doc, "root")?.children).toEqual(find(state.doc, "root")?.children);
+    const same = applied(state, [{ type: "replace", id: "root", component: "Stack" }]);
+    expect(same.changes).toEqual([]);
+    expect(same.editor.doc).toBe(state.doc);
+  });
+
+  it("refuses what would not hold, with the components it could become", () => {
+    const state = applied(start(), [
+      insert("Alert", at("root", 0), "note"),
+      insert("Button", at("note", 0), "act"),
+      insert("Stack", at("root", 1), "box"),
+      insert("Badge", at("box", 0), "tag"),
+    ]).editor;
+    const root = refused(state, [{ type: "replace", id: "root", component: "Button" }]).issues[0];
+    expect(root).toMatchObject({ path: "commands.0.component", nodeId: "root" });
+    expect(root?.message).toMatch(/root is a container/);
+    expect(root?.allowed).toContain("Grid");
+    expect(root?.allowed).not.toContain("Button");
+    const text = refused(state, [{ type: "replace", id: "title", component: "Stack" }]).issues[0];
+    expect(text?.message).toMatch(/holds no text/);
+    expect(text?.allowed).toContain("Text");
+    const kids = refused(state, [{ type: "replace", id: "box", component: "Divider" }]).issues[0];
+    expect(kids?.message).toMatch(/holds no child nodes/);
+    const slot = refused(state, [{ type: "replace", id: "act", component: "Stack" }]).issues[0];
+    expect(slot).toMatchObject({ path: "commands.0.component", nodeId: "act" });
+    expect(slot?.allowed).toContain("Button");
+    expect(
+      refused(state, [{ type: "replace", id: "box", component: "Nothing" }]).issues[0],
+    ).toMatchObject({ path: "commands.0.component" });
+    expect(
+      refused(state, [{ type: "replace", id: "box", component: "Grid", at: 1 }]).issues[0],
+    ).toMatchObject({ path: "commands.0.at" });
+    expect(
+      refused(state, [{ type: "replace", id: "box", component: "Grid", props: 3 }]).issues[0],
+    ).toMatchObject({ path: "commands.0.props" });
   });
 });

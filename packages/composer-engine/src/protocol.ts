@@ -1,5 +1,11 @@
 import { canonicalJson } from "@weiui/genui";
-import { boxlessReason, type GenLayout } from "@weiui/genui/layout";
+import {
+  boxlessReason,
+  type GenLayout,
+  LAYOUT_MAX_LAYER,
+  LAYOUT_MAX_SPAN,
+  LAYOUT_MAX_UNITS,
+} from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -50,6 +56,11 @@ export interface Refused {
 export type Change =
   | { type: "added"; id: string; component: Component; parent?: string; index?: number }
   | { type: "removed"; id: string; component: Component }
+  /**
+   * The same node, another component now (a `replace`): its prop and layout changes follow as
+   * their own entries.
+   */
+  | { type: "replaced"; id: string; before: Component; after: Component }
   /** `slot`: the parent's slot it fills now, when it fills one. */
   | { type: "moved"; id: string; parent: string; index: number; from: string; slot?: string }
   | { type: "prop"; id: string; key: string; before?: Value; after?: Value }
@@ -93,6 +104,7 @@ const TYPES = [
   "remove",
   "wrap",
   "unwrap",
+  "replace",
   "text",
   "prop",
   "layout",
@@ -112,10 +124,11 @@ export const COMMANDS = {
   wrap: '{ "type": "wrap", "ids", "layout": "row" | "column" | "grid", "columns"?, "id"? }: puts sibling nodes, in document order, into a new Stack (row or column) or Grid where the first of them was; name it with id',
   unwrap:
     '{ "type": "unwrap", "id" }: the container\'s children take its place, in order, and the container goes',
+  replace:
+    '{ "type": "replace", "id", "component", "props"? }: the node becomes another component in place (a Stack into a Grid, a Button into a Link): its id, children or text, place and slot stay; props, when given, are its props (else it keeps those the new component has too); layout keys the new component does not take go. The root may become another container. Refused, with the components it could become, when its parent does not take the new one or the new one does not take its children or text',
   text: '{ "type": "text", "id", "value" }',
   prop: '{ "type": "prop", "id", "key", "value"? }: value is JSON of the field\'s type; without value the field goes back to its default',
-  layout:
-    '{ "type": "layout", "id", "layout": { …keys to set } | null }: the node\'s box; each key given is set, a key set to null is removed, layout null removes them all. width/height: "hug" (its content\'s size), "fill" (the space its parent gives that way) or L; minWidth, maxWidth, minHeight, maxHeight: L; align: start | center | end | stretch, itself across its parent\'s axis; span: { columns?, rows? }, 1-12 cells of its Grid parent; position: "absolute", out of flow, with inset { top?, bottom?, start?, end? } of L and layer 0-10; on a Stack or Grid only, padding (L or { top?, bottom?, start?, end? }), alignItems (children across its axis) and justify: start | center | end | between (children along it). A length L is written two ways only: a whole number of spacing units, 0-480 (one unit is --wui-spacing-1, 4px by default: 100 is 400px), or a whole percentage of the parent, "0%"-"100%"; never px, rem or CSS',
+  layout: `{ "type": "layout", "id", "layout": { …keys to set } | null }: the node's box; each key given is set, a key set to null is removed, layout null removes them all. width/height: "hug" (its content's size), "fill" (the space its parent gives that way) or L; minWidth, maxWidth, minHeight, maxHeight: L; align: start | center | end | stretch, itself across its parent's axis; span: { columns?, rows? }, 1-${LAYOUT_MAX_SPAN} cells of its Grid parent; position: "absolute", out of flow, with inset { top?, bottom?, start?, end? } of L and layer 0-${LAYOUT_MAX_LAYER}; on a Stack or Grid only, padding (L or { top?, bottom?, start?, end? }), alignItems (children across its axis) and justify: start | center | end | between (children along it). A length L is written two ways only: a whole number of spacing units, 0-${LAYOUT_MAX_UNITS} (one unit is --wui-spacing-1, 4px by default: 100 is 400px), or a whole percentage of the parent, "0%"-"100%"; never px, rem or CSS`,
   load: '{ "type": "load", "doc" }: replaces the whole document',
 } as const;
 
@@ -140,6 +153,22 @@ function readCommand(raw: unknown): Command | Issue {
   if (type === "undo" || type === "redo") issue = known([]);
   else if (type === "select" || type === "remove") issue = known(["id"]) ?? needId();
   else if (type === "unwrap") issue = known(["id"]) ?? needId();
+  else if (type === "replace")
+    issue =
+      known(["id", "component", "props"]) ??
+      needId() ??
+      (typeof raw.component === "string"
+        ? undefined
+        : failure("component", "component is a name.", "Give a component of the catalog.", {
+            allowed: components,
+          })) ??
+      (raw.props === undefined || (isRecord(raw.props) && Object.values(raw.props).every(isValue))
+        ? undefined
+        : failure(
+            "props",
+            "props holds booleans, strings, numbers and lists of them.",
+            "Leave props out to keep those the new component has too.",
+          ));
   else if (type === "move") issue = known(["id", "at"]) ?? needId() ?? needAt();
   else if (type === "wrap")
     issue =
@@ -360,7 +389,8 @@ export function diff(before: Document, after: Document): Change[] {
   }
   const old = new Map(before.nodes.map((node) => [node.id, node]));
   const now = new Map(after.nodes.map((node) => [node.id, node]));
-  const same = (id: string) => old.get(id)?.component === now.get(id)?.component;
+  // A node of the same id is the same node, of another component too (a `replace`).
+  const same = (id: string) => old.has(id) && now.has(id);
   const oldParent = new Map<string, string>();
   for (const node of before.nodes) for (const id of childrenOf(node)) oldParent.set(id, node.id);
   // A node that changed slot under the same parent moved too.
@@ -383,7 +413,7 @@ export function diff(before: Document, after: Document): Change[] {
     const parent = parentOf(after, node.id);
     const index = parent ? childrenOf(parent).indexOf(node.id) : undefined;
     const previous = old.get(node.id);
-    if (!previous || !same(node.id)) {
+    if (!previous) {
       changes.push({
         type: "added",
         id: node.id,
@@ -392,6 +422,13 @@ export function diff(before: Document, after: Document): Change[] {
       });
       continue;
     }
+    if (previous.component !== node.component)
+      changes.push({
+        type: "replaced",
+        id: node.id,
+        before: previous.component,
+        after: node.component,
+      });
     if (parent && index !== undefined && moved.has(node.id))
       changes.push({
         type: "moved",

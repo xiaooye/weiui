@@ -985,6 +985,12 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
         return format(kinds.text, { id: change.id, before: change.before, after: change.after });
       case "layout":
         return format(kinds.layout, { id: change.id });
+      case "replaced":
+        return format(kinds.replaced, {
+          id: change.id,
+          before: change.before,
+          after: change.after,
+        });
       default:
         return format(kinds.document, {
           key: change.key,

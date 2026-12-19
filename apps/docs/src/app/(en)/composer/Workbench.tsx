@@ -711,7 +711,6 @@ export function Workbench({
             commit={commit}
             wrap={wrap}
             unwrap={unwrap}
-            notify={notify}
           />
         )}
         <Canvas

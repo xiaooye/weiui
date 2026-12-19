@@ -797,6 +797,11 @@ export const render = {
     marker: "label",
     export: "MenuLabel",
   },
+  "Menu.group": {
+    family: "Menu",
+    marker: "group",
+    export: "MenuGroup",
+  },
   Spacer: {
     family: "Spacer",
     export: "Spacer",
@@ -932,10 +937,30 @@ export const render = {
     marker: "trigger",
     export: "SidebarTrigger",
   },
+  "Sidebar.header": {
+    family: "Sidebar",
+    marker: "header",
+    export: "SidebarHeader",
+  },
+  "Sidebar.content": {
+    family: "Sidebar",
+    marker: "content",
+    export: "SidebarContent",
+  },
+  "Sidebar.footer": {
+    family: "Sidebar",
+    marker: "footer",
+    export: "SidebarFooter",
+  },
   "Sidebar.group": {
     family: "Sidebar",
     marker: "group",
     export: "SidebarGroup",
+  },
+  "Sidebar.groupLabel": {
+    family: "Sidebar",
+    marker: "groupLabel",
+    export: "SidebarGroupLabel",
   },
   "Sidebar.item": {
     family: "Sidebar",

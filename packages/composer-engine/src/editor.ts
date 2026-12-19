@@ -1,5 +1,5 @@
 import { canonicalJson, isValidId } from "@weiui/genui";
-import { type GenLayout, validateLayout } from "@weiui/genui/layout";
+import { type GenLayout, LAYOUT_KEYS, validateLayout } from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -70,6 +70,18 @@ export type Command =
     }
   /** The container's children take its place, in order, and the container goes. */
   | { type: "unwrap"; id: string }
+  /**
+   * The node becomes another component where it is: its id, its children (or text), its place
+   * and its slot stay. Its props become `props`, over the new component's required ones; left
+   * out, it keeps those of its props the new component has too. What of its layout the new
+   * component does not take goes, as after a move.
+   */
+  | {
+      type: "replace";
+      id: string;
+      component: Component;
+      props?: Readonly<Record<string, Value>>;
+    }
   | { type: "text"; id: string; value: string }
   | { type: "prop"; id: string; key: string; value?: Value }
   /** Sets each key `layout` gives and removes each `null` one; `null` for all of it removes it. */
@@ -80,24 +92,6 @@ export type Command =
 
 /** What a `layout` command writes over a node's layout: a key's value, or `null` to remove it. */
 export type LayoutPatch = { readonly [Key in keyof GenLayout]?: GenLayout[Key] | null };
-
-/** Every key a layout has: the compiler keeps it to `GenLayout`'s. */
-export const LAYOUT_KEYS = Object.keys({
-  width: 1,
-  height: 1,
-  minWidth: 1,
-  maxWidth: 1,
-  minHeight: 1,
-  maxHeight: 1,
-  align: 1,
-  span: 1,
-  position: 1,
-  inset: 1,
-  layer: 1,
-  padding: 1,
-  alignItems: 1,
-  justify: 1,
-} satisfies Record<keyof GenLayout, 1>) as readonly (keyof GenLayout)[];
 
 /** A layout with `patch` written over it; `undefined` when nothing is left. */
 export function patchLayout(
@@ -157,7 +151,9 @@ function layouting(doc: Document, node: DesignNode, patch: unknown): Issue | und
       "layout is the keys to set, or null to remove the layout.",
       'Write { "width": "fill" }; a key set to null is removed.',
     );
-  const unknown = Object.keys(patch).find((key) => !(LAYOUT_KEYS as string[]).includes(key));
+  const unknown = Object.keys(patch).find(
+    (key) => !(LAYOUT_KEYS as readonly string[]).includes(key),
+  );
   if (unknown !== undefined)
     return issue(
       `layout.${unknown.slice(0, 40)}`,
@@ -503,6 +499,112 @@ function unwrapping(doc: Document, node: DesignNode): Issue | undefined {
   return lost ? needed(doc, node) : undefined;
 }
 
+/** The components that a node holding these children and this text may become where it is. */
+function replacements(doc: Document, node: DesignNode): Component[] {
+  const parent = parentOf(doc, node.id);
+  const kids = childrenOf(node).flatMap((id) => doc.nodes.find((item) => item.id === id) ?? []);
+  const text = typeof node.children === "string" && node.children !== "";
+  return components.filter(
+    (name) =>
+      (parent
+        ? takes(parent.component, name) && slotFor(parent.component, name) === node.slot
+        : isContainer(name) && !catalog[name].part) &&
+      (!text || holdsText(name)) &&
+      (!kids.length || isContainer(name)) &&
+      (catalog[name].children !== "node" || kids.length === 1) &&
+      kids.every(
+        (kid) => takes(name, kid.component) && slotFor(name, kid.component) === kid.slot,
+      ) &&
+      (catalog[name].requires ?? []).every((part) => kids.some((kid) => kid.component === part)),
+  );
+}
+
+/** Why the node cannot become `component` where it is, with what it could become instead. */
+function replacing(
+  doc: Document,
+  node: DesignNode,
+  command: Extract<Command, { type: "replace" }>,
+): Issue | undefined {
+  const { component } = command;
+  if (!isComponent(component))
+    return problem(
+      "component",
+      `"${component}" is not in the design catalog.`,
+      "Use a component of the catalog.",
+      node.id,
+      components,
+    );
+  if (component === node.component) return;
+  const refuse = (message: string, hint: string) =>
+    problem("component", message, hint, node.id, replacements(doc, node));
+  const entry = catalog[component];
+  const parent = parentOf(doc, node.id);
+  if (!parent && (!isContainer(component) || entry.part))
+    return refuse(
+      `The root is a container, not ${component}.`,
+      "Use one of these, or replace a node under the root.",
+    );
+  if (parent) {
+    if (!takes(parent.component, component))
+      return refuse(
+        `${parent.component} "${parent.id}" does not hold ${component}.`,
+        "Use one of these, or move the node to a parent that takes it first.",
+      );
+    const slot = slotFor(parent.component, component);
+    if (slot !== node.slot)
+      return refuse(
+        `${component} would fill ${slot === undefined ? "no slot" : `the "${slot}" slot`} of ${parent.component} "${parent.id}", where "${node.id}" fills ${node.slot === undefined ? "none" : `"${node.slot}"`}.`,
+        "A node keeps its slot: use one of these.",
+      );
+    const others = childrenOf(parent).filter(
+      (child) =>
+        child !== node.id &&
+        doc.nodes.some((each) => each.id === child && each.component === node.component),
+    );
+    if (catalog[parent.component].requires?.includes(node.component) && !others.length)
+      return refuse(
+        `${parent.component} "${parent.id}" needs a ${node.component}: it is what names it.`,
+        `Keep "${node.id}" a ${node.component}, or add another first.`,
+      );
+  }
+  const kids = childrenOf(node).flatMap((id) => doc.nodes.find((item) => item.id === id) ?? []);
+  if (typeof node.children === "string" && node.children !== "" && !holdsText(component))
+    return refuse(
+      `${component} holds no text, and "${node.id}" holds "${node.children.slice(0, 40)}".`,
+      'Clear its text first ({ "type": "text", "value": "" }), or use one of these.',
+    );
+  if (kids.length && !isContainer(component))
+    return refuse(
+      `${component} holds no child nodes, and "${node.id}" holds ${kids.length}.`,
+      "Move or remove its children first, or use one of these.",
+    );
+  if (entry.children === "node" && kids.length !== 1)
+    return refuse(
+      `${component} holds exactly one node, and "${node.id}" holds ${kids.length}.`,
+      "Leave it one child first, or use one of these.",
+    );
+  for (const kid of kids) {
+    if (!takes(component, kid.component))
+      return refuse(
+        `${component} does not hold ${kid.component} "${kid.id}".`,
+        `Move "${kid.id}" out first, or use one of these.`,
+      );
+    const slot = slotFor(component, kid.component);
+    if (slot !== kid.slot)
+      return refuse(
+        `In ${component}, ${kid.component} "${kid.id}" would fill ${slot === undefined ? "no slot" : `the "${slot}" slot`}, not ${kid.slot === undefined ? "none" : `"${kid.slot}"`}.`,
+        `Move "${kid.id}" out first, or use one of these.`,
+      );
+  }
+  const missing = entry.requires?.find((part) => !kids.some((kid) => kid.component === part));
+  if (missing)
+    return refuse(
+      `${component} needs a ${missing} among its children: it is what names it.`,
+      `Add a ${missing} to "${node.id}" first, or use one of these.`,
+    );
+  return;
+}
+
 /** Why `edit` leaves the document as it is for this command; nothing when it applies or
  * changes nothing. `path` is relative to the command. Values are checked when it is applied. */
 export function refuse(doc: Document, command: Command): Issue | undefined {
@@ -543,6 +645,7 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
   if (!node)
     return problem("id", `"${command.id}" is not a node.`, "Read the document for its ids.");
   if (command.type === "unwrap") return unwrapping(doc, node);
+  if (command.type === "replace") return replacing(doc, node, command);
   if (command.type === "move") {
     const at = placement(doc, command.at, node.id);
     if (at === "same") return;
@@ -719,6 +822,48 @@ function slotted(node: DesignNode, parent: Component): DesignNode {
   return slot === undefined ? rest : { ...rest, slot };
 }
 
+/** The node as `replace` leaves it, the command allowed. */
+function replacedNode(
+  doc: Document,
+  node: DesignNode,
+  command: Extract<Command, { type: "replace" }>,
+): DesignNode {
+  const { component } = command;
+  const { fields, flow } = catalog[component];
+  const made = makeNode(node.id, component, doc.locale === "zh" ? "zh" : "en");
+  // What the new component needs to be valid, under what is written or kept.
+  const props: Record<string, Value> = {};
+  for (const field of fields) {
+    const value = made.props?.[field.key];
+    if (field.required && value !== undefined) props[field.key] = value;
+  }
+  if (command.props) Object.assign(props, command.props);
+  else
+    for (const field of fields) {
+      const value = node.props?.[field.key];
+      if (value !== undefined) props[field.key] = value;
+    }
+  // Its children stay, or its text; a node that held neither takes the new component's own.
+  const children =
+    Array.isArray(node.children) && isContainer(component)
+      ? node.children
+      : typeof node.children === "string" && holdsText(component)
+        ? node.children
+        : made.children;
+  const { props: _props, children: _children, layout: _layout, ...rest } = node;
+  const next: DesignNode = { ...rest, component };
+  if (Object.keys(props).length) next.props = props;
+  if (children !== undefined) next.children = children;
+  if (!node.layout) return next;
+  // What the new component takes of its layout, where it is, by GenUI's own rules.
+  const { layout } = validateLayout(node.layout, {
+    component,
+    ...(flow ? { container: flow } : {}),
+    parent: flowIn(parentOf(doc, node.id)).flow,
+  });
+  return withLayout(next, layout);
+}
+
 export function edit(state: Editor, command: Command): Editor {
   const { doc, selected, past, future } = state;
   const current = { doc, selected };
@@ -833,6 +978,12 @@ export function edit(state: Editor, command: Command): Editor {
     const children = childrenOf(parent).flatMap((child) => (child === node.id ? held : [child]));
     nodes.set(parent.id, { ...parent, children });
     return result(held[0] ?? parent.id);
+  }
+  if (command.type === "replace") {
+    const replaced = replacedNode(doc, node, command);
+    if (canonicalJson(replaced) === canonicalJson(node)) return state;
+    nodes.set(node.id, replaced);
+    return result(node.id);
   }
   if (command.type === "move" || command.type === "remove") {
     const parent = parentOf(doc, node.id);

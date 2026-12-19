@@ -110,6 +110,11 @@ export interface Adapter {
    * plan and passed as `items`, and their own nodes render nothing.
    */
   readonly collects?: readonly string[];
+  /**
+   * For a collected part that groups items of another (a menu's group, its items), by part: the
+   * part its `items` are. @default the same part (a tree's branch)
+   */
+  readonly groups?: Readonly<Record<string, string>>;
   readonly render: ComponentType<AdapterProps>;
   /**
    * The component submits by itself (a prompt box, a feedback form): its adapter fires `submit`

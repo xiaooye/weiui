@@ -73,7 +73,11 @@ export const navigationAdapters: Readonly<Record<string, Adapter>> = {
   "BottomNav.item": pressable("BottomNavItem", false),
   Sidebar: owning("Sidebar", "collapsed", "onCollapsedChange"),
   "Sidebar.trigger": plain("SidebarTrigger", false),
+  "Sidebar.header": plain("SidebarHeader"),
+  "Sidebar.content": plain("SidebarContent"),
+  "Sidebar.footer": plain("SidebarFooter"),
   "Sidebar.group": plain("SidebarGroup"),
+  "Sidebar.groupLabel": plain("SidebarGroupLabel"),
   "Sidebar.item": pressable("SidebarItem"),
   SidebarSubMenu: {
     uses: ["SidebarSubMenu"],

@@ -134,6 +134,8 @@ const pointer = (
         clientX: x,
         clientY: y,
         button: 0,
+        // The primary button is down from the press until its release, as a browser reports it.
+        buttons: type === "pointerdown" || type === "pointermove" ? 1 : 0,
         ...more,
       }),
     );
@@ -212,6 +214,38 @@ describe("resize handles", () => {
     pointer(window, "pointermove", 90, 200);
     pointer(window, "pointerup", 90, 200);
     expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("cancels on pointercancel and on a lost pointer capture, the element drawn as it was", () => {
+    const commit = setup();
+    const element = document.querySelector('.wc-design [data-genui-node="free"]') as HTMLElement;
+    const before = element.getAttribute("style");
+    for (const type of ["pointercancel", "lostpointercapture"]) {
+      pointer(handle("End edge"), "pointerdown", 140, 45);
+      pointer(window, "pointermove", 200, 45);
+      expect(element.getAttribute("style")).not.toBe(before);
+      pointer(window, type, 200, 45);
+      expect(document.querySelector(".wc-readout")).toBeNull();
+      expect(element.getAttribute("style")).toBe(before);
+      // Nothing follows the pointer after it.
+      pointer(window, "pointermove", 260, 45);
+      pointer(window, "pointerup", 260, 45);
+      expect(element.getAttribute("style")).toBe(before);
+    }
+    expect(commit).not.toHaveBeenCalled();
+  });
+
+  it("ends a drag whose release never reached the page where the pointer last was", () => {
+    const commit = setup();
+    pointer(handle("End edge"), "pointerdown", 140, 45);
+    pointer(window, "pointermove", 181, 45);
+    // The button let go outside the page: the next move comes with no button down.
+    pointer(window, "pointermove", 400, 45, { buttons: 0 });
+    expect(document.querySelector(".wc-readout")).toBeNull();
+    expect(layoutOf(commit)).toEqual([{ type: "layout", id: "free", layout: { width: 35 } }]);
+    pointer(window, "pointermove", 500, 45);
+    pointer(window, "pointerup", 500, 45);
+    expect(commit).toHaveBeenCalledTimes(1);
   });
 
   it("resizes from the keyboard: a step, four with Shift, Home hugs and End fills", () => {
@@ -353,6 +387,28 @@ describe("freely placed nodes", () => {
       { type: "layout", id: "free", layout: { inset: { top: 5, start: 20 } } },
     ]);
     expect(commit.mock.calls[0]?.[1]).toMatchObject({ select: "free", refusal: "Not moved" });
+  });
+
+  it("are put back when the drag is cancelled, or committed when its release was missed", () => {
+    const commit = setup(["a"]);
+    const element = document.querySelector('.wc-design [data-genui-node="free"]') as HTMLElement;
+    const before = element.getAttribute("style");
+    pointer(overlay(), "pointerdown", 90, 45);
+    pointer(window, "pointermove", 150, 45);
+    pointer(window, "lostpointercapture", 150, 45);
+    expect(element.getAttribute("style")).toBe(before);
+    expect(document.querySelector(".wc-guide")).toBeNull();
+    pointer(overlay(), "pointerdown", 90, 45);
+    pointer(window, "pointermove", 150, 45);
+    pointer(window, "pointercancel", 150, 45);
+    expect(element.getAttribute("style")).toBe(before);
+    expect(commit).not.toHaveBeenCalled();
+    pointer(overlay(), "pointerdown", 90, 45);
+    pointer(window, "pointermove", 128, 45);
+    pointer(window, "pointermove", 300, 45, { buttons: 0 });
+    expect(layoutOf(commit)).toEqual([
+      { type: "layout", id: "free", layout: { inset: { top: 5, start: 20 } } },
+    ]);
   });
 
   it("are not moved by a press alone, which selects them", () => {
