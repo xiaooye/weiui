@@ -307,6 +307,76 @@ for (const fixture of TREES)
       expect(await tree(page, runtime, fixture)).toBe(reference);
     });
 
+/**
+ * An Input's prefix and suffix, in a real browser: in the group around the input, the prefix at its
+ * start and the suffix at its end, on the input's line, neither over it — and, beside React, each
+ * where React's is in the group, to 1px.
+ */
+const affixBoxes = async (page: Page, runtime: string) => {
+  await page.goto(`/${runtime}.html?fixture=input-affixes`);
+  await page.getByRole("textbox", { name: "Price" }).waitFor();
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0))),
+  );
+  return page.evaluate(() => {
+    const input = document.querySelector<HTMLElement>("input.wui-input");
+    const group = input?.closest<HTMLElement>('[data-part="group"]') ?? null;
+    const outer = group?.getBoundingClientRect();
+    const of = (node: Element | null | undefined) => {
+      if (!node || !outer || !group?.contains(node)) return null;
+      const box = node.getBoundingClientRect();
+      return { x: box.left - outer.left, y: box.top - outer.top, w: box.width, h: box.height };
+    };
+    return {
+      group: outer ? { w: outer.width, h: outer.height } : null,
+      prefix: of(document.querySelector(".wui-input-group__prefix")),
+      input: of(input),
+      suffix: of(document.querySelector(".wui-input-group__suffix")),
+    };
+  });
+};
+
+for (const runtime of RUNTIMES)
+  test(`${runtime} Input affixes: the prefix before the input and the suffix after it, in its group, on its line${runtime === "react" ? "" : ", where React's are"}`, async ({
+    page,
+  }) => {
+    const ours = await affixBoxes(page, runtime);
+    const { group, prefix, input, suffix } = ours;
+    expect(group, "the input's group").not.toBeNull();
+    expect(prefix, "the prefix in the group").not.toBeNull();
+    expect(suffix, "the suffix in the group").not.toBeNull();
+    if (!group || !prefix || !input || !suffix) return;
+    for (const [name, box] of [
+      ["prefix", prefix],
+      ["suffix", suffix],
+    ] as const) {
+      expect(box.w * box.h, `the ${name} takes room`).toBeGreaterThan(0);
+      // On the input's line: its middle within the input's height.
+      const middle = box.y + box.h / 2;
+      expect(
+        middle >= input.y && middle <= input.y + input.h,
+        `the ${name} is on the input's line`,
+      ).toBe(true);
+    }
+    expect(prefix.x + prefix.w, "the prefix ends where the input starts, or before").toBeLessThan(
+      input.x + TOLERANCE,
+    );
+    expect(suffix.x, "the suffix starts where the input ends, or after").toBeGreaterThan(
+      input.x + input.w - TOLERANCE,
+    );
+    if (runtime === "react") return;
+    const reference = await affixBoxes(page, "react");
+    const off: string[] = [];
+    for (const name of ["group", "prefix", "input", "suffix"] as const) {
+      const a = ours[name] as Record<string, number> | null;
+      const b = reference[name] as Record<string, number> | null;
+      for (const key of Object.keys(b ?? {}))
+        if (!a || !b || Math.abs((a[key] as number) - (b[key] as number)) > TOLERANCE)
+          off.push(`${name} ${key}: ${a?.[key]?.toFixed(1)} (React ${b?.[key]?.toFixed(1)})`);
+    }
+    expect(off, `${runtime} Input affixes against React`).toEqual([]);
+  });
+
 /** A Breadcrumb's separators with nothing given for them: what each runtime draws by default. */
 for (const runtime of RUNTIMES)
   test(`${runtime} Breadcrumb separator: by default "/", hidden from the accessibility tree and out of every name`, async ({

@@ -35,6 +35,30 @@ describe("upgrade tests: wiring", () => {
   });
 });
 
+describe("slots around a part's own element", () => {
+  // The blueprint's group (`input.ts`) is the element itself, as React, Vue and Svelte render
+  // `div.wui-input-group > [span.__prefix, input.wui-input, span.__suffix]`: with the `<input>` the
+  // markup prints, and without it.
+  it.each([
+    ["with the consumer's input", '<input aria-label="Price">'],
+    ["with the input the element makes", ""],
+  ])("an input's prefix and suffix go in its group, around the input (%s)", async (_, control) => {
+    const host = mount(
+      `<wui-input><span slot="prefix">$</span>${control}<span slot="suffix">USD</span></wui-input>`,
+    ).querySelector("wui-input") as HTMLElement;
+    await flush();
+    expect(host.classList.contains("wui-input-group"), host.outerHTML).toBe(true);
+    const order = Array.from(host.children).map((child) => `${child.localName}.${child.className}`);
+    expect(order, host.outerHTML).toEqual([
+      "span.wui-input-group__prefix",
+      "input.wui-input wui-input--with-addons",
+      "span.wui-input-group__suffix",
+    ]);
+    expect(host.querySelector(".wui-input-group__prefix")?.textContent).toBe("$");
+    expect(host.querySelector(".wui-input-group__suffix")?.textContent).toBe("USD");
+  });
+});
+
 describe("upgrade in place", () => {
   it("a panel shows before the element is defined, and is hidden by the upgrade, not removed", () => {
     const container = document.createElement("div");

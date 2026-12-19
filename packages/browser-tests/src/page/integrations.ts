@@ -116,6 +116,41 @@ const chart: readonly IntegrationScenario[] = [
       }
     },
   },
+  {
+    id: "brush-handles-are-targets",
+    title:
+      "Each brush handle is pressable across a target-sized square standing on its 8px bar's foot, not only on the bar",
+    fixture: "chart",
+    async run(t) {
+      await t.mount("chart");
+      const plot = t.getByRole("group", { name: "Visits" });
+      for (const handle of t.getAllByRole("slider", { within: plot })) {
+        handle.scrollIntoView({ block: "center", inline: "center" });
+        const bar = handle.querySelector("rect:not(.wui-chart__brush-hit)") as Element;
+        const box = bar.getBoundingClientRect();
+        const target = Number.parseFloat(
+          getComputedStyle(handle).getPropertyValue("--wui-size-target"),
+        );
+        // Just inside the square's corners and edges: either side of the bar, up from its foot.
+        const middle = box.left + box.width / 2;
+        const foot = box.bottom;
+        const side = target / 2 - 2;
+        for (const [x, y] of [
+          [middle - side, foot - 2],
+          [middle + side, foot - 2],
+          [middle - side, foot - target + 2],
+          [middle + side, foot - target + 2],
+          [middle, foot - target / 2],
+        ] as const) {
+          const hit = document.elementFromPoint(x, y);
+          expect.that(
+            hit !== null && handle.contains(hit),
+            `a press at ${Math.round(x - middle)}, ${Math.round(y - foot)} px from the bar's foot reaches the handle "${handle.getAttribute("aria-label")}"; it reaches ${hit?.outerHTML.slice(0, 80)}`,
+          );
+        }
+      }
+    },
+  },
 ];
 
 const cells = (row: Element) =>

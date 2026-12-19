@@ -494,6 +494,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
       <div
         ref={rootRef}
         className={cn("wui-editor", className)}
+        data-wui-component="editor"
         data-disabled={disabled ? "" : undefined}
         role="group"
         aria-label={name}

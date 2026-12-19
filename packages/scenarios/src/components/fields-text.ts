@@ -435,7 +435,48 @@ export const inputScenarios = defineScenarios("Input", [
       expect.text("0 / 20", true);
     },
   },
+  {
+    id: "affixes-in-the-group",
+    title:
+      "A prefix and a suffix are read on either side of the input, inside the input's group, and are not part of its name",
+    fixture: "input-affixes",
+    async run(t) {
+      await t.mount("input-affixes");
+      const price = textbox(t, "Price");
+      // The blueprint renders them in the group (Core's `data-part="group"`), beside the input:
+      // decorations of the control, not its label.
+      expect.name(price, "Price");
+      const group = price.closest('[data-part="group"]');
+      expect.that(group !== null && price.parentElement === group, "the input is in its group");
+      const prefix = textIn(group, "$");
+      const suffix = textIn(group, "USD");
+      expect.that(prefix !== null, 'the prefix "$" is in the input\'s group');
+      expect.that(suffix !== null, 'the suffix "USD" is in the input\'s group');
+      expect.text("$", true);
+      expect.text("USD", true);
+      const order = [prefix as Node, price, suffix as Node];
+      expect.that(
+        order.every(
+          (node, at) =>
+            at === 0 ||
+            ((order[at - 1] as Node).compareDocumentPosition(node) &
+              node.DOCUMENT_POSITION_FOLLOWING) !==
+              0,
+        ),
+        "in page order: the prefix, the input, the suffix",
+      );
+    },
+  },
 ]);
+
+/** The text node reading `text` inside `box`, if any. */
+function textIn(box: Element | null, text: string): Node | null {
+  if (box === null) return null;
+  const walker = box.ownerDocument.createTreeWalker(box, 4 /* text */);
+  for (let at = walker.nextNode(); at; at = walker.nextNode())
+    if ((at.nodeValue ?? "").trim() === text) return at;
+  return null;
+}
 
 /** Focuses the textarea `name` with a click. */
 async function focusTextarea(t: Driver, name: string) {

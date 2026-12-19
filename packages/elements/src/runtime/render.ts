@@ -292,7 +292,11 @@ function slotContent(x: X, name: string, own = false): Node[] {
   if (!path) return [];
   let box: Element | null = null;
   for (const m of path) {
-    box = m[2] ? n.o : s.m(n, m);
+    // The part's own element, as `own` finds it: the root's container is the element itself —
+    // not the root's own element before it renders (`o`), which may be another of its branches'
+    // (an input's group holds its prefix; the consumer's `<input>`, its own without one, holds
+    // nothing, and a prefix looked for in it was never found).
+    box = m[2] ? (n === s.r && CONTAINERS.test(m[0]) ? s.h : n.o) : s.m(n, m);
     if (box) break;
   }
   box ??= n.e;

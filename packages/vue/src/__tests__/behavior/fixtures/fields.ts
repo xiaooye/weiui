@@ -40,6 +40,12 @@ export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
       <InputNumber aria-label="Quantity" name="quantity" :min="1" :max="50" :step="1" :default-value="2" />
     </FormHarness>
   `),
+  "input-affixes": fixture(`
+    <Input aria-label="Price">
+      <template #prefix>$</template>
+      <template #suffix>USD</template>
+    </Input>
+  `),
   "input-number-affixes": fixture(`
     <InputNumber aria-label="Price" locale="en">
       <template #prefix>$</template>

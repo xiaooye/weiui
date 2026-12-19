@@ -115,6 +115,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   "text-native-attributes": [() => import("./fixtures/fields/TextNativeAttributes.svelte")],
   "field-control": [() => import("./fixtures/fields/FieldControl.svelte")],
   "input-number": [() => import("./fixtures/fields/InputNumber.svelte")],
+  "input-affixes": [() => import("./fixtures/fields/InputAffixes.svelte")],
   "input-number-affixes": [() => import("./fixtures/fields/InputNumberAffixes.svelte")],
   "input-number-disabled": [() => import("./fixtures/fields/InputNumberDisabled.svelte")],
   "input-otp": [() => import("./fixtures/fields/InputOTP.svelte")],

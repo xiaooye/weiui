@@ -46,6 +46,46 @@ const AXIS_TICK_STYLE = { fill: "var(--wui-color-muted-foreground)", fontSize: 1
 const GRID_STROKE = "var(--wui-color-border)";
 const BRUSH_STROKE = "var(--wui-color-primary)";
 
+/**
+ * A brush handle: Recharts' own drawing (an 8px bar with two grip lines), and around it a
+ * transparent square that is its hit area. The handle is a slider (`role="slider"`, the element
+ * Recharts renders around this), so it is a target like any other control: the square is
+ * --wui-size-target either way, centred across the bar and standing on its foot: it reaches up over
+ * the axis labels, never down onto the legend the chart draws right under the brush (chart.css;
+ * the 44 the attributes give is the default target, for an engine that does not size a rect from
+ * CSS — still placed so, as the move is a share of the square's own box).
+ */
+function BrushHandle({
+  x,
+  y,
+  width,
+  height,
+  stroke,
+}: {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  stroke?: string | undefined;
+}) {
+  const lineY = Math.floor(y + height / 2) - 1;
+  return (
+    <>
+      <rect
+        className="wui-chart__brush-hit"
+        x={x + width / 2}
+        y={y + height}
+        width={44}
+        height={44}
+        fill="transparent"
+      />
+      <rect x={x} y={y} width={width} height={height} fill={stroke} stroke="none" />
+      <line x1={x + 1} y1={lineY} x2={x + width - 1} y2={lineY} fill="none" stroke="#fff" />
+      <line x1={x + 1} y1={lineY + 2} x2={x + width - 1} y2={lineY + 2} fill="none" stroke="#fff" />
+    </>
+  );
+}
+
 /** Whether the reader asked for less motion: `false` on the server and until hydrated. */
 const usePrefersReducedMotion = () => useEnvironment("reducedMotion");
 
@@ -112,7 +152,7 @@ interface ChartWrapperProps {
 
 const ChartWrapper = forwardRef<HTMLDivElement, ChartWrapperProps>(
   ({ title, description, className, children, height = 300, dataTable }, ref) => (
-    <div ref={ref} className={cn("wui-chart", className)}>
+    <div ref={ref} className={cn("wui-chart", className)} data-wui-component="chart">
       {title && <div className="wui-chart__title">{title}</div>}
       {description && <div className="wui-chart__description">{description}</div>}
       <ResponsiveContainer width="100%" height={height}>
@@ -218,7 +258,7 @@ const EmptyShell = forwardRef<HTMLDivElement, EmptyShellProps>(
   ({ title, description, className, emptyState }, ref) => {
     const strings = useGroupStrings("chart", chartStrings);
     return (
-      <div ref={ref} className={cn("wui-chart", className)}>
+      <div ref={ref} className={cn("wui-chart", className)} data-wui-component="chart">
         {title && <div className="wui-chart__title">{title}</div>}
         {description && <div className="wui-chart__description">{description}</div>}
         {emptyState ?? <EmptyState title={strings.empty} description={strings.emptyDescription} />}
@@ -298,7 +338,13 @@ export const BarChart = forwardRef<HTMLDivElement, ChartProps>(
             />
           ))}
           {showBrush && (
-            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
           )}
         </ReBarChart>
       </ChartWrapper>
@@ -363,7 +409,13 @@ export const LineChart = forwardRef<HTMLDivElement, ChartProps>(
             />
           ))}
           {showBrush && (
-            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
           )}
         </ReLineChart>
       </ChartWrapper>
@@ -431,7 +483,13 @@ export const AreaChart = forwardRef<HTMLDivElement, ChartProps>(
             />
           ))}
           {showBrush && (
-            <Brush dataKey={xKey} height={24} stroke={BRUSH_STROKE} travellerWidth={8} />
+            <Brush
+              dataKey={xKey}
+              height={24}
+              stroke={BRUSH_STROKE}
+              travellerWidth={8}
+              traveller={BrushHandle}
+            />
           )}
         </ReAreaChart>
       </ChartWrapper>

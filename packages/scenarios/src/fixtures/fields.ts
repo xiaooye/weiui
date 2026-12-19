@@ -21,6 +21,8 @@ export const fieldsFixtureContracts = {
   "text-native-attributes":
     'Two text controls, each named by `aria-label`, limited the way each runtime writes the native attributes (Vue and Svelte take the plain HTML `maxlength` and `readonly` as they stand; React and the elements have no other spelling than `maxLength` and `readOnly`): an input "Zip" that is read-only and has a limit of 5 characters, holding "12345"; a textarea "Bio" with a limit of 40 characters, empty.',
   "input-number": `Inside ${FORM_HARNESS}. One number input named "Quantity" (by \`aria-label\`): minimum 1, maximum 50, step 1, starting at 2, \`name="quantity"\`, with its increment and decrement buttons.`,
+  "input-affixes":
+    'One text input named "Price" (by `aria-label`), empty, with the prefix "$" and the suffix "USD" (each the content of its slot).',
   "input-number-affixes":
     'One number input named "Price" (by `aria-label`), starting at 0, its locale `en`, with the prefix "$" and the suffix "USD" (each the content of its slot), and its increment and decrement buttons.',
   "input-number-disabled":

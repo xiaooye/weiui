@@ -71,11 +71,20 @@ function interactive(): Element[] {
       role !== undefined &&
       WIDGET_ROLES.has(role) &&
       element.closest("[data-wui-component]") !== null &&
-      isWeiui(element) &&
+      (isWeiui(element) || element.closest(INTEGRATIONS) !== null) &&
       visible(element)
     );
   });
 }
+
+/**
+ * React's ecosystem integrations: the library under each renders controls of its own, with its own
+ * classes and no WeiUI markup (the chart's brush handles, `role="slider"`; the editor's
+ * contenteditable textbox). The component places them, and the page writes nothing inside, so
+ * every control there is the component's and is measured.
+ */
+const INTEGRATIONS =
+  '[data-wui-component="chart"], [data-wui-component="editor"], [data-wui-component="data-table"]';
 
 /**
  * The boxes of `element`'s absolutely positioned `::before` / `::after`: WeiUI's hit areas that
