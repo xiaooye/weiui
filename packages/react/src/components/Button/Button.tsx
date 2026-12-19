@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 21465d8c171b75e5
+// @generated 69c0fe7a98a4066c
 "use client";
 import {
   announceOnPage,
@@ -155,10 +155,16 @@ export const Button = /* @__PURE__ */ Object.assign(
           </span>
         ) : null}
         {!loading && startIcon != null ? (
-          <span className="wui-button-icon">{startIcon}</span>
+          <span aria-hidden="true" className="wui-button-icon">
+            {startIcon}
+          </span>
         ) : null}
         <span className="wui-button-label">{children}</span>
-        {endIcon != null ? <span className="wui-button-icon">{endIcon}</span> : null}
+        {endIcon != null ? (
+          <span aria-hidden="true" className="wui-button-icon">
+            {endIcon}
+          </span>
+        ) : null}
       </button>
     );
   }),

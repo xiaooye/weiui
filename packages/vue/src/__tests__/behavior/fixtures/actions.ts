@@ -17,6 +17,23 @@ export const actionsFixtures: Partial<Record<FixtureName, Component>> = {
   `,
     () => ({ saves: ref(0), uploads: ref(0), bold: ref(false), uploading: ref(false) }),
   ),
+  "button-icons": fixture(`
+    <Button>
+      <template #startIcon>★</template>
+      Save
+      <template #endIcon>→</template>
+    </Button>
+    <Button icon-only aria-label="Close"><template #startIcon>✕</template></Button>
+    <Stack>
+      <Button icon-only aria-label="Close in column"><template #startIcon>✕</template></Button>
+    </Stack>
+    <Stack direction="row">
+      <Button icon-only aria-label="Close in row"><template #startIcon>✕</template></Button>
+    </Stack>
+    <Grid :columns="1">
+      <Button icon-only aria-label="Close in grid"><template #startIcon>✕</template></Button>
+    </Grid>
+  `),
   "button-group": fixture(`
     <ButtonGroup aria-label="History">
       <Button>Undo</Button>

@@ -1,3 +1,6 @@
+INSPECT_CHECK_CODES	value
+INSPECT_CODES	value
+InspectCode	type
 InspectProblem	type
 InspectedComponent	type
 InspectedPart	type

@@ -46,6 +46,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   ],
   // Actions.
   button: [() => import("./fixtures/actions/Button.svelte")],
+  "button-icons": [() => import("./fixtures/actions/ButtonIcons.svelte")],
   "button-group": [() => import("./fixtures/actions/ButtonGroup.svelte")],
   link: [() => import("./fixtures/actions/Link.svelte")],
   breadcrumb: [() => import("./fixtures/actions/Breadcrumb.svelte")],

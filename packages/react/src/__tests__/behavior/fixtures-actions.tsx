@@ -10,7 +10,9 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbSeparator } from "../../component
 import { Button } from "../../components/Button";
 import { ButtonGroup } from "../../components/ButtonGroup";
 import { Chip } from "../../components/Chip";
+import { Grid } from "../../components/Grid";
 import { Link } from "../../components/Link";
+import { Stack } from "../../components/Stack";
 
 function ButtonFixture() {
   const [saves, setSaves] = useState(0);
@@ -155,8 +157,29 @@ function ChipFixture() {
   );
 }
 
+function ButtonIconsFixture() {
+  return (
+    <>
+      <Button startIcon="★" endIcon="→">
+        Save
+      </Button>
+      <Button iconOnly aria-label="Close" startIcon="✕" />
+      <Stack>
+        <Button iconOnly aria-label="Close in column" startIcon="✕" />
+      </Stack>
+      <Stack direction="row">
+        <Button iconOnly aria-label="Close in row" startIcon="✕" />
+      </Stack>
+      <Grid columns={1}>
+        <Button iconOnly aria-label="Close in grid" startIcon="✕" />
+      </Grid>
+    </>
+  );
+}
+
 export const actionsFixtures: Record<ActionsFixtureName, ComponentType> = {
   button: ButtonFixture,
+  "button-icons": ButtonIconsFixture,
   "button-group": ButtonGroupFixture,
   link: LinkFixture,
   breadcrumb: BreadcrumbFixture,

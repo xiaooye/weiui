@@ -25,8 +25,22 @@ export interface PartChecks {
   readonly trigger?: boolean;
 }
 
+/**
+ * The code each kind of check reports: the one table of it, which `partProblems` reports from and
+ * `@weiui/core/inspect` exports (`INSPECT_CHECK_CODES`).
+ */
+export const PART_CHECK_CODES = Object.freeze({
+  overlay: "WUI102",
+  name: "WUI103",
+  label: "WUI104",
+  trigger: "WUI108",
+} as const) satisfies Readonly<Record<keyof PartChecks, DiagnosticCode>>;
+
+/** A code a part's check reports. */
+export type PartCheckCode = (typeof PART_CHECK_CODES)[keyof PartChecks];
+
 export interface PartProblem {
-  readonly code: DiagnosticCode;
+  readonly code: PartCheckCode;
   readonly message: string;
 }
 
@@ -90,11 +104,12 @@ export function hasAccessibleName(element: Element): boolean {
   if (ownLabel(element)) return true;
   if ((element.getAttribute("title")?.trim() ?? "") !== "") return true;
   if (textOf(element).trim() !== "") return true;
-  return (
-    element.querySelector(
+  // A named image counts where it is read: not inside what is hidden (a button's icon slot).
+  return Array.from(
+    element.querySelectorAll(
       'img[alt]:not([alt=""]),[aria-label]:not([aria-label=""]),svg > title,[role="img"][aria-labelledby]',
-    ) !== null
-  );
+    ),
+  ).some((found) => !element.contains(found.closest('[aria-hidden="true"]')));
 }
 
 /** Icon-only buttons, triggers and close buttons: nothing a screen reader could say for them. */
@@ -105,7 +120,7 @@ export function checkAccessibleName(element: Element, component: string): void {
 function accessibleNameProblem(element: Element, component: string): PartProblem | undefined {
   if (hasAccessibleName(element)) return undefined;
   return {
-    code: "WUI103",
+    code: PART_CHECK_CODES.name,
     message: describeDiagnostic(
       `This ${component} has no accessible name: it holds only an icon, so a screen reader can only say "button"`,
       `add aria-label="…" to the ${component} (for example aria-label="Close"), or put visible or visually hidden text inside it`,
@@ -135,7 +150,7 @@ export function warnUnnamedOverlay(component: string, titlePart?: string): void 
 
 function unnamedOverlay(component: string, titlePart?: string): PartProblem {
   return {
-    code: "WUI102",
+    code: PART_CHECK_CODES.overlay,
     message: describeDiagnostic(
       `The ${component} content has no accessible name: it has ${titlePart ? `no ${titlePart}, ` : ""}no aria-label and no aria-labelledby`,
       `${titlePart ? `render a <${titlePart}> inside the content, or ` : ""}give the content aria-label="…" (or aria-labelledby="the id of a heading")`,
@@ -166,7 +181,7 @@ function controlLabelProblem(element: Element, component: string): PartProblem |
   if (element.getAttribute("type") === "hidden") return undefined;
   if (hasControlLabel(element)) return undefined;
   return {
-    code: "WUI104",
+    code: PART_CHECK_CODES.label,
     message: describeDiagnostic(
       `This ${component} has no label: no Field label, no aria-label or aria-labelledby, and no wrapping <label>`,
       `put it in a <Field> with a <FieldLabel>, or give it aria-label="…", or wrap it in a <label>`,
@@ -191,7 +206,7 @@ function tooltipTriggerProblem(element: Element): PartProblem | undefined {
   if (isKeyboardFocusable(element)) return undefined;
   if (Array.from(element.querySelectorAll(FOCUSABLE)).some(isKeyboardFocusable)) return undefined;
   return {
-    code: "WUI108",
+    code: PART_CHECK_CODES.trigger,
     message: describeDiagnostic(
       `A Tooltip trigger (<${element.tagName.toLowerCase()}>) cannot receive keyboard focus, so a keyboard user can never open the tooltip`,
       `make the trigger a <button> or a link, or give it a tabindex of 0, instead of text or a plain element`,
