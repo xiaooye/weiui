@@ -25,4 +25,4 @@
 
 ## Verification
 
-Run `pnpm verify` before merging: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.
+Before a commit run only the checks the change can affect (lint, the changed packages' type checks and tests, the checks that read what changed, `pnpm test:browser:affected`); the whole `pnpm verify` and the full browser suite run once, when a milestone closes and before a push to `main` — see `CLAUDE.md`, Required checks. Run `pnpm verify` before merging to `main`: lint and format (Biome, warnings fail), package boundaries, build, type checks of every package, tests, runtime parity, SSR import safety, consumption fixtures and token contrast — what CI runs, in its order.

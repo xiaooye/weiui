@@ -49,9 +49,11 @@ Core behavior tests run once. Adapter tests verify native integration/data/ARIA/
 
 Every Vitest run goes through `scripts/vitest-guard.mjs` (each package's `test` script does; for single files run `node ../../scripts/vitest-guard.mjs <files>` from the package directory, never `vitest run` directly). It ends the whole process tree when nothing finishes for `--stall` seconds or the run exceeds `--limit`, prints one JSON line naming the files that were running, and exits 124: a synchronous endless loop is beyond Vitest's own timeouts. Exit 124 means a file loops — fix that file; do not rerun and do not raise the limits. Scratch or debug test files do not stay in `src`.
 
-Browser tests (`packages/browser-tests`, 52 minutes in full): while fixing a component run `pnpm test:browser:affected` — it runs only the projects, runtimes and fixtures the changed files can affect; `pnpm test:browser:plan --json` prints that plan, with the reason for each file, without running (`--base <ref>`, `--files a,b`, `--port`; see the package's README). The full `pnpm test:browser` runs at the gate only.
+Browser tests (`packages/browser-tests`, 52 minutes in full): while fixing a component run `pnpm test:browser:affected` — it runs only the projects, runtimes and fixtures the changed files can affect; `pnpm test:browser:plan --json` prints that plan, with the reason for each file, without running (`--base <ref>`, `--files a,b`, `--port`; see the package's README). The full `pnpm test:browser` runs once, when a milestone closes and before a push to `main` — not before each commit.
 
 ### Required checks
+
+**When to run what (the owner's rule, 2026-12-19).** Before a commit, run only what the change can affect: `pnpm lint`, `pnpm check:exemptions`, the `typecheck` and tests of the packages you changed, the checks that read what you changed (`check:generated` and `check:spec` after a blueprint, generator or controller; `check:api`, `check:size`, `check:treeshake` after an export or a dependency; `check:parity`, `check:ssr`, `check:fixtures` after a runtime), and `pnpm test:browser:affected` (it includes the touch project). That is minutes, not the hour and a half the whole gate takes. The whole `pnpm verify` and the full `pnpm test:browser` run **once**: when a milestone closes, before the push to `main`. Do not run either before every commit, and do not ask a subagent to. Say in the report which checks ran and which did not.
 
 ```bash
 pnpm install --frozen-lockfile
