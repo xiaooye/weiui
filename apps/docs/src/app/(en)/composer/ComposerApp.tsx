@@ -16,6 +16,7 @@ import {
   diff,
   type Editor,
   edit,
+  explain,
   exportJson,
   type Issue,
   importJson,
@@ -139,16 +140,19 @@ function save(text: string, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** What the engine refused, as it says it: where, why, and what to do. */
-function IssueList({ issues }: { issues: readonly Issue[] }) {
+/** What the engine refused, as it says it in `locale`: where, why, and what to do. */
+function IssueList({ issues, locale }: { issues: readonly Issue[]; locale: Language }) {
   return (
     <ul>
-      {issues.map((issue, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: issues have no identity of their own
-        <li key={index} lang="en">
-          {issue.path && <code>{issue.path}</code>} <strong>{issue.message}</strong> {issue.hint}
-        </li>
-      ))}
+      {issues.map((issue, index) => {
+        const { path, message, hint } = explain(issue, locale);
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: issues have no identity of their own
+          <li key={index}>
+            {path && <code>{path}</code>} <strong>{message}</strong> {hint}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -671,13 +675,17 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   function commit(list: readonly Command[], options: CommitOptions = {}): Issue | undefined {
     const result = apply(state, list);
     if (!result.ok) {
-      const issue: Issue = result.issues[0] ?? {
-        code: "invalid-command",
-        path: "",
-        message: t.notApplied,
-        hint: "",
-        severity: "error",
-      };
+      // Said in the workbench's language: every field and bar shows the refusal as it is given.
+      const issue = explain(
+        result.issues[0] ?? {
+          code: "invalid-command",
+          path: "",
+          message: t.notApplied,
+          hint: "",
+          severity: "error",
+        },
+        locale,
+      );
       notify(`${options.refusal ?? t.notApplied}: ${issue.message} ${issue.hint}`);
       return issue;
     }
@@ -840,7 +848,8 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
           ? error.issues
           : [
               {
-                code: "invalid-command",
+                // JSON.parse's error, or the text past the size a document may have.
+                code: error instanceof SyntaxError ? "invalid-json" : "document-too-large",
                 path: "",
                 message: error instanceof Error ? error.message : String(error),
                 hint: t.jsonSyntax,
@@ -1244,7 +1253,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <p>
                 <strong>{f.refused}</strong>
               </p>
-              <IssueList issues={fileIssues} />
+              <IssueList issues={fileIssues} locale={locale} />
               <Button variant="ghost" onClick={() => setFileIssues([])}>
                 {f.close}
               </Button>
@@ -1592,7 +1601,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <p>
                 <strong>{format(t.exportRefused, { runtime: targets[runtime] })}</strong>
               </p>
-              <IssueList issues={unexportable} />
+              <IssueList issues={unexportable} locale={locale} />
             </div>
           )}
           {mode === "json" && (
@@ -1613,7 +1622,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <p>
                 <strong>{t.importFailed}</strong>
               </p>
-              <IssueList issues={refused} />
+              <IssueList issues={refused} locale={locale} />
             </div>
           )}
           {(mode === "json" || mode === "code") && (

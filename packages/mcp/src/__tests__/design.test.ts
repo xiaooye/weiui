@@ -225,6 +225,38 @@ describe("design tools with files", () => {
     expect(second.answer.issues?.[0]?.allowed).toEqual(["Button"]);
   });
 
+  it("edit_design sets a table's rows with a prop command, and refuses a row that is not flat", async () => {
+    const path = file();
+    const rows = [
+      { name: "Ada", age: 36, admin: true },
+      { name: "Lin", age: 29, admin: null },
+    ];
+    const made = await call(client, "edit_design", {
+      file: path,
+      commands: [insert("DataTable", 0, "t")],
+    });
+    expect(made.answer.ok).toBe(true);
+    const set = await call(client, "edit_design", {
+      file: path,
+      base: made.answer.revision,
+      commands: [{ type: "prop", id: "t", key: "data", value: rows }],
+    });
+    expect(set.error).toBe(false);
+    expect(set.answer.changes).toContainEqual(
+      expect.objectContaining({ type: "prop", id: "t", key: "data", after: rows }),
+    );
+    const nested = await call(client, "edit_design", {
+      file: path,
+      base: set.answer.revision,
+      commands: [{ type: "prop", id: "t", key: "data", value: [{ name: { first: "Ada" } }] }],
+    });
+    expect(nested.answer.ok).toBe(false);
+    expect(nested.answer.issues?.[0]).toMatchObject({
+      code: "invalid-command",
+      path: "commands.0.value",
+    });
+  });
+
   it("describe_design refuses a name that is not in the catalog", async () => {
     const { answer, error } = await call(client, "describe_design", { components: ["Nope"] });
     expect(error).toBe(true);

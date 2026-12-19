@@ -75,12 +75,12 @@ export function roveKeys(e: KeyboardEvent<HTMLElement>, columns = 0) {
 const tabOf = (pressed: boolean, index: number, anyPressed: boolean) =>
   pressed || (!anyPressed && index === 0) ? 0 : -1;
 
-/** An engine refusal under the field it is about. */
+/** An engine refusal under the field it is about, in the workbench's language (`commit` gives it so). */
 export function Refusal({ id, issue }: { id: string; issue: Issue }) {
   return (
     <p id={id} className="wc-issue" role="alert">
       <span aria-hidden="true">⚠ </span>
-      <span lang="en">
+      <span>
         <strong>{issue.message}</strong> {issue.hint}
       </span>
     </p>

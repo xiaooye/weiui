@@ -329,3 +329,17 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 测试辅助的三个要点：文档一变画布有归位动画，量盒子前先等 `.wc-surface` 上有限时长的动画结束；默认 1280×720 放不下画布，spec 用 1600×1200；读回文档走 JSON 视图，会让焦点落到 Design 按钮上，键盘测试中途改从图层树读结构。
 - 发现、未修：`protocol.ts` 的 `isValue` 不认行数组，所以代理不能用 `edit_design` 的 `prop` 命令设置 Chart 的 `data`、DataTable 的 `columns` / `data`（工作台的属性面板同理）。排进下一个动引擎的任务。
 - 遗留不变：`NATIVE_MORE`、拒绝说明只有英文、`dropAt` 没人调用、`chrome.css` 的旧类名。
+
+### 行数据、中文拒绝说明、导出代码检查、端到端第二批的验收（2026-12-19）
+
+- 子代理：端到端第二批（Opus，114 次调用、21.5 万）、引擎行数据与拒绝说明（Opus，106 次、21.1 万）、构建检查扩展与旧样式清理（Sonnet，25 次、8.1 万）、`vue-tsc` / `svelte-check` 接入（Opus，32 次、9.4 万）。另有一个“导出时给必填回调写占位”的 Opus（110 次、19.3 万）做到一半被取消：主会话决定把 `PromptInput.onSubmit` 改成可选，它撤回了全部改动，留下的事实是“导出能写出的 167 个组件里必填的函数属性只有这一个，来源是 Core 蓝图的 `asProp({ required: true })`；Elements 的 `wui-prompt-input` 没设置 `onSubmit` 前什么都不构建”（后半句未在浏览器里复核，已转主会话）。教训：对别的会话提了“二选一”的问题，就等到答复再派工。
+- 行数据：值的判定只有 `document.ts` 的 `isValue` 一处；行数上限取目录里该字段的 `maxItems`（Chart.data 500、DataTable.data 1000、columns 50），另有 `ROW_LIMITS`（每行 50 个键、键名 64 字符、整份 65,536 字符，拒绝 `__proto__` / `constructor` / `prototype`）；属性面板里是 JSON 文本框（失焦、“应用”、Ctrl+Enter）。
+- 拒绝说明：引擎 `explain(issue, language)` 按 `code` 出中文（38 种，类型要求每种都有）；MCP 不调用它，产物里没有中文。代价：英文说明里的具体数字不进中文。JSON 语法错误的 `code` 改为 `invalid-json`。
+- 删除：引擎的 `dropAt`；`chrome.css` 里旧工作台的 53 条规则（285 行），逐个类名确认无引用。豁免 27 → 25。
+- 依赖：根 `devDependencies` 加 `vue-tsc` 3.3.14、`svelte-check` 4.7.9（精确版本）。安装时仓库的 `minimumReleaseAge` 因已在用的 Biome 2.6.11（发布 6 天）而拒绝整个解析；用户同意后只为那一次安装临时排除 `@biomejs/*`，装完恢复，`pnpm-workspace.yaml` 无改动；锁文件只新增这两个包及其 14 个依赖。
+- 基线（有意的变化）：`@wx-dev/ui-mcp` 入口上限 75900 → 79900（行数据的校验）；其余行未动。公开接口快照无变化。
+- 复核：整仓构建 15 项；接口、体积、包内容、边界、摇树通过；测试 GenUI 342、引擎 828、MCP 210、CLI 55、文档站 409；四处类型检查 0 错；Biome 干净；引擎目录无漂移。`check:fixtures` 失败，问题行正是路线图 M5 里写的两类（共 9 行），没有别的。
+- 浏览器（三个一致，我自己跑）：中文界面里选中 DataTable，属性面板有 data、columns 两个 JSON 字段；写入两行合法数据后文档和画布都是那两行；坏 JSON 显示“这不是合法的 JSON”且文档不变；嵌套对象显示引擎的中文说明；JSON 视图里写不存在的组件，拒绝说明是中文并带路径。端到端：第二批三个文件三个项目 72 条通过、6 条跳过（2 条 `fixme` × 3）；第一批四个文件 90 条里 WebKit 有 2 条超时，单独重复三遍时 6 次里再现 1 次，量得 WebKit 上这类测试 19–28 秒（Chromium 6–7.5 秒），是时限问题不是回归。
+- 进程：2026-12-18 08:40 在本工作树里启动的一条 `playwright test` → `pnpm start` → `next start`（端口 38197）的进程链卡住后一直留着，经用户转达后逐个核对命令行和启动时间、按 PID 结束。此后每次 Playwright 运行结束都核对并清理自己留下的进程；主会话的 Playwright 防护同步过来后一律经它跑。
+- 遗留不变：`NATIVE_MORE`、Elements 九个宿主的 `display: contents` 补丁（主会话已确认是缺陷，排在它这一批之后）。上文“遗留”里的 `dropAt`、`chrome.css` 旧类名、拒绝说明只有英文三项已了结。
+

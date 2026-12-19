@@ -26,7 +26,7 @@ import {
   Switch,
   Textarea,
 } from "@weiui/react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { LayoutFields } from "./LayoutFields";
 import { editsText, textOf } from "./model";
@@ -117,6 +117,86 @@ function inputType(type: PropType): string {
   return "text";
 }
 
+/** A list of rows (a table's data or columns, a chart's data): an object per row, the JSON says. */
+const holdsRows = (type: PropType) => type.type === "array" && type.items.type === "record";
+
+/**
+ * Rows as JSON, written when the textarea is left, Apply is pressed or Ctrl+Enter: what the
+ * engine refuses shows under the field as any field's refusal does. Text that is no JSON is
+ * refused here, with `notJson`.
+ */
+function RowsInput({
+  id,
+  value,
+  describedBy,
+  invalid,
+  t,
+  field,
+  write,
+  notJson,
+}: {
+  id: string;
+  value: Value | undefined;
+  describedBy?: string;
+  invalid: boolean;
+  t: Messages;
+  field: string;
+  write(value: Value | undefined): void;
+  notJson(): void;
+}) {
+  const shown = value === undefined ? "" : JSON.stringify(value, null, 2);
+  const [draft, setDraft] = useState(shown);
+  /** The text last sent: leaving the box for Apply sends it once. */
+  const sent = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    setDraft(shown);
+    sent.current = undefined;
+  }, [shown]);
+  const apply = () => {
+    if (draft === shown || draft === sent.current) return;
+    sent.current = draft;
+    if (draft.trim() === "") return write(undefined);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(draft);
+    } catch {
+      return notJson();
+    }
+    // Its shape and its type are the engine's to check: a refusal shows under the field.
+    write(parsed as Value);
+  };
+  return (
+    <>
+      <Textarea
+        id={id}
+        rows={6}
+        className="wc-rows"
+        value={draft}
+        onValueChange={setDraft}
+        onBlur={apply}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            apply();
+          }
+        }}
+        invalid={invalid}
+        aria-describedby={describedBy}
+        spellCheck={false}
+      />
+      <Button
+        variant="outline"
+        size="sm"
+        className="wc-rows-apply"
+        aria-label={format(t.rowsApplyField, { field })}
+        onClick={apply}
+      >
+        {t.rowsApply}
+      </Button>
+    </>
+  );
+}
+
 /** An input that writes when it is left or Enter is pressed, and shows what it holds until then. */
 function Typed({
   id,
@@ -185,10 +265,11 @@ function FieldEditor({
   const value = node.props?.[field.key];
   const [issue, setIssue] = useState<Issue>();
   const id = `wc-field-${field.key}`;
+  const type = field.type;
+  const rows = holdsRows(type) ? `${id}-rows` : undefined;
   const help = field.description ? `${id}-help` : undefined;
   const error = issue ? `${id}-error` : undefined;
-  const describedBy = [help, error].filter(Boolean).join(" ") || undefined;
-  const type = field.type;
+  const describedBy = [rows, help, error].filter(Boolean).join(" ") || undefined;
   const write = (next: Value | undefined) => {
     if (same(next, value)) {
       setIssue(undefined);
@@ -230,6 +311,36 @@ function FieldEditor({
           </SelectItem>
         ))}
       </Choice>
+    );
+  else if (rows)
+    control = (
+      <>
+        <label htmlFor={id} className="wc-label">
+          {field.key}
+          {field.required && <span aria-hidden="true"> *</span>}
+        </label>
+        <RowsInput
+          id={id}
+          value={value}
+          describedBy={describedBy}
+          invalid={!!issue}
+          t={t}
+          field={field.key}
+          write={write}
+          notJson={() =>
+            setIssue({
+              code: "invalid-json",
+              path: field.key,
+              message: t.rowsNotJson,
+              hint: t.rowsHint,
+              severity: "error",
+            })
+          }
+        />
+        <p id={rows} className="wc-help">
+          {t.rowsHint}
+        </p>
+      </>
     );
   else if (type.type === "dateOrRange") {
     const start =
@@ -325,7 +436,7 @@ function FieldEditor({
       {issue && (
         <p id={error} className="wc-issue" role="alert">
           <span aria-hidden="true">⚠ </span>
-          <span lang="en">
+          <span>
             <strong>{issue.message}</strong> {issue.hint}
           </span>
         </p>
@@ -357,7 +468,7 @@ function TextContent({ node, t, commit }: { node: DesignNode; t: Messages; commi
       {issue && (
         <p id="wc-content-error" className="wc-issue" role="alert">
           <span aria-hidden="true">⚠ </span>
-          <span lang="en">
+          <span>
             <strong>{issue.message}</strong> {issue.hint}
           </span>
         </p>

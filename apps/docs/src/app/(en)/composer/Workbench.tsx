@@ -7,6 +7,7 @@ import {
   type Component,
   type Destination,
   type Editor,
+  explain,
   type Issue,
   isDrag,
   type Language,
@@ -269,13 +270,14 @@ export function Workbench({
   }
 
   /** What the status line says of a container that does not take the dragged thing. */
-  const refusalText = (refused: Located["refused"]) =>
-    refused
-      ? format(t.refusedHere, {
-          component: nodeOf(doc, refused.id)?.component ?? "",
-          reason: `${refused.issue.message} ${refused.issue.hint}`.trim(),
-        })
-      : t.noDrop;
+  const refusalText = (refused: Located["refused"]) => {
+    if (!refused) return t.noDrop;
+    const { message, hint } = explain(refused.issue, locale);
+    return format(t.refusedHere, {
+      component: nodeOf(doc, refused.id)?.component ?? "",
+      reason: `${message} ${hint}`.trim(),
+    });
+  };
 
   /**
    * A press on a node, a palette entry or a layer row. A mouse or a pen drags at once; a finger

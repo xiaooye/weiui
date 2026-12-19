@@ -1,4 +1,4 @@
-import { test as base, expect, type Locator, type Page } from "@playwright/test";
+import { test as base, expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
 /**
  * A scene for the Composer's canvas: it opens a given design and drives the canvas by node id —
@@ -332,6 +332,114 @@ export class Scene {
     });
   }
 
+  /**
+   * Opens `path` as it is (no share link): the Composer restores this browser's open design, or
+   * stores a first one; the playground opens its component. Waits until the workbench is ready.
+   */
+  async start(path = "/composer") {
+    await this.page.goto(path);
+    await this.loaded();
+  }
+  /**
+   * Opens `design` from a share link, as `open` does, but waits for the workbench as `start` does.
+   */
+  async openCopy(design: Design, path = "/composer") {
+    await this.start(`${path}${shareHash(design)}`);
+    await expect(this.saveState).toHaveAttribute("data-state", "link", SHORT);
+    for (const node of design.nodes) await expect(this.layer(node.id)).toHaveCount(1, SHORT);
+  }
+  /**
+   * Waits, after a navigation or a reload, until the workbench works. The stage is in the server's
+   * HTML and shows before the page is hydrated; the save state shows once it has read the browser's
+   * storage, so it is the sign. Both are part of loading the page and get its time: under parallel
+   * workers, WebKit hydrates the dev build more than five seconds after the stage shows.
+   */
+  async loaded() {
+    await expect(this.stage).toBeVisible({ timeout: 30000 });
+    await expect(this.saveState).toBeVisible({ timeout: 30000 });
+    await this.frame();
+  }
+
+  /** How the open design stands against storage: `.wc-save`, its `data-state` the state. */
+  get saveState(): Locator {
+    return this.page.locator(".wc-docbar .wc-save");
+  }
+  /** The open design's name field. */
+  get nameField(): Locator {
+    return this.page.locator("#wc-name");
+  }
+  /** The drawn design's text, whitespace collapsed. */
+  async designText(): Promise<string> {
+    return squash(await this.page.locator(".wc-design").innerText(SHORT));
+  }
+
+  /** Picks `item` from the design menu (in any language: the menu is found by its role). */
+  async menu(item: string | RegExp) {
+    await this.page.locator('.wc-docbar button[aria-haspopup="menu"]').click(SHORT);
+    const name = typeof item === "string" ? { name: item, exact: true } : { name: item };
+    await this.page.getByRole("menuitem", name).click(SHORT);
+  }
+  /**
+   * The names of the stored designs the design menu lists, sorted (the menu's own order is not
+   * asserted); the open one's mark is left out. The menu is closed again.
+   */
+  async designs(): Promise<string[]> {
+    await this.page.locator('.wc-docbar button[aria-haspopup="menu"]').click(SHORT);
+    await expect(this.page.getByRole("menuitem").first()).toBeVisible(SHORT);
+    const names = (await this.page.getByRole("menuitemradio").allInnerTexts())
+      .map((text) => squash(text).replace(/^●\s*/, ""))
+      .sort();
+    await this.page.keyboard.press("Escape");
+    await expect(this.page.getByRole("menu")).toHaveCount(0, SHORT);
+    return names;
+  }
+
+  /**
+   * Replaces `navigator.clipboard.writeText` in the page with one that keeps what it is given, so
+   * copying works in every browser without a clipboard permission (Firefox and WebKit grant none).
+   * Lasts until the page reloads.
+   */
+  async catchClipboard() {
+    await this.page.evaluate(() => {
+      const copied: string[] = [];
+      Reflect.set(window, "__copied", copied);
+      const writeText = (text: string) => {
+        copied.push(text);
+        return Promise.resolve();
+      };
+      try {
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+      } catch {
+        navigator.clipboard.writeText = writeText;
+      }
+    });
+  }
+  /** What the page copied last since `catchClipboard`; waits for something to be copied. */
+  async copied(): Promise<string> {
+    const last = () =>
+      this.page.evaluate(() => {
+        const copied: unknown = Reflect.get(window, "__copied");
+        return Array.isArray(copied) && copied.length ? String(copied.at(-1)) : "";
+      });
+    await expect.poll(last, SHORT).not.toBe("");
+    return last();
+  }
+
+  /** Switches the runtime of the Preview and Code views by its button. */
+  async runtime(name: RuntimeName) {
+    const button = this.bar.getByRole("button", { name, exact: true });
+    await button.click(SHORT);
+    await expect(button).toHaveAttribute("aria-pressed", "true", SHORT);
+  }
+  /** The Preview view's frame for `runtime`: its page is the runtime's own build. */
+  preview(runtime: RuntimeName): FrameLocator {
+    return this.page.frameLocator(`iframe.wc-preview[src$="/${runtime.toLowerCase()}.html"]`);
+  }
+  /** The Code view's code. */
+  get code(): Locator {
+    return this.page.locator("pre.wc-code");
+  }
+
   async undo() {
     await this.changes(() =>
       this.bar.getByRole("button", { name: "Undo", exact: true }).click(SHORT),
@@ -343,6 +451,26 @@ export class Scene {
     );
   }
 }
+
+/**
+ * For a test that loads the Composer twice (a reload, a second page): WebKit gets three times the
+ * test's time. On the dev server with parallel workers it takes WebKit up to ~11 s to make a page
+ * ready, ~5 s to open a second page and 2-12 s to load it, so such a test runs close to the default
+ * 30 s there and past it when the machine is busy; Chromium and Firefox take a third of that.
+ */
+export function loadsTwice(browserName: string) {
+  base.slow(
+    browserName === "webkit",
+    "WebKit loads the dev build slowly; this test loads it twice",
+  );
+}
+
+/** The four runtimes, as the bar names them. */
+export const RUNTIMES = ["React", "Vue", "Svelte", "Elements"] as const;
+export type RuntimeName = (typeof RUNTIMES)[number];
+
+/** Text with its whitespace collapsed and trimmed. */
+export const squash = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /** A point at fractions of a box. */
 export const at = (box: Box, inline: number, block: number): Point => ({

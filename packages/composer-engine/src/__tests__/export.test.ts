@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { type Component, catalog, components, slotFor, type Value } from "../catalog.js";
 import {
@@ -709,5 +710,69 @@ describe("exportCode of the AI and ecosystem components", () => {
       expect(() => code(chart("bar"), target), target).toThrow(
         /"n1" is a Chart, which is React only/,
       );
+  });
+});
+
+describe("exportCode with rows", () => {
+  const dollarBrace = ["$", "{x}"].join("");
+  const hostile = `</script><img src=x onerror=1> {{x}} "q" 'a' \`b\` ${dollarBrace} \\ \u2028 */ //`;
+  const rows = [
+    { [hostile]: hostile, plain: 1.5, yes: true, none: null, "a-b": "x" },
+    { [hostile]: "", plain: -2, yes: false, none: null, "a-b": hostile },
+  ];
+  const columns = [{ accessorKey: hostile, header: hostile, enableSorting: false, size: 120 }];
+  const doc = stack(
+    { c: "DataTable", props: { data: rows, columns } },
+    { c: "Chart", props: { kind: "bar", data: rows, dataKeys: ["plain"], xKey: hostile } },
+  );
+
+  /** The props each element of the React code is made with, the code run as TSX compiles it. */
+  function rendered(source: string) {
+    const out = ts.transpileModule(source, {
+      fileName: "Design.tsx",
+      reportDiagnostics: true,
+      compilerOptions: {
+        jsx: ts.JsxEmit.React,
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    });
+    expect(out.diagnostics?.map((each) => each.messageText) ?? []).toEqual([]);
+    const made: { type: unknown; props: Record<string, unknown> }[] = [];
+    const React = {
+      createElement: (type: unknown, props: Record<string, unknown> | null) => {
+        made.push({ type, props: props ?? {} });
+        return null;
+      },
+      Fragment: "Fragment",
+    };
+    // Every imported component is its own name.
+    const modules = new Proxy({}, { get: (_, name) => (name === "__esModule" ? false : name) });
+    const module = { exports: {} as Record<string, unknown> };
+    new Function("require", "module", "exports", "React", out.outputText)(
+      (name: string) => (name === "react" ? React : modules),
+      module,
+      module.exports,
+      React,
+    );
+    for (const each of Object.values(module.exports))
+      if (typeof each === "function") (each as () => unknown)();
+    return made;
+  }
+
+  it("prints them as TSX that compiles and gives back the document's rows", () => {
+    const source = code(doc, "react");
+    const made = rendered(source);
+    const table = made.find((each) => each.type === "DataTable");
+    expect(table?.props).toMatchObject({ data: rows, columns });
+    const chart = made.find((each) => each.type === "BarChart");
+    expect(chart?.props).toMatchObject({ data: rows, xKey: hostile });
+  });
+
+  it("keeps the rows' keys and text inside string literals", () => {
+    const source = code(doc, "react");
+    const bare = outsideLiterals(source);
+    for (const marker of ["<img", "onerror", "{{x}}", dollarBrace, "`", "</script>", "*/"])
+      expect(bare, marker).not.toContain(marker);
   });
 });

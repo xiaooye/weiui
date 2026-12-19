@@ -93,6 +93,11 @@ export const zh: Messages = {
     resetShort: "恢复默认",
     rangeEnd: "范围结束日期（可选）",
     listHint: "用逗号分隔多个值",
+    rowsHint:
+      "JSON：对象的列表，每行一个对象，值是文字、数字、true / false 或 null。清空即恢复默认。",
+    rowsApply: "应用",
+    rowsApplyField: "应用 {field}",
+    rowsNotJson: "这不是合法的 JSON。",
     position: "位置",
     moveTo: "移入",
     earlier: "前移",

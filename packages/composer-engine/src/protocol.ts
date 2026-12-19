@@ -20,6 +20,7 @@ import {
   type Document,
   DocumentError,
   type Issue,
+  isValue,
   type Language,
   revisionOf,
 } from "./document.js";
@@ -88,14 +89,9 @@ const failure = (path: string, message: string, hint: string, extra?: Partial<Is
 });
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
-const isScalar = (value: unknown) =>
-  typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
-/** A prop's value as JSON: a scalar, a list of them, or a range's two ends. Its type is checked
- * against the component's field when the command is applied. */
-const isValue = (value: unknown): value is Value =>
-  isScalar(value) ||
-  (Array.isArray(value) && value.every(isScalar)) ||
-  (isRecord(value) && Object.values(value).every(isScalar));
+/** What a prop's value may be written as (`isValue`), for a refusal. */
+const VALUES =
+  "booleans, strings, numbers, lists of them, lists of rows (objects of them and null) and a range { start, end }";
 const NODE_KEYS = ["id", "component", "props", "children", "slot", "layout"];
 const TYPES = [
   "insert",
@@ -166,7 +162,7 @@ function readCommand(raw: unknown): Command | Issue {
         ? undefined
         : failure(
             "props",
-            "props holds booleans, strings, numbers and lists of them.",
+            `props holds ${VALUES}.`,
             "Leave props out to keep those the new component has too.",
           ));
   else if (type === "move") issue = known(["id", "at"]) ?? needId() ?? needAt();
@@ -220,7 +216,7 @@ function readCommand(raw: unknown): Command | Issue {
         ? undefined
         : failure(
             "value",
-            "value is a boolean, a string, a number or a list of them.",
+            `value is JSON of the field's type: ${VALUES}.`,
             "Leave value out to go back to the default.",
           ));
   else if (type === "graft") {
@@ -283,11 +279,7 @@ function readCommand(raw: unknown): Command | Issue {
           })) ??
       (props === undefined || (isRecord(props) && Object.values(props).every(isValue))
         ? undefined
-        : failure(
-            "props",
-            "props holds booleans, strings, numbers and lists of them.",
-            "Leave the rest out.",
-          ));
+        : failure("props", `props holds ${VALUES}.`, "Leave the rest out."));
   }
   return issue ?? (raw as Command);
 }

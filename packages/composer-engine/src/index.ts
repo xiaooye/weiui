@@ -4,6 +4,7 @@ export * from "./document.js";
 export * from "./editor.js";
 export { exportCode, exportIssues } from "./export.js";
 export * from "./file.js";
+export { explain, issueCodes } from "./issues.js";
 export * from "./layout.js";
 export * from "./plan.js";
 export * from "./protocol.js";

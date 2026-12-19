@@ -678,6 +678,15 @@
   .wc-field-state {
     justify-content: space-between;
   }
+  /* Rows as JSON: a table's or a chart's data, a table's columns. */
+  .wc-field .wc-rows,
+  .wc-field textarea.wc-rows {
+    font: 0.85rem / 1.5 var(--wui-font-mono, monospace);
+    max-block-size: 40vh;
+  }
+  .wc-field .wc-rows-apply {
+    justify-self: start;
+  }
   .wc-help,
   .wc-hint {
     margin: 0;

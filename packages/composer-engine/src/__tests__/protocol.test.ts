@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { components, notInCatalog } from "../catalog.js";
-import { createDocument, type Document, revisionOf } from "../document.js";
+import { components, notInCatalog, rules } from "../catalog.js";
+import { createDocument, type Document, importJson, ROW_LIMITS, revisionOf } from "../document.js";
 import { type Editor, openEditor } from "../editor.js";
 import {
   type Applied,
@@ -517,7 +517,7 @@ describe("malformed commands", () => {
     ],
     [
       "insert with props not scalars",
-      { type: "insert", component: "Divider", at: at("root", 0), props: { a: [{}] } },
+      { type: "insert", component: "Divider", at: at("root", 0), props: { a: [{ b: {} }] } },
       "commands.0.props",
       false,
     ],
@@ -676,5 +676,131 @@ describe("replace through apply", () => {
     expect(
       refused(state, [{ type: "replace", id: "box", component: "Grid", props: 3 }]).issues[0],
     ).toMatchObject({ path: "commands.0.props" });
+  });
+});
+
+describe("rows a command writes (a chart's or a table's data)", () => {
+  const ROWS = [
+    { name: "Ada", age: 36, admin: true, team: null },
+    { name: "Lin", age: 29, admin: false, team: "core" },
+  ];
+  const withTable = () => applied(start(), [insert("DataTable", at("root", 0), "t")]).editor;
+  const props = (state: Editor, id: string) =>
+    state.doc.nodes.find((node) => node.id === id)?.props ?? {};
+  const prop = (key: string, value: unknown) => ({ type: "prop", id: "t", key, value });
+
+  it("sets them with a prop command, as the change says", () => {
+    const result = applied(withTable(), [prop("data", ROWS)]);
+    expect(props(result.editor, "t").data).toEqual(ROWS);
+    expect(result.changes).toContainEqual(
+      expect.objectContaining({ type: "prop", id: "t", key: "data", after: ROWS }),
+    );
+    const columns = [{ accessorKey: "name", header: "Name", size: 120 }];
+    expect(props(applied(result.editor, [prop("columns", columns)]).editor, "t").columns).toEqual(
+      columns,
+    );
+  });
+
+  it("takes them in an insert's, a replace's and a graft's props, and in a loaded document", () => {
+    const inserted = applied(start(), [
+      insert("Chart", at("root", 0), "c", { props: { data: ROWS, dataKeys: ["age"] } }),
+    ]).editor;
+    expect(props(inserted, "c").data).toEqual(ROWS);
+    const replaced = applied(withTable(), [
+      { type: "replace", id: "t", component: "Chart", props: { data: ROWS } },
+    ]).editor;
+    expect(props(replaced, "t").data).toEqual(ROWS);
+    const grafted = applied(start(), [
+      {
+        type: "graft",
+        at: at("root", 0),
+        root: "g",
+        nodes: [{ id: "g", component: "DataTable", props: { data: ROWS, columns: [] } }],
+      },
+    ]).editor;
+    expect(props(grafted, "g").data).toEqual(ROWS);
+    const loaded = applied(start(), [
+      { type: "load", doc: JSON.parse(JSON.stringify(grafted.doc)) },
+    ]);
+    expect(props(loaded.editor, "g").data).toEqual(ROWS);
+  });
+
+  it("refuses a row that is not flat before anything is applied", () => {
+    const result = refused(withTable(), [prop("data", [{ name: { first: "Ada" } }])]);
+    expect(result.issues[0]).toMatchObject({ code: "invalid-command", path: "commands.0.value" });
+    expect(
+      refused(start(), [insert("DataTable", at("root", 0), "t", { props: { data: [[1, 2]] } })])
+        .issues[0],
+    ).toMatchObject({ code: "invalid-command", path: "commands.0.props" });
+  });
+
+  it("checks them against the field's type in the catalog", () => {
+    // A column holds the keys its record names, `accessorKey` always.
+    expect(refused(withTable(), [prop("columns", [{ header: "Name" }])]).issues[0]).toMatchObject({
+      code: "invalid-prop",
+      path: "nodes.t.props.columns.0",
+    });
+    expect(
+      refused(withTable(), [prop("columns", [{ accessorKey: "a", width: 3 }])]).issues[0],
+    ).toMatchObject({ code: "invalid-prop" });
+    // A list of rows is no list of scalars, and the other way round.
+    expect(refused(withTable(), [prop("data", ["Ada"])]).issues[0]).toMatchObject({
+      code: "invalid-prop",
+    });
+    expect(
+      refused(withTable(), [{ type: "prop", id: "t", key: "pageSizeOptions", value: ROWS }])
+        .issues[0],
+    ).toMatchObject({ code: "invalid-prop" });
+  });
+
+  it("refuses more rows than the field takes, and a text longer than a document's", () => {
+    const many = Array.from({ length: 1001 }, (_, index) => ({ n: index }));
+    expect(refused(withTable(), [prop("data", many)]).issues[0]).toMatchObject({
+      code: "invalid-prop",
+      path: "nodes.t.props.data",
+    });
+    const long = [{ note: "x".repeat(rules.limits.maxStringLength + 1) }];
+    expect(refused(withTable(), [prop("data", long)]).issues[0]).toMatchObject({
+      code: "too-long",
+      path: "nodes.t.props.data.0.note",
+    });
+  });
+
+  it("refuses a row of too many keys, a key too long or unsafe, and rows too large in all", () => {
+    const wide = Object.fromEntries(
+      Array.from({ length: ROW_LIMITS.keys + 1 }, (_, index) => [`k${index}`, index]),
+    );
+    expect(refused(withTable(), [prop("data", [wide])]).issues[0]).toMatchObject({
+      code: "invalid-prop",
+      path: "nodes.t.props.data.0",
+      nodeId: "t",
+    });
+    const key = "k".repeat(ROW_LIMITS.keyLength + 1);
+    expect(refused(withTable(), [prop("data", [{ [key]: 1 }])]).issues[0]).toMatchObject({
+      code: "too-long",
+    });
+    const unsafe = JSON.parse('[{ "__proto__": "x" }]');
+    expect(refused(withTable(), [prop("data", unsafe)]).issues[0]).toMatchObject({
+      code: "unsafe-key",
+      path: "nodes.t.props.data.0.__proto__",
+    });
+    const row = { text: "y".repeat(1000) };
+    const large = Array.from({ length: Math.ceil(ROW_LIMITS.chars / 1000) + 1 }, () => row);
+    expect(refused(withTable(), [prop("data", large)]).issues[0]).toMatchObject({
+      code: "too-long",
+      path: "nodes.t.props.data",
+    });
+  });
+
+  it("refuses the same rows in a document read whole", () => {
+    const doc = withTable().doc;
+    const wide = Object.fromEntries(
+      Array.from({ length: ROW_LIMITS.keys + 1 }, (_, index) => [`k${index}`, index]),
+    );
+    const nodes = doc.nodes.map((node) =>
+      node.id === "t" ? { ...node, props: { ...node.props, data: [wide] } } : node,
+    );
+    expect(() => importJson(JSON.stringify({ ...doc, nodes }))).toThrow(/more than 50/);
+    expect(importJson(JSON.stringify(doc)).nodes).toEqual(doc.nodes);
   });
 });

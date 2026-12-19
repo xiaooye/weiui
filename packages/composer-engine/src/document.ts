@@ -98,11 +98,75 @@ const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
 /** A list's record: flat, each cell a scalar or null. */
 const isRow = (value: unknown): value is Row =>
   isRecord(value) && Object.values(value).every((cell) => cell === null || isScalar(cell));
-/** JSON that is a prop's value in a design: what `Value` says, read from JSON of any shape. */
-function isValue(value: unknown): value is Value {
+/**
+ * JSON that is a prop's value in a design, read from JSON of any shape: a scalar, a list of
+ * scalars, a list of rows (a table's or a chart's) or a range's two dates. Whether it is the
+ * field's type, and within the field's limits, is checked when the document is read.
+ */
+export function isValue(value: unknown): value is Value {
   if (isScalar(value)) return true;
   if (Array.isArray(value)) return value.every(isScalar) || value.every(isRow);
   return isRecord(value) && typeof value.start === "string" && typeof value.end === "string";
+}
+/** Keys a row may not have: a JavaScript object literal reads them as something else. */
+const UNSAFE_ROW_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+/**
+ * How much a list of rows holds at most, besides what its field's type says (GenUI's `maxItems`
+ * for the rows, `maxStringLength` for each text): the keys of one row, a key's length, and the
+ * whole list written as JSON.
+ */
+export const ROW_LIMITS = {
+  keys: 50,
+  keyLength: 64,
+  chars: rules.limits.maxDataChars,
+} as const;
+
+/** Why a list of rows is more than a design holds, or has a key it may not. */
+function rowProblem(rows: readonly Row[], at: string, nodeId: string): Issue | undefined {
+  const issue = (code: Issue["code"], path: string, message: string, hint: string): Issue => ({
+    code,
+    path,
+    message,
+    hint,
+    severity: "error",
+    nodeId,
+  });
+  for (const [index, row] of rows.entries()) {
+    const keys = Object.keys(row);
+    if (keys.length > ROW_LIMITS.keys)
+      return issue(
+        "invalid-prop",
+        `${at}.${index}`,
+        `A row has ${keys.length} keys: more than ${ROW_LIMITS.keys}.`,
+        "Keep the keys its columns show.",
+      );
+    for (const key of keys) {
+      const shown = key.slice(0, 40);
+      if (UNSAFE_ROW_KEYS.has(key))
+        return issue(
+          "unsafe-key",
+          `${at}.${index}.${shown}`,
+          `"${shown}" is not allowed as a key.`,
+          "Name the key otherwise.",
+        );
+      if (key.length > ROW_LIMITS.keyLength)
+        return issue(
+          "too-long",
+          `${at}.${index}.${shown}`,
+          `A key of ${key.length} characters is more than ${ROW_LIMITS.keyLength}.`,
+          `Shorten it to ${ROW_LIMITS.keyLength}.`,
+        );
+    }
+  }
+  const chars = JSON.stringify(rows).length;
+  if (chars > ROW_LIMITS.chars)
+    return issue(
+      "too-long",
+      at,
+      `The rows are ${chars} characters of JSON: more than ${ROW_LIMITS.chars}.`,
+      "Keep the rows that show the design; the host gives the rest as data.",
+    );
+  return;
 }
 
 /** What a node that must hold one node is given: the first leaf it accepts (a trigger's Button). */
@@ -244,6 +308,12 @@ export function checkDocument(input: unknown): { doc?: Document; issues: Issue[]
         containers,
         node.id,
       );
+    // Rows are within the field's type here: what a design holds besides that.
+    for (const [key, prop] of Object.entries(node.props ?? {})) {
+      if (!Array.isArray(prop) || !prop.length || !prop.every(isRow)) continue;
+      const problem = rowProblem(prop, `${at}.props.${key}`, node.id);
+      if (problem) issues.push(problem);
+    }
     // A range's two dates are a `Date` pair in three runtimes and nothing an attribute can say.
     const value = node.props?.[entry.state ?? ""];
     if (typeof value === "object" && value !== null && !Array.isArray(value))

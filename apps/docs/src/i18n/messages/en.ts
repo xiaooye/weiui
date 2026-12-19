@@ -112,6 +112,11 @@ export const en = {
     resetShort: "Reset",
     rangeEnd: "End of the range (optional)",
     listHint: "Values separated by commas",
+    rowsHint:
+      "JSON: a list of objects, one per row, each value text, a number, true or false, or null. Leave it empty for the default.",
+    rowsApply: "Apply",
+    rowsApplyField: "Apply {field}",
+    rowsNotJson: "This is not JSON.",
     position: "Position",
     moveTo: "Move into",
     earlier: "Earlier",
