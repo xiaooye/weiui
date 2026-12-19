@@ -46,7 +46,13 @@
 
 **这三个提交留下的、没有自动检查支撑的地方**：`placement.spec.ts` 不在触屏项目里，遮罩关闭那条没在触屏下验证；纯图标按钮 sm / lg / xl 三档的高度只由式子保证，浏览器只断言了默认档；“只有 WebKit 会被拉回”没复现出来（测试里 Chromium 与 WebKit 都复现），等 Composer 在真实页面上再看；Elements 的示例打印器（`packages/elements/scripts/markup.ts`，归 Composer）把转发元素里用 `$slots` 写的具名槽打成没有 `slot=` 的普通文字，已告知 Composer。
 
-**G 组还没做的**（依 `docs/design/pipeline.md`）：各 `check:*` 做成 turbo 任务才有缓存（`check:generated` 单项 3–5 分钟，是现在最慢的一步）；测试文件仍在 build 的 inputs 里，改一个包的测试会让依赖它的包重跑测试；mcp 的测试读 docs 构建写出的 registry 却没声明依赖；docs 的 typecheck 含自己构建产物里的 `.next/types`；`@wx-dev/ui` 依赖 `@weiui/docs`，所以改一篇文档会牵动全部打包类检查，要看这个依赖是否必要；`full-run-gate.mjs` 的拒绝提示还没指向 `check:changed`；`@weiui/cli#build`、`@weiui/mcp#test` 登记为读 `apps/docs/src/**` 偏宽（Composer 2026-12-19 报：改画布一个文件会带出 cli 的构建与测试、mcp 的测试和读发布包的几项检查）——查 `build-registry` 实际读哪些目录，把输入收到那几个目录，`turbo.json` 与 `CROSS_READS` 同改；G-4 CI、G-5、G-6、H-3；参考库调研要联网，另案。
+**待修（Composer 2026-12-19 报，未复核，排在生成器那个子代理交稿之后——同一个文件）**：Elements 可点击的 Chip，按钮里的图标标不标 `slot="icon"` 都认不出。它查到的原因：`packages/elements/scripts/generate.ts` 的 `findable()` 不把转发元素算进槽的路径，`sl.icon` 只有 `[["span",undefined,1]]`，容器落到宿主上；图标标在按钮外能拿到 `wui-chip__icon` 包裹，但落在按钮外、结构与 React 不同。建议在生成器里把转发元素也写进路径。修时先复现、带四端结构一致的检查；另记：若以后有自有元素出现在 inner 里并直接装具名槽，生成器要在 Inner 上写 own，否则 Composer 的打印器漏标。Composer 的打印器修复（它的 `4e49921d`）已把 `button-icons` 夹具换回 `$slots` 写法，合并它的分支时带上。
+
+**同日四续**：`88f68f8a`（`check:changed` 各项检查按所读内容缓存，同一棵树第二次 10m58s → 27s；注册表单独成任务 `@weiui/docs#build:registry`；`check:generated` 四端并行）。Composer 已合入并用探针验过它登记的引擎不会误命中。
+
+**同日五续**：`36e3a99e`（生成器每个运行时只起一个格式化进程，`check:generated` 并行 114.8s → 29.7s；注册表 `generatedAt` 改内容哈希、内容相同不写；CI 加 PR 上的 `check:changed`、三类缓存、浏览器 3 引擎 × 4 分片——**未在 GitHub 上跑过**）、`33743144`（G-5 / H-3：Elements 日期选择器每键多余的日历重画修掉；五个包改线程池、Svelte 编译缓存；非 CI 下测试通过只打一行 JSON、失败每条一行；`pnpm test:for <文件>`）。
+
+**G / H-3 还没做的**（依 `docs/design/pipeline.md`）：只对改动文件算覆盖率；根 `test` 的包并发数没量；失败记录没有结构化的无障碍树；Elements 日期选择器自己每键仍渲染约 5 次（要改生成器，方案在 pipeline.md）；React 生成器每个 hook 建一个 TypeScript 程序（`check:generated` 剩下的 30 秒）；测试文件仍在 build 的 inputs 里；`@wx-dev/ui` 的构建与测试不缓存；文档站 `playwright.config.ts` 用 `pnpm dev` 起服务器，`pnpm` 不在 PATH 时 0 条执行；文档站 3 条构建脚本测试满载时 30 秒超时（单跑过）；G-4 剩“只对登记过的不稳定测试重试 + 隔离清单”与远程缓存（要账号）；G-6（tsc 增量、每个 PR 的体积报告）；参考库调研要联网，另案。CI 里第三方 action 未锁提交哈希、两个工作流仍用 Node 22——归 D-1 同批。
 
 **未解释的一处**：最后一轮浏览器全量里 Vue 在 WebKit 上 `overlays-not-modal` 的非模态抽屉两条（顶层 / 回退）失败——背后按钮收到了点击，抽屉 5 秒内没关；单独 `--repeat-each=5` 共 220 条全过，只在满载时出现。可能是 Vue 绑定里区域外按下的监听挂得晚。里程碑收尾那次全量前要查。
 
