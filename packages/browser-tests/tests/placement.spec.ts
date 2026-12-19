@@ -903,3 +903,114 @@ for (const runtime of RUNTIMES)
       );
       await expect(palette).toBeVisible();
     });
+
+/**
+ * The page's scroll position once it has stopped moving: polled each frame until it has stayed
+ * the same for 20 frames, so that a smooth scroll the page started has run to its end.
+ */
+async function settledScroll(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let last = window.scrollY;
+        let still = 0;
+        let frames = 0;
+        const tick = () => {
+          frames += 1;
+          if (window.scrollY === last) still += 1;
+          else {
+            still = 0;
+            last = window.scrollY;
+          }
+          if (still >= 20 || frames > 600) done(window.scrollY);
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/**
+ * The popover fixture on a tall page that scrolls smoothly (`scroll-behavior: smooth` on the root,
+ * as many sites set it), the trigger a screen down; the page scrolled so that the trigger is
+ * `where` the view's top edge (its top quarter cut off, or just past it), and the popover opened
+ * from it by keyboard, without the page moving. Focus is in the popover, on its field.
+ */
+async function openPopoverScrolled(
+  page: Page,
+  runtime: string,
+  where: "partly in view" | "just out of view",
+) {
+  await page.goto(`/${runtime}.html?fixture=popover`);
+  const trigger = page.getByRole("button", { name: "Settings" });
+  await trigger.waitFor();
+  await page.addStyleTag({
+    content: "html { scroll-behavior: smooth } body { min-block-size: 400vh }",
+  });
+  await trigger.evaluate((element, at) => {
+    const spacer = document.createElement("div");
+    spacer.style.blockSize = "100vh";
+    document.body.prepend(spacer);
+    const box = element.getBoundingClientRect();
+    const top =
+      at === "partly in view"
+        ? box.top + window.scrollY + box.height / 4
+        : box.bottom + window.scrollY + 4;
+    window.scrollTo({ top, behavior: "instant" });
+    (element as HTMLElement).focus({ preventScroll: true });
+    // The `scroll` event of that scroll comes with the next frame: past, before the popover opens
+    // and would close on it.
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }, where);
+  await settledScroll(page);
+  await page.keyboard.press("Enter");
+  const popover = page.getByRole("dialog", { name: "Display settings" });
+  await expect(popover).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Width" })).toBeFocused();
+  return { trigger, popover };
+}
+
+/*
+ * A popover closes as something it is not in scrolls (`scrollOutside`: its anchor's place goes
+ * stale). The user scrolled: focus, which was in the popover, goes back to its trigger — and the
+ * page stays where the user scrolled it. Focus given back with the browser's scroll into view
+ * would pull it back against that scroll (WebKit does, smoothly, to a trigger cut off at the top or
+ * just above the view; Core's `returnFocus` gives focus back with `preventScroll` after a scroll or
+ * a pointer). A real wheel, over the page and not the popover.
+ */
+for (const runtime of RUNTIMES)
+  for (const where of ["partly in view", "just out of view"] as const)
+    test(`${runtime} popover-scroll-close: a wheel that closes a popover is not pulled back as focus returns (trigger ${where})`, async ({
+      page,
+    }) => {
+      const { trigger, popover } = await openPopoverScrolled(page, runtime, where);
+      const before = await settledScroll(page);
+      const view = page.viewportSize() ?? { width: 800, height: 600 };
+      await page.mouse.move(4, view.height - 4);
+      // WebKit now and then lets a wheel go by without scrolling: one more, only while the page
+      // has not moved — a second wheel after the first one scrolled would hide a pull back.
+      await expect(async () => {
+        if ((await page.evaluate(() => window.scrollY)) === before) await page.mouse.wheel(0, 10);
+        await expect(popover).toHaveCount(0, { timeout: 1_000 });
+      }).toPass({ timeout: 10_000 });
+      const after = await settledScroll(page);
+      expect(after, `scrolled to ${before} before the wheel`).toBeGreaterThanOrEqual(before);
+      await expect(trigger, "focus, lost with the popover, back on the trigger").toBeFocused();
+    });
+
+/*
+ * The other way: Escape closes the popover with its trigger out of view above. A keyboard user
+ * has to see where focus went: focus goes back to the trigger, and the browser scrolls it into
+ * view.
+ */
+for (const runtime of RUNTIMES)
+  test(`${runtime} popover-scroll-close: Escape gives focus back to a trigger out of view and scrolls it into view`, async ({
+    page,
+  }) => {
+    const { trigger, popover } = await openPopoverScrolled(page, runtime, "just out of view");
+    await expect(trigger).not.toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toBeInViewport();
+  });

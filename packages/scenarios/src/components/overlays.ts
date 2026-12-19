@@ -295,6 +295,24 @@ export const popoverScenarios = defineScenarios("Popover", [
     },
   },
   {
+    id: "scroll-outside-closes-and-returns-focus",
+    title:
+      "A scroll of something outside the popover closes it, and focus, which was in it, goes back to the trigger",
+    fixture: "popover",
+    async run(t) {
+      await t.mount("popover");
+      const trigger = t.getByRole("button", { name: "Settings" });
+      await t.click(trigger);
+      expect.focusedOn(t, "textbox", "Width", "on opening");
+      // Its anchor's place goes stale (`scrollOutside`). Focus goes back without scrolling the page
+      // (Core's `returnFocus`): a real browser's checks of that are `popover-scroll-close`.
+      await t.scrollTo(t.getByRole("textbox", { name: "Notes" }), 0);
+      expect.absent(t, "dialog");
+      expect.expanded(trigger, false);
+      expect.focused(t, trigger, "after the scroll outside");
+    },
+  },
+  {
     id: "open-initially",
     title:
       "Open at first, the popover is shown, named, holds focus on its first field, and its close button closes it",

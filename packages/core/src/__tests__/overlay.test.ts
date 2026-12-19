@@ -258,6 +258,101 @@ describe("returnFocus", () => {
     pressOutside(modal)();
     expect(returnFocus(modal as unknown as Element, trigger, false)).toBe(true);
   });
+
+  it("gives focus back by what closed the popup: scrolling the page only after a key", () => {
+    const { doc, make, body } = page();
+    const d = doc as unknown as Document;
+    const trigger = make("trigger", body);
+    const popup = make("popup", body);
+    const field = make("field", popup);
+    const modal = make("modal", body, { "aria-modal": "true" });
+    const elsewhere = make("elsewhere", body);
+    const scroller = make("scroller", body);
+    const inner = make("inner", popup);
+    /** Opens `content` with focus in it, does `act` while it is open, closes it, gives focus back. */
+    const closeAfter = (
+      act: () => void,
+      { content = popup, focus = field, onlyWhenLost = true } = {},
+    ) => {
+      trigger.focus.mockClear();
+      doc.activeElement = focus;
+      focusOrigin(content as unknown as Element);
+      const stop = watchOutsidePress(d, {
+        inside: () => [content as unknown as Element],
+        onPress: () => {},
+      });
+      act();
+      stop();
+      const given = returnFocus(content as unknown as Element, trigger, onlyWhenLost);
+      return { given, calls: trigger.focus.mock.calls };
+    };
+    const noScroll = [[{ preventScroll: true }]];
+    // Escape, Enter on an item, Tab out: a key. Focus goes back as the browser moves it, scrolling
+    // a trigger out of view into it, for a keyboard user to see.
+    expect(closeAfter(() => doc.dispatch("keydown", { target: field, key: "Escape" }))).toEqual({
+      given: true,
+      calls: [[]],
+    });
+    // Its close button, an item, the trigger pressed: a pointer. Back, the page left where it is.
+    expect(closeAfter(() => doc.dispatch("pointerdown", { target: field }))).toEqual({
+      given: true,
+      calls: noScroll,
+    });
+    // A modal's backdrop: a pointer too.
+    expect(
+      closeAfter(() => doc.dispatch("pointerdown", { target: elsewhere }), {
+        content: modal,
+        focus: modal,
+      }),
+    ).toEqual({ given: true, calls: noScroll });
+    // A press outside, not modal: not back at all.
+    expect(closeAfter(() => doc.dispatch("pointerdown", { target: elsewhere }))).toEqual({
+      given: false,
+      calls: [],
+    });
+    // A scroll of the page (or of anything the popup is not in) closed it, focus in it: back, the
+    // page left where the user scrolled it — after a key that scrolled it too.
+    expect(closeAfter(() => doc.dispatch("scroll", { target: doc }))).toEqual({
+      given: true,
+      calls: noScroll,
+    });
+    expect(
+      closeAfter(() => {
+        doc.dispatch("keydown", { target: body, key: "PageDown" });
+        doc.dispatch("scroll", { target: scroller });
+      }),
+    ).toEqual({ given: true, calls: noScroll });
+    // Focus elsewhere as it scrolled: left there, even where focus goes back wherever it is.
+    expect(
+      closeAfter(() => doc.dispatch("scroll", { target: doc }), {
+        focus: elsewhere,
+        onlyWhenLost: false,
+      }),
+    ).toEqual({ given: false, calls: [] });
+    // A scroll inside the popup is not one outside it: a key closed it.
+    expect(
+      closeAfter(() => {
+        doc.dispatch("keydown", { target: field, key: "Escape" });
+        doc.dispatch("scroll", { target: inner });
+      }),
+    ).toEqual({ given: true, calls: [[]] });
+    // A scroll after a press outside does not undo it.
+    expect(
+      closeAfter(() => {
+        doc.dispatch("pointerdown", { target: elsewhere });
+        doc.dispatch("scroll", { target: doc });
+      }),
+    ).toEqual({ given: false, calls: [] });
+    // A key after a scroll: the key closed it.
+    expect(
+      closeAfter(() => {
+        doc.dispatch("scroll", { target: doc });
+        doc.dispatch("keydown", { target: field, key: "Escape" });
+      }),
+    ).toEqual({ given: true, calls: [[]] });
+    // Nothing done while it was open (the program closed it): as before.
+    expect(closeAfter(() => {})).toEqual({ given: true, calls: [[]] });
+  });
 });
 
 describe("focusOrigin", () => {

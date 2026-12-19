@@ -40,6 +40,17 @@
 
 **2026-12-19 续提交**：`7e05c5a2`（打包检查的临时目录按工作树隔离）、`f6e254f4`（PromptInput `onSubmit` 可选、Elements 的 `prompt-submit` 事件、Vue / Svelte 回调读最新值）、`6d7ebee7`（规范加 `via`，分组里的条目合法）。Composer 等的几项到此全部交付。
 
+**同日再续**：`e6ccec3a`（文档站 `schema.json` 接受部件的 `via`——`6d7ebee7` 漏跑文档站脚本的测试弄红的，Composer 合并后发现）、`7881541f`（G 组第一步：`pnpm check:changed` 按改动算出该跑哪些检查并只跑那些，`turbo.json` 给 build / typecheck / test 加精确 inputs；说明与实测在 `docs/design/pipeline.md`）。**从此提交前跑 `pnpm check:changed`，不再靠判断挑检查**；已用“只改规范”的改动核对，文档站测试在计划内。归还焦点滚走页面的缺陷已开工（子代理）。
+
+**Composer 2026-12-19 又报（归主会话，不急，排在归还焦点之后；发现三条它没逐条复核，动手前先复现）**：
+
+- 请求：`@weiui/core/inspect` 导出它能报的码的集合（`INSPECT_CODES` 常量 + `InspectCode` 类型），`InspectProblem.code` 定为该类型；它据此删掉工作台里手抄的“检查种类 → 码”表。码表应由 `spec:update` 生成的对照表派生，不手写第二份。
+- Button 的 `startIcon` 是普通文字节点、不带 `aria-hidden`，会被算进可读名字：只有图标字符的按钮不报 WUI103，读屏会念出图标字符。（无障碍缺陷，修时要有自动检查。）
+- `iconOnly` 的 Button 放在纵向 Stack（默认拉伸）里被拉成很大的正方形（宽被拉满、高跟着宽）。
+- `@weiui/core/inspect` 的 exports 只有 `import` 条件：已核对，Core 所有入口都是纯 ESM、同一写法，不是缺陷。
+
+**G 组还没做的**（依 `docs/design/pipeline.md`）：各 `check:*` 做成 turbo 任务才有缓存（`check:generated` 单项 3–5 分钟，是现在最慢的一步）；测试文件仍在 build 的 inputs 里，改一个包的测试会让依赖它的包重跑测试；mcp 的测试读 docs 构建写出的 registry 却没声明依赖；docs 的 typecheck 含自己构建产物里的 `.next/types`；`@wx-dev/ui` 依赖 `@weiui/docs`，所以改一篇文档会牵动全部打包类检查，要看这个依赖是否必要；`full-run-gate.mjs` 的拒绝提示还没指向 `check:changed`；G-4 CI、G-5、G-6、H-3；参考库调研要联网，另案。
+
 **未解释的一处**：最后一轮浏览器全量里 Vue 在 WebKit 上 `overlays-not-modal` 的非模态抽屉两条（顶层 / 回退）失败——背后按钮收到了点击，抽屉 5 秒内没关；单独 `--repeat-each=5` 共 220 条全过，只在满载时出现。可能是 Vue 绑定里区域外按下的监听挂得晚。里程碑收尾那次全量前要查。
 
 **跨会话消息一律用 `delivery: "steer"`（用户 2026-12-19 要求：排队的消息在对方长回合里送不到）。**

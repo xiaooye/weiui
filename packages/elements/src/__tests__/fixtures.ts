@@ -476,7 +476,11 @@ const written = {
     family("Switch", { label: "Dark mode", $slots: { onLabel: "on", offLabel: "off" } }),
   ),
   dialog: fixture(example("Dialog")),
-  popover: fixture([example("Popover"), button("Elsewhere")]),
+  popover: fixture([
+    example("Popover"),
+    button("Elsewhere"),
+    tag("textarea", { "aria-label": "Notes", rows: "2", readonly: "" }, "Notes ".repeat(60)),
+  ]),
   menu: fixture(
     [example("Menu"), button("Next"), status("Last action: none")],
     // The chosen item dispatches `select`; the page names it by the item's text.

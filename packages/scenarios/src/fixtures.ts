@@ -28,7 +28,7 @@ export const fixtureContracts = {
   dialog:
     'A button "Edit profile" that opens a modal dialog titled "Edit profile" with the description "Change your name, then save.", a text field "Name", and a button "Cancel" that closes it.',
   popover:
-    'A button "Settings" that opens a non-modal popover (a dialog) named "Display settings", holding a text field "Width" and a button "Done" that closes it. After the trigger, outside the popover, a button "Elsewhere".',
+    'A button "Settings" that opens a non-modal popover (a dialog) named "Display settings", holding a text field "Width" and a button "Done" that closes it. After the trigger, outside the popover, a button "Elsewhere", and a read-only text field "Notes" whose text overflows it, so that it scrolls on its own.',
   menu: 'A menu button "Actions" whose menu holds, in order: items "Copy", "Cut" (disabled), "Paste", "Delete", "Duplicate", a separator, and a checkbox item "Word wrap" (unchecked, toggled when chosen). After the button, a button "Next", and a status (role "status") reading "Last action: none" until an item is chosen, then "Last action: <item>".',
   select:
     'A select-only combobox named "Fruit" (by `aria-label`), reading "Pick a fruit" until a choice, with options "Apple", "Banana", "Blueberry", "Cherry" (disabled), "Durian". After it, a button "Elsewhere".',
