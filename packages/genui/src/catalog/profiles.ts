@@ -113,6 +113,15 @@ const spacing: PropType = { type: "integer", enum: [0, 1, 2, 3, 4, 5, 6, 8] };
 /** Everything a component may hold in a block layout. */
 const flow = ["@flow"];
 
+/*
+ * Alignment, one way to say each thing: `start` / `end` for `flex-start` / `flex-end` (the same in
+ * a line that is not reversed), and none of `normal`, `self-*` or the first and last baselines,
+ * which a generated interface has no use for and which only lengthen the prompt.
+ */
+const place = ["start", "center", "end"];
+const spread = [...place, "space-between", "space-around", "space-evenly"];
+const itemPlace = oneOf(...place, "stretch");
+
 /** A collection's items are part children, so that they can repeat over data. */
 const itemsAreParts = "its items are its item children";
 const noIcons = "a mark the component draws: a document carries no icons";
@@ -174,7 +183,15 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Stack: {
     kind: "layout",
     description: "Lays its children out in a column (default) or a row, spaced by tokens.",
-    narrow: { gap: spacing },
+    // One scale for every gap: a document spaces rows and columns with the steps `gap` takes.
+    narrow: {
+      gap: spacing,
+      rowGap: spacing,
+      columnGap: spacing,
+      justifyContent: oneOf(...spread),
+      alignItems: oneOf(...place, "stretch", "baseline"),
+      alignContent: oneOf(...spread, "stretch"),
+    },
     children: "nodes",
     accepts: flow,
     events: ["submit"],
@@ -183,7 +200,17 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Grid: {
     kind: "layout",
     description: "Equal columns.",
-    narrow: { columns: int(1, 12), gap: spacing },
+    narrow: {
+      columns: int(1, 12),
+      rows: int(1, 12),
+      gap: spacing,
+      rowGap: spacing,
+      columnGap: spacing,
+      justifyItems: itemPlace,
+      alignItems: oneOf(...place, "stretch", "baseline"),
+      justifyContent: oneOf(...spread, "stretch"),
+      alignContent: oneOf(...spread, "stretch"),
+    },
     omit: {
       templateColumns: "a free CSS string: a document sets columns",
       templateRows: "a free CSS string: a document never writes CSS",

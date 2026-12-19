@@ -333,6 +333,48 @@ describe("exportCode prop names", () => {
   });
 });
 
+describe("exportCode of a Stack's flexbox props", () => {
+  // How a Stack places its children is its props, not its layout: each runtime writes them as
+  // the component takes them, and no style for them.
+  const row = build({
+    c: "Stack",
+    props: {
+      direction: "row-reverse",
+      wrap: "wrap",
+      gap: 2,
+      rowGap: 4,
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    kids: [
+      { c: "Button", text: "A" },
+      { c: "Button", text: "B" },
+    ],
+  });
+  const code = (target: Runtime) => exportCode(renderPlan(row), target);
+
+  it("writes them as props in React, Vue and Svelte", () => {
+    expect(code("react")).toContain(
+      '<Stack direction="row-reverse" wrap="wrap" gap={2} rowGap={4} justifyContent="space-between" alignItems="center">',
+    );
+    expect(code("vue")).toContain(
+      '<Stack direction="row-reverse" wrap="wrap" :gap=\'2\' :rowGap=\'4\' justifyContent="space-between" alignItems="center">',
+    );
+    expect(code("svelte")).toContain(
+      '<Stack direction="row-reverse" wrap="wrap" gap={2} rowGap={4} justifyContent="space-between" alignItems="center">',
+    );
+    for (const target of ["react", "vue", "svelte"] as const)
+      expect(code(target), target).not.toMatch(/style|align-items|justify-content:/);
+  });
+
+  it("writes them as wui-stack's attributes in Elements", () => {
+    expect(code("elements")).toContain(
+      '<wui-stack direction="row-reverse" wrap="wrap" gap="2" row-gap="4" justify-content="space-between" align-items="center">',
+    );
+    expect(code("elements")).not.toMatch(/style=/);
+  });
+});
+
 describe("exportCode", () => {
   /**
    * One node of every catalog name, each under the parents it needs, all in one document; with

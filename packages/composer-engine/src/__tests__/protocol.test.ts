@@ -569,14 +569,17 @@ describe("replace through apply", () => {
   const find = (doc: Document, id: string) => doc.nodes.find((node) => node.id === id);
   const boxed = () =>
     applied(start(), [
-      insert("Stack", at("root", 4), "box", { props: { direction: "row", gap: 2 } }),
+      insert("Stack", at("root", 4), "box", {
+        props: {
+          direction: "row",
+          gap: 2,
+          justifyContent: "space-between",
+          alignItems: "baseline",
+        },
+      }),
       insert("Badge", at("box", 0), "tag"),
       insert("Badge", at("box", 1), "other"),
-      {
-        type: "layout",
-        id: "box",
-        layout: { width: "fill", padding: 2, justify: "between" },
-      },
+      { type: "layout", id: "box", layout: { width: "fill", padding: 2 } },
     ]).editor;
 
   it("turns a stack into a grid in place: the same id, children, place; one step of the history", () => {
@@ -587,20 +590,18 @@ describe("replace through apply", () => {
     expect(grid?.component).toBe("Grid");
     expect(grid?.children).toEqual(["tag", "other"]);
     expect(find(doc, "root")?.children).toEqual(["title", "detail", "updates", "save", "box"]);
-    // Left out, the props the grid has too are kept; direction is not one of them.
-    expect(grid?.props).toEqual({ gap: 2 });
-    // A grid's children sit in cells: "between" goes, as after a move.
+    // Left out, the props the grid has too are kept, with a value it takes: direction is no
+    // Grid's prop; "space-between" spaces its columns, "baseline" lines its items up.
+    expect(grid?.props).toEqual({
+      gap: 2,
+      justifyContent: "space-between",
+      alignItems: "baseline",
+    });
     expect(grid?.layout).toEqual({ width: "fill", padding: 2 });
     expect(result.editor.past).toHaveLength(state.past.length + 1);
     expect(result.changes).toEqual([
       { type: "replaced", id: "box", before: "Stack", after: "Grid" },
       { type: "prop", id: "box", key: "direction", before: "row" },
-      {
-        type: "layout",
-        id: "box",
-        before: { width: "fill", padding: 2, justify: "between" },
-        after: { width: "fill", padding: 2 },
-      },
     ]);
     const undone = applied(result.editor, [{ type: "undo" }]);
     expect(undone.editor.doc).toEqual(state.doc);
@@ -611,6 +612,23 @@ describe("replace through apply", () => {
       after: "Stack",
     });
     expect(applied(undone.editor, [{ type: "redo" }]).editor.doc).toEqual(doc);
+  });
+
+  it("keeps a prop the new component has only with a value it takes", () => {
+    const state = applied(start(), [
+      insert("Grid", at("root", 4), "cells", {
+        props: { columns: 2, gap: 2, justifyContent: "stretch", alignItems: "center" },
+      }),
+    ]).editor;
+    const result = applied(state, [{ type: "replace", id: "cells", component: "Stack" }]);
+    // "stretch" grows a Grid's auto columns; a Stack's line has no such value: it goes.
+    expect(find(result.editor.doc, "cells")?.props).toEqual({ gap: 2, alignItems: "center" });
+    expect(result.changes).toContainEqual({
+      type: "prop",
+      id: "cells",
+      key: "justifyContent",
+      before: "stretch",
+    });
   });
 
   it("writes the props given, and leaves the children what the new container refuses of their layout", () => {

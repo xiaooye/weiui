@@ -45,6 +45,12 @@ describe("the default catalog", () => {
     expect([...createCatalog().components.values()].some((entry) => entry.optIn)).toBe(false);
   });
 
+  // Changed on purpose (2026-12-19): Stack and Grid say flexbox and grid in full (direction with
+  // its reverses, wrap as nowrap|wrap|wrap-reverse, the alignment props; Grid's rows and autoFlow),
+  // every gap on the one spacing scale gap has, each alignment prop narrowed to one way to say a
+  // thing (start/end, no flex-start/flex-end, normal, self-* or first/last baseline), and Grid's
+  // free CSS strings still left out. How a container places its children is these props now, no
+  // longer its layout's alignItems/justify.
   it("describes itself to a model byte for byte as before", () => {
     const before = readFileSync(new URL("./fixtures/default-prompt.txt", import.meta.url), "utf8");
     expect(describeCatalog(createCatalog())).toBe(before);
@@ -54,11 +60,12 @@ describe("the default catalog", () => {
     const schema = documentSchema(createCatalog()) as {
       $defs: Record<string, { properties: Record<string, unknown> }>;
     };
-    // EmptyState's `action` slot is filled by a child it lists: the one change, on purpose.
+    // EmptyState's `action` slot is filled by a child it lists: a change on purpose. The hash
+    // changed on purpose too (2026-12-19), with Stack's and Grid's props as the prompt above says.
     expect(schema.$defs.EmptyState?.properties.children).toEqual({ $ref: "#/$defs/children" });
     delete schema.$defs.EmptyState?.properties.children;
     expect(createHash("sha256").update(JSON.stringify(schema)).digest("hex")).toBe(
-      "49713411c55a6f9476ae9fe841529111f45bb2e1541294e3ec3251e283360c7c",
+      "3bdb93536a9c94e9766912cb321511f25575fa96ac5c358cedfaddcbbc7219ce",
     );
   });
 

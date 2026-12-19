@@ -113,6 +113,21 @@ const layoutDocument = designed(
   ...insert("Menu.item", "menu-group", 0, "menu-grouped", { text: "Grouped" }),
   ...place("n1", { width: 200 }),
   ...start("Sidebar", "root", 7),
+  // How a Stack places its children is its props: a reversed row that wraps, its rows spaced
+  // apart, its items spread along the line and centred across it; a filling child on that line.
+  ...insert("Stack", "root", 8, "flow", {
+    props: {
+      direction: "row-reverse",
+      wrap: "wrap",
+      gap: 2,
+      rowGap: 4,
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+  }),
+  ...insert("Button", "flow", 0, "flow-fill", { text: "Fill" }),
+  ...place("flow-fill", { width: "fill" }),
+  ...insert("Badge", "flow", 1, "flow-tag", { text: "Tag" }),
 );
 const reactOnly = checkDocument({
   ...createDocument("en", "blank"),

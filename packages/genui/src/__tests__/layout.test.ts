@@ -8,7 +8,14 @@ import { canonicalize } from "../canonical";
 import { createCatalog } from "../catalog/catalog";
 import { describeCatalog } from "../describe";
 import type { GenDocumentInput, GenNodeInput } from "../format";
-import { flowOf, type GenLayout, type LayoutFlow, layoutStyle, validateLayout } from "../layout";
+import {
+  flowOf,
+  type GenLayout,
+  type LayoutFlow,
+  layoutStyle,
+  MOVED_TO_PROPS,
+  validateLayout,
+} from "../layout";
 import { documentSchema, patchSchema } from "../schema";
 import { createDocumentStream, createPatchStream } from "../stream";
 import { validateDocument } from "../validate";
@@ -43,8 +50,6 @@ describe("validateLayout", () => {
       maxHeight: 480,
       align: "center",
       padding: { top: 2, start: "5%" },
-      alignItems: "stretch",
-      justify: "between",
     };
     expect(validateLayout(all, { container: "stack" })).toEqual({ layout: all, problems: [] });
     const placed = { position: "absolute", inset: { top: 0, end: 4 }, layer: 10, width: "hug" };
@@ -111,16 +116,79 @@ describe("validateLayout", () => {
     expect(placed.problems.map((problem) => problem.path)).toEqual(["align", "span"]);
   });
 
-  it("refuses a container's keys on a component that is not a flow container", () => {
-    const { layout, problems } = validateLayout(
-      { padding: 2, alignItems: "center", justify: "end", width: 8 },
-      { component: "Text" },
-    );
+  it("refuses a container's padding on a component that is not a flow container", () => {
+    const { layout, problems } = validateLayout({ padding: 2, width: 8 }, { component: "Text" });
     expect(layout).toEqual({ width: 8 });
-    expect(problems.map((problem) => problem.path)).toEqual(["padding", "alignItems", "justify"]);
+    expect(problems.map((problem) => problem.path)).toEqual(["padding"]);
     expect(problems[0]?.message).toMatch(/Text is not a flow container/);
-    expect(validateLayout({ justify: "between" }, { container: "grid" }).problems[0]?.path).toBe(
-      "justify",
+  });
+
+  it("refuses alignItems and justify, naming the prop of the node's own container they are now", () => {
+    const refused = (layout: object, options: Parameters<typeof validateLayout>[1]) =>
+      validateLayout(layout, options).problems.map(({ path, message, hint }) => ({
+        path,
+        message,
+        hint,
+      }));
+    const stack = refused({ alignItems: "center", justify: "between" }, { container: "stack" });
+    expect(stack.map((problem) => problem.path)).toEqual(["alignItems", "justify"]);
+    expect(stack[0]?.message).toMatch(/^alignItems is not a layout key: .*a Stack .*alignItems\.$/);
+    expect(stack[0]?.hint).toMatch(
+      /^Write it as props\.alignItems .*leave layout\.alignItems out\.$/,
+    );
+    expect(stack[1]?.message).toMatch(/prop justifyContent\.$/);
+    expect(stack[1]?.hint).toMatch(
+      /^Write it as props\.justifyContent \("between" is "space-between"/,
+    );
+    const grid = refused({ justify: "center" }, { container: "grid", component: "Grid" });
+    expect(grid[0]?.message).toMatch(/a Grid .* its prop justifyItems\.$/);
+    expect(grid[0]?.hint).toMatch(/^Write it as props\.justifyItems /);
+    const text = refused({ alignItems: "center" }, { component: "Text" });
+    expect(text[0]?.message).toMatch(/Text lays out no children\.$/);
+    expect(text[0]?.hint).toMatch(/use layout\.align/);
+    // What is left of the layout is kept.
+    expect(validateLayout({ justify: "end", padding: 2 }, { container: "stack" }).layout).toEqual({
+      padding: 2,
+    });
+  });
+
+  it("refuses an alignment value the catalog narrows away, listing the ones it takes", () => {
+    for (const [component, prop, value] of [
+      ["Stack", "alignItems", "flex-start"],
+      ["Stack", "justifyContent", "normal"],
+      ["Grid", "justifyItems", "self-end"],
+    ] as const) {
+      const { errors } = validateDocument(
+        doc([{ id: "root", component, props: { [prop]: value } }]),
+        laid,
+      );
+      expect(errors.map((error) => `${error.code} ${error.path}`)).toEqual([
+        `invalid-prop nodes.root.props.${prop}`,
+      ]);
+      const type = laid.components.get(component)?.props[prop]?.type;
+      const allowed = type?.type === "string" ? (type.enum ?? []) : [];
+      expect(allowed).not.toContain(value);
+      expect(allowed.length).toBeGreaterThan(0);
+      for (const each of allowed) expect(errors[0]?.hint, `${component}.${prop}`).toContain(each);
+    }
+  });
+
+  it("names props Stack and Grid have, with the old values among theirs", () => {
+    for (const [key, props] of Object.entries(MOVED_TO_PROPS)) {
+      for (const [kind, prop] of Object.entries(props)) {
+        const entry = laid.components.get(kind === "stack" ? "Stack" : "Grid");
+        const type = entry?.props[prop]?.type;
+        expect(type?.type, `${key} → ${kind}.${prop}`).toBe("string");
+        const values = type?.type === "string" ? (type.enum ?? []) : [];
+        for (const old of ["start", "center", "end"]) expect(values).toContain(old);
+        if (key === "alignItems") expect(values).toContain("stretch");
+      }
+    }
+    expect(laid.components.get("Stack")?.props.justifyContent?.type).toEqual(
+      expect.objectContaining({ enum: expect.arrayContaining(["space-between"]) }),
+    );
+    expect(laid.components.get("Grid")?.props.justifyContent?.type).toEqual(
+      expect.objectContaining({ enum: expect.arrayContaining(["space-between"]) }),
     );
   });
 
@@ -175,9 +243,18 @@ describe("a document's layout", () => {
       "invalid-layout nodes.t.layout.padding",
     ]);
     expect(layoutOf(nodes, "t")).toEqual({ height: 4 });
-    expect(
-      errorsOf([{ id: "root", component: "Stack", layout: { padding: 2, justify: "between" } }]),
-    ).toEqual([]);
+    expect(errorsOf([{ id: "root", component: "Stack", layout: { padding: 2 } }])).toEqual([]);
+    // A document as a model writes it, with the key layouts had before.
+    const written = { padding: 2, justify: "between" } as unknown as GenLayout;
+    const moved = validateDocument(
+      doc([{ id: "root", component: "Stack", layout: written }]),
+      laid,
+    );
+    expect(moved.errors.map((error) => `${error.code} ${error.path}`)).toEqual([
+      "invalid-layout nodes.root.layout.justify",
+    ]);
+    expect(moved.errors[0]?.hint).toMatch(/props\.justifyContent/);
+    expect(moved.tree?.nodes.get("root")?.layout).toEqual({ padding: 2 });
   });
 
   it("checks a child against its parent's direction, the root against a block", () => {
@@ -345,30 +422,13 @@ describe("layoutStyle", () => {
     });
   });
 
-  it("lays out a container's children", () => {
-    expect(
-      layoutStyle({ padding: 4, alignItems: "center", justify: "between" }, "block", {
-        flow: "row",
-      }),
-    ).toEqual({
-      padding: unit(4),
-      "align-items": "center",
-      "justify-content": "space-between",
-    });
-    expect(
-      layoutStyle(
-        { padding: { top: 1, bottom: 2, start: 3, end: 4 }, justify: "center" },
-        "block",
-        {
-          flow: "grid",
-        },
-      ),
-    ).toEqual({
+  it("pads a container, and leaves how it places its children to its props", () => {
+    expect(layoutStyle({ padding: 4 }, "block")).toEqual({ padding: unit(4) });
+    expect(layoutStyle({ padding: { top: 1, bottom: 2, start: 3, end: 4 } }, "block")).toEqual({
       "padding-block-start": unit(1),
       "padding-block-end": unit(2),
       "padding-inline-start": unit(3),
       "padding-inline-end": unit(4),
-      "justify-items": "center",
     });
   });
 
@@ -390,7 +450,24 @@ describe("layoutStyle", () => {
 
   it("reads a component's flow from its kind and props", () => {
     expect(flowOf("stack", {})).toEqual({ flow: "column", wrap: false });
-    expect(flowOf("stack", { direction: "row", wrap: true })).toEqual({ flow: "row", wrap: true });
+    expect(flowOf("stack", { direction: "row", wrap: "wrap" })).toEqual({
+      flow: "row",
+      wrap: true,
+    });
+    // A reversed line runs on the same axis; it wraps unless it is `nowrap` (unset is `nowrap`).
+    expect(flowOf("stack", { direction: "row-reverse" })).toBe(
+      flowOf("stack", { direction: "row" }),
+    );
+    expect(flowOf("stack", { direction: "column-reverse", wrap: "wrap-reverse" })).toEqual({
+      flow: "column",
+      wrap: true,
+    });
+    expect(flowOf("stack", { direction: "row", wrap: "nowrap" })).toEqual({
+      flow: "row",
+      wrap: false,
+    });
+    // The boolean it once was is no value of the prop: it does not wrap.
+    expect(flowOf("stack", { direction: "row", wrap: true }).wrap).toBe(false);
     expect(flowOf("grid", { direction: "row" })).toEqual({ flow: "grid", wrap: false });
     expect(flowOf(undefined, {})).toBe(flowOf(undefined, { direction: "row" }));
     expect(laid.components.get("Stack")?.flow).toBe("stack");
@@ -405,6 +482,9 @@ describe("what a model is told", () => {
     expect(prompt.split('"layout" sizes and places a node').length - 1).toBe(1);
     expect(prompt).toContain('"live"?,"layout"?}');
     expect(prompt).toContain("On Stack, Grid only: padding");
+    // How a container places its children is said once, by its props: never as a layout key.
+    expect(prompt).toContain("how they place their children is their props");
+    expect(prompt).not.toMatch(/alignItems start|justify start/);
     expect(describeCatalog(plain)).not.toMatch(/layout/i);
 
     for (const compact of [false, true]) {
@@ -414,6 +494,8 @@ describe("what a model is told", () => {
     }
     const schema = documentSchema(laid) as { $defs: Record<string, { properties: object }> };
     expect(schema.$defs.Text?.properties).toHaveProperty("layout", { $ref: "#/$defs/layout" });
+    expect(schema.$defs.layout?.properties).not.toHaveProperty("alignItems");
+    expect(schema.$defs.layout?.properties).not.toHaveProperty("justify");
     expect(JSON.stringify(patchSchema(laid))).toContain('"live","slot","layout"]');
     expect(JSON.stringify(patchSchema(plain))).not.toContain("layout");
   });

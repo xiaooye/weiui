@@ -79,16 +79,17 @@ describe("GenUI with layout", () => {
       {
         id: "root",
         component: "Grid",
-        props: { columns: 3 },
-        layout: { padding: 4, justify: "center" },
+        props: { columns: 3, justifyItems: "center" },
+        layout: { padding: 4 },
         children: ["a"],
       },
       { id: "a", component: "Text", children: "A", layout: { span: { columns: 2 } } },
     ]);
     expect(styleOf(markup, "a")).toEqual({ "grid-column": "span 2" });
-    expect(styleOf(markup, "root")).toEqual(
-      expect.objectContaining({ padding: unit(4), "justify-items": "center" }),
-    );
+    // Its layout gives its padding; how it places its children is its own prop, as the Grid draws it.
+    expect(styleOf(markup, "root")).toEqual(expect.objectContaining({ padding: unit(4) }));
+    expect(styleOf(markup, "root")?.["justify-items"]).toBeUndefined();
+    expect(markup).toMatch(/data-justify-items="center"/);
     expect(styleOf(markup, "root")?.["grid-template-columns"]).toBeDefined();
   });
 

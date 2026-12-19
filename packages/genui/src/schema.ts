@@ -410,8 +410,6 @@ function layoutDefinitions(full: boolean): JsonObject {
       inset: { $ref: "#/$defs/layoutSides" },
       layer: { type: "integer", minimum: 0, maximum: LAYOUT_MAX_LAYER },
       padding: { anyOf: [length, { $ref: "#/$defs/layoutSides" }] },
-      alignItems: align,
-      justify: { enum: ["start", "center", "end", "between"] },
     },
     additionalProperties: false,
   };
@@ -423,7 +421,7 @@ function layoutDefinitions(full: boolean): JsonObject {
   };
   if (full) {
     layout.description =
-      'The node\'s box. width/height: "hug" (its content\'s size), "fill" (the space its parent gives that way) or a length. align: itself across its parent\'s axis. span: cells in a Grid parent. position "absolute": out of flow, placed by inset against its parent, layer stacks it (inset and layer only then). padding, alignItems (children across the axis) and justify (children along it): on a Stack or Grid only.';
+      'The node\'s box. width/height: "hug" (its content\'s size), "fill" (the space its parent gives that way) or a length. align: itself across its parent\'s axis. span: cells in a Grid parent. position "absolute": out of flow, placed by inset against its parent, layer stacks it (inset and layer only then). padding: on a Stack or Grid only; how a Stack or Grid places its children is its props (alignItems, justifyContent…), not its layout.';
     layoutLength.description = `Spacing units, 0–${LAYOUT_MAX_UNITS} (one unit is 4px by default), or a percentage "0%"–"100%". No px or CSS.`;
   }
   return {

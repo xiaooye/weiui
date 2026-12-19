@@ -1,5 +1,11 @@
 import { canonicalJson, isValidId } from "@weiui/genui";
-import { type GenLayout, LAYOUT_KEYS, validateLayout } from "@weiui/genui/layout";
+import {
+  type GenLayout,
+  isMovedLayoutKey,
+  LAYOUT_KEYS,
+  movedProblem,
+  validateLayout,
+} from "@weiui/genui/layout";
 import {
   type Component,
   catalog,
@@ -74,7 +80,8 @@ export type Command =
   /**
    * The node becomes another component where it is: its id, its children (or text), its place
    * and its slot stay. Its props become `props`, over the new component's required ones; left
-   * out, it keeps those of its props the new component has too. What of its layout the new
+   * out, it keeps those of its props the new component has too, with a value it takes (a Stack's
+   * `alignItems` "flex-end" is no Grid's). What of its layout the new
    * component does not take goes, as after a move.
    */
   | {
@@ -152,6 +159,13 @@ function layouting(doc: Document, node: DesignNode, patch: unknown): Issue | und
       "layout is the keys to set, or null to remove the layout.",
       'Write { "width": "fill" }; a key set to null is removed.',
     );
+  const { flow } = catalog[node.component];
+  // A key that is a container's prop now: said where it went, set or removed alike.
+  const moved = Object.keys(patch).find(isMovedLayoutKey);
+  if (moved !== undefined) {
+    const found = movedProblem(moved, flow, node.component);
+    return issue(`layout.${moved}`, found.message, found.hint);
+  }
   const unknown = Object.keys(patch).find(
     (key) => !(LAYOUT_KEYS as readonly string[]).includes(key),
   );
@@ -164,7 +178,6 @@ function layouting(doc: Document, node: DesignNode, patch: unknown): Issue | und
     );
   const layout = patchLayout(node.layout, patch as LayoutPatch);
   if (layout === undefined) return;
-  const { flow } = catalog[node.component];
   const { problems } = validateLayout(layout, {
     component: node.component,
     ...(flow ? { container: flow } : {}),
@@ -858,7 +871,11 @@ function replacedNode(
   else
     for (const field of fields) {
       const value = node.props?.[field.key];
-      if (value !== undefined) props[field.key] = value;
+      // Kept where the new component lists the value too: a Stack's `alignItems` "flex-end" is
+      // no Grid's, and goes as a layout key the new one refuses does.
+      const listed = "enum" in field.type ? field.type.enum : undefined;
+      if (value !== undefined && (listed === undefined || listed.some((each) => each === value)))
+        props[field.key] = value;
     }
   // Its children stay, or its text; a node that held neither takes the new component's own.
   const children =

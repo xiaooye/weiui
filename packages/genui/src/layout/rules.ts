@@ -1,6 +1,8 @@
 /*
  * A node's layout: its box in its parent (size, alignment, the grid cells it spans, in flow or
- * placed against its parent) and, on a flow container, how it places its children. A capability
+ * placed against its parent) and, on a flow container, its inner spacing. How a Stack or a Grid
+ * places its children is its own props (`alignItems`, `justifyContent`, …), not its layout: one
+ * way to say each thing. A capability
  * a host opens (`createCatalog({ layout: true })`); without it a node has no `layout`.
  *
  * What a designer means, not what CSS needs: `width: "fill"` means the space the parent gives
@@ -16,7 +18,6 @@ export type LayoutLength = number | `${number}%`;
 /** `hug`: as large as its content. `fill`: the space its parent gives along that axis. */
 export type LayoutSize = "hug" | "fill" | LayoutLength;
 export type LayoutAlign = "start" | "center" | "end" | "stretch";
-export type LayoutJustify = "start" | "center" | "end" | "between";
 
 /** Logical sides: `start` and `end` follow the writing direction. */
 export interface LayoutSides {
@@ -45,10 +46,6 @@ export interface GenLayout {
   readonly layer?: number;
   /** A flow container's inner spacing. */
   readonly padding?: LayoutLength | LayoutSides;
-  /** A flow container's children, across its axis. */
-  readonly alignItems?: LayoutAlign;
-  /** A flow container's children, along its axis. */
-  readonly justify?: LayoutJustify;
 }
 
 /** How a parent lays out its children. `block`: one under another, as any non-container does. */
@@ -56,14 +53,15 @@ export type LayoutFlow = "row" | "column" | "grid" | "block";
 
 /**
  * What a catalog entry declares about the children it lays out: `stack`, a line along its
- * `direction` prop (`column` unless it is `row`), wrapping when `wrap` is true; `grid`, cells.
+ * `direction` prop (a row for `row` and `row-reverse`, else a column), wrapping unless its `wrap`
+ * prop is unset or `nowrap`; `grid`, cells.
  */
 export type FlowKind = "stack" | "grid";
 
 /** A component's flow, read from its kind and its props as they show now. */
 export interface NodeFlow {
   readonly flow: LayoutFlow;
-  /** The line wraps (a Stack with `wrap`). */
+  /** The line wraps (a Stack whose `wrap` is `wrap` or `wrap-reverse`). */
   readonly wrap: boolean;
 }
 
@@ -83,8 +81,10 @@ export function flowOf(
 ): NodeFlow {
   if (kind === "grid") return flows.grid;
   if (kind !== "stack") return flows.block;
-  const wrap = props.wrap === true;
-  if (props.direction === "row") return wrap ? flows.rowWrap : flows.row;
+  // Reversed or not, the axis is the same; unset, `wrap` is the component's default, `nowrap`.
+  const wrap = typeof props.wrap === "string" && props.wrap !== "nowrap";
+  if (typeof props.direction === "string" && props.direction.startsWith("row"))
+    return wrap ? flows.rowWrap : flows.row;
   return wrap ? flows.columnWrap : flows.column;
 }
 
@@ -111,12 +111,64 @@ export const LAYOUT_KEYS = Object.keys({
   inset: 1,
   layer: 1,
   padding: 1,
-  alignItems: 1,
-  justify: 1,
 } satisfies Record<keyof GenLayout, 1>) as readonly (keyof GenLayout)[];
-const CONTAINER_KEYS: ReadonlySet<string> = new Set(["padding", "alignItems", "justify"]);
+const CONTAINER_KEYS: ReadonlySet<string> = new Set(["padding"]);
 const ALIGN: readonly string[] = ["start", "center", "end", "stretch"];
-const JUSTIFY: readonly string[] = ["start", "center", "end", "between"];
+
+/**
+ * Keys a layout once had for how a container places its children, which are now the container's
+ * own props: for each, the prop it is on a Stack and on a Grid. A layout that still has one is
+ * refused with where it went (`movedProblem`), so whoever wrote it can move it in one step.
+ */
+export const MOVED_TO_PROPS = {
+  alignItems: { stack: "alignItems", grid: "alignItems" },
+  justify: { stack: "justifyContent", grid: "justifyItems" },
+} as const satisfies Readonly<Record<string, Readonly<Record<FlowKind, string>>>>;
+export type MovedLayoutKey = keyof typeof MOVED_TO_PROPS;
+
+export function isMovedLayoutKey(key: string): key is MovedLayoutKey {
+  return Object.hasOwn(MOVED_TO_PROPS, key);
+}
+
+/**
+ * The problem with a moved key in a layout: that it is a prop now, which prop on the node's own
+ * component (`container`), and how its old values read there.
+ */
+export function movedProblem(
+  key: MovedLayoutKey,
+  container: FlowKind | undefined,
+  component?: string,
+): LayoutProblem {
+  const { stack, grid } = MOVED_TO_PROPS[key];
+  const leave = `and leave layout.${key} out.`;
+  if (container === undefined) {
+    return {
+      path: key,
+      message: `${key} is not a layout key: how a Stack or a Grid places its children is its own props (a Stack's ${stack}, a Grid's ${grid}); ${component ?? "this component"} lays out no children.`,
+      hint: `Leave layout.${key} out. To place this node itself, use layout.align; to place it with its siblings, set the props of the Stack or Grid they are in.`,
+    };
+  }
+  const prop = container === "stack" ? stack : grid;
+  const name = container === "stack" ? "a Stack" : "a Grid";
+  if (key === "alignItems") {
+    return {
+      path: key,
+      message: `alignItems is not a layout key: where ${name} places its children across its axis is its own prop, alignItems.`,
+      hint: `Write it as props.alignItems (start, center, end and stretch read as before) ${leave}`,
+    };
+  }
+  return container === "stack"
+    ? {
+        path: key,
+        message: `justify is not a layout key: how a Stack shares the space along its axis among its children is its prop ${prop}.`,
+        hint: `Write it as props.${prop} ("between" is "space-between" there; start, center and end read as before) ${leave}`,
+      }
+    : {
+        path: key,
+        message: `justify is not a layout key: where a Grid places each child in its cell along a row is its prop ${prop}.`,
+        hint: `Write it as props.${prop} (start, center and end read as before; to space the columns apart, props.justifyContent "space-between") ${leave}`,
+      };
+}
 const SIDES = ["top", "bottom", "start", "end"] as const;
 
 /**
@@ -181,7 +233,7 @@ export interface LayoutProblem {
 export interface LayoutCheckOptions {
   /** The catalog name of the node's component: a component with no box of its own takes none. */
   readonly component?: string;
-  /** Its component's flow, when it is a flow container: then it takes padding, alignItems, justify. */
+  /** Its component's flow, when it is a flow container: then it takes padding. */
   readonly container?: FlowKind;
   /** How its parent lays it out, when known: `fill` is checked against `align`, and `span`. */
   readonly parent?: LayoutFlow;
@@ -242,6 +294,10 @@ export function validateLayout(
   };
   for (const [key, value] of Object.entries(raw)) {
     const name = key.slice(0, 40);
+    if (isMovedLayoutKey(key)) {
+      problems.push(movedProblem(key, options.container, options.component));
+      continue;
+    }
     if (!(LAYOUT_KEYS as readonly string[]).includes(key)) {
       problem(name, `"${name}" is not a layout key.`, `A layout has: ${LAYOUT_KEYS.join(", ")}.`);
       continue;
@@ -249,7 +305,7 @@ export function validateLayout(
     if (CONTAINER_KEYS.has(key) && options.container === undefined) {
       problem(
         key,
-        `${key} places a container's children; ${options.component ?? "this component"} is not a flow container.`,
+        `${key} spaces a container's children from its edges; ${options.component ?? "this component"} is not a flow container.`,
         "Only a flow container (a Stack or a Grid) takes it: put the content in one.",
       );
       continue;
@@ -268,20 +324,8 @@ export function validateLayout(
         else problem(key, `${key} is a length.`, UNITS_HINT);
         break;
       case "align":
-      case "alignItems":
         if (ALIGN.includes(value as string)) out[key] = value;
         else problem(key, `${key} is start, center, end or stretch.`, "Pick one of the four.");
-        break;
-      case "justify":
-        if (!JUSTIFY.includes(value as string)) {
-          problem(key, "justify is start, center, end or between.", "Pick one of the four.");
-        } else if (value === "between" && options.container === "grid") {
-          problem(
-            key,
-            "justify \"between\" spaces a line's children apart; a Grid's children sit in cells.",
-            "Use start, center or end, which place each child in its cell.",
-          );
-        } else out[key] = value;
         break;
       case "span": {
         const valid =

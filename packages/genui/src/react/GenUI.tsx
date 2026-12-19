@@ -679,7 +679,6 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     ? reactStyle(
         layoutStyle(node.layout, parentFlow.flow, {
           wrap: parentFlow.wrap,
-          flow: ownFlow.flow,
           absoluteChild,
         }),
       )

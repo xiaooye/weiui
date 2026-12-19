@@ -127,7 +127,34 @@ describe("the layout command", () => {
     const issue = refuse(withGrid().doc, layout("save", { widht: 4 }));
     expect(issue).toMatchObject({ code: "invalid-layout", path: "layout.widht" });
     expect(issue?.allowed).toContain("width");
-    expect(issue?.allowed).toHaveLength(14);
+    expect(issue?.allowed).toHaveLength(12);
+    expect(issue?.allowed).not.toContain("alignItems");
+  });
+
+  it("refuses alignItems and justify, pointing to the prop of the container they are now", () => {
+    const doc = withGrid().doc;
+    const grid = refuse(doc, layout("grid", { padding: 4, justify: "center" }));
+    expect(grid).toMatchObject({ code: "invalid-layout", path: "layout.justify", nodeId: "grid" });
+    expect(grid?.message).toMatch(/^justify is not a layout key: .*a Grid .*justifyItems\.$/);
+    expect(grid?.hint).toMatch(/^Write it as props\.justifyItems /);
+    const stack = refuse(doc, layout("root", { justify: "between" }));
+    expect(stack?.path).toBe("layout.justify");
+    expect(stack?.hint).toMatch(/props\.justifyContent \("between" is "space-between"/);
+    // Removing it is refused alike: there is none to remove, and the answer says where it went.
+    const removed = refuse(doc, layout("root", { alignItems: null }));
+    expect(removed?.path).toBe("layout.alignItems");
+    expect(removed?.hint).toMatch(/^Write it as props\.alignItems /);
+    const button = refuse(doc, layout("save", { alignItems: "center" }));
+    expect(button?.message).toMatch(/Button lays out no children\.$/);
+    // What a person or an agent writes instead: the container's prop.
+    const moved = run(withGrid(), {
+      type: "prop",
+      id: "grid",
+      key: "justifyItems",
+      value: "center",
+    });
+    expect(get(moved.doc, "grid").props?.justifyItems).toBe("center");
+    expect(get(moved.doc, "grid").layout).toBeUndefined();
   });
 
   it("checks the layout where the node is", () => {
@@ -139,7 +166,7 @@ describe("the layout command", () => {
     expect(refuse(doc, layout("a", { span: { columns: 2 } }))).toBeUndefined();
     // padding is a flow container's: a Button holds no children to place.
     expect(refuse(doc, layout("save", { padding: 4 }))).toMatchObject({ path: "layout.padding" });
-    expect(refuse(doc, layout("grid", { padding: 4, justify: "center" }))).toBeUndefined();
+    expect(refuse(doc, layout("grid", { padding: 4 }))).toBeUndefined();
   });
 
   it("names a key the node keeps when the patch clashes with it", () => {
@@ -249,6 +276,31 @@ describe("the protocol", () => {
     expect(described.components.Grid).toMatchObject({ flow: "grid" });
     expect(described.components.Button).not.toHaveProperty("flow");
     expect(described.components["Dialog.content"]).toHaveProperty("noLayout");
+  });
+
+  it("shows a container's alignment as prop commands that apply as written", () => {
+    expect(COMMANDS.layout).not.toMatch(/alignItems \(|justify:/);
+    const examples = [...COMMANDS.layout.matchAll(/\{ "type": "prop"[^}]*\}/g)].map(
+      ([text]) => JSON.parse(text) as Command,
+    );
+    expect(examples.map((command) => command.type === "prop" && command.key)).toEqual([
+      "alignItems",
+      "justifyContent",
+    ]);
+    const state = run(withGrid(), {
+      type: "insert",
+      component: "Stack",
+      at: at("root", 0),
+      id: "row",
+      props: { direction: "row" },
+    });
+    const result = apply(state, examples);
+    expect(result.ok).toBe(true);
+    if (result.ok)
+      expect(get(result.editor.doc, "row").props).toMatchObject({
+        alignItems: "center",
+        justifyContent: "space-between",
+      });
   });
 });
 

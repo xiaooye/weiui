@@ -316,7 +316,6 @@ export function renderPlan(document: Document): PlanNode {
     // Its box in its parent, as GenUI's renderer gives it (`@weiui/genui/layout`).
     const style = layoutStyle(node.layout, parent.flow, {
       wrap: parent.wrap,
-      flow: flow.flow,
       absoluteChild: kids(node).some((child) => child.layout?.position === "absolute"),
     });
     if (Object.keys(style).length) {

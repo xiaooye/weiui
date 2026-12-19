@@ -10,10 +10,8 @@ import type { GenLayout, LayoutFlow, LayoutLength, LayoutSides } from "./rules";
 export type LayoutStyle = Readonly<Record<string, string>>;
 
 export interface LayoutContext {
-  /** The parent's line wraps (a Stack with `wrap`): a filling child grows from its content's size. */
+  /** The parent's line wraps (a Stack that wraps): a filling child grows from its content's size. */
   readonly wrap?: boolean;
-  /** The node's own flow, when it lays out children: where `alignItems` and `justify` apply. */
-  readonly flow?: LayoutFlow;
   /** A child of the node is positioned: the node is the box it is placed against. */
   readonly absoluteChild?: boolean;
 }
@@ -117,13 +115,6 @@ export function layoutStyle(
   if (box.padding !== undefined) {
     if (typeof box.padding === "object") sides(out, box.padding, PADDING);
     else out.padding = layoutLength(box.padding);
-  }
-  if (box.alignItems !== undefined) out["align-items"] = box.alignItems;
-  if (box.justify !== undefined) {
-    // In a grid, each child in its cell; "between" spaces a line apart, which a grid has not.
-    if (context.flow === "grid") {
-      if (box.justify !== "between") out["justify-items"] = box.justify;
-    } else out["justify-content"] = box.justify === "between" ? "space-between" : box.justify;
   }
   return out;
 }

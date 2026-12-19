@@ -113,7 +113,7 @@
 @wx-dev/ui/genui	212700
 @wx-dev/ui/genui/react	354100
 @wx-dev/ui/genui/extended	13200
-@wx-dev/ui/genui/layout	6100
+@wx-dev/ui/genui/layout	6700
 @wx-dev/ui/genui/react/standard	404900
 @wx-dev/ui/genui/react/extended	472900
 @wx-dev/ui/genui/react/editor	239700

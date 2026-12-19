@@ -5,7 +5,6 @@
  *   const parent = flowOf(parentEntry?.flow, parentProps); // the root's parent: flowOf(undefined, {})
  *   const css = layoutStyle(node.layout, parent.flow, {
  *     wrap: parent.wrap,
- *     flow: flowOf(entry.flow, props).flow,
  *     absoluteChild: children.some((child) => child.layout?.position === "absolute"),
  *   });
  *
@@ -17,6 +16,7 @@ export {
   type FlowKind,
   flowOf,
   type GenLayout,
+  isMovedLayoutKey,
   LAYOUT_KEYS,
   LAYOUT_MAX_LAYER,
   LAYOUT_MAX_SPAN,
@@ -24,11 +24,13 @@ export {
   type LayoutAlign,
   type LayoutCheckOptions,
   type LayoutFlow,
-  type LayoutJustify,
   type LayoutLength,
   type LayoutProblem,
   type LayoutSides,
   type LayoutSize,
+  MOVED_TO_PROPS,
+  type MovedLayoutKey,
+  movedProblem,
   type NodeFlow,
   validateLayout,
 } from "./rules";

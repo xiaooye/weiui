@@ -384,3 +384,14 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 今后所有 Playwright 运行经 `scripts/playwright-guard.mjs`：`cd apps/docs && node ../../scripts/playwright-guard.mjs e2e/<文件> --project=<项目>`，不再直接 `playwright test`。代理环境里 `pnpm verify` 和不带范围的 `pnpm test:browser` 被 `scripts/full-run-gate.mjs` 以退出码 3 拒绝；放行变量只在用户于对话里明确要求时用。
 - 合并后跑了的：整仓构建 15 项；接口、包内容（145 个带类型的子路径）、边界、生成物（89 个组件）、规范、体积（156 项，按上面的办法重写后通过）、摇树（24 项）；Biome `Checked 3142 files`、无 `Found`；豁免 25；GenUI、引擎、MCP、CLI、文档站的类型检查 0 错；引擎 829、MCP 210、CLI 55 条测试通过；`check:fixtures` 仍是那 9 行已知失败（Menu 的 group、`onSubmit`），没有新增。没跑：四个组件包和 Core 自己的测试、`check:parity`、`check:ssr`、浏览器测试（这些是主会话那边提交前验过的内容，本分支没改它们）。
 - **合并后还红着的 5 条测试，都是 Stack / Grid 的属性变了、组合器还没跟上**（下一步修，不是合并弄坏的）：GenUI `exposure.test.ts` 2 条（默认目录给模型的描述“与以前逐字节相同”——Stack 的 `direction` 现在四个值、`wrap` 是枚举、多了 `rowGap` / `columnGap` / 对齐等属性）；文档站 `layout-model.test.ts` 1 条、`layout-ui.test.tsx` 2 条（布局条按“布尔的 Wrap”找控件，并且还没有给新属性类型配控件）。
+
+### 容器怎样排子项只由组件属性说：包这一层（2026-12-19）
+
+- 子代理：Opus，两次共 111 次调用、19.5 万。
+- 决定：一件事只有一种说法，组件有属性的用属性。节点布局删去 `alignItems` 和 `justify`（流式容器只有 Stack 和 Grid，这两个字段与它们的新属性完全重复）；保留节点自己的盒子（宽高、最小最大、`align`、`span`、`position` / `inset` / `layer`）和容器的 `padding`。不做兼容垫片也不静默迁移（没发布过）：文档里再出现这两个键时拒绝，说明指向新位置，例如 `justify is not a layout key: how a Stack shares the space along its axis among its children is its prop justifyContent.`，提示 `Write it as props.justifyContent ("between" is "space-between" there …)`；`justify` 在 Grid 上对应 `justifyItems`。去向只有一张表 `MOVED_TO_PROPS`，有测试对着目录核对。
+- 默认目录（给模型的）包含 Stack / Grid 的完整属性，但收窄到每件事一种写法：三个间距同一档 `0|1|2|3|4|5|6|8`；Stack `justifyContent` `start|center|end|space-between|space-around|space-evenly`、`alignItems` `start|center|end|stretch|baseline`；Grid `rows` 与 `columns` 同为 1–12 的整数。组件声明里的 `flex-start`、`normal`、`self-start`、`first baseline` 等同义或对生成界面无用的值不进目录，写了会被 `invalid-prop` 拒绝并列出允许的值。默认目录的描述因此有意变化，`exposure.test.ts` 的期望随之更新。
+- 流向：`row` / `row-reverse` 是行，其余是列；`wrap` 不是 `nowrap` 才算换行。`replace` 命令换组件时，旧属性只在新组件也接受该取值时保留。
+- 导出：对齐直接写成组件属性，四端各有逐字断言（React / Svelte `justifyContent="space-between"`，Vue 同名属性，Elements `justify-content="space-between"`）。`check:fixtures` 的布局设计加了一个覆盖 `row-reverse`、`wrap`、`rowGap`、`justifyContent`、`alignItems` 的 Stack。
+- 复核（我自己跑）：GenUI 345、引擎 834、MCP 210、CLI 55 条测试通过；四个包类型检查 0 错；Biome `Checked 3143 files`、无 `Found`；豁免 25；接口基线只变 `genui/layout` 一处（去 `LayoutJustify`，加 `MOVED_TO_PROPS` 等四个）；体积只改 `genui/layout` 一行（6100 → 6700）；包内容、摇树通过；`check:fixtures` 仍是那 9 行。没跑：浏览器测试、组件包与 Core 的测试（没改它们）。
+- **验证时踩到的坑**：文档站此刻编译不过（它还在用被删的字段，见下一条），整仓 `turbo run build` 因此中断，发布包 `packages/ui` 没有重新组装——接口、体积、`check:fixtures` 读的都是装好的发布包，第一遍读到的是旧产物，接口检查“通过”是假的。单独 `pnpm --filter @wx-dev/ui build` 之后重跑才是上面的结果。以后整仓构建有任何一项失败时，读发布包的检查一律重建发布包后再跑。
+- **此刻仍红**：文档站 26 处类型错误和 3 条测试（工作台的布局条、布局字段、缩放模型还在读写被删的两个字段），归下一步“工作台界面与端到端”。

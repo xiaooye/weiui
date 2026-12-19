@@ -70,6 +70,22 @@ describe("explain", () => {
     const [layout] = refusals([{ type: "layout", id: "s", layout: { width: "12px" } }]);
     expect(layout?.code).toBe("invalid-layout");
     expect(explain(layout as Issue, "zh").message).toBe('节点 "s" 的布局 width 不合要求。');
+    // A key a layout no longer has: where it went, the container's prop, in one step.
+    const [justify] = refusals([{ type: "layout", id: "root", layout: { justify: "between" } }]);
+    expect(justify).toMatchObject({ code: "invalid-layout", path: "commands.0.layout.justify" });
+    expect(explain(justify as Issue, "zh")).toMatchObject({
+      path: "commands.0.layout.justify",
+      message: expect.stringMatching(
+        /^节点 "root" 的布局里不再有 justify：.*Stack 的属性 justifyContent/,
+      ),
+      hint: expect.stringMatching(
+        /^Stack 写到 props\.justifyContent（"between" 写成 "space-between"/,
+      ),
+    });
+    const [align] = refusals([{ type: "layout", id: "root", layout: { alignItems: "center" } }]);
+    expect(explain(align as Issue, "zh").hint).toMatch(
+      /^把它写到这个 Stack 或 Grid 的 props\.alignItems/,
+    );
     const [key] = refusals([{ type: "prop", id: "s", key: "nope", value: 1 }]);
     expect(explain(key as Issue, "zh")).toMatchObject({
       code: "invalid-command",

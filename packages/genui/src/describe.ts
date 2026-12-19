@@ -86,7 +86,7 @@ function layoutText(entries: readonly CatalogComponent[]): string {
   return [
     `"layout" sizes and places a node: width/height "hug"|"fill"|L; minWidth/maxWidth/minHeight/maxHeight L; align start|center|end|stretch (itself, across its parent's axis); span {columns?,rows?} 1-${LAYOUT_MAX_SPAN} (in a Grid); position "absolute" with inset {top?,bottom?,start?,end?} of L and layer 0-${LAYOUT_MAX_LAYER}.`,
     containers.length > 0
-      ? ` On ${containers.join(", ")} only: padding L|{top?,bottom?,start?,end?}, alignItems start|center|end|stretch, justify start|center|end|between.`
+      ? ` On ${containers.join(", ")} only: padding L|{top?,bottom?,start?,end?}; how they place their children is their props (alignItems, justifyContent…), not layout.`
       : "",
     ` L: spacing units 0-${LAYOUT_MAX_UNITS} (1 = 4px) or "0%"-"100%"; no px, no CSS.`,
     boxless.length > 0 ? ` No layout on ${boxless.join(", ")}.` : "",

@@ -1,3 +1,4 @@
+import { isMovedLayoutKey, MOVED_TO_PROPS, type MovedLayoutKey } from "@weiui/genui/layout";
 import { type Issue, type Language, ROW_LIMITS } from "./document.js";
 
 /*
@@ -62,6 +63,23 @@ const LIMIT_WORDS: readonly (readonly [keyof typeof ROW_LIMITS, string])[] = [
   ["keyLength", "A key of "],
   ["chars", "The rows are "],
 ];
+
+/**
+ * A layout key that is a Stack's or a Grid's prop now: where it went, read off GenUI's table, and
+ * how its old values read there.
+ */
+const movedWords = (facts: Facts, key: MovedLayoutKey): ReturnType<Words> => {
+  const { stack, grid } = MOVED_TO_PROPS[key];
+  return key === "alignItems"
+    ? [
+        `${its(facts)}布局里不再有 alignItems：Stack / Grid 怎样在交叉轴上排子项，是组件自己的属性 ${stack}。`,
+        `把它写到这个 Stack 或 Grid 的 props.${stack}（start、center、end、stretch 照旧），并从 layout 里删掉；节点不是 Stack / Grid 时直接删掉，要放它自己用 layout.align。`,
+      ]
+    : [
+        `${its(facts)}布局里不再有 justify：子项沿主轴怎么排，是 Stack 的属性 ${stack}；Grid 里每个子项在格子里横向的位置，是它的属性 ${grid}。`,
+        `Stack 写到 props.${stack}（"between" 写成 "space-between"，start、center、end 照旧）；Grid 写到 props.${grid}（start、center、end 照旧），要把各列分散开用 props.justifyContent；然后从 layout 里删掉 justify。`,
+      ];
+};
 
 /** The node, as the subject of a sentence. */
 const it = ({ node }: Facts) => (node === undefined ? "这个节点" : `节点 "${node}" `);
@@ -220,10 +238,13 @@ const ZH: { readonly [code in Issue["code"]]: Words } = {
   "too-many-items": (facts) => [`${its(facts)}条目太多，多出的没有显示。`, "减少条目。"],
   "unsupported-version": () => ["不支持这个文档版本。", "用当前的格式版本。"],
   "unknown-field": () => ["文档里有不认识的字段。", "去掉它。"],
-  "invalid-layout": (facts) => [
-    `${its(facts)}布局${facts.layout === undefined ? "" : ` ${facts.layout} `}不合要求。`,
-    "长度写间距单位的整数（0–480）或百分比，或设为 null 去掉它。",
-  ],
+  "invalid-layout": (facts) =>
+    facts.layout !== undefined && isMovedLayoutKey(facts.layout)
+      ? movedWords(facts, facts.layout)
+      : [
+          `${its(facts)}布局${facts.layout === undefined ? "" : ` ${facts.layout} `}不合要求。`,
+          "长度写间距单位的整数（0–480）或百分比，或设为 null 去掉它。",
+        ],
   "invalid-command": commandWords,
   "stale-revision": () => ["文档在你读取之后已经变了。", "重新读取，按现在的内容再写命令。"],
   "not-in-runtime": (facts) => [
