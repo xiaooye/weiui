@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkDocument, type Language, revisionOf } from "../document.js";
-import { exportCode } from "../export.js";
+import { exportCode, exportIssues } from "../export.js";
 import { renderPlan } from "../plan.js";
 import { startDesign, templates } from "../protocol.js";
 import { isTemplate, templateDocument, templateList, templateNames } from "../templates.js";
@@ -16,8 +16,8 @@ const texts = (name: (typeof templateNames)[number], locale: Language) =>
     .join(" ");
 
 describe("templates", () => {
-  it("are login and settings", () => {
-    expect(templateNames).toEqual(["login", "settings"]);
+  it("are login, settings and conversation", () => {
+    expect(templateNames).toEqual(["login", "settings", "conversation"]);
     expect(isTemplate("login")).toBe(true);
     expect(isTemplate("toString")).toBe(false);
   });
@@ -49,8 +49,33 @@ describe("templates", () => {
     });
   });
 
+  it("conversation holds a user's and an assistant's message, suggestions and a prompt box", () => {
+    const doc = templateDocument("conversation", "en");
+    const used = new Set(doc.nodes.map((node) => node.component));
+    for (const component of [
+      "MessageList",
+      "Message",
+      "StreamingText",
+      "ToolCall",
+      "Citations",
+      "Citations.source",
+      "PromptSuggestions",
+      "PromptSuggestions.item",
+      "PromptInput",
+    ])
+      expect(used.has(component as never), component).toBe(true);
+    const roles = doc.nodes.filter((node) => node.component === "Message");
+    expect(roles.map((node) => node.props?.role)).toEqual(["user", "assistant"]);
+    // Every one of its components is in all four runtimes: each has code for it.
+    const plan = renderPlan(doc);
+    for (const runtime of runtimes) expect(exportIssues(plan, runtime), runtime).toEqual([]);
+    expect(exportCode(plan, "vue")).toMatch(
+      /import \{[^}]*MessageList[^}]*\} from "[^"]*vue\/ai";/,
+    );
+  });
+
   it("are listed with a title and a description in each language", () => {
-    expect(templateList("zh").map((item) => item.title)).toEqual(["登录", "设置"]);
+    expect(templateList("zh").map((item) => item.title)).toEqual(["登录", "设置", "对话"]);
     for (const item of templateList("en")) expect(item.description.length).toBeGreaterThan(0);
   });
 });
@@ -76,7 +101,7 @@ describe("protocol: templates and startDesign", () => {
   });
 
   it("refuses a template it does not have, listing those it has", () => {
-    const started = startDesign({ template: "conversation" });
+    const started = startDesign({ template: "chat" });
     expect(started.ok).toBe(false);
     if (started.ok) return;
     expect(started.issues[0]).toMatchObject({ path: "template", allowed: templateNames });

@@ -61,6 +61,13 @@ export interface CatalogOptions {
    * loads: a rendered image URL is how injected instructions leak data.
    */
   readonly allowImage?: (url: URL) => boolean;
+  /**
+   * Lets a node carry a `layout`: its size, alignment, grid span, absolute placement and, on a
+   * Stack or Grid, its padding and how it places its children. Tokens and percentages only. Off,
+   * a node with `layout` is refused, and the schema and the prompt do not mention it.
+   * @default false
+   */
+  readonly layout?: boolean;
 }
 
 export interface Catalog {
@@ -70,6 +77,8 @@ export interface Catalog {
   readonly limits: GenLimits;
   readonly links: Required<LinkPolicy>;
   readonly allowImage: ((url: URL) => boolean) | undefined;
+  /** Whether a node may carry a `layout`. */
+  readonly layout: boolean;
 }
 
 const data = catalogData.components;
@@ -161,5 +170,6 @@ export function createCatalog(options: CatalogOptions = {}): Catalog {
     limits: { ...DEFAULT_LIMITS, ...options.limits },
     links: { allowedProtocols: options.links?.allowedProtocols ?? DEFAULT_ALLOWED_PROTOCOLS },
     allowImage: options.allowImage,
+    layout: options.layout === true,
   };
 }

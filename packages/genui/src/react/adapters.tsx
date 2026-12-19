@@ -10,7 +10,7 @@
  */
 
 import { LINK_REL } from "@weiui/core/ai";
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
 import type { GenEvent, GenNode, JsonObject, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
@@ -31,6 +31,17 @@ export type ComponentMap = Record<string, AnyComponent>;
 type Open = ComponentType<Record<string, unknown>>;
 export const open = (component: AnyComponent | undefined) => component as Open;
 
+/**
+ * The attributes for a node's outermost element: its identity (`data-genui-node`,
+ * `data-genui-instance`), `aria-invalid`, and, when it has a layout (`createCatalog({ layout })`),
+ * its `style`. An adapter that sets a style of its own puts the layout's over it:
+ * `style={{ ...own, ...attrs.style }}`.
+ */
+export interface NodeAttrs {
+  readonly [attribute: `data-${string}` | `aria-${string}`]: string | undefined;
+  readonly style?: CSSProperties;
+}
+
 export interface NodeState {
   readonly value: JsonValue | undefined;
   set(value: JsonValue): void;
@@ -47,8 +58,8 @@ export interface AdapterProps {
   readonly fire: (event: GenEvent, values?: JsonObject) => void;
   /** The components this adapter `uses`, all present. */
   readonly C: Readonly<ComponentMap>;
-  /** Attributes for the outermost element: `data-genui-node`, `data-genui-instance`, `aria-invalid`. */
-  readonly attrs: Readonly<Record<string, string>>;
+  /** Attributes for the outermost element: the node's identity, and its layout's style. */
+  readonly attrs: NodeAttrs;
   /** The language the interface formats in. */
   readonly locale: string;
   /** The first value of a part among this node's descendants (the first tab, for a default). */
@@ -146,18 +157,17 @@ const optionsOf = (items: readonly CollectedItem[]) =>
 
 /**
  * The node's attributes on an element of its own, for a component that takes none: what focus
- * restoration and forms find it by. The element has no box (`display: contents`) and no role.
+ * restoration and forms find it by. The element has no box (`display: contents`) and no role,
+ * unless the node has a layout: then it is the node's box, the component laid out inside it.
  */
-export function Contents({
-  attrs,
-  children,
-}: {
-  attrs: Readonly<Record<string, string>>;
-  children: ReactNode;
-}) {
-  const { "aria-invalid": invalid, ...rest } = attrs;
+export function Contents({ attrs, children }: { attrs: NodeAttrs; children: ReactNode }) {
+  const { "aria-invalid": invalid, style, ...rest } = attrs;
   return (
-    <div {...rest} data-genui-invalid={invalid === "true" ? "" : undefined} style={CONTENTS}>
+    <div
+      {...rest}
+      data-genui-invalid={invalid === "true" ? "" : undefined}
+      style={style ?? CONTENTS}
+    >
       {children}
     </div>
   );

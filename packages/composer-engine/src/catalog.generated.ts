@@ -410,6 +410,10 @@ export const render = {
     marker: "content",
     export: "AccordionContent",
   },
+  UsageMeter: {
+    family: "UsageMeter",
+    export: "UsageMeter",
+  },
   Combobox: {
     family: "AutoComplete",
     export: "AutoComplete",
@@ -981,29 +985,302 @@ export const render = {
     marker: "action",
     export: "SpeedDialAction",
   },
+  Form: {
+    family: "Form",
+    export: "Form",
+  },
+  PromptInput: {
+    family: "PromptInput",
+    export: "PromptInput",
+    to: {
+      value: {
+        as: "defaultValue",
+      },
+    },
+  },
+  PromptSuggestions: {
+    family: "PromptSuggestions",
+    export: "PromptSuggestions",
+  },
+  "PromptSuggestions.item": {
+    family: "PromptSuggestions",
+    export: "PromptSuggestions",
+    list: {
+      prop: "items",
+    },
+  },
+  PromptAttachments: {
+    family: "PromptAttachments",
+    export: "PromptAttachments",
+  },
+  MessageList: {
+    family: "MessageList",
+    export: "MessageList",
+    to: {
+      jumpToLatest: {
+        slot: "jumpToLatest",
+      },
+    },
+  },
+  Message: {
+    family: "Message",
+    export: "Message",
+  },
+  StreamingText: {
+    family: "StreamingText",
+    export: "StreamingText",
+  },
+  CodeBlock: {
+    family: "CodeBlock",
+    export: "CodeBlock",
+  },
+  Reasoning: {
+    family: "Reasoning",
+    export: "Reasoning",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  ToolCall: {
+    family: "ToolCall",
+    export: "ToolCall",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+  },
+  Confirmation: {
+    family: "Confirmation",
+    export: "Confirmation",
+    to: {
+      details: {
+        slot: "details",
+      },
+    },
+  },
+  "Confirmation.approve": {
+    family: "Confirmation",
+    export: "Confirmation",
+    silent: true,
+  },
+  "Confirmation.deny": {
+    family: "Confirmation",
+    export: "Confirmation",
+    silent: true,
+  },
+  "Confirmation.edit": {
+    family: "Confirmation",
+    export: "Confirmation",
+    silent: true,
+  },
+  ResponseError: {
+    family: "ResponseError",
+    export: "ResponseError",
+    to: {
+      open: {
+        as: "defaultOpen",
+      },
+    },
+    defaults: {
+      headingLevel: 3,
+    },
+  },
+  WorkingStatus: {
+    family: "WorkingStatus",
+    export: "WorkingStatus",
+  },
+  TaskList: {
+    family: "TaskList",
+    export: "TaskList",
+    defaults: {
+      headingLevel: 3,
+    },
+  },
+  "TaskList.item": {
+    family: "TaskList",
+    export: "TaskList",
+    list: {
+      prop: "tasks",
+      rename: {
+        value: "id",
+      },
+    },
+  },
+  Citations: {
+    family: "Citations",
+    export: "Citations",
+  },
+  "Citations.source": {
+    family: "Citations",
+    export: "Citations",
+    list: {
+      prop: "sources",
+    },
+  },
+  SourceCard: {
+    family: "SourceCard",
+    export: "SourceCard",
+    to: {
+      kind: {
+        in: "source",
+      },
+      url: {
+        in: "source",
+      },
+      title: {
+        in: "source",
+      },
+      snippet: {
+        in: "source",
+      },
+      mediaType: {
+        in: "source",
+      },
+    },
+  },
+  MessageFeedback: {
+    family: "MessageFeedback",
+    export: "MessageFeedback",
+    to: {
+      label: {
+        as: "aria-label",
+      },
+      value: {
+        as: "defaultValue",
+      },
+    },
+  },
+  "MessageFeedback.reason": {
+    family: "MessageFeedback",
+    export: "MessageFeedback",
+    list: {
+      prop: "reasons",
+    },
+  },
+  Editor: {
+    family: "Editor",
+    export: "Editor",
+    runtimes: ["react"],
+  },
+  DataTable: {
+    family: "DataTable",
+    export: "DataTable",
+    runtimes: ["react"],
+  },
+  Chart: {
+    family: "Chart",
+    export: "BarChart",
+    to: {
+      kind: {
+        read: true,
+      },
+    },
+    runtimes: ["react"],
+  },
 } as const;
 export const excluded = {
-  Chart: "registry status ecosystem: not in vue, svelte, elements",
-  Citations: "GenUI maps it as preview: a design holds stable components",
-  CodeBlock: "GenUI maps it as preview: a design holds stable components",
-  Confirmation: "GenUI maps it as preview: a design holds stable components",
-  DataTable: "registry status ecosystem: not in vue, svelte, elements",
-  Editor: "registry status ecosystem: not in vue, svelte, elements",
-  Form: "GenUI maps it as preview: a design holds stable components",
-  Message: "GenUI maps it as preview: a design holds stable components",
-  MessageFeedback: "GenUI maps it as preview: a design holds stable components",
-  MessageList: "GenUI maps it as preview: a design holds stable components",
-  PromptAttachments: "GenUI maps it as preview: a design holds stable components",
-  PromptInput: "GenUI maps it as preview: a design holds stable components",
-  PromptSuggestions: "GenUI maps it as preview: a design holds stable components",
   PromptTrigger:
-    "it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
-  Reasoning: "GenUI maps it as preview: a design holds stable components",
-  ResponseError: "GenUI maps it as preview: a design holds stable components",
-  SourceCard: "GenUI maps it as preview: a design holds stable components",
-  StreamingText: "GenUI maps it as preview: a design holds stable components",
-  TaskList: "GenUI maps it as preview: a design holds stable components",
-  ToolCall: "GenUI maps it as preview: a design holds stable components",
-  UsageMeter: "GenUI maps it as preview: a design holds stable components",
-  WorkingStatus: "GenUI maps it as preview: a design holds stable components",
+    "registry status preview: GenUI does not map it: it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
 } as const;
+/** Where React, Vue and Svelte export a family, when not from their root entry. */
+export const modules = {
+  UsageMeter: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  PromptInput: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  PromptSuggestions: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  PromptAttachments: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  MessageList: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  Message: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  StreamingText: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  CodeBlock: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  Reasoning: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  ToolCall: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  Confirmation: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  ResponseError: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  WorkingStatus: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  TaskList: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  Citations: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  SourceCard: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  MessageFeedback: {
+    react: "ai",
+    vue: "ai",
+    svelte: "ai",
+  },
+  Editor: {
+    react: "editor",
+  },
+  DataTable: {
+    react: "data-table",
+  },
+  Chart: {
+    react: "chart",
+  },
+} as const;
+/** Slots that fill a part of their own name, which the element writes when given one. */
+export const partSlots = ["approval", "details"] as const;

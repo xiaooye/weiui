@@ -1,6 +1,6 @@
 import { createElement, Fragment } from "react";
 import { createRoot } from "react-dom/client";
-import { parts } from "../src/generated/composer/react";
+import { later, parts } from "../src/generated/composer/react";
 import { listen, native, target } from "./bridge.mjs";
 
 // Named slots are props: one child as it is, several in a fragment.
@@ -18,6 +18,24 @@ function view(node, key) {
   return createElement(parts[node.export], props, ...node.children.map(view));
 }
 
+/** Every export a plan names. */
+function exportsOf(node, out = new Set()) {
+  if (typeof node === "string") return out;
+  out.add(node.export);
+  for (const list of Object.values(node.slots ?? {})) for (const each of list) exportsOf(each, out);
+  for (const each of node.children) exportsOf(each, out);
+  return out;
+}
+
 const root = createRoot(target);
+const bindings = { ...parts, ...later };
 let revision = 0;
-listen(parts, (plan) => root.render(createElement("div", { key: ++revision }, view(plan, 0))));
+listen(bindings, async (plan) => {
+  const mine = ++revision;
+  // An isolated integration (a chart, a table, an editor) loads the first time a plan uses it.
+  for (const name of exportsOf(plan)) {
+    if (!Object.hasOwn(parts, name) && Object.hasOwn(later, name))
+      parts[name] = (await later[name]())[name];
+  }
+  if (mine === revision) root.render(createElement("div", { key: mine }, view(plan, 0)));
+});

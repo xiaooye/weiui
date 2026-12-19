@@ -368,6 +368,16 @@ describe("describe", () => {
     expect(result.components.Alert).not.toHaveProperty("optIn");
   });
 
+  it("says a component's status when it is not stable, and that one is React only", () => {
+    const result = describeCatalog(["PromptInput", "Confirmation.approve", "Chart", "Alert"]);
+    if (!result.ok) throw new Error("Refused");
+    expect(result.components.PromptInput?.status).toBe("preview");
+    expect(result.components.PromptInput).not.toHaveProperty("reactOnly");
+    expect(result.components["Confirmation.approve"]).not.toHaveProperty("status");
+    expect(result.components.Chart).toMatchObject({ status: "ecosystem", reactOnly: true });
+    expect(result.components.Alert).not.toHaveProperty("status");
+  });
+
   it("refuses a name that is not in the catalog, listing the catalog", () => {
     const result = describeCatalog(["Alert", "Nope"]);
     expect(result.ok).toBe(false);
@@ -383,7 +393,70 @@ describe("describe", () => {
       "prop",
       "remove",
       "text",
+      "unwrap",
+      "wrap",
     ]);
+  });
+});
+
+describe("wrap and unwrap through apply", () => {
+  it("wraps and adds beside in one batch: one history step, the changes by id", () => {
+    const state = start();
+    const result = applied(state, [
+      { type: "wrap", ids: ["detail"], layout: "row", id: "line" },
+      insert("Badge", at("line", 1), "tag"),
+    ]);
+    expect(result.editor.past).toHaveLength(1);
+    expect(result.editor.doc.nodes.find((node) => node.id === "line")?.children).toEqual([
+      "detail",
+      "tag",
+    ]);
+    expect(result.changes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: "added", id: "line", component: "Stack" }),
+        expect.objectContaining({ type: "moved", id: "detail", parent: "line", from: "root" }),
+        expect.objectContaining({ type: "added", id: "tag" }),
+      ]),
+    );
+    const back = applied(result.editor, [{ type: "undo" }]);
+    expect(back.editor.doc).toEqual(state.doc);
+  });
+
+  it("unwraps, saying the container went and its children moved", () => {
+    const wrapped = applied(start(), [{ type: "wrap", ids: ["title", "detail"], layout: "grid" }]);
+    const result = applied(wrapped.editor, [{ type: "unwrap", id: "n1" }]);
+    expect(result.changes).toEqual(
+      expect.arrayContaining([
+        { type: "removed", id: "n1", component: "Grid" },
+        expect.objectContaining({ type: "moved", id: "title", parent: "root", index: 0 }),
+      ]),
+    );
+  });
+
+  it("refuses a malformed or impossible wrap with the command's path", () => {
+    const state = start();
+    expect(refused(state, [{ type: "wrap", ids: "title", layout: "row" }]).issues[0]).toMatchObject(
+      {
+        path: "commands.0.ids",
+      },
+    );
+    expect(
+      refused(state, [{ type: "wrap", ids: ["title"], layout: "flex" }]).issues[0],
+    ).toMatchObject({
+      path: "commands.0.layout",
+      allowed: ["row", "column", "grid"],
+    });
+    expect(
+      refused(state, [{ type: "wrap", ids: ["title"], layout: "row", at: 1 }]).issues[0],
+    ).toMatchObject({
+      path: "commands.0.at",
+    });
+    const all = refused(state, [
+      { type: "wrap", ids: ["title"], layout: "row", id: "w" },
+      { type: "unwrap", id: "root" },
+    ]);
+    expect(all.issues[0]).toMatchObject({ path: "commands.1.id", command: 1 });
+    expect(refused(state, [{ type: "unwrap" }]).issues[0]).toMatchObject({ path: "commands.0.id" });
   });
 });
 

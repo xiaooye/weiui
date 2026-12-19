@@ -4,11 +4,12 @@ import {
   createDocument,
   type DesignNode,
   type Document,
+  DocumentError,
   makeNodes,
   readDocument,
 } from "../document.js";
 import { edit, openEditor, starter } from "../editor.js";
-import { exportCode } from "../export.js";
+import { exportCode, exportIssues } from "../export.js";
 import { type PlanNode, type Runtime, renderPlan } from "../plan.js";
 
 const TARGETS: Runtime[] = ["react", "vue", "svelte", "elements"];
@@ -332,11 +333,15 @@ describe("exportCode prop names", () => {
 });
 
 describe("exportCode", () => {
-  /** One node of every catalog name, each under the parents it needs, all in one document. */
-  function everything(): Document {
+  /**
+   * One node of every catalog name, each under the parents it needs, all in one document; with
+   * `target`, of every name that runtime has.
+   */
+  function everything(target?: Runtime): Document {
     const nodes: DesignNode[] = [{ id: "root", component: "Stack", children: [] }];
     const rootChildren: string[] = [];
     for (const [index, name] of components.entries()) {
+      if (target && !(catalog[name].runtimes ?? TARGETS).includes(target)) continue;
       const chain: Component[] = [];
       for (let at: Component | undefined = name; at; at = catalog[at].parent) chain.unshift(at);
       // A part another family renders (a sidebar's item in its submenu) sits inside that family:
@@ -366,19 +371,50 @@ describe("exportCode", () => {
     return readDocument({ ...createDocument("en", "blank"), nodes });
   }
 
-  it("exports a document holding every catalog name to all four targets", () => {
+  it("exports a document holding every catalog name to each target that has them all", () => {
     const doc = everything();
     expect(doc.nodes.length).toBeGreaterThan(components.length);
     const plan = renderPlan(doc);
+    expect(exportCode(plan, "react").length).toBeGreaterThan(components.length);
     for (const target of TARGETS) {
-      const source = exportCode(plan, target);
+      const source = exportCode(renderPlan(everything(target)), target);
       expect(source.length, target).toBeGreaterThan(components.length);
     }
   });
 
+  it("refuses code for a runtime that lacks a node's component, naming each such node", () => {
+    const doc = everything();
+    const plan = renderPlan(doc);
+    const reactOnly = doc.nodes.filter((node) => catalog[node.component].reactOnly);
+    expect(reactOnly.map((node) => node.component).sort()).toEqual([
+      "Chart",
+      "DataTable",
+      "Editor",
+    ]);
+    expect(exportIssues(plan, "react")).toEqual([]);
+    for (const target of ["vue", "svelte", "elements"] as const) {
+      const issues = exportIssues(plan, target);
+      expect(issues.map((issue) => issue.nodeId).sort(), target).toEqual(
+        reactOnly.map((node) => node.id).sort(),
+      );
+      for (const issue of issues) {
+        expect(issue).toMatchObject({
+          code: "not-in-runtime",
+          path: "target",
+          severity: "error",
+          allowed: ["react"],
+        });
+        expect(issue.message).toMatch(/is an? (Chart|DataTable|Editor), which is React only/);
+      }
+      expect(() => exportCode(plan, target)).toThrow(DocumentError);
+    }
+  });
+
   it("gives the same code for the same plan", () => {
-    const plan = renderPlan(everything());
-    for (const target of TARGETS) expect(exportCode(plan, target)).toBe(exportCode(plan, target));
+    for (const target of TARGETS) {
+      const plan = renderPlan(everything(target));
+      expect(exportCode(plan, target)).toBe(exportCode(plan, target));
+    }
   });
 
   it("ends the React component with a return of the markup", () => {
@@ -423,8 +459,14 @@ describe("exportCode of the opt-in components", () => {
   const exported = (name: Component, target: Runtime) =>
     exportCode(renderPlan(started(name)), target);
 
-  it.each(roots)("%s exports to all four targets", (name) => {
-    for (const target of TARGETS) expect(exported(name, target).length).toBeGreaterThan(0);
+  const targetsOf = (name: Component) => catalog[name].runtimes ?? TARGETS;
+
+  it.each(roots)("%s exports to each runtime that has it, and is refused by the others", (name) => {
+    for (const target of TARGETS) {
+      if (targetsOf(name).includes(target))
+        expect(exported(name, target).length).toBeGreaterThan(0);
+      else expect(() => exported(name, target), target).toThrow(/React only/);
+    }
   });
 
   it("merges a trigger's Button into it as each runtime expects", () => {
@@ -495,7 +537,7 @@ describe("exportCode of the opt-in components", () => {
         };
       });
       const plan = renderPlan(readDocument({ ...doc, nodes }));
-      for (const target of TARGETS) {
+      for (const target of targetsOf(name)) {
         const source = exportCode(plan, target);
         if (target === "elements") expect(source, name).not.toMatch(/<img|<\/script><img/);
         else
@@ -503,5 +545,169 @@ describe("exportCode of the opt-in components", () => {
             expect(outsideLiterals(source), `${name} ${target}`).not.toContain(marker);
       }
     }
+  });
+});
+
+describe("exportCode of the AI and ecosystem components", () => {
+  const conversation = stack(
+    { c: "PromptInput", props: { label: "Ask", name: "q", value: "Hi" } },
+    { c: "PromptAttachments" },
+    {
+      c: "MessageList",
+      kids: [
+        { c: "Message", props: { role: "user" }, kids: [{ c: "Text", text: "Hello" }] },
+        {
+          c: "Message",
+          props: { role: "assistant" },
+          kids: [
+            { c: "Reasoning", text: "Because" },
+            {
+              c: "ToolCall",
+              props: { name: "search", status: "awaiting-approval" },
+              kids: [
+                {
+                  c: "Confirmation",
+                  slot: "approval",
+                  props: { title: "Run it?", status: "pending", details: "rm -rf" },
+                  kids: [{ c: "Confirmation.approve" }, { c: "Confirmation.deny" }],
+                },
+              ],
+            },
+            {
+              c: "Citations",
+              kids: [{ c: "Citations.source", props: { sourceId: "1", url: "https://a.test" } }],
+            },
+          ],
+        },
+      ],
+    },
+    { c: "SourceCard", id: "card", props: { url: "https://b.test", title: "B" } },
+    { c: "UsageMeter", props: { used: 3, max: 10 } },
+  );
+  const plan = renderPlan(build(conversation));
+  const all = (target: Runtime) => exportCode(plan, target);
+
+  it.each(["react", "vue", "svelte"] as const)(
+    "%s imports them from its AI entry, the rest from its root",
+    (target) => {
+      const source = all(target);
+      const ai = imported(source, `${target}/ai`);
+      expect(ai).toEqual(
+        expect.arrayContaining([
+          "PromptInput",
+          "PromptInputTextarea",
+          "PromptInputToolbar",
+          "PromptInputSubmit",
+          "PromptAttachmentsPick",
+          "MessageList",
+          "Message",
+          "ReasoningTrigger",
+          "ReasoningContent",
+          "ToolCall",
+          "Confirmation",
+          "Citations",
+          "CitationSources",
+          "SourceCard",
+          "UsageMeter",
+        ]),
+      );
+      expect(imported(source, target)).toEqual(["Stack", "Text"]);
+      expect([...imported(source, target), ...ai].sort()).toEqual(tagsUsed(source).sort());
+    },
+  );
+
+  it("writes the parts each adapter writes, in every runtime", () => {
+    for (const target of ["react", "vue", "svelte"] as const) {
+      const source = all(target);
+      expect(source, target).toMatch(
+        /<PromptInputTextarea \/>\s*<PromptInputToolbar>\s*<PromptInputSubmit \/>/,
+      );
+      expect(source, target).toMatch(/<PromptAttachmentsPick \/>\s*<PromptAttachmentsList \/>/);
+      expect(source, target).toMatch(/<ReasoningTrigger \/>\s*<ReasoningContent>/);
+      expect(source, target).toContain("<CitationSources />");
+    }
+    const elements = all("elements");
+    expect(elements).toMatch(/<textarea data-part="textarea"><\/textarea>/);
+    expect(elements).toMatch(/<div data-part="toolbar">\s*<button data-part="submit">/);
+    expect(elements).toMatch(/<button data-part="trigger" type="button"><\/button>/);
+    expect(elements).toContain("ai/prompt-input");
+  });
+
+  it("counts a message list's messages, and cites each source and a card as a source", () => {
+    const list = JSON.stringify(plan).match(/"count":(\d+)/);
+    expect(list?.[1]).toBe("2");
+    expect(all("react")).toContain(
+      'sources={[{ sourceId: "1", url: "https://a.test/", type: "source" }]}',
+    );
+    expect(all("react")).toContain(
+      'source={{ url: "https://b.test/", title: "B", type: "source", sourceId: "card" }}',
+    );
+    expect(all("elements")).toMatch(
+      /getElementById\("card"\)\.source = \{[^}]*sourceId: "card" \}/,
+    );
+  });
+
+  it("fills a tool call's approval and a confirmation's details, and draws no approve node", () => {
+    expect(all("react")).toMatch(
+      /<ToolCall [^>]*approval=\{<Confirmation [^>]*details=\{"rm -rf"\}/,
+    );
+    expect(all("vue")).toMatch(/<template #approval>\s*<Confirmation[^>]*>\s*<template #details>/);
+    expect(all("svelte")).toMatch(
+      /\{#snippet approval\(\)\}\s*<Confirmation[^>]*>\s*\{#snippet details\(\)\}/,
+    );
+    expect(all("elements")).toMatch(
+      /<span slot="approval">\s*<wui-confirmation[^>]*>\s*<span slot="details">rm -rf<\/span>/,
+    );
+    for (const target of TARGETS)
+      expect(all(target)).not.toMatch(/ConfirmationApprove|data-part="approve"/);
+  });
+
+  const chart = (kind: string) =>
+    stack({
+      c: "Chart",
+      props: {
+        kind,
+        data: [
+          { month: "Jan", sales: 3, cost: 1 },
+          { month: "Feb", sales: 5, cost: 2 },
+        ],
+        dataKeys: ["sales", "cost"],
+        xKey: "month",
+      },
+    });
+
+  it("draws a chart with the export its kind picks, from React's chart entry", () => {
+    const bar = code(chart("bar"), "react");
+    expect(imported(bar, "react/chart")).toEqual(["BarChart"]);
+    expect(bar).toMatch(
+      /<BarChart data=\{\[[^\]]*\]\} dataKeys=\{\["sales", "cost"\]\} xKey="month" \/>/,
+    );
+    expect(bar).not.toContain("kind=");
+    const pie = code(chart("pie"), "react");
+    expect(imported(pie, "react/chart")).toEqual(["PieChart"]);
+    expect(pie).toContain('data={[{ name: "Jan", value: 3 }, { name: "Feb", value: 5 }]}');
+    expect(code(chart("radar"), "react")).toMatch(/<RadarChart [^>]*angleKey="month"/);
+    expect(code(chart("donut"), "react")).toContain("<DonutChart");
+  });
+
+  it("writes a table and an editor from their own React entries, and nothing else", () => {
+    const table = code(
+      stack({
+        c: "DataTable",
+        props: {
+          data: [{ name: "Ada", age: 36 }],
+          columns: [{ accessorKey: "name", header: "Name" }],
+        },
+      }),
+      "react",
+    );
+    expect(imported(table, "react/data-table")).toEqual(["DataTable"]);
+    expect(table).toContain('columns={[{ accessorKey: "name", header: "Name" }]}');
+    const editor = code(stack({ c: "Editor", props: { label: "Notes" } }), "react");
+    expect(imported(editor, "react/editor")).toEqual(["Editor"]);
+    for (const target of ["vue", "svelte", "elements"] as const)
+      expect(() => code(chart("bar"), target), target).toThrow(
+        /"n1" is a Chart, which is React only/,
+      );
   });
 });

@@ -4,6 +4,8 @@
  * patch nodes in any order, and a model that has not closed its brackets yet still shows progress.
  */
 
+import type { GenLayout } from "./layout/rules";
+
 /** Any JSON value. */
 export type JsonValue = string | number | boolean | null | JsonValue[] | JsonObject;
 export interface JsonObject {
@@ -108,6 +110,8 @@ export interface GenNodeInput {
   error?: GenBinding;
   /** Its changes are spoken, at this politeness. */
   live?: GenLive;
+  /** Its box: size, alignment, placement. Only in a catalog with `layout: true`. */
+  layout?: GenLayout;
 }
 
 /** A whole document as written on the wire. */
@@ -139,6 +143,7 @@ export interface GenNode {
   readonly loading?: GenBinding;
   readonly error?: GenBinding;
   readonly live?: GenLive;
+  readonly layout?: GenLayout;
   /** Whether the node is still arriving: its text or props may grow, children may follow. */
   readonly streaming: boolean;
 }
@@ -193,7 +198,8 @@ export type GenErrorCode =
   | "invalid-repeat"
   | "too-many-items"
   | "unsupported-version"
-  | "unknown-field";
+  | "unknown-field"
+  | "invalid-layout";
 
 /**
  * One problem with a document or a patch, phrased for the model that wrote it: where, what, and

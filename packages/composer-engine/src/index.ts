@@ -2,7 +2,7 @@ export { elementFamilies, jsxExports, markupOf } from "./bindings.js";
 export * from "./catalog.js";
 export * from "./document.js";
 export * from "./editor.js";
-export { exportCode } from "./export.js";
+export { exportCode, exportIssues } from "./export.js";
 export * from "./file.js";
 export * from "./layout.js";
 export * from "./plan.js";

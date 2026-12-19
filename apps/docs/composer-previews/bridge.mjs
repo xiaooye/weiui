@@ -1,4 +1,4 @@
-import { anatomies, dayOf, slotNames } from "@weiui/composer-engine/catalog";
+import { anatomies, dayOf, elementless, slotNames } from "@weiui/composer-engine/catalog";
 
 export const target = document.getElementById("preview");
 const own = (object, key) => Object.hasOwn(object, key);
@@ -31,8 +31,14 @@ function validPlan(plan, bindings) {
     if (!record(child)) return false;
     const { id, family, part, export: name, props, slots, children } = child;
     if (id !== undefined && !(typeof id === "string" && ID.test(id))) return false;
-    if (typeof family !== "string" || !own(anatomies, family)) return false;
-    if (part !== undefined && !(typeof part === "string" && own(anatomies[family].parts, part)))
+    // A family no anatomy holds (a React-only chart) has no parts; the bindings say who has it.
+    if (typeof family !== "string") return false;
+    if (!own(anatomies, family)) {
+      if (!elementless.includes(family) || part !== undefined) return false;
+    } else if (
+      part !== undefined &&
+      !(typeof part === "string" && own(anatomies[family].parts, part))
+    )
       return false;
     if (typeof name !== "string" || !own(bindings, name)) return false;
     if (!record(props)) return false;

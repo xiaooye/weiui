@@ -7,6 +7,7 @@ import {
   type Document,
   edit,
   openEditor,
+  renderPlan,
   starter,
 } from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
@@ -17,12 +18,14 @@ import {
   changedNodes,
   clampZoom,
   clipOf,
+  codeFor,
   dropLine,
   duplicateAll,
   extended,
   fileNameOf,
   firstAdded,
   inMarquee,
+  integrationsOf,
   isTyping,
   measureBoxes,
   moveAll,
@@ -324,5 +327,34 @@ describe("undrawn", () => {
     expect(found.map((item) => item.id)).toEqual([palette]);
     expect(found[0]?.into).toBe(host.firstElementChild);
     expect(found[0]?.before).toBe(host.querySelector('[data-genui-node="b"]'));
+  });
+});
+
+describe("exporting a design", () => {
+  const withChart = () => {
+    const blank = openEditor(createDocument("en", "blank"));
+    return run(blank.doc, starter(blank.doc, "Chart", { parent: blank.doc.root, index: 0 })).editor
+      .doc;
+  };
+
+  it("names what keeps a React-only design out of the other runtimes, and gives React its code", () => {
+    const plan = renderPlan(withChart());
+    for (const runtime of ["vue", "svelte", "elements"] as const) {
+      const result = codeFor(plan, runtime);
+      expect(result.code).toBeUndefined();
+      expect(result.issues?.[0]?.code).toBe("not-in-runtime");
+    }
+    expect(codeFor(plan, "react").code).toContain("Chart");
+  });
+
+  it("gives code in all four runtimes when every component is there", () => {
+    const plan = renderPlan(sample());
+    for (const runtime of ["react", "vue", "svelte", "elements"] as const)
+      expect(codeFor(plan, runtime).issues).toBeUndefined();
+  });
+
+  it("loads an integration only for a design that holds its component", () => {
+    expect(integrationsOf(sample())).toEqual([]);
+    expect(integrationsOf(withChart())).toEqual(["chart"]);
   });
 });

@@ -1,9 +1,14 @@
-import { jsxExports, markupOf } from "@weiui/composer-engine/catalog";
+import { exportsIn, markupOf } from "@weiui/composer-engine/catalog";
 import "../src/generated/composer/elements";
 import { listen, target } from "./bridge.mjs";
 
-// The plan's components by export name, as the other runtimes' bindings hold them.
-const bindings = Object.fromEntries(jsxExports.map((name) => [name, true]));
+// The plan's components by export name, as the other runtimes' bindings hold them: only those
+// whose family Elements has.
+const bindings = Object.fromEntries(
+  Object.values(exportsIn("elements"))
+    .flat()
+    .map((name) => [name, true]),
+);
 
 listen(bindings, (plan) => {
   // The engine's printer escapes every text and attribute value it writes.

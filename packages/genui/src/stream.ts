@@ -84,7 +84,8 @@ export function sameNode(a: GenNode, b: GenNode): boolean {
     jsonEqual(a.each, b.each) &&
     jsonEqual(a.loading, b.loading) &&
     jsonEqual(a.error, b.error) &&
-    a.live === b.live
+    a.live === b.live &&
+    jsonEqual(a.layout, b.layout)
   );
 }
 
@@ -415,9 +416,17 @@ export type GenOp =
   | { op: "move"; from: string; path: string }
   | { op: "field"; id: string; field: GenField; value: JsonValue | null };
 
-/** The node fields the `field` operation sets (props, bindings, handlers and children have their own). */
-export type GenField = "when" | "each" | "loading" | "error" | "live" | "slot";
+/**
+ * The node fields the `field` operation sets (props, bindings, handlers and children have their
+ * own). `layout` only in a catalog with `layout: true`, so it is not in `GEN_FIELDS`.
+ */
+export type GenField = "when" | "each" | "loading" | "error" | "live" | "slot" | "layout";
 export const GEN_FIELDS: readonly GenField[] = ["when", "each", "loading", "error", "live", "slot"];
+
+/** The fields the `field` operation sets in this catalog. */
+export function fieldsOf(catalog: Catalog): readonly GenField[] {
+  return catalog.layout ? [...GEN_FIELDS, "layout"] : GEN_FIELDS;
+}
 
 export const GEN_OPS = [
   "add",
@@ -453,7 +462,7 @@ function rawOf(node: GenNode): Record<string, unknown> {
     bind: { ...node.bind },
     on: { ...node.on },
   };
-  for (const field of ["slot", "when", "each", "loading", "error", "live"] as const) {
+  for (const field of ["slot", "when", "each", "loading", "error", "live", "layout"] as const) {
     if (node[field] !== undefined) raw[field] = node[field];
   }
   return raw;
@@ -789,12 +798,13 @@ export function applyOp(
     case "field": {
       const node = target();
       if (node === undefined) return state;
-      if (typeof raw.field !== "string" || !(GEN_FIELDS as readonly string[]).includes(raw.field)) {
+      const fields = fieldsOf(catalog);
+      if (typeof raw.field !== "string" || !(fields as readonly string[]).includes(raw.field)) {
         errors.push(
           opError(
             `${at}.field`,
             `${JSON.stringify(raw.field)?.slice(0, 40)} is not a field this operation sets.`,
-            `Use one of: ${GEN_FIELDS.join(", ")}; props with set, bindings with bind, handlers with on.`,
+            `Use one of: ${fields.join(", ")}; props with set, bindings with bind, handlers with on.`,
             node.id,
           ),
         );

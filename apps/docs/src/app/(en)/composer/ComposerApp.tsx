@@ -16,12 +16,12 @@ import {
   diff,
   type Editor,
   edit,
-  exportCode,
   exportJson,
   type Issue,
   importJson,
   isComponent,
   type Language,
+  type Layout,
   openEditor,
   parentOf,
   parseDesign,
@@ -82,6 +82,7 @@ import {
   changedNodes,
   clampZoom,
   clipOf,
+  codeFor,
   contextual,
   duplicateAll,
   fileNameOf,
@@ -98,6 +99,7 @@ import {
   siblingsOf,
   themeValuesOf,
   type View,
+  wrapCommand,
   zoomStep,
 } from "./model";
 import { RuntimePreview } from "./RuntimePreview";
@@ -247,14 +249,19 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     const result = evaluate(values);
     return result.ok ? { values, theme: result.theme, css: previewCss(result.theme) } : undefined;
   }, [theme]);
-  const code = useMemo(() => {
-    if (mode !== "code") return "";
+  const made = useMemo(() => {
+    if (mode !== "code") return { code: "" };
     if (themeCode && themed)
-      return themeCode === "css"
-        ? exportCss(themed.theme, themed.values)
-        : createThemeCode(themed.values);
-    return exportCode(plan, runtime);
+      return {
+        code:
+          themeCode === "css"
+            ? exportCss(themed.theme, themed.values)
+            : createThemeCode(themed.values),
+      };
+    return codeFor(plan, runtime);
   }, [mode, plan, runtime, themeCode, themed]);
+  const code = made.code ?? "";
+  const unexportable = made.issues ?? [];
 
   const refresh = () => {
     if (store.current) setEntries(listDesigns(store.current));
@@ -558,6 +565,8 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     graft: t.added,
     move: t.moved,
     remove: t.removed,
+    wrap: t.wrapped,
+    unwrap: t.unwrapped,
     load: t.loaded,
   };
   /** One batch through `apply`: all or nothing, one step of the history. */
@@ -641,6 +650,24 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
       return;
     }
     commit(list, { verb: t.duplicated, pick: addedRoots });
+  }
+  /** The selection's top nodes, in a new row, column or grid: the engine says why it cannot. */
+  function wrap(layout: Layout) {
+    const command = wrapCommand(doc, selection, layout);
+    if (!command) {
+      notify(t.rootNote);
+      return;
+    }
+    commit([command], { verb: t.wrapped, pick: addedRoots });
+  }
+  /** The selected container's children take its place; the first of them is selected. */
+  function unwrap() {
+    const node = nodeOf(doc, selected);
+    const first = node ? childrenOf(node)[0] : undefined;
+    commit([{ type: "unwrap", id: selected }], {
+      verb: t.unwrapped,
+      select: first ?? parentOf(doc, selected)?.id,
+    });
   }
   /** The selection as clipboard text; nothing when only the root is selected. */
   function clip(): string | undefined {
@@ -917,6 +944,12 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               placeholder={t.search}
               emptyText={t.empty}
               items={[
+                ...(["row", "column", "grid"] as const).map((layout) => ({
+                  id: `wrap:${layout}`,
+                  label: { row: t.wrapRow, column: t.wrapColumn, grid: t.wrapGrid }[layout],
+                  onSelect: () => wrap(layout),
+                })),
+                { id: "unwrap", label: t.unwrap, onSelect: unwrap },
                 ...(context?.items ?? []).map(({ component, slot }) => ({
                   id: `inside:${component}:${slot ?? ""}`,
                   label: `${format(t.add, { component })} · ${format(t.inside, {
@@ -1237,6 +1270,18 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               <Button variant="outline" onClick={duplicate}>
                 {t.duplicate} <Kbd shortcut="mod+d" />
               </Button>
+              <Button variant="outline" onClick={() => wrap("row")}>
+                {t.wrapRow} <Kbd shortcut="alt+r" />
+              </Button>
+              <Button variant="outline" onClick={() => wrap("column")}>
+                {t.wrapColumn} <Kbd shortcut="alt+c" />
+              </Button>
+              <Button variant="outline" onClick={() => wrap("grid")}>
+                {t.wrapGrid} <Kbd shortcut="alt+g" />
+              </Button>
+              <Button variant="outline" onClick={unwrap}>
+                {t.unwrap} <Kbd shortcut="alt+u" />
+              </Button>
               <Button color="destructive" variant="outline" onClick={remove}>
                 {t.remove}
               </Button>
@@ -1340,6 +1385,8 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
                 select={select}
                 add={add}
                 remove={remove}
+                wrap={wrap}
+                unwrap={unwrap}
                 notify={notify}
               />
             </>
@@ -1354,10 +1401,18 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               title={`${targets[runtime]} · ${modes.preview}`}
             />
           )}
-          {mode === "code" && (
+          {mode === "code" && unexportable.length === 0 && (
             <pre className="wc-code">
               <code>{code}</code>
             </pre>
+          )}
+          {mode === "code" && unexportable.length > 0 && (
+            <div className="wc-refused" role="alert">
+              <p>
+                <strong>{format(t.exportRefused, { runtime: targets[runtime] })}</strong>
+              </p>
+              <IssueList issues={unexportable} />
+            </div>
           )}
           {mode === "json" && (
             <label className="wc-json" htmlFor="wc-json">
@@ -1385,6 +1440,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               {mode === "json" && <Button onClick={importDraft}>{t.apply}</Button>}
               <Button
                 variant="outline"
+                disabled={mode === "code" && unexportable.length > 0}
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(output);
@@ -1396,7 +1452,11 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               >
                 {t.copy}
               </Button>
-              <Button variant="outline" onClick={download}>
+              <Button
+                variant="outline"
+                disabled={mode === "code" && unexportable.length > 0}
+                onClick={download}
+              >
                 {t.download}
               </Button>
             </div>

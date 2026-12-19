@@ -8,6 +8,7 @@ import type { Catalog } from "./catalog/catalog";
 import type { CatalogComponent, PropType } from "./catalog/types";
 import { describeOps } from "./expr";
 import { GENUI_FORMAT } from "./format";
+import { boxlessReason, LAYOUT_MAX_LAYER, LAYOUT_MAX_SPAN, LAYOUT_MAX_UNITS } from "./layout/rules";
 import type { ParamsSchema } from "./params";
 
 function typeText(type: PropType): string {
@@ -76,6 +77,22 @@ function childrenText(entry: CatalogComponent, flow: ReadonlySet<string>): strin
   }
 }
 
+/** The `layout` field, said once: its keys, values and bounds, and where it does not apply. */
+function layoutText(entries: readonly CatalogComponent[]): string {
+  const containers = entries.filter((entry) => entry.flow !== undefined).map((entry) => entry.name);
+  const boxless = entries
+    .filter((entry) => boxlessReason(entry.name) !== undefined)
+    .map((entry) => entry.name);
+  return [
+    `"layout" sizes and places a node: width/height "hug"|"fill"|L; minWidth/maxWidth/minHeight/maxHeight L; align start|center|end|stretch (itself, across its parent's axis); span {columns?,rows?} 1-${LAYOUT_MAX_SPAN} (in a Grid); position "absolute" with inset {top?,bottom?,start?,end?} of L and layer 0-${LAYOUT_MAX_LAYER}.`,
+    containers.length > 0
+      ? ` On ${containers.join(", ")} only: padding L|{top?,bottom?,start?,end?}, alignItems start|center|end|stretch, justify start|center|end|between.`
+      : "",
+    ` L: spacing units 0-${LAYOUT_MAX_UNITS} (1 = 4px) or "0%"-"100%"; no px, no CSS.`,
+    boxless.length > 0 ? ` No layout on ${boxless.join(", ")}.` : "",
+  ].join("");
+}
+
 /** The catalog, described for a model. */
 export function describeCatalog(catalog: Catalog): string {
   const entries = [...catalog.components.values()];
@@ -86,12 +103,13 @@ export function describeCatalog(catalog: Catalog): string {
   );
   const lines: string[] = [
     `Write the interface as JSON: {"version":"${GENUI_FORMAT}","locale"?:"en","root":id,"nodes":[…],"data":{…}}.`,
-    'A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node\'s text, or the ids of its child nodes in order.',
+    `A node: {"id","component","slot"?,"when"?,"each"?,"props"?,"bind"?,"children"?,"on"?,"loading"?,"error"?,"live"?${catalog.layout ? ',"layout"?' : ""}}, fields in this order. Ids start with a letter (letters, digits, _ -). children: a node's text, or the ids of its child nodes in order.`,
     'Write root first and parents before their children. Values the user edits go in data; bind a prop to them with a reference: "bind":{"value":"/form/email"}. A (state) prop binds only to a reference.',
     'Events name a declared action: "on":{"press":{"action":"save","params":{…}}}; a param may be an expression. A node with on.submit is a form: its handler gets the values of the controls inside. Nothing else runs.',
     'Repeat a node per item of a list: "each":{"in":"/items","key":"/id","as":"item","empty":"no-items"}. Inside it, "0/name" (or "$item/name") reads the item, "0#" its index, "1/…" the item of the repeat around it. key: a pointer into each item that stays the same; empty: a node shown instead when there are no items.',
     'Compute with expressions, never code: {"ref":"/path"} reads data, {"op":name,"args":[…],"options":{…}} computes, {"literal":…} is a value as written; a string in args is text. Use them in bind, in when (shown while true), loading (a placeholder while true), error (text shown instead, or true), and in params.',
     '"live":"polite"|"assertive" reads a node\'s changes aloud.',
+    ...(catalog.layout ? [layoutText(entries)] : []),
     "No HTML, no scripts, no styles: text is shown as text. Links: absolute " +
       catalog.links.allowedProtocols.map((protocol) => protocol.replace(/:$/, "")).join("/") +
       " URLs only." +

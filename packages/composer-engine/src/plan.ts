@@ -1,6 +1,6 @@
 import type { WeiFramework } from "@weiui/core/registry";
 import { anatomies } from "./anatomy.generated.js";
-import { partExport } from "./bindings.js";
+import { chartExports, partExport } from "./bindings.js";
 import {
   type Component,
   catalog,
@@ -49,6 +49,8 @@ interface Draft {
 }
 /** Props a node gives a part it writes around its children, by the part's `data-part`. */
 type Around = Readonly<Record<string, Readonly<Record<string, Json>>>>;
+/** Props only the node's shape reads, as its adapter does (a chart's `kind`). */
+type Read = Readonly<Record<string, Json>>;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A document's value as a plan holds it: a calendar date marked as one. */
@@ -78,6 +80,14 @@ const part = (
   children,
 });
 
+const rowsOf = (value: Json | undefined) =>
+  Array.isArray(value)
+    ? value.filter(
+        (row): row is Readonly<Record<string, Json>> =>
+          typeof row === "object" && row !== null && !Array.isArray(row),
+      )
+    : [];
+
 /** The first value of a part of this family among the plan's descendants, not inside another. */
 function firstValue(children: readonly PlanChild[], family: string, marker: string): Json {
   for (const child of children) {
@@ -92,10 +102,11 @@ function firstValue(children: readonly PlanChild[], family: string, marker: stri
 
 /**
  * The structural shapes: the only rendering knowledge written by hand. Each mirrors its adapter
- * in GenUI's React renderer (packages/genui/src/react/adapters.tsx) for the static case: initial
- * values, no handlers. The parts they add are listed in bindings.ts's `surrounding`.
+ * in GenUI's React renderer (packages/genui/src/react/adapters.tsx, and ai.tsx and chart.tsx where
+ * said) for the static case: initial values, no handlers. The parts they add are listed in
+ * bindings.ts's `surrounding`.
  */
-const shapes: Partial<Record<Component, (plan: Draft, around: Around) => void>> = {
+const shapes: Partial<Record<Component, (plan: Draft, around: Around, read: Read) => void>> = {
   // The trigger (named by `label`) shows the value or placeholder; the items sit in the content.
   Select(plan, around) {
     const chosen = plan.children.find(
@@ -143,6 +154,69 @@ const shapes: Partial<Record<Component, (plan: Draft, around: Around) => void>> 
   Combobox(plan) {
     plan.props.allowCustomValue = false;
   },
+  // ai.tsx, PromptInput: the box writes its textarea, and its toolbar with the send button.
+  PromptInput(plan) {
+    plan.children = [
+      part(plan, "textarea", {}, []),
+      part(plan, "toolbar", {}, [part(plan, "submit", {}, [])]),
+    ];
+  },
+  // ai.tsx, PromptAttachments: the pick button, then the list of what is attached.
+  PromptAttachments(plan) {
+    plan.children = [part(plan, "pick", {}, []), part(plan, "list", {}, [])];
+  },
+  // ai.tsx, MessageList: `count` is the number of its Message children.
+  MessageList(plan) {
+    plan.props.count = plan.children.filter((child) => typeof child !== "string").length;
+  },
+  // ai.tsx, Reasoning: its trigger, then its text in its content.
+  Reasoning(plan) {
+    plan.children = [part(plan, "trigger", {}, []), part(plan, "content", {}, plan.children)];
+  },
+  // ai.tsx, Citations: every item is a source, listed by its sources part.
+  Citations(plan) {
+    plan.props.sources = rowsOf(plan.props.sources).map((source) => ({
+      ...source,
+      type: "source",
+    }));
+    plan.children = [part(plan, "sources", {}, [])];
+  },
+  // ai.tsx, SourceCard: its fields are one source, cited by the node's id.
+  SourceCard(plan) {
+    const source = rowsOf([plan.props.source ?? {}])[0];
+    plan.props.source = { ...source, type: "source", sourceId: plan.id ?? "" };
+  },
+  // chart.tsx, Chart: `kind` picks the export; a pie or donut draws one slice per row of the
+  // first series, a radar chart's axes are `xKey`.
+  Chart(plan, _around, read) {
+    const kind = typeof read.kind === "string" && Object.hasOwn(chartExports, read.kind);
+    const chosen = kind ? (read.kind as keyof typeof chartExports) : "bar";
+    plan.export = chartExports[chosen];
+    const { data, dataKeys, xKey, stacked, showBrush, ...common } = plan.props;
+    const rows = rowsOf(data);
+    const keys = Array.isArray(dataKeys)
+      ? dataKeys.filter((key): key is string => typeof key === "string")
+      : [];
+    const x = typeof xKey === "string" ? xKey : "name";
+    if (chosen === "pie" || chosen === "donut") {
+      const [series] = keys;
+      const slices = rows.flatMap((row) => {
+        const value = series === undefined ? undefined : row[series];
+        return typeof value === "number" ? [{ name: String(row[x] ?? ""), value }] : [];
+      });
+      plan.props = { ...common, data: slices };
+    } else if (chosen === "radar")
+      plan.props = { ...common, data: rows, dataKeys: keys, angleKey: x };
+    else
+      plan.props = {
+        ...common,
+        ...(stacked === undefined ? {} : { stacked }),
+        ...(showBrush === undefined ? {} : { showBrush }),
+        data: rows,
+        dataKeys: keys,
+        xKey: x,
+      };
+  },
 };
 
 /** The renderer only sees validated design data, never editor selection or source code. */
@@ -172,6 +246,8 @@ export function renderPlan(document: Document): PlanNode {
     const props: Record<string, Json> = {};
     const slots: Record<string, PlanChild[]> = {};
     const around: Record<string, Record<string, Json>> = {};
+    const inside: Record<string, Record<string, Json>> = {};
+    const read: Record<string, Json> = {};
     for (const [key, value] of Object.entries(node.props ?? {})) {
       const data = jsonOf(fieldOf(entry, key), value);
       const to = entry.to[key];
@@ -180,8 +256,11 @@ export function renderPlan(document: Document): PlanNode {
         if (value !== "") slots[to.slot] = [String(value)];
       } else if ("on" in to) {
         around[to.on] = { ...around[to.on], [to.as ?? key]: data };
-      } else props[to.as] = data;
+      } else if ("in" in to) inside[to.in] = { ...inside[to.in], [key]: data };
+      else if ("read" in to) read[key] = data;
+      else props[to.as] = data;
     }
+    Object.assign(props, inside);
     const anatomy = anatomies[entry.family];
     if (!entry.marker && document.locale && anatomy && "locale" in anatomy.attributes)
       props.locale = document.locale;
@@ -195,6 +274,8 @@ export function renderPlan(document: Document): PlanNode {
       if (node.children !== "") children.push(node.children);
     } else
       for (const child of kids(node)) {
+        // A part that draws nothing: its node only names an action, which a design does not run.
+        if (catalog[child.component].silent) continue;
         const list = catalog[child.component].list;
         if (list) {
           lists[list.prop] = [...(lists[list.prop] ?? []), item(child)];
@@ -215,7 +296,7 @@ export function renderPlan(document: Document): PlanNode {
       children,
       ...(entry.merge ? { merge: entry.merge } : {}),
     };
-    shapes[node.component]?.(plan, around);
+    shapes[node.component]?.(plan, around, read);
     return plan;
   };
   return visit(get(document.root));

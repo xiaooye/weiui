@@ -11,6 +11,7 @@ import {
   designFile,
   designJson,
   exportCode,
+  exportIssues,
   exportJson,
   type Issue,
   inspect,
@@ -193,15 +194,19 @@ export function startDesign(
   return { ok: true as const, revision, file: path };
 }
 
-/** The design as code for one runtime, or as its JSON. */
+/**
+ * The design as code for one runtime, or as its JSON. A runtime that lacks a node's component (a
+ * React-only one, for Vue) is refused, naming each such node.
+ */
 export function exportDesign(input: DesignSource & { target: DesignTarget }, access: DesignAccess) {
   const loaded = load(input, access);
   if (!loaded.ok) return loaded;
   if (!loaded.design) return missing(input.file);
   const doc: Document = loaded.design.document;
-  return {
-    ok: true as const,
-    revision: revisionOf(doc),
-    code: input.target === "json" ? exportJson(doc) : exportCode(renderPlan(doc), input.target),
-  };
+  const revision = revisionOf(doc);
+  if (input.target === "json") return { ok: true as const, revision, code: exportJson(doc) };
+  const plan = renderPlan(doc);
+  const issues = exportIssues(plan, input.target);
+  if (issues.length) return { ok: false as const, revision, issues };
+  return { ok: true as const, revision, code: exportCode(plan, input.target) };
 }

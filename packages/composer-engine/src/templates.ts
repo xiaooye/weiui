@@ -134,6 +134,88 @@ const TEMPLATES = {
       },
     ],
   },
+  conversation: {
+    title: w("Conversation", "对话"),
+    description: w(
+      "An assistant's reply with a tool call and its sources, suggested prompts and a prompt box.",
+      "助手的回答，带一次工具调用和来源，还有建议问题和输入框。",
+    ),
+    nodes: [
+      {
+        component: "MessageList",
+        props: { label: w("Conversation", "对话") },
+        children: [
+          {
+            component: "Message",
+            id: "question",
+            props: { role: "user" },
+            children: [
+              {
+                component: "Text",
+                text: w("Which plan fits a team of five?", "五个人的团队用哪个方案合适？"),
+              },
+            ],
+          },
+          {
+            component: "Message",
+            id: "answer",
+            props: { role: "assistant" },
+            children: [
+              {
+                component: "ToolCall",
+                id: "search",
+                props: {
+                  name: "search_plans",
+                  title: w("Searched the plans", "查询了方案"),
+                  status: "succeeded",
+                  inputSummary: w("team of 5", "5 人团队"),
+                },
+              },
+              {
+                component: "StreamingText",
+                props: {
+                  markdown: true,
+                  text: w(
+                    "The **Team** plan fits: it covers up to ten people and includes shared projects [1].",
+                    "**团队版**合适：最多十人使用，并且包含共享项目 [1]。",
+                  ),
+                },
+              },
+              {
+                component: "Citations",
+                children: [
+                  {
+                    component: "Citations.source",
+                    props: {
+                      sourceId: "1",
+                      url: "https://example.com/pricing",
+                      title: w("Pricing", "价格"),
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        component: "PromptSuggestions",
+        id: "suggestions",
+        props: { label: w("Suggestions", "建议") },
+        children: [
+          {
+            component: "PromptSuggestions.item",
+            props: { value: "compare", label: w("Compare it with Pro", "和专业版比较") },
+          },
+          {
+            component: "PromptSuggestions.item",
+            props: { value: "trial", label: w("Start a free trial", "开始免费试用") },
+          },
+        ],
+      },
+      { component: "PromptInput", id: "prompt", props: { label: w("Message", "消息") } },
+    ],
+  },
 } as const satisfies Record<string, Template>;
 
 export type TemplateName = keyof typeof TEMPLATES;

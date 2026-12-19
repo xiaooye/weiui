@@ -144,7 +144,7 @@ export function createDocument(
  * what, and what to write instead. GenUI's own errors pass through as they are.
  */
 export type Issue = Omit<GenError, "code"> & {
-  readonly code: GenError["code"] | "invalid-command" | "stale-revision";
+  readonly code: GenError["code"] | "invalid-command" | "stale-revision" | "not-in-runtime";
   /** Everything that may be written at `path`, when that is a closed list. */
   readonly allowed?: readonly (string | number)[];
   /** The position, in a batch, of the command that caused it. */

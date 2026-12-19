@@ -3,7 +3,6 @@
 import {
   type Box,
   type Document as DesignDocument,
-  type Destination,
   type Language,
   revisionOf,
   rules,
@@ -13,7 +12,9 @@ import { GenUI } from "@weiui/genui/react";
 import { extendedAdapters, extendedComponents } from "@weiui/genui/react/extended";
 import { standardComponents } from "@weiui/genui/react/standard";
 import { Button, Textarea } from "@weiui/react";
+import { UsageMeter } from "@weiui/react/ai";
 import {
+  type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -29,11 +30,16 @@ import { format, messagesOf } from "../../../i18n";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import {
   clampZoom,
-  dropLine,
+  type DropTarget,
   emptyTargets,
+  flights,
   hitAt,
+  type Integration,
   inMarquee,
+  integrationsOf,
+  isEmptyContainer,
   measureBoxes,
+  motionOf,
   nodeOf,
   revealed,
   stretchRoot,
@@ -44,6 +50,31 @@ import {
   within,
 } from "./model";
 import type { Modifiers } from "./Workbench";
+
+type GenComponents = NonNullable<ComponentProps<typeof GenUI>["components"]>;
+type GenAdapters = NonNullable<ComponentProps<typeof GenUI>["adapters"]>;
+interface Entry {
+  components: GenComponents;
+  adapters: GenAdapters;
+}
+/** The ecosystem integrations, each its own chunk: fetched only for a design that holds one. */
+const LOADERS: Readonly<Record<Integration, () => Promise<Entry>>> = {
+  editor: () =>
+    import("@weiui/genui/react/editor").then((m) => ({
+      components: m.editorComponents,
+      adapters: m.editorAdapters,
+    })),
+  "data-table": () =>
+    import("@weiui/genui/react/data-table").then((m) => ({
+      components: m.dataTableComponents,
+      adapters: m.dataTableAdapters,
+    })),
+  chart: () =>
+    import("@weiui/genui/react/chart").then((m) => ({
+      components: m.chartComponents,
+      adapters: m.chartAdapters,
+    })),
+};
 
 interface Layout {
   key: string;
@@ -63,7 +94,10 @@ interface Props {
   marked: readonly string[];
   surface: RefObject<HTMLDivElement | null>;
   board: RefObject<HTMLDivElement | null>;
-  drop?: Destination;
+  /** The container a drag would drop into, and where; in the surface's pixels. */
+  drop?: DropTarget;
+  /** The nodes a drag carries: dimmed where they are. */
+  lifted?: readonly string[];
   editing?: string;
   onEditDone(value: string | undefined): void;
   onPress(e: PointerEvent, id: string, handle?: boolean): void;
@@ -138,6 +172,7 @@ export function Canvas({
   surface,
   board,
   drop,
+  lifted,
   editing,
   onEditDone,
   onPress,
@@ -158,6 +193,28 @@ export function Canvas({
     reveal && nodeOf(doc, reveal) && within(doc, selected, reveal) ? reveal : undefined;
   const shown = useMemo(() => (active ? revealed(doc, active) : doc), [doc, active]);
   const key = useMemo(() => revisionOf(shown), [shown]);
+  const [loaded, setLoaded] = useState<Partial<Record<Integration, Entry>>>({});
+  const requested = useRef(new Set<Integration>());
+  const needed = useMemo(() => integrationsOf(shown), [shown]);
+  useEffect(() => {
+    for (const name of needed) {
+      if (requested.current.has(name)) continue;
+      requested.current.add(name);
+      LOADERS[name]().then(
+        (entry) => setLoaded((last) => ({ ...last, [name]: entry })),
+        // A failed load may be tried again by the next edit.
+        () => requested.current.delete(name),
+      );
+    }
+  }, [needed]);
+  const ready = needed.filter((name) => loaded[name]).join(",");
+  const integrated = useMemo(() => {
+    const entries = Object.values(loaded);
+    return {
+      components: Object.assign({}, ...entries.map((entry) => entry.components)),
+      adapters: Object.assign({}, ...entries.map((entry) => entry.adapters)),
+    };
+  }, [loaded]);
   const [layout, setLayout] = useState<Layout>();
   const [hover, setHover] = useState<string>();
   const [area, setArea] = useState<Box>();
@@ -170,9 +227,25 @@ export function Canvas({
   const width =
     view.width === "fit" ? Math.max(WIDTH.min, Math.floor(available / zoom)) : view.width;
 
+  /** The workbench's own animations of the design's elements: none is left behind. */
+  const flying = useRef<Animation[]>([]);
+  /** The revision drawn now, and where its nodes were drawn just before the next one replaced it. */
+  const drawnKey = useRef<string>(undefined);
+  const before = useRef<Map<string, Box>>(undefined);
+  if (
+    design.current &&
+    drawnKey.current !== undefined &&
+    drawnKey.current !== key &&
+    !before.current
+  )
+    // Read before the new revision is drawn: an element in flight is read where it is now.
+    before.current = measureBoxes(design.current);
+
   const measure = useCallback(() => {
     const element = surface.current;
     if (!element || !design.current) return;
+    // Mid-flight boxes are not where nodes are: measured again when the motion ends.
+    if (flying.current.some((animation) => animation.playState === "running")) return;
     // A component that draws no element gets a stand-in, a target like an empty one.
     for (const { id, into, before } of undrawn(shown, design.current)) {
       const stand = document.createElement("div");
@@ -210,11 +283,82 @@ export function Canvas({
     if (frame.current) setHeight(Math.max(frame.current.offsetHeight, Math.ceil(reach)));
   }, [key, shown, surface]);
 
+  /**
+   * Nodes that are still there move from where they were to where they are now, new ones fade
+   * in: transforms and opacity of the design's own elements, through the Web Animations API, so
+   * nothing is written to the document or left on an element. All reads come before any write.
+   */
+  const fly = useCallback(
+    (old: Map<string, Box>) => {
+      for (const animation of flying.current) animation.cancel();
+      flying.current = [];
+      const root = design.current;
+      const motion = root && motionOf(root);
+      if (!root || !motion) return;
+      const elements = new Map<string, HTMLElement>();
+      for (const element of root.querySelectorAll<HTMLElement>("[data-genui-node]")) {
+        const id = element.dataset.genuiNode;
+        if (id && !elements.has(id) && !("wcStandIn" in element.dataset)) elements.set(id, element);
+      }
+      const able = new Set(
+        [...elements]
+          .filter(([, element]) => getComputedStyle(element).display !== "contents")
+          .map(([id]) => id),
+      );
+      const { moves, entering } = flights(shown, old, measureBoxes(root), {
+        zoom: zoomRef.current,
+        reduced: false,
+        animatable: (id) => able.has(id),
+      });
+      const timing = { duration: motion.duration, easing: motion.easing };
+      const started: Animation[] = [];
+      for (const { id, dx, dy } of moves) {
+        started.push(
+          (elements.get(id) as HTMLElement).animate(
+            [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0px, 0px)" }],
+            { ...timing, composite: "add" },
+          ),
+        );
+      }
+      for (const id of entering) {
+        const element = elements.get(id) as HTMLElement;
+        started.push(element.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+        started.push(
+          element.animate([{ transform: "scale(0.96)" }, { transform: "scale(1)" }], {
+            ...timing,
+            composite: "add",
+          }),
+        );
+      }
+      flying.current = started;
+      if (started.length)
+        Promise.allSettled(started.map((animation) => animation.finished)).then(() => {
+          if (flying.current === started) {
+            flying.current = [];
+            measure();
+          }
+        });
+    },
+    [shown, measure],
+  );
+
   useLayoutEffect(() => {
+    // A flight the new revision replaced ends here, so it is measured where it lands.
+    if (drawnKey.current !== key) for (const animation of flying.current) animation.cancel();
     measure();
+    const old = before.current;
+    before.current = undefined;
+    if (old && drawnKey.current !== key) fly(old);
+    drawnKey.current = key;
     const next = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(next);
-  }, [measure]);
+  }, [measure, fly, key]);
+  useEffect(
+    () => () => {
+      for (const animation of flying.current) animation.cancel();
+    },
+    [],
+  );
   useEffect(() => {
     let next = 0;
     const schedule = () => {
@@ -572,8 +716,22 @@ export function Canvas({
   const boxes = current?.boxes;
   const selectedBox = boxes?.get(selected);
   const hoverBox = hover && !selection.includes(hover) ? boxes?.get(hover) : undefined;
-  const target = drop && boxes ? dropLine(doc, boxes, drop, current?.rtl ?? false) : undefined;
-  const dropParent = drop && nodeOf(doc, drop.parent);
+  const dropBox = drop && boxes?.get(drop.container);
+  const dropParent = drop && nodeOf(doc, drop.container);
+  const placement = drop?.placement;
+  const line = placement?.kind === "insert" ? placement.line : undefined;
+  const gaps = placement?.kind === "insert" ? placement.gaps : undefined;
+  const dropLabel = !placement
+    ? ""
+    : placement.kind === "insert"
+      ? format(t.dropInto, {
+          component: dropParent?.component ?? "",
+          position: placement.at.index + 1,
+        })
+      : format(t.dropBeside, {
+          layout: t.layoutNames[placement.layout],
+          component: nodeOf(doc, placement.node)?.component ?? "",
+        });
   const editBox = editing ? boxes?.get(editing) : undefined;
   const size = (box: Box) =>
     format(t.sizeIs, {
@@ -619,10 +777,16 @@ export function Canvas({
             >
               <div ref={design} className="wc-design" inert>
                 <GenUI
-                  key={key}
+                  key={`${key}|${ready}`}
                   catalog={rules}
-                  components={{ ...standardComponents, ...extendedComponents }}
-                  adapters={extendedAdapters}
+                  // UsageMeter is a preview component the extended entry names but does not carry.
+                  components={{
+                    ...standardComponents,
+                    ...extendedComponents,
+                    UsageMeter,
+                    ...integrated.components,
+                  }}
+                  adapters={{ ...extendedAdapters, ...integrated.adapters }}
                   // A design document is GenUI's own format; only its arrays are typed read-only.
                   document={shown as GenDocumentInput}
                   politeness="off"
@@ -680,6 +844,17 @@ export function Canvas({
                   )
                 );
               })}
+              {shown.nodes.filter(isEmptyContainer).map((node) => {
+                // An empty container says it takes a drop; drawn here, not in the design.
+                const box = boxes?.get(node.id);
+                return (
+                  box && (
+                    <div key={node.id} className="wc-empty-hint" style={style(box)}>
+                      {t.emptyHere}
+                    </div>
+                  )
+                );
+              })}
               {hoverBox && <div className="wc-hover" style={style(hoverBox)} />}
               {selection.slice(1).map((id) => {
                 const box = boxes?.get(id);
@@ -707,25 +882,28 @@ export function Canvas({
                 </div>
               )}
               {area && <div className="wc-marquee" style={style(area)} />}
-              {target && (
-                <div className="wc-drop" style={style(target.box)}>
-                  <span className="wc-tag">
-                    {format(t.dropInto, {
-                      component: dropParent?.component ?? "",
-                      position: (drop?.index ?? 0) + 1,
-                    })}
-                  </span>
+              {lifted?.map((id) => {
+                const box = boxes?.get(id);
+                return box && <div key={id} className="wc-lifted" style={style(box)} />;
+              })}
+              {dropBox && (
+                <div className="wc-drop" data-drop-target={drop?.container} style={style(dropBox)}>
+                  <span className="wc-tag">{dropLabel}</span>
                 </div>
               )}
-              {target?.line && <div className="wc-line" style={style(target.line)} />}
-              {target?.line && target.gaps && (
+              {placement?.kind === "beside" && (
                 <div
-                  className="wc-gap"
-                  style={{ left: target.line.right + 4, top: target.line.bottom + 2 }}
-                >
+                  className="wc-half"
+                  data-beside={placement.layout}
+                  style={style(placement.half)}
+                />
+              )}
+              {line && <div className="wc-line" style={style(line)} />}
+              {line && gaps && (
+                <div className="wc-gap" style={{ left: line.right + 4, top: line.bottom + 2 }}>
                   {format(t.gaps, {
-                    before: Math.round(target.gaps.previous / zoom),
-                    after: Math.round(target.gaps.next / zoom),
+                    before: Math.round(gaps.previous / zoom),
+                    after: Math.round(gaps.next / zoom),
                   })}
                 </div>
               )}

@@ -55,11 +55,37 @@ export type Command =
     }
   | { type: "move"; id: string; at: Destination }
   | { type: "remove"; id: string }
+  | {
+      type: "wrap";
+      /** Siblings, given in any order: they keep their document order in the new container,
+       * which takes the place of the first of them. */
+      ids: readonly string[];
+      layout: Layout;
+      /** A grid's number of columns: as many as the nodes (2 to 12) when left out. */
+      columns?: number;
+      /** Named by the writer so later commands of a batch can refer to it; assigned when left out. */
+      id?: string;
+    }
+  /** The container's children take its place, in order, and the container goes. */
+  | { type: "unwrap"; id: string }
   | { type: "text"; id: string; value: string }
   | { type: "prop"; id: string; key: string; value?: Value }
   | { type: "load"; doc: Document }
   | { type: "undo" }
   | { type: "redo" };
+
+/** What `wrap` puts around nodes: a row or a column of the layout stack, or its grid. */
+export type Layout = "row" | "column" | "grid";
+export const LAYOUTS: readonly Layout[] = ["row", "column", "grid"];
+const wrapper = (layout: Layout, count: number, columns?: number): DesignNode => ({
+  id: "",
+  component: layout === "grid" ? "Grid" : "Stack",
+  props:
+    layout === "grid"
+      ? { columns: columns ?? Math.min(12, Math.max(2, count)), gap: 4 }
+      : { direction: layout, gap: 4 },
+  children: [],
+});
 
 export function openEditor(doc: Document): Editor {
   return { doc: readDocument(doc), selected: doc.root, past: [], future: [] };
@@ -236,6 +262,132 @@ function malformed(nodes: readonly DesignNode[], root: string): Issue | undefine
     : undefined;
 }
 
+/** Why the nodes cannot go into a new container where the first of them is: the same rules as
+ * an insert of the container there and a move of each node into it. */
+function wrapping(doc: Document, command: Extract<Command, { type: "wrap" }>): Issue | undefined {
+  const { ids, layout, columns, id } = command;
+  if (!LAYOUTS.includes(layout))
+    return problem(
+      "layout",
+      `"${layout}" is not a layout.`,
+      "Wrap in a row, a column or a grid.",
+      undefined,
+      LAYOUTS,
+    );
+  if (
+    columns !== undefined &&
+    (layout !== "grid" || !Number.isInteger(columns) || columns < 1 || columns > 12)
+  )
+    return problem(
+      "columns",
+      "columns is a grid's number of columns, 1 to 12.",
+      "Leave it out to have one chosen.",
+    );
+  if (id !== undefined && !isValidId(id))
+    return problem(
+      "id",
+      "An id starts with a letter and holds up to 64 letters, digits, _ and -.",
+      "Leave id out to have one assigned.",
+    );
+  if (doc.nodes.some((node) => node.id === id))
+    return problem("id", `"${id}" is already a node.`, "Use a new id, or change that node.", id);
+  if (!ids.length) return problem("ids", "ids lists the nodes to wrap.", "Name one node or more.");
+  const nodes: DesignNode[] = [];
+  for (const [index, key] of ids.entries()) {
+    const node = doc.nodes.find((item) => item.id === key);
+    if (!node)
+      return problem(`ids.${index}`, `"${key}" is not a node.`, "Read the document for its ids.");
+    if (key === doc.root)
+      return problem(`ids.${index}`, "The root is not wrapped.", "Wrap its children instead.", key);
+    if (nodes.includes(node))
+      return problem(`ids.${index}`, `"${key}" is listed twice.`, "List each node once.", key);
+    nodes.push(node);
+  }
+  const parent = parentOf(doc, ids[0] as string) as DesignNode;
+  const stray = ids.findIndex((key) => parentOf(doc, key)?.id !== parent.id);
+  if (stray !== -1)
+    return problem(
+      `ids.${stray}`,
+      `"${ids[stray]}" is not a sibling of "${ids[0]}": both must be in "${parent.id}".`,
+      "Wrap nodes of one parent; move the others there first.",
+      ids[stray],
+    );
+  const box = wrapper(layout, ids.length, columns);
+  const component = box.component as Component;
+  if (!takes(parent.component, component))
+    return problem(
+      "layout",
+      `${parent.component} "${parent.id}" does not hold ${component}.`,
+      "Wrap nodes whose parent takes a layout container.",
+      parent.id,
+      takenBy(parent.component),
+    );
+  const refused = nodes.find((node) => !takes(component, node.component));
+  if (refused)
+    return problem(
+      "ids",
+      `${component} does not hold ${refused.component} "${refused.id}".`,
+      "Leave it out of the wrap.",
+      refused.id,
+      takenBy(component),
+    );
+  // A part the parent requires stays there unless one more of its kind does.
+  const kept = childrenOf(parent).filter((child) => !ids.includes(child));
+  const required = nodes.find(
+    (node) =>
+      catalog[parent.component].requires?.includes(node.component) &&
+      !kept.some(
+        (child) => doc.nodes.find((item) => item.id === child)?.component === node.component,
+      ),
+  );
+  if (required)
+    return problem(
+      "ids",
+      `${parent.component} "${parent.id}" needs a ${required.component} of its own: it is what names it.`,
+      `Leave "${required.id}" out of the wrap.`,
+      required.id,
+    );
+  return undefined;
+}
+
+/** Why the container's children cannot take its place. */
+function unwrapping(doc: Document, node: DesignNode): Issue | undefined {
+  if (node.id === doc.root)
+    return problem("id", "The root is not unwrapped.", "Unwrap one of its children.", node.id);
+  if (!isContainer(node.component) || typeof node.children === "string")
+    return problem(
+      "id",
+      `${node.component} "${node.id}" holds no child nodes.`,
+      "Unwrap a container.",
+      node.id,
+    );
+  const parent = parentOf(doc, node.id) as DesignNode;
+  const children = childrenOf(node).map((id) => doc.nodes.find((item) => item.id === id));
+  const refused = children.find((child) => child && !takes(parent.component, child.component));
+  if (refused)
+    return problem(
+      "id",
+      `${parent.component} "${parent.id}" does not hold ${refused.component} "${refused.id}".`,
+      `Move "${refused.id}" out first, or keep "${node.id}".`,
+      refused.id,
+      takenBy(parent.component),
+    );
+  if (catalog[parent.component].children === "node" && children.length !== 1)
+    return problem(
+      "id",
+      `${parent.component} "${parent.id}" holds exactly one node, and "${node.id}" holds ${children.length}.`,
+      "Keep the container, or leave it one child.",
+      node.id,
+    );
+  const kept = childrenOf(parent).filter((child) => child !== node.id);
+  const lost =
+    catalog[parent.component].requires?.includes(node.component) &&
+    !kept.some(
+      (child) => doc.nodes.find((item) => item.id === child)?.component === node.component,
+    );
+  return lost ? needed(doc, node) : undefined;
+}
+
 /** Why `edit` leaves the document as it is for this command; nothing when it applies or
  * changes nothing. `path` is relative to the command. Values are checked when it is applied. */
 export function refuse(doc: Document, command: Command): Issue | undefined {
@@ -271,9 +423,11 @@ export function refuse(doc: Document, command: Command): Issue | undefined {
       return problem("text", `${component} holds no text.`, "Leave text out.");
     return;
   }
+  if (command.type === "wrap") return wrapping(doc, command);
   const node = doc.nodes.find((item) => item.id === command.id);
   if (!node)
     return problem("id", `"${command.id}" is not a node.`, "Read the document for its ids.");
+  if (command.type === "unwrap") return unwrapping(doc, node);
   if (command.type === "move") {
     const at = placement(doc, command.at, node.id);
     if (at === "same") return;
@@ -523,8 +677,47 @@ export function edit(state: Editor, command: Command): Editor {
     place(root, command.at);
     return result(root);
   }
+  if (command.type === "wrap") {
+    const parent = parentOf(doc, command.ids[0] as string);
+    if (!parent) return state;
+    let id = command.id;
+    for (let serial = 1; id === undefined; serial++) {
+      if (!nodes.has(`n${serial}`)) id = `n${serial}`;
+    }
+    const siblings = childrenOf(parent);
+    const wrapped = siblings.filter((child) => command.ids.includes(child));
+    const box = {
+      ...wrapper(command.layout, wrapped.length, command.columns),
+      id,
+      children: wrapped,
+    };
+    for (const child of wrapped) {
+      const item = nodes.get(child);
+      if (item) nodes.set(child, slotted(item, box.component));
+    }
+    nodes.set(id, slotted(box, parent.component));
+    const first = siblings.indexOf(wrapped[0] as string);
+    const children = siblings.flatMap((child, index) =>
+      index === first ? [id as string] : wrapped.includes(child) ? [] : [child],
+    );
+    nodes.set(parent.id, { ...parent, children });
+    return result(id);
+  }
   const node = nodes.get(command.id);
   if (!node) return state;
+  if (command.type === "unwrap") {
+    const parent = parentOf(doc, node.id);
+    if (!parent) return state;
+    const held = childrenOf(node);
+    for (const child of held) {
+      const item = nodes.get(child);
+      if (item) nodes.set(child, slotted(item, parent.component));
+    }
+    nodes.delete(node.id);
+    const children = childrenOf(parent).flatMap((child) => (child === node.id ? held : [child]));
+    nodes.set(parent.id, { ...parent, children });
+    return result(held[0] ?? parent.id);
+  }
   if (command.type === "move" || command.type === "remove") {
     const parent = parentOf(doc, node.id);
     if (!parent) return state;

@@ -1,4 +1,5 @@
 import type { GenEvent } from "../format";
+import type { FlowKind } from "../layout/rules";
 
 /** The type of a prop: what JSON may stand for it. A subset of JSON Schema, kept that way. */
 export type PropType =
@@ -91,6 +92,11 @@ export interface CatalogComponentData {
   readonly optIn?: { readonly risk: string };
   /** Only the React renderer (`@weiui/genui/react`) draws it. */
   readonly reactOnly?: true;
+  /**
+   * A flow container: how it lays out its children (`stack`: along its `direction` prop, wrapping
+   * when `wrap`; `grid`: in cells). What a child's layout is resolved against; absent, a block.
+   */
+  readonly flow?: FlowKind;
 }
 
 export interface CatalogData {

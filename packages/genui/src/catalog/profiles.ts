@@ -16,6 +16,7 @@
  */
 
 import type { GenEvent } from "../format";
+import type { FlowKind } from "../layout/rules";
 import type { ChildrenRule, ComponentKind, PropType } from "./types";
 
 /** What a profile may say about props: never which exist, only how to narrow or refuse one. */
@@ -80,6 +81,8 @@ export interface ComponentProfile extends PropDecisions {
   readonly optIn?: string;
   /** Only the React renderer draws it. */
   readonly reactOnly?: true;
+  /** A flow container, and how it lays out its children: what their layout resolves against. */
+  readonly flow?: FlowKind;
   /**
    * Props no React export declares, which the adapter reads itself (Chart's `kind`, the chart
    * export it draws), each with its type and what it does: listed before the derived ones.
@@ -170,6 +173,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     children: "nodes",
     accepts: flow,
     events: ["submit"],
+    flow: "stack",
   },
   Grid: {
     kind: "layout",
@@ -178,6 +182,7 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     children: "nodes",
     accepts: flow,
     events: ["submit"],
+    flow: "grid",
   },
   Container: {
     kind: "layout",

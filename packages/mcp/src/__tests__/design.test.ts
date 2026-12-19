@@ -106,8 +106,32 @@ describe("design tools with files", () => {
       "prop",
       "remove",
       "text",
+      "unwrap",
+      "wrap",
     ]);
     expect(answer.notInCatalog).toBeDefined();
+  });
+
+  it("edit_design wraps nodes in a row and adds beside them in one batch", async () => {
+    const path = file();
+    const { answer, error } = await call(client, "edit_design", {
+      file: path,
+      commands: [
+        insert("Heading", 0, "title"),
+        { type: "wrap", ids: ["title"], layout: "row", id: "line" },
+        { type: "insert", component: "Badge", at: { parent: "line", index: 1 }, id: "tag" },
+      ],
+    });
+    expect(error).toBe(false);
+    expect(answer).toMatchObject({ ok: true });
+    const written = JSON.parse(readFileSync(path, "utf8"));
+    const nodes = (written.document ?? written).nodes as { id: string; children?: unknown }[];
+    expect(nodes.find((node) => node.id === "line")?.children).toEqual(["title", "tag"]);
+    const refused = await call(client, "edit_design", {
+      file: path,
+      commands: [{ type: "unwrap", id: "root" }],
+    });
+    expect(refused.answer.ok).toBe(false);
   });
 
   it("describe_design gives only the components asked for", async () => {
@@ -364,6 +388,31 @@ describe("design tools with files", () => {
     },
   );
 
+  it("export_design refuses a runtime that lacks a node's component, naming the node", async () => {
+    const path = file("chart.json");
+    const doc = createDocument();
+    const nodes = [
+      { ...doc.nodes[0], children: ["sales"] },
+      {
+        id: "sales",
+        component: "Chart",
+        props: { kind: "bar", data: [{ month: "Jan", n: 1 }], dataKeys: ["n"] },
+      },
+    ];
+    writeFileSync(path, exportJson({ ...doc, nodes } as never));
+    const react = await call(client, "export_design", { file: path, target: "react" });
+    expect(react.error).toBe(false);
+    expect(react.answer.code).toContain("<BarChart");
+    const vue = await call(client, "export_design", { file: path, target: "vue" });
+    expect(vue.error).toBe(true);
+    expect(vue.answer.issues?.[0]).toMatchObject({
+      code: "not-in-runtime",
+      nodeId: "sales",
+      allowed: ["react"],
+    });
+    expect(vue.answer.issues?.[0]?.message).toMatch(/"sales" is a Chart, which is React only/);
+  });
+
   it("export_design refuses a missing file", async () => {
     const { error } = await call(client, "export_design", {
       file: file("missing.json"),
@@ -554,7 +603,11 @@ describe("design files and templates", () => {
 
   it("describe_design lists the templates when asked for everything", async () => {
     const { answer } = await call(open, "describe_design");
-    expect(answer.templates?.map((item) => item.name)).toEqual(["login", "settings"]);
+    expect(answer.templates?.map((item) => item.name)).toEqual([
+      "login",
+      "settings",
+      "conversation",
+    ]);
     const some = await call(open, "describe_design", { components: ["Button"] });
     expect(some.answer.templates).toBeUndefined();
   });
@@ -593,8 +646,11 @@ describe("design files and templates", () => {
   });
 
   it("start_design refuses a template it does not have", async () => {
-    const { answer, error } = await call(open, "start_design", { template: "conversation" });
+    const { answer, error } = await call(open, "start_design", { template: "chat" });
     expect(error).toBe(true);
-    expect(answer.issues?.[0]).toMatchObject({ path: "template", allowed: ["login", "settings"] });
+    expect(answer.issues?.[0]).toMatchObject({
+      path: "template",
+      allowed: ["login", "settings", "conversation"],
+    });
   });
 });

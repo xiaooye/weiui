@@ -39,6 +39,7 @@ export const catalogData: CatalogData = {
       accepts: ["@flow"],
       slots: {},
       events: ["submit"],
+      flow: "stack",
     },
     {
       name: "Grid",
@@ -71,6 +72,7 @@ export const catalogData: CatalogData = {
       accepts: ["@flow"],
       slots: {},
       events: ["submit"],
+      flow: "grid",
     },
     {
       name: "Container",

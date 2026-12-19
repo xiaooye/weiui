@@ -713,4 +713,102 @@
       padding-inline: 0;
     }
   }
+
+  /* Placing in two dimensions */
+  .wc-half {
+    background: color-mix(in srgb, var(--wui-color-primary) 28%, transparent);
+    outline: 2px solid var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-lifted {
+    background: color-mix(in srgb, var(--wui-color-background) 60%, transparent);
+    outline: 1px dashed var(--wui-color-muted-foreground);
+  }
+  .wc-ghost {
+    position: fixed;
+    z-index: 10;
+    translate: 12px 12px;
+    padding: var(--wui-spacing-1) var(--wui-spacing-2);
+    font-family: var(--wui-font-mono, monospace);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+    box-shadow: var(--wui-shadow-md);
+  }
+  /* An empty container says it takes a drop. */
+  .wc-empty-hint {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--wui-color-muted-foreground);
+  }
+  .wc-layer-row[data-drop-target] {
+    outline: 2px dashed var(--wui-color-primary);
+    outline-offset: -2px;
+  }
+  .wc-layer-target {
+    margin-inline-start: auto;
+    padding-inline: 0.375rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-layer-empty {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--wui-color-muted-foreground);
+  }
+
+  /* The workbench's own motion; with reduced motion everything is instant. */
+  @keyframes wc-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes wc-unfold {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--wui-spacing-1)));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The selection follows a node as the design moves it: same duration and easing as that. */
+    .wc-selection,
+    .wc-drop,
+    .wc-line,
+    .wc-half,
+    .wc-changed {
+      transition-property: left, top, width, height, opacity;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-hover {
+      transition-property: left, top, width, height;
+      transition-duration: var(--wui-motion-duration-fast);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-drop,
+    .wc-line,
+    .wc-half,
+    .wc-lifted,
+    .wc-ghost:not([data-landing]),
+    .wc-layer-target {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wc-layer > [role="group"],
+    .wc-changes {
+      animation: wc-unfold var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+    .wc-layer-row[data-drop]::after,
+    .wc-layer-row {
+      transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
 }

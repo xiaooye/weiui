@@ -3,6 +3,7 @@
 import {
   childrenOf,
   type Document as DesignDocument,
+  type Destination,
   type Language,
   type LayerStep,
 } from "@weiui/composer-engine";
@@ -15,7 +16,7 @@ import {
   useState,
 } from "react";
 import { format, messagesOf } from "../../../i18n";
-import { ancestry, captionOf, type Edge, nodeOf } from "./model";
+import { ancestry, captionOf, type Edge, isEmptyContainer, nodeOf } from "./model";
 import type { Modifiers } from "./Workbench";
 
 interface Props {
@@ -23,8 +24,8 @@ interface Props {
   /** The selected nodes, the one the inspector shows first. */
   selection: readonly string[];
   locale: Language;
-  /** A row the pointer is dropping on, and where. */
-  drop?: { row: string; edge: Edge };
+  /** A row the pointer is dropping on, where, and the slot of the container that takes it. */
+  drop?: { row: string; edge: Edge; at: Destination };
   onSelect(id: string, modifiers?: Modifiers): void;
   onStep(step: LayerStep, move: boolean, extend?: boolean): void;
   onPress(e: PointerEvent, id: string): void;
@@ -88,6 +89,11 @@ export function Layers({
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
     const step = steps[e.key];
+    if (e.shiftKey && e.altKey && e.key === "ArrowRight") {
+      // Alt + Shift + → moves into the next container: a key the canvas shares.
+      onKeyDown(e);
+      return;
+    }
     if (e.shiftKey) {
       // Shift with ↑ or ↓ grows or shrinks the selection along the siblings.
       if (step && (e.key === "ArrowUp" || e.key === "ArrowDown") && !e.altKey) {
@@ -136,6 +142,9 @@ export function Layers({
     const open = !collapsed.has(id);
     const caption = captionOf(node);
     const edge = drop?.row === id ? drop.edge : undefined;
+    // The container that takes the drop is outlined and named, wherever the pointer is in it.
+    const target = drop?.at.parent === id;
+    const empty = isEmptyContainer(node);
     return (
       <div
         key={id}
@@ -158,6 +167,7 @@ export function Layers({
           className="wc-layer-row"
           data-layer={id}
           data-drop={edge}
+          data-drop-target={target ? "" : undefined}
           style={{ paddingInlineStart: `calc(${level - 1} * var(--wui-spacing-4))` }}
           onPointerDown={(e) => {
             pressed.current = true;
@@ -199,6 +209,12 @@ export function Layers({
           {caption && <span className="wc-layer-caption">{caption}</span>}
           {node.slot && (
             <span className="wc-layer-slot">{format(t.slot, { slot: node.slot })}</span>
+          )}
+          {empty && <span className="wc-layer-empty">{t.emptyHere}</span>}
+          {target && drop && (
+            <span className="wc-layer-target">
+              {format(t.dropInto, { component: node.component, position: drop.at.index + 1 })}
+            </span>
           )}
           {edge && <span className="wc-visually-hidden">{t.dropHere}</span>}
         </div>

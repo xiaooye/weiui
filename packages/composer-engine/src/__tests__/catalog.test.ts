@@ -1,5 +1,5 @@
 import { componentRegistry } from "@weiui/core/registry";
-import { DEFAULT_COMPONENTS } from "@weiui/genui";
+import { ALL_COMPONENTS } from "@weiui/genui";
 import { OPT_IN_COMPONENTS } from "@weiui/genui/extended";
 import { describe, expect, it } from "vitest";
 import { anatomies, elementFamilies, jsxExports, slotNames } from "../bindings.js";
@@ -38,7 +38,9 @@ function slotsOfFamily(name: string): string[] {
 describe("the catalog's rendering data", () => {
   it.each(components)("%s is an element family and a JSX export", (name) => {
     const entry = catalog[name];
-    expect(Object.hasOwn(anatomies, entry.family), `family ${entry.family}`).toBe(true);
+    // A React-only integration has no element: Elements code of it is refused (export.test.ts).
+    const elements = entry.runtimes?.includes("elements") ?? true;
+    expect(Object.hasOwn(anatomies, entry.family), `family ${entry.family}`).toBe(elements);
     expect(jsxExports).toContain(entry.export);
   });
 
@@ -56,7 +58,10 @@ describe("the catalog's rendering data", () => {
     );
     expect(targets.length).toBeGreaterThan(0);
     for (const { name, key, slot } of targets) {
-      expect(slotsOfFamily(catalog[name].family), `${name}.${key}`).toContain(slot);
+      // Or a part of that name, which the element writes when the slot is given (a details part).
+      const family = catalog[name].family;
+      const parts = Object.keys(anatomies[family]?.parts ?? {});
+      expect([...slotsOfFamily(family), ...parts], `${name}.${key}`).toContain(slot);
       expect(slotNames).toContain(slot);
     }
   });
@@ -186,12 +191,16 @@ describe("the opt-in components", () => {
 
   it("holds every component GenUI maps, the opt-in ones too, and every part of each", () => {
     expect(optIn.length).toBeGreaterThan(0);
-    expect(new Set(roots)).toEqual(new Set([...DEFAULT_COMPONENTS, ...optIn]));
+    expect(new Set(roots)).toEqual(new Set([...ALL_COMPONENTS, ...optIn]));
     expect(new Set(components)).toEqual(new Set(rules.components.keys()));
   });
 
   it("renders them with families and exports derived from the data", () => {
-    const families = new Set(components.map((name) => catalog[name].family));
+    const families = new Set(
+      components
+        .filter((name) => catalog[name].runtimes?.includes("elements") ?? true)
+        .map((name) => catalog[name].family),
+    );
     expect(new Set(elementFamilies.map((family) => family.name))).toEqual(families);
     for (const name of components) expect(jsxExports).toContain(catalog[name].export);
   });
@@ -219,6 +228,28 @@ describe("the opt-in components", () => {
     expect(catalog["Tooltip.trigger"].merge).toBe("child");
     // A node rule alone merges nothing: an aspect ratio's box holds its child.
     expect(catalog.AspectRatio.merge).toBeUndefined();
+  });
+
+  it("says each one's status and, for one only React has, that it is React only", () => {
+    for (const name of components) {
+      const entry = catalog[name];
+      const data = rules.components.get(name);
+      expect(entry.status, name).toBe(data?.status);
+      expect(entry.reactOnly === true, name).toBe(data?.reactOnly === true);
+      if (entry.reactOnly) expect(entry.runtimes, name).toEqual(["react"]);
+      else expect(entry.runtimes, name).toBeUndefined();
+    }
+    expect(catalog.PromptInput.status).toBe("preview");
+    expect(catalog.Chart).toMatchObject({ status: "ecosystem", reactOnly: true });
+    expect(catalog.Button.status).toBe("stable");
+  });
+
+  it("knows a part that draws nothing and a prop only the shape reads", () => {
+    expect(catalog["Confirmation.approve"].silent).toBe(true);
+    expect(catalog.Chart.to.kind).toEqual({ read: true });
+    expect(catalog.SourceCard.to.url).toEqual({ in: "source" });
+    expect(catalog.ToolCall.slots.approval).toContain("Confirmation");
+    expect(catalog.Confirmation.to.details).toEqual({ slot: "details" });
   });
 
   it("knows the parts a part requires", () => {

@@ -1,6 +1,7 @@
 import { publicModule } from "@weiui/core/distribution";
 import { anatomies } from "./anatomy.generated.js";
-import { dayOf, markupOf, slotNames } from "./bindings.js";
+import { dayOf, hasFamily, markupOf, moduleOf, slotNames } from "./bindings.js";
+import { DocumentError, type Issue } from "./document.js";
 import { pageOf } from "./markup.generated.js";
 import type { Json, PlanChild, PlanNode, Runtime } from "./plan.js";
 
@@ -65,7 +66,8 @@ function slotName(name: string): string {
 const TAG = /^[A-Z][A-Za-z0-9]*$/;
 
 function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
-  const used = new Set<string>();
+  // The names each entry exports, the runtime's root first (an AI component is `…/ai`'s).
+  const used = new Map<string, Set<string>>([[target, new Set()]]);
   const text = (value: string) =>
     target === "vue" ? `{{ ${literal(value)} }}` : `{${literal(value)}}`;
   const inline = (list: readonly PlanChild[]) => list.every((child) => typeof child === "string");
@@ -82,7 +84,8 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
   function element(node: PlanNode, indent: string, flat: boolean, spread = ""): string {
     const name = node.export;
     if (!TAG.test(name)) throw new Error(`Invalid component: ${name}`);
-    used.add(name);
+    const unit = moduleOf(target, node.family);
+    used.set(unit, (used.get(unit) ?? new Set()).add(name));
     let attrs = `${spread}${Object.entries(node.props)
       .map(([key, value]) => attribute(target, key, value))
       .join("")}`;
@@ -133,7 +136,12 @@ function jsx(plan: PlanNode, target: Exclude<Runtime, "elements">): string {
   }
 
   const markup = element(plan, target === "react" ? "    " : target === "vue" ? "  " : "", false);
-  const imports = `import { ${[...used].join(", ")} } from ${modulePath(target)};\nimport ${modulePath("css")};`;
+  const imports = [
+    ...[...used]
+      .filter(([, names]) => names.size)
+      .map(([unit, names]) => `import { ${[...names].join(", ")} } from ${modulePath(unit)};`),
+    `import ${modulePath("css")};`,
+  ].join("\n");
   if (target === "react")
     return `${imports}\n\nexport default function App() {\n  return (\n${markup}\n  );\n}\n`;
   if (target === "vue")
@@ -153,7 +161,7 @@ function elements(plan: PlanNode): string {
   collect(plan);
   const defined = [...families].map((name) => {
     const anatomy = anatomies[name];
-    if (!anatomy || !TAG.test(anatomy.name) || !/^[a-z0-9-]+$/.test(anatomy.file))
+    if (!anatomy || !TAG.test(anatomy.name) || !/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(anatomy.file))
       throw new Error(`No element family ${name}`);
     return anatomy;
   });
@@ -170,6 +178,45 @@ function elements(plan: PlanNode): string {
   return `<script type="module">\n${[...imports, `import ${modulePath("css")};`, ...calls].join("\n")}\n</script>\n${page}\n`;
 }
 
+const RUNTIME: Readonly<Record<Runtime, string>> = {
+  react: "React",
+  vue: "Vue",
+  svelte: "Svelte",
+  elements: "Elements",
+};
+const RUNTIMES = Object.keys(RUNTIME) as Runtime[];
+
+/**
+ * Why a plan has no code for `target`: each design node whose component that runtime does not
+ * have (a React-only integration, for Vue, Svelte or Elements). Empty when it has code.
+ */
+export function exportIssues(plan: PlanNode, target: Runtime): Issue[] {
+  const issues: Issue[] = [];
+  const visit = (each: PlanChild) => {
+    if (typeof each === "string") return;
+    if (each.id !== undefined && !hasFamily(target, each.family)) {
+      const allowed = RUNTIMES.filter((runtime) => hasFamily(runtime, each.family));
+      const only = allowed.length === 1 ? `${RUNTIME[allowed[0] as Runtime]} only` : undefined;
+      issues.push({
+        code: "not-in-runtime",
+        path: "target",
+        nodeId: each.id,
+        message: `"${each.id}" is ${/^[AEIOU]/.test(each.family) ? "an" : "a"} ${each.family}, which is ${only ?? `not in ${RUNTIME[target]}`}: ${RUNTIME[target]} has no code for it.`,
+        hint: `Export to ${allowed.map((runtime) => RUNTIME[runtime]).join(" or ")}, or remove "${each.id}".`,
+        severity: "error",
+        allowed,
+      });
+    }
+    for (const list of Object.values(each.slots ?? {})) list.forEach(visit);
+    each.children.forEach(visit);
+  };
+  visit(plan);
+  return issues;
+}
+
+/** The plan as code for `target`; a `DocumentError` with `exportIssues` when it has none. */
 export function exportCode(plan: PlanNode, target: Runtime): string {
+  const issues = exportIssues(plan, target);
+  if (issues.length) throw new DocumentError(issues);
   return target === "elements" ? elements(plan) : jsx(plan, target);
 }

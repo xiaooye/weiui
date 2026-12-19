@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Component, catalog, components, holdsText, isContainer } from "../catalog.js";
+import { type Component, catalog, components, holdsText, isContainer, takes } from "../catalog.js";
 import {
   checkDocument,
   createDocument,
@@ -698,5 +698,135 @@ describe("a part that holds one node, and a part that is required", () => {
   it("gives a content named by its label a label of its own", () => {
     expect(makeNode("c", "Drawer.content", "en").props?.label).toBe("content");
     expect(makeNode("c", "Dialog.trigger", "en").children).toEqual([]);
+  });
+});
+
+describe("wrap and unwrap", () => {
+  const wrap = (ids: string[], layout: "row" | "column" | "grid", extra: object = {}) =>
+    ({ type: "wrap", ids, layout, ...extra }) as Command;
+
+  it("wraps siblings, in document order, where the first of them was, and selects the container", () => {
+    const state = run(start(), wrap(["save", "title"], "row"));
+    expect(order(state.doc)).toEqual(["n1", "detail", "updates"]);
+    expect(get(state.doc, "n1")).toMatchObject({
+      component: "Stack",
+      props: { direction: "row", gap: 4 },
+      children: ["title", "save"],
+    });
+    expect(state.selected).toBe("n1");
+    expect(checkDocument(state.doc).issues).toEqual([]);
+  });
+
+  it("wraps in a column or a grid, with as many columns as nodes unless told", () => {
+    const column = run(start(), wrap(["detail"], "column", { id: "col" }));
+    expect(get(column.doc, "col").props).toEqual({ direction: "column", gap: 4 });
+    expect(order(column.doc)).toEqual(["title", "col", "updates", "save"]);
+    const grid = run(start(), wrap(["detail", "updates", "save"], "grid"));
+    expect(get(grid.doc, "n1")).toMatchObject({ component: "Grid", props: { columns: 3 } });
+    const two = run(start(), wrap(["detail"], "grid", { columns: 4 }));
+    expect(get(two.doc, "n1").props).toMatchObject({ columns: 4 });
+  });
+
+  it("unwraps: the children take the container's place, in order, and it goes", () => {
+    const wrapped = run(start(), wrap(["detail", "updates"], "row"));
+    const state = run(wrapped, { type: "unwrap", id: "n1" });
+    expect(order(state.doc)).toEqual(["title", "detail", "updates", "save"]);
+    expect(state.doc.nodes.some((node) => node.id === "n1")).toBe(false);
+    expect(state.selected).toBe("detail");
+  });
+
+  it("takes one step of the history each, undone and redone", () => {
+    const wrapped = run(start(), wrap(["title", "detail"], "column"));
+    const back = run(wrapped, { type: "undo" });
+    expect(back.doc).toEqual(start().doc);
+    expect(run(back, { type: "redo" }).doc).toEqual(wrapped.doc);
+    const unwrapped = run(wrapped, { type: "unwrap", id: "n1" });
+    expect(unwrapped.past).toHaveLength(2);
+    expect(run(unwrapped, { type: "undo" }).doc).toEqual(wrapped.doc);
+  });
+
+  it("refuses nodes that are not siblings, the root, unknown or repeated ids", () => {
+    const nested = run(start(), wrap(["detail"], "row"));
+    expect(refuse(nested.doc, wrap(["title", "detail"], "row"))).toMatchObject({
+      path: "ids.1",
+      nodeId: "detail",
+    });
+    expect(refuse(start().doc, wrap(["root"], "row"))?.message).toContain("root");
+    expect(refuse(start().doc, wrap(["nope"], "row"))).toMatchObject({ path: "ids.0" });
+    expect(refuse(start().doc, wrap(["title", "title"], "row"))?.message).toContain("twice");
+    expect(refuse(start().doc, wrap([], "row"))).toMatchObject({ path: "ids" });
+    expect(refuse(start().doc, wrap(["title"], "row", { columns: 2 }))).toMatchObject({
+      path: "columns",
+    });
+    expect(refuse(start().doc, wrap(["title"], "row", { id: "save" }))).toMatchObject({
+      path: "id",
+    });
+    // Refused means unchanged, with no history step.
+    expect(run(start(), wrap(["root"], "row")).past).toHaveLength(0);
+  });
+
+  it("refuses when the parent does not hold the container, saying what it holds", () => {
+    const { state, id } = (() => {
+      let state = start();
+      for (const command of starter(state.doc, "Tabs", at("root", 0))) state = edit(state, command);
+      const find = (component: Component) =>
+        state.doc.nodes.find((node) => node.component === component)?.id as string;
+      return { state, id: find };
+    })();
+    const trigger = childrenOf(get(state.doc, id("Tabs.list")))[0] as string;
+    const issue = refuse(state.doc, wrap([trigger], "row"));
+    expect(issue).toMatchObject({ path: "layout", nodeId: id("Tabs.list") });
+    expect(issue?.allowed).not.toContain("Stack");
+  });
+
+  it("refuses when the container does not hold one of the nodes", () => {
+    const parent = components.find(
+      (name) =>
+        isContainer(name) &&
+        takes(name, "Stack") &&
+        components.some((child) => takes(name, child) && !takes("Stack", child)),
+    );
+    const child = components.find((name) => parent && takes(parent, name) && !takes("Stack", name));
+    if (!parent || !child) return;
+    const doc: Document = {
+      ...createDocument("en", "blank"),
+      nodes: [
+        { id: "root", component: "Stack", children: ["p"] },
+        { ...makeNode("p", parent, "en"), children: ["c"] },
+        makeNode("c", child, "en"),
+      ],
+    };
+    const issue = refuse(doc, wrap(["c"], "column"));
+    expect(issue).toMatchObject({ path: "ids", nodeId: "c" });
+  });
+
+  it("refuses to wrap a part its parent requires, and to unwrap what the parent cannot hold", () => {
+    let state = start();
+    for (const command of starter(state.doc, "Dialog", at("root", 0))) state = edit(state, command);
+    const title = state.doc.nodes.find((node) => node.component === "Dialog.title")?.id as string;
+    expect(refuse(state.doc, wrap([title], "column"))).toBeDefined();
+    expect(refuse(state.doc, { type: "unwrap", id: "root" })?.message).toContain("root");
+    expect(refuse(state.doc, { type: "unwrap", id: "title" })?.message).toContain(
+      "holds no child nodes",
+    );
+    // A Stack in a part that does not hold what the Stack holds.
+    const host = components.find(
+      (name) =>
+        isContainer(name) &&
+        takes(name, "Stack") &&
+        components.some((child) => takes("Stack", child) && !takes(name, child)),
+    );
+    const child = components.find((name) => host && takes("Stack", name) && !takes(host, name));
+    if (!host || !child) return;
+    const doc: Document = {
+      ...createDocument("en", "blank"),
+      nodes: [
+        { id: "root", component: "Stack", children: ["h"] },
+        { ...makeNode("h", host, "en"), children: ["s"] },
+        { id: "s", component: "Stack", children: ["c"] },
+        makeNode("c", child, "en"),
+      ],
+    };
+    expect(refuse(doc, { type: "unwrap", id: "s" })).toMatchObject({ nodeId: "c" });
   });
 });

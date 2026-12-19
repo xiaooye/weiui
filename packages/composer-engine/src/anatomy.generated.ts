@@ -544,6 +544,70 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     ],
     parts: {},
   },
+  Citations: {
+    name: "Citations",
+    tag: "wui-citations",
+    file: "ai/citations",
+    attributes: {
+      linkTarget: "link-target",
+      allowedProtocols: "allowed-protocols",
+    },
+    properties: ["sources", "numbers"],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      anchor: {
+        name: "CitationMarker",
+        tag: "span",
+        props: {
+          sourceId: "data-source-id",
+        },
+        inner: [
+          {
+            tag: "sup",
+            children: [
+              {
+                tag: "a",
+                part: "marker",
+                forward: true,
+              },
+            ],
+          },
+        ],
+      },
+      sources: {
+        name: "CitationSources",
+        tag: "section",
+        props: {
+          headingLevel: "data-heading-level",
+        },
+        defaults: {
+          headingLevel: 4,
+        },
+        inner: [
+          {
+            tag: "ol",
+            part: "sourcesList",
+            children: [
+              {
+                slot: "default",
+              },
+            ],
+          },
+        ],
+      },
+      source: {
+        name: "CitationSource",
+        tag: "li",
+        props: {
+          sourceId: "data-source-id",
+        },
+      },
+    },
+  },
   Code: {
     name: "Code",
     tag: "wui-code",
@@ -581,6 +645,81 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     ],
     parts: {},
+  },
+  CodeBlock: {
+    name: "CodeBlock",
+    tag: "wui-code-block",
+    file: "ai/code-block",
+    attributes: {
+      code: "code",
+      language: "language",
+      streaming: "streaming",
+      copiedDuration: "copied-duration",
+      wrap: "wrap",
+      defaultWrap: "wrap",
+    },
+    properties: ["highlight", "copyText"],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      header: {
+        name: "CodeBlockHeader",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      language: {
+        name: "CodeBlockLanguage",
+        tag: "span",
+        parent: "header",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      copy: {
+        name: "CodeBlockCopy",
+        tag: "button",
+        parent: "header",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      wrap: {
+        name: "CodeBlockWrap",
+        tag: "button",
+        parent: "header",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      code: {
+        name: "CodeBlockCode",
+        tag: "pre",
+        props: {},
+      },
+    },
   },
   ColorPicker: {
     name: "ColorPicker",
@@ -628,6 +767,140 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       ],
     },
     parts: {},
+  },
+  Confirmation: {
+    name: "Confirmation",
+    tag: "wui-confirmation",
+    file: "ai/confirmation",
+    attributes: {
+      title: "confirmation-title",
+      description: "description",
+      destructive: "destructive",
+      status: "status",
+      streaming: "streaming",
+      approveLabel: "approve-label",
+      denyLabel: "deny-label",
+      editLabel: "edit-label",
+      presentation: "presentation",
+      focusOnAppear: "focus-on-appear",
+      initialFocus: "initial-focus",
+      announce: "announce",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      title: {
+        name: "ConfirmationTitle",
+        tag: "h{headingLevel}",
+        props: {
+          headingLevel: "data-heading-level",
+        },
+        defaults: {
+          headingLevel: 3,
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      description: {
+        name: "ConfirmationDescription",
+        tag: "p",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      details: {
+        name: "ConfirmationDetails",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      actions: {
+        name: "ConfirmationActions",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      deny: {
+        name: "ConfirmationDeny",
+        tag: "button",
+        parent: "actions",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      edit: {
+        name: "ConfirmationEdit",
+        tag: "button",
+        parent: "actions",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      approve: {
+        name: "ConfirmationApprove",
+        tag: "button",
+        parent: "actions",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      editor: {
+        name: "ConfirmationEditor",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      result: {
+        name: "ConfirmationResult",
+        tag: "p",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
   },
   Container: {
     name: "Container",
@@ -946,6 +1219,45 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: ["progress", "onError", "onFilesAdd"],
     parts: {},
   },
+  Form: {
+    name: "Form",
+    tag: "wui-form",
+    file: "form",
+    attributes: {
+      nativeConstraints: "native-constraints",
+      firstCheck: "first-check",
+    },
+    properties: ["schema", "values", "onValidSubmit", "onInvalidSubmit"],
+    own: {
+      tag: "form",
+      forward: true,
+      children: [
+        {
+          slot: "default",
+        },
+      ],
+    },
+    parts: {
+      summary: {
+        name: "FormErrorSummary",
+        tag: "div",
+        props: {
+          title: "data-title",
+        },
+        inner: [
+          {
+            tag: "p",
+            part: "summaryTitle",
+            children: [
+              {
+                slot: "title",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  },
   Grid: {
     name: "Grid",
     tag: "wui-grid",
@@ -1247,6 +1559,188 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  Message: {
+    name: "Message",
+    tag: "wui-message",
+    file: "ai/message",
+    attributes: {
+      role: "message-role",
+      status: "status",
+      authorName: "author-name",
+      index: "index",
+      announce: "announce",
+    },
+    properties: ["error"],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      author: {
+        name: "MessageAuthor",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      avatar: {
+        name: "MessageAvatar",
+        tag: "img",
+        props: {
+          src: "data-src",
+        },
+      },
+      status: {
+        name: "MessageStatus",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      actions: {
+        name: "MessageActions",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      time: {
+        name: "MessageTime",
+        tag: "time",
+        props: {
+          dateTime: "data-date-time",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      body: {
+        name: "MessageBody",
+        tag: "div",
+        props: {
+          parts: "data-parts",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
+  MessageFeedback: {
+    name: "MessageFeedback",
+    tag: "wui-message-feedback",
+    file: "ai/message-feedback",
+    attributes: {
+      askReasonFor: "ask-reason-for",
+      comment: "comment",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: ["reasons"],
+    inner: [
+      {
+        tag: "button",
+        part: "up",
+        attrs: {
+          type: "button",
+        },
+        children: [
+          {
+            slot: "upIcon",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+        ],
+      },
+      {
+        tag: "button",
+        part: "down",
+        attrs: {
+          type: "button",
+        },
+        children: [
+          {
+            slot: "downIcon",
+            attrs: {
+              "aria-hidden": "true",
+            },
+          },
+        ],
+      },
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      form: {
+        name: "MessageFeedbackReasons",
+        tag: "div",
+        props: {},
+      },
+    },
+  },
+  MessageList: {
+    name: "MessageList",
+    tag: "wui-message-list",
+    file: "ai/message-list",
+    attributes: {
+      label: "label",
+      labelledBy: "labelled-by",
+      count: "count",
+      total: "total",
+      moreHistory: "more-history",
+      loadingHistory: "loading-history",
+      historyThreshold: "history-threshold",
+      stickThreshold: "stick-threshold",
+      announce: "announce",
+    },
+    properties: [],
+    inner: [
+      {
+        tag: "div",
+        part: "scroller",
+        children: [
+          {
+            tag: "div",
+            part: "content",
+            children: [
+              {
+                slot: "default",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        tag: "button",
+        part: "jumpToLatest",
+        attrs: {
+          type: "button",
+        },
+        children: [
+          {
+            slot: "jumpToLatest",
+          },
+        ],
+      },
+    ],
+    parts: {},
+  },
   MultiSelect: {
     name: "MultiSelect",
     tag: "wui-multi-select",
@@ -1395,6 +1889,244 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     parts: {},
   },
+  PromptAttachments: {
+    name: "PromptAttachments",
+    tag: "wui-prompt-attachments",
+    file: "ai/prompt-attachments",
+    attributes: {
+      accept: "accept",
+      maxSize: "max-size",
+      maxFiles: "max-files",
+      multiple: "multiple",
+      disabled: "disabled",
+      attachments: "attachments",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      pick: {
+        name: "PromptAttachmentsPick",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      list: {
+        name: "PromptAttachmentsList",
+        tag: "ul",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      item: {
+        name: "PromptAttachment",
+        tag: "li",
+        parent: "list",
+        props: {
+          attachment: "data-attachment",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      itemName: {
+        name: "PromptAttachmentName",
+        tag: "span",
+        parent: "item",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      itemProgress: {
+        name: "PromptAttachmentProgress",
+        tag: "div",
+        parent: "item",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      itemError: {
+        name: "PromptAttachmentError",
+        tag: "div",
+        parent: "item",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      itemRetry: {
+        name: "PromptAttachmentRetry",
+        tag: "button",
+        parent: "item",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      itemRemove: {
+        name: "PromptAttachmentRemove",
+        tag: "button",
+        parent: "item",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      dropOverlay: {
+        name: "PromptAttachmentsDropOverlay",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      rejections: {
+        name: "PromptAttachmentsRejections",
+        tag: "div",
+        props: {},
+      },
+    },
+  },
+  PromptInput: {
+    name: "PromptInput",
+    tag: "wui-prompt-input",
+    file: "ai/prompt-input",
+    attributes: {
+      label: "label",
+      streaming: "streaming",
+      submitWhileStreaming: "submit-while-streaming",
+      submitKey: "submit-key",
+      attached: "attached",
+      attachmentsPending: "attachments-pending",
+      minRows: "min-rows",
+      maxRows: "max-rows",
+      maxLength: "max-length",
+      disabled: "disabled",
+      clearOnSubmit: "clear-on-submit",
+      value: "value",
+      defaultValue: "value",
+    },
+    properties: ["onSubmit"],
+    own: {
+      tag: "form",
+      forward: true,
+      children: [
+        {
+          slot: "default",
+        },
+      ],
+    },
+    parts: {
+      textarea: {
+        name: "PromptInputTextarea",
+        tag: "textarea",
+        props: {
+          hint: "data-hint",
+        },
+        defaults: {
+          hint: true,
+        },
+      },
+      hint: {
+        name: "PromptInputHint",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      toolbar: {
+        name: "PromptInputToolbar",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      submit: {
+        name: "PromptInputSubmit",
+        tag: "button",
+        parent: "toolbar",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
+  PromptSuggestions: {
+    name: "PromptSuggestions",
+    tag: "wui-prompt-suggestions",
+    file: "ai/prompt-suggestions",
+    attributes: {
+      action: "action",
+      label: "label",
+    },
+    properties: ["items"],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      item: {
+        name: "PromptSuggestion",
+        tag: "button",
+        props: {
+          index: "data-index",
+        },
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
   RadioGroup: {
     name: "RadioGroup",
     tag: "wui-radio-group",
@@ -1474,6 +2206,85 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     },
     properties: [],
     parts: {},
+  },
+  Reasoning: {
+    name: "Reasoning",
+    tag: "wui-reasoning",
+    file: "ai/reasoning",
+    attributes: {
+      streaming: "streaming",
+      startedAt: "started-at",
+      duration: "duration",
+      redacted: "redacted",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "ReasoningTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+      },
+      content: {
+        name: "ReasoningContent",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
+  ResponseError: {
+    name: "ResponseError",
+    tag: "wui-response-error",
+    file: "ai/response-error",
+    attributes: {
+      title: "response-error-title",
+      message: "message",
+      details: "details",
+      retryable: "retryable",
+      retrying: "retrying",
+      announce: "announce",
+      headingLevel: "heading-level",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: [],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      retry: {
+        name: "ResponseErrorRetry",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+      },
+      detailsTrigger: {
+        name: "ResponseErrorDetails",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+      },
+    },
   },
   SearchInput: {
     name: "SearchInput",
@@ -1787,6 +2598,68 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  SourceCard: {
+    name: "SourceCard",
+    tag: "wui-source-card",
+    file: "ai/source-card",
+    attributes: {
+      linkTarget: "link-target",
+      allowedProtocols: "allowed-protocols",
+    },
+    properties: ["source"],
+    inner: [
+      {
+        tag: "a",
+        part: "root",
+        attrs: {
+          type: "button",
+        },
+        forward: true,
+        children: [
+          {
+            tag: "span",
+            part: "icon",
+            children: [
+              {
+                slot: "icon",
+              },
+            ],
+          },
+        ],
+        optional: true,
+      },
+      {
+        tag: "button",
+        part: "root",
+        attrs: {
+          type: "button",
+        },
+        forward: true,
+        children: [
+          {
+            tag: "span",
+            part: "icon",
+            children: [
+              {
+                slot: "icon",
+              },
+            ],
+          },
+        ],
+        optional: true,
+      },
+      {
+        tag: "span",
+        part: "icon",
+        children: [
+          {
+            slot: "icon",
+          },
+        ],
+      },
+    ],
+    parts: {},
+  },
   Spacer: {
     name: "Spacer",
     tag: "wui-spacer",
@@ -1971,6 +2844,25 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  StreamingText: {
+    name: "StreamingText",
+    tag: "wui-streaming-text",
+    file: "ai/streaming-text",
+    attributes: {
+      streaming: "streaming",
+      markdown: "markdown",
+      headingOffset: "heading-offset",
+      linkTarget: "link-target",
+      allowedProtocols: "allowed-protocols",
+      linkHost: "link-host",
+      announceInterval: "announce-interval",
+      announcePause: "announce-pause",
+      text: "text",
+      announce: "announce",
+    },
+    properties: ["citations", "sourceNumbers", "allowImage"],
+    parts: {},
+  },
   Switch: {
     name: "Switch",
     tag: "wui-switch",
@@ -2071,6 +2963,37 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
             slot: "default",
           },
         ],
+      },
+    },
+  },
+  TaskList: {
+    name: "TaskList",
+    tag: "wui-task-list",
+    file: "ai/task-list",
+    attributes: {
+      label: "label",
+      announce: "announce",
+      headingLevel: "heading-level",
+    },
+    properties: ["tasks"],
+    inner: [
+      {
+        tag: "ol",
+        part: "list",
+        children: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    ],
+    parts: {
+      item: {
+        name: "TaskListItem",
+        tag: "li",
+        props: {
+          task: "data-task",
+        },
       },
     },
   },
@@ -2264,6 +3187,90 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       },
     },
   },
+  ToolCall: {
+    name: "ToolCall",
+    tag: "wui-tool-call",
+    file: "ai/tool-call",
+    attributes: {
+      name: "name",
+      title: "tool-call-title",
+      status: "status",
+      inputSummary: "input-summary",
+      error: "error",
+      maxChars: "max-chars",
+      open: "open",
+      defaultOpen: "open",
+    },
+    properties: ["input", "output", "formatValue"],
+    inner: [
+      {
+        slot: "default",
+      },
+    ],
+    parts: {
+      trigger: {
+        name: "ToolCallTrigger",
+        tag: "button",
+        props: {},
+        attrs: {
+          type: "button",
+        },
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      status: {
+        name: "ToolCallStatus",
+        tag: "span",
+        parent: "trigger",
+        props: {},
+      },
+      content: {
+        name: "ToolCallContent",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+      input: {
+        name: "ToolCallInput",
+        tag: "section",
+        parent: "content",
+        props: {
+          headingLevel: "data-heading-level",
+        },
+        defaults: {
+          headingLevel: 4,
+        },
+      },
+      output: {
+        name: "ToolCallOutput",
+        tag: "section",
+        parent: "content",
+        props: {
+          headingLevel: "data-heading-level",
+        },
+        defaults: {
+          headingLevel: 4,
+        },
+      },
+      approval: {
+        name: "ToolCallApproval",
+        tag: "div",
+        props: {},
+        inner: [
+          {
+            slot: "default",
+          },
+        ],
+      },
+    },
+  },
   Tooltip: {
     name: "Tooltip",
     tag: "wui-tooltip",
@@ -2374,11 +3381,40 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: ["nodes", "loadChildren"],
     parts: {},
   },
+  UsageMeter: {
+    name: "UsageMeter",
+    tag: "wui-usage-meter",
+    file: "ai/usage-meter",
+    attributes: {
+      used: "used",
+      max: "max",
+      label: "label",
+      valueText: "value-text",
+      compact: "compact",
+    },
+    properties: ["thresholds"],
+    parts: {},
+  },
   VisuallyHidden: {
     name: "VisuallyHidden",
     tag: "wui-visually-hidden",
     file: "visually-hidden",
     attributes: {},
+    properties: [],
+    parts: {},
+  },
+  WorkingStatus: {
+    name: "WorkingStatus",
+    tag: "wui-working-status",
+    file: "ai/working-status",
+    attributes: {
+      label: "label",
+      active: "active",
+      startedAt: "started-at",
+      showElapsed: "show-elapsed",
+      remindEvery: "remind-every",
+      minLabelInterval: "min-label-interval",
+    },
     properties: [],
     parts: {},
   },

@@ -15,7 +15,16 @@ import {
   type Language,
   revisionOf,
 } from "./document.js";
-import { type Command, childrenOf, type Editor, edit, parentOf, refuse } from "./editor.js";
+import {
+  type Command,
+  childrenOf,
+  type Editor,
+  edit,
+  LAYOUTS,
+  type Layout,
+  parentOf,
+  refuse,
+} from "./editor.js";
 import type { Design } from "./file.js";
 import {
   isTemplate,
@@ -75,6 +84,8 @@ const TYPES = [
   "graft",
   "move",
   "remove",
+  "wrap",
+  "unwrap",
   "text",
   "prop",
   "select",
@@ -90,6 +101,9 @@ export const COMMANDS = {
     '{ "type": "graft", "at": { "parent", "index" }, "root", "nodes": [{ "id", "component", "props"?, "children"?, "slot"? }] }: adds a subtree whose top node is root; ids the document has are renamed (a suffix), consistently',
   move: '{ "type": "move", "id", "at": { "parent", "index" } }: index counts the parent\'s slots before the node is taken out',
   remove: '{ "type": "remove", "id" }: the node and everything under it',
+  wrap: '{ "type": "wrap", "ids", "layout": "row" | "column" | "grid", "columns"?, "id"? }: puts sibling nodes, in document order, into a new Stack (row or column) or Grid where the first of them was; name it with id',
+  unwrap:
+    '{ "type": "unwrap", "id" }: the container\'s children take its place, in order, and the container goes',
   text: '{ "type": "text", "id", "value" }',
   prop: '{ "type": "prop", "id", "key", "value"? }: value is JSON of the field\'s type; without value the field goes back to its default',
   load: '{ "type": "load", "doc" }: replaces the whole document',
@@ -115,7 +129,25 @@ function readCommand(raw: unknown): Command | Issue {
   let issue: Issue | undefined;
   if (type === "undo" || type === "redo") issue = known([]);
   else if (type === "select" || type === "remove") issue = known(["id"]) ?? needId();
+  else if (type === "unwrap") issue = known(["id"]) ?? needId();
   else if (type === "move") issue = known(["id", "at"]) ?? needId() ?? needAt();
+  else if (type === "wrap")
+    issue =
+      known(["ids", "layout", "columns", "id"]) ??
+      (Array.isArray(raw.ids) &&
+      raw.ids.length > 0 &&
+      raw.ids.every((each) => typeof each === "string")
+        ? undefined
+        : failure("ids", "ids is a list of node ids.", "Name the sibling nodes to wrap.")) ??
+      (LAYOUTS.includes(raw.layout as Layout)
+        ? undefined
+        : failure("layout", "layout is what to wrap them in.", "Write one of these.", {
+            allowed: LAYOUTS,
+          })) ??
+      (raw.columns === undefined || typeof raw.columns === "number"
+        ? undefined
+        : failure("columns", "columns is a number.", "Leave it out to have one chosen.")) ??
+      (id === undefined ? undefined : needId());
   else if (type === "load")
     issue =
       known(["doc"]) ??
@@ -413,8 +445,9 @@ export function inspect(doc: Document, id: string = doc.root, depth = Infinity):
 /**
  * What may be written: each component's fields, what it holds (`node`: exactly one child), which
  * children it accepts, the part it sits in, the parts it requires, its slots, the field a person
- * changes and, for an opt-in component, the risk a host takes on by allowing it (`optIn`). Asked
- * for everything, also the registry components a design cannot hold, each with the reason.
+ * changes and, for an opt-in component, the risk a host takes on by allowing it (`optIn`), its
+ * status when not stable (`preview`, `ecosystem`) and `reactOnly` when only React code can hold
+ * it. Asked for everything, also the registry components a design cannot hold, each with the reason.
  */
 export function describe(names?: readonly string[]) {
   const unknown = names?.find((name) => !isComponent(name));
@@ -433,7 +466,7 @@ export function describe(names?: readonly string[]) {
       (names ?? components).filter(isComponent).map((name) => {
         const { description, kind, fields, children, accepts, parent, slots, state } =
           catalog[name];
-        const { requires, optIn, reactOnly } = catalog[name];
+        const { requires, optIn, reactOnly, status, part } = catalog[name];
         return [
           name,
           {
@@ -447,7 +480,9 @@ export function describe(names?: readonly string[]) {
             ...(state ? { state } : {}),
             ...(requires ? { requires } : {}),
             // A part shares its owner's risk: said once, on the owner.
-            ...(optIn && !catalog[name].part ? { optIn } : {}),
+            ...(optIn && !part ? { optIn } : {}),
+            // A part shares its owner's status too.
+            ...(status !== "stable" && !part ? { status } : {}),
             ...(reactOnly ? { reactOnly } : {}),
           },
         ];

@@ -1,19 +1,18 @@
 "use client";
 
 import {
+  type Box,
   type Change,
   type Command,
   type Component,
-  childrenOf,
   type Destination,
-  dropAt,
   type Editor,
   type Issue,
   isDrag,
   type Language,
   type LayerStep,
+  type Layout,
   type Point,
-  refuse,
   stepLayer,
 } from "@weiui/composer-engine";
 import { Button, Input } from "@weiui/react";
@@ -32,19 +31,28 @@ import { Inspector } from "./Inspector";
 import { Layers } from "./Layers";
 import {
   clampZoom,
+  type DropSource,
+  type DropTarget,
+  dropCommands,
   type Edge,
   editsText,
+  enterNext,
   extended,
+  type Flow,
+  firstAdded,
   intoEnd,
   layerDrop,
   measureBoxes,
-  moveAll,
+  measureFlows,
+  motionOf,
   nodeOf,
+  placeDrop,
   stepAll,
   stretchRoot,
   toggled,
   type View,
   WIDTH,
+  whyNot,
   zoomStep,
 } from "./model";
 import { Palette } from "./Palette";
@@ -84,13 +92,28 @@ interface Props {
   select(id: string): void;
   add(component: Component, at?: Destination): void;
   remove(): void;
+  wrap(layout: Layout): void;
+  unwrap(): void;
   notify(text: string): void;
 }
 
 type Source = { component: Component } | { id: string };
 type Drop =
-  | { where: "canvas"; at: Destination }
+  | { where: "canvas"; target: DropTarget }
   | { where: "layers"; at: Destination; row: string; edge: Edge };
+/** Where a drag goes, and the reason of the container under the pointer that does not take it. */
+interface Located {
+  drop?: Drop;
+  refused?: { id: string; issue: Issue };
+}
+
+/** Alt + these keys (by their place on the keyboard, as Alt changes the character) wrap or unwrap. */
+const wrapKeys: Readonly<Record<string, Layout | "unwrap">> = {
+  KeyR: "row",
+  KeyC: "column",
+  KeyG: "grid",
+  KeyU: "unwrap",
+};
 
 const arrows: Readonly<Record<string, LayerStep>> = {
   ArrowUp: "previous",
@@ -148,6 +171,8 @@ export function Workbench({
   select,
   add,
   remove,
+  wrap,
+  unwrap,
   notify,
 }: Props) {
   const t = messagesOf(locale).composer;
@@ -176,26 +201,58 @@ export function Workbench({
     return () => element.removeEventListener("touchmove", block);
   }, []);
 
-  function locate(point: Point, source: Source): Drop | undefined {
+  const sourceOf = (source: Source): DropSource =>
+    "id" in source ? { moving: source.id } : { adding: source.component };
+
+  /** Where a drop at `point` goes: a container of the canvas (its children's flows read once per
+   * gesture) or a row of the layer tree. */
+  function locate(point: Point, source: Source, flows: () => Map<string, Flow>): Located {
     const element = document.elementFromPoint(point.x, point.y);
     const stage = surface.current;
-    const moving = "id" in source ? source.id : undefined;
-    const adding = "component" in source ? source.component : undefined;
+    const from = sourceOf(source);
     if (stage && element && stage.contains(element)) {
       const boxes = stretchRoot(measureBoxes(stage), doc.root, stage.getBoundingClientRect());
       const frame = stage.querySelector(".wc-frame") ?? stage;
       const rtl = getComputedStyle(frame).direction === "rtl";
-      const at = dropAt(doc, boxes, point, moving, rtl, adding);
-      return at && { where: "canvas", at };
+      const found = placeDrop(doc, boxes, flows(), point, from, rtl);
+      // The canvas draws in its surface's pixels.
+      const origin = stage.getBoundingClientRect();
+      const local = (box: Box): Box => ({
+        left: box.left - origin.left,
+        top: box.top - origin.top,
+        right: box.right - origin.left,
+        bottom: box.bottom - origin.top,
+      });
+      const placement = found.target?.placement;
+      const drawn: DropTarget["placement"] | undefined =
+        placement?.kind === "beside"
+          ? { ...placement, half: local(placement.half) }
+          : placement?.line
+            ? { ...placement, line: local(placement.line) }
+            : placement;
+      return {
+        ...(found.target && drawn
+          ? { drop: { where: "canvas", target: { ...found.target, placement: drawn } } }
+          : {}),
+        ...(found.refused ? { refused: found.refused } : {}),
+      };
     }
     const row = element?.closest<HTMLElement>("[data-layer]");
     const id = row?.dataset.layer;
     if (row && id) {
       const rect = row.getBoundingClientRect();
-      const found = layerDrop(doc, id, (point.y - rect.top) / rect.height, moving, adding);
-      return found && { where: "layers", ...found, row: id };
+      const found = layerDrop(
+        doc,
+        id,
+        (point.y - rect.top) / rect.height,
+        from.moving,
+        from.adding,
+      );
+      if (found) return { drop: { where: "layers", ...found, row: id } };
+      const issue = whyNot(doc, id, from);
+      return issue ? { refused: { id, issue } } : {};
     }
-    return undefined;
+    return {};
   }
 
   /** A click on a node: select it, or with Shift or Ctrl/⌘ grow or shrink the selection. */
@@ -207,30 +264,14 @@ export function Workbench({
     else select(id);
   }
 
-  /**
-   * Why nothing took a drop: the engine's reason for the node under the pointer (a layer row, or
-   * a node of the design), as a drop into its end would hear it; else that nothing here takes it.
-   */
-  function refusal(event: globalThis.PointerEvent, source: Source): string {
-    const under = document
-      .elementsFromPoint(event.clientX, event.clientY)
-      .map(
-        (element) =>
-          element.closest<HTMLElement>("[data-layer]")?.dataset.layer ??
-          element.closest<HTMLElement>(".wc-design [data-genui-node]")?.dataset.genuiNode,
-      )
-      .find((id) => id !== undefined && nodeOf(doc, id) !== undefined);
-    const host = under === undefined ? undefined : nodeOf(doc, under);
-    if (!host) return t.noDrop;
-    const at = { parent: host.id, index: childrenOf(host).length };
-    const issue = refuse(
-      doc,
-      "id" in source
-        ? { type: "move", id: source.id, at }
-        : { type: "insert", component: source.component, at },
-    );
-    return issue ? `${t.noDrop} ${issue.message}` : t.noDrop;
-  }
+  /** What the status line says of a container that does not take the dragged thing. */
+  const refusalText = (refused: Located["refused"]) =>
+    refused
+      ? format(t.refusedHere, {
+          component: nodeOf(doc, refused.id)?.component ?? "",
+          reason: `${refused.issue.message} ${refused.issue.hint}`.trim(),
+        })
+      : t.noDrop;
 
   /**
    * A press on a node, a palette entry or a layer row. A mouse or a pen drags at once; a finger
@@ -251,6 +292,14 @@ export function Workbench({
     let moved = false;
     let armed = !touch || handle;
     let last: Drop | undefined;
+    let said = "";
+    let flows: Map<string, Flow> | undefined;
+    const flowsOf = () => {
+      flows ??= surface.current ? measureFlows(surface.current) : new Map();
+      return flows;
+    };
+    const label =
+      "id" in source ? (nodeOf(doc, source.id)?.component ?? source.id) : source.component;
     dragged.current = false;
     if (selectOnClick && !touch) e.preventDefault();
     const arm = () => {
@@ -270,6 +319,7 @@ export function Workbench({
       lifted.current = false;
       setLift(false);
       setDrop(undefined);
+      setCarried(undefined);
     };
     const onMove = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== e.pointerId) return;
@@ -281,9 +331,18 @@ export function Workbench({
       }
       moved ||= isDrag(start, point);
       if (!moved) return;
+      if (!dragged.current)
+        setCarried({ label, ids: "id" in source ? group(source.id) : [], ...point });
       dragged.current = true;
-      last = locate(point, source);
+      ghostAt(point);
+      const found = locate(point, source, flowsOf);
+      last = found.drop;
       setDrop(last);
+      // The deepest container under the pointer says why it does not take it, also when one
+      // around it does.
+      const text = found.refused ? refusalText(found.refused) : "";
+      if (text && text !== said) notify(text);
+      said = text;
     };
     const onUp = (event: globalThis.PointerEvent) => {
       if (event.pointerId !== e.pointerId) return;
@@ -295,20 +354,27 @@ export function Workbench({
         }
         return;
       }
-      const target = locate({ x: event.clientX, y: event.clientY }, source) ?? last;
+      const point = { x: event.clientX, y: event.clientY };
+      const found = locate(point, source, flowsOf);
+      const target = found.drop ?? last;
       if (!target) {
-        notify(refusal(event, source));
+        notify(refusalText(found.refused));
         return;
       }
-      if ("id" in source) {
-        const group = selection.length > 1 && selection.includes(source.id);
-        commit(
-          group
-            ? moveAll(doc, selection, target.at)
-            : [{ type: "move", id: source.id, at: target.at }],
-          { verb: t.moved, select: source.id },
-        );
-      } else add(source.component, target.at);
+      const placement =
+        target.where === "canvas"
+          ? target.target.placement
+          : ({ kind: "insert", at: target.at } as const);
+      const from = sourceOf(source);
+      const list = dropCommands(doc, placement, from, selection, locale);
+      const chosen =
+        "id" in source ? source.id : firstAdded(list.filter((command) => command.type !== "wrap"));
+      const issue = commit(list, {
+        verb: "id" in source ? t.moved : t.added,
+        ...(chosen ? { select: chosen } : {}),
+        pick: () => [],
+      });
+      if (!issue && chosen) settle(point, label, chosen);
     };
     const onCancel = () => {
       stop();
@@ -332,6 +398,55 @@ export function Workbench({
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("contextmenu", onMenu);
   }
+
+  /** The selection a drag of `id` carries: the whole selection when `id` is in it. */
+  const group = (id: string) =>
+    selection.length > 1 && selection.includes(id) ? [...selection] : [id];
+
+  // What a drag carries: its name in a ghost that follows the pointer, and the nodes it lifts.
+  const [carried, setCarried] = useState<{ label: string; ids: string[]; x: number; y: number }>();
+  const [landing, setLanding] = useState<{ label: string; id: string; x: number; y: number }>();
+  const ghost = useRef<HTMLDivElement>(null);
+  const ghostAt = (point: Point) => {
+    // Written straight to the ghost's transform: a pointer move re-renders nothing for it.
+    if (ghost.current) ghost.current.style.transform = `translate(${point.x}px, ${point.y}px)`;
+  };
+  /** After a drop, the ghost settles into where the node now is, then goes. */
+  function settle(point: Point, label: string, id: string) {
+    if (!motionOf(document.documentElement)) return;
+    setLanding({ label, id, x: point.x, y: point.y });
+  }
+  useEffect(() => {
+    if (!landing) return;
+    const motion = motionOf(document.documentElement);
+    let animation: Animation | undefined;
+    // Two frames: the design is drawn again for the new revision, then measured.
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const element = surface.current?.querySelector(
+          `.wc-design [data-genui-node="${CSS.escape(landing.id)}"]`,
+        );
+        const box = element?.getBoundingClientRect();
+        const node = ghost.current;
+        if (!motion || !box || !node) {
+          setLanding(undefined);
+          return;
+        }
+        animation = node.animate(
+          [
+            { transform: `translate(${landing.x}px, ${landing.y}px)`, opacity: 1 },
+            { transform: `translate(${box.left}px, ${box.top}px)`, opacity: 0 },
+          ],
+          { duration: motion.duration, easing: motion.easing },
+        );
+        animation.onfinish = () => setLanding(undefined);
+      }),
+    );
+    return () => {
+      cancelAnimationFrame(frame);
+      animation?.cancel();
+    };
+  }, [landing]);
 
   function beginEdit(id: string) {
     const node = nodeOf(doc, id);
@@ -383,6 +498,20 @@ export function Workbench({
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       remove();
+      return;
+    }
+    const wrapping = e.altKey && !e.shiftKey ? wrapKeys[e.code] : undefined;
+    if (wrapping) {
+      e.preventDefault();
+      if (wrapping === "unwrap") unwrap();
+      else wrap(wrapping);
+      return;
+    }
+    if (e.altKey && e.shiftKey && e.key === "ArrowRight") {
+      e.preventDefault();
+      const list = enterNext(doc, selection);
+      if (list) commit(list, { verb: t.moved, select: selected });
+      else notify(t.noNext);
       return;
     }
     const direction = arrows[e.key];
@@ -573,7 +702,8 @@ export function Workbench({
           marked={marked}
           surface={surface}
           board={board}
-          drop={drop?.where === "canvas" ? drop.at : undefined}
+          drop={drop?.where === "canvas" ? drop.target : undefined}
+          lifted={carried?.ids}
           editing={editing}
           onPress={(e, id, handle) => press(e, { id }, true, handle)}
           onPick={pick}
@@ -601,7 +731,9 @@ export function Workbench({
           doc={doc}
           selection={selection}
           locale={locale}
-          drop={drop?.where === "layers" ? { row: drop.row, edge: drop.edge } : undefined}
+          drop={
+            drop?.where === "layers" ? { row: drop.row, edge: drop.edge, at: drop.at } : undefined
+          }
           onSelect={pick}
           onStep={step}
           onPress={(e, id) => press(e, { id }, false)}
@@ -621,6 +753,22 @@ export function Workbench({
           />
         )}
       </aside>
+      {(carried || landing) && (
+        <div
+          ref={ghost}
+          className="wc-ghost"
+          aria-hidden="true"
+          data-landing={landing ? "" : undefined}
+          // Pointer coordinates are physical, as the canvas overlay's are.
+          style={{
+            left: 0,
+            top: 0,
+            transform: `translate(${(landing ?? carried)?.x ?? 0}px, ${(landing ?? carried)?.y ?? 0}px)`,
+          }}
+        >
+          {landing?.label ?? carried?.label}
+        </div>
+      )}
     </div>
   );
 }

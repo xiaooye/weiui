@@ -1,7 +1,8 @@
 "use client";
 
-import type { PlanNode, Runtime } from "@weiui/composer-engine";
-import { useCallback, useEffect, useRef } from "react";
+import { exportIssues, type PlanNode, type Runtime } from "@weiui/composer-engine";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { format, messagesOf } from "../../../i18n";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import type { View } from "./model";
 
@@ -64,6 +65,24 @@ export function RuntimePreview({
   useEffect(syncTheme, [syncTheme]);
   useEffect(sendPlan, [sendPlan]);
 
+  // A runtime that lacks a component of the design (a React-only one) has no page to draw it: a
+  // note stands in its place, as the export refuses its code.
+  const missing = useMemo(() => {
+    const families = exportIssues(plan, runtime).map((issue) => {
+      const node = issue.nodeId;
+      return node === undefined ? undefined : familyOf(plan, node);
+    });
+    return [...new Set(families.filter((family) => family !== undefined))];
+  }, [plan, runtime]);
+  if (missing.length)
+    return (
+      <div className="wc-preview" role="status">
+        <p className="wc-hint">
+          {format(messagesOf(lang).composer.reactOnlyPreview, { components: missing.join(", ") })}
+        </p>
+      </div>
+    );
+
   return (
     <iframe
       key={runtime}
@@ -78,4 +97,15 @@ export function RuntimePreview({
       className="wc-preview"
     />
   );
+}
+
+/** The element family of the plan node a design node `id` became. */
+function familyOf(plan: PlanNode, id: string): string | undefined {
+  if (plan.id === id) return plan.family;
+  for (const child of [...plan.children, ...Object.values(plan.slots ?? {}).flat()]) {
+    if (typeof child === "string") continue;
+    const found = familyOf(child, id);
+    if (found !== undefined) return found;
+  }
+  return undefined;
 }

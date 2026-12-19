@@ -17,13 +17,22 @@ import {
   type Destination,
   type Document,
   edit,
+  exportCode,
+  exportIssues,
   holdsText,
+  type Issue,
   isComponent,
   isContainer,
+  type Language,
   type LayerStep,
+  type Layout,
   openEditor,
+  type PlanNode,
   type Point,
   parentOf,
+  type Runtime,
+  refuse,
+  starter,
   stepLayer,
   subtree,
   takes,
@@ -723,4 +732,462 @@ export function fileNameOf(name: string): string {
     .replace(/^[\s.-]+|[\s.-]+$/g, "")
     .slice(0, 80);
   return `${safe || "design"}.json`;
+}
+
+/** The code for a design in `runtime`, or what keeps it from being exported there. */
+export function codeFor(
+  plan: PlanNode,
+  runtime: Runtime,
+): { code: string; issues?: undefined } | { code?: undefined; issues: Issue[] } {
+  const issues = exportIssues(plan, runtime);
+  return issues.length ? { issues } : { code: exportCode(plan, runtime) };
+}
+
+/** An ecosystem integration the canvas loads only for a design that holds its component. */
+export type Integration = "editor" | "data-table" | "chart";
+const INTEGRATIONS: Readonly<Record<string, Integration>> = {
+  Editor: "editor",
+  DataTable: "data-table",
+  Chart: "chart",
+};
+
+/** Which integrations the document needs drawn: each heavy one is loaded when it holds its component. */
+export function integrationsOf(doc: Document): Integration[] {
+  const needed = new Set<Integration>();
+  for (const node of doc.nodes) {
+    const integration = INTEGRATIONS[node.component];
+    if (integration) needed.add(integration);
+  }
+  return [...needed].sort();
+}
+
+/* Placing in two dimensions: which container takes a drop, where in it, or beside what. */
+
+/** A container made to hold nodes (not text) that holds none: it shows it takes a drop. */
+export const isEmptyContainer = (node: DesignNode): boolean => {
+  const kind = catalog[node.component].children;
+  return (kind === "nodes" || kind === "node") && !childrenOf(node).length;
+};
+
+/** How a container lays out its children: read off its computed style, so no name is needed. */
+export type Flow = "row" | "column" | "grid";
+
+/** Each drawn node's flow: a grid, a flex row (wrapping or not), else a column. */
+export function measureFlows(container: ParentNode): Map<string, Flow> {
+  const flows = new Map<string, Flow>();
+  for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
+    const id = element.dataset.genuiNode;
+    if (!id || flows.has(id)) continue;
+    const style = getComputedStyle(element);
+    flows.set(
+      id,
+      style.display.endsWith("grid")
+        ? "grid"
+        : style.display.endsWith("flex") && style.flexDirection.startsWith("row")
+          ? "row"
+          : "column",
+    );
+  }
+  return flows;
+}
+
+/** Within this many pixels of a container's edge, a drop goes beside it rather than into it. */
+export const BAND = 8;
+
+/** What a drop does: go into a container at a slot (with the line drawn there), or go beside a
+ * node, which a new row or column takes together with it. */
+export type Placement =
+  | { kind: "insert"; at: Destination; line?: Box; gaps?: { previous: number; next: number } }
+  | {
+      kind: "beside";
+      /** The node the new row or column wraps, and where it is. */
+      node: string;
+      layout: "row" | "column";
+      /** 0: the dropped thing goes first in the new container; 1: after the node. */
+      side: 0 | 1;
+      /** The part of the node's box the dropped thing will take. */
+      half: Box;
+    };
+export interface DropTarget {
+  /** The container outlined and named: the one that takes the drop, or the node's parent. */
+  container: string;
+  placement: Placement;
+}
+export interface DropFound {
+  target?: DropTarget;
+  /** The deepest container under the pointer that would not take it, with the engine's reason. */
+  refused?: { id: string; issue: Issue };
+}
+export interface DropSource {
+  /** The node dragged (the others of a selection follow it). */
+  moving?: string;
+  /** Or the component a palette entry adds. */
+  adding?: Component;
+}
+
+const contains = (box: Box, point: Point) =>
+  point.x >= box.left && point.x <= box.right && point.y >= box.top && point.y <= box.bottom;
+
+/** Children in visual lines: a line is a run of children side by side (overlapping in height);
+ * in a column every child is a line of its own. */
+function linesOf(
+  kids: readonly { id: string; index: number; rect: Box }[],
+  flow: Flow,
+): { id: string; index: number; rect: Box }[][] {
+  const lines: { id: string; index: number; rect: Box }[][] = [];
+  for (const kid of kids) {
+    const line = lines.at(-1);
+    const last = line?.at(-1);
+    const overlap = last
+      ? Math.min(last.rect.bottom, kid.rect.bottom) - Math.max(last.rect.top, kid.rect.top)
+      : 0;
+    if (line && flow !== "column" && overlap > 4) line.push(kid);
+    else lines.push([kid]);
+  }
+  return lines;
+}
+
+/**
+ * The slot under the point among a container's drawn children, from their boxes rather than the
+ * document's order alone: the visual line (a row of a grid or of a wrapping row) the point is in or
+ * nearest to, then the place along it. With the line to draw there and the space on each side.
+ */
+export function insertion(
+  kids: readonly { id: string; index: number; rect: Box }[],
+  count: number,
+  point: Point,
+  flow: Flow,
+  rtl: boolean,
+): { index: number; line?: Box; gaps?: { previous: number; next: number } } {
+  const lines = linesOf(kids, flow);
+  if (!lines.length) return { index: count };
+  const band = (line: { rect: Box }[]) => ({
+    top: Math.min(...line.map((kid) => kid.rect.top)),
+    bottom: Math.max(...line.map((kid) => kid.rect.bottom)),
+  });
+  const distance = (line: { rect: Box }[]) => {
+    const { top, bottom } = band(line);
+    return point.y < top ? top - point.y : point.y > bottom ? point.y - bottom : 0;
+  };
+  const chosen = lines.reduce((best, line) => (distance(line) < distance(best) ? line : best));
+  const at = lines.indexOf(chosen);
+  const t = 3;
+  // Along a column, or a grid of one column: the line is across, above or below the child.
+  if (
+    flow === "column" ||
+    (flow === "grid" && lines.length > 1 && lines.every((line) => line.length === 1))
+  ) {
+    const kid = chosen[0] as { index: number; rect: Box };
+    const before = point.y < (kid.rect.top + kid.rect.bottom) / 2;
+    const neighbour = lines[before ? at - 1 : at + 1]?.[0]?.rect;
+    const edge = before ? kid.rect.top : kid.rect.bottom;
+    const other = neighbour ? (before ? neighbour.bottom : neighbour.top) : undefined;
+    const y = other === undefined ? edge : (edge + other) / 2;
+    return {
+      index: before ? kid.index : kid.index + 1,
+      line: { left: kid.rect.left, right: kid.rect.right, top: y - t / 2, bottom: y + t / 2 },
+      ...(other === undefined
+        ? {}
+        : {
+            gaps: {
+              previous: Math.abs(y - (before ? other : edge)),
+              next: Math.abs((before ? edge : other) - y),
+            },
+          }),
+    };
+  }
+  const startOf = (b: Box) => (rtl ? b.right : b.left);
+  const endOf = (b: Box) => (rtl ? b.left : b.right);
+  const next = chosen.findIndex((kid) => {
+    const middle = (kid.rect.left + kid.rect.right) / 2;
+    return rtl ? point.x > middle : point.x < middle;
+  });
+  const after = next === -1 ? chosen.at(-1) : chosen[next - 1];
+  const before = next === -1 ? undefined : chosen[next];
+  const index = before ? before.index : (after as { index: number }).index + 1;
+  const from = after ? endOf(after.rect) : undefined;
+  const to = before ? startOf(before.rect) : undefined;
+  const x = from !== undefined && to !== undefined ? (from + to) / 2 : (to ?? from ?? 0);
+  const { top, bottom } = band(chosen);
+  return {
+    index,
+    line: { left: x - t / 2, right: x + t / 2, top, bottom },
+    ...(from !== undefined && to !== undefined
+      ? { gaps: { previous: Math.abs(x - from), next: Math.abs(to - x) } }
+      : {}),
+  };
+}
+
+/** The engine's reason a container does not take the dragged thing at its end. */
+export function whyNot(doc: Document, id: string, source: DropSource): Issue | undefined {
+  const node = nodeOf(doc, id);
+  if (!node) return undefined;
+  const at = { parent: id, index: childrenOf(node).length };
+  return source.moving
+    ? refuse(doc, { type: "move", id: source.moving, at })
+    : source.adding
+      ? refuse(doc, { type: "insert", component: source.adding, at })
+      : undefined;
+}
+
+/** A node id the document does not have yet, as the engine names them. */
+export function freshId(doc: Document): string {
+  for (let serial = 1; ; serial++) {
+    const id = `n${serial}`;
+    if (!nodeOf(doc, id)) return id;
+  }
+}
+
+/** The new row or column a drop beside `node` makes, and the slot in it the dropped thing takes. */
+function besideWrap(
+  doc: Document,
+  node: string,
+  layout: "row" | "column",
+  side: 0 | 1,
+): { wrap: Command; at: Destination } {
+  const id = freshId(doc);
+  return { wrap: { type: "wrap", ids: [node], layout, id }, at: { parent: id, index: side } };
+}
+
+/** Whether a drop beside `node` can be done: the wrap, then the move or insert into it. */
+function besideFits(
+  doc: Document,
+  node: string,
+  layout: "row" | "column",
+  side: 0 | 1,
+  source: DropSource,
+): boolean {
+  const { wrap, at } = besideWrap(doc, node, layout, side);
+  if (refuse(doc, wrap)) return false;
+  const after = edit(openEditor(doc), wrap).doc;
+  return canPlace(after, at, source.moving, source.adding);
+}
+
+/**
+ * Where a drop at `point` goes. The deepest container under the point that takes the dragged
+ * thing wins; within `BAND` pixels of a nested container's edge the drop stays in the container
+ * around it, beside that one. Over a child's edge across its parent's flow (the left or right of
+ * something in a column, the top or bottom of something in a row: a quarter of a leaf, `BAND` of a
+ * container) the drop goes beside it, in a new row or column. Elsewhere it is a slot between the
+ * children, read off their boxes. All geometry in the same pixels as `boxes`.
+ */
+export function placeDrop(
+  doc: Document,
+  boxes: ReadonlyMap<string, Box>,
+  flows: ReadonlyMap<string, Flow>,
+  point: Point,
+  source: DropSource,
+  rtl = false,
+): DropFound {
+  const moving = source.moving;
+  const excluded = (id: string) => moving !== undefined && within(doc, id, moving);
+  const visit = (id: string): DropFound | undefined => {
+    const node = nodeOf(doc, id);
+    const box = boxes.get(id);
+    if (!node || !isContainer(node.component) || !box || !contains(box, point) || excluded(id))
+      return undefined;
+    const ids = childrenOf(node);
+    const kids = ids.flatMap((child, index) => {
+      const rect = boxes.get(child);
+      return rect ? [{ id: child, index, rect }] : [];
+    });
+    const flow = flows.get(id) ?? "column";
+    let refused: DropFound["refused"];
+    const under = kids.filter((kid) => !excluded(kid.id) && contains(kid.rect, point)).at(-1);
+    if (under) {
+      const child = nodeOf(doc, under.id);
+      const nested = !!child && isContainer(child.component) && typeof child.children !== "string";
+      // Copied: a measured box is a DOMRect, whose sides do not spread.
+      const rect: Box = {
+        left: under.rect.left,
+        top: under.rect.top,
+        right: under.rect.right,
+        bottom: under.rect.bottom,
+      };
+      const dx = Math.min(point.x - rect.left, rect.right - point.x);
+      const dy = Math.min(point.y - rect.top, rect.bottom - point.y);
+      if (nested && dx > BAND && dy > BAND) {
+        const inner = visit(under.id);
+        if (inner?.target) return inner;
+        refused = inner?.refused;
+      }
+      // Beside it, across the flow: a new row in a column, a new column in a row.
+      if (flow !== "grid") {
+        const across = flow === "column";
+        const size = across ? rect.right - rect.left : rect.bottom - rect.top;
+        const zone = nested ? BAND : Math.max(BAND, size / 4);
+        const offset = across ? point.x - rect.left : point.y - rect.top;
+        const near = offset <= zone ? "start" : offset >= size - zone ? "end" : undefined;
+        if (near) {
+          const layout = across ? "row" : "column";
+          // Left is the start of a row unless the design runs right to left.
+          const first = across && rtl ? near === "end" : near === "start";
+          const side: 0 | 1 = first ? 0 : 1;
+          if (besideFits(doc, under.id, layout, side, source)) {
+            const middleX = (rect.left + rect.right) / 2;
+            const middleY = (rect.top + rect.bottom) / 2;
+            const half: Box = across
+              ? near === "start"
+                ? { ...rect, right: middleX }
+                : { ...rect, left: middleX }
+              : near === "start"
+                ? { ...rect, bottom: middleY }
+                : { ...rect, top: middleY };
+            return {
+              target: {
+                container: id,
+                placement: { kind: "beside", node: under.id, layout, side, half },
+              },
+              ...(refused ? { refused } : {}),
+            };
+          }
+        }
+      }
+    }
+    const { index, line, gaps } = insertion(kids, ids.length, point, flow, rtl);
+    const at = { parent: id, index };
+    const own = moving === undefined ? -1 : ids.indexOf(moving);
+    const same = own !== -1 && (index === own || index === own + 1);
+    if (same || canPlace(doc, at, moving, source.adding))
+      return {
+        target: {
+          container: id,
+          placement: { kind: "insert", at, ...(line ? { line } : {}), ...(gaps ? { gaps } : {}) },
+        },
+        ...(refused ? { refused } : {}),
+      };
+    const issue = whyNot(doc, id, source);
+    return { refused: refused ?? (issue ? { id, issue } : undefined) };
+  };
+  return visit(doc.root) ?? {};
+}
+
+/**
+ * The batch a drop is, one step of the history: a move of the dragged node (with the rest of the
+ * selection, side by side) or the palette component's starter; beside a node, the wrap that makes
+ * the new row or column first.
+ */
+export function dropCommands(
+  doc: Document,
+  placement: Placement,
+  source: DropSource,
+  selection: readonly string[],
+  locale: Language,
+): Command[] {
+  let base = doc;
+  let at: Destination;
+  const out: Command[] = [];
+  if (placement.kind === "beside") {
+    const made = besideWrap(doc, placement.node, placement.layout, placement.side);
+    out.push(made.wrap);
+    base = edit(openEditor(doc), made.wrap).doc;
+    at = made.at;
+  } else at = placement.at;
+  if (source.moving) {
+    const group = selection.length > 1 && selection.includes(source.moving);
+    out.push(
+      ...(group
+        ? moveAll(base, selection, at)
+        : [{ type: "move", id: source.moving, at } as const]),
+    );
+  } else if (source.adding) out.push(...starter(base, source.adding, at, locale));
+  return out;
+}
+
+/** Wrapping the selection: its top nodes, the root aside, in a new row, column or grid. */
+export function wrapCommand(
+  doc: Document,
+  ids: readonly string[],
+  layout: Layout,
+): Command | undefined {
+  const top = topmost(doc, withoutRoot(doc, ids));
+  return top.length ? { type: "wrap", ids: top, layout } : undefined;
+}
+
+/** Moving the selection into the container just after it, at its start (Alt + Shift + →). */
+export function enterNext(doc: Document, ids: readonly string[]): Command[] | undefined {
+  const top = topmost(doc, withoutRoot(doc, ids));
+  const last = top.at(-1);
+  const parent = last ? parentOf(doc, last) : undefined;
+  if (!last || !parent) return undefined;
+  const siblings = childrenOf(parent);
+  const next = nodeOf(doc, siblings[siblings.indexOf(last) + 1] ?? "");
+  if (!next || !isContainer(next.component)) return undefined;
+  const at = { parent: next.id, index: 0 };
+  return canPlace(doc, at, top[0]) ? moveAll(doc, top, at) : undefined;
+}
+
+/* The workbench's own motion: nothing here is written to the document. */
+
+/** A duration token's value in milliseconds ("180ms", "0.26s"); 0 when it is none. */
+export function durationOf(value: string): number {
+  const match = /^\s*([\d.]+)\s*(ms|s)\s*$/.exec(value);
+  if (!match) return 0;
+  const amount = Number(match[1]);
+  return Number.isFinite(amount) ? amount * (match[2] === "s" ? 1000 : 1) : 0;
+}
+
+export interface Flight {
+  id: string;
+  /** Where the element starts, from where it is drawn now, in its own (unzoomed) pixels. */
+  dx: number;
+  dy: number;
+}
+
+/**
+ * How the nodes that are still there move from their old boxes to their new ones, and which nodes
+ * arrive. Each delta is relative to its nearest animated ancestor, since an element moves with its
+ * ancestors' transforms; boxes are in screen pixels, the deltas divided by the zoom. Nothing moves
+ * with reduced motion.
+ */
+export function flights(
+  doc: Document,
+  before: ReadonlyMap<string, Box>,
+  after: ReadonlyMap<string, Box>,
+  options: { zoom: number; reduced: boolean; animatable?: (id: string) => boolean },
+): { moves: Flight[]; entering: string[] } {
+  if (options.reduced) return { moves: [], entering: [] };
+  const zoom = options.zoom || 1;
+  const able = options.animatable ?? (() => true);
+  const absolute = new Map<string, { x: number; y: number }>();
+  for (const [id, now] of after) {
+    const was = before.get(id);
+    if (was && able(id)) absolute.set(id, { x: was.left - now.left, y: was.top - now.top });
+  }
+  const moves: Flight[] = [];
+  const entering: string[] = [];
+  for (const id of order(doc)) {
+    if (!after.has(id)) continue;
+    const ancestor = ancestry(doc, id).find((node) => absolute.has(node.id));
+    const own = absolute.get(id);
+    if (!own) {
+      const parentNew = ancestry(doc, id).some(
+        (node) => after.has(node.id) && !before.has(node.id),
+      );
+      if (!before.has(id) && able(id) && !parentNew) entering.push(id);
+      continue;
+    }
+    const base = ancestor ? absolute.get(ancestor.id) : undefined;
+    const dx = (own.x - (base?.x ?? 0)) / zoom;
+    const dy = (own.y - (base?.y ?? 0)) / zoom;
+    if (Math.abs(dx) >= 0.5 || Math.abs(dy) >= 0.5) moves.push({ id, dx, dy });
+  }
+  return { moves, entering };
+}
+
+/** The workbench's motion, from the design system's tokens; none when reduced motion is asked for
+ * (or nothing says it is not). */
+export function motionOf(
+  element: Element,
+  speed: "fast" | "base" | "slow" = "base",
+): { duration: number; easing: string } | undefined {
+  if (
+    typeof matchMedia !== "function" ||
+    !matchMedia("(prefers-reduced-motion: no-preference)").matches
+  )
+    return undefined;
+  const style = getComputedStyle(element);
+  const duration = durationOf(style.getPropertyValue(`--wui-motion-duration-${speed}`));
+  const easing = style.getPropertyValue("--wui-motion-easing-standard").trim();
+  return duration ? { duration, easing: easing || "ease" } : undefined;
 }

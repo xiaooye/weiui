@@ -693,6 +693,7 @@ export function deriveCatalog({
       events: profile.events ?? [],
       ...(profile.optIn === undefined ? {} : { optIn: { risk: profile.optIn } }),
       ...(profile.reactOnly === true ? { reactOnly: true as const } : {}),
+      ...(profile.flow === undefined ? {} : { flow: profile.flow }),
     };
     const all = [root, ...partEntries];
     for (const part of partEntries) {

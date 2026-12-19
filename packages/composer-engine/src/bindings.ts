@@ -4,7 +4,7 @@
  * derived from the generated catalog and anatomy; `@weiui/composer-engine/catalog` is this module.
  */
 import { anatomies } from "./anatomy.generated.js";
-import { render } from "./catalog.generated.js";
+import { modules, partSlots, render } from "./catalog.generated.js";
 import {
   type Child,
   family,
@@ -15,13 +15,14 @@ import {
   printMarkup,
   tag,
 } from "./markup.generated.js";
-import type { Json, PlanChild, PlanNode } from "./plan.js";
+import type { Json, PlanChild, PlanNode, Runtime } from "./plan.js";
 
 export { anatomies };
 
 interface Rendering {
   readonly family: string;
   readonly export: string;
+  readonly runtimes?: readonly string[];
 }
 const rendering: Readonly<Record<string, Rendering>> = render;
 /** Every catalog name a design may hold. */
@@ -34,7 +35,34 @@ export const components: readonly string[] = Object.keys(render);
 export const surrounding: Readonly<Record<string, readonly string[]>> = {
   Select: ["trigger", "value", "content"],
   Stepper: ["separator"],
+  PromptInput: ["textarea", "toolbar", "submit"],
+  PromptAttachments: ["pick", "list"],
+  Reasoning: ["trigger", "content"],
+  Citations: ["sources"],
 };
+
+/** The export a chart's `kind` draws with, as GenUI's chart adapter picks it (`KINDS`, chart.tsx). */
+export const chartExports = {
+  bar: "BarChart",
+  line: "LineChart",
+  area: "AreaChart",
+  pie: "PieChart",
+  donut: "DonutChart",
+  radar: "RadarChart",
+} as const;
+
+const families: Readonly<Record<string, Readonly<Record<string, string>>>> = modules;
+/** The entry a runtime exports a family from: `@weiui/react/ai`; the runtime's root otherwise. */
+export function moduleOf(runtime: "react" | "vue" | "svelte", familyName: string): string {
+  const path = families[familyName]?.[runtime];
+  return path ? `${runtime}/${path}` : runtime;
+}
+
+/** Whether a runtime has a family: the registry's word, for a component not all four have. */
+export function hasFamily(runtime: string, familyName: string): boolean {
+  const owner = Object.values(rendering).find((made) => made.family === familyName);
+  return owner?.runtimes === undefined || owner.runtimes.includes(runtime);
+}
 
 /** What React, Vue and Svelte export a family's part as. */
 export function partExport(familyName: string, marker: string): string {
@@ -43,38 +71,62 @@ export function partExport(familyName: string, marker: string): string {
   return name;
 }
 
+/** Every name a plan can give as `export`, with its family. */
+const named = components.flatMap((name) => {
+  const made = rendering[name] as Rendering;
+  return [
+    made.export,
+    ...(surrounding[name] ?? []).map((marker) => partExport(made.family, marker)),
+    ...(name === "Chart" ? Object.values(chartExports) : []),
+  ].map((each) => [each, made.family] as const);
+});
 /** Every name a plan can give as `export`: what the JSX bindings import. */
-export const jsxExports: readonly string[] = [
+export const jsxExports: readonly string[] = [...new Set(named.map(([name]) => name))];
+
+/**
+ * The names a runtime has, by the entry each comes from (`react/ai`; `elements` for Elements,
+ * whose families `elementFamilies` lists): what its preview page binds.
+ */
+export function exportsIn(runtime: Runtime): Readonly<Record<string, readonly string[]>> {
+  const out: Record<string, string[]> = {};
+  for (const [name, family] of named) {
+    if (!hasFamily(runtime, family)) continue;
+    const unit = runtime === "elements" ? runtime : moduleOf(runtime, family);
+    const list = out[unit] ?? [];
+    if (!list.includes(name)) out[unit] = [...list, name];
+  }
+  return out;
+}
+
+/** The families no anatomy holds: components only some runtimes have, Elements not among them. */
+export const elementless: readonly string[] = [
   ...new Set(
-    components.flatMap((name) => {
-      const made = rendering[name] as Rendering;
-      return [
-        made.export,
-        ...(surrounding[name] ?? []).map((marker) => partExport(made.family, marker)),
-      ];
-    }),
+    named.map(([, family]) => family).filter((family) => !Object.hasOwn(anatomies, family)),
   ),
 ];
 
 /** Every element family a plan can use: `define${name}` from `@weiui/elements/${file}`. */
 export const elementFamilies: readonly { readonly name: string; readonly file: string }[] = [
   ...new Set(components.map((name) => (rendering[name] as Rendering).family)),
-].map((name) => {
-  const anatomy = anatomies[name];
-  if (anatomy === undefined) throw new Error(`Composer: no anatomy for ${name}`);
-  return { name: anatomy.name, file: anatomy.file };
-});
+]
+  .filter((name) => hasFamily("elements", name))
+  .map((name) => {
+    const anatomy = anatomies[name];
+    if (anatomy === undefined) throw new Error(`Composer: no anatomy for ${name}`);
+    return { name: anatomy.name, file: anatomy.file };
+  });
 
 const slotsIn = (nodes: readonly InnerNode[] = []): string[] =>
   nodes.flatMap((node) => ("slot" in node ? [node.slot] : slotsIn(node.children)));
 /** Every named slot of the families a plan can use: what a plan's `slots` may name. */
 export const slotNames: readonly string[] = [
-  ...new Set(
-    Object.values(anatomies).flatMap((anatomy) => [
+  ...new Set([
+    ...Object.values(anatomies).flatMap((anatomy) => [
       ...slotsIn(anatomy.own ? [anatomy.own] : anatomy.inner),
       ...Object.values(anatomy.parts).flatMap((each) => slotsIn(each.inner)),
     ]),
-  ),
+    ...partSlots,
+  ]),
 ].filter((slot) => slot !== "default");
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;

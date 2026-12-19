@@ -50,6 +50,14 @@ import {
   UNSAFE_KEYS,
 } from "./format";
 import { defineOwn, hasOwn, isPlainObject, parsePointer, sanitizeJson } from "./json";
+import {
+  flowOf,
+  type GenLayout,
+  type LayoutFlow,
+  type LayoutProblem,
+  placeProblems,
+  validateLayout,
+} from "./layout/rules";
 import { checkParams, type ParamsSchema } from "./params";
 import { type DataRef, isRepeatName, parseRef } from "./refs";
 
@@ -769,6 +777,7 @@ export function validateNode(
     return { node: undefined, errors };
   }
   for (const key of Object.keys(raw)) {
+    if (key === "layout" && catalog.layout) continue;
     if (!(NODE_FIELDS as readonly string[]).includes(key)) {
       errors.push(
         genError(
@@ -777,7 +786,7 @@ export function validateNode(
           `"${key.slice(0, 40)}" is not a field of a node.`,
           lenient
             ? "A newer version's field: ignored here."
-            : `A node has ${NODE_FIELDS.join(", ")}.`,
+            : `A node has ${NODE_FIELDS.join(", ")}${catalog.layout ? ", layout" : ""}.`,
           id,
           lenient ? "warning" : "error",
         ),
@@ -1010,6 +1019,17 @@ export function validateNode(
     }
   }
 
+  let layout: GenLayout | undefined;
+  if (raw.layout !== undefined && catalog.layout) {
+    const checked = validateLayout(raw.layout, {
+      component: entry.name,
+      ...(entry.flow === undefined ? {} : { container: entry.flow }),
+    });
+    layout = checked.layout;
+    // Still arriving, a value may be cut short: what is whole shows, the rest is judged at the end.
+    if (!streaming) errors.push(...checked.problems.map((found) => layoutError(found, at, id)));
+  }
+
   const node: GenNode = {
     id,
     component: entry.name,
@@ -1024,9 +1044,33 @@ export function validateNode(
     ...(loading === undefined ? {} : { loading }),
     ...(error === undefined ? {} : { error }),
     ...(live === undefined ? {} : { live }),
+    ...(layout === undefined ? {} : { layout }),
     streaming,
   };
   return { node, errors };
+}
+
+function layoutError(found: LayoutProblem, at: string, id: string): GenError {
+  const path = found.path === "" ? `${at}.layout` : `${at}.layout.${found.path}`;
+  return genError("invalid-layout", path, found.message, found.hint, id);
+}
+
+/**
+ * `child` with what of its layout its parent's flow refuses left out (`align` against `fill`,
+ * `span` outside a grid), and why. A parent whose direction is computed is taken as written: the
+ * renderer resolves what it then shows (an explicit `align` wins). The root's parent is a block.
+ */
+function placeLayout(parent: LayoutFlow, child: GenNode, errors: GenError[]): GenNode {
+  if (child.layout === undefined) return child;
+  const found = placeProblems(child.layout, parent);
+  if (found.length === 0) return child;
+  const layout: Record<string, unknown> = { ...child.layout };
+  for (const problem of found) {
+    delete layout[problem.path];
+    errors.push(layoutError(problem, `nodes.${child.id}`, child.id));
+  }
+  const { layout: _, ...rest } = child;
+  return Object.keys(layout).length === 0 ? rest : { ...rest, layout: layout as GenLayout };
 }
 
 /** Every data reference a node reads, with where: for the scope checks of `buildTree`. */
@@ -1537,6 +1581,11 @@ export function buildTree(
     const kept: string[] = [];
     const slots: Record<string, string[]> = {};
     const visits: { node: GenNode; reach: Reach; dropEmpty: boolean }[] = [];
+    // A child still being written is judged against its parent once it is whole.
+    const place = (child: GenNode): GenNode =>
+      catalog.layout && !child.streaming
+        ? placeLayout(flowOf(entry.flow, node.props).flow, child, errors)
+        : child;
     for (const childId of node.children) {
       const child = placeable(node, childId, depth);
       if (child === undefined) {
@@ -1589,12 +1638,12 @@ export function buildTree(
           childDropsEmpty = true;
         } else {
           seen.add(emptyId);
-          visits.push({ node: child, reach: inner, dropEmpty: false });
-          visits.push({ node: empty, reach: inner, dropEmpty: false });
+          visits.push({ node: place(child), reach: inner, dropEmpty: false });
+          visits.push({ node: place(empty), reach: inner, dropEmpty: false });
           continue;
         }
       }
-      visits.push({ node: child, reach: inner, dropEmpty: childDropsEmpty });
+      visits.push({ node: place(child), reach: inner, dropEmpty: childDropsEmpty });
     }
     if (!partial && entry.children === "node" && kept.length === 0) {
       errors.push(
@@ -1624,7 +1673,9 @@ export function buildTree(
     for (const next of visits) visit(next.node, depth + 1, next.reach, next.dropEmpty);
     onPath.delete(node.id);
   };
-  visit(rootNode, 1, { names: [], repeats: 0, inForm: false }, false);
+  const placedRoot =
+    catalog.layout && !rootNode.streaming ? placeLayout("block", rootNode, errors) : rootNode;
+  visit(placedRoot, 1, { names: [], repeats: 0, inForm: false }, false);
 
   if (!partial) {
     for (const id of nodes.keys()) {

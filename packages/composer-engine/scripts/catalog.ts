@@ -6,7 +6,7 @@
  * document may hold, Core's blueprints what each runtime exports, Elements' anatomy what a
  * consumer writes. `--write` regenerates; without it the build fails on drift.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { componentRegistry, getComponentMetadata } from "@weiui/core/registry";
 import { blueprints } from "../../core/src/blueprint/index";
 import { anatomies } from "../../elements/scripts/anatomy.generated";
@@ -25,7 +25,10 @@ type Scalar = string | number | boolean;
 type Target =
   | { readonly as: string } // another name: the state's `defaultValue`, `aria-label`
   | { readonly slot: string } // a named slot's text
-  | { readonly on: string; readonly as?: string }; // a part the node writes around its children
+  | { readonly on: string; readonly as?: string } // a part the node writes around its children
+  | { readonly in: string } // a key of the one object property the element takes (a card's `source`)
+  | { readonly read: true }; // read by the node's shape in plan.ts, as GenUI's adapter reads it
+type Runtime = "react" | "vue" | "svelte" | "elements";
 interface Render {
   family: string;
   /** The part's `data-part`; absent for the family's root. */
@@ -42,7 +45,53 @@ interface Render {
    * otherwise its own; `child`: the part has no element but the consumer's one child.
    */
   merge?: "asChild" | "child";
+  /** A part that draws nothing of its own: its node names an action (a confirmation's approve). */
+  silent?: true;
+  /** The runtimes that have it, where not all four do (the registry's). */
+  runtimes?: Runtime[];
 }
+
+/**
+ * Where each runtime exports a family, when not from its root entry (`@weiui/react/ai`): read from
+ * the entry points' exported names in scripts/baselines/api, which `check:api` keeps true.
+ */
+const entries = Object.fromEntries(
+  (["react", "vue", "svelte"] as const).map((runtime) => {
+    const folder = new URL(`../../../scripts/baselines/api/${runtime}/`, import.meta.url);
+    const files = readdirSync(folder)
+      .filter((file) => file.endsWith(".txt") && !file.includes("headless"))
+      .sort((a, b) => Number(b === "index.txt") - Number(a === "index.txt"));
+    return [
+      runtime,
+      files.map((file) => ({
+        path: file === "index.txt" ? "" : file.slice(0, -4).replaceAll("__", "/"),
+        names: new Set(
+          readFileSync(new URL(file, folder), "utf8")
+            .split(/\r?\n/)
+            .filter((line) => line.endsWith("\tvalue"))
+            .map((line) => line.split("\t")[0]),
+        ),
+      })),
+    ];
+  }),
+);
+const modules: Record<string, Partial<Record<Runtime, string>>> = {};
+const located = new Map<string, string>();
+/** Slots that fill a part of the same name, which the element writes when the slot is given. */
+const partSlots = new Set<string>();
+/** Records the entry `runtime` exports a family's `name` from: one entry for all of a family. */
+function locate(family: string, runtime: "react" | "vue" | "svelte", name: string) {
+  const at = entries[runtime]?.find((entry) => entry.names.has(name));
+  if (!at) throw new Error(`${family}: @weiui/${runtime} exports no ${name}`);
+  const known = located.get(`${family} ${runtime}`);
+  if (known !== undefined && known !== at.path)
+    throw new Error(`${family}: @weiui/${runtime} splits it across entries`);
+  located.set(`${family} ${runtime}`, at.path);
+  if (at.path) modules[family] = { ...modules[family], [runtime]: at.path };
+}
+/** Native attributes markup.ts's NATIVE lacks (a form's `name`): reported, until it lists them. */
+const NATIVE_MORE: Readonly<Record<string, readonly string[]>> = { form: ["name"] };
+const native = (tag: string) => [...(NATIVE[tag] ?? []), ...(NATIVE_MORE[tag] ?? [])];
 
 const exported = new Map<string, { family: string; marker?: string }>();
 for (const [family, anatomy] of Object.entries(anatomies)) {
@@ -75,13 +124,13 @@ function takes(anatomy: Anatomy, part: PartAnatomy | undefined, key: string): bo
       part.props[key] !== undefined ||
       part.text?.includes(key) === true ||
       part.when?.[key] !== undefined ||
-      (NATIVE[forwardOf(part.inner) ?? part.tag] ?? []).includes(key)
+      native(forwardOf(part.inner) ?? part.tag).includes(key)
     );
   const control = forwardOf(anatomy.own ? [anatomy.own] : anatomy.inner);
   return (
     key in anatomy.attributes ||
     anatomy.properties.includes(key) ||
-    (NATIVE[control ?? ""] ?? []).includes(key)
+    native(control ?? "").includes(key)
   );
 }
 
@@ -90,18 +139,42 @@ const used = new Set<string>();
 const problems: string[] = [];
 const data = [...catalogData.components, ...extendedCatalogData.components];
 for (const entry of data) {
-  if (entry.status !== "stable") continue;
   const fail = (why: string): never => {
     throw new Error(`${entry.name}: ${why}`);
   };
   try {
-    const metadata = getComponentMetadata(entry.component);
-    if (!metadata || Object.values(metadata.frameworks).some((supported) => !supported))
-      fail("not in all four runtimes");
+    const metadata = getComponentMetadata(entry.component) ?? fail("not in the registry");
+    const runtimes = (Object.keys(metadata.frameworks) as Runtime[]).filter(
+      (runtime) => metadata.frameworks[runtime],
+    );
+    const some = runtimes.length < 4 ? { runtimes } : {};
     const profile = componentProfiles[entry.component];
     const decision = entry.part ? profile?.parts?.[entry.part] : profile;
     const named = decision?.react ?? `${entry.component}${entry.part ? capital(entry.part) : ""}`;
     const names = typeof named === "string" ? [named] : [...named];
+    if (entry.reactOnly) {
+      // An integration only React draws: no anatomy, its props are its React export's own (GenUI
+      // derives them from it), and a prop only its adapter reads goes to the shape in plan.ts.
+      if (runtimes.join() !== "react") fail("React only in GenUI, not in the registry");
+      const first = names[0] ?? fail("no React export");
+      locate(entry.component, "react", first);
+      const to: Record<string, Target> = {};
+      for (const key of Object.keys(profile?.adapterProps ?? {})) to[key] = { read: true };
+      render[entry.name] = {
+        family: entry.component,
+        export: first,
+        ...(Object.keys(to).length ? { to } : {}),
+        ...some,
+      };
+      continue;
+    }
+    if (runtimes.length < 4) fail(`not in all four runtimes (${runtimes.join(", ")})`);
+    // A part that draws nothing in any runtime: its owner's adapter only collects its node.
+    if (names.length === 0) {
+      const owner = render[entry.component] ?? fail(`${entry.component} is not placed`);
+      render[entry.name] = { family: owner.family, export: owner.export, silent: true };
+      continue;
+    }
     const first = names[0] as string;
     if (first.includes(":")) {
       // An item of a list its owner takes as data: it renders nothing of its own.
@@ -122,9 +195,37 @@ for (const entry of data) {
     const at = exported.get(first) ?? fail(`no runtime exports ${first}`);
     const anatomy = anatomies[at.family] as Anatomy;
     used.add(at.family);
+    for (const runtime of ["react", "vue", "svelte"] as const) locate(at.family, runtime, first);
     const blueprint = blueprints.find((candidate) => candidate.name === at.family);
     const own = at.marker ? anatomy.parts[at.marker] : anatomy.visual;
     const slots = slotsOf(own ? own.inner : anatomy.own ? [anatomy.own] : anatomy.inner);
+    // A slot named for a part that holds just that slot: the element writes the part itself when
+    // the slot is given (a tool call's approval, a confirmation's details).
+    const filled = (key: string) => {
+      const part = at.marker ? undefined : anatomy.parts[key];
+      const only = part?.inner?.length === 1 ? part.inner[0] : undefined;
+      const fills = only !== undefined && "slot" in only && only.slot === "default";
+      if (fills) partSlots.add(key);
+      return fills;
+    };
+    // A node whose fields are one object property's keys: those of the list item named after it
+    // (a source card's fields are a citation source's), the property the one the element takes
+    // that the catalog does not.
+    const item = names
+      .slice(1)
+      .find((name) => name.includes(":"))
+      ?.split(":");
+    const itemKeys = item
+      ? Object.keys(
+          data.find(
+            (other) =>
+              other.component === item[0] &&
+              other.part &&
+              componentProfiles[item[0] as string]?.parts?.[other.part]?.react === item.join(":"),
+          )?.props ?? fail(`no list item ${item.join(":")}`),
+        )
+      : [];
+    const holders = anatomy.properties.filter((property) => !(property in entry.props));
     const to: Record<string, Target> = {};
     const defaults: Record<string, Scalar> = {};
     for (const key of Object.keys(entry.props)) {
@@ -138,6 +239,11 @@ for (const entry of data) {
           fail(`${key} has no ${initial}, and ${at.family} takes no ${key}`);
         continue;
       }
+      if (itemKeys.includes(key)) {
+        if (holders.length !== 1) fail(`${key}: no one object property holds ${item?.join(":")}`);
+        to[key] = { in: holders[0] as string };
+        continue;
+      }
       // A prop of a part the node writes around its children (a select's trigger and value).
       const around = names.slice(1).find((name) => {
         const other = exported.get(name);
@@ -149,12 +255,13 @@ for (const entry of data) {
           spec?.props?.[key]?.default ?? spec?.defaultVariants?.[key] ?? own?.defaults?.[key];
         if (["string", "number", "boolean"].includes(typeof value)) defaults[key] = value as Scalar;
       } else if (around) to[key] = { on: exported.get(around)?.marker as string };
-      else if (slots.includes(key)) to[key] = { slot: key };
+      else if (slots.includes(key) || filled(key)) to[key] = { slot: key };
       else if (key === "label")
         to[key] = names.length > 1 ? { on: "trigger", as: "aria-label" } : { as: "aria-label" };
       else fail(`${key} has no place in ${at.family}${at.marker ? `'s ${at.marker}` : ""}`);
     }
-    for (const slot of Object.keys(entry.slots)) if (!slots.includes(slot)) fail(`no slot ${slot}`);
+    for (const slot of Object.keys(entry.slots))
+      if (!slots.includes(slot) && !filled(slot)) fail(`no slot ${slot}`);
     // A part that holds one node of its own element's kind (an overlay's trigger, a button that
     // holds a Button): an element cannot sit in its own kind, so the child takes the part's.
     let merge: Render["merge"];
@@ -190,20 +297,12 @@ for (const entry of data) {
 if (problems.length) throw new Error(`Composer: review\n  ${problems.join("\n  ")}`);
 // The parts a shape writes around a node's children are exported too (a stepper's separator).
 const families = Object.fromEntries([...used].sort().map((name) => [name, anatomies[name]]));
-/** Why a design cannot hold a registry component: its profile's reason, or the data's own. */
+/** Why a design cannot hold a registry component: GenUI does not map it, for the reason it gives. */
 function leftOut(name: string): string {
-  const given = notExposed[name];
-  if (given) return given;
   const metadata = getComponentMetadata(name);
-  const missing = Object.entries(metadata?.frameworks ?? {})
-    .filter(([, supported]) => !supported)
-    .map(([runtime]) => runtime);
-  if (missing.length) return `registry status ${metadata?.status}: not in ${missing.join(", ")}`;
-  const mapped = data.find((entry) => entry.component === name);
-  if (mapped) return `GenUI maps it as ${mapped.status}: a design holds stable components`;
-  return metadata?.status === "stable"
-    ? "GenUI's catalog does not map it"
-    : `registry status ${metadata?.status}: GenUI maps stable components only`;
+  const why =
+    notExposed[name] ?? "it is in neither its catalog nor its list of unmapped components";
+  return `registry status ${metadata?.status}: GenUI does not map it: ${why}`;
 }
 const excluded = Object.fromEntries(
   componentRegistry
@@ -215,7 +314,7 @@ const excluded = Object.fromEntries(
 
 const source = readFileSync(new URL("../../elements/scripts/markup.ts", import.meta.url), "utf8");
 const files = {
-  "catalog.generated.ts": `// Generated by catalog:update from GenUI's catalog, Core's blueprints and Elements' anatomy.\nexport const render = ${JSON.stringify(render, null, 2)} as const;\nexport const excluded = ${JSON.stringify(excluded, null, 2)} as const;\n`,
+  "catalog.generated.ts": `// Generated by catalog:update from GenUI's catalog, Core's blueprints and Elements' anatomy.\nexport const render = ${JSON.stringify(render, null, 2)} as const;\nexport const excluded = ${JSON.stringify(excluded, null, 2)} as const;\n/** Where React, Vue and Svelte export a family, when not from their root entry. */\nexport const modules = ${JSON.stringify(modules, null, 2)} as const;\n/** Slots that fill a part of their own name, which the element writes when given one. */\nexport const partSlots = ${JSON.stringify([...partSlots].sort())} as const;\n`,
   "anatomy.generated.ts": `// Generated by catalog:update from packages/elements/scripts/anatomy.generated.ts: the families the design catalog renders.\nimport type { Anatomy } from "./markup.generated.js";\n\nexport const anatomies: Readonly<Record<string, Anatomy>> = ${JSON.stringify(families, null, 2)};\n`,
   "markup.generated.ts": `// Generated by catalog:update: packages/elements/scripts/markup.ts as it is. Change that file, not this one.\n${source}`,
 };
@@ -234,6 +333,8 @@ if (!write) {
   if (
     JSON.stringify(current.render) !== JSON.stringify(render) ||
     JSON.stringify(current.excluded) !== JSON.stringify(excluded) ||
+    JSON.stringify(current.modules) !== JSON.stringify(modules) ||
+    JSON.stringify(current.partSlots) !== JSON.stringify([...partSlots].sort()) ||
     JSON.stringify(shapes.anatomies) !== JSON.stringify(families)
   )
     throw new Error(

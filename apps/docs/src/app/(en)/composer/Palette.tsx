@@ -6,8 +6,8 @@ import {
   type Document as DesignDocument,
   type Language,
 } from "@weiui/composer-engine";
-import { Button, Input } from "@weiui/react";
-import { type PointerEvent, useEffect, useMemo, useState } from "react";
+import { Badge, Button, Input } from "@weiui/react";
+import { Fragment, type PointerEvent, useEffect, useMemo, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { contextual, paletteGroups } from "./model";
 
@@ -32,6 +32,13 @@ function chineseSummaries() {
   return summaries;
 }
 
+type Strings = ReturnType<typeof messagesOf>["composer"];
+/** What a component is besides stable and in every runtime, in words: preview, React only. */
+const marksOf = (component: Component, t: Strings) => [
+  ...(catalog[component].status === "preview" ? [t.statusPreview] : []),
+  ...(catalog[component].reactOnly ? [t.reactOnly] : []),
+];
+
 function Entry({
   component,
   slot,
@@ -52,6 +59,7 @@ function Entry({
 }) {
   const t = messagesOf(locale).composer;
   const id = `wc-entry-${component}${slot ? `-${slot}` : ""}`.replace(/\W/g, "-");
+  const marks = marksOf(component, t);
   return (
     <li>
       <Button
@@ -59,7 +67,7 @@ function Entry({
         className="wc-entry"
         data-add={component}
         aria-label={format(t.add, { component })}
-        aria-describedby={id}
+        aria-describedby={marks.length ? `${id}-marks ${id}` : id}
         onPointerDown={onPress}
         onClick={(e) => {
           if (!dragged() || e.detail === 0) onAdd();
@@ -69,6 +77,18 @@ function Entry({
           <span aria-hidden="true">＋ </span>
           {component}
           {slot && <span className="wc-layer-slot">{format(t.slot, { slot })}</span>}
+          {marks.length > 0 && (
+            <span id={`${id}-marks`}>
+              {marks.map((mark) => (
+                <Fragment key={mark}>
+                  {" "}
+                  <Badge variant="outline" size="sm">
+                    {mark}
+                  </Badge>
+                </Fragment>
+              ))}
+            </span>
+          )}
         </span>
         <span id={id} className="wc-entry-description" lang={summary ? locale : "en"}>
           {summary ?? catalog[component].description}
@@ -97,6 +117,7 @@ export function Palette({ doc, selected, locale, onAdd, onPress, dragged }: Prop
     !needle ||
     name.toLowerCase().includes(needle) ||
     catalog[name].description.toLowerCase().includes(needle) ||
+    marksOf(name, t).some((mark) => mark.toLowerCase().includes(needle)) ||
     !!summaryOf(name)?.toLowerCase().includes(needle);
   const context = useMemo(() => contextual(doc, selected), [doc, selected]);
   const kinds: Readonly<Record<string, string>> = t.kinds;

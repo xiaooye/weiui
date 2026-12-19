@@ -19,6 +19,7 @@ import { OVERLAY_FALLBACK_ATTRIBUTE } from "@weiui/core";
 import { AiProvider, Confirmation, useAnnouncer } from "@weiui/react/ai";
 import {
   Component,
+  type CSSProperties,
   createContext,
   forwardRef,
   memo,
@@ -67,6 +68,8 @@ import {
   walkInstances,
 } from "../instances";
 import { jsonEqual, parsePointer } from "../json";
+import { flowOf, type NodeFlow } from "../layout/rules";
+import { layoutStyle } from "../layout/style";
 import { anchorsOf, parseRef, type Scope, toPointer } from "../refs";
 import { type GenSource, staticSource } from "../stream";
 import { instanceText } from "../text";
@@ -76,6 +79,7 @@ import {
   adapters,
   type ComponentMap,
   type FormCheck,
+  type NodeAttrs,
   type ReactComponents,
 } from "./adapters";
 
@@ -259,6 +263,37 @@ interface RenderContext {
 const Context = createContext<RenderContext | null>(null);
 /** The item a node inside a repeat shows. */
 const ScopeContext = createContext<Scope | undefined>(undefined);
+/** How the closest node around lays out its children: what a node's layout resolves against. */
+const FlowContext = createContext<NodeFlow>(flowOf(undefined, {}));
+/** A form GenUI wraps a node with a layout in: no box of its own, so the node is the box. */
+const NO_BOX = { display: "contents" } as const;
+
+/** Layout declarations as React's style: `inline-size` → `inlineSize`. */
+function reactStyle(declarations: Readonly<Record<string, string>>): CSSProperties | undefined {
+  const entries = Object.entries(declarations);
+  if (entries.length === 0) return undefined;
+  return Object.fromEntries(
+    entries.map(([name, value]) => [
+      name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+      value,
+    ]),
+  );
+}
+
+/** Whether a child of the node is positioned absolutely: the node is then what it is placed in. */
+function useAbsoluteChild(node: GenNode, on: boolean): boolean {
+  const { source } = useRender();
+  const read = () => {
+    if (!on || typeof node.children === "string") return false;
+    const nodes = source.getSnapshot().nodes;
+    return [...node.children, ...Object.values(node.slots).flat()].some(
+      (id) => nodes.get(id)?.layout?.position === "absolute",
+    );
+  };
+  return useSyncExternalStore(on ? source.subscribe : NO_SUBSCRIBE, read, read);
+}
+const NO_SUBSCRIBE = () => () => {};
+
 /** The props an `asChild` part merges onto its one child, for the node with this id. */
 const HandedContext = createContext<
   { readonly id: string; readonly props: Readonly<Record<string, unknown>> } | undefined
@@ -540,10 +575,19 @@ function useResolved(
   return useSyncExternalStore(subscribe, read, read);
 }
 
-function Loading({ id, instance }: { id: string; instance: string }) {
+function Loading({
+  id,
+  instance,
+  style,
+}: {
+  id: string;
+  instance: string;
+  style: CSSProperties | undefined;
+}) {
   const { strings } = useRender();
   return (
     <span
+      style={style}
       role="img"
       aria-label={strings.loading}
       aria-busy="true"
@@ -555,11 +599,28 @@ function Loading({ id, instance }: { id: string; instance: string }) {
   );
 }
 
-function ErrorNote({ id, instance, text }: { id: string; instance: string; text: string }) {
+function ErrorNote({
+  id,
+  instance,
+  text,
+  style,
+}: {
+  id: string;
+  instance: string;
+  text: string;
+  style: CSSProperties | undefined;
+}) {
   const { speak } = useRender();
   useEffect(() => speak(text, "assertive"), [speak, text]);
   return (
-    <span role="note" data-genui-note="error" data-genui-node={id} data-genui-instance={instance}>
+    <span
+      role="note"
+      data-genui-note="error"
+      data-genui-node={id}
+      data-genui-instance={instance}
+      // In the node's place, with its box: a block, as the node's own element would be one.
+      style={style === undefined ? undefined : { display: "block", ...style }}
+    >
       {text}
     </span>
   );
@@ -604,14 +665,28 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     () => marks.get().has(key),
     () => false,
   );
+  const parentFlow = useContext(FlowContext);
+  const absoluteChild = useAbsoluteChild(node, catalog.layout);
   if (!resolved.shown) return null;
-  if (resolved.loading) return <Loading id={node.id} instance={key} />;
+  // The node's box in its parent, and how it lays out its own children.
+  const ownFlow = flowOf(entry?.flow, resolved.props);
+  const style = catalog.layout
+    ? reactStyle(
+        layoutStyle(node.layout, parentFlow.flow, {
+          wrap: parentFlow.wrap,
+          flow: ownFlow.flow,
+          absoluteChild,
+        }),
+      )
+    : undefined;
+  if (resolved.loading) return <Loading id={node.id} instance={key} style={style} />;
   if (resolved.error !== undefined) {
     return (
       <ErrorNote
         id={node.id}
         instance={key}
         text={resolved.error === true ? strings.error : resolved.error}
+        style={style}
       />
     );
   }
@@ -679,11 +754,12 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   for (const [slot, ids] of Object.entries(node.slots)) {
     slots[slot] = ids.map((child) => <NodeView key={child} id={child} />);
   }
-  const attrs: Record<string, string> = {
+  const attrs: NodeAttrs = {
     "data-genui-node": node.id,
     "data-genui-instance": key,
+    ...(marked ? { "aria-invalid": "true" } : {}),
+    ...(style === undefined ? {} : { style }),
   };
-  if (marked) attrs["aria-invalid"] = "true";
   // This node's parts as they show now (a repeat's included), for an adapter that needs them.
   const parts = (part: string): Instance[] => {
     const instance = findInstance(context.plan.get().root, key);
@@ -726,7 +802,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   };
   const only = entry.children === "node" ? node.children[0] : undefined;
   const Render = adapter.render;
-  const rendered = (
+  const drawn = (
     <Render
       node={node}
       props={props}
@@ -749,6 +825,12 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       {children}
     </Render>
   );
+  // Its children resolve their layout against it: with layout off, nothing changes.
+  const rendered = catalog.layout ? (
+    <FlowContext.Provider value={ownFlow}>{drawn}</FlowContext.Provider>
+  ) : (
+    drawn
+  );
   const live = node.live === undefined ? null : <LiveText instance={key} priority={node.live} />;
   if (node.on.submit === undefined || adapter.submits === true) {
     return live === null ? (
@@ -763,6 +845,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
   return (
     <form
       data-genui-form=""
+      style={style === undefined ? undefined : NO_BOX}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

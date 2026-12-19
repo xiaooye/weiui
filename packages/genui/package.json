@@ -28,6 +28,10 @@
       "types": "./dist/extended.d.ts",
       "import": "./dist/extended.js"
     },
+    "./layout": {
+      "types": "./dist/layout/index.d.ts",
+      "import": "./dist/layout/index.js"
+    },
     "./react/standard": {
       "types": "./dist/react/standard.d.ts",
       "import": "./dist/react/standard.js"

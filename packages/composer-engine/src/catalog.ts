@@ -1,16 +1,24 @@
+import type { WeiFramework } from "@weiui/core/registry";
 import { type ComponentKind, createCatalog, type PropType } from "@weiui/genui";
 import { extendedCatalog } from "@weiui/genui/extended";
 import { excluded, render } from "./catalog.generated.js";
 
 export type Component = keyof typeof render;
 export type Scalar = boolean | string | number;
+/** A flat record of a list (a table's row, a chart's datum): GenUI's `record` parameter form. */
+export type Row = Readonly<Record<string, Scalar | null>>;
 /** What a prop holds in a document: JSON, of the type GenUI's catalog gives the prop. */
-export type Value = Scalar | readonly Scalar[] | { readonly start: string; readonly end: string };
+export type Value =
+  Scalar | readonly Scalar[] | readonly Row[] | { readonly start: string; readonly end: string };
 /** Where a prop goes when it is not written under its own name on the node's own element. */
 export type Target =
   | { readonly as: string }
   | { readonly slot: string }
-  | { readonly on: string; readonly as?: string };
+  | { readonly on: string; readonly as?: string }
+  /** A key of the one object property the element takes (a source card's `source`). */
+  | { readonly in: string }
+  /** Read by the node's shape in plan.ts, as GenUI's adapter reads it (a chart's `kind`). */
+  | { readonly read: true };
 export interface Field {
   readonly key: string;
   readonly type: PropType;
@@ -26,6 +34,11 @@ export interface Entry {
   readonly owner: string;
   readonly part?: string;
   readonly kind: ComponentKind;
+  /**
+   * GenUI's status for it: `preview` is opt-in and may still change; `ecosystem` an integration
+   * on a subpath of its own, which only React has (`reactOnly`).
+   */
+  readonly status: "stable" | "preview" | "ecosystem";
   readonly description: string;
   /** `node`: exactly one child node (an overlay's trigger holds the one Button that opens it). */
   readonly children: "none" | "text" | "nodes" | "text-or-nodes" | "node";
@@ -50,6 +63,10 @@ export interface Entry {
    * snippet); `child`: the part has no element but its child.
    */
   readonly merge?: "asChild" | "child";
+  /** A part that draws nothing of its own: its node names an action (a confirmation's approve). */
+  readonly silent?: true;
+  /** The runtimes that have it, where not all four do: code for another is refused. */
+  readonly runtimes?: readonly WeiFramework[];
   /** For a part: the parts it must hold directly (a dialog's content, the title that names it). */
   readonly requires?: readonly Component[];
   /** For an opt-in component and its parts: what a host takes on by allowing it. */
@@ -66,6 +83,8 @@ interface Rendering {
   readonly list?: Entry["list"];
   readonly defaults?: Readonly<Record<string, Scalar>>;
   readonly merge?: Entry["merge"];
+  readonly silent?: true;
+  readonly runtimes?: readonly WeiFramework[];
 }
 const rendering: Readonly<Record<string, Rendering>> = render;
 
@@ -80,11 +99,13 @@ function designType(type: PropType, state: boolean): PropType {
 
 export const components = Object.keys(render) as Component[];
 /**
- * GenUI's catalog with every component it maps, opt-in ones included: what a design document is
- * validated against. A design tool offers all of them; each opt-in one says its risk (`optIn`).
+ * GenUI's catalog with every component it maps, opt-in and preview ones included: what a design
+ * document is validated against. A design tool offers all of them; each opt-in one says its risk
+ * (`optIn`), each one not stable its `status`.
  */
 export const rules = createCatalog({
   extend: extendedCatalog,
+  preview: true,
   components: components.filter((name) => !name.includes(".")),
 });
 export const isComponent = (name: string): name is Component => Object.hasOwn(render, name);
@@ -117,6 +138,7 @@ export const catalog = Object.fromEntries(
       owner: entry.component,
       ...(entry.part ? { part: entry.part } : {}),
       kind: entry.kind,
+      status: entry.status,
       description: entry.description,
       children: entry.children,
       accepts: [...entry.accepts].filter(isComponent),
@@ -132,6 +154,8 @@ export const catalog = Object.fromEntries(
       to: made.to ?? {},
       ...(made.list ? { list: made.list } : {}),
       ...(made.merge ? { merge: made.merge } : {}),
+      ...(made.silent ? { silent: true } : {}),
+      ...(made.runtimes ? { runtimes: made.runtimes } : {}),
       ...(entry.requires?.length ? { requires: entry.requires.filter(isComponent) } : {}),
       ...(risks.get(entry.component) ? { optIn: risks.get(entry.component) } : {}),
       ...(entry.reactOnly ? { reactOnly: true } : {}),
