@@ -85,6 +85,21 @@ function propSchema(
     case "dateOrRange":
       out.$ref = "#/$defs/dates";
       break;
+    case "record":
+      out.type = "object";
+      if (type.fields === undefined) {
+        out.additionalProperties = { type: ["string", "number", "boolean", "null"] };
+      } else {
+        out.properties = Object.fromEntries(
+          Object.entries(type.fields).map(([key, field]) => [
+            key,
+            propSchema(field, catalog, undefined, full),
+          ]),
+        );
+        if (type.required !== undefined) out.required = [...type.required];
+        out.additionalProperties = false;
+      }
+      break;
   }
   if (full && description !== undefined) out.description = description;
   return out;

@@ -113,6 +113,10 @@ function describeType(type: PropType): string {
       return `a list of ${describeType(type.items)}`;
     case "dateOrRange":
       return 'a calendar date, "YYYY-MM-DD", or a range { "start": date, "end": date }';
+    case "record":
+      return type.fields === undefined
+        ? "an object whose values are text, numbers, true or false, or null"
+        : `an object of ${Object.keys(type.fields).join(", ")}`;
   }
 }
 
@@ -209,6 +213,50 @@ export function checkValue(
         const checked = checkValue(item, type.items, catalog, `${path}.${index}`, nodeId);
         if ("error" in checked) return checked;
         if ("value" in checked) out.push(checked.value);
+      }
+      return { value: out };
+    }
+    case "record": {
+      if (!isPlainObject(value))
+        return fail("invalid-prop", `Expected an object, got ${kind(value)}.`);
+      const out: JsonObject = {};
+      for (const required of type.required ?? []) {
+        if (!Object.hasOwn(value, required) || value[required] === null)
+          return fail("invalid-prop", `"${required}" is missing.`);
+      }
+      for (const [key, item] of Object.entries(value)) {
+        const field =
+          type.fields === undefined
+            ? undefined
+            : Object.hasOwn(type.fields, key)
+              ? type.fields[key]
+              : null;
+        if (field === null) return fail("invalid-prop", `"${key.slice(0, 40)}" is not a field.`);
+        if (field === undefined) {
+          if (item !== null && typeof item === "object") {
+            return fail(
+              "invalid-prop",
+              `"${key.slice(0, 40)}" holds ${kind(item)}: a record is flat.`,
+            );
+          }
+          const checked =
+            item === null || typeof item === "boolean"
+              ? { value: item }
+              : checkValue(
+                  item,
+                  typeof item === "number" ? { type: "number" } : { type: "string" },
+                  catalog,
+                  `${path}.${key}`,
+                  nodeId,
+                );
+          if ("error" in checked) return checked;
+          if ("value" in checked) defineOwn(out, key, checked.value);
+          continue;
+        }
+        if (item === null) continue;
+        const checked = checkValue(item, field, catalog, `${path}.${key}`, nodeId);
+        if ("error" in checked) return checked;
+        if ("value" in checked) defineOwn(out, key, checked.value);
       }
       return { value: out };
     }

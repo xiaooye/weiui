@@ -7,6 +7,9 @@ import { extendedCatalog, OPT_IN_COMPONENTS } from "../extended";
 import type { GenDocumentInput, GenNodeInput, JsonObject } from "../format";
 import { GenUI } from "../react";
 import { adapters } from "../react/adapters";
+import { chartAdapters, chartComponents } from "../react/chart";
+import { dataTableAdapters, dataTableComponents } from "../react/data-table";
+import { editorAdapters, editorComponents } from "../react/editor";
 import { extendedAdapters, extendedComponents } from "../react/extended";
 import { standardComponents } from "../react/standard";
 
@@ -20,9 +23,16 @@ afterEach(cleanup);
 const catalog = createCatalog({
   extend: extendedCatalog,
   components: [...DEFAULT_COMPONENTS, ...Object.keys(OPT_IN_COMPONENTS)],
+  preview: true,
   actions: { go: { description: "Go there." }, pick: { description: "Pick it." } },
 });
-const components = { ...standardComponents, ...extendedComponents };
+const components = {
+  ...standardComponents,
+  ...extendedComponents,
+  ...editorComponents,
+  ...dataTableComponents,
+  ...chartComponents,
+};
 
 const doc = (nodes: GenNodeInput[], data?: JsonObject): GenDocumentInput => ({
   version: 1,
@@ -55,7 +65,12 @@ const drawn = (id: string) => document.querySelector(`[data-genui-node="${id}"]`
 describe("opt-in components", () => {
   it("draws every component of the opt-in catalog with the standard and extended maps", () => {
     for (const name of catalog.components.keys()) {
-      const adapter = adapters[name] ?? extendedAdapters[name];
+      const adapter =
+        adapters[name] ??
+        extendedAdapters[name] ??
+        editorAdapters[name] ??
+        dataTableAdapters[name] ??
+        chartAdapters[name];
       expect(adapter, name).toBeDefined();
       for (const uses of adapter?.uses ?? []) expect(components[uses], uses).toBeDefined();
     }

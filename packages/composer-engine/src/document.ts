@@ -45,6 +45,8 @@ function initial(field: Field, id: string, name: string): Value {
   const { type } = field;
   if (type.type === "boolean") return false;
   if (type.type === "array") return [];
+  // A record is what a list holds (rows, columns), never a field of its own.
+  if (type.type === "record") throw new Error(`${name}.${field.key}: a record outside a list`);
   if (type.type === "dateOrRange") return "2026-01-01";
   if (type.enum?.[0] !== undefined) return type.enum[0];
   if (type.type !== "string") return type.minimum ?? 0;

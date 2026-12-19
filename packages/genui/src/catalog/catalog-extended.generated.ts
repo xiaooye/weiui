@@ -1726,5 +1726,1425 @@ export const extendedCatalogData: CatalogData = {
       slots: {},
       events: ["press"],
     },
+    {
+      name: "Form",
+      component: "Form",
+      status: "preview",
+      kind: "layout",
+      description:
+        "A form that checks its controls before it submits: give it an `on.submit` action; its handler gets the controls' values by `name`. A Field with a control's `name` shows that control's error.",
+      props: {
+        nativeConstraints: {
+          type: {
+            type: "boolean",
+          },
+          description: "Also check the platform's constraints (`required`, `pattern`, `type` …).",
+          source: "spec",
+        },
+        firstCheck: {
+          type: {
+            type: "string",
+            enum: ["submit", "blur"],
+          },
+          description: "When a field is first checked.",
+          source: "spec",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: ["submit"],
+      optIn: {
+        risk: "it shows each invalid control's error and an error summary in the document, and its submit runs the host's action with what the person entered",
+      },
+    },
+    {
+      name: "PromptInput",
+      component: "PromptInput",
+      status: "preview",
+      kind: "control",
+      description:
+        "A box the person writes a prompt in and sends: give it an `on.submit` action; its handler gets `value`, the text sent.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The textarea's accessible name.",
+          source: "spec",
+        },
+        submitKey: {
+          type: {
+            type: "string",
+            enum: ["enter", "mod-enter"],
+          },
+          source: "spec",
+        },
+        minRows: {
+          type: {
+            type: "number",
+          },
+          source: "spec",
+        },
+        maxRows: {
+          type: {
+            type: "number",
+          },
+          source: "spec",
+        },
+        maxLength: {
+          type: {
+            type: "number",
+          },
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Nothing can be typed or sent; the text stays readable and focusable.",
+          source: "spec",
+        },
+        clearOnSubmit: {
+          type: {
+            type: "boolean",
+          },
+          description: "The text is emptied once it is sent.",
+          source: "spec",
+        },
+        name: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "submit"],
+      optIn: {
+        risk: "it sends text the person typed to the host's action, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "PromptSuggestions",
+      component: "PromptSuggestions",
+      status: "preview",
+      kind: "action",
+      description: "Prompts the person can pick: give each item an `on.press` action.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The group's accessible name.",
+          source: "spec",
+        },
+      },
+      children: "nodes",
+      accepts: ["PromptSuggestions.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "each pick runs the host's action as if the person had typed it, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "PromptSuggestions.item",
+      component: "PromptSuggestions",
+      part: "item",
+      status: "preview",
+      kind: "part",
+      description: "One suggestion: `label` shows; give it an `on.press` action.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The group's accessible name.",
+          required: true,
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "PromptSuggestions",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "PromptAttachments",
+      component: "PromptAttachments",
+      status: "preview",
+      kind: "control",
+      description:
+        "A button to attach files, and the list of those attached. A document cannot read them: `change` only says that the list changed.",
+      props: {
+        accept: {
+          type: {
+            type: "string",
+          },
+          description: "Comma-separated MIME types (`image/*`) or extensions (`.pdf`).",
+          source: "spec",
+        },
+        maxSize: {
+          type: {
+            type: "number",
+          },
+          description: "The largest a file may be, in bytes.",
+          source: "spec",
+        },
+        maxFiles: {
+          type: {
+            type: "number",
+          },
+          description: "The most files the prompt may hold.",
+          source: "spec",
+        },
+        multiple: {
+          type: {
+            type: "boolean",
+          },
+          description: "Several files at once; without, the prompt holds one.",
+          source: "spec",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "files never come from a document: it asks the person for files from their device, which only the host's own handler should receive",
+      },
+    },
+    {
+      name: "MessageList",
+      component: "MessageList",
+      status: "preview",
+      kind: "layout",
+      description: "A conversation: its Message children in order, newest last.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The list's name.",
+          source: "spec",
+        },
+        total: {
+          type: {
+            type: "number",
+          },
+          description: "How many messages the whole conversation has, when known.",
+          source: "spec",
+        },
+        stickThreshold: {
+          type: {
+            type: "number",
+          },
+          description: "How close to the end, in pixels, still counts as at the end.",
+          source: "spec",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["status", "sentences", "complete"],
+          },
+          description: "How much of a response is spoken (§4.2).",
+          source: "spec",
+        },
+        jumpToLatest: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `jumpToLatest` slot.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Message"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a conversation that announces new messages to assistive technology, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "Message",
+      component: "Message",
+      status: "preview",
+      kind: "layout",
+      description: "One message of a conversation, by `role`: its content is its children.",
+      props: {
+        role: {
+          type: {
+            type: "string",
+            enum: ["user", "assistant", "system", "tool"],
+          },
+          required: true,
+          source: "spec",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["pending", "streaming", "complete", "error", "stopped"],
+          },
+          source: "spec",
+        },
+        authorName: {
+          type: {
+            type: "string",
+          },
+          description: "The author's name; `message.author.<role>` when absent.",
+          source: "spec",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["status", "sentences", "complete"],
+          },
+          description: "The list's announce mode (§4.2).",
+          source: "spec",
+        },
+      },
+      children: "nodes",
+      accepts: ["@flow"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a message shown as the user's, the assistant's or the system's, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "StreamingText",
+      component: "StreamingText",
+      status: "preview",
+      kind: "content",
+      description: "A response's text, as plain text or Markdown when `markdown` is true.",
+      props: {
+        markdown: {
+          type: {
+            type: "boolean",
+          },
+          description: "`false` renders literal text in paragraphs (a user's message).",
+          source: "spec",
+        },
+        headingOffset: {
+          type: {
+            type: "number",
+          },
+          description: "Added to a Markdown heading's level: `#` renders `h3`, capped at `h6`.",
+          source: "spec",
+        },
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_blank", "_self"],
+          },
+          source: "spec",
+        },
+        linkHost: {
+          type: {
+            type: "string",
+            enum: ["mismatch", "always", "never"],
+          },
+          description: "When a link's host is shown after it.",
+          source: "spec",
+        },
+        text: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The text so far: a text that extends the last one is appended (only the open end is parsed again); any other starts over.",
+          source: "runtime",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["status", "sentences", "complete", "off"],
+          },
+          description: 'How much is spoken; `"off"` for text never announced (reasoning).',
+          source: "spec",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "it renders Markdown the model wrote: its links pass the component's own link check, not the host's, and its images never load, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "CodeBlock",
+      component: "CodeBlock",
+      status: "preview",
+      kind: "content",
+      description: "A block of code with its language, a copy button and a wrap toggle.",
+      props: {
+        code: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "spec",
+        },
+        language: {
+          type: {
+            type: "string",
+          },
+          description: "Kept only when it matches `[A-Za-z0-9+#._-]{1,32}`.",
+          source: "spec",
+        },
+        defaultWrap: {
+          type: {
+            type: "boolean",
+          },
+          description: "The wrap at first, while it holds its own state.",
+          source: "spec",
+        },
+        copiedDuration: {
+          type: {
+            type: "number",
+          },
+          description: 'How long Copy says "Copied", in milliseconds.',
+          source: "spec",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "its copy button writes the code to the person's clipboard, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "Reasoning",
+      component: "Reasoning",
+      status: "preview",
+      kind: "layout",
+      description: "The model's reasoning, in a section that opens: its text is its children.",
+      props: {
+        duration: {
+          type: {
+            type: "number",
+          },
+          description:
+            "How long it took, in milliseconds, once known (`ReasoningPart.durationMs`).",
+          source: "spec",
+        },
+        redacted: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the provider withheld some of it.",
+          source: "spec",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "text-or-nodes",
+      accepts: ["@inline", "StreamingText"],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "text shown as the model's own reasoning, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "ToolCall",
+      component: "ToolCall",
+      status: "preview",
+      kind: "content",
+      description:
+        "A call the model made to a tool, by `name` and `status`, in a section that opens; `approval` holds what approves it.",
+      props: {
+        name: {
+          type: {
+            type: "string",
+          },
+          description: "The tool's machine name.",
+          required: true,
+          source: "spec",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Its human name, shown instead of `name`.",
+          source: "spec",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["pending", "running", "awaiting-approval", "succeeded", "failed", "denied"],
+          },
+          required: true,
+          source: "spec",
+        },
+        inputSummary: {
+          type: {
+            type: "string",
+          },
+          description: "A one-line summary of `input`; derived from it when absent.",
+          source: "spec",
+        },
+        error: {
+          type: {
+            type: "string",
+          },
+          description: "What went wrong, for a failed call.",
+          source: "spec",
+        },
+        maxChars: {
+          type: {
+            type: "number",
+          },
+          description: 'Characters of input or output shown before "Show all".',
+          source: "spec",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "none",
+      accepts: [],
+      slots: {
+        approval: ["Confirmation", "Button", "ButtonGroup"],
+      },
+      events: ["change"],
+      optIn: {
+        risk: "a tool call shown as having run, with the status the document gives it, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "Confirmation",
+      component: "Confirmation",
+      status: "preview",
+      kind: "content",
+      description:
+        "Asks the person to approve or deny something: give Confirmation.approve and Confirmation.deny each an `on.press` action; bind `status` to show the outcome.",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "spec",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        destructive: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether the action cannot be undone: a warning, a danger Approve, Deny always first.",
+          source: "spec",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["pending", "approved", "denied", "edited"],
+          },
+          description: "The owner's: the choice once it has acted on it.",
+          required: true,
+          source: "spec",
+        },
+        approveLabel: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        denyLabel: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        editLabel: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        announce: {
+          type: {
+            type: "boolean",
+          },
+          description: 'Whether it says "Approval needed: …" and the decision.',
+          source: "spec",
+        },
+        details: {
+          type: {
+            type: "string",
+          },
+          description: "The content of its `details` slot.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["Confirmation.edit", "Confirmation.deny", "Confirmation.approve"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "it asks the person to approve something on the host's behalf, and each answer runs the host's action, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "Confirmation.approve",
+      component: "Confirmation",
+      part: "approve",
+      status: "preview",
+      kind: "part",
+      description: "Approving: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Confirmation.deny",
+      component: "Confirmation",
+      part: "deny",
+      status: "preview",
+      kind: "part",
+      description: "Denying: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "Confirmation.edit",
+      component: "Confirmation",
+      part: "edit",
+      status: "preview",
+      kind: "part",
+      description: "Editing before approving, shown when present: give it an `on.press` action.",
+      props: {},
+      children: "none",
+      accepts: [],
+      parent: "Confirmation",
+      slots: {},
+      events: ["press"],
+    },
+    {
+      name: "ResponseError",
+      component: "ResponseError",
+      status: "preview",
+      kind: "content",
+      description:
+        "A response that failed: what went wrong and, when `retryable`, a Retry button (give it an `on.press` action).",
+      props: {
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        message: {
+          type: {
+            type: "string",
+          },
+          source: "spec",
+        },
+        details: {
+          type: {
+            type: "string",
+          },
+          description: "Technical details, shown as text behind a disclosure.",
+          source: "spec",
+        },
+        retryable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether Retry is offered.",
+          source: "spec",
+        },
+        retrying: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether a retry is under way (the owner's).",
+          source: "spec",
+        },
+        announce: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether it announces itself, assertively, when it appears.",
+          source: "spec",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5, 6],
+          },
+          description: "The heading's level.",
+          source: "runtime",
+        },
+        open: {
+          type: {
+            type: "boolean",
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "open",
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "press"],
+      optIn: {
+        risk: "an error that announces itself to assistive technology, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "WorkingStatus",
+      component: "WorkingStatus",
+      status: "preview",
+      kind: "content",
+      description: "Says the model is working while `active`.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "What it is doing.",
+          source: "spec",
+        },
+        active: {
+          type: {
+            type: "boolean",
+          },
+          source: "spec",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a status that announces itself to assistive technology, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "TaskList",
+      component: "TaskList",
+      status: "preview",
+      kind: "content",
+      description: "The model's plan: tasks with their status, each with its subtasks.",
+      props: {
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "The heading.",
+          source: "spec",
+        },
+        announce: {
+          type: {
+            type: "string",
+            enum: ["failures", "all", "none"],
+          },
+          description: "What is said: failures and the end, also each task done, or nothing.",
+          source: "spec",
+        },
+        headingLevel: {
+          type: {
+            type: "number",
+            enum: [2, 3, 4, 5, 6],
+          },
+          description: "The heading's level.",
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["TaskList.item"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "progress shown as the model's own, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "TaskList.item",
+      component: "TaskList",
+      part: "item",
+      status: "preview",
+      kind: "part",
+      description: "One task; its item children are its subtasks.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        status: {
+          type: {
+            type: "string",
+            enum: ["done", "pending", "failed", "in-progress"],
+          },
+          required: true,
+          source: "runtime",
+        },
+        detail: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "nodes",
+      accepts: ["TaskList.item"],
+      parent: "TaskList",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Citations",
+      component: "Citations",
+      status: "preview",
+      kind: "content",
+      description: "The numbered list of the sources a response cites.",
+      props: {
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_blank", "_self"],
+          },
+          source: "spec",
+        },
+      },
+      children: "nodes",
+      accepts: ["Citations.source"],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "links to sources, each opening the page it names, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "Citations.source",
+      component: "Citations",
+      part: "source",
+      status: "preview",
+      kind: "part",
+      description: "One source: a `url` or a `title`, at least.",
+      props: {
+        sourceId: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        kind: {
+          type: {
+            type: "string",
+            enum: ["file", "web", "artifact"],
+          },
+          source: "runtime",
+        },
+        url: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description: "One of `url` and `title` is required.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        snippet: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        mediaType: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "Citations",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "SourceCard",
+      component: "SourceCard",
+      status: "preview",
+      kind: "content",
+      description:
+        "One source as a card: a `url` or a `title`, at least; a link when it has a url.",
+      props: {
+        linkTarget: {
+          type: {
+            type: "string",
+            enum: ["_blank", "_self"],
+          },
+          source: "spec",
+        },
+        kind: {
+          type: {
+            type: "string",
+            enum: ["file", "web", "artifact"],
+          },
+          source: "runtime",
+        },
+        url: {
+          type: {
+            type: "string",
+            format: "url",
+          },
+          description: "One of `url` and `title` is required.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        snippet: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+        mediaType: {
+          type: {
+            type: "string",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "a link to the page it names, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "MessageFeedback",
+      component: "MessageFeedback",
+      status: "preview",
+      kind: "control",
+      description:
+        "Thumbs up or down on a response, with reasons and a comment: give it an `on.submit` action; its handler gets `value`, `reasons` and `comment`.",
+      props: {
+        askReasonFor: {
+          type: {
+            type: "string",
+            enum: ["down", "both", "none"],
+          },
+          description: "Which value asks for a reason.",
+          source: "spec",
+        },
+        comment: {
+          type: {
+            type: "boolean",
+          },
+          description: "Whether the form has a comment field.",
+          source: "spec",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description: "Accessible name, when no Field.label names it.",
+          source: "runtime",
+        },
+        value: {
+          type: {
+            type: "string",
+            enum: ["up", "down"],
+          },
+          description: "Its state; bind it to data to read and keep what the user sets.",
+          source: "spec",
+        },
+      },
+      state: "value",
+      children: "nodes",
+      accepts: ["MessageFeedback.reason"],
+      slots: {},
+      events: ["change", "submit"],
+      optIn: {
+        risk: "it sends the person's rating and comment to the host's action, and could pass for the host's own assistant interface",
+      },
+    },
+    {
+      name: "MessageFeedback.reason",
+      component: "MessageFeedback",
+      part: "reason",
+      status: "preview",
+      kind: "part",
+      description: "One reason the person may give.",
+      props: {
+        value: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          required: true,
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      parent: "MessageFeedback",
+      slots: {},
+      events: [],
+    },
+    {
+      name: "Editor",
+      component: "Editor",
+      status: "ecosystem",
+      kind: "control",
+      description:
+        "Rich text the person writes, with a toolbar. A document cannot read it: `change` only says that it changed.",
+      props: {
+        defaultValue: {
+          type: {
+            type: "string",
+          },
+          description: "Uncontrolled initial HTML content.",
+          source: "runtime",
+        },
+        placeholder: {
+          type: {
+            type: "string",
+          },
+          description: "Text shown when the editor is empty.",
+          source: "runtime",
+        },
+        disabled: {
+          type: {
+            type: "boolean",
+          },
+          description: "Disables editing and dims the editor.",
+          source: "runtime",
+        },
+        label: {
+          type: {
+            type: "string",
+          },
+          description:
+            "The editor's accessible name: of the group around it and of the editable area itself.",
+          source: "runtime",
+        },
+        toolbar: {
+          type: {
+            type: "string",
+            enum: ["default", "minimal"],
+          },
+          description: 'Toolbar configuration: item list, `"default"`, or `"minimal"`.',
+          source: "runtime",
+        },
+        bubbleMenu: {
+          type: {
+            type: "boolean",
+          },
+          description: "Show a floating toolbar above selected text.",
+          source: "runtime",
+        },
+        codeHighlighting: {
+          type: {
+            type: "boolean",
+          },
+          description: "Syntax-highlight code blocks with lowlight.",
+          source: "runtime",
+        },
+        showCount: {
+          type: {
+            type: "boolean",
+          },
+          description: "Show character / word count below the editor.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change"],
+      optIn: {
+        risk: "React only, from @weiui/genui/react/editor: it brings Tiptap into the host's bundle, and the person's text reaches no action",
+      },
+      reactOnly: true,
+    },
+    {
+      name: "DataTable",
+      component: "DataTable",
+      status: "ecosystem",
+      kind: "content",
+      description:
+        "A table of `data`, rows that are flat records (text, numbers, true or false, or null), with its `columns`: each names its row key by `accessorKey` and its heading by `header`, and a cell shows its value as text. The person sorts, searches and pages it: `change` says that they did; a row's `press` gets the row as its values.",
+      props: {
+        data: {
+          type: {
+            type: "array",
+            items: {
+              type: "record",
+            },
+            maxItems: 1000,
+          },
+          description: "Array of row objects rendered into the table.",
+          required: true,
+          source: "runtime",
+        },
+        columns: {
+          type: {
+            type: "array",
+            maxItems: 50,
+            items: {
+              type: "record",
+              fields: {
+                accessorKey: {
+                  type: "string",
+                },
+                header: {
+                  type: "string",
+                },
+                enableSorting: {
+                  type: "boolean",
+                },
+                enableHiding: {
+                  type: "boolean",
+                },
+                enableColumnFilter: {
+                  type: "boolean",
+                },
+                enableResizing: {
+                  type: "boolean",
+                },
+                size: {
+                  type: "integer",
+                  minimum: 40,
+                  maximum: 800,
+                },
+              },
+              required: ["accessorKey"],
+            },
+          },
+          description:
+            "TanStack Table column definitions (with `accessorKey` / `header` / optional `cell`).",
+          required: true,
+          source: "runtime",
+        },
+        searchable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Renders a global search input above the table.",
+          source: "runtime",
+        },
+        searchPlaceholder: {
+          type: {
+            type: "string",
+          },
+          description: "Placeholder for the global search input.",
+          source: "runtime",
+        },
+        selectable: {
+          type: {
+            type: "boolean",
+          },
+          description: "Renders a checkbox column and enables row selection.",
+          source: "runtime",
+        },
+        pageSize: {
+          type: {
+            type: "integer",
+            minimum: 1,
+            maximum: 100,
+          },
+          description: "Rows per page for paginated mode.",
+          source: "runtime",
+        },
+        pageSizeOptions: {
+          type: {
+            type: "array",
+            items: {
+              type: "integer",
+              minimum: 1,
+              maximum: 100,
+            },
+            maxItems: 8,
+          },
+          description: "Page-size options shown in the footer picker.",
+          source: "runtime",
+        },
+        emptyText: {
+          type: {
+            type: "string",
+          },
+          description: "Content shown when there are no rows.",
+          source: "runtime",
+        },
+        density: {
+          type: {
+            type: "string",
+            enum: ["comfortable", "dense"],
+          },
+          description: "Row density.",
+          source: "runtime",
+        },
+        stickyHeader: {
+          type: {
+            type: "boolean",
+          },
+          description: "Sticky table header on scroll.",
+          source: "runtime",
+        },
+        enableColumnResizing: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column resizing (drag handle on header).",
+          source: "runtime",
+        },
+        enableColumnPinning: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column pinning (via column.meta.pinned or state).",
+          source: "runtime",
+        },
+        enableColumnVisibility: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable column visibility toggle menu.",
+          source: "runtime",
+        },
+        enableColumnFilters: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable per-column filter row.",
+          source: "runtime",
+        },
+        virtualize: {
+          type: {
+            type: "boolean",
+          },
+          description: "Enable row virtualization (non-paginated mode).",
+          source: "runtime",
+        },
+        estimatedRowHeight: {
+          type: {
+            type: "integer",
+            minimum: 24,
+            maximum: 200,
+          },
+          description: "Estimated row height in px (used only when `virtualize`).",
+          source: "runtime",
+        },
+        virtualHeight: {
+          type: {
+            type: "integer",
+            minimum: 120,
+            maximum: 1200,
+          },
+          description: "Visible viewport height for virtualized mode.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: ["change", "press"],
+      optIn: {
+        risk: "React only, from @weiui/genui/react/data-table: it brings TanStack Table into the host's bundle, and shows rows the document or its data gives as records the person can sort, search and select",
+      },
+      reactOnly: true,
+    },
+    {
+      name: "Chart",
+      component: "Chart",
+      status: "ecosystem",
+      kind: "content",
+      description:
+        "A chart of `data`, rows that are flat records (text, numbers, true or false, or null): `kind` picks it; each of `dataKeys` is a series, `xKey` the row key of its categories. A pie or donut draws the first of `dataKeys`, one slice per row named by `xKey`; a radar chart's axes are `xKey`.",
+      props: {
+        kind: {
+          type: {
+            type: "string",
+            enum: ["bar", "line", "area", "pie", "donut", "radar"],
+          },
+          description: "Which chart draws the data.",
+          required: true,
+          source: "adapter",
+        },
+        data: {
+          type: {
+            type: "array",
+            items: {
+              type: "record",
+            },
+            maxItems: 500,
+          },
+          description:
+            "Array of data rows; each row is a record keyed by `xKey` plus each `dataKeys` entry.",
+          required: true,
+          source: "runtime",
+        },
+        dataKeys: {
+          type: {
+            type: "array",
+            items: {
+              type: "string",
+            },
+          },
+          description: "Keys within each row used as series (one line/bar/area per key).",
+          required: true,
+          source: "runtime",
+        },
+        xKey: {
+          type: {
+            type: "string",
+          },
+          description: "Key within each row used for the x-axis category.",
+          source: "runtime",
+        },
+        title: {
+          type: {
+            type: "string",
+          },
+          description: "Chart title rendered above the plot and used as `aria-label` fallback.",
+          source: "runtime",
+        },
+        description: {
+          type: {
+            type: "string",
+          },
+          description: "Secondary description rendered under the title.",
+          source: "runtime",
+        },
+        height: {
+          type: {
+            type: "integer",
+            minimum: 120,
+            maximum: 800,
+          },
+          description: "Plot height in pixels.",
+          source: "runtime",
+        },
+        stacked: {
+          type: {
+            type: "boolean",
+          },
+          description: "When true, stacks all series under a shared `stackId`.",
+          source: "runtime",
+        },
+        showBrush: {
+          type: {
+            type: "boolean",
+          },
+          description: "Render a Recharts Brush under the plot for zoom / pan.",
+          source: "runtime",
+        },
+        emptyState: {
+          type: {
+            type: "string",
+          },
+          description: "Node rendered when `data` is empty.",
+          source: "runtime",
+        },
+      },
+      children: "none",
+      accepts: [],
+      slots: {},
+      events: [],
+      optIn: {
+        risk: "React only, from @weiui/genui/react/chart: it brings Recharts into the host's bundle, and draws whatever numbers the document or its data gives as a figure the host's own could be taken for",
+      },
+      reactOnly: true,
+    },
   ],
 };

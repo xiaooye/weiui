@@ -12,7 +12,7 @@
 import { LINK_REL } from "@weiui/core/ai";
 import type { ComponentType, ReactNode } from "react";
 import { fromLocalDate, isDateRange, toLocalDate } from "../dates";
-import type { GenEvent, GenNode, JsonValue } from "../format";
+import type { GenEvent, GenNode, JsonObject, JsonValue } from "../format";
 import type { CollectedItem } from "../instances";
 
 /**
@@ -43,7 +43,8 @@ export interface AdapterProps {
   readonly state: NodeState | undefined;
   readonly children: ReactNode;
   readonly slots: Readonly<Record<string, ReactNode>>;
-  readonly fire: (event: GenEvent) => void;
+  /** Fires an event of this node; a component that `submits` gives the values it submits. */
+  readonly fire: (event: GenEvent, values?: JsonObject) => void;
   /** The components this adapter `uses`, all present. */
   readonly C: Readonly<ComponentMap>;
   /** Attributes for the outermost element: `data-genui-node`, `data-genui-instance`, `aria-invalid`. */
@@ -60,6 +61,12 @@ export interface AdapterProps {
   readonly contentOf: (item: CollectedItem) => ReactNode;
   /** Fires an event of a collected item's own node (a menu item's `press`). */
   readonly fireItem: (item: CollectedItem, event: GenEvent) => void;
+  /**
+   * For a component that is itself the form (Form): checks the controls inside as the form GenUI
+   * wraps a node in does, marks the invalid ones, and gives the values to submit, or each invalid
+   * control's error by its `name` (its id when it has none).
+   */
+  readonly checkForm: () => FormCheck;
   /**
    * The one child node of a part whose children are one node (an overlay's trigger), as the
    * element its component's `asChild` merges props onto: they reach the child node's own element.
@@ -80,6 +87,11 @@ export interface AdapterProps {
   readonly container: HTMLElement | null | undefined;
 }
 
+/** What GenUI's form check found: the values to submit, or the errors that stop it. */
+export type FormCheck =
+  | { readonly values: JsonObject }
+  | { readonly errors: readonly { readonly name: string; readonly message: string }[] };
+
 export interface Adapter {
   readonly uses: readonly string[];
   /**
@@ -88,6 +100,11 @@ export interface Adapter {
    */
   readonly collects?: readonly string[];
   readonly render: ComponentType<AdapterProps>;
+  /**
+   * The component submits by itself (a prompt box, a feedback form): its adapter fires `submit`
+   * with the values it submits, and its node is not wrapped in a form of GenUI's.
+   */
+  readonly submits?: true;
 }
 
 export const omit = (props: Readonly<Record<string, JsonValue>>, ...names: string[]) => {
@@ -100,6 +117,15 @@ const list = (value: JsonValue | undefined): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 
 const text = (value: JsonValue | undefined): string => (typeof value === "string" ? value : "");
+
+/** A records prop's rows (a table's, a chart's): the validated list, each a flat object. */
+export const records = (value: JsonValue | undefined): JsonObject[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (item): item is JsonObject =>
+          typeof item === "object" && item !== null && !Array.isArray(item),
+      )
+    : [];
 
 /** A part the component takes as data: its owner renders it. */
 export const collected: Adapter = { uses: [], render: () => null };

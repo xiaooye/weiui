@@ -31,8 +31,11 @@ export type ReactPropShape =
   /** `ReactNode`: a document gives it text. */
   | { readonly kind: "node" }
   | { readonly kind: "function" }
-  /** An object, a tuple, a mix of functions and values: no JSON form. */
-  | { readonly kind: "other"; readonly text: string };
+  /**
+   * An object, a tuple, a mix of functions and values: no JSON form. `records`: a list of objects,
+   * which a profile may narrow to a list of flat records (`{ type: "record" }` items).
+   */
+  | { readonly kind: "other"; readonly text: string; readonly records?: true };
 
 /** One prop of a React component's declared props. */
 export interface ReactProp {
@@ -193,6 +196,18 @@ export function isNarrowing(narrow: PropType, wide: PropType): boolean {
   if (wide.type === "array") {
     return narrow.type === "array" && isNarrowing(narrow.items, wide.items);
   }
+  if (wide.type === "record") {
+    if (narrow.type !== "record") return false;
+    if (wide.fields === undefined) return true;
+    const fields = wide.fields;
+    return (
+      narrow.fields !== undefined &&
+      Object.entries(narrow.fields).every(
+        ([key, field]) => Object.hasOwn(fields, key) && isNarrowing(field, fields[key] as PropType),
+      ) &&
+      (wide.required ?? []).every((key) => narrow.required?.includes(key))
+    );
+  }
   return narrow.type === wide.type;
 }
 
@@ -293,8 +308,15 @@ const ACCESSIBLE_NAME = "Accessible name, when no Field.label names it.";
 /** A part a profile marks `named`: its `label` is what assistive technology announces it by. */
 const OWN_NAME = "Its accessible name: what a screen reader announces it by.";
 
+/** What a declared list of objects admits: a list of any flat records, which a profile narrows. */
+const RECORDS: PropType = { type: "array", items: { type: "record" } };
+
 /** Props whose strings are URLs, by name, and the check each passes. */
-const FORMATS: Readonly<Record<string, "url" | "image">> = { href: "url", src: "image" };
+const FORMATS: Readonly<Record<string, "url" | "image">> = {
+  href: "url",
+  url: "url",
+  src: "image",
+};
 /** A string prop named like a URL must have a format: no URL reaches a component unchecked. */
 const URL_NAME = /(href|src|url|uri|action)$/i;
 
@@ -408,12 +430,35 @@ export function deriveProps(input: EntryInput): {
         skip(as, "a function");
         continue;
       }
-      if (prop.shape.kind === "other") {
+      // A list of objects is a list of flat records where a profile narrows it to one.
+      const records =
+        prop.shape.kind === "other" &&
+        prop.shape.records === true &&
+        Object.hasOwn(decisions.narrow ?? {}, as)
+          ? RECORDS
+          : undefined;
+      if (prop.shape.kind === "other" && records === undefined) {
         skip(as, `no JSON form (${prop.shape.text})`);
         continue;
       }
+      const item = decisions.narrow?.[as];
+      if (records !== undefined && item?.type === "array" && item.items.type === "record") {
+        const fields = item.items.fields;
+        if (fields !== undefined) {
+          skip(
+            `${as}[]`,
+            `only ${Object.keys(fields).join(", ")}: its other fields are functions or objects`,
+          );
+        }
+      }
       const alternatives: readonly PropType[] =
-        prop.shape.kind === "node" ? [{ type: "string" }] : prop.shape.alternatives;
+        records !== undefined
+          ? [records]
+          : prop.shape.kind === "node"
+            ? [{ type: "string" }]
+            : prop.shape.kind === "json"
+              ? prop.shape.alternatives
+              : [];
 
       const specified = ownerStateNames.includes(as) ? undefined : specType(spec, as, aliases);
       const narrow = Object.hasOwn(decisions.narrow ?? {}, as) ? decisions.narrow?.[as] : undefined;
@@ -512,7 +557,10 @@ export function deriveCatalog({
   for (const [name, profile] of Object.entries(profiles)) {
     const entry = registry.find((candidate) => candidate.name === name);
     if (entry === undefined) throw new Error(`${name}: not in the registry`);
-    if (entry.status === "ecosystem") throw new Error(`${name}: an ecosystem integration`);
+    // An ecosystem integration has only a React subpath: its profile says so.
+    if (entry.status === "ecosystem" && profile.reactOnly !== true) {
+      throw new Error(`${name}: an ecosystem integration, which only React draws (reactOnly)`);
+    }
     const spec = specOf(entry, specs);
     const slots = Object.keys(profile.slots ?? {});
 
@@ -563,6 +611,16 @@ export function deriveCatalog({
         source: "spec",
       };
     }
+    const own: Record<string, PropDef> = {};
+    for (const [prop, def] of Object.entries(profile.adapterProps ?? {})) {
+      if (Object.hasOwn(props, prop)) throw new Error(`${name}.${prop}: the component declares it`);
+      own[prop] = {
+        type: def.type,
+        description: def.description,
+        ...(def.required === true ? { required: true as const } : {}),
+        source: "adapter",
+      };
+    }
 
     const partEntries: CatalogComponentData[] = [];
     const exposed = new Set(Object.keys(profile.parts ?? {}));
@@ -573,7 +631,7 @@ export function deriveCatalog({
         name: partName,
         component: name,
         part,
-        status: entry.status as "stable" | "preview",
+        status: entry.status,
         kind: "part",
         description: partProfile.description,
         props: deriveProps({
@@ -623,10 +681,10 @@ export function deriveCatalog({
     const root: CatalogComponentData = {
       name,
       component: name,
-      status: entry.status as "stable" | "preview",
+      status: entry.status,
       kind: profile.kind,
       description: profile.description,
-      props,
+      props: { ...own, ...props },
       ...(profile.state === undefined ? {} : { state: profile.state }),
       children: profile.children,
       accepts: [...(profile.accepts ?? [])],
@@ -661,13 +719,12 @@ export function deriveCatalog({
   return { data: { version: 1, components }, skipped };
 }
 
-/** Stable registry components neither profiled nor deliberately left out: each needs a decision. */
+/** Registry components neither profiled nor deliberately left out: each needs a decision. */
 export function undecidedComponents(
   registry: readonly ComponentRegistryEntry[],
   profiles: Readonly<Record<string, ComponentProfile>> = componentProfiles,
 ): string[] {
   return registry
-    .filter((entry) => entry.status === "stable")
     .map((entry) => entry.name)
     .filter((name) => profiles[name] === undefined && notExposed[name] === undefined);
 }

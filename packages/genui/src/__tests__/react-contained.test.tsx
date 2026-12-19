@@ -17,6 +17,7 @@ import { standardComponents } from "../react/standard";
 const catalog = createCatalog({
   extend: extendedCatalog,
   components: [...DEFAULT_COMPONENTS, ...Object.keys(OPT_IN_COMPONENTS)],
+  preview: true,
 });
 const components = { ...standardComponents, ...extendedComponents };
 

@@ -35,6 +35,18 @@
     "./react/extended": {
       "types": "./dist/react/extended.d.ts",
       "import": "./dist/react/extended.js"
+    },
+    "./react/editor": {
+      "types": "./dist/react/editor.d.ts",
+      "import": "./dist/react/editor.js"
+    },
+    "./react/data-table": {
+      "types": "./dist/react/data-table.d.ts",
+      "import": "./dist/react/data-table.js"
+    },
+    "./react/chart": {
+      "types": "./dist/react/chart.d.ts",
+      "import": "./dist/react/chart.js"
     }
   },
   "files": [

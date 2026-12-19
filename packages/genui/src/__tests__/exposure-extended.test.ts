@@ -28,6 +28,7 @@ const NAMES = [...GROUP_A, ...GROUP_B, ...GROUP_C];
 const catalog = createCatalog({
   extend: extendedCatalog,
   components: [...DEFAULT_COMPONENTS, ...Object.keys(OPT_IN_COMPONENTS)],
+  preview: true,
   actions: { go: { description: "Go there." }, pick: { description: "Pick it." } },
 });
 
@@ -315,10 +316,42 @@ describe("group C structure", () => {
   });
 });
 
+/** The AI components (preview), opted in like the rest: `react-ai.test.tsx` draws them. */
+const AI_NAMES = [
+  "Citations",
+  "CodeBlock",
+  "Confirmation",
+  "Message",
+  "MessageFeedback",
+  "MessageList",
+  "PromptAttachments",
+  "PromptInput",
+  "PromptSuggestions",
+  "Reasoning",
+  "ResponseError",
+  "SourceCard",
+  "StreamingText",
+  "TaskList",
+  "ToolCall",
+  "WorkingStatus",
+];
+
 describe("the whole opt-in catalog", () => {
   it("holds the overlays and every component named above, each with its risk", () => {
     expect(Object.keys(OPT_IN_COMPONENTS).sort()).toEqual(
-      ["Dialog", "Drawer", "Popover", "Tooltip", "Menu", ...NAMES].sort(),
+      [
+        "Dialog",
+        "Drawer",
+        "Popover",
+        "Tooltip",
+        "Menu",
+        ...NAMES,
+        ...AI_NAMES,
+        "Form",
+        "Editor",
+        "DataTable",
+        "Chart",
+      ].sort(),
     );
   });
 

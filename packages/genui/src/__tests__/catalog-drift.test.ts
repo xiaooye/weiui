@@ -50,7 +50,13 @@ function declarations(dir: string): string[] {
 
 const aliases = aliasesFromDeclarations(declarations(coreDist));
 const react = readReactProps({
-  entries: [join(reactSrc, "index.ts"), join(reactSrc, "ai-entry.ts")],
+  entries: [
+    join(reactSrc, "index.ts"),
+    join(reactSrc, "ai-entry.ts"),
+    join(reactSrc, "data-table-entry.ts"),
+    join(reactSrc, "chart-entry.ts"),
+    join(reactSrc, "editor-entry.ts"),
+  ],
   coreDist,
   names: reactExportsOf(),
 });
@@ -97,7 +103,7 @@ describe("catalog derivation", () => {
     );
   });
 
-  it("decides every stable component of the registry", () => {
+  it("decides every component of the registry", () => {
     expect(undecidedComponents(componentRegistry)).toEqual([]);
     for (const name of Object.keys(notExposed)) {
       expect(componentRegistry.some((entry) => entry.name === name)).toBe(true);
@@ -116,6 +122,11 @@ describe("catalog derivation", () => {
           (candidate) => candidate.name.toLowerCase() === entry?.name.toLowerCase(),
         ) ?? candidates[0];
       for (const [name, prop] of Object.entries(component.props)) {
+        // The adapter's own prop: no component declares it, its profile does.
+        if (prop.source === "adapter") {
+          expect(componentProfiles[component.component]?.adapterProps?.[name], name).toBeDefined();
+          continue;
+        }
         if (prop.source === "runtime") {
           const declared = [...react.values()].some((props) =>
             props.some((p) => p.name === name || (name === "label" && p.name === "aria-label")),

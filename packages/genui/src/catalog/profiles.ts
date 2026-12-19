@@ -80,6 +80,16 @@ export interface ComponentProfile extends PropDecisions {
   readonly optIn?: string;
   /** Only the React renderer draws it. */
   readonly reactOnly?: true;
+  /**
+   * Props no React export declares, which the adapter reads itself (Chart's `kind`, the chart
+   * export it draws), each with its type and what it does: listed before the derived ones.
+   */
+  readonly adapterProps?: Readonly<
+    Record<
+      string,
+      { readonly type: PropType; readonly description: string; readonly required?: true }
+    >
+  >;
 }
 
 const oneOf = (...values: string[]): PropType => ({ type: "string", enum: values });
@@ -129,6 +139,28 @@ const arrow: PartProfile = {
 };
 /** Where an anchored overlay sits beside its trigger. */
 const anchored = { offset: int(0, 32) };
+
+/** A document's content is settled: GenUI streams the document, not a component's text. */
+const settled = "a document gives settled content: GenUI streams the document itself";
+/** A time on the page's clock (`Date.now()`), which a document cannot know. */
+const pageClock = "a time on the page's clock, which a document does not know";
+const onTimer = "a timer that only a live process needs: a document shows a settled state";
+const hostLinks =
+  "the host's link policy (createCatalog's links) checks every URL a document gives";
+const focusMove = "focus is the person's: a document never moves it";
+/** The risk every AI component shares: it can pass for the host's own assistant interface. */
+const assistant = (what: string) =>
+  `${what}, and could pass for the host's own assistant interface`;
+
+/** A row's value: text, a number, true or false, or null. */
+const cellValue = "text, numbers, true or false, or null";
+/** Rows: a list of flat records, in the document or bound to data. */
+const rows = (maxItems: number): PropType => ({
+  type: "array",
+  items: { type: "record" },
+  maxItems,
+});
+const serverDriven = "the host's server drives it: a document's rows are all its rows";
 
 export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
   Stack: {
@@ -905,11 +937,335 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
       },
     },
   },
+  Form: {
+    kind: "layout",
+    description:
+      "A form that checks its controls before it submits: give it an `on.submit` action; its handler gets the controls' values by `name`. A Field with a control's `name` shows that control's error.",
+    optIn:
+      "it shows each invalid control's error and an error summary in the document, and its submit runs the host's action with what the person entered",
+    omit: {
+      schema: "GenUI checks the controls against the catalog: a document holds no validation code",
+    },
+    children: "nodes",
+    accepts: flow,
+    events: ["submit"],
+  },
+  // AI interface (preview): opt-in, each with what a host accepts by opening it.
+  PromptInput: {
+    kind: "control",
+    description:
+      "A box the person writes a prompt in and sends: give it an `on.submit` action; its handler gets `value`, the text sent.",
+    optIn: assistant("it sends text the person typed to the host's action"),
+    state: "value",
+    omit: {
+      streaming: "stopping a response is the host's own handler",
+      submitWhileStreaming: "stopping a response is the host's own handler",
+      attached: "attachments are the host's: a document attaches no files",
+      attachmentsPending: "attachments are the host's: a document attaches no files",
+    },
+    children: "none",
+    events: ["change", "submit"],
+  },
+  PromptSuggestions: {
+    kind: "action",
+    description: "Prompts the person can pick: give each item an `on.press` action.",
+    optIn: assistant("each pick runs the host's action as if the person had typed it"),
+    omit: {
+      items: itemsAreParts,
+      action: "it fills or sends a PromptInput's text: in a document each item runs its action",
+    },
+    children: "nodes",
+    parts: {
+      item: {
+        description: "One suggestion: `label` shows; give it an `on.press` action.",
+        react: "PromptSuggestions:items",
+        children: "none",
+        events: ["press"],
+      },
+    },
+  },
+  PromptAttachments: {
+    kind: "control",
+    description:
+      "A button to attach files, and the list of those attached. A document cannot read them: `change` only says that the list changed.",
+    optIn:
+      "files never come from a document: it asks the person for files from their device, which only the host's own handler should receive",
+    children: "none",
+    events: ["change"],
+  },
+  MessageList: {
+    kind: "layout",
+    description: "A conversation: its Message children in order, newest last.",
+    optIn: assistant("a conversation that announces new messages to assistive technology"),
+    omit: {
+      count: "the number of its Message children",
+      labelledBy: "ids in the page belong to the host",
+      moreHistory: "earlier messages load through the host's handler",
+      loadingHistory: "earlier messages load through the host's handler",
+      historyThreshold: "earlier messages load through the host's handler",
+    },
+    children: "nodes",
+    accepts: ["Message"],
+  },
+  Message: {
+    kind: "layout",
+    description: "One message of a conversation, by `role`: its content is its children.",
+    optIn: assistant("a message shown as the user's, the assistant's or the system's"),
+    omit: { index: "its place among its MessageList's children" },
+    children: "nodes",
+    accepts: flow,
+  },
+  StreamingText: {
+    kind: "content",
+    description: "A response's text, as plain text or Markdown when `markdown` is true.",
+    optIn: assistant(
+      "it renders Markdown the model wrote: its links pass the component's own link check, not the host's, and its images never load",
+    ),
+    omit: {
+      streaming: settled,
+      announceInterval: settled,
+      announcePause: settled,
+      allowedProtocols: hostLinks,
+    },
+    children: "none",
+  },
+  CodeBlock: {
+    kind: "content",
+    description: "A block of code with its language, a copy button and a wrap toggle.",
+    optIn: assistant("its copy button writes the code to the person's clipboard"),
+    omit: {
+      streaming: settled,
+      wrap: "the person toggles it: defaultWrap sets the first",
+    },
+    children: "none",
+  },
+  Reasoning: {
+    kind: "layout",
+    description: "The model's reasoning, in a section that opens: its text is its children.",
+    optIn: assistant("text shown as the model's own reasoning"),
+    state: "open",
+    omit: { streaming: settled, startedAt: pageClock },
+    children: "text-or-nodes",
+    accepts: ["@inline", "StreamingText"],
+    events: ["change"],
+  },
+  ToolCall: {
+    kind: "content",
+    description:
+      "A call the model made to a tool, by `name` and `status`, in a section that opens; `approval` holds what approves it.",
+    optIn: assistant("a tool call shown as having run, with the status the document gives it"),
+    state: "open",
+    slots: { approval: ["Confirmation", "Button", "ButtonGroup"] },
+    children: "none",
+    events: ["change"],
+  },
+  Confirmation: {
+    kind: "content",
+    description:
+      "Asks the person to approve or deny something: give Confirmation.approve and Confirmation.deny each an `on.press` action; bind `status` to show the outcome.",
+    optIn: assistant(
+      "it asks the person to approve something on the host's behalf, and each answer runs the host's action",
+    ),
+    omit: {
+      streaming: settled,
+      presentation: "a dialog leaves the generated region: a document's confirmation stays inline",
+      focusOnAppear: focusMove,
+      initialFocus: focusMove,
+    },
+    children: "nodes",
+    parts: {
+      approve: {
+        description: "Approving: give it an `on.press` action.",
+        react: [],
+        children: "none",
+        events: ["press"],
+      },
+      deny: {
+        description: "Denying: give it an `on.press` action.",
+        react: [],
+        children: "none",
+        events: ["press"],
+      },
+      edit: {
+        description: "Editing before approving, shown when present: give it an `on.press` action.",
+        react: [],
+        children: "none",
+        events: ["press"],
+      },
+    },
+  },
+  ResponseError: {
+    kind: "content",
+    description:
+      "A response that failed: what went wrong and, when `retryable`, a Retry button (give it an `on.press` action).",
+    optIn: assistant("an error that announces itself to assistive technology"),
+    state: "open",
+    children: "none",
+    events: ["change", "press"],
+  },
+  WorkingStatus: {
+    kind: "content",
+    description: "Says the model is working while `active`.",
+    optIn: assistant("a status that announces itself to assistive technology"),
+    omit: {
+      startedAt: pageClock,
+      showElapsed: "counts from startedAt, a time on the page's clock",
+      remindEvery: onTimer,
+      minLabelInterval: onTimer,
+    },
+    children: "none",
+  },
+  TaskList: {
+    kind: "content",
+    description: "The model's plan: tasks with their status, each with its subtasks.",
+    optIn: assistant("progress shown as the model's own"),
+    omit: { tasks: itemsAreParts },
+    children: "nodes",
+    parts: {
+      item: {
+        description: "One task; its item children are its subtasks.",
+        react: "TaskList:tasks",
+        rename: { id: "value" },
+        children: "nodes",
+        accepts: ["TaskList.item"],
+      },
+    },
+  },
+  Citations: {
+    kind: "content",
+    description: "The numbered list of the sources a response cites.",
+    optIn: assistant("links to sources, each opening the page it names"),
+    omit: { sources: itemsAreParts, allowedProtocols: hostLinks },
+    children: "nodes",
+    parts: {
+      source: {
+        description: "One source: a `url` or a `title`, at least.",
+        react: "Citations:sources",
+        omit: { type: "every item is a source" },
+        children: "none",
+      },
+    },
+  },
+  SourceCard: {
+    kind: "content",
+    description: "One source as a card: a `url` or a `title`, at least; a link when it has a url.",
+    optIn: assistant("a link to the page it names"),
+    react: ["SourceCard", "Citations:sources"],
+    omit: {
+      source: "its fields are the card's own props",
+      type: "it is a source",
+      sourceId: "a lone card is cited by no text",
+      icon: noIcons,
+      allowedProtocols: hostLinks,
+    },
+    children: "none",
+  },
+  MessageFeedback: {
+    kind: "control",
+    description:
+      "Thumbs up or down on a response, with reasons and a comment: give it an `on.submit` action; its handler gets `value`, `reasons` and `comment`.",
+    optIn: assistant("it sends the person's rating and comment to the host's action"),
+    state: "value",
+    omit: { reasons: "its reasons are its reason children", upIcon: noIcons, downIcon: noIcons },
+    children: "nodes",
+    parts: {
+      reason: {
+        description: "One reason the person may give.",
+        react: "MessageFeedback:reasons",
+        children: "none",
+      },
+    },
+    events: ["change", "submit"],
+  },
+
+  // Ecosystem integrations: React only, each on a subpath of its own.
+  Editor: {
+    kind: "control",
+    description:
+      "Rich text the person writes, with a toolbar. A document cannot read it: `change` only says that it changed.",
+    optIn:
+      "React only, from @weiui/genui/react/editor: it brings Tiptap into the host's bundle, and the person's text reaches no action",
+    reactOnly: true,
+    narrow: { toolbar: oneOf("default", "minimal") },
+    omit: { value: "the text is the person's: defaultValue sets the first" },
+    children: "none",
+    events: ["change"],
+  },
+  // Columns are TanStack's column definitions, of which a document gives the JSON fields: a cell
+  // shows its row's value as text; cell, header and footer renderers, accessor, sorting, filter
+  // and aggregation functions are code, and `meta` an object of the host's.
+  DataTable: {
+    kind: "content",
+    description: `A table of \`data\`, rows that are flat records (${cellValue}), with its \`columns\`: each names its row key by \`accessorKey\` and its heading by \`header\`, and a cell shows its value as text. The person sorts, searches and pages it: \`change\` says that they did; a row's \`press\` gets the row as its values.`,
+    optIn:
+      "React only, from @weiui/genui/react/data-table: it brings TanStack Table into the host's bundle, and shows rows the document or its data gives as records the person can sort, search and select",
+    reactOnly: true,
+    narrow: {
+      data: rows(1000),
+      columns: {
+        type: "array",
+        maxItems: 50,
+        items: {
+          type: "record",
+          fields: {
+            accessorKey: { type: "string" },
+            header: { type: "string" },
+            enableSorting: { type: "boolean" },
+            enableHiding: { type: "boolean" },
+            enableColumnFilter: { type: "boolean" },
+            enableResizing: { type: "boolean" },
+            size: int(40, 800),
+          },
+          required: ["accessorKey"],
+        },
+      },
+      pageSize: int(1, 100),
+      pageSizeOptions: { type: "array", items: int(1, 100), maxItems: 8 },
+      estimatedRowHeight: int(24, 200),
+      virtualHeight: int(120, 1200),
+    },
+    omit: {
+      manualPagination: serverDriven,
+      manualSorting: serverDriven,
+      manualFiltering: serverDriven,
+      rowCount: serverDriven,
+      loading: "a node's `loading` shows its loading state",
+      loadingText: "a node's `loading` shows its loading state",
+      enableExpanding: "an expanded row draws renderSubRow, a function",
+      "data-testid": "test ids belong to the host's tests",
+    },
+    children: "none",
+    events: ["change", "press"],
+  },
+  Chart: {
+    kind: "content",
+    description: `A chart of \`data\`, rows that are flat records (${cellValue}): \`kind\` picks it; each of \`dataKeys\` is a series, \`xKey\` the row key of its categories. A pie or donut draws the first of \`dataKeys\`, one slice per row named by \`xKey\`; a radar chart's axes are \`xKey\`.`,
+    optIn:
+      "React only, from @weiui/genui/react/chart: it brings Recharts into the host's bundle, and draws whatever numbers the document or its data gives as a figure the host's own could be taken for",
+    reactOnly: true,
+    react: "BarChart",
+    adapterProps: {
+      kind: {
+        type: oneOf("bar", "line", "area", "pie", "donut", "radar"),
+        description: "Which chart draws the data.",
+        required: true,
+      },
+    },
+    narrow: { data: rows(500), height: int(120, 800), stacked: { type: "boolean" } },
+    omit: {
+      colors: "the series take the theme's palette: a document sets no colors",
+      tooltip: "the chart draws its own tooltip",
+      legend: "the chart draws its own legend",
+    },
+    children: "none",
+  },
 };
 
 /**
- * Stable components the registry lists that the catalog does not map yet, each with its reason
- * (which becomes its `optIn` risk once it is mapped). The drift test fails on a stable component
- * that is in neither list: a new component is a decision.
+ * Registry components the catalog does not map, each with what blocks it. The drift test fails on
+ * a registry component that is in neither list: a new component is a decision.
  */
-export const notExposed: Readonly<Record<string, string>> = {};
+export const notExposed: Readonly<Record<string, string>> = {
+  PromptTrigger:
+    "it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
+};

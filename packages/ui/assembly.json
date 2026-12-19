@@ -10,8 +10,21 @@
         "@tiptap/extension-floating-menu"
       ]
     },
+    "genui/react/editor": {
+      "label": "rich-text editor in generated interfaces (Tiptap)",
+      "alsoNeeds": [
+        "@tiptap/pm",
+        "@tiptap/extension-bubble-menu",
+        "@tiptap/extension-floating-menu"
+      ]
+    },
     "react/chart": { "label": "charts (Recharts)", "alsoNeeds": [] },
-    "react/data-table": { "label": "data table (TanStack Table)", "alsoNeeds": [] }
+    "react/data-table": { "label": "data table (TanStack Table)", "alsoNeeds": [] },
+    "genui/react/chart": { "label": "charts in generated interfaces (Recharts)", "alsoNeeds": [] },
+    "genui/react/data-table": {
+      "label": "data table in generated interfaces (TanStack Table)",
+      "alsoNeeds": []
+    }
   },
   "copyWhole": ["css"],
   "companions": {

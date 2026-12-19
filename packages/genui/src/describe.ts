@@ -30,6 +30,15 @@ function typeText(type: PropType): string {
       return "bool";
     case "array":
       return `${typeText(type.items)}[]`;
+    case "record":
+      return type.fields === undefined
+        ? "{key: text|number|bool|null}"
+        : `{${Object.entries(type.fields)
+            .map(
+              ([key, field]) =>
+                `${key}${type.required?.includes(key) ? "" : "?"}: ${typeText(field)}`,
+            )
+            .join(", ")}}`;
     case "dateOrRange":
       return "date, or {start,end} in range mode";
   }

@@ -23,6 +23,16 @@ export type PropType =
   | { readonly type: "boolean" }
   | { readonly type: "array"; readonly items: PropType; readonly maxItems?: number }
   /**
+   * A flat record: an object whose values are text, numbers, true or false, or null (a table's
+   * row, a chart's datum), as a list's item. With `fields` it holds only those keys, each of its
+   * type, and the `required` ones always.
+   */
+  | {
+      readonly type: "record";
+      readonly fields?: Readonly<Record<string, PropType>>;
+      readonly required?: readonly string[];
+    }
+  /**
    * A date picker's value: one calendar date (`"2026-03-01"`), or a range of two
    * (`{ "start": "2026-03-01", "end": "2026-03-07" }`, start not after end), as its `mode` says.
    */
@@ -35,9 +45,10 @@ export interface PropDef {
   /**
    * `spec`: an option of the Core controller, its type from `@weiui/core/spec`. `runtime`: a prop
    * the specification does not hold (a visual variant, a label), its type read from the React
-   * component's declared prop types at catalog-generation time.
+   * component's declared prop types at catalog-generation time. `adapter`: a prop no component
+   * declares, which the adapter reads itself (Chart's `kind`, which picks the chart to draw).
    */
-  readonly source: "spec" | "runtime";
+  readonly source: "spec" | "runtime" | "adapter";
 }
 
 /** What a component's place in a layout is, for the `accepts` rules (`@flow`, `@inline`…). */
@@ -53,7 +64,8 @@ export interface CatalogComponentData {
   /** The registry's component: `Card` for `Card.header` too. */
   readonly component: string;
   readonly part?: string;
-  readonly status: "stable" | "preview";
+  /** `ecosystem`: an integration on a subpath of its own (`reactOnly`). */
+  readonly status: "stable" | "preview" | "ecosystem";
   readonly kind: ComponentKind;
   readonly description: string;
   readonly props: Readonly<Record<string, PropDef>>;

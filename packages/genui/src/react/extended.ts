@@ -8,6 +8,9 @@
  *     components={{ ...standardComponents, ...extendedComponents }}
  *     adapters={extendedAdapters}
  *   />
+ *
+ * Editor, an ecosystem integration, is not here: it has an entry of its own,
+ * `@weiui/genui/react/editor`, so that opting in to anything else never bundles Tiptap.
  */
 
 import {
@@ -35,6 +38,7 @@ import {
   DrawerContent,
   DrawerTrigger,
   FileUpload,
+  Form,
   InputOTP,
   Label,
   Menu,
@@ -66,7 +70,34 @@ import {
   TooltipTrigger,
   VisuallyHidden,
 } from "@weiui/react";
+import {
+  CitationSources,
+  Citations,
+  CodeBlock,
+  Confirmation,
+  Message,
+  MessageFeedback,
+  MessageList,
+  PromptAttachments,
+  PromptAttachmentsList,
+  PromptAttachmentsPick,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptSuggestions,
+  Reasoning,
+  ReasoningContent,
+  ReasoningTrigger,
+  ResponseError,
+  SourceCard,
+  StreamingText,
+  TaskList,
+  ToolCall,
+  WorkingStatus,
+} from "@weiui/react/ai";
 import type { Adapter, ReactComponents } from "./adapters";
+import { aiAdapters } from "./ai";
 import { hostAdapters } from "./host";
 import { layoutAdapters } from "./layout";
 import { navigationAdapters } from "./navigation";
@@ -76,6 +107,7 @@ import { overlayAdapters } from "./overlays";
 export const extendedComponents: ReactComponents = {
   CommandPalette,
   FileUpload,
+  Form,
   InputOTP,
   Toast,
   Toaster,
@@ -128,6 +160,30 @@ export const extendedComponents: ReactComponents = {
   TooltipProvider,
   TooltipTrigger,
   VisuallyHidden,
+  CitationSources,
+  Citations,
+  CodeBlock,
+  Confirmation,
+  Message,
+  MessageFeedback,
+  MessageList,
+  PromptAttachments,
+  PromptAttachmentsList,
+  PromptAttachmentsPick,
+  PromptInput,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptSuggestions,
+  Reasoning,
+  ReasoningContent,
+  ReasoningTrigger,
+  ResponseError,
+  SourceCard,
+  StreamingText,
+  TaskList,
+  ToolCall,
+  WorkingStatus,
 };
 
 /** The opt-in components' adapters, by catalog name: `<GenUI adapters>`. */
@@ -136,4 +192,5 @@ export const extendedAdapters: Readonly<Record<string, Adapter>> = {
   ...layoutAdapters,
   ...navigationAdapters,
   ...overlayAdapters,
+  ...aiAdapters,
 };

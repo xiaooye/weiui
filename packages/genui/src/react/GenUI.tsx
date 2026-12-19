@@ -71,7 +71,13 @@ import { anchorsOf, parseRef, type Scope, toPointer } from "../refs";
 import { type GenSource, staticSource } from "../stream";
 import { instanceText } from "../text";
 import { validateDocument } from "../validate";
-import { type Adapter, adapters, type ComponentMap, type ReactComponents } from "./adapters";
+import {
+  type Adapter,
+  adapters,
+  type ComponentMap,
+  type FormCheck,
+  type ReactComponents,
+} from "./adapters";
 
 export interface GenUIStrings {
   /** Announced when a stream starts drawing. */
@@ -88,6 +94,10 @@ export interface GenUIStrings {
   readonly error: string;
   /** Announced when a form will not submit: some of its fields need attention. */
   readonly invalid: string;
+  /** A field's error, in a component that is itself the form (Form): it needs a value. */
+  readonly fieldRequired: string;
+  /** A field's error, in a component that is itself the form (Form): its value is not one it takes. */
+  readonly fieldInvalid: string;
 }
 
 export const DEFAULT_GENUI_STRINGS: GenUIStrings = {
@@ -98,6 +108,8 @@ export const DEFAULT_GENUI_STRINGS: GenUIStrings = {
   loading: "Loading",
   error: "Something went wrong.",
   invalid: "Some fields need attention.",
+  fieldRequired: "Fill in this field.",
+  fieldInvalid: "Check this value.",
 };
 
 export interface GenUIProps {
@@ -694,6 +706,24 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       ))}
     </ScopeContext.Provider>
   );
+  // GenUI's own form check, for a component that is the form itself: the same collection and
+  // marks as the form GenUI wraps a node in, each invalid control's error by its name.
+  const checkForm = (): FormCheck => {
+    const instance = findInstance(context.plan.get().root, key);
+    if (instance === undefined) return { errors: [{ name: node.id, message: strings.invalid }] };
+    const collected = collectForm(instance, catalog);
+    if (collected.invalid.length === 0) {
+      marks.set(NO_MARKS);
+      return { values: collected.values };
+    }
+    marks.set(new Set(collected.invalid.map((control) => control.key)));
+    return {
+      errors: collected.invalid.map((control) => ({
+        name: control.name,
+        message: control.reason === "required" ? strings.fieldRequired : strings.fieldInvalid,
+      })),
+    };
+  };
   const only = entry.children === "node" ? node.children[0] : undefined;
   const Render = adapter.render;
   const rendered = (
@@ -711,6 +741,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
       items={items}
       contentOf={contentOf}
       fireItem={fireItem}
+      checkForm={checkForm}
       onlyChild={only === undefined ? undefined : <Handed node={only} />}
       handed={handed?.id === node.id ? handed.props : undefined}
       container={context.container}
@@ -719,7 +750,7 @@ function InstanceView({ node, scope }: { node: GenNode; scope: Scope | undefined
     </Render>
   );
   const live = node.live === undefined ? null : <LiveText instance={key} priority={node.live} />;
-  if (node.on.submit === undefined) {
+  if (node.on.submit === undefined || adapter.submits === true) {
     return live === null ? (
       rendered
     ) : (
