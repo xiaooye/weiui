@@ -439,6 +439,19 @@ export class State {
   /** Connected. */
   on(): void {
     if (!this.#ready) {
+      // A model's attribute written in the HTML (a command palette's `open`), heard before the
+      // element was ready, is the page's value, as the same attribute changed later is (`attr`).
+      // Not where a prop it starts from reads that attribute (a dialog's `open`, its
+      // `defaultOpen`): there the attribute is where the model starts, not a value held.
+      for (const [model, [kinds, , , from]] of Object.entries(this.f.models ?? {})) {
+        const attribute = kebab(publicOf(this.f, model));
+        const raw = consumerAttribute(this.h, attribute);
+        // A complex value (a file list) is the property alone.
+        if (raw === null || kinds & 16 || this.L.has(model)) continue;
+        const read = from === undefined ? undefined : (this.f.root.p?.[from]?.[3] ?? from);
+        if (read !== undefined && kebab(publicOf(this.f, read)) === attribute) continue;
+        this.L.set(model, parse(raw, kinds, undefined, this.f.dy));
+      }
       // A property a page set before the element was defined shadows the class's accessor.
       const own = this.h as unknown as Record<string, unknown>;
       for (const name of publicNames(this.f).map((each) => publicOf(this.f, each)))

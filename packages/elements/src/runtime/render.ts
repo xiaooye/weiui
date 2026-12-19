@@ -231,7 +231,7 @@ export function slot(
     // In the part's own element the slot's content is what is marked for it: another slot's after
     // it is not where what follows goes. Put after the last of them all, an input between a
     // prefix and a suffix went after the suffix, and the suffix's cursor moved it back, endlessly.
-    const outer = pl.c === x.n.e || pl.c === x.n.o;
+    const outer = marking(x, pl.c);
     const mine = outer ? children.filter((child) => inSlot(child, name)) : children;
     const last = mine[mine.length - 1] ?? children[children.length - 1];
     if (last) pl.k = last;
@@ -270,6 +270,14 @@ const hasContent = (node: Node) =>
   node.nodeType === 1 || (node.nodeType === 3 && (node as Text).data.trim() !== "");
 
 /**
+ * Whether `box` is an element of the consumer's where several slots meet, each child marked for
+ * its own (`slot="<name>"`, none for the default): the part's element, its own element, or the
+ * element it forwards to (a chip's button, holding its icon and its label).
+ */
+const marking = (x: X, box: Node | null): boolean =>
+  box === x.n.e || box === x.n.o || (box !== null && box === x.n.f);
+
+/**
  * The consumer's content for the slot `name`, the nodes as they stand in the consumer's element
  * the slot is in: anything but the plan's own elements (their content looked into) and what the
  * element made; in the part's own element, a child marked `slot="<name>"` for a named slot, and
@@ -287,7 +295,7 @@ function slotContent(x: X, name: string, own = false): Node[] {
   }
   box ??= n.e;
   const planned = new Set(d.pe?.map((m) => s.m(n, m)));
-  const outer = box === n.e || box === n.o;
+  const outer = marking(x, box);
   const out: Node[] = [];
   if (own && !outer) return out;
   const look = (parent: Node): void => {

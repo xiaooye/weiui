@@ -18,7 +18,7 @@ export const actionsFixtureContracts = {
     'A bottom navigation: a navigation named "Bottom navigation" of three buttons, "Home", "Search", "Profile", each named by its label alone (any icon or badge decorative); "Home" is the current page. Pressing one makes it the current page, and none other.',
   "app-bar":
     'An app bar: the page\'s header (a banner landmark) holding the brand text "Acme" and a navigation named "Main" (by `aria-label`) of buttons "Overview", "Pricing", "Blog"; "Overview" is the current page. Pressing one makes it the current page, and none other.',
-  chip: 'Chips, in order: "Design" and "Research", each removable with its remove button — a button whose name starts with "Remove" (removing a chip takes it off the page); "Vegan", a filter chip that is a toggle button, not pressed, each activation toggling it; "Gluten-free", a disabled filter chip; "Archived", a disabled removable chip. After them, a button "After".',
+  chip: 'Chips, in order: "Design" and "Research", each removable with its remove button — a button whose name starts with "Remove" (removing a chip takes it off the page); "Vegan", a filter chip that is a toggle button, not pressed, each activation toggling it; "Gluten-free", a disabled filter chip; "Archived", a disabled removable chip; "Starred", a filter chip with the icon "★" before its text (in its `icon` slot: decoration, not in its name), not pressed, each activation toggling it. After them, a button "After".',
 } as const satisfies Record<string, string>;
 
 export type ActionsFixtureName = keyof typeof actionsFixtureContracts;

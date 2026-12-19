@@ -136,6 +136,7 @@ function AppBarFixture() {
 function ChipFixture() {
   const [chips, setChips] = useState(["Design", "Research"]);
   const [vegan, setVegan] = useState(false);
+  const [starred, setStarred] = useState(false);
   return (
     <>
       {chips.map((chip) => (
@@ -151,6 +152,9 @@ function ChipFixture() {
       </Chip>
       <Chip disabled onRemove={() => {}}>
         Archived
+      </Chip>
+      <Chip icon="★" aria-pressed={starred} onClick={() => setStarred((on) => !on)}>
+        Starred
       </Chip>
       <Button>After</Button>
     </>

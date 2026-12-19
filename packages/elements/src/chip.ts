@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 1de1c7ec5f3b2b2a
+// @generated aa586ea0471679a4
 import { chipStrings, removeKeepingFocus, semanticPart } from "@weiui/core";
 import { effects } from "./runtime/effects.js";
 import {
@@ -252,7 +252,10 @@ const family: Family = {
       ["label", ["span"]],
     ],
     b: [[effects, [{ a: 1, run: (x: X) => x.so("label", otext(x.ref("label") as never)) }]]],
-    sl: { icon: [["span", undefined, 1]], default: [["span", undefined, 1]] },
+    sl: {
+      icon: [["button"], ["span", undefined, 1]],
+      default: [["button"], ["span", undefined, 1]],
+    },
   },
   k: [],
   h: hear,

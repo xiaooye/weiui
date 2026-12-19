@@ -1732,7 +1732,9 @@ class Compiler {
     const behaviors = used ? [] : this.behaviors(part, c);
     if (behaviors.length > 0) fields.push(`b: [${behaviors.join(", ")}]`);
     if (part.when !== undefined) fields.push(`when: ${this.read(part.when, c)}`);
-    // Each slot's surrounding plan elements, innermost first, for `slotted`.
+    // Each slot's surrounding plan elements, innermost first, for `slotted`. The element the part
+    // forwards to (a chip's button) is among them: the consumer writes it, and the slots inside it
+    // (the chip's icon and label) are found in it, not in the element around it.
     const paths: string[] = [];
     const search = (nodes: readonly PlanNode[], around: PlanElement[]) => {
       for (const node of nodes) {
@@ -1743,7 +1745,7 @@ class Compiler {
             paths.push(
               `${q(name)}: [${[...around]
                 .reverse()
-                .filter((each) => each.own || this.findable(each, c))
+                .filter((each) => each.own || each === forward || this.findable(each, c))
                 .map((each) => this.match(each))
                 .join(", ")}]`,
             );
