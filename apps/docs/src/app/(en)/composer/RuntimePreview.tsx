@@ -65,6 +65,17 @@ export function RuntimePreview({
   useEffect(syncTheme, [syncTheme]);
   useEffect(sendPlan, [sendPlan]);
 
+  // The page draws in the site's fonts, as the design surface does (see `siteFonts`).
+  const lendFonts = () => {
+    const head = frame.current?.contentDocument?.head;
+    if (!head || head.querySelector("style[data-wc-fonts]")) return;
+    const style = head.ownerDocument.createElement("style");
+    style.dataset.wcFonts = "";
+    style.textContent = siteFonts();
+    // After the page's own stylesheet, which declares the layers' order.
+    head.append(style);
+  };
+
   // A runtime that lacks a component of the design (a React-only one) has no page to draw it: a
   // note stands in its place, as the export refuses its code.
   const missing = useMemo(() => {
@@ -90,6 +101,7 @@ export function RuntimePreview({
       title={title}
       src={previews[runtime]}
       onLoad={() => {
+        lendFonts();
         syncTheme();
         sendPlan();
       }}
@@ -97,6 +109,45 @@ export function RuntimePreview({
       className="wc-preview"
     />
   );
+}
+
+/** The font tokens the site sets (`styles/fonts.css`), which the design surface inherits. */
+const FONT_TOKENS = [
+  "--wui-font-family-sans",
+  "--wui-font-family-display",
+  "--wui-font-family-mono",
+];
+
+/**
+ * The fonts the design surface draws with, as a stylesheet for a preview page: the site's
+ * `@font-face` rules (Next builds its fonts into the site, under the same origin, and a preview
+ * page has no copy of them) and the font tokens as the site resolves them. They go in the tokens'
+ * layer, so a design's theme that names fonts still wins, as it does on the surface.
+ */
+function siteFonts(): string {
+  const faces: string[] = [];
+  const walk = (rules: CSSRuleList) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSFontFaceRule) faces.push(rule.cssText);
+      else if (rule instanceof CSSGroupingRule) walk(rule.cssRules);
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    // A sheet of another origin cannot be read: the site's own are all of its origin.
+    let rules: CSSRuleList | undefined;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      rules = undefined;
+    }
+    if (rules) walk(rules);
+  }
+  const root = getComputedStyle(document.documentElement);
+  const tokens = FONT_TOKENS.flatMap((name) => {
+    const value = root.getPropertyValue(name).trim();
+    return value ? [`${name}: ${value};`] : [];
+  });
+  return `${faces.join("\n")}\n@layer wui-tokens { :root { ${tokens.join(" ")} } }`;
 }
 
 /** The element family of the plan node a design node `id` became. */

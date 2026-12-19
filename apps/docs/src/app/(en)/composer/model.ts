@@ -347,6 +347,14 @@ function drawers(element: Element): Element[] {
 }
 
 /**
+ * Whether the node holds something: child nodes, or words where the catalog says its children
+ * may be text (a Text, a Label, a Button). A node that holds words is not empty although it can
+ * also hold nodes, and is drawn as its runtime draws it.
+ */
+export const holdsContent = (node: DesignNode): boolean =>
+  childrenOf(node).length > 0 || (holdsText(node.component) && !!textOf(node));
+
+/**
  * Elements of nodes that hold no child node and draw less than a target although they are shown
  * (an empty container with no height, or a hairline; any node that draws nothing in one direction,
  * such as a toast region with no toast yet): the canvas gives them a minimum target. Not one
@@ -357,7 +365,9 @@ export function emptyTargets(doc: Document, container: ParentNode): HTMLElement[
   for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]")) {
     const node = nodeOf(doc, element.dataset.genuiNode ?? "");
     if (!node || childrenOf(node).length) continue;
-    const container = isContainer(node.component);
+    // An empty container is a target smaller than 44 px; a node with words (or one that holds no
+    // nodes) only when it draws nothing in one direction.
+    const container = isContainer(node.component) && !holdsContent(node);
     // A box-less element that holds nothing (a Portal, a provider) is its own target.
     const own = drawers(element);
     for (const drawer of own.length ? own : [element]) {

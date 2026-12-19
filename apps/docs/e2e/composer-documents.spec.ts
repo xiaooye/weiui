@@ -3,7 +3,6 @@ import type { Page } from "@playwright/test";
 import {
   type Design,
   expect,
-  loadsTwice,
   Scene,
   SHORT,
   squash,
@@ -120,12 +119,7 @@ test.describe("designs in this browser", () => {
     expect(await stored(scene.page)).toBe(3);
   });
 
-  test("a change is saved by itself and is there after a reload", async ({
-    scene,
-    page,
-    browserName,
-  }) => {
-    loadsTwice(browserName);
+  test("a change is saved by itself and is there after a reload", async ({ scene, page }) => {
     await scene.start();
     await scene.menu("New from template: Sign in");
     await expect(scene.page.locator(".wc-design")).toContainText("Forgot your password?", SHORT);
@@ -245,9 +239,7 @@ test.describe("links", () => {
     scene,
     page,
     context,
-    browserName,
   }) => {
-    loadsTwice(browserName);
     await scene.start();
     await scene.menu("New from template: Sign in");
     const shown = await scene.read();
@@ -281,9 +273,7 @@ test.describe("links", () => {
   test("Copy for agent copies the name, the revision and a link to the design", async ({
     scene,
     context,
-    browserName,
   }) => {
-    loadsTwice(browserName);
     await scene.openCopy(LINKED);
     await scene.nameField.fill("Agent's design");
     await scene.nameField.press("Enter");
@@ -322,9 +312,7 @@ test.describe("theme", () => {
   test("a theme value changes the artboard only, and is saved with the design", async ({
     scene,
     page,
-    browserName,
   }) => {
-    loadsTwice(browserName);
     await scene.start();
     const before = await tokens(page, "--wui-color-primary");
     expect(before.artboard).toBe(before.page);
@@ -356,12 +344,7 @@ test.describe("theme", () => {
 });
 
 test.describe("two tabs", () => {
-  test("a design changed in another tab asks which version to keep", async ({
-    scene,
-    context,
-    browserName,
-  }) => {
-    loadsTwice(browserName);
+  test("a design changed in another tab asks which version to keep", async ({ scene, context }) => {
     await scene.start();
     await expect(scene.saveState).toHaveAttribute("data-state", "saved", SHORT);
     const other = new Scene(await context.newPage());
@@ -393,12 +376,7 @@ test.describe("two tabs", () => {
     expect(other.errors, "page errors on the second page").toEqual([]);
   });
 
-  test("keeping this version writes it over the other tab's", async ({
-    scene,
-    context,
-    browserName,
-  }) => {
-    loadsTwice(browserName);
+  test("keeping this version writes it over the other tab's", async ({ scene, context }) => {
     await scene.start();
     const other = new Scene(await context.newPage());
     await other.start();

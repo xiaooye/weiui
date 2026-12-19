@@ -343,3 +343,11 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 进程：2026-12-18 08:40 在本工作树里启动的一条 `playwright test` → `pnpm start` → `next start`（端口 38197）的进程链卡住后一直留着，经用户转达后逐个核对命令行和启动时间、按 PID 结束。此后每次 Playwright 运行结束都核对并清理自己留下的进程；主会话的 Playwright 防护同步过来后一律经它跑。
 - 遗留不变：`NATIVE_MORE`、Elements 九个宿主的 `display: contents` 补丁（主会话已确认是缺陷，排在它这一批之后）。上文“遗留”里的 `dropAt`、`chrome.css` 旧类名、拒绝说明只有英文三项已了结。
 
+### 画布与预览两处不一致的修复（2026-12-19）
+
+- 子代理：1 个 Opus，124 次调用、18.6 万；自己起停开发服务器（38202），交稿后我核对端口已空、无残留进程。
+- 空容器的判定：`model.ts` 新增 `holdsContent`（有子节点，或目录允许放文字且文字非空）；`emptyTargets` 只把“能放子节点且什么都没有”的节点当空容器。引擎没改。
+- 预览字体：站点的 Inter 由 `next/font` 托管在同源的 `/_next/static/media`，预览页的 CSP 原是 `default-src 'none'`、加载不了任何字体。`RuntimePreview.tsx` 在 `iframe` 载入时写入站点的 `@font-face` 规则和三个字体令牌（放在 `wui-tokens` 层，设计主题自带的字体仍优先）；预览页的 CSP 加 `font-src 'self'`。预览页产物不进仓库，没有针对它的体积检查。
+- 测试辅助：`frame()` 滚动后当场检查、`open()` 等页面完成水合、量尺寸前等字体加载完；WebKit 统一三倍时限，原来按条放宽的七处并进这一处。
+- 复核（我自己跑）：文档站测试 411 条、类型检查 0 错、Biome 干净；七个端到端文件三个项目 168 条通过，0 跳过。上一节提交时 `docs/design/composer.md` 末尾多了一个空行、Biome 报格式错，这次一并改掉——那次提交前我只看了输出的最后一行，没看到报错，之后检查 Biome 一律看 `Found` / `Checked` 两行。
+

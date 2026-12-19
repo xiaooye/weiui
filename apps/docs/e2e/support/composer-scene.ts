@@ -126,8 +126,10 @@ export class Scene {
    * written to storage, and editing, undo and the JSON view work as on a saved design.
    */
   async open(design: Design, path = "/composer") {
+    // The layer rows of the server's HTML are the default design's: the link's are there once the
+    // page is hydrated, which is part of loading it (`loaded`), not a short wait.
     await this.page.goto(`${path}${shareHash(design)}`);
-    await expect(this.stage).toBeVisible({ timeout: 30000 });
+    await this.loaded();
     await expect(this.layer(design.root)).toBeVisible(SHORT);
     for (const node of design.nodes) await expect(this.layer(node.id)).toHaveCount(1, SHORT);
     await this.frame();
@@ -138,17 +140,24 @@ export class Scene {
    * bar and the canvas in view, so nothing scrolls between measuring and pointing.
    */
   async frame() {
-    // Scrolled as far as it goes; the page may end before the workbench reaches the top.
+    // Scrolled as far as it goes; the page may end before the workbench reaches the top. An
+    // instant scroll is done when `scrollBy` returns, so it is checked at once, not a poll later.
     const framed = () =>
       this.page.evaluate(() => {
         const workbench = document.querySelector(".wc-workbench");
         if (!workbench) return "no workbench";
-        const top = workbench.getBoundingClientRect().top;
-        const end = document.documentElement.scrollHeight - window.innerHeight;
-        // Scrolling goes by whole pixels: within one of the mark is there.
-        if (top < 9.5 || window.scrollY >= end - 1) return "framed";
-        window.scrollBy({ top: top - 8, behavior: "instant" });
-        return `top ${top}, scrolled ${window.scrollY} of ${end}`;
+        const place = () => {
+          const top = workbench.getBoundingClientRect().top;
+          const end = document.documentElement.scrollHeight - window.innerHeight;
+          // Scrolling goes by whole pixels: within one of the mark is there.
+          return { top, end, framed: top < 9.5 || window.scrollY >= end - 1 };
+        };
+        let { top, end, framed } = place();
+        if (!framed) {
+          window.scrollBy({ top: top - 8, behavior: "instant" });
+          ({ top, end, framed } = place());
+        }
+        return framed ? "framed" : `top ${top}, scrolled ${window.scrollY} of ${end}`;
       });
     await expect.poll(framed, SHORT).toBe("framed");
     await expect(this.stage).toBeInViewport({ ratio: 1, ...SHORT });
@@ -176,15 +185,18 @@ export class Scene {
   /**
    * Waits for the canvas's own motion to end: after a change the nodes that moved fly from where
    * they were (a transform), and the selection outline glides to its node; a box measured meanwhile
-   * is somewhere in between. Endless animations are not waited.
+   * is somewhere in between. Endless animations are not waited. Text is measured in the site's
+   * fonts, once they have loaded.
    */
   async settled() {
     await this.page.evaluate(() =>
-      Promise.all(
-        (document.querySelector(".wc-surface")?.getAnimations({ subtree: true }) ?? [])
+      Promise.all<unknown>([
+        // `ready` settles a frame late even with nothing to load: only awaited while loading.
+        document.fonts.status === "loading" ? document.fonts.ready : undefined,
+        ...(document.querySelector(".wc-surface")?.getAnimations({ subtree: true }) ?? [])
           .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
           .map((animation) => animation.finished.catch(() => undefined)),
-      ).then(() => undefined),
+      ]).then(() => undefined),
     );
   }
 
@@ -452,19 +464,6 @@ export class Scene {
   }
 }
 
-/**
- * For a test that loads the Composer twice (a reload, a second page): WebKit gets three times the
- * test's time. On the dev server with parallel workers it takes WebKit up to ~11 s to make a page
- * ready, ~5 s to open a second page and 2-12 s to load it, so such a test runs close to the default
- * 30 s there and past it when the machine is busy; Chromium and Firefox take a third of that.
- */
-export function loadsTwice(browserName: string) {
-  base.slow(
-    browserName === "webkit",
-    "WebKit loads the dev build slowly; this test loads it twice",
-  );
-}
-
 /** The four runtimes, as the bar names them. */
 export const RUNTIMES = ["React", "Vue", "Svelte", "Elements"] as const;
 export type RuntimeName = (typeof RUNTIMES)[number];
@@ -478,7 +477,22 @@ export const at = (box: Box, inline: number, block: number): Point => ({
   y: box.y + box.height * block,
 });
 
-export const test = base.extend<{ scene: Scene }>({
+export const test = base.extend<{ scene: Scene; webkitTime: undefined }>({
+  /**
+   * Every Composer test gets three times its time in WebKit, here and nowhere else. WebKit runs the
+   * dev build's script about three times slower than Chromium: each click that redraws the
+   * workbench takes it 260-590 ms against 40-170 ms, a load ~2.5 s against ~1.4 s (Windows, one
+   * worker). A test that reads the document six times takes 15-16 s there against 5-6 s in
+   * Chromium, and past the default 30 s with two workers or a busy machine (19-28 s measured
+   * before, a reload or a second page up to 12 s more).
+   */
+  webkitTime: [
+    async ({ browserName }, use, testInfo) => {
+      testInfo.slow(browserName === "webkit", "WebKit runs the dev build about 3× slower");
+      await use(undefined);
+    },
+    { auto: true },
+  ],
   context: async ({ context }, use) => {
     await context.route("**/*", (route) =>
       LOCAL.has(new URL(route.request().url()).hostname) ? route.continue() : route.abort(),

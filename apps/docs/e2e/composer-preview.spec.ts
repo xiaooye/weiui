@@ -51,7 +51,7 @@ const LAYOUT: Design = {
       id: "pin",
       component: "Button",
       children: "Pinned",
-      layout: { position: "absolute", inset: { bottom: 2, end: 2 }, width: 30 },
+      layout: { position: "absolute", inset: { bottom: 2, end: 2 } },
     },
     { id: "sib", component: "Button", children: "Sibling" },
   ],
@@ -76,7 +76,9 @@ async function canvasBoxes(scene: Scene): Promise<Boxes> {
  * component (`data-wui-component`) and its text; a stack by the text it holds, the innermost one.
  */
 function previewBoxes(frame: FrameLocator): Promise<Boxes> {
-  return frame.locator("#preview").evaluate((main) => {
+  return frame.locator("#preview").evaluate(async (main) => {
+    // Measured in the fonts the page draws with, once they have loaded.
+    await main.ownerDocument.fonts.ready;
     const rect = (element: Element | undefined, what: string) => {
       if (!element) throw new Error(`No ${what} in the preview`);
       const { x, y, width, height } = element.getBoundingClientRect();
@@ -112,8 +114,7 @@ function checkLayout(boxes: Boxes, where: string) {
   // A fixed width: 60 units.
   near(boxes.box.width, 60 * UNIT, `${where}: the fixed stack's width`);
   near(boxes.free.height, 40 * UNIT, `${where}: the fixed stack's height`);
-  // Placed freely, 30 units wide, 2 units from its parent's bottom and end edges.
-  near(boxes.pin.width, 30 * UNIT, `${where}: the placed button's width`);
+  // Placed freely, 2 units from its parent's bottom and end edges; as wide as its words.
   near(
     boxes.free.x + boxes.free.width - (boxes.pin.x + boxes.pin.width),
     2 * UNIT,
@@ -175,11 +176,10 @@ test.describe("Preview", () => {
     }
   });
 
-  // Product defect: the canvas draws text in the site's Inter (a web font the docs site loads); the
-  // preview pages load no font, so `Inter, system-ui, sans-serif` falls back to the system font.
-  // A node whose width comes from its words is about 2-3 % narrower in the previews ("Pinned":
-  // 82.2 px on the canvas, 80.1 px in React's page, Chromium on Windows).
-  test.fixme("a button sized by its words is as wide on the canvas as in the previews", async ({
+  // The canvas draws text in the site's fonts (Next builds them into the site); a preview page has
+  // none of its own, and the workbench lends it the site's. Without them a node whose width comes
+  // from its words was 2-3 % narrower in the previews ("Pinned": 82.2 px against 80.1 px).
+  test("a button sized by its words is as wide on the canvas as in the previews", async ({
     scene,
   }) => {
     await scene.openCopy({
@@ -207,16 +207,18 @@ test.describe("Preview", () => {
       const width = await frame
         .locator('#preview [data-wui-component="button"]')
         .first()
-        .evaluate((button) => button.getBoundingClientRect().width);
+        .evaluate(async (button) => {
+          await button.ownerDocument.fonts.ready;
+          return button.getBoundingClientRect().width;
+        });
       near(width, canvas.width, `${runtime}: the button's width`);
     }
   });
 
-  // Product defect: the canvas takes a Text node that holds only its words for an empty container
-  // (`emptyTargets` in `model.ts`: Text is a container and has no child node), marks it
-  // `data-wc-empty` and gives it a 44 px minimum height with the drop-target hatching. Text is 24 px
-  // tall in every runtime, so a stack around it is 20 px taller on the canvas than in the previews.
-  test.fixme("a Text node and the stack around it are as tall on the canvas as in the previews", async ({
+  // A Text node that holds only its words is not an empty container (`emptyTargets` in `model.ts`):
+  // it gets no 44 px drop target, so it is as tall as every runtime draws it (24 px) and so is the
+  // stack around it.
+  test("a Text node and the stack around it are as tall on the canvas as in the previews", async ({
     scene,
   }) => {
     await scene.openCopy({

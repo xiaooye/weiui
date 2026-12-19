@@ -2,10 +2,14 @@ import {
   apply,
   type Box,
   type Command,
+  type Component,
   childrenOf,
+  components,
   createDocument,
   type Document,
   edit,
+  holdsText,
+  isContainer,
   openEditor,
   renderPlan,
   starter,
@@ -21,9 +25,11 @@ import {
   codeFor,
   dropLine,
   duplicateAll,
+  emptyTargets,
   extended,
   fileNameOf,
   firstAdded,
+  holdsContent,
   inMarquee,
   integrationsOf,
   isTyping,
@@ -302,6 +308,54 @@ describe("fileNameOf", () => {
     expect(fileNameOf("设置")).toBe("设置.json");
     expect(fileNameOf('a/b:c*"d"')).toBe("a-b-c-d.json");
     expect(fileNameOf(" .. ")).toBe("design.json");
+  });
+});
+
+describe("empty targets", () => {
+  /** Every component that holds text or nodes, by the catalog: Text, Label, AppBar.brand, … */
+  const textOrNodes = components.filter((name) => isContainer(name) && holdsText(name));
+
+  it("takes a node with words for one that holds something, whatever else it may hold", () => {
+    expect(textOrNodes).toContain("Text");
+    for (const component of [...textOrNodes, "Button", "Heading"] as Component[]) {
+      expect(holdsContent({ id: "x", component, children: "Words" }), component).toBe(true);
+      expect(holdsContent({ id: "x", component, children: "" }), component).toBe(false);
+    }
+    expect(holdsContent({ id: "x", component: "Stack", children: [] })).toBe(false);
+    expect(holdsContent({ id: "x", component: "Stack", children: ["y"] })).toBe(true);
+  });
+
+  it("gives an empty container a target, and not a node that holds words", () => {
+    const blank = createDocument("en", "blank");
+    const at = (index: number) => ({ parent: blank.root, index });
+    const doc = run(blank, [
+      { type: "insert", component: "Stack", id: "box", at: at(0) },
+      { type: "insert", component: "Text", id: "words", at: at(1), text: "Only words" },
+      { type: "insert", component: "Text", id: "blank", at: at(2) },
+      { type: "insert", component: "Heading", id: "title", at: at(3), text: "Title" },
+      { type: "insert", component: "Button", id: "go", at: at(4), text: "Go" },
+    ]).editor.doc;
+    const host = document.createElement("div");
+    host.innerHTML = `<div data-genui-node="${blank.root}">${[
+      "box",
+      "words",
+      "blank",
+      "title",
+      "go",
+    ]
+      .map((id) => `<div data-genui-node="${id}"></div>`)
+      .join("")}</div>`;
+    // As the runtimes draw them: a line of words is 24 px tall; an empty stack has no height.
+    const heights: Record<string, number> = { words: 24, title: 32, go: 44, [blank.root]: 200 };
+    for (const element of host.querySelectorAll<HTMLElement>("[data-genui-node]")) {
+      const height = heights[element.dataset.genuiNode ?? ""] ?? 0;
+      element.getBoundingClientRect = () =>
+        ({ left: 0, top: 0, right: 240, bottom: height, width: 240, height }) as DOMRect;
+    }
+    document.body.append(host);
+    const found = emptyTargets(doc, host).map((element) => element.dataset.genuiNode);
+    host.remove();
+    expect(found).toEqual(["box", "blank"]);
   });
 });
 

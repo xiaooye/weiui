@@ -1,12 +1,4 @@
-import {
-  expect,
-  loadsTwice,
-  RUNTIMES,
-  Scene,
-  SHORT,
-  test,
-  VIEWPORT,
-} from "./support/composer-scene";
+import { expect, RUNTIMES, Scene, SHORT, test, VIEWPORT } from "./support/composer-scene";
 
 test.use({ viewport: VIEWPORT });
 
@@ -119,13 +111,7 @@ test("a property changes the canvas and the code of every runtime", async ({ sce
   await expect(draws(scene, "button")).not.toHaveText("Press me now", SHORT);
 });
 
-test("Copy for agent copies a link to the component's design", async ({
-  scene,
-  page,
-  context,
-  browserName,
-}) => {
-  loadsTwice(browserName);
+test("Copy for agent copies a link to the component's design", async ({ scene, page, context }) => {
   await scene.start("/playground?component=Switch");
   await scene.catchClipboard();
   await page.getByRole("button", { name: "Copy for agent", exact: true }).click(SHORT);
