@@ -29,6 +29,7 @@ import { format, messagesOf } from "../../../i18n";
 import { Canvas } from "./Canvas";
 import { Inspector } from "./Inspector";
 import { Layers } from "./Layers";
+import { LayoutBar } from "./LayoutBar";
 import {
   clampZoom,
   type DropSource,
@@ -699,8 +700,23 @@ export function Workbench({
       )}
       <div className="wc-board-area">
         {bar}
+        {nodes.length > 0 && (
+          <LayoutBar
+            key={selection.join(" ")}
+            doc={doc}
+            selection={selection}
+            selected={selected}
+            locale={locale}
+            solo={solo}
+            commit={commit}
+            wrap={wrap}
+            unwrap={unwrap}
+            notify={notify}
+          />
+        )}
         <Canvas
           doc={doc}
+          commit={commit}
           selection={selection}
           locale={locale}
           view={view}

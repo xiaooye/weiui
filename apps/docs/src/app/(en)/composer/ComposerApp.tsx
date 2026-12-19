@@ -1418,18 +1418,6 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
               <Button variant="outline" onClick={duplicate}>
                 {t.duplicate} <Kbd shortcut="mod+d" />
               </Button>
-              <Button variant="outline" onClick={() => wrap("row")}>
-                {t.wrapRow} <Kbd shortcut="alt+r" />
-              </Button>
-              <Button variant="outline" onClick={() => wrap("column")}>
-                {t.wrapColumn} <Kbd shortcut="alt+c" />
-              </Button>
-              <Button variant="outline" onClick={() => wrap("grid")}>
-                {t.wrapGrid} <Kbd shortcut="alt+g" />
-              </Button>
-              <Button variant="outline" onClick={unwrap}>
-                {t.unwrap} <Kbd shortcut="alt+u" />
-              </Button>
               <Button color="destructive" variant="outline" onClick={remove}>
                 {t.remove}
               </Button>

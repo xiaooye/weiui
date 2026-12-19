@@ -435,6 +435,146 @@
     outline-offset: 3px;
   }
 
+  /* Direct manipulation (Canvas.tsx, Handles.tsx): resize handles, alignment guides, the readout */
+  .wc-handles {
+    position: absolute;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /*
+   * A 24 × 24 px target (WCAG 2.5.8), placed and sized by `handleTargets` (resize-model.ts): outside
+   * its edge but for 6 px, so targets never overlap and a press on the node itself reaches the
+   * node. The site's buttons take 44 px at least; these are exactly their target, so that goes.
+   */
+  .wc-editor .wc-handles .wc-handle-point {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 24px;
+    block-size: 24px;
+    min-inline-size: 0;
+    min-block-size: 0;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: none;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .wc-editor .wc-handles[data-leaving] .wc-handle-point {
+    pointer-events: none;
+  }
+  /* The visible square, centred on the edge or corner point the handle moves. */
+  .wc-handle-mark {
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 10px;
+    block-size: 10px;
+    translate: -50% -50%;
+    background: var(--wui-color-background);
+    border: 2px solid var(--wui-color-primary);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+  .wc-handle-point:hover .wc-handle-mark,
+  .wc-handle-point:focus-visible .wc-handle-mark {
+    background: var(--wui-color-primary);
+  }
+  .wc-handle-point:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 0;
+    border-radius: var(--wc-radius);
+  }
+  .wc-guide {
+    outline: 1px solid var(--wui-color-primary);
+  }
+  .wc-readout {
+    display: flex;
+    flex-direction: column;
+    padding: 0.125rem 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--wui-color-background);
+    background: var(--wui-color-foreground);
+  }
+  .wc-readout[data-snapped] {
+    color: var(--wui-color-primary-foreground);
+    background: var(--wui-color-primary);
+  }
+  .wc-readout-hint {
+    font-size: 0.6875rem;
+  }
+  @keyframes wc-settle {
+    50% {
+      outline-offset: 4px;
+    }
+  }
+  @keyframes wc-handles-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  @keyframes wc-handles-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes wc-snap {
+    50% {
+      scale: 1.08;
+    }
+  }
+  @keyframes wc-fold {
+    to {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--wui-spacing-1)));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Handles follow the selection from node to node; they appear and go with a fade. */
+    .wc-handles {
+      transition-property: left, top, width, height;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-handles .wc-handle-point {
+      transition-property: left, top;
+      transition-duration: var(--wui-motion-duration-base);
+      transition-timing-function: var(--wui-motion-easing-standard);
+    }
+    .wc-handles:not([data-leaving]) .wc-handle-mark {
+      animation: wc-handles-in var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    .wc-handles[data-leaving] {
+      animation: wc-handles-out var(--wui-motion-duration-fast) var(--wui-motion-easing-standard)
+        forwards;
+    }
+    .wc-selection[data-settled] {
+      animation: wc-settle var(--wui-motion-duration-base) var(--wui-motion-easing-standard);
+    }
+    .wc-guide {
+      animation: wc-appear var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    /* A layer branch folds away as it closes (it opens with wc-unfold below). */
+    .wc-layer > .wc-layer-closing {
+      animation: wc-fold var(--wui-motion-duration-fast) var(--wui-motion-easing-standard) forwards;
+    }
+    .wc-readout[data-snapped] {
+      animation: wc-snap var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+    /* Mid-drag the outline and the handles are where the pointer puts them, with no delay. */
+    .wc-surface[data-gesture] .wc-selection,
+    .wc-surface[data-gesture] .wc-handles,
+    .wc-surface[data-gesture] .wc-handles .wc-handle-point {
+      transition: none;
+    }
+  }
+  /* End of direct manipulation */
+
   /* Layer tree */
   .wc-layers [role="tree"] {
     border: var(--wc-line);
@@ -821,6 +961,108 @@
     }
     .wc-layer-row[data-drop]::after,
     .wc-layer-row {
+      transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
+    }
+  }
+}
+
+/* Layout fields and layout bar (LayoutFields.tsx, LayoutBar.tsx): one section, kept at the end. */
+@layer wui-docs {
+  .wc-layoutbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--wui-spacing-2) var(--wui-spacing-4);
+    padding: var(--wui-spacing-2) var(--wui-spacing-3);
+    border-block-end: var(--wc-line);
+  }
+  .wc-layoutbar-target {
+    align-self: center;
+  }
+  .wc-layoutbar-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--wui-spacing-2);
+    min-inline-size: 0;
+  }
+  .wc-seg-field,
+  .wc-pad-field,
+  .wc-layoutbar-item {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .wc-seg-field,
+  .wc-pad-field {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--wui-spacing-1);
+  }
+  .wc-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-pad-cell {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: var(--wc-line);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-background);
+    color: var(--wui-color-muted-foreground);
+    cursor: pointer;
+  }
+  .wc-editor .wc-pad-cell:hover {
+    background: var(--wui-color-muted);
+  }
+  .wc-editor .wc-pad-cell:focus-visible {
+    outline: var(--wc-focus);
+    outline-offset: 2px;
+  }
+  .wc-editor .wc-pad-cell[aria-pressed="true"] {
+    border-color: var(--wui-color-primary);
+    background: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+  }
+  .wc-pad-dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .wc-length {
+    display: grid;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-length[data-invalid],
+  .wc-pad-field[data-invalid] {
+    border-inline-start: 3px solid var(--wui-color-destructive);
+    padding-inline-start: var(--wui-spacing-2);
+  }
+  .wc-length-row {
+    gap: var(--wui-spacing-1);
+  }
+  .wc-editor .wc-length-amount {
+    inline-size: 6rem;
+  }
+  .wc-layout-more > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wc-editor .wc-pad-cell {
       transition: background-color var(--wui-motion-duration-fast) var(--wui-motion-easing-standard);
     }
   }

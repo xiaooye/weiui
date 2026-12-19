@@ -2,12 +2,17 @@
 
 import {
   type Box,
+  type Command,
   type Document as DesignDocument,
+  type Issue,
   type Language,
+  type LayoutPatch,
+  patchLayout,
   revisionOf,
   rules,
 } from "@weiui/composer-engine";
 import type { GenDocumentInput } from "@weiui/genui";
+import { boxlessReason, type LayoutSides } from "@weiui/genui/layout";
 import { GenUI } from "@weiui/genui/react";
 import { extendedAdapters, extendedComponents } from "@weiui/genui/react/extended";
 import { standardComponents } from "@weiui/genui/react/standard";
@@ -28,6 +33,7 @@ import {
 } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
+import { Handles, type Measured, measureNode } from "./Handles";
 import {
   clampZoom,
   type DropTarget,
@@ -49,7 +55,18 @@ import {
   WIDTH,
   within,
 } from "./model";
-import type { Modifiers } from "./Workbench";
+import {
+  dragMove,
+  dragResize,
+  type Handle,
+  presetResize,
+  type Reading,
+  readingOf,
+  type Sized,
+  stepMove,
+  stepResize,
+} from "./resize-model";
+import type { CommitOptions, Modifiers } from "./Workbench";
 
 type GenComponents = NonNullable<ComponentProps<typeof GenUI>["components"]>;
 type GenAdapters = NonNullable<ComponentProps<typeof GenUI>["adapters"]>;
@@ -109,7 +126,34 @@ interface Props {
   onKeyDown(e: KeyboardEvent): void;
   onZoom(zoom: number): void;
   onWidth(width: number, done: boolean): void;
+  /**
+   * One batch as one step of the history; the engine's refusal comes back (and is said). Without
+   * it the canvas draws no resize handles and places no node itself.
+   */
+  commit?(commands: readonly Command[], options?: CommitOptions): Issue | undefined;
 }
+
+/** A drag on the canvas that resizes or places a node: what it shows beside the pointer. */
+interface Gesture {
+  text: string;
+  hint?: string;
+  /** The pointer, in the surface's pixels. */
+  x: number;
+  y: number;
+  /** The lines it is aligned on, in the surface's pixels. */
+  guides: Box[];
+  snapped: boolean;
+}
+
+/** Arrow keys as steps on the screen: x to the right, y down. */
+const ARROWS: Readonly<Record<string, { x: number; y: number }>> = {
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+};
+/** A pointer within this many screen pixels of a line is caught by it. */
+const CATCH = 6;
 
 // Measured geometry is physical: the overlay is placed with the same physical offsets.
 const style = (box: Box) => ({
@@ -183,8 +227,10 @@ export function Canvas({
   onKeyDown,
   onZoom,
   onWidth,
+  commit,
 }: Props) {
   const t = messagesOf(locale).composer;
+  const h = t.handles;
   const selected = selection[0] ?? doc.root;
   const design = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -673,6 +719,269 @@ export function Canvas({
   };
   const last = useRef<{ id: string; time: number; x: number; y: number }>(undefined);
 
+  // Direct manipulation: resize handles on the selected node, and freely placed nodes dragged.
+  const [gesture, setGesture] = useState<Gesture>();
+  /** The selection's outline settles once when a size or a place is committed. */
+  const [settling, setSettling] = useState(false);
+  /** Why End set no `fill`, said in the canvas's status region. */
+  const [unfilled, setUnfilled] = useState("");
+  const rtlNow = () =>
+    frame.current ? getComputedStyle(frame.current).direction === "rtl" : false;
+  const measureFor = (id: string): Measured | undefined =>
+    design.current
+      ? measureNode(doc, id, design.current, zoomRef.current, current?.rtl ?? rtlNow())
+      : undefined;
+  const reading = (value: Reading) =>
+    value.kind === "units"
+      ? format(h.units, { units: value.units, px: Math.round(value.px) })
+      : value.kind === "percent"
+        ? value.value
+        : h[value.kind];
+  const sizeText = (sized: Sized) =>
+    [
+      sized.width && format(h.width, { value: reading(sized.width) }),
+      sized.height && format(h.height, { value: reading(sized.height) }),
+    ]
+      .filter(Boolean)
+      .join(", ");
+  const insetText = (inset: LayoutSides, unit: number) =>
+    (["start", "top", "end", "bottom"] as const)
+      .flatMap((side) => {
+        const value = inset[side];
+        return value === undefined
+          ? []
+          : [format(h.side, { side: h.sides[side], value: reading(readingOf(value, unit)) })];
+      })
+      .join(", ");
+  /** One `layout` command; a refused one leaves the element as the renderer drew it. */
+  const commitLayout = (
+    id: string,
+    patch: LayoutPatch,
+    verb: string,
+    refusal: string,
+    measured?: Measured,
+  ) => {
+    if (!commit || !Object.keys(patch).length) {
+      measured?.preview.restore();
+      return;
+    }
+    const issue = commit([{ type: "layout", id, layout: patch }], { verb, select: id, refusal });
+    if (issue) measured?.preview.restore();
+    else setSettling(true);
+  };
+
+  /**
+   * Follows the pointer until it is released (`end(true)`), cancelled or Escape is pressed
+   * (`end(false)`); Alt held or let go mid-drag is a move too. Escape goes no farther than here.
+   */
+  function track(
+    e: PointerEvent,
+    move: (point: { x: number; y: number }, alt: boolean) => void,
+    end: (keep: boolean) => void,
+  ) {
+    let point = { x: e.clientX, y: e.clientY };
+    let alt = e.altKey;
+    const onMove = (event: globalThis.PointerEvent) => {
+      point = { x: event.clientX, y: event.clientY };
+      alt = event.altKey;
+      move(point, alt);
+    };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape" && event.type === "keydown") {
+        event.preventDefault();
+        event.stopPropagation();
+        stop();
+        end(false);
+      } else if (event.key === "Alt") {
+        event.preventDefault();
+        alt = event.type === "keydown";
+        move(point, alt);
+      }
+    };
+    const onUp = () => {
+      stop();
+      end(true);
+    };
+    const onCancel = () => {
+      stop();
+      end(false);
+    };
+    function stop() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keyup", onKey, true);
+      window.removeEventListener("blur", onCancel);
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keyup", onKey, true);
+    window.addEventListener("blur", onCancel);
+  }
+
+  /** The pointer in the surface's pixels. */
+  const local = (point: { x: number; y: number }) => {
+    const origin = surface.current?.getBoundingClientRect();
+    return { x: point.x - (origin?.left ?? 0), y: point.y - (origin?.top ?? 0) };
+  };
+
+  /** A handle dragged: the node is drawn at the new size as it goes, committed once at the end. */
+  function resizeFrom(e: PointerEvent, handle: Handle) {
+    if (e.button !== 0 || !commit) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const id = selected;
+    const measured = measureFor(id);
+    if (!measured) return;
+    const scale = zoomRef.current || 1;
+    const start = { x: e.clientX, y: e.clientY };
+    let result: Sized | undefined;
+    setSettling(false);
+    track(
+      e,
+      (point, alt) => {
+        if (!result && Math.hypot(point.x - start.x, point.y - start.y) < 2) return;
+        result = dragResize(
+          measured.geometry,
+          handle,
+          (point.x - start.x) / scale,
+          (point.y - start.y) / scale,
+          alt,
+        );
+        measured.preview.show(patchLayout(measured.geometry.layout, result.patch));
+        setGesture({
+          text: sizeText(result),
+          ...(alt ? {} : { hint: h.percentHint }),
+          ...local(point),
+          guides: [],
+          snapped: result.snapped,
+        });
+      },
+      (keep) => {
+        setGesture(undefined);
+        if (!keep || !result) {
+          measured.preview.restore();
+          return;
+        }
+        commitLayout(
+          id,
+          result.patch,
+          format(h.resized, { value: sizeText(result) }),
+          h.refused,
+          measured,
+        );
+      },
+    );
+  }
+
+  /** A freely placed node dragged: placed by its insets, caught by its parent's and siblings' lines. */
+  function placeFrom(e: PointerEvent, id: string) {
+    e.preventDefault();
+    (e.target as HTMLElement | null)?.closest<HTMLElement>("[tabindex]")?.focus();
+    if (selection.length !== 1 || selected !== id) onPick(id, {});
+    const measured = measureFor(id);
+    if (!measured) return;
+    const scale = zoomRef.current || 1;
+    const start = { x: e.clientX, y: e.clientY };
+    const origin = surface.current?.getBoundingClientRect();
+    const ox = origin?.left ?? 0;
+    const oy = origin?.top ?? 0;
+    let result: ReturnType<typeof dragMove> | undefined;
+    setSettling(false);
+    track(
+      e,
+      (point) => {
+        if (!result && Math.hypot(point.x - start.x, point.y - start.y) < 4) return;
+        result = dragMove(
+          { geometry: measured.geometry, siblings: measured.siblings },
+          (point.x - start.x) / scale,
+          (point.y - start.y) / scale,
+          CATCH / scale,
+        );
+        measured.preview.show(patchLayout(measured.geometry.layout, result.patch));
+        setGesture({
+          text: insetText(result.inset, measured.geometry.unit),
+          ...local(point),
+          guides: result.guides.map((guide) =>
+            guide.axis === "x"
+              ? {
+                  left: guide.at * scale - ox,
+                  right: guide.at * scale - ox,
+                  top: guide.from * scale - oy,
+                  bottom: guide.to * scale - oy,
+                }
+              : {
+                  left: guide.from * scale - ox,
+                  right: guide.to * scale - ox,
+                  top: guide.at * scale - oy,
+                  bottom: guide.at * scale - oy,
+                },
+          ),
+          snapped: result.guides.length > 0,
+        });
+      },
+      (keep) => {
+        setGesture(undefined);
+        if (!keep || !result) {
+          measured.preview.restore();
+          return;
+        }
+        commitLayout(
+          id,
+          result.patch,
+          format(h.placed, { value: insetText(result.inset, measured.geometry.unit) }),
+          h.notPlaced,
+          measured,
+        );
+      },
+    );
+  }
+
+  /** Arrow keys on a handle: a step out or in (Shift: four); Home hugs, End fills. */
+  function resizeKeys(e: KeyboardEvent<HTMLButtonElement>, handle: Handle) {
+    if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const arrow = ARROWS[e.key];
+    if (!arrow && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const measured = measureFor(selected);
+    if (!measured) return;
+    const steps = e.shiftKey ? 4 : 1;
+    const result = arrow
+      ? stepResize(measured.geometry, handle, { x: arrow.x * steps, y: arrow.y * steps })
+      : presetResize(measured.geometry, handle, e.key === "Home" ? "hug" : "fill");
+    // `fill` where the parent gives no set room means nothing: said, not set.
+    setUnfilled(
+      result.unfilled?.length
+        ? format(h.noFill, { axis: result.unfilled.map((axis) => h.axes[axis]).join(h.and) })
+        : "",
+    );
+    commitLayout(selected, result.patch, format(h.resized, { value: sizeText(result) }), h.refused);
+  }
+
+  /** Ctrl/⌘ + an arrow on the canvas moves a freely placed node a step (Shift: four). */
+  function placeKeys(e: KeyboardEvent): boolean {
+    if (!commit || e.target !== e.currentTarget || e.nativeEvent.isComposing) return false;
+    const arrow = ARROWS[e.key];
+    if (!arrow || !(e.ctrlKey || e.metaKey) || e.altKey || selection.length !== 1) return false;
+    if (nodeOf(doc, selected)?.layout?.position !== "absolute") return false;
+    e.preventDefault();
+    const measured = measureFor(selected);
+    if (!measured) return true;
+    const steps = e.shiftKey ? 4 : 1;
+    const result = stepMove(measured.geometry, { x: arrow.x * steps, y: arrow.y * steps });
+    commitLayout(
+      selected,
+      result.patch,
+      format(h.placed, { value: insetText(result.inset, measured.geometry.unit) }),
+      h.notPlaced,
+    );
+    return true;
+  }
+
   /** The design's width: dragged at the stage's inline end, or with arrow keys on the handle. */
   function resize(e: PointerEvent) {
     if (e.button !== 0) return;
@@ -715,6 +1024,37 @@ export function Canvas({
 
   const boxes = current?.boxes;
   const selectedBox = boxes?.get(selected);
+  // Handles for one selected node that has a box of its own; kept where they were while a new
+  // revision is measured, so a handle that has focus keeps it.
+  const selectedNode = selection.length === 1 ? nodeOf(doc, selected) : undefined;
+  const standIn = design.current?.querySelector(
+    `[data-wc-stand-in][data-genui-node="${CSS.escape(selected)}"]`,
+  );
+  const sizable =
+    !!commit &&
+    !!selectedNode &&
+    selected !== doc.root &&
+    boxlessReason(selectedNode.component) === undefined &&
+    !standIn &&
+    !editing &&
+    !drop &&
+    !lifted?.length;
+  const handleBox = sizable ? (selectedBox ?? layout?.boxes.get(selected)) : undefined;
+  const rtl = current?.rtl ?? layout?.rtl ?? false;
+  // Handles that go fade where they were; with reduced motion they are simply gone.
+  const [leaving, setLeaving] = useState<{ box: Box; rtl: boolean }>();
+  const shownHandles = useRef<{ box: Box; rtl: boolean }>(undefined);
+  const handlesShown = handleBox !== undefined;
+  useEffect(() => {
+    if (handlesShown) {
+      setLeaving(undefined);
+      return;
+    }
+    const was = shownHandles.current;
+    shownHandles.current = undefined;
+    if (was && surface.current && motionOf(surface.current, "fast")) setLeaving(was);
+  }, [handlesShown, surface]);
+  if (handleBox) shownHandles.current = { box: handleBox, rtl };
   const hoverBox = hover && !selection.includes(hover) ? boxes?.get(hover) : undefined;
   const dropBox = drop && boxes?.get(drop.container);
   const dropParent = drop && nodeOf(doc, drop.container);
@@ -756,14 +1096,23 @@ export function Canvas({
           // biome-ignore lint/a11y/noNoninteractiveTabindex: the canvas is a widget with its own keyboard model (arrows select, Alt + arrows move, F2 edits, Delete removes) over an inert design
           tabIndex={0}
           className="wc-stage"
-          onKeyDown={onKeyDown}
+          onKeyDown={(e) => {
+            if (!placeKeys(e)) onKeyDown(e);
+          }}
         >
           <p id="wc-canvas-hint" className="wc-visually-hidden">
-            {t.canvasHint}
+            {`${t.canvasHint} ${h.canvasHint}`}
           </p>
+          <p id="wc-handles-hint" className="wc-visually-hidden">
+            {h.hint}
+          </p>
+          <output className="wc-visually-hidden" data-unfilled="">
+            {unfilled}
+          </output>
           <div
             ref={surface}
             className="wc-surface"
+            data-gesture={gesture ? "" : undefined}
             style={{ inlineSize: width * zoom, blockSize: Math.max(height, 1) * zoom }}
           >
             <div
@@ -824,7 +1173,16 @@ export function Canvas({
                   return;
                 }
                 last.current = { id, time: e.timeStamp, x: e.clientX, y: e.clientY };
-                if (id === doc.root && e.pointerType === "mouse") marquee(e);
+                // A freely placed node is placed where it is dragged, not moved in the order.
+                if (
+                  commit &&
+                  plain &&
+                  e.pointerType !== "touch" &&
+                  id !== doc.root &&
+                  nodeOf(doc, id)?.layout?.position === "absolute"
+                )
+                  placeFrom(e, id);
+                else if (id === doc.root && e.pointerType === "mouse") marquee(e);
                 else onPress(e, id);
               }}
               onPointerMove={(e) => {
@@ -863,7 +1221,15 @@ export function Canvas({
                 );
               })}
               {selectedBox && (
-                <div className="wc-selection" data-selected={selected} style={style(selectedBox)}>
+                <div
+                  className="wc-selection"
+                  data-selected={selected}
+                  data-settled={settling ? "" : undefined}
+                  style={style(selectedBox)}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === "wc-settle") setSettling(false);
+                  }}
+                >
                   <span className="wc-tag">
                     {nodeOf(doc, selected)?.component}
                     <span className="wc-size"> · {size(selectedBox)}</span>
@@ -907,7 +1273,51 @@ export function Canvas({
                   })}
                 </div>
               )}
+              {gesture?.guides.map((guide) => (
+                <div
+                  key={`${guide.left},${guide.top},${guide.right},${guide.bottom}`}
+                  className="wc-guide"
+                  data-axis={guide.left === guide.right ? "x" : "y"}
+                  style={style(guide)}
+                />
+              ))}
+              {gesture && (
+                <div
+                  className="wc-readout"
+                  data-snapped={gesture.snapped ? "" : undefined}
+                  style={{ left: gesture.x + 12, top: gesture.y + 16 }}
+                >
+                  {gesture.text}
+                  {gesture.hint && <span className="wc-readout-hint">{gesture.hint}</span>}
+                </div>
+              )}
             </div>
+            {handleBox && selectedNode && (
+              <Handles
+                box={handleBox}
+                rtl={rtl}
+                hint="wc-handles-hint"
+                nameOf={(handle) =>
+                  format(h.name, {
+                    handle: h.names[handle],
+                    component: selectedNode.component,
+                    size: size(handleBox),
+                  })
+                }
+                onPointerDown={resizeFrom}
+                onKeyDown={resizeKeys}
+              />
+            )}
+            {!handleBox && leaving && (
+              <Handles
+                box={leaving.box}
+                rtl={leaving.rtl}
+                hint="wc-handles-hint"
+                nameOf={() => ""}
+                leaving
+                onGone={() => setLeaving(undefined)}
+              />
+            )}
             {editingNode && (
               <Textarea
                 ref={field}

@@ -28,6 +28,7 @@ import {
 } from "@weiui/react";
 import { type ReactNode, useEffect, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
+import { LayoutFields } from "./LayoutFields";
 import { editsText, textOf } from "./model";
 
 type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined;
@@ -463,6 +464,7 @@ export function Inspector({
           commit={commit}
         />
       ))}
+      <LayoutFields node={node} doc={doc} t={t} commit={commit} />
       <h3>{t.position}</h3>
       {parent ? (
         <>

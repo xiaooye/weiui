@@ -16,7 +16,7 @@ import {
   useState,
 } from "react";
 import { format, messagesOf } from "../../../i18n";
-import { ancestry, captionOf, type Edge, isEmptyContainer, nodeOf } from "./model";
+import { ancestry, captionOf, type Edge, isEmptyContainer, motionOf, nodeOf } from "./model";
 import type { Modifiers } from "./Workbench";
 
 interface Props {
@@ -78,13 +78,26 @@ export function Layers({
     if (row && row !== active) row.focus();
   });
 
-  const toggle = (id: string, open: boolean) =>
+  /** Branches that fold away: drawn, out of reach, until their motion ends (none when reduced). */
+  const [closing, setClosing] = useState<ReadonlySet<string>>(new Set());
+  const closed = (id: string) =>
+    setClosing((last) => {
+      if (!last.has(id)) return last;
+      const next = new Set(last);
+      next.delete(id);
+      return next;
+    });
+  const toggle = (id: string, open: boolean) => {
+    if (open) closed(id);
+    else if (tree.current && motionOf(tree.current, "fast"))
+      setClosing((last) => new Set(last).add(id));
     setCollapsed((last) => {
       const next = new Set(last);
       if (open) next.delete(id);
       else next.add(id);
       return next;
     });
+  };
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
@@ -221,6 +234,18 @@ export function Layers({
         {children.length > 0 && open && (
           // biome-ignore lint/a11y/useSemanticElements: a group of treeitems in an ARIA tree, not a form group
           <div role="group">
+            {children.map((child, index) => item(child, level + 1, index + 1, children.length))}
+          </div>
+        )}
+        {children.length > 0 && !open && closing.has(id) && (
+          <div
+            className="wc-layer-closing"
+            aria-hidden="true"
+            inert
+            onAnimationEnd={(e) => {
+              if (e.target === e.currentTarget) closed(id);
+            }}
+          >
             {children.map((child, index) => item(child, level + 1, index + 1, children.length))}
           </div>
         )}
