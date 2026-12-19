@@ -28,6 +28,15 @@ export async function resetForm(t: Driver): Promise<void> {
  * `overlays-not-modal`: while `overlay` is open, the page behind it is usable — it still scrolls
  * (no `overflow: hidden` on the body), and its button "Behind" is not inert.
  */
+/**
+ * Nothing on the page fails a development check of Core's `inspect` (`@weiui/core/dom`): what it
+ * finds is said as `WUI102 Dialog.content`, in page order.
+ */
+export function expectInspectFindsNothing(t: Driver, when: string): void {
+  const found = t.inspect().map((each) => `${each.code} ${each.component}.${each.part}`);
+  expect.equal(found.join(", "), "", `what inspect finds ${when}`);
+}
+
 export function expectPageUsable(t: Driver, overlay: Element): void {
   expect.that(!isModal(overlay), "the overlay is not modal (no aria-modal)");
   const body = overlay.ownerDocument.body;

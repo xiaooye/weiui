@@ -7,6 +7,7 @@
  * `theme` (`light`, `dark`: the tokens' `.dark` class), `dir` (`ltr`, `rtl`), `text` (a text size,
  * as a factor: the root's font size is set to it, as a user's larger text sets it).
  */
+import { inspect } from "../../../core/src/inspect";
 import "@weiui/tokens/tokens.css";
 import "@weiui/css";
 import "@weiui/css/ai.css";
@@ -57,7 +58,8 @@ export function boot(
   const factor = Number(params.get("text") ?? "1");
   const textFollowsBrowser = factor === 1 ? true : applyTextSize(factor);
 
-  const driver = createBrowserDriver(adapter);
+  // Core's `inspect`, read from its source as the runtimes are: the scenarios ask for it.
+  const driver = createBrowserDriver({ inspect, ...adapter });
   const cases: readonly PageCase[] = [...scenarioCases(), ...own];
 
   const run = async (key: string, audit: boolean): Promise<RunResult> => {

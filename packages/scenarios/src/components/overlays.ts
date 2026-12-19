@@ -1,6 +1,10 @@
 import { controlledBy, isModal } from "../a11y";
 import type { Driver } from "../driver";
-import { expectOutsidePressKeepsFocus, expectPageUsable } from "../harness";
+import {
+  expectInspectFindsNothing,
+  expectOutsidePressKeepsFocus,
+  expectPageUsable,
+} from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Dialog (Modal): https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
@@ -9,6 +13,47 @@ import { defineScenarios, expect } from "../scenario";
 const profile = (t: Driver) => t.getByRole("dialog", { name: "Profile" });
 
 export const dialogScenarios = defineScenarios("Dialog", [
+  {
+    id: "inspect-finds-nothing-when-open",
+    title: "Open, the dialog and its parts pass every development check `inspect` makes",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      await t.click(t.getByRole("button", { name: "Edit profile" }));
+      t.getByRole("dialog", { name: "Edit profile" });
+      expectInspectFindsNothing(t, "on the open dialog");
+    },
+  },
+  {
+    id: "inspect-reports-content-left-unnamed",
+    title:
+      "With the name its title gives taken off, `inspect` reports WUI102 on the content, owned by the instance its trigger is in",
+    fixture: "dialog",
+    async run(t) {
+      await t.mount("dialog");
+      const trigger = t.getByRole("button", { name: "Edit profile" });
+      await t.click(trigger);
+      const content = t.getByRole("dialog", { name: "Edit profile" });
+      const labelledBy = content.getAttribute("aria-labelledby");
+      // The wrong structure, made on the rendered page: content with no name.
+      content.removeAttribute("aria-labelledby");
+      try {
+        const found = t.inspect();
+        expect.equal(
+          found.map((each) => `${each.code} ${each.component}.${each.part}`).join(", "),
+          "WUI102 Dialog.content",
+          "what inspect finds on a dialog with no name",
+        );
+        expect.that(found[0]?.element === content, "WUI102 is reported on the dialog's content");
+        expect.that(
+          found[0]?.root.contains(trigger) === true,
+          "the instance WUI102 is reported for holds the dialog's trigger",
+        );
+      } finally {
+        if (labelledBy !== null) content.setAttribute("aria-labelledby", labelledBy);
+      }
+    },
+  },
   {
     id: "closed-initially",
     title: "Before it is opened, no dialog is in the accessibility tree",

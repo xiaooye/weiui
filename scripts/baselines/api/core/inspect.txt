@@ -1,0 +1,4 @@
+InspectProblem	type
+InspectedComponent	type
+InspectedPart	type
+inspect	value

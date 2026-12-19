@@ -42,6 +42,20 @@ export interface RuntimeAdapter {
    * the scenarios that wait need it.
    */
   advance?(ms: number): void | Promise<void>;
+  /**
+   * The development checks of every part in `root`, reported rather than printed: `inspect` from
+   * `@weiui/core/inspect`, which every runtime depends on. Without it, `Driver.inspect` throws.
+   */
+  inspect?(root: ParentNode): readonly InspectedProblem[];
+}
+
+/** What `inspect` reports for one element: the fields a scenario reads. */
+export interface InspectedProblem {
+  readonly code: string;
+  readonly component: string;
+  readonly part: string;
+  readonly element: Element;
+  readonly root: Element;
 }
 
 /** Which of the announcer's two regions said something. */
@@ -166,6 +180,8 @@ export interface Driver {
   getAllByRole(role: string, query?: RoleQuery): Element[];
   /** The element that has focus, or `null` when focus is on the page itself. */
   focused(): Element | null;
+  /** What `inspect` (`@weiui/core/inspect`) finds wrong on the whole page, overlays at its end too. */
+  inspect(): readonly InspectedProblem[];
   /**
    * What has the user's attention: the focused element, or the element its
    * `aria-activedescendant` points at (a highlighted option or menu item).
@@ -902,6 +918,10 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
       return allByRole(scope(), role, query);
     },
     focused: focusedElement,
+    inspect() {
+      if (adapter.inspect === undefined) throw new Error(`${adapter.name} gives no inspect`);
+      return adapter.inspect(document);
+    },
     active() {
       const focused = focusedElement();
       if (focused === null) return null;

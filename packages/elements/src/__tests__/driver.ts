@@ -3,6 +3,7 @@
  * the registered elements upgrade it in place; an action has settled once the microtasks it set
  * off — the elements' mutation observers among them — have run.
  */
+import { inspect } from "@weiui/core/inspect";
 import { createDomDriver, type Driver, type RuntimeAdapter } from "@weiui/scenarios";
 import { vi } from "vitest";
 import { elementsFixtures } from "./fixtures";
@@ -27,6 +28,7 @@ const microtasks = async () => {
 
 export const elementsAdapter: RuntimeAdapter = {
   name: "elements",
+  inspect,
   async mount(fixture, container) {
     const found = elementsFixtures[fixture as keyof typeof elementsFixtures];
     if (found === undefined) throw new Error(`Elements has no fixture "${fixture}"`);

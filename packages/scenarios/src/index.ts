@@ -31,6 +31,7 @@ export {
   createDomDriver,
   type DomDriverOptions,
   type Driver,
+  type InspectedProblem,
   type KeyOptions,
   type MountOptions,
   type PressFocus,

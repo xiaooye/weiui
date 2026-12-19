@@ -193,4 +193,19 @@ export function textContentOf(element: { textContent: string | null } | null | u
 
 // The development checks of a mounted part's element (WUI102–104, 107, 108): with the DOM entry,
 // so that a binding takes them without the rest of the root entry.
-export * from "./diagnostics-checks";
+export {
+  checkAccessibleName,
+  checkControlLabel,
+  checkOverlayName,
+  checkTooltipTrigger,
+  diagnosePart,
+  hasAccessibleName,
+  hasControlLabel,
+  isKeyboardFocusable,
+  outsideRootMessage,
+  type PartChecks,
+  registerUniqueValue,
+  warnDuplicate,
+  warnDuplicates,
+  warnUnnamedOverlay,
+} from "./diagnostics-checks";

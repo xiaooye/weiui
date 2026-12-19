@@ -28,6 +28,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   },
   Checkbox: {
     scenarios: [
+      "inspect-finds-nothing",
       "named-with-state",
       "click-toggles",
       "space-toggles",
@@ -51,6 +52,8 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   },
   Dialog: {
     scenarios: [
+      "inspect-finds-nothing-when-open",
+      "inspect-reports-content-left-unnamed",
       "closed-initially",
       "click-opens-with-focus-inside",
       "enter-and-space-open",
@@ -65,6 +68,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   },
   Menu: {
     scenarios: [
+      "inspect-finds-nothing-when-open",
       "closed-initially",
       "click-opens",
       "enter-opens-on-first-item",
@@ -128,6 +132,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
   },
   Tabs: {
     scenarios: [
+      "inspect-finds-nothing",
       "structure",
       "tab-enters-on-selected-then-panel",
       "arrows-select",

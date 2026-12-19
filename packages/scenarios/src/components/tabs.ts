@@ -1,5 +1,6 @@
 import { controlledBy } from "../a11y";
 import type { Driver } from "../driver";
+import { expectInspectFindsNothing } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Tabs: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
@@ -20,6 +21,16 @@ function shows(t: Driver, name: string) {
 }
 
 export const tabsScenarios = defineScenarios("Tabs", [
+  {
+    id: "inspect-finds-nothing",
+    title: "The tabs, their list and panels pass every development check `inspect` makes",
+    fixture: "tabs",
+    async run(t) {
+      await t.mount("tabs");
+      t.getAllByRole("tab");
+      expectInspectFindsNothing(t, "on the tabs");
+    },
+  },
   {
     id: "structure",
     title:

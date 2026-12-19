@@ -1006,6 +1006,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     facts: {
       scenarios: [
+        "inspect-finds-nothing",
         "named-with-state",
         "click-toggles",
         "space-toggles",
@@ -3225,6 +3226,8 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     facts: {
       scenarios: [
+        "inspect-finds-nothing-when-open",
+        "inspect-reports-content-left-unnamed",
         "closed-initially",
         "click-opens-with-focus-inside",
         "enter-and-space-open",
@@ -4874,6 +4877,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     facts: {
       scenarios: [
+        "inspect-finds-nothing-when-open",
         "closed-initially",
         "click-opens",
         "enter-opens-on-first-item",
@@ -9397,6 +9401,7 @@ export const componentSpecs: readonly ComponentSpec[] = [
     ],
     facts: {
       scenarios: [
+        "inspect-finds-nothing",
         "structure",
         "tab-enters-on-selected-then-panel",
         "arrows-select",
