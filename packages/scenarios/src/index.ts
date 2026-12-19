@@ -111,6 +111,15 @@ export interface ScenarioCase {
 }
 
 /**
+ * Marks a running test as the scenario `id` (`Component/scenario-id`): each runtime's harness
+ * calls it from the test it runs a scenario in, and the agent reporter of
+ * `scripts/vitest-guard.mjs` names the scenario in a failure.
+ */
+export function tagScenario(task: { readonly meta: object }, id: string): void {
+  (task.meta as { scenario?: string }).scenario = id;
+}
+
+/**
  * Every scenario, with this runtime's known failures marked. `knownFailures` maps a `key` to one
  * line of reason; a key that names no scenario is an error, so a list cannot go stale silently.
  */

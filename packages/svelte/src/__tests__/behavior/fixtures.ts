@@ -104,6 +104,10 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
     () => import("./fixtures/collections/CommandPalette.svelte"),
     { loading: true },
   ],
+  "command-palette-late": [
+    () => import("./fixtures/collections/CommandPalette.svelte"),
+    { loading: false, late: true },
+  ],
   transfer: [() => import("./fixtures/collections/Transfer.svelte")],
   // Fields.
   textarea: [() => import("./fixtures/fields/Textarea.svelte")],

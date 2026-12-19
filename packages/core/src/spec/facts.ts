@@ -238,6 +238,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "interact-outside-asked",
       "commands-under-headings",
       "commands-named-by-their-labels",
+      "commands-arriving-after-open-are-listed",
       "typing-filters-and-activates-first",
       "arrows-move-past-disabled",
       "enter-runs-and-returns-focus",

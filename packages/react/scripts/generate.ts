@@ -12,12 +12,12 @@
 // implements no behavior: where the plan asks for an option or a behavior no headless hook offers,
 // the component is not written and the gap is named. The output is formatted with Biome and carries
 // a hash of itself, so an edit by hand is told apart from a blueprint that changed.
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { FormatQueue } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -2782,27 +2782,16 @@ function elementsOf(nodes: readonly PlanNode[], out: PlanElement[] = []): PlanEl
 
 /* ── Files ───────────────────────────────────────────────────────────────────────────────────── */
 
-const biome = join(repo, "node_modules", "@biomejs", "biome", "bin", "biome");
-
-function format(path: string, source: string): string {
-  const shown = relative(repo, path).replace(/\\/g, "/");
-  // Formatted as a file of the package would be (its lint rules, its import order).
-  const at = shown.startsWith("..")
-    ? `packages/react/src/components/${relative(components, path).replace(/\\/g, "/")}`
-    : shown;
-  const result = spawnSync(
-    process.execPath,
-    [biome, "check", "--write", `--stdin-file-path=${at}`],
-    {
-      cwd: repo,
-      input: source,
-      encoding: "utf8",
-    },
-  );
-  if (result.status !== 0 || result.stdout.trim() === "" || /error/i.test(result.stderr))
-    throw new Error(`Biome could not format ${shown}:\n${result.stderr}\n${source}`);
-  return result.stdout;
-}
+// Every file in one Biome run (`formatFiles`), each formatted as a file of the package would be
+// (its lint rules, its import order), also when `--out` puts it outside the repository.
+const formatting = new FormatQueue(repo, {
+  at: (path) => {
+    const shown = relative(repo, path).replace(/\\/g, "/");
+    return shown.startsWith("..")
+      ? `packages/react/src/components/${relative(components, path).replace(/\\/g, "/")}`
+      : shown;
+  },
+});
 
 const hash = (body: string) => createHash("sha256").update(body).digest("hex").slice(0, 16);
 
@@ -2872,7 +2861,7 @@ function generate(): Result {
     const file = byName.get(name) as string;
     const dir = join(plan.entry === "ai" ? aiComponents : components, name);
     const component = join(dir, `${name}.tsx`);
-    files.set(component, withHeader(file, format(component, source)));
+    formatting.set(files, component, source, (body) => withHeader(file, body));
     const index = join(dir, "index.ts");
     const names = [
       ...plan.parts.flatMap((part) => [part.name, `type ${part.name}Props`]),
@@ -2880,11 +2869,11 @@ function generate(): Result {
         ...new Set(plan.parts.flatMap((part) => part.props.flatMap((prop) => prop.named ?? []))),
       ].map((named) => `type ${named}`),
     ];
-    files.set(
-      index,
-      withHeader(file, format(index, `export { ${names.join(", ")} } from "./${name}";\n`)),
+    formatting.set(files, index, `export { ${names.join(", ")} } from "./${name}";\n`, (body) =>
+      withHeader(file, body),
     );
   }
+  formatting.flush();
   return { files, held };
 }
 

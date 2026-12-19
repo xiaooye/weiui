@@ -19,6 +19,8 @@ const aiSpecs = /ai-[a-z-]+\.spec\.ts$/;
 const placement = /placement\.spec\.ts$/;
 /** A Button's icons: their names in the accessibility tree, an icon-only button's size in layouts. */
 const buttonIcons = /button-icons\.spec\.ts$/;
+/** A filter chip's icon: inside its button, on the line of its text (chip-icons.spec.ts). */
+const chipIcons = /chip-icons\.spec\.ts$/;
 /** The audits' own proof: each reports a piece of markup broken on purpose (audits-proof.spec.ts). */
 const proof = /audits-proof\.spec\.ts$/;
 
@@ -68,7 +70,7 @@ export default defineConfig<WuiOptions>({
     // shortcut on a fixture's first state. "char-keys" and "focus" are last: they move focus.
     chromiumProject(
       "chromium",
-      [...both, aiSpecs, proof, placement, buttonIcons],
+      [...both, aiSpecs, proof, placement, buttonIcons, chipIcons],
       ["axe", "reflow", "text-spacing", "non-text", "char-keys", "focus"],
     ),
     chromiumProject("chromium-dark", audit, ["axe", "non-text", "focus"], {
@@ -93,7 +95,7 @@ export default defineConfig<WuiOptions>({
     // A touch phone: a coarse pointer, taps for clicks, every target measured against 44×44.
     {
       name: "chromium-touch",
-      testMatch: [...both, buttonIcons],
+      testMatch: [...both, buttonIcons, chipIcons],
       use: { ...devices["Pixel 7"], ...chromiumLaunch, wuiTouch: true, wuiAudits: ["target-size"] },
     },
     // WCAG reflow: 320 CSS pixels wide, the browser's text size doubled.
@@ -104,12 +106,12 @@ export default defineConfig<WuiOptions>({
     // Other engines: skipped, with the reason, where they are not installed.
     {
       name: "firefox",
-      testMatch: [...both, placement, buttonIcons],
+      testMatch: [...both, placement, buttonIcons, chipIcons],
       use: { ...devices["Desktop Firefox"], wuiAudits: ["axe"] },
     },
     {
       name: "webkit",
-      testMatch: [...both, placement, buttonIcons],
+      testMatch: [...both, placement, buttonIcons, chipIcons],
       use: { ...devices["Desktop Safari"], wuiAudits: ["axe"] },
     },
     // `pnpm shots`: screenshots of one runtime, never compared (no baselines yet).

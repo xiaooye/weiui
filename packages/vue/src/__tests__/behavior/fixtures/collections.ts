@@ -3,22 +3,27 @@
  * Transfer.
  */
 import type { FixtureName } from "@weiui/scenarios";
-import { type Component, ref } from "vue";
+import { type Component, onMounted, ref } from "vue";
 import { FRUIT, fixture } from "./shared";
 
 const options = (labels: readonly string[]) =>
   labels.map((label) => ({ value: label.toLowerCase(), label }));
 
 /** The commands of `command-palette`; each says, as it runs, that it was the last. */
-const commandPalette = (loading: boolean) =>
+const commandPalette = (loading: boolean, late = false) =>
   fixture(
     `
     <button type="button" @click="open = true">Open commands</button>
-    <CommandPalette label="Commands" :items="items" v-model:open="open" :loading="loading" />
+    <CommandPalette label="Commands" :items="arrived ? items : []" v-model:open="open" :loading="loading" />
     <p role="status">Last command: {{ last }}</p>
   `,
     () => {
-      const open = ref(false);
+      // Late: open from the start, its commands arriving after it has opened.
+      const open = ref(late);
+      const arrived = ref(!late);
+      onMounted(() => {
+        arrived.value = true;
+      });
       const last = ref("none");
       const command = (id: string, label: string, group: string, more: object = {}) => ({
         id,
@@ -37,7 +42,7 @@ const commandPalette = (loading: boolean) =>
         command("paste", "Paste", "Edit", { disabled: true }),
         command("find", "Find", "Edit"),
       ];
-      return { open, last, items, loading };
+      return { open, arrived, last, items, loading };
     },
   );
 
@@ -82,6 +87,7 @@ export const collectionsFixtures: Partial<Record<FixtureName, Component>> = {
   ),
   "command-palette": commandPalette(false),
   "command-palette-loading": commandPalette(true),
+  "command-palette-late": commandPalette(false, true),
   transfer: fixture(
     `<Transfer searchable :source-items="fruit" :default-target-values="['elderberry']" />`,
     () => ({

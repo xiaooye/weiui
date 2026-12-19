@@ -30,6 +30,36 @@ jobs:
       - name: Lint, format and import order (warnings fail)
         run: pnpm exec biome ci --error-on-warnings .
 
+  # The fast layer of a pull request: what the change can affect, and nothing else
+  # (`pnpm check:changed`, docs/design/pipeline.md). It answers in minutes for most changes; the
+  # whole `verify` below still runs on every pull request and stays the required check. The browser
+  # tests are left to the `browser` job (`--no-browser`).
+  changed:
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    name: What the change affects (check:changed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `--base origin/<target>` diffs from the merge base: it needs the history.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Restore turbo's cache (saved by the last run on main)
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+      - name: The checks the change can affect
+        run: pnpm check:changed --base "origin/${{ github.base_ref }}" --no-browser
+
   verify:
     if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
     name: Build, Types, Tests & Contracts (${{ matrix.os }})
@@ -47,6 +77,25 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # turbo's local cache (.turbo/cache; no remote cache, no token). A push to main starts cold,
+      # so every task runs as before, and saves the cache at the end; a pull request restores the
+      # last one saved on main, and turbo replays only tasks whose inputs hash the same.
+      - name: Restore turbo's cache (pull requests)
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+      # Next's compiler cache: it makes `next build` faster and decides nothing a check reads.
+      - name: Next's build cache
+        uses: actions/cache@v4
+        with:
+          path: apps/docs/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - name: Exemptions only go down
         run: pnpm check:exemptions
       - name: Enforce package boundaries
@@ -101,10 +150,16 @@ jobs:
           wc -c packages/cli/dist/index.js
           wc -c packages/mcp/dist/index.js
           wc -c packages/ui/dist/tarballs/*.tgz
+      - name: Save turbo's cache (main)
+        if: github.event_name == 'push' && !cancelled()
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
 
   browser:
     if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
-    name: Real browsers (${{ matrix.engine }})
+    name: Real browsers (${{ matrix.engine }}, part ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
     # Firefox and WebKit have no known-failure lists of their own yet: they report, and do not
     # block, until a first run of theirs is recorded in packages/browser-tests/known/.
@@ -113,6 +168,10 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        # Each engine's tests in four parts (Playwright's `--shard`; the config is fullyParallel,
+        # so the parts split by test). Every test judges itself against packages/browser-tests/known/,
+        # so a part needs nothing from the others; the four together are the whole run.
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -122,16 +181,27 @@ jobs:
           cache: "pnpm"
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Playwright's version
+        id: playwright
+        working-directory: packages/browser-tests
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Playwright's browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.engine }}
       - name: Build the CSS and tokens the fixture pages load
         run: pnpm exec turbo run build --filter=@weiui/css --filter=@weiui/tokens
+      # With the browser restored from the cache this only installs the system libraries.
       - name: Install ${{ matrix.engine }} for Playwright
         run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
-      - name: Every scenario, audit and matrix point in ${{ matrix.engine }}
-        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*"
+      # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
+      - name: Part ${{ matrix.shard }}/4 of every scenario, audit and matrix point in ${{ matrix.engine }}
+        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/4
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.engine }}
+          name: playwright-report-${{ matrix.engine }}-${{ matrix.shard }}
           path: packages/browser-tests/playwright-report
           retention-days: 14

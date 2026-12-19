@@ -196,12 +196,20 @@ const speedDial = (trigger: "click" | "hover") =>
       }),
   );
 
-/** The command palette, opened from a button; each command it runs says it was the last. */
-const commandPalette = (loading: boolean) =>
+/**
+ * The command palette, opened from a button; each command it runs says it was the last. `late`:
+ * written open (its `open` attribute), its `items` set after it went up open with none, as a page
+ * that loads them sets them.
+ */
+const commandPalette = (loading: boolean, late = false) =>
   fixture(
     [
       button("Open commands", { id: "open-commands" }),
-      family("CommandPalette", { label: "Commands", loading, $host: { id: "commands" } }),
+      family("CommandPalette", {
+        label: "Commands",
+        loading,
+        $host: late ? { id: "commands", open: "" } : { id: "commands" },
+      }),
       status("Last command: none"),
     ],
     // The page's commands: each runs its own `onSelect`, a function, given by script.
@@ -837,6 +845,13 @@ const written = {
         "Gluten-free",
       ),
       family("Chip", { $host: { id: "archived" }, disabled: true }, "Archived"),
+      // The icon in the button the chip forwards to, marked for its slot, as a button's icons are.
+      family(
+        "Chip",
+        { $host: { id: "starred" }, "aria-pressed": "false" },
+        tag("span", { slot: "icon" }, "★"),
+        "Starred",
+      ),
       button("After"),
     ],
     // A chip is removable where the page listens for `remove`, and a button where it listens for
@@ -844,7 +859,7 @@ const written = {
     (container) => {
       const byId = (id: string) => container.querySelector(`#${id}`) as HTMLElement;
       const removable = ["design", "research", "archived"].map(byId);
-      const filters = ["vegan", "gluten"].map(byId);
+      const filters = ["vegan", "gluten", "starred"].map(byId);
       const remove = (event: Event) => (event.currentTarget as Element).remove();
       const toggle = (event: Event) => {
         const pressed = (event.currentTarget as Element).querySelector("button");
@@ -1043,6 +1058,7 @@ const written = {
   ),
   "command-palette": commandPalette(false),
   "command-palette-loading": commandPalette(true),
+  "command-palette-late": commandPalette(false, true),
   transfer: fixture(example("Transfer")),
   /* Pickers: calendar, date picker, color picker. */
   calendar: fixture([example("Calendar"), button("After")]),

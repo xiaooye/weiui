@@ -489,3 +489,10 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 我复核时跑的：Biome `Checked 3175 files`、无 `Found`；豁免 25；文档站类型检查 0 错；单元测试 50 个文件 485 条通过；经防护脚本，十二个 `composer-*.spec.ts` 在 Chromium（3.0 分）、Firefox（3.8 分）、WebKit（7.8 分）上各 150 条通过、页面错误 0。子代理自己的整轮：Chromium 两遍全过，WebKit 第一遍红一条（下面的焦点问题，测试改成键盘打开）后全过，Firefox 三遍里前两遍各有失败（一遍 1 条、一遍 3 条：两条超时在新加的等待上、一条纯键盘搭建超过 90 秒，当时机器很忙），第三遍全过。没跑：各包的测试和整仓构建（只动了文档站）。
 - 没查清的一处（已进路线图）：`composer-sync` 第一条在 Firefox 并行时约 1/15 失败，替身选择器在、菜单里却没有入口。
 - 转给主会话判断的一处：WebKit 里用鼠标点开浮层再按 Esc，焦点不回到触发按钮——WebKit 点按钮不给它焦点，Core 把焦点还给“打开时有焦点的元素”，那时是 `body`。
+
+### 合并主会话的测试输出、Chip 图标、端到端服务器（2026-12-19）
+
+- 合入 `36e3a99e`（注册表的 `generatedAt` 改成内容哈希；生成器每个运行时只起一个格式化进程；CI 的缓存与分片）、`33743144`（经 `vitest-guard` 的测试在非 CI 下通过时只打一行 JSON、失败时每条一行，`WUI_TEST_OUTPUT=human` 拿回原样；`pnpm test:for <文件>` 答出哪些测试用到它；Elements 内嵌元素不再每次渲染都重设属性）、`91e381fd`（可点击的 Chip 里的图标：生成器把转发元素写进槽的路径，运行时把**转发元素也当作按 `slot=` 认领的容器**；写在 HTML 里的 `open` / `selected` 一开始就生效）、`e473171b`（文档站端到端的服务器不再靠 PATH 上的 `pnpm`）、`a79efae5`（计划文件）。
+- 冲突一处：`apps/docs/playwright.config.ts` 的服务器命令。取主会话的写法（用本进程的 Node 直接跑），补回这个分支需要的三样：`PLAYWRIGHT_PRODUCTION` 时用 `next start`；开发模式先跑 `build-composer-previews.mjs`（四端预览页是它写出来的）；`--hostname 127.0.0.1`（开发服务器只给本机）。
+- 跑了的：脚本测试 74 条；`pnpm check:changed --no-browser` 11 分 56 秒，20 步全部通过（构建 16 项、测试 32 项任务）。引擎的生成物重新生成后没有变化。没跑：浏览器整套；文档站端到端（上一个提交刚在三个浏览器上各跑过 150 条，这次合入的改动里动到文档站的只有服务器命令——下一批跑端到端时会用到它）。
+- 因此要跟着改的（下一批）：打印器在**转发元素**里也要给具名槽打标记（现在只有自有元素打）——范围是 Chip 的图标：`<wui-chip><button type="button"><span slot="icon" aria-hidden="true">★</span>Starred</button></wui-chip>`；主会话在夹具里手写的 `slot="icon"` 换回 `$slots`，“锁定清单”的测试多出 Chip 一项。GenUI 的 `stream.test.ts` 有一条在机器满载时离 5 秒的默认时限太近（单独跑 18 条 9.2 秒）。

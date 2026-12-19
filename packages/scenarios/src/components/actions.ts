@@ -543,6 +543,34 @@ const chipScenarios = defineScenarios("Chip", [
       );
     },
   },
+  {
+    id: "filter-chip-icon-is-in-its-button",
+    title:
+      "A filter chip's icon is decoration inside its button: in the chip's icon box, before the text, hidden from assistive technology, so the button is named by its text alone",
+    fixture: "chip",
+    async run(t) {
+      await t.mount("chip");
+      const starred = button(t, "Starred");
+      expect.name(starred, "Starred");
+      const icon = starred.querySelector(".wui-chip__icon");
+      expect.that(icon !== null, "the button holds the chip's icon box (.wui-chip__icon)");
+      if (icon === null) return;
+      expect.equal(icon.textContent?.trim(), "★", "the icon box's content");
+      expect.equal(icon.getAttribute("aria-hidden"), "true", "aria-hidden of the icon box");
+      const text = starred.textContent ?? "";
+      expect.that(
+        text.indexOf("★") >= 0 && text.indexOf("★") < text.indexOf("Starred"),
+        `the icon comes before the text (the button reads ${JSON.stringify(text)})`,
+      );
+      expect.equal(pressedOf(starred), "false", "aria-pressed of Starred");
+      await t.click(starred);
+      expect.equal(pressedOf(button(t, "Starred")), "true", "after a click");
+      expect.that(
+        button(t, "Starred").querySelector(".wui-chip__icon") !== null,
+        "the icon box is still in the button after a click",
+      );
+    },
+  },
 ]);
 
 /** The scenarios of the actions group. */

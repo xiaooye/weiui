@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { publicPackage, publicText } from "@weiui/core/distribution";
 import { Project, SyntaxKind } from "ts-morph";
@@ -536,6 +545,10 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
   mkdirSync(outDir, { recursive: true });
 
   const indexEntries: RegistryIndex["components"] = [];
+  // `generatedAt` identifies the content, not the moment: a hash of every published file. The
+  // same inputs write the same bytes, so a rebuild changes nothing that reads the registry (the
+  // MCP companion tarball and the checks cached on it). No reader uses the value as a date.
+  const content = createHash("sha256");
   for (const component of buildRegistryRecords()) {
     // The records name the internal units; the published files name what a reader installs and
     // imports (`@weiui/react` → the public subpath, dependencies → the public package).
@@ -543,11 +556,9 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
       ...component,
       dependencies: [...new Set(component.dependencies.map((name) => publicPackage(name) ?? name))],
     };
-    writeFileSync(
-      join(outDir, `${component.name}.json`),
-      publicText(`${JSON.stringify(published, null, 2)}\n`),
-      "utf-8",
-    );
+    const text = publicText(`${JSON.stringify(published, null, 2)}\n`);
+    content.update(`${component.name}.json\0${text}\0`);
+    writeIfChanged(join(outDir, `${component.name}.json`), text);
     indexEntries.push({
       name: component.name,
       category: component.category,
@@ -557,14 +568,27 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
     });
   }
 
+  content.update(`index.json\0${JSON.stringify(indexEntries)}\0${REGISTRY_VERSION}`);
   const index: RegistryIndex = {
     components: indexEntries,
-    generatedAt: new Date().toISOString(),
+    generatedAt: `sha256-${content.digest("hex").slice(0, 16)}`,
     version: REGISTRY_VERSION,
   };
-  writeFileSync(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`, "utf-8");
+  writeIfChanged(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
 
   return index;
+}
+
+/**
+ * Writes `text` only when the file does not already hold it, and then through a temporary file
+ * renamed into place: the docs build reruns this script after the `build:registry` task, and a
+ * reader running beside it (MCP's tests) must never meet a half-written file.
+ */
+function writeIfChanged(path: string, text: string): void {
+  if (existsSync(path) && readFileSync(path, "utf-8") === text) return;
+  const temporary = `${path}.${process.pid}.tmp`;
+  writeFileSync(temporary, text, "utf-8");
+  renameSync(temporary, path);
 }
 
 // CLI entry -- invoked by the docs build pipeline.

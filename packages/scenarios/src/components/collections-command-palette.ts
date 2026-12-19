@@ -187,6 +187,18 @@ export const commandPaletteScenarios = defineScenarios("CommandPalette", [
     },
   },
   {
+    id: "commands-arriving-after-open-are-listed",
+    title:
+      "Commands that arrive after the palette has opened are listed, every one of them, in the open palette",
+    fixture: "command-palette-late",
+    async run(t) {
+      await t.mount("command-palette-late");
+      await t.frame();
+      expect.that(isModal(palette(t)), "the open palette is a modal dialog");
+      expect.names(commands(t), ALL, "the commands, arrived after it opened");
+    },
+  },
+  {
     id: "typing-filters-and-activates-first",
     title:
       'Typing leaves only the matching commands, the first active; with none left, the list reads "No results found."',

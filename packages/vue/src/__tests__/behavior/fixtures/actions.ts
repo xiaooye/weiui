@@ -104,8 +104,9 @@ export const actionsFixtures: Partial<Record<FixtureName, Component>> = {
     <Chip :aria-pressed="vegan ? 'true' : 'false'" @click="vegan = !vegan">Vegan</Chip>
     <Chip aria-pressed="false" disabled @click="() => {}">Gluten-free</Chip>
     <Chip disabled @remove="() => {}">Archived</Chip>
+    <Chip :aria-pressed="starred ? 'true' : 'false'" @click="starred = !starred"><template #icon>★</template>Starred</Chip>
     <Button>After</Button>
   `,
-    () => ({ chips: ref(["Design", "Research"]), vegan: ref(false) }),
+    () => ({ chips: ref(["Design", "Research"]), vegan: ref(false), starred: ref(false) }),
   ),
 };

@@ -1,10 +1,34 @@
 import { existsSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { chromium, defineConfig, devices } from "@playwright/test";
 
 /** The dev server's port: `WUI_PORT` when set (another server may hold 3000), else 3000. */
 const port = Number(process.env.WUI_PORT ?? 3000);
+
+/**
+ * The same steps as the package's `dev` script (generate the API reference and the locale routes,
+ * then `next dev`), run with this process's own Node on the package's own dependencies: it needs
+ * neither `pnpm` nor `npx` on PATH. Resolved from the working directory, the package directory.
+ */
+function devServerCommand(): string {
+  const require = createRequire(join(process.cwd(), "package.json"));
+  const node = JSON.stringify(process.execPath);
+  const tsx = JSON.stringify(require.resolve("tsx/cli"));
+  const next = JSON.stringify(require.resolve("next/dist/bin/next"));
+  // The production build, built beforehand (`PLAYWRIGHT_PRODUCTION`): served as it is.
+  if (process.env.PLAYWRIGHT_PRODUCTION)
+    return `${node} ${next} start --port ${port} --hostname 127.0.0.1`;
+  return [
+    // The Composer's four runtime previews are pages this script writes.
+    `${node} scripts/build-composer-previews.mjs`,
+    `${node} ${tsx} scripts/build-api-reference.ts`,
+    `${node} ${tsx} scripts/build-locale-routes.ts`,
+    // On this machine only: a development server is not for the network.
+    `${node} ${next} dev --port ${port} --hostname 127.0.0.1`,
+  ].join(" && ");
+}
 
 /**
  * The headless Chromium to launch when Playwright's own build is missing: the newest other build of
@@ -73,9 +97,7 @@ export default defineConfig({
     { name: "webkit", testMatch: composerSpecs, use: devices["Desktop Safari"] },
   ],
   webServer: {
-    command: process.env.PLAYWRIGHT_PRODUCTION
-      ? `pnpm start --port ${port}`
-      : `pnpm dev --port ${port}`,
+    command: devServerCommand(),
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120000,

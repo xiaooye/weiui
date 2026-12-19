@@ -6,7 +6,7 @@
 import type { CommandPaletteItem } from "@weiui/core";
 import type { CollectionsFixtureName } from "@weiui/scenarios";
 import type { ReactNode } from "react";
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useEffect, useState } from "react";
 import { AutoComplete } from "../../components/AutoComplete";
 import { CommandPalette } from "../../components/CommandPalette";
 import { MultiSelect } from "../../components/MultiSelect";
@@ -80,8 +80,17 @@ function MultiSelectAllFixture() {
   );
 }
 
-function CommandPaletteFixture({ loading = false }: { loading?: boolean }) {
-  const [open, setOpen] = useState(false);
+function CommandPaletteFixture({
+  loading = false,
+  late = false,
+}: {
+  loading?: boolean;
+  late?: boolean;
+}) {
+  // Late: open from the start, its commands arriving after it has opened.
+  const [open, setOpen] = useState(late);
+  const [arrived, setArrived] = useState(!late);
+  useEffect(() => setArrived(true), []);
   const [last, setLast] = useState("none");
   const command = (
     id: string,
@@ -110,7 +119,7 @@ function CommandPaletteFixture({ loading = false }: { loading?: boolean }) {
       </button>
       <CommandPalette
         label="Commands"
-        items={items}
+        items={arrived ? items : []}
         open={open}
         onOpenChange={setOpen}
         loading={loading}
@@ -145,5 +154,6 @@ export const collectionsFixtures: Record<CollectionsFixtureName, ComponentType> 
   "command-palette-loading": () => <CommandPaletteFixture loading />,
   "multi-select-max": () => <MultiSelect label="Toppings" options={TOPPINGS} max={2} />,
   "command-palette": () => <CommandPaletteFixture />,
+  "command-palette-late": () => <CommandPaletteFixture late />,
   transfer: TransferFixture,
 };

@@ -13,12 +13,12 @@
 // `src/index.ts` (`defineAll()`), the package's subpath exports, the Custom Elements Manifest and
 // the reference section of the README. Generated TypeScript carries a hash of itself, so an edit by
 // hand is told apart from a blueprint that changed.
-import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { FormatQueue } from "../../core/scripts/format-files";
 import { coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -1732,7 +1732,9 @@ class Compiler {
     const behaviors = used ? [] : this.behaviors(part, c);
     if (behaviors.length > 0) fields.push(`b: [${behaviors.join(", ")}]`);
     if (part.when !== undefined) fields.push(`when: ${this.read(part.when, c)}`);
-    // Each slot's surrounding plan elements, innermost first, for `slotted`.
+    // Each slot's surrounding plan elements, innermost first, for `slotted`. The element the part
+    // forwards to (a chip's button) is among them: the consumer writes it, and the slots inside it
+    // (the chip's icon and label) are found in it, not in the element around it.
     const paths: string[] = [];
     const search = (nodes: readonly PlanNode[], around: PlanElement[]) => {
       for (const node of nodes) {
@@ -1743,7 +1745,7 @@ class Compiler {
             paths.push(
               `${q(name)}: [${[...around]
                 .reverse()
-                .filter((each) => each.own || this.findable(each, c))
+                .filter((each) => each.own || each === forward || this.findable(each, c))
                 .map((each) => this.match(each))
                 .join(", ")}]`,
             );
@@ -2759,18 +2761,8 @@ function visualAnatomyOf(plan: ComponentPlan, file: string): Anatomy {
 
 /* ── Files ───────────────────────────────────────────────────────────────────────────────────── */
 
-const biome = join(repo, "node_modules", "@biomejs", "biome", "bin", "biome");
-
-function format(path: string, source: string): string {
-  const result = spawnSync(
-    process.execPath,
-    [biome, "check", "--write", `--stdin-file-path=${relative(repo, path).replace(/\\/g, "/")}`],
-    { cwd: repo, input: source, encoding: "utf8" },
-  );
-  if (result.status !== 0 || result.stdout.trim() === "" || /error/i.test(result.stderr))
-    throw new Error(`Biome could not format ${path}:\n${result.stderr}\n${source}`);
-  return result.stdout;
-}
+/** Every file in one Biome run (`formatFiles`). */
+const formatting = new FormatQueue(repo);
 
 const hash = (body: string) => createHash("sha256").update(body).digest("hex").slice(0, 16);
 const MARK = "// @generated ";
@@ -2840,12 +2832,8 @@ function generate(): Map<string, string> {
 
   for (const each of visuals) {
     const path = join(src, `${each.file}.ts`);
-    files.set(
-      path,
-      withHeader(
-        `packages/core/src/blueprint/components/${each.file}.ts`,
-        format(path, each.source),
-      ),
+    formatting.set(files, path, each.source, (body) =>
+      withHeader(`packages/core/src/blueprint/components/${each.file}.ts`, body),
     );
   }
   /** Every element a page registers: the families and the visual elements, by file. */
@@ -2867,12 +2855,8 @@ function generate(): Map<string, string> {
 
   for (const family of families) {
     const path = join(src, `${family.file}.ts`);
-    files.set(
-      path,
-      withHeader(
-        `packages/core/src/blueprint/components/${family.file}.ts`,
-        format(path, printFamily(family)),
-      ),
+    formatting.set(files, path, printFamily(family), (body) =>
+      withHeader(`packages/core/src/blueprint/components/${family.file}.ts`, body),
     );
   }
 
@@ -2906,27 +2890,23 @@ function generate(): Map<string, string> {
       "}",
       "",
     ].join("\n");
-    files.set(index, withHeader("packages/core/src/blueprint", format(index, body)));
+    formatting.set(files, index, body, (text) => withHeader("packages/core/src/blueprint", text));
   }
 
   // Each family's own test file: its shared scenarios and its upgrade (`src/__tests__/run.ts`).
   for (const family of families) {
     const path = join(tests, `${family.file}.test.ts`);
     const run = relative(dirname(path), join(src, "__tests__", "run")).replace(/\\/g, "/");
-    files.set(
+    formatting.set(
+      files,
       path,
-      withHeader(
-        `packages/core/src/blueprint/components/${family.file}.ts`,
-        format(
-          path,
-          [
-            `import { familyTests } from "${run.startsWith(".") ? run : `./${run}`}";`,
-            "",
-            `familyTests(${q(family.plan.name)});`,
-            "",
-          ].join("\n"),
-        ),
-      ),
+      [
+        `import { familyTests } from "${run.startsWith(".") ? run : `./${run}`}";`,
+        "",
+        `familyTests(${q(family.plan.name)});`,
+        "",
+      ].join("\n"),
+      (body) => withHeader(`packages/core/src/blueprint/components/${family.file}.ts`, body),
     );
   }
 
@@ -2934,23 +2914,19 @@ function generate(): Map<string, string> {
   for (const each of visuals) {
     const path = join(tests, `${each.file}.test.ts`);
     const up = relative(dirname(path), join(src, "__tests__")).replace(/\\/g, "/");
-    files.set(
+    formatting.set(
+      files,
       path,
-      withHeader(
-        `packages/core/src/blueprint/components/${each.file}.ts`,
-        format(
-          path,
-          [
-            `import { define${each.plan.name} } from "${relative(dirname(path), join(src, each.file)).replace(/\\/g, "/")}";`,
-            `import { familyTests } from "${up}/run";`,
-            `import { visualTests } from "${up}/visual";`,
-            "",
-            `familyTests(${q(each.plan.name)});`,
-            `visualTests(${q(each.plan.name)}, define${each.plan.name}, ${q({ props: Object.fromEntries(each.props.map((prop) => [prop.name, [prop.attribute, prop.default ?? null]])), ...(each.root === undefined ? {} : { root: each.root }), cases: each.cases, parts: Object.fromEntries(Object.entries(each.parts).map(([marker, part]) => [marker, { tag: part.tag, cases: part.cases }])) })});`,
-            "",
-          ].join("\n"),
-        ),
-      ),
+      [
+        `import { define${each.plan.name} } from "${relative(dirname(path), join(src, each.file)).replace(/\\/g, "/")}";`,
+        `import { familyTests } from "${up}/run";`,
+        `import { visualTests } from "${up}/visual";`,
+        "",
+        `familyTests(${q(each.plan.name)});`,
+        `visualTests(${q(each.plan.name)}, define${each.plan.name}, ${q({ props: Object.fromEntries(each.props.map((prop) => [prop.name, [prop.attribute, prop.default ?? null]])), ...(each.root === undefined ? {} : { root: each.root }), cases: each.cases, parts: Object.fromEntries(Object.entries(each.parts).map(([marker, part]) => [marker, { tag: part.tag, cases: part.cases }])) })});`,
+        "",
+      ].join("\n"),
+      (body) => withHeader(`packages/core/src/blueprint/components/${each.file}.ts`, body),
     );
   }
 
@@ -2972,28 +2948,21 @@ function generate(): Map<string, string> {
     ]),
   ]);
   const anatomyPath = join(elements, "scripts", "anatomy.generated.ts");
-  files.set(
+  formatting.set(
+    files,
     anatomyPath,
-    withHeader(
-      "packages/core/src/blueprint",
-      format(
-        anatomyPath,
-        [
-          'import type { Anatomy } from "./markup";',
-          "",
-          "/** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */",
-          `export const anatomies: Readonly<Record<string, Anatomy>> = ${JSON.stringify(anatomies)};`,
-          "",
-        ].join("\n"),
-      ),
-    ),
+    [
+      'import type { Anatomy } from "./markup";',
+      "",
+      "/** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */",
+      `export const anatomies: Readonly<Record<string, Anatomy>> = ${JSON.stringify(anatomies)};`,
+      "",
+    ].join("\n"),
+    (body) => withHeader("packages/core/src/blueprint", body),
   );
 
   const manifestPath = join(elements, "custom-elements.json");
-  files.set(
-    manifestPath,
-    format(manifestPath, `${JSON.stringify(manifest(families, visuals), null, 2)}\n`),
-  );
+  formatting.set(files, manifestPath, `${JSON.stringify(manifest(families, visuals), null, 2)}\n`);
 
   // The README: its reference section is the tables'.
   const readmePath = join(elements, "README.md");
@@ -3022,7 +2991,7 @@ function generate(): Map<string, string> {
     };
   exports["./ai"] = { types: "./dist/ai/index.d.ts", import: "./dist/ai/index.js" };
   exports["./custom-elements.json"] = "./dist/custom-elements.json";
-  files.set(packagePath, format(packagePath, `${JSON.stringify({ ...pkg, exports }, null, 2)}\n`));
+  formatting.set(files, packagePath, `${JSON.stringify({ ...pkg, exports }, null, 2)}\n`);
 
   // Fragments: each one a family names is a file of Elements' own; each file is one a family names.
   const named = new Set(
@@ -3042,6 +3011,7 @@ function generate(): Map<string, string> {
     if (!named.has(name))
       problems.push(`src/fragments/${name}.ts: no generated family names the fragment "${name}"`);
   if (problems.length > 0) throw new Error(problems.join("\n"));
+  formatting.flush();
   return files;
 }
 

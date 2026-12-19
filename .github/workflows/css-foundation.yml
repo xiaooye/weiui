@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+# A new commit on the same branch or pull request cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   css-foundation:
     runs-on: ubuntu-latest
