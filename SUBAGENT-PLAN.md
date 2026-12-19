@@ -50,6 +50,14 @@
 
 **同日四续**：`88f68f8a`（`check:changed` 各项检查按所读内容缓存，同一棵树第二次 10m58s → 27s；注册表单独成任务 `@weiui/docs#build:registry`；`check:generated` 四端并行）。Composer 已合入并用探针验过它登记的引擎不会误命中。
 
+**同日六续**：`91e381fd`（Elements：可点击 Chip 的图标槽、HTML 里写的 `open` / `selected` 初值生效）、`e473171b`（文档站端到端不依赖 PATH 里的 pnpm；主题页用真实后退验证——它用 `replaceState`、没有 popstate 处理，原记录的前提不成立；存储保护的检查已证明在旧代码上失败）、`16969e25`（Elements 七个宿主取其根的盒子类型；槽的默认内容写进空元素，面包屑分隔符等；“四个宿主多 role”不属实）、`b83a397a`（上次全量那 2 条 WebKit 失败查清：抽屉在按下时就关了，满载时 WebKit 动画时间线停约 5 秒、退场停在半路；只改测试的等待方式）。
+
+**这几批留下的**：`wui-label` 保持行内，Stack / Grid 里比 React 高 3px；纯图标 `wui-button` 给宿主设宽度不生效；另有 28 个宿主仍是行内盒子没逐个核对（里程碑一内要再过一遍）；Firefox / WebKit 上没跑 Elements 的全部场景（只跑了 `host-boxes.spec.ts`）；React 的 Alert 关闭按钮把 “×” 排除在无障碍树外而另外三端没有；页面播报用的空 `status` / `alert` 区域 React 一开始就建、Elements 第一次播报才建；满载时测试页偶尔 10 秒渲染不出来（原因未查）；多个代理同时起测试服务器时 `dist/` 的 `emptyOutDir` 可能互相覆盖。**需要用户本人做的事新增一条**：在真实 Safari 上确认机器满载时已关闭的抽屉会不会多停留几秒（本机没有 Safari）。
+
+**用户 2026-12-19 的决定（原话）**：“composer那边准备好就可以合并回来了。full test最后再跑”。即：Composer 的分支准备好后由主会话在主工作树本地合并进 `refactor/core-behavior`（不推送），合并前只跑 `check:changed`；完整 `verify` 与浏览器全量仍只在里程碑一收尾、推送 main 之前跑一次。已转告 Composer，等它报“准备好”（分支、提交号、是否已含本分支最新提交、锁文件是否要重新安装）。**用户随后说“我同意安装”**：合并 Composer 分支后，为让主工作树的 `node_modules` 与合并后的锁文件一致，可以跑一次 `pnpm install --frozen-lockfile`（只按锁文件装，不改锁文件、不升级任何依赖）；这不是对别的安装或依赖升级的放行。
+
+**待修（Composer 2026-12-19 报，未复核，排在查 Vue 抽屉的子代理交稿之后——同一个文件 `overlay.ts`）**：WebKit 上用鼠标点开 Popover 再按 Esc，焦点落在 body 而不是触发按钮。它查到的原因：WebKit 点按钮不给按钮焦点，Core 的 `focusOrigin` 记的是“打开时有焦点的元素”，那时是 body；Chromium / Firefox 正常，键盘打开三个引擎都正常。按 APG，Esc 关闭后焦点应回到触发它的控件：打开时焦点不在触发器上（或在 body 上）就把触发器记为归还目标。要有 WebKit 的真实浏览器检查（鼠标打开 → Esc → 焦点在触发器），所有带触发器的浮层都查。
+
 **同日五续**：`36e3a99e`（生成器每个运行时只起一个格式化进程，`check:generated` 并行 114.8s → 29.7s；注册表 `generatedAt` 改内容哈希、内容相同不写；CI 加 PR 上的 `check:changed`、三类缓存、浏览器 3 引擎 × 4 分片——**未在 GitHub 上跑过**）、`33743144`（G-5 / H-3：Elements 日期选择器每键多余的日历重画修掉；五个包改线程池、Svelte 编译缓存；非 CI 下测试通过只打一行 JSON、失败每条一行；`pnpm test:for <文件>`）。
 
 **G / H-3 还没做的**（依 `docs/design/pipeline.md`）：只对改动文件算覆盖率；根 `test` 的包并发数没量；失败记录没有结构化的无障碍树；Elements 日期选择器自己每键仍渲染约 5 次（要改生成器，方案在 pipeline.md）；React 生成器每个 hook 建一个 TypeScript 程序（`check:generated` 剩下的 30 秒）；测试文件仍在 build 的 inputs 里；`@wx-dev/ui` 的构建与测试不缓存；文档站 `playwright.config.ts` 用 `pnpm dev` 起服务器，`pnpm` 不在 PATH 时 0 条执行；文档站 3 条构建脚本测试满载时 30 秒超时（单跑过）；G-4 剩“只对登记过的不稳定测试重试 + 隔离清单”与远程缓存（要账号）；G-6（tsc 增量、每个 PR 的体积报告）；参考库调研要联网，另案。CI 里第三方 action 未锁提交哈希、两个工作流仍用 Node 22——归 D-1 同批。
