@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 808038f40ff7f4e2
+// @generated da2e87bade7da4db
 import type { FileRejection } from "@weiui/core";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -12,12 +12,12 @@ export interface FileUploadProps
     | "maxSize"
     | "maxFiles"
     | "disabled"
-    | "label"
     | "files"
     | "progress"
     | "onError"
     | "onFilesAdd"
     | "thumbnails"
+    | "label"
     | "hint"
     | "name"
     | "form"
@@ -36,8 +36,6 @@ export interface FileUploadProps
   /** The most files that may be held. */
   maxFiles?: number;
   disabled?: boolean;
-  /** The drop zone's accessible name. */
-  label?: string;
   /**
    * The owner's files, while it holds one: shown as given, and changes are only reported.
    * `bind:files`.
@@ -57,6 +55,11 @@ export interface FileUploadProps
    * while the file is held. (Added 2026-12-17.)
    */
   thumbnails?: boolean;
+  /**
+   * The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default).
+   * Without it, the `aria-label` written on the file upload.
+   */
+  label?: string;
   /** Helper text shown under the drop zone's label. */
   hint?: string;
   /** The name the files are submitted under with a form, by the native input. */

@@ -481,17 +481,22 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     properties: [],
     inner: [
       {
-        tag: "input",
-        attrs: {
-          type: "checkbox",
-        },
-        forward: true,
-      },
-      {
-        tag: "label",
+        tag: "div",
         children: [
           {
-            slot: "default",
+            tag: "input",
+            attrs: {
+              type: "checkbox",
+            },
+            forward: true,
+          },
+          {
+            tag: "label",
+            children: [
+              {
+                slot: "default",
+              },
+            ],
           },
         ],
       },
@@ -1216,8 +1221,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       maxSize: "max-size",
       maxFiles: "max-files",
       disabled: "disabled",
-      label: "label",
       thumbnails: "thumbnails",
+      label: "label",
       hint: "hint",
       name: "name",
       form: "form",
@@ -2188,17 +2193,22 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         text: ["label", "description"],
         inner: [
           {
-            tag: "input",
-            attrs: {
-              type: "radio",
-            },
-            forward: true,
-          },
-          {
-            tag: "label",
+            tag: "div",
             children: [
               {
-                slot: "default",
+                tag: "input",
+                attrs: {
+                  type: "radio",
+                },
+                forward: true,
+              },
+              {
+                tag: "label",
+                children: [
+                  {
+                    slot: "default",
+                  },
+                ],
               },
             ],
           },

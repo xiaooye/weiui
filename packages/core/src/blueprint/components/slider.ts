@@ -10,6 +10,7 @@ import {
   and,
   asModel,
   asProp,
+  attr,
   blueprint,
   call,
   core,
@@ -64,7 +65,8 @@ export const slider = blueprint({
     value: asModel({ current: call("getValue") }),
     disabled: asProp(),
     orientation: asProp(),
-    label: asProp(),
+    // Its `label`, else the `aria-label` written on it: the thumbs' names, which Core tells apart.
+    label: from(fallback(prop("label"), attr("aria-label"))),
     formatValueText: asProp(),
     // A pointer is placed against the track's box; right to left, the axis runs the other way.
     measure: from(service("measureElement")),
@@ -79,6 +81,11 @@ export const slider = blueprint({
         { class: "wui-slider--vertical", when: eq(prop("orientation"), "vertical") },
       ],
       props: {
+        label: {
+          type: "string",
+          description:
+            "Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the `aria-label` written on the slider.",
+        },
         showTooltip: {
           type: "boolean",
           description: "Shows the value above a thumb while it is focused or dragged.",

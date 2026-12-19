@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e2dfc4dd408b83c2
+// @generated 9968d7ed4ca38263
 import {
   announceFormValue,
   type FileRejection,
@@ -15,6 +15,7 @@ import { ctx } from "./runtime/context.js";
 import { dispose } from "./runtime/dispose.js";
 import { effects } from "./runtime/effects.js";
 import {
+  attr,
   type Dyn,
   define,
   type Family,
@@ -347,11 +348,11 @@ const family: Family = {
       maxSize: [4],
       maxFiles: [4],
       disabled: [1, false],
-      label: [2],
       progress: [16],
       onError: [16],
       onFilesAdd: [16],
       thumbnails: [1, false],
+      label: [2],
       hint: [2],
       name: [2],
       form: [2],
@@ -399,7 +400,7 @@ const family: Family = {
       maxSize: () => x.p("maxSize"),
       maxFiles: () => x.p("maxFiles"),
       disabled: () => x.p("disabled"),
-      label: () => x.p("label"),
+      label: () => x.p("label") ?? attr(x, "aria-label"),
       files: () => ov(x.s, "files"),
       onFilesChange: (v: unknown) => ch(x.s, undefined, "files", v),
       progress: () => x.p("progress"),
@@ -441,9 +442,6 @@ export class WuiFileUploadElement extends WuiElement<WuiFileUploadEventMap> {
 
   declare disabled: boolean;
 
-  /** The drop zone's accessible name. */
-  declare label: string | undefined;
-
   /** Upload progress per file name, from 0 to 100. */
   declare progress: Readonly<Record<string, number>> | undefined;
 
@@ -463,6 +461,12 @@ export class WuiFileUploadElement extends WuiElement<WuiFileUploadEventMap> {
    * while the file is held. (Added 2026-12-17.)
    */
   declare thumbnails: boolean;
+
+  /**
+   * The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default).
+   * Without it, the `aria-label` written on the file upload.
+   */
+  declare label: string | undefined;
 
   /** Helper text shown under the drop zone's label. */
   declare hint: string | undefined;

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 44f92c5c91bb06ae
+// @generated ab58b86e4df73c77
 import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
 import { ctx } from "./runtime/context.js";
 import {
@@ -76,7 +76,7 @@ const family: Family = {
             x,
             pl,
             "2",
-            { m: ["ol"], sl: ["default"] },
+            { m: ["ol"], sl: ["default"], w: 1 },
             (node: Element) => {
               w(x, node, undefined, ["wui-breadcrumb__list"]);
             },

@@ -1,6 +1,6 @@
 import { controlledBy, nameOf } from "../a11y";
 import type { Driver } from "../driver";
-import { resetForm, submitted } from "../harness";
+import { expectNamedOnTheComponent, resetForm, submitted } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Slider: https://www.w3.org/WAI/ARIA/apg/patterns/slider/
@@ -276,6 +276,25 @@ export const sliderScenarios = defineScenarios("Slider", [
       valueIs(thumb(t, "Volume"), 40, "Volume after the reset");
       valueIs(thumb(t, "Price minimum"), 200, "Price minimum after the reset");
       expect.equal(await submitted(t), "volume=40, price=200,800", "the form data after the reset");
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: one thumb has it; a range's thumbs are its minimum and maximum; nothing around them has it",
+    fixture: "named-on-a-composite",
+    async run(t) {
+      await t.mount("named-on-a-composite");
+      const volume = expectNamedOnTheComponent(t, "slider", "Volume");
+      expectNamedOnTheComponent(t, "slider", "Price minimum");
+      expectNamedOnTheComponent(t, "slider", "Price maximum");
+      const page = volume.ownerDocument;
+      // Nothing around it keeps the name the component was given.
+      expect.equal(
+        page.querySelectorAll('[aria-label="Price"]').length,
+        0,
+        'elements named "Price" besides the control',
+      );
     },
   },
 ]);

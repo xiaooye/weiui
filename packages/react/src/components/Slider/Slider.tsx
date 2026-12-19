@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7383907dfabb51cf
+// @generated 71ec2e23dd0aabd3
 "use client";
 import {
   announceFormValue,
@@ -77,10 +77,13 @@ export interface SliderProps<Value extends SliderValue = number>
   defaultValue?: Value;
   disabled?: boolean;
   orientation?: SliderOrientation;
-  /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
-  label?: string;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string;
+  /**
+   * Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the
+   * `aria-label` written on the slider.
+   */
+  label?: string;
   /** Shows the value above a thumb while it is focused or dragged. */
   showTooltip?: boolean;
   /**
@@ -105,12 +108,13 @@ export const Slider = /* @__PURE__ */ Object.assign(
       defaultValue,
       disabled = false,
       orientation = "horizontal",
-      label,
       formatValueText,
+      label,
       showTooltip = false,
       name,
       form,
       onValueChange,
+      "aria-label": attrAriaLabel,
       children,
       className,
       ...rest
@@ -132,7 +136,7 @@ export const Slider = /* @__PURE__ */ Object.assign(
       onValueChange,
       disabled,
       orientation,
-      label,
+      label: label ?? attrAriaLabel,
       formatValueText,
     });
     useFormReset(formAnchorRef, () => controller.syncValue(defaultValue ?? min ?? 0));

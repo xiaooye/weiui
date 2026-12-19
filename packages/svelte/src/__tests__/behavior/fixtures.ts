@@ -117,6 +117,7 @@ export const svelteFixtures: Partial<Record<FixtureName, Fixture>> = {
   "input-number": [() => import("./fixtures/fields/InputNumber.svelte")],
   "input-affixes": [() => import("./fixtures/fields/InputAffixes.svelte")],
   "named-on-the-component": [() => import("./fixtures/fields/NamedOnTheComponent.svelte")],
+  "named-on-a-composite": [() => import("./fixtures/fields/NamedOnAComposite.svelte")],
   "input-number-affixes": [() => import("./fixtures/fields/InputNumberAffixes.svelte")],
   "input-number-disabled": [() => import("./fixtures/fields/InputNumberDisabled.svelte")],
   "input-otp": [() => import("./fixtures/fields/InputOTP.svelte")],

@@ -16,7 +16,7 @@ import {
   w,
   X,
 } from "./element.js";
-import { GENERATED } from "./patch.js";
+import { consumerAttribute, GENERATED } from "./patch.js";
 
 /** A plan element that is not the part's only one: how it is found, and what decides it is made. */
 export interface El {
@@ -33,6 +33,32 @@ export interface El {
   readonly ho?: 1;
   /** The name the plan gives it (`ref`). */
   readonly r?: string;
+  /**
+   * The consumer writes it, and nothing marks it (a breadcrumb's `<ol>`, a checkbox's row around
+   * its input and label): the consumer's child of its tag where it renders (`written`).
+   */
+  readonly w?: 1;
+}
+
+/**
+ * For a plan element the consumer writes that nothing marks (`w`): the consumer's first element of
+ * its tag right in the node it renders in, marked as no part and for no slot, that no other plan
+ * element took. It is that element, so it takes what the plan writes on it (`wui-breadcrumb__list`,
+ * `wui-checkbox__row`), as the other runtimes render it around the same content.
+ */
+function written(x: X, pl: Place, e: El): Element | null {
+  if (!e.w || pl.c.nodeType !== 1) return null;
+  for (const child of Array.from((pl.c as Element).children))
+    if (
+      child.localName === e.m[0] &&
+      !isGen(child) &&
+      !x.s.I.has(child) &&
+      !x.n.c.has(child) &&
+      consumerAttribute(child, "data-part") === null &&
+      child.getAttribute("slot") === null
+    )
+      return child;
+  return null;
 }
 
 /**
@@ -88,7 +114,7 @@ export function el(
     if (node && e.m[2]) n.o = node;
   } else if (!made) {
     if (e.m[2]) node = own(x, e.m);
-    else if (!e.ho) node = s.m(n, e.m, n.c) ?? beside(x, e.m) ?? holder(x, e);
+    else if (!e.ho) node = s.m(n, e.m, n.c) ?? beside(x, e.m) ?? holder(x, e) ?? written(x, pl, e);
     if (node) {
       if (e.m[2]) n.o = node;
     } else if (!e.m[2] && !e.ho)

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated cb0d8ab23ee53dd2
+// @generated b4e403566c74103c
 import {
   announceFormValue,
   fieldValidityProps,
@@ -139,6 +139,7 @@ const family: Family = {
                   ["label", "label"],
                 ],
                 sl: ["default"],
+                w: 1,
               },
               (node: Element) => {
                 w(x, node, undefined, ["wui-radio__row"]);

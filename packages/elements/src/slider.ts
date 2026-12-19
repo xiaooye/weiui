@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c98947920047b1ca
+// @generated b46b7f00bb575e30
 import {
   announceFormValue,
   fieldValidityProps,
@@ -14,7 +14,7 @@ import {
 import { createSliderController } from "@weiui/core/controllers";
 import { ctx } from "./runtime/context.js";
 import { effects } from "./runtime/effects.js";
-import { type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
+import { attr, type Dyn, define, type Family, type Place, w, type X } from "./runtime/element.js";
 import { hidden, sync, WuiFormElement } from "./runtime/form.js";
 import { formReset } from "./runtime/hooks.js";
 import { binding, ch, ov } from "./runtime/models.js";
@@ -209,8 +209,8 @@ const family: Family = {
       defaultValue: [12, undefined, undefined, "value"],
       disabled: [1, false],
       orientation: [2, "horizontal"],
-      label: [2],
       formatValueText: [16],
+      label: [2],
       showTooltip: [1, false],
       name: [2],
       form: [2],
@@ -292,7 +292,7 @@ const family: Family = {
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
       disabled: () => x.p("disabled"),
       orientation: () => x.p("orientation"),
-      label: () => x.p("label"),
+      label: () => x.p("label") ?? attr(x, "aria-label"),
       get formatValueText() {
         return x.p("formatValueText");
       },
@@ -326,11 +326,14 @@ export class WuiSliderElement extends WuiFormElement<WuiSliderEventMap> {
 
   declare orientation: SliderOrientation;
 
-  /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
-  declare label: string | undefined;
-
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   declare formatValueText: ((value: number) => string) | undefined;
+
+  /**
+   * Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the
+   * `aria-label` written on the slider.
+   */
+  declare label: string | undefined;
 
   /** Shows the value above a thumb while it is focused or dragged. */
   declare showTooltip: boolean;

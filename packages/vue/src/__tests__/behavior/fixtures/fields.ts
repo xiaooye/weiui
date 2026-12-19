@@ -57,6 +57,11 @@ export const fieldsFixtures: Partial<Record<FixtureName, Component>> = {
     <Switch label="Wi-Fi" aria-label="Wi-Fi on this device" />
     <Button aria-label="Close" />
   `),
+  "named-on-a-composite": fixture(`
+    <Slider aria-label="Volume" :default-value="40" />
+    <Slider aria-label="Price" :default-value="[20, 80]" />
+    <FileUpload aria-label="Receipts" />
+  `),
   "input-number-affixes": fixture(`
     <InputNumber aria-label="Price" locale="en">
       <template #prefix>$</template>

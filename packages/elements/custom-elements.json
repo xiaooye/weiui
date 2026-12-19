@@ -6529,20 +6529,20 @@
               "fieldName": "disabled"
             },
             {
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The drop zone's accessible name.",
-              "fieldName": "label"
-            },
-            {
               "name": "thumbnails",
               "type": {
                 "text": "boolean"
               },
               "description": "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held. (Added 2026-12-17.)",
               "fieldName": "thumbnails"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default). Without it, the `aria-label` written on the file upload.",
+              "fieldName": "label"
             },
             {
               "name": "hint",
@@ -6632,15 +6632,6 @@
             },
             {
               "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "The drop zone's accessible name.",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
               "name": "progress",
               "type": {
                 "text": "Readonly<Record<string, number>> | undefined"
@@ -6671,6 +6662,15 @@
               },
               "description": "Shows a thumbnail of each image file held: `getPreviewUrl` gives an object URL for it, kept while the file is held. (Added 2026-12-17.)",
               "attribute": "thumbnails"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default). Without it, the `aria-label` written on the file upload.",
+              "attribute": "label"
             },
             {
               "kind": "field",
@@ -10531,7 +10531,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Names the slider; a slider of two thumbs names them its minimum and maximum.",
+              "description": "Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the `aria-label` written on the slider.",
               "fieldName": "label"
             },
             {
@@ -10617,20 +10617,20 @@
             },
             {
               "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string | undefined"
-              },
-              "description": "Names the slider; a slider of two thumbs names them its minimum and maximum.",
-              "attribute": "label"
-            },
-            {
-              "kind": "field",
               "name": "formatValueText",
               "type": {
                 "text": "((value: number) => string) | undefined"
               },
               "description": "The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone."
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the `aria-label` written on the slider.",
+              "attribute": "label"
             },
             {
               "kind": "field",

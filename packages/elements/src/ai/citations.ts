@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/citations.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 1e555cf453ea30fb
+// @generated 09e6946522cc9fb7
 import { AI_STRINGS, createCitationsController, type SourcePart } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import {
@@ -53,7 +53,7 @@ const family: Family = {
               w(x, node, x.c.getAnchorProps?.(), []);
             },
             (pl: Place) => {
-              el(x, pl, "4", { m: ["sup"], q: [["a", "marker"]] }, undefined, (pl: Place) => {
+              el(x, pl, "4", { m: ["sup"], q: [["a", "marker"]], w: 1 }, undefined, (pl: Place) => {
                 el(
                   x,
                   pl,

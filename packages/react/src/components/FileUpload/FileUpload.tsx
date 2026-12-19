@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 16a2a60d1da8827e
+// @generated 6f5842b91788a44a
 "use client";
 import {
   announceFormValue,
@@ -75,8 +75,6 @@ export interface FileUploadProps
   /** The most files that may be held. */
   maxFiles?: number;
   disabled?: boolean;
-  /** The drop zone's accessible name. */
-  label?: string;
   /**
    * The owner's files, while it holds one: shown as given, and changes are only reported. With
    * `onFilesChange`, the owner holds it.
@@ -96,6 +94,11 @@ export interface FileUploadProps
    * while the file is held. (Added 2026-12-17.)
    */
   thumbnails?: boolean;
+  /**
+   * The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default). Without
+   * it, the `aria-label` written on the file upload.
+   */
+  label?: string;
   /** Helper text shown under the drop zone's label. */
   hint?: string;
   /** The name the files are submitted under with a form, by the native input. */
@@ -117,17 +120,18 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxSize,
       maxFiles,
       disabled = false,
-      label,
       files,
       progress,
       onError,
       onFilesAdd,
       thumbnails = false,
+      label,
       hint,
       name,
       form,
       required = false,
       onFilesChange,
+      "aria-label": attrAriaLabel,
       children,
       className,
       ...rest
@@ -148,7 +152,7 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
       maxSize,
       maxFiles,
       disabled,
-      label,
+      label: label ?? attrAriaLabel,
       files,
       onFilesChange,
       progress,

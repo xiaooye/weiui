@@ -1464,6 +1464,8 @@ class Compiler {
               : [`q: [${found.map((each) => this.match(each)).join(", ")}]`]),
             ...(slots.size === 0 ? [] : [`sl: ${q([...slots])}`]),
           ]),
+      // One the consumer writes that nothing marks: found by its tag where it renders.
+      ...(WRITTEN.has(element) && !c.used ? ["w: 1"] : []),
       // The part's own is named before it renders (`rf`), but in a part of another plan.
       ...(element.ref === undefined || (element.own && !c.used) ? [] : [`r: ${q(element.ref)}`]),
     ];
@@ -2500,6 +2502,18 @@ function readme(
  */
 const GENERIC = new Set(["div", "span"]);
 
+/**
+ * The plan elements a consumer writes that nothing marks (a breadcrumb's `<ol>`, a checkbox's row):
+ * `anatomyOf` finds them, the family module tells the runtime to take the consumer's (`w: 1`).
+ */
+const WRITTEN = new WeakSet<PlanElement>();
+
+/** Whether the default slot is among `nodes`, or inside one of them. */
+const holdsDefault = (nodes: readonly InnerNode[]): boolean =>
+  nodes.some((each) =>
+    "slot" in each ? each.slot === "default" : holdsDefault(each.children ?? []),
+  );
+
 /** Each family's anatomy: its parts as the consumer writes them, read off its plan. */
 function anatomyOf(family: Family): Anatomy {
   const { plan, markers } = family;
@@ -2562,10 +2576,15 @@ function anatomyOf(family: Family): Anatomy {
         // The root's own element in a container is the element itself; a part's own is the part.
         const ownHere =
           element.own && (!root || (tagName !== undefined && CONTAINERS.has(tagName)));
-        // What it holds the consumer writes (a slot, or an element written): a wrapper with a part
-        // around a written element (a message list's scroller) is written too, as the element
-        // never moves a consumer's node into one it made.
+        // What it holds the consumer writes (a slot, or an element written): a wrapper around a
+        // written element (a message list's scroller, a checkbox's row around its input and
+        // label) is written too, with a part or without, as the element never moves a consumer's
+        // node into one it made.
         const holdsSlot = children.length > 0;
+        // One without a part around a written element and the default slot: the markup prints a
+        // wrapper only around content (`holds` in markup.ts), and the default slot is what an
+        // example gives (a switch's control, around its input and the track labels alone, is not).
+        const holdsWritten = children.some((each) => !("slot" in each)) && holdsDefault(children);
         const written =
           !ownHere &&
           tagName !== undefined &&
@@ -2573,7 +2592,7 @@ function anatomyOf(family: Family): Anatomy {
           !isFormInput(element) &&
           (element.forward ||
             element.own ||
-            (holdsSlot && (element.part !== undefined || !GENERIC.has(tagName))));
+            (holdsSlot && (element.part !== undefined || !GENERIC.has(tagName) || holdsWritten)));
         if (!written) {
           // A slot of a holder that means nothing but its attributes (`aria-hidden` around an
           // icon): the consumer's content for it carries them.
@@ -2593,6 +2612,16 @@ function anatomyOf(family: Family): Anatomy {
           element.part !== undefined && !MATCHED_BY_TAG.has(tagName) ? element.part : undefined;
         if (part !== undefined && publicMarkers.has(part))
           throw new Error(`${plan.name}: an inner element is marked "${part}", a public part's`);
+        // One no `data-part` names, nor its tag alone (a list, a row): found by its tag where the
+        // plan renders it (`w` in the runtime's `El`).
+        if (
+          element.part === undefined &&
+          element.attrs?.["data-part"] === undefined &&
+          !MATCHED_BY_TAG.has(tagName) &&
+          !element.forward &&
+          !element.own
+        )
+          WRITTEN.add(element);
         const attrs = needs(element);
         out.push({
           tag: tagName,
@@ -2868,6 +2897,8 @@ function generate(): Map<string, string> {
     ...OWN_ELEMENTS.map((each) => ({ name: each.name, file: each.file, tag: each.tag, ai: false })),
   ].sort((a, b) => a.file.localeCompare(b.file));
 
+  // The anatomies first: what the consumer writes is what the runtime finds (`WRITTEN`).
+  const familyAnatomies = families.map((family) => [family.plan.name, anatomyOf(family)] as const);
   for (const family of families) {
     const path = join(src, `${family.file}.ts`);
     formatting.set(files, path, printFamily(family), (body) =>
@@ -2947,7 +2978,7 @@ function generate(): Map<string, string> {
 
   // The anatomies: what a consumer writes of each family, for the markup helper.
   const anatomies = Object.fromEntries([
-    ...families.map((family) => [family.plan.name, anatomyOf(family)]),
+    ...familyAnatomies,
     ...visuals.map((each) => [each.plan.name, each.anatomy]),
     ...visual.map((plan) => [plan.name, visualAnatomyOf(plan, fileOf.get(plan.name) as string)]),
     ...OWN_ELEMENTS.map((each) => [

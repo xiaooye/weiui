@@ -331,6 +331,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "form-value",
       "form-reset",
       "disabled-is-inert",
+      "named-on-the-component",
     ],
   },
   FormValidation: {
@@ -485,6 +486,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "disabled-is-inert",
       "right-to-left-mirrors-horizontal-arrows",
       "form-value-and-reset",
+      "named-on-the-component",
     ],
   },
   SpeedDial: {

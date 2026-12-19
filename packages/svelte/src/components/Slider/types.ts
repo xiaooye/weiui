@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 5c76baab2d524129
+// @generated f127250d01b396fa
 import type { SliderOrientation, SliderValue } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -16,8 +16,8 @@ export interface SliderProps
     | "defaultValue"
     | "disabled"
     | "orientation"
-    | "label"
     | "formatValueText"
+    | "label"
     | "showTooltip"
     | "name"
     | "form"
@@ -43,10 +43,13 @@ export interface SliderProps
   defaultValue?: SliderValue;
   disabled?: boolean;
   orientation?: SliderOrientation;
-  /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
-  label?: string;
   /** The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone. */
   formatValueText?: (value: number) => string;
+  /**
+   * Names the slider; a slider of two thumbs names them its minimum and maximum. Without it, the
+   * `aria-label` written on the slider.
+   */
+  label?: string;
   /** Shows the value above a thumb while it is focused or dragged. */
   showTooltip?: boolean;
   /**

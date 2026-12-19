@@ -7,6 +7,7 @@ import {
   action,
   asModel,
   asProp,
+  attr,
   blueprint,
   call,
   core,
@@ -43,7 +44,8 @@ export const fileUpload = blueprint({
     maxSize: asProp(),
     maxFiles: asProp(),
     disabled: asProp(),
-    label: asProp(),
+    // Its `label`, else the `aria-label` written on it: the drop zone's name.
+    label: from(fallback(prop("label"), attr("aria-label"))),
     files: asModel({ current: call("getFiles") }),
     progress: asProp(),
     onError: asProp(),
@@ -58,6 +60,11 @@ export const fileUpload = blueprint({
       part: "root",
       class: ["wui-file-upload"],
       props: {
+        label: {
+          type: "string",
+          description:
+            "The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default). Without it, the `aria-label` written on the file upload.",
+        },
         hint: { type: "string", description: "Helper text shown under the drop zone's label." },
         name: {
           type: "string",

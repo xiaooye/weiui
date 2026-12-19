@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a45b881135dfb94e -->
+<!-- @generated 5ba710a026bc49d8 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -28,13 +28,14 @@ let {
   defaultValue,
   disabled = false,
   orientation = "horizontal",
-  label,
   formatValueText,
+  label,
   showTooltip = false,
   name,
   form,
   onValueChange,
   children,
+  "aria-label": ariaLabelAttribute,
   class: className,
   ...rest
 }: SliderProps = $props();
@@ -62,7 +63,7 @@ const binding = bindController(() =>
     },
     disabled: () => disabled,
     orientation: () => orientation,
-    label: () => label,
+    label: () => label ?? ariaLabelAttribute,
     get formatValueText() {
       return formatValueText;
     },

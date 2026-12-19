@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8d332532dab8b807
+// @generated a57d33f2e430a7b0
 import {
   announceFormValue,
   createSliderController,
@@ -17,7 +17,7 @@ import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { ownerHeld } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
-import { partProps } from "../binding/part-props";
+import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
@@ -49,12 +49,15 @@ export const Slider = /* @__PURE__ */ defineComponent({
     defaultValue: { type: [Array, Number] as PropType<SliderValue> },
     disabled: Boolean,
     orientation: { type: String as PropType<SliderOrientation>, default: "horizontal" },
-    /** Names the slider; a slider of two thumbs names them its minimum and maximum. */
-    label: String,
     /**
      * The words for a value, for `aria-valuetext` and the tooltip; none leaves the number alone.
      */
     formatValueText: { type: Function as PropType<(value: number) => string> },
+    /**
+     * Names the slider; a slider of two thumbs names them its minimum and maximum. Without it,
+     * the `aria-label` written on the slider.
+     */
+    label: String,
     /** Shows the value above a thumb while it is focused or dragged. */
     showTooltip: Boolean,
     /**
@@ -86,7 +89,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
           emit("update:modelValue", Array.isArray(value) ? [...value] : value),
         disabled: () => props.disabled,
         orientation: () => props.orientation,
-        label: () => props.label,
+        label: () => props.label ?? (attrs["aria-label"] as string | undefined),
         get formatValueText() {
           return props.formatValueText;
         },
@@ -110,7 +113,7 @@ export const Slider = /* @__PURE__ */ defineComponent({
       return h(
         "div",
         {
-          ...partProps(controller.getRootProps(), attrs),
+          ...partProps(controller.getRootProps(), without(attrs, ["aria-label"])),
           class: [
             "wui-slider",
             props.orientation === "vertical" && "wui-slider--vertical",

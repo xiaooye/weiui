@@ -969,6 +969,11 @@ const written = {
     tag("wui-switch", { label: "Wi-Fi", "aria-label": "Wi-Fi on this device" }),
     tag("wui-button", { "aria-label": "Close" }),
   ]),
+  "named-on-a-composite": fixture([
+    family("Slider", { "aria-label": "Volume", value: 40 }),
+    family("Slider", { "aria-label": "Price", value: [20, 80] }),
+    family("FileUpload", { "aria-label": "Receipts" }),
+  ]),
   "input-number-affixes": fixture(
     family("InputNumber", {
       "aria-label": "Price",

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated b316b7506802135f
+// @generated 3c70de0c7ae979b6
 import {
   announceFormValue,
   createFileUploadController,
@@ -15,7 +15,7 @@ import { defineComponent, Fragment, h, type PropType, ref, useId } from "vue";
 import { stringsOf, useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { openFilePicker, setFiles, useFormReset, useSync } from "../binding/page";
-import { partProps } from "../binding/part-props";
+import { partProps, without } from "../binding/part-props";
 import { type BindingOf, bindController } from "../binding/use-core-controller";
 import { FieldContext } from "../Field/Field";
 import { FormContext } from "../Form/Form";
@@ -39,8 +39,6 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
     /** The most files that may be held. */
     maxFiles: Number,
     disabled: Boolean,
-    /** The drop zone's accessible name. */
-    label: String,
     /**
      * The owner's files, while it holds one: shown as given, and changes are only reported.
      * `v-model:files`.
@@ -64,6 +62,11 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
      * while the file is held. (Added 2026-12-17.)
      */
     thumbnails: Boolean,
+    /**
+     * The drop zone's accessible name (the strings table's `fileUpload.dropzone` by default).
+     * Without it, the `aria-label` written on the file upload.
+     */
+    label: String,
     /** Helper text shown under the drop zone's label. */
     hint: String,
     /** The name the files are submitted under with a form, by the native input. */
@@ -88,7 +91,7 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
           maxSize: () => props.maxSize,
           maxFiles: () => props.maxFiles,
           disabled: () => props.disabled,
-          label: () => props.label,
+          label: () => props.label ?? (attrs["aria-label"] as string | undefined),
           files: () => props.files,
           onFilesChange: (value) => emit("update:files", [...value]),
           progress: () => props.progress,
@@ -127,7 +130,10 @@ export const FileUpload = /* @__PURE__ */ defineComponent({
       const controller = binding.read();
       return h(
         "div",
-        { ...partProps(controller.getRootProps(), attrs), class: ["wui-file-upload", attrs.class] },
+        {
+          ...partProps(controller.getRootProps(), without(attrs, ["aria-label"])),
+          class: ["wui-file-upload", attrs.class],
+        },
         [
           h("input", {
             ...partProps(controller.getInputProps(), { name: props.name, form: props.form }),

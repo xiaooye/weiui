@@ -513,7 +513,7 @@ FieldProps.validate	validate?: StandardSchemaV1
 FieldProps.validating	validating?: boolean
 FileUpload	from svelte
 FileUpload#2	from svelte
-FileUploadProps	interface FileUploadProps extends Omit<SvelteHTMLElements["div"], "children" | "accept" | "multiple" | "maxSize" | "maxFiles" | "disabled" | "label" | "files" | "progress" | "onError" | "onFilesAdd" | "thumbnails" | "hint" | "name" | "form" | "required" | "onFilesChange">
+FileUploadProps	interface FileUploadProps extends Omit<SvelteHTMLElements["div"], "children" | "accept" | "multiple" | "maxSize" | "maxFiles" | "disabled" | "files" | "progress" | "onError" | "onFilesAdd" | "thumbnails" | "label" | "hint" | "name" | "form" | "required" | "onFilesChange">
 FileUploadProps.accept	accept?: string
 FileUploadProps.disabled	disabled?: boolean
 FileUploadProps.files	files?: readonly File[]
@@ -974,7 +974,7 @@ SliderMark#2	from svelte
 SliderMarkProps	interface SliderMarkProps extends Omit<SvelteHTMLElements["div"], "children" | "value">
 SliderMarkProps.children	children?: Snippet
 SliderMarkProps.value	value: number
-SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "value" | "defaultValue" | "disabled" | "orientation" | "label" | "formatValueText" | "showTooltip" | "name" | "form" | "onValueChange">
+SliderProps	interface SliderProps extends Omit<SvelteHTMLElements["div"], "children" | "id" | "min" | "max" | "step" | "value" | "defaultValue" | "disabled" | "orientation" | "formatValueText" | "label" | "showTooltip" | "name" | "form" | "onValueChange">
 SliderProps.children	children?: Snippet
 SliderProps.defaultValue	defaultValue?: SliderValue
 SliderProps.disabled	disabled?: boolean

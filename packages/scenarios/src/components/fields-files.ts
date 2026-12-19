@@ -1,6 +1,6 @@
 import { ancestorWithRole, roleOf } from "../a11y";
 import type { Driver } from "../driver";
-import { resetForm, submitted } from "../harness";
+import { expectNamedOnTheComponent, resetForm, submitted } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // A drop zone is a button (WAI-ARIA APG, Button) that opens the file chooser and takes dropped
@@ -209,6 +209,16 @@ export const fileUploadScenarios = defineScenarios("FileUpload", [
       expect.that(!opened, "a click on the disabled drop zone opened the file chooser");
       await t.drop(zone(t), [SCAN]);
       expect.text("scan.pdf", false);
+    },
+  },
+  {
+    id: "named-on-the-component",
+    title:
+      "Named by an aria-label written on the component: its drop zone (the button) has it, and nothing around it has it again",
+    fixture: "named-on-a-composite",
+    async run(t) {
+      await t.mount("named-on-a-composite");
+      expectNamedOnTheComponent(t, "button", "Receipts");
     },
   },
 ]);

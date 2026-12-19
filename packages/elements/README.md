@@ -741,16 +741,22 @@ walks.
 
 ```html
 <wui-checkbox>
-  <input type="checkbox" name="terms">
-  <label>Accept terms</label>
+  <div>
+    <input type="checkbox" name="terms">
+    <label>Accept terms</label>
+  </div>
 </wui-checkbox>
 <wui-checkbox default-indeterminate>
-  <input type="checkbox" name="all">
-  <label>Select all</label>
+  <div>
+    <input type="checkbox" name="all">
+    <label>Select all</label>
+  </div>
 </wui-checkbox>
 <wui-checkbox>
-  <input type="checkbox" name="news" disabled>
-  <label>Subscribe</label>
+  <div>
+    <input type="checkbox" name="news" disabled>
+    <label>Subscribe</label>
+  </div>
 </wui-checkbox>
 ```
 
@@ -958,7 +964,7 @@ walks.
 
 - The element is FileUpload's root (`div` in other runtimes).
 - Written by the element as needed: `<div data-part="dropzone" class="wui-file-upload__dropzone">`, `<span class="wui-file-upload__text">`, `<span class="wui-file-upload__hint">`, `<div data-part="list" class="wui-file-upload__list">`, `<div data-part="errors" class="wui-file-upload__errors">`.
-- Attributes: `accept`, `multiple`, `max-size`, `max-files`, `disabled`, `label`, `thumbnails`, `hint`, `name`, `form`, `required`, `files`.
+- Attributes: `accept`, `multiple`, `max-size`, `max-files`, `disabled`, `thumbnails`, `label`, `hint`, `name`, `form`, `required`, `files`.
 - Events: `files-change`.
 
 ```html
@@ -1196,21 +1202,29 @@ walks.
 ```html
 <wui-radio-group aria-label="Delivery" name="delivery" value="standard">
   <div data-part="item">
-    <input type="radio" value="standard">
-    <label>Standard</label>
+    <div>
+      <input type="radio" value="standard">
+      <label>Standard</label>
+    </div>
   </div>
   <div data-part="item">
-    <input type="radio" value="express">
-    <label>Express</label>
+    <div>
+      <input type="radio" value="express">
+      <label>Express</label>
+    </div>
     <p data-part="description">Arrives tomorrow.</p>
   </div>
   <div data-part="item">
-    <input type="radio" value="pickup" disabled>
-    <label>Pickup</label>
+    <div>
+      <input type="radio" value="pickup" disabled>
+      <label>Pickup</label>
+    </div>
   </div>
   <div data-part="item">
-    <input type="radio" value="overnight">
-    <label>Overnight</label>
+    <div>
+      <input type="radio" value="overnight">
+      <label>Overnight</label>
+    </div>
   </div>
 </wui-radio-group>
 ```

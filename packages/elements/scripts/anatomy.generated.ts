@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e152893716b635d9
+// @generated 6a63f5383f27149f
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -767,8 +767,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     },
     properties: [],
     inner: [
-      { tag: "input", attrs: { type: "checkbox" }, forward: true },
-      { tag: "label", children: [{ slot: "default" }] },
+      {
+        tag: "div",
+        children: [
+          { tag: "input", attrs: { type: "checkbox" }, forward: true },
+          { tag: "label", children: [{ slot: "default" }] },
+        ],
+      },
       { tag: "p", part: "description", children: [{ slot: "description" }] },
     ],
     parts: {},
@@ -1039,8 +1044,8 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       maxSize: "max-size",
       maxFiles: "max-files",
       disabled: "disabled",
-      label: "label",
       thumbnails: "thumbnails",
+      label: "label",
       hint: "hint",
       name: "name",
       form: "form",
@@ -1380,8 +1385,13 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         },
         text: ["label", "description"],
         inner: [
-          { tag: "input", attrs: { type: "radio" }, forward: true },
-          { tag: "label", children: [{ slot: "default" }] },
+          {
+            tag: "div",
+            children: [
+              { tag: "input", attrs: { type: "radio" }, forward: true },
+              { tag: "label", children: [{ slot: "default" }] },
+            ],
+          },
           { tag: "p", part: "description", children: [{ slot: "description" }] },
         ],
       },

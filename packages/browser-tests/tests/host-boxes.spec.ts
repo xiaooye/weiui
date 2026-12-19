@@ -361,10 +361,6 @@ const ROOTLESS = "contents";
  * cause is fixed (an entry that no longer differs fails).
  */
 const NOT_THE_HOST: Readonly<Record<string, string>> = {
-  "wui-checkbox":
-    "the row React renders around the input and its label (`.wui-checkbox__row`) is not made where the consumer writes both: they stack (81×68, React 109×44)",
-  "wui-breadcrumb":
-    "the consumer's `<ol>` is not taken as the list part (no `.wui-breadcrumb__list`): its items stack (160px, React 44px)",
   "wui-button-group":
     "React wraps each button's text in `.wui-button-label`, Elements does not: 0.7px a button (219.4px, React 217.4px)",
   "wui-select": "React's fixture renders Select's unstyled parts: its trigger has no class",

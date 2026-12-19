@@ -283,6 +283,13 @@ export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
       <Button aria-label="Close" />
     </>
   ),
+  "named-on-a-composite": () => (
+    <>
+      <Slider aria-label="Volume" defaultValue={40} />
+      <Slider aria-label="Price" defaultValue={[20, 80]} />
+      <FileUpload aria-label="Receipts" />
+    </>
+  ),
   "input-number-affixes": () => (
     <InputNumber aria-label="Price" locale="en" prefix="$" suffix="USD" />
   ),
