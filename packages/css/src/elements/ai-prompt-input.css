@@ -3,6 +3,11 @@
  * [data-wui-component="prompt-input"] and Core's state attributes only (D19).
  */
 @layer wui-elements {
+  /* `<wui-prompt-input>` is its form's block box (a custom element is an inline box of itself). */
+  wui-prompt-input {
+    display: block;
+  }
+
   [data-wui-component="prompt-input"][data-part="root"] {
     position: relative;
     display: flex;

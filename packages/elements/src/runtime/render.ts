@@ -204,10 +204,12 @@ export function wrote(x: X, marker: string): boolean {
 
 /**
  * Text the plan writes as it is (a space between a tool call's name and its summary): the
- * element's to write where it made what holds it; a consumer writes its own.
+ * element's to write where it made what holds it; a consumer writes its own. A slot's fallback
+ * (`fallback`: a breadcrumb separator's "/") stands where the consumer wrote nothing, in the
+ * consumer's element as in the element's own, as it does on the other runtimes.
  */
-export function lit(x: X, pl: Place, key: string, value: string): void {
-  if (!pl.m && !(pl.c.nodeType === 1 && isGen(pl.c as Element))) return;
+export function lit(x: X, pl: Place, key: string, value: string, fallback?: 1): void {
+  if (!fallback && !pl.m && !(pl.c.nodeType === 1 && isGen(pl.c as Element))) return;
   const node = make(x, pl, key, () => x.s.h.ownerDocument.createTextNode(value)) as Text;
   if (node.data !== value) node.data = value;
   advance(pl, node);

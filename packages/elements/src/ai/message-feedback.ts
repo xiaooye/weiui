@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/message-feedback.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 32507a9deead8c02
+// @generated e36b7a4af1479693
 import type { CollectionItem } from "@weiui/core";
 import { AI_STRINGS, createMessageFeedbackController, type FeedbackValue } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
@@ -64,7 +64,7 @@ const family: Family = {
                 },
                 (pl: Place) => {
                   slot(x, pl, "upIcon", (pl: Place) => {
-                    lit(x, pl, "5", "👍");
+                    lit(x, pl, "5", "👍", 1);
                   });
                 },
               );
@@ -89,7 +89,7 @@ const family: Family = {
                 },
                 (pl: Place) => {
                   slot(x, pl, "downIcon", (pl: Place) => {
-                    lit(x, pl, "9", "👎");
+                    lit(x, pl, "9", "👎", 1);
                   });
                 },
               );

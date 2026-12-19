@@ -1,5 +1,9 @@
 /* packages/css/src/elements/heading.css */
 @layer wui-elements {
+  /* `<wui-heading>` is its heading's block box (a custom element is an inline box of itself). */
+  wui-heading {
+    display: block;
+  }
   .wui-heading {
     font-family: inherit;
     font-weight: var(--wui-font-weight-semibold);

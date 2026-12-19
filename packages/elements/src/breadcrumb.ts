@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/breadcrumb.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 0dd73cb55606c573
+// @generated 44f92c5c91bb06ae
 import { breadcrumbStrings, semanticPart, trailEllipsisAfter, trailShows } from "@weiui/core";
 import { ctx } from "./runtime/context.js";
 import {
@@ -176,7 +176,7 @@ const family: Family = {
             },
             (pl: Place) => {
               slot(x, pl, "default", (pl: Place) => {
-                lit(x, pl, "15", "/");
+                lit(x, pl, "15", "/", 1);
               });
             },
           );

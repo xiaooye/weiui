@@ -1,5 +1,10 @@
 /* packages/css/src/elements/field.css */
 @layer wui-elements {
+  /* `<wui-form>` is its `<form>`'s block box (a custom element is an inline box of itself). */
+  wui-form {
+    display: block;
+  }
+
   /* The error summary's links go to the invalid controls: each is a target of its own. */
   .wui-form-summary__list a {
     display: inline-flex;

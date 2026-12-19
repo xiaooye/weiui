@@ -21,6 +21,8 @@ const placement = /placement\.spec\.ts$/;
 const buttonIcons = /button-icons\.spec\.ts$/;
 /** A filter chip's icon: inside its button, on the line of its text (chip-icons.spec.ts). */
 const chipIcons = /chip-icons\.spec\.ts$/;
+/** An element's own box against the root the other runtimes render, and its accessibility tree (host-boxes.spec.ts). */
+const hostBoxes = /host-boxes\.spec\.ts$/;
 /** The audits' own proof: each reports a piece of markup broken on purpose (audits-proof.spec.ts). */
 const proof = /audits-proof\.spec\.ts$/;
 
@@ -70,7 +72,7 @@ export default defineConfig<WuiOptions>({
     // shortcut on a fixture's first state. "char-keys" and "focus" are last: they move focus.
     chromiumProject(
       "chromium",
-      [...both, aiSpecs, proof, placement, buttonIcons, chipIcons],
+      [...both, aiSpecs, proof, placement, buttonIcons, chipIcons, hostBoxes],
       ["axe", "reflow", "text-spacing", "non-text", "char-keys", "focus"],
     ),
     chromiumProject("chromium-dark", audit, ["axe", "non-text", "focus"], {
@@ -95,7 +97,7 @@ export default defineConfig<WuiOptions>({
     // A touch phone: a coarse pointer, taps for clicks, every target measured against 44×44.
     {
       name: "chromium-touch",
-      testMatch: [...both, buttonIcons, chipIcons],
+      testMatch: [...both, buttonIcons, chipIcons, hostBoxes],
       use: { ...devices["Pixel 7"], ...chromiumLaunch, wuiTouch: true, wuiAudits: ["target-size"] },
     },
     // WCAG reflow: 320 CSS pixels wide, the browser's text size doubled.
@@ -106,12 +108,12 @@ export default defineConfig<WuiOptions>({
     // Other engines: skipped, with the reason, where they are not installed.
     {
       name: "firefox",
-      testMatch: [...both, placement, buttonIcons, chipIcons],
+      testMatch: [...both, placement, buttonIcons, chipIcons, hostBoxes],
       use: { ...devices["Desktop Firefox"], wuiAudits: ["axe"] },
     },
     {
       name: "webkit",
-      testMatch: [...both, placement, buttonIcons, chipIcons],
+      testMatch: [...both, placement, buttonIcons, chipIcons, hostBoxes],
       use: { ...devices["Desktop Safari"], wuiAudits: ["axe"] },
     },
     // `pnpm shots`: screenshots of one runtime, never compared (no baselines yet).

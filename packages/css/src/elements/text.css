@@ -1,5 +1,10 @@
 /* packages/css/src/elements/text.css */
 @layer wui-elements {
+  /* `<wui-text>` is the box of the `<p>` or `<div>` it holds, a block (a custom element is an
+     inline box of itself); holding a `<span>`, it stays inline, in the line of text it is in. */
+  wui-text:has(> :is(p, div)) {
+    display: block;
+  }
   .wui-text {
     line-height: var(--wui-font-lineHeight-normal);
   }
