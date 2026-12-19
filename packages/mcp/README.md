@@ -45,6 +45,7 @@ Prints a ready line to stderr and waits on stdio. Kill with Ctrl-C.
 | `get_diagnostic`    | A `WUI` code appeared (usage rule or development diagnostic): meaning and fix. |
 | `get_migration`     | An old name or prop no longer type-checks: the current one.                    |
 | `get_tokens`        | You need a color, spacing, radius or shadow: the `--wui-*` variable.           |
+| `start_design`      | You begin a Composer design: blank, or from a template (sign in, settings).    |
 | `describe_design`   | Before editing a Composer design: its components, fields and commands.         |
 | `read_design`       | You need a design, or one node of it, and the revision an edit must name.      |
 | `edit_design`       | You change a design: a batch of commands, all or nothing, with what changed.   |

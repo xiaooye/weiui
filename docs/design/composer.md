@@ -98,19 +98,20 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 
 波次（同时在跑的子代理不超过 3 个；每个不超过 150 次工具调用，上下文到 20 万交稿；不得派生；浏览器和根目录构建只由主代理跑）：
 
-| 波次 | 内容                                                                                                          | 执行        | 状态                       |
-| ---- | ------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------- |
-| 0    | 引擎其余模块、MCP 适配、四端预览页、Node 里逐组件证明                                                         | 1 个 Opus   | 已验收并提交               |
-| 1a   | 工作台界面前半：画布、组件面板、图层树、属性面板                                                              | 1 个 Opus   | 已验收并提交（缺陷转 1c）  |
-| 1c   | 工作台界面后半：1a 的缺陷、多选、复制粘贴、缩放、设备宽度、明暗、方向、密度、Agent 改动对比                   | 1 个 Opus   | 已验收并提交               |
-| 1b   | 引擎单测、MCP 设计工具测试                                                                                    | 1 个 Sonnet | 已验收并提交               |
-| 2a   | GenUI：可选开机制与浮层打样（Opus），数据拆出根入口（Sonnet）                                                 | 2 个        | 已验收并提交（基线待构建） |
-| 2b   | GenUI：其余 19 个组件（Sonnet）                                                                               | 1 个        | 已验收并提交（基线待构建） |
-| 2c   | 引擎选开全部已映射组件，四端预览与导出（Opus）                                                                | 1 个        | 已验收并提交               |
-| 2d   | 画布上的浮层、portal 与固定定位组件；GenUI 让宿主决定这些内容画在哪；SidebarSubMenu 只能在 Sidebar 里（Opus） | 1 个        | 已验收并提交               |
-| 2e   | preview 状态的 21 个组件与 Chart / DataTable / Editor 进目录，引擎随之                                        |             | 未开始                     |
-| 3    | 文档与资产、演练场入口、端到端测试                                                                            | Opus        | 未开始                     |
-| 4    | 诊断接入、与运行中工作台的交接                                                                                | Opus        | 未开始                     |
+| 波次 | 内容                                                                                                          | 执行        | 状态                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------- |
+| 0    | 引擎其余模块、MCP 适配、四端预览页、Node 里逐组件证明                                                         | 1 个 Opus   | 已验收并提交                           |
+| 1a   | 工作台界面前半：画布、组件面板、图层树、属性面板                                                              | 1 个 Opus   | 已验收并提交（缺陷转 1c）              |
+| 1c   | 工作台界面后半：1a 的缺陷、多选、复制粘贴、缩放、设备宽度、明暗、方向、密度、Agent 改动对比                   | 1 个 Opus   | 已验收并提交                           |
+| 1b   | 引擎单测、MCP 设计工具测试                                                                                    | 1 个 Sonnet | 已验收并提交                           |
+| 2a   | GenUI：可选开机制与浮层打样（Opus），数据拆出根入口（Sonnet）                                                 | 2 个        | 已验收并提交（基线待构建）             |
+| 2b   | GenUI：其余 19 个组件（Sonnet）                                                                               | 1 个        | 已验收并提交（基线待构建）             |
+| 2c   | 引擎选开全部已映射组件，四端预览与导出（Opus）                                                                | 1 个        | 已验收并提交                           |
+| 2d   | 画布上的浮层、portal 与固定定位组件；GenUI 让宿主决定这些内容画在哪；SidebarSubMenu 只能在 Sidebar 里（Opus） | 1 个        | 已验收并提交                           |
+| 2e   | preview 状态的 21 个组件与 Chart / DataTable / Editor 进目录，引擎随之                                        | 2 个 Opus   | GenUI 部分已验收并提交；引擎部分未开始 |
+| 3    | 文档与资产（1 个 Opus，已验收并提交）；演练场入口、端到端测试排在二维布局之后                                 | Opus        | 部分完成                               |
+| 2.4  | 二维布局与手感（用户 2026-12-18 试用后的要求，见 ROADMAP M2.4）                                               | Opus        | 未开始                                 |
+| 4    | 诊断接入、与运行中工作台的交接                                                                                | Opus        | 未开始                                 |
 
 每波结束用 `scripts/agent-usage.mjs` 核对实际用量并记在这里。
 
@@ -202,3 +203,50 @@ M1 收口里的双语路由没有动：`isLocalizedRoute` 同时决定“有无 
 - 主代理复核：GenUI 261、引擎 578、MCP 185、Elements 1035、文档站 207 项测试；三处类型检查；Biome。三个浏览器：六个浮层逐个走完“选中内容即打开且在画板内、不在顶层、页面不 inert、焦点不进设计、面板仍可用、放大到 150% 仍在画板内、移开即关、属性面板设 open 后保持打开”，结果一致、无页面报错。脚本标出的 Popover 选中框偏差和 Tooltip 改字失败，单独重测都不成立（选中框与节点框完全相同；F2 改字成功）。69 个面板条目：58 个直接画出，8 个空着时给占位（Accordion、TooltipProvider、Portal、AppBar、Label、Breadcrumb、Toaster、Text），SidebarSubMenu 只在 Sidebar.group 里可加，CommandPalette 选中时才可见；Firefox 与 Chromium 完全一致，WebKit 在我给的时限内跑完 67 个且一致。
 - 留下的缺陷：用 `graft` 起手的组件（AspectRatio）加上后选中的仍是原来的节点，不是新节点；CommandPalette 关着时画布上没有占位。
 - 组件自身、要主会话处理的：React 的 DialogContent / DrawerContent / TooltipContent / MenuContent / CommandPalette 声明了 `to` / `inline` 但没用上（没有顶层的环境里仍 portal 到 body）；Drawer、CommandPalette 固定是模态，打开时锁宿主页面滚动；Menu、CommandPalette、SpeedDial 没有区域外交互的钩子；Elements 的 CommandPalette 先设 `open` 再设 `items` 时什么都不画；Elements 的 Breadcrumb 分隔符部件由使用者写出时没有默认的 “/”。
+
+## M3 设计文件、模板、本地文档与分享（2026-12-18）
+
+### 设计文件格式
+
+GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值，严格校验拒绝其它字段。所以保存的设计是一层外壳，文档原样放在里面：
+
+```json
+{
+  "format": "weiui-composer",
+  "version": 1,
+  "name": "登录",
+  "theme": { "brand": "#0f766e" },
+  "document": { "version": "…", "root": "root", "nodes": [] }
+}
+```
+
+- `theme` 可省略；有则是 `@weiui/tokens` 的 `createTheme` 的输入（`brand` 必填，`neutral`、`radius`、`density`、`fonts.sans/mono/display` 可选）。引擎只查形状（`checkTheme`），颜色写法、取值范围和对比度由 `createTheme` 判定，工作台用主题页的 `evaluate` 显示。
+- 读（`checkDesign` / `parseDesign`，都不抛错、不改输入）同时接受设计文件和裸 GenUI 文档；裸文档仍是 `<GenUI>` 渲染的东西、代理可以直接发的东西，读进来时用调用方给的名字。问题的路径带 `document.` 前缀，形状与其它问题相同。
+- 版本：`DESIGN_VERSION = MIGRATIONS.length + 1`。比它新的文件拒绝，问题码 `unsupported-version`，`allowed` 是能读的版本；旧文件按 `MIGRATIONS` 的顺序逐步迁移（第 n 步把 n 版变成 n+1 版），现在表是空的，机制由测试注入两步来验证。读不出的输入不产生设计，调用方的当前设计不动。
+- 写（`designJson`）：键的顺序固定，文档是规范化 JSON。修订号仍只按文档算（`revisionOf`），名称和主题不进修订号。
+- MCP：文件读写与工作台同一形式。新文件写成设计文件（名字取文件名）；原来就是裸文档的文件写回仍是裸文档，以免打断直接渲染它的 `<GenUI>`；`read_design` 回答里多 `name`、`theme`；不读文件的端点里，传入什么形式就回什么形式。
+
+### 起步模板
+
+`templates.ts`：登录、设置两个。每个是一串 `insert` 命令（目录名、属性、中英文字），在空白设计上逐条经 `refuse` 和 `edit` 应用，目录不再允许时构建即失败；测试对两种语言逐个校验 `checkDocument` 并导出四端。`protocol.ts` 的 `templates(locale)` 列出、`startDesign({ template?, locale?, name? })` 新建；MCP 新增 `start_design`（有 `file` 时写新文件、不覆盖已有文件），`describe_design` 不带组件名时附模板清单。工具数 12 → 13。
+
+没做的两个：数据表页要用 Table，而注册表、GenUI 目录和引擎目录里都还没有 Table（只有 React 的 DataTable）；对话页的 Message、PromptInput 等在并行的波次里进目录。两者进目录后各加一条模板数据。
+
+### 工作台里的文档
+
+- 存储在 `designs.ts`：每个设计一条记录（键 `weiui-composer:design:<id>`，值就是设计文件），上次打开的 id 在 `weiui-composer:open`。所有函数接收注入的 `Storage` 形对象，不碰 `window`；读写失败分“存储不可用”（无痕、策略关闭、取用即抛错）和“已满”两种，界面上写成“未保存：……”，内存里的设计不动。读不出的记录列在菜单里供下载原文，不打开、不删除。
+- 页面首次渲染之后才读存储（服务端渲染和导入时都不读）。自动保存在最后一次提交后 500 ms 写入，切换、删除、离开页面前先把待写的那次写掉；选中、历史和视图不保存。
+- 两个标签页：`storage` 事件里，打开的那条记录被另一页改了（按名称、主题和 `revisionOf` 比较，等于本页持有的或上次写入的则不算），就停下自动保存、弹框让人选：用另一页的（作为一步可撤销的载入）、保留这一份（写回），记录被删时可写回或关闭，读不出时另存为新设计。
+- 删除先确认；删除后到离开页面前可以撤销，按原字节写回。
+- 文件：菜单里下载 `<名称>.json`、导入；也可把文件拖到页面上。导入的设计作为新设计打开；被拒时列出引擎的问题（路径、原因、改法），当前设计不动。原来的 JSON 文本面板保留，它是“用一份文档替换当前设计并列出改动”的交接，与文件导入不重复。
+- 分享链接在 `share.ts`：`#design=1.z.<base64url>`（`CompressionStream("deflate-raw")`）或 `#design=1.b.<base64url>`（不能压缩时），`1` 是编码版本；解压上限 4 MiB。整条链接超过 2000 个字符时提示可能被应用截断，并给出改发文件的按钮。打开链接得到一份未保存的副本，不覆盖任何已存设计，点“保存到我的设计”才存；解不开的链接只报告。
+
+### 主题
+
+主题面板用主题页 `theme-state.ts` 的字段、`evaluate` 和对比度数据，不另写校验。`createTheme` 接受的值即时生效，拒绝的值留在输入框里并显示原因，设计保留上一份主题。生效范围：画板（`previewCss` 的选择器是 `PREVIEW_ATTRIBUTE`，只加在画板根上，工作台外壳不受影响）、四端预览（样式注入预览页的根元素）、保存的文件、代码页里两个单独的条目“主题 CSS”（`exportCss`）和 `createTheme`（`createThemeCode`）。没有主题的设计不多导出任何东西。主题改动不进撤销历史。
+
+### 波次 3（文档与资产）与 2e（GenUI 部分）的验收（2026-12-18）
+
+- 文档与资产：1 个 Opus，125 次工具调用，上下文 27 万（超线）。主代理复核：引擎 619、MCP 194、文档站 273 项测试，三处类型检查，Biome；子代理多加的一条 lint 豁免由主代理去掉（两处相同的问题列表合成一个 `IssueList`）。三个浏览器各跑七个脚本加一个三轮的双标签页脚本，结果一致；Firefox / WebKit 在自动化下读不了剪贴板，脚本改为截取页面交给剪贴板的文字。禁用整个 `localStorage` 时页面崩溃来自站点页头（`ThemeToggle.tsx` 直接读存储），不在 Composer 里，已转主会话；Composer 自己的“写入即失败”和“存储已满”两种情况验证过。
+- GenUI 其余组件：两个 Opus 接力（第一个 66 次调用就用掉 21 万上下文——整读了生成文件；第二个的任务书写明只用 Grep 和分段读，135 次调用、21.7 万）。主代理复核：19 个文件 299 项测试，类型检查，Biome，`catalog.generated.ts` 无差异，无新增豁免。结果：注册表里的组件全部映射，只剩 PromptTrigger 在 `notExposed`（注册表缺“单个触发定义”这一部件，已转主会话）。新机制：自带表单的组件（`Adapter.submits`、`AdapterProps.fire(event, values)`、`checkForm()`）；参数形式 `record`（值为字符串、数字、布尔或 null 的扁平记录，作为数组元素），DataTable 的 `data` / `columns` 和 Chart 的 `data` 用它；Chart 的 `kind` 由适配器选 React 的导出。新入口 `@weiui/genui/react/editor`、`/react/data-table`、`/react/chart`，各只引入自己的集成。
+- 用户试用后的结论（M2.4）见 `ROADMAP.md`：下一波是二维布局与手感，演练场入口和端到端测试往后排。

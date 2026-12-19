@@ -73,6 +73,8 @@ interface Props {
   selection: readonly string[];
   locale: Language;
   view: View;
+  /** Whether the design's theme applies to the canvas. */
+  themed?: boolean;
   /** Nodes the last load changed, outlined until its panel closes. */
   marked: readonly string[];
   onView(next: Partial<View>, note?: string): void;
@@ -137,6 +139,7 @@ export function Workbench({
   selection,
   locale,
   view,
+  themed,
   marked,
   onView,
   onZoom,
@@ -566,6 +569,7 @@ export function Workbench({
           selection={selection}
           locale={locale}
           view={view}
+          themed={themed}
           marked={marked}
           surface={surface}
           board={board}

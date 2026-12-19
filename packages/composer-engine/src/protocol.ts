@@ -7,13 +7,23 @@ import {
   type Value,
 } from "./catalog.js";
 import {
+  createDocument,
   type DesignNode,
   type Document,
   DocumentError,
   type Issue,
+  type Language,
   revisionOf,
 } from "./document.js";
 import { type Command, childrenOf, type Editor, edit, parentOf, refuse } from "./editor.js";
+import type { Design } from "./file.js";
+import {
+  isTemplate,
+  templateDocument,
+  templateList,
+  templateNames,
+  templateTitle,
+} from "./templates.js";
 
 /*
  * What an agent edits a design through, with no browser: the same commands, the same checks and
@@ -444,5 +454,40 @@ export function describe(names?: readonly string[]) {
       }),
     ),
     ...(names ? {} : { notInCatalog }),
+  };
+}
+
+/** The designs a writer may start from, with what each holds, in `locale`. */
+export function templates(locale: Language = "en") {
+  return { ok: true as const, templates: templateList(locale) };
+}
+
+/**
+ * A new design: blank, or built from a template in `locale`. Named `name`, else the template's
+ * title, else "Untitled".
+ */
+export function startDesign(
+  options: { template?: string; locale?: Language; name?: string } = {},
+): { ok: true; design: Design; revision: string } | { ok: false; issues: readonly Issue[] } {
+  const { template, locale = "en", name } = options;
+  if (template !== undefined && !isTemplate(template))
+    return {
+      ok: false,
+      issues: [
+        failure("template", `"${template}" is not a template.`, "Name one, or leave it out.", {
+          allowed: templateNames,
+        }),
+      ],
+    };
+  const document = template ? templateDocument(template, locale) : createDocument(locale, "blank");
+  const title = template
+    ? templateTitle(template, locale)
+    : locale === "zh"
+      ? "未命名"
+      : "Untitled";
+  return {
+    ok: true,
+    design: { name: name?.trim() || title, document },
+    revision: revisionOf(document),
   };
 }

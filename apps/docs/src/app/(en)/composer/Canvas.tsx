@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import { format, messagesOf } from "../../../i18n";
+import { PREVIEW_ATTRIBUTE } from "../themes/lib/theme-state";
 import {
   clampZoom,
   dropLine,
@@ -37,6 +38,7 @@ import {
   revealed,
   stretchRoot,
   textOf,
+  undrawn,
   type View,
   WIDTH,
   within,
@@ -56,6 +58,8 @@ interface Props {
   selection: readonly string[];
   locale: Language;
   view: View;
+  /** Whether the design's theme applies: its stylesheet is scoped to `PREVIEW_ATTRIBUTE`. */
+  themed?: boolean;
   marked: readonly string[];
   surface: RefObject<HTMLDivElement | null>;
   board: RefObject<HTMLDivElement | null>;
@@ -129,6 +133,7 @@ export function Canvas({
   selection,
   locale,
   view,
+  themed,
   marked,
   surface,
   board,
@@ -168,6 +173,14 @@ export function Canvas({
   const measure = useCallback(() => {
     const element = surface.current;
     if (!element || !design.current) return;
+    // A component that draws no element gets a stand-in, a target like an empty one.
+    for (const { id, into, before } of undrawn(shown, design.current)) {
+      const stand = document.createElement("div");
+      stand.dataset.genuiNode = id;
+      stand.dataset.wcEmpty = "";
+      stand.dataset.wcStandIn = "";
+      into.insertBefore(stand, before);
+    }
     // A node that holds nothing and draws nothing gets a target of its own (see composer.css).
     for (const empty of emptyTargets(shown, design.current)) {
       // A box-less element gets a box to be a target.
@@ -301,7 +314,11 @@ export function Canvas({
   // A node with no box: show it by starting its owners where it is, or say it is not visible.
   useEffect(() => {
     if (!current) return;
-    const visible = current.boxes.has(selected);
+    // A stand-in is a target, not the node: selecting it draws the node itself.
+    const standIn = design.current?.querySelector(
+      `[data-wc-stand-in][data-genui-node="${CSS.escape(selected)}"]`,
+    );
+    const visible = current.boxes.has(selected) && !standIn;
     if (!visible && reveal !== selected && revealed(doc, selected) !== doc) {
       setReveal(selected);
       return;
@@ -595,6 +612,7 @@ export function Canvas({
               ref={frame}
               className={view.theme === "dark" ? "wc-frame dark" : "wc-frame"}
               data-theme={view.theme}
+              {...(themed ? { [PREVIEW_ATTRIBUTE]: "" } : {})}
               data-wui-density={view.density === "compact" ? "compact" : undefined}
               dir={view.dir}
               style={frameStyle}

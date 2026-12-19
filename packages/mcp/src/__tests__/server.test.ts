@@ -46,6 +46,7 @@ describe("server declaration", () => {
       "list_components",
       "read_design",
       "search_components",
+      "start_design",
     ]);
     for (const tool of tools) {
       expect(tool.description, tool.name).toMatch(/\b(Call|call|Find)\b/);

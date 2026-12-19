@@ -49,7 +49,7 @@ Dark mode is the `.dark` class on `<html>` or on any subtree. Guides per runtime
 - **86 components**: all in React; 20 so far in Vue, Svelte and Elements (see the [runtime matrix](https://ui.wei-dev.com/docs/components)).
 - **Theming** from a brand color, radius, density and fonts, with every contrast pair solved against its surfaces: [Theming](https://ui.wei-dev.com/docs/theming). Tokens are also published in the DTCG format.
 - **AI components** for React, in preview: a streaming conversation, prompt input, tool calls, reasoning, citations and human approval, built so that model output is never trusted as HTML: [AI components](https://ui.wei-dev.com/docs/ai-components).
-- **For coding agents**: `weiui init` writes `AGENTS.md`, rules for Claude Code, Cursor and Copilot, and a Claude skill; an MCP server with twelve tools; `llms.txt`; usage rules (`WUI001` to `WUI009`) and development diagnostics (`WUI1xx`, `WUI2xx`) that say what is wrong and how to fix it: [Building with AI agents](https://ui.wei-dev.com/docs/ai-guide).
+- **For coding agents**: `weiui init` writes `AGENTS.md`, rules for Claude Code, Cursor and Copilot, and a Claude skill; an MCP server with thirteen tools; `llms.txt`; usage rules (`WUI001` to `WUI009`) and development diagnostics (`WUI1xx`, `WUI2xx`) that say what is wrong and how to fix it: [Building with AI agents](https://ui.wei-dev.com/docs/ai-guide).
 - **The platform first**: native `<dialog>`, the Popover API and CSS anchor positioning where they exist, with fallbacks where they do not: [Browser support](https://ui.wei-dev.com/docs/browser-support).
 - **What is and is not verified** about accessibility, stated plainly: [Accessibility statement](https://ui.wei-dev.com/docs/accessibility-statement).
 

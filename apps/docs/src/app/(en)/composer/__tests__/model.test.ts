@@ -10,6 +10,7 @@ import {
   starter,
 } from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_VALUES } from "../../themes/lib/theme-state";
 import {
   addedRoots,
   afterRemoval,
@@ -19,6 +20,8 @@ import {
   dropLine,
   duplicateAll,
   extended,
+  fileNameOf,
+  firstAdded,
   inMarquee,
   isTyping,
   measureBoxes,
@@ -32,8 +35,10 @@ import {
   siblingsOf,
   stepAll,
   summariesFrom,
+  themeValuesOf,
   toggled,
   topmost,
+  undrawn,
   zoomStep,
 } from "../model";
 
@@ -261,5 +266,63 @@ describe("revealing a node that has no box", () => {
     expect(nodeOf(shown, of(doc, "Tabs"))?.props?.value ?? panel?.props?.value).toBe(
       panel?.props?.value,
     );
+  });
+});
+
+describe("firstAdded", () => {
+  it("is the inserted node, or the grafted subtree's top node", () => {
+    const doc = createDocument("en", "blank");
+    const at = { parent: doc.root, index: 0 };
+    expect(firstAdded(starter(doc, "Button", at))).toBe("n1");
+    const grafted = starter(doc, "AspectRatio", at);
+    expect(grafted[0]?.type).toBe("graft");
+    expect(firstAdded(grafted)).toBe("n1");
+    expect(firstAdded([])).toBeUndefined();
+  });
+});
+
+describe("themeValuesOf", () => {
+  it("fills what the theme leaves out with the defaults", () => {
+    expect(themeValuesOf(undefined)).toBe(DEFAULT_VALUES);
+    expect(themeValuesOf({ brand: "#0f766e", radius: 0, fonts: { mono: "monospace" } })).toEqual({
+      ...DEFAULT_VALUES,
+      brand: "#0f766e",
+      radius: "0",
+      mono: "monospace",
+    });
+  });
+});
+
+describe("fileNameOf", () => {
+  it("keeps a name a file system takes and ends in .json", () => {
+    expect(fileNameOf("Sign in")).toBe("Sign in.json");
+    expect(fileNameOf("设置")).toBe("设置.json");
+    expect(fileNameOf('a/b:c*"d"')).toBe("a-b-c-d.json");
+    expect(fileNameOf(" .. ")).toBe("design.json");
+  });
+});
+
+describe("undrawn", () => {
+  it("finds a component that draws nothing while its parent does, and where its stand-in goes", () => {
+    const blank = openEditor(createDocument("en", "blank"));
+    const at = (index: number) => ({ parent: "root", index });
+    const list = [
+      ...starter(blank.doc, "Button", at(0)),
+      { type: "insert", component: "Button", at: at(1), id: "b" } as Command,
+    ];
+    let result = apply(blank, list);
+    if (!result.ok) throw new Error("setup");
+    result = apply(result.editor, starter(result.editor.doc, "CommandPalette", at(1)));
+    if (!result.ok) throw new Error("setup");
+    const doc = result.editor.doc;
+    const palette = doc.nodes.find((node) => node.component === "CommandPalette")?.id;
+    const host = document.createElement("div");
+    host.innerHTML =
+      '<div data-genui-node="root"><button data-genui-node="n1"></button><button data-genui-node="b"></button></div>';
+    const found = undrawn(doc, host);
+    // The palette's items are parts under an undrawn node: no stand-ins of their own.
+    expect(found.map((item) => item.id)).toEqual([palette]);
+    expect(found[0]?.into).toBe(host.firstElementChild);
+    expect(found[0]?.before).toBe(host.querySelector('[data-genui-node="b"]'));
   });
 });

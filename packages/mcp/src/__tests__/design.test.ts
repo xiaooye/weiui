@@ -3,7 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createDocument, type Document, exportJson, revisionOf } from "@weiui/composer-engine";
+import {
+  createDocument,
+  type Document,
+  designJson,
+  exportJson,
+  revisionOf,
+  templateDocument,
+} from "@weiui/composer-engine";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createServer } from "../server.js";
 
@@ -19,7 +26,14 @@ interface Answer {
   readonly changes?: unknown;
   readonly cut?: unknown;
   readonly path?: unknown;
-  readonly document?: Document;
+  readonly document?: Document & {
+    readonly format?: string;
+    readonly name?: string;
+    readonly document?: Document;
+  };
+  readonly name?: string;
+  readonly theme?: unknown;
+  readonly templates?: readonly { readonly name: string }[];
   readonly nodes?: readonly { readonly id: string }[];
   readonly issues?: readonly {
     readonly code?: string;
@@ -28,7 +42,13 @@ interface Answer {
     readonly allowed?: readonly unknown[];
   }[];
 }
-const DESIGN_TOOLS = ["describe_design", "read_design", "edit_design", "export_design"];
+const DESIGN_TOOLS = [
+  "describe_design",
+  "read_design",
+  "edit_design",
+  "export_design",
+  "start_design",
+];
 
 async function connect(options: { designFiles?: boolean }) {
   const server = createServer(options);
@@ -161,8 +181,13 @@ describe("design tools with files", () => {
       { type: "added", id: "title", component: "Heading", parent: "root", index: 0 },
     ]);
     const written = JSON.parse(readFileSync(path, "utf8"));
-    expect(written.nodes.map((node: { id: string }) => node.id)).toEqual(["root", "title"]);
-    expect(revisionOf(written)).toBe(answer.revision);
+    // A new file is a design file, named after the file.
+    expect(written).toMatchObject({ format: "weiui-composer", version: 1, name: "design" });
+    expect(written.document.nodes.map((node: { id: string }) => node.id)).toEqual([
+      "root",
+      "title",
+    ]);
+    expect(revisionOf(written.document)).toBe(answer.revision);
   });
 
   it("edit_design refuses to change a file that exists without a base, and leaves it", async () => {
@@ -366,7 +391,7 @@ describe("design tools without files", () => {
     await client.close();
   });
 
-  it("reports readOnlyHint on all four tools", async () => {
+  it("reports readOnlyHint on all five tools", async () => {
     const { tools } = await client.listTools();
     for (const name of DESIGN_TOOLS) {
       expect(tools.find((tool) => tool.name === name)?.annotations?.readOnlyHint, name).toBe(true);
@@ -451,5 +476,125 @@ describe("design tools without files", () => {
     });
     expect(error).toBe(false);
     expect(answer.code).toContain("@wx-dev/ui/svelte");
+  });
+});
+
+describe("design files and templates", () => {
+  let files: Client;
+  let open: Client;
+  let dir: string;
+  beforeAll(async () => {
+    files = await connect({ designFiles: true });
+    open = await connect({});
+  });
+  afterAll(async () => {
+    await files.close();
+    await open.close();
+  });
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "weiui-design-file-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const theme = { brand: "#0f766e", density: "compact" };
+  const seedFile = (name = "page.json") => {
+    const path = join(dir, name);
+    writeFileSync(path, designJson({ name: "Page", theme, document: createDocument() } as never));
+    return path;
+  };
+
+  it("read_design reads a design file with its name and theme", async () => {
+    const { answer } = await call(files, "read_design", { file: seedFile() });
+    expect(answer).toMatchObject({ ok: true, name: "Page", theme });
+    expect(answer.revision).toBe(revisionOf(createDocument()));
+  });
+
+  it("edit_design keeps a design file's name and theme and writes the file form", async () => {
+    const path = seedFile();
+    const { answer } = await call(files, "edit_design", {
+      file: path,
+      base: revisionOf(createDocument()),
+      commands: [{ type: "text", id: "title", value: "Hi" }],
+    });
+    expect(answer.ok).toBe(true);
+    const written = JSON.parse(readFileSync(path, "utf8"));
+    expect(written).toMatchObject({ format: "weiui-composer", name: "Page", theme });
+    expect(revisionOf(written.document)).toBe(answer.revision);
+  });
+
+  it("refuses a design file from a newer version, and leaves it", async () => {
+    const path = join(dir, "new.json");
+    const text = JSON.stringify({
+      format: "weiui-composer",
+      version: 99,
+      name: "x",
+      document: createDocument(),
+    });
+    writeFileSync(path, text);
+    const { answer, error } = await call(files, "edit_design", {
+      file: path,
+      base: "0",
+      commands: [{ type: "remove", id: "title" }],
+    });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]).toMatchObject({ code: "unsupported-version", path: "version" });
+    expect(readFileSync(path, "utf8")).toBe(text);
+  });
+
+  it("gives a design file back in the form it came in, without files", async () => {
+    const file = JSON.parse(designJson({ name: "Page", document: createDocument() }));
+    const { answer } = await call(open, "edit_design", {
+      document: file,
+      commands: [{ type: "text", id: "title", value: "Hi" }],
+    });
+    expect(answer.document).toMatchObject({ format: "weiui-composer", name: "Page" });
+    expect(revisionOf(answer.document?.document as Document)).toBe(answer.revision);
+  });
+
+  it("describe_design lists the templates when asked for everything", async () => {
+    const { answer } = await call(open, "describe_design");
+    expect(answer.templates?.map((item) => item.name)).toEqual(["login", "settings"]);
+    const some = await call(open, "describe_design", { components: ["Button"] });
+    expect(some.answer.templates).toBeUndefined();
+  });
+
+  it("start_design writes a template to a new file", async () => {
+    const path = join(dir, "login.json");
+    const { answer, error } = await call(files, "start_design", {
+      file: path,
+      template: "login",
+      locale: "zh",
+    });
+    expect(error).toBe(false);
+    expect(answer.revision).toBe(revisionOf(templateDocument("login", "zh")));
+    const written = JSON.parse(readFileSync(path, "utf8"));
+    expect(written).toMatchObject({ format: "weiui-composer", name: "登录" });
+    const read = await call(files, "read_design", { file: path });
+    expect(read.answer.revision).toBe(answer.revision);
+  });
+
+  it("start_design never overwrites a file", async () => {
+    const path = seedFile();
+    const before = readFileSync(path, "utf8");
+    const { answer, error } = await call(files, "start_design", { file: path });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]?.path).toBe("file");
+    expect(readFileSync(path, "utf8")).toBe(before);
+  });
+
+  it("start_design answers with the design file where it stores nothing", async () => {
+    const { answer } = await call(open, "start_design", { template: "settings", name: "Mine" });
+    expect(answer.document).toMatchObject({ format: "weiui-composer", name: "Mine" });
+    const blank = await call(open, "start_design", {});
+    expect(blank.answer.document?.document?.nodes).toHaveLength(1);
+    const refused = await call(open, "start_design", { file: join(dir, "x.json") });
+    expect(refused.error).toBe(true);
+  });
+
+  it("start_design refuses a template it does not have", async () => {
+    const { answer, error } = await call(open, "start_design", { template: "conversation" });
+    expect(error).toBe(true);
+    expect(answer.issues?.[0]).toMatchObject({ path: "template", allowed: ["login", "settings"] });
   });
 });

@@ -13,6 +13,7 @@ import {
   childrenOf,
   components,
   type DesignNode,
+  type DesignTheme,
   type Destination,
   type Document,
   edit,
@@ -28,6 +29,7 @@ import {
   takes,
   type Value,
 } from "@weiui/composer-engine";
+import { DEFAULT_VALUES, type ThemeValues } from "../themes/lib/theme-state";
 
 export const nodeOf = (doc: Document, id: string): DesignNode | undefined =>
   doc.nodes.find((node) => node.id === id);
@@ -300,6 +302,43 @@ export function emptyTargets(doc: Document, container: ParentNode): HTMLElement[
       if (container ? rect.width < 44 || rect.height < 44 : !rect.width || !rect.height)
         found.push(drawer);
     }
+  }
+  return found;
+}
+
+/**
+ * Components (not parts) that draw no element at all while their parent does: a closed command
+ * palette has no trigger and renders nothing. Each comes with where a stand-in goes: before the
+ * element of the next sibling that is drawn, else after the previous one, else in the parent.
+ * Parts are left out: a closed overlay's content is reached through its trigger.
+ */
+export function undrawn(
+  doc: Document,
+  container: ParentNode,
+): { id: string; into: Node; before: Node | null }[] {
+  const drawn = new Map<string, HTMLElement>();
+  for (const element of container.querySelectorAll<HTMLElement>("[data-genui-node]"))
+    drawn.set(element.dataset.genuiNode ?? "", element);
+  const found: { id: string; into: Node; before: Node | null }[] = [];
+  for (const parent of doc.nodes) {
+    const host = drawn.get(parent.id);
+    if (!host || (typeof host.checkVisibility === "function" && !host.checkVisibility())) continue;
+    const children = childrenOf(parent);
+    children.forEach((id, index) => {
+      const node = nodeOf(doc, id);
+      if (!node || drawn.has(id) || catalog[node.component].part) return;
+      const next = children
+        .slice(index + 1)
+        .map((key) => drawn.get(key))
+        .find(Boolean);
+      const previous = children
+        .slice(0, index)
+        .map((key) => drawn.get(key))
+        .filter(Boolean)
+        .at(-1);
+      const into = next?.parentNode ?? previous?.parentNode ?? host;
+      found.push({ id, into, before: next ?? previous?.nextSibling ?? null });
+    });
   }
   return found;
 }
@@ -651,4 +690,37 @@ export function isTyping(target: EventTarget | null): boolean {
       input.type,
     )
   );
+}
+
+/** The node a starter's batch adds first, whether it is inserted or grafted: what gets selected. */
+export function firstAdded(commands: readonly Command[]): string | undefined {
+  const first = commands[0];
+  if (first?.type === "insert") return first.id;
+  return first?.type === "graft" ? first.root : undefined;
+}
+
+/** The theme form's values for a design's theme: what the theme leaves out is the default. */
+export function themeValuesOf(theme: DesignTheme | undefined): ThemeValues {
+  if (!theme) return DEFAULT_VALUES;
+  const { brand, neutral, radius, density, fonts } = theme;
+  return {
+    ...DEFAULT_VALUES,
+    brand,
+    ...(neutral === undefined ? {} : { neutral }),
+    ...(radius === undefined ? {} : { radius: String(radius) }),
+    ...(density === undefined ? {} : { density }),
+    ...(fonts?.sans === undefined ? {} : { sans: fonts.sans }),
+    ...(fonts?.mono === undefined ? {} : { mono: fonts.mono }),
+    ...(fonts?.display === undefined ? {} : { display: fonts.display }),
+  };
+}
+
+/** A file name for a design: its name without what file systems refuse, `design` when nothing is left. */
+export function fileNameOf(name: string): string {
+  const safe = Array.from(name, (char) => (char < " " ? "-" : char))
+    .join("")
+    .replace(/[\\/:*?"<>|]+/g, "-")
+    .replace(/^[\s.-]+|[\s.-]+$/g, "")
+    .slice(0, 80);
+  return `${safe || "design"}.json`;
 }

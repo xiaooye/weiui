@@ -1,25 +1,32 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import {
   apply,
   COMMANDS,
-  checkDocument,
+  checkDesign,
   createDocument,
+  type Design,
   type Document,
   describe,
+  designFile,
+  designJson,
   exportCode,
   exportJson,
   type Issue,
   inspect,
+  type Language,
   openEditor,
   renderPlan,
   revisionOf,
+  startDesign as start,
+  templateList,
 } from "@weiui/composer-engine";
 
 /*
- * A Composer design, read and edited without a browser: the document is the GenUI document the
- * Composer saves, the commands are the ones its editor runs, and every refusal says the node, the
- * path and what may be written instead. Answers are JSON.
+ * A Composer design, read and edited without a browser: the file is the design file the Composer
+ * saves (a bare GenUI document is read too, and stays bare when written back), the commands are the
+ * ones its editor runs, and every refusal says the node, the path and what may be written instead.
+ * Answers are JSON.
  */
 
 /** Where the design is: a JSON file beside the project (only where `files` is on), or the document itself. */
@@ -43,7 +50,7 @@ const fail = (path: string, message: string, hint: string): Failure => ({
   issues: [{ code: "invalid-document", path, message, hint, severity: "error" }],
 });
 
-type Loaded = { ok: true; doc: Document | undefined; path?: string };
+type Loaded = { ok: true; design: Design | undefined; bare?: boolean; path?: string };
 
 function load({ file, document }: DesignSource, access: DesignAccess): Loaded | Failure {
   if ((file === undefined) === (document === undefined))
@@ -56,27 +63,42 @@ function load({ file, document }: DesignSource, access: DesignAccess): Loaded | 
     if (!/\.json$/i.test(file))
       return fail("file", "A design is a .json file.", "Give a path that ends in .json.");
     path = resolve(file);
-    if (!existsSync(path)) return { ok: true, doc: undefined, path };
+    if (!existsSync(path)) return { ok: true, design: undefined, path };
     raw = readFileSync(path, "utf8");
   }
   if (typeof raw === "string") {
     try {
       raw = JSON.parse(raw);
     } catch {
-      return fail(file === undefined ? "document" : "file", "Not JSON.", "Give a GenUI document.");
+      return fail(
+        file === undefined ? "document" : "file",
+        "Not JSON.",
+        "Give a design file or a GenUI document.",
+      );
     }
   }
-  const { doc, issues } = checkDocument(raw);
-  return doc ? { ok: true, doc, ...(path ? { path } : {}) } : { ok: false, issues };
+  const { design, bare, issues } = checkDesign(raw, { name: nameOf(file) });
+  return design
+    ? { ok: true, design, ...(bare ? { bare } : {}), ...(path ? { path } : {}) }
+    : { ok: false, issues };
 }
+
+/** A design read from a bare document or made for a file is named after the file. */
+const nameOf = (file: string | undefined) =>
+  file === undefined ? "Untitled" : basename(file).replace(/\.json$/i, "") || "Untitled";
+/** The design as written: a file stays in the form it was read in. */
+const written = (design: Design, bare: boolean | undefined) =>
+  bare ? exportJson(design.document) : designJson(design);
 
 const missing = (file: string | undefined) =>
   fail("file", `${file} does not exist.`, "edit_design makes it: send commands with no base.");
 
 /** What may be written: components with their fields and children, and the commands. */
 export function describeDesign(input: { components?: readonly string[] }) {
-  const result = describe(input.components?.length ? input.components : undefined);
-  return result.ok ? { ...result, commands: COMMANDS } : result;
+  const names = input.components?.length ? input.components : undefined;
+  const result = describe(names);
+  if (!result.ok) return result;
+  return { ...result, commands: COMMANDS, ...(names ? {} : { templates: templateList() }) };
 }
 
 /** A node of the design and `depth` levels under it, with the revision an edit must name. */
@@ -86,8 +108,10 @@ export function readDesign(
 ) {
   const loaded = load(input, access);
   if (!loaded.ok) return loaded;
-  if (!loaded.doc) return missing(input.file);
-  return inspect(loaded.doc, input.id, input.depth);
+  if (!loaded.design) return missing(input.file);
+  const { name, theme, document } = loaded.design;
+  const view = inspect(document, input.id, input.depth);
+  return view.ok ? { ...view, name, ...(theme ? { theme } : {}) } : view;
 }
 
 /**
@@ -101,8 +125,12 @@ export function editDesign(
 ) {
   const loaded = load(input, access);
   if (!loaded.ok) return loaded;
-  const doc = loaded.doc ?? createDocument("en", "blank");
-  if (loaded.doc && loaded.path && input.base === undefined)
+  const design = loaded.design ?? {
+    name: nameOf(input.file),
+    document: createDocument("en", "blank"),
+  };
+  const doc = design.document;
+  if (loaded.design && loaded.path && input.base === undefined)
     return {
       ok: false as const,
       revision: revisionOf(doc),
@@ -116,20 +144,61 @@ export function editDesign(
         },
       ],
     };
-  const result = apply(openEditor(doc), input.commands, loaded.doc ? input.base : undefined);
+  const result = apply(openEditor(doc), input.commands, loaded.design ? input.base : undefined);
   if (!result.ok) return result;
   const { revision, changes } = result;
-  if (!loaded.path) return { ok: true as const, revision, changes, document: result.editor.doc };
-  if (changes.length || !loaded.doc) writeFileSync(loaded.path, exportJson(result.editor.doc));
+  const next: Design = { ...design, document: result.editor.doc };
+  if (!loaded.path)
+    return {
+      ok: true as const,
+      revision,
+      changes,
+      document: loaded.bare ? next.document : designFile(next),
+    };
+  if (changes.length || !loaded.design) writeFileSync(loaded.path, written(next, loaded.bare));
   return { ok: true as const, revision, changes, file: loaded.path };
+}
+
+/**
+ * A new design, blank or from a template, in `locale`. With `file` it is written there, never over
+ * a file that exists; without, the design file is the answer.
+ */
+export function startDesign(
+  input: { file?: string; template?: string; locale?: Language; name?: string },
+  access: DesignAccess,
+) {
+  const { file, template, locale, name } = input;
+  if (file !== undefined) {
+    if (!access.files)
+      return fail(
+        "file",
+        "This server reads no files.",
+        "Leave `file` out: the design is the answer.",
+      );
+    if (!/\.json$/i.test(file))
+      return fail("file", "A design is a .json file.", "Give a path that ends in .json.");
+    if (existsSync(resolve(file)))
+      return fail("file", `${file} exists.`, "Name a new file, or edit this one with edit_design.");
+  }
+  const started = start({
+    ...(template === undefined ? {} : { template }),
+    ...(locale ? { locale } : {}),
+    ...(name ? { name } : {}),
+  });
+  if (!started.ok) return { ok: false as const, issues: started.issues };
+  const { design, revision } = started;
+  if (file === undefined) return { ok: true as const, revision, document: designFile(design) };
+  const path = resolve(file);
+  writeFileSync(path, designJson(design));
+  return { ok: true as const, revision, file: path };
 }
 
 /** The design as code for one runtime, or as its JSON. */
 export function exportDesign(input: DesignSource & { target: DesignTarget }, access: DesignAccess) {
   const loaded = load(input, access);
   if (!loaded.ok) return loaded;
-  if (!loaded.doc) return missing(input.file);
-  const { doc } = loaded;
+  if (!loaded.design) return missing(input.file);
+  const doc: Document = loaded.design.document;
   return {
     ok: true as const,
     revision: revisionOf(doc),

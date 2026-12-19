@@ -34,7 +34,7 @@ type Commit = (commands: readonly Command[], verb?: string) => Issue | undefined
 type Messages = ReturnType<typeof messagesOf>["composer"];
 const UNSET = "\u0000unset";
 
-function Choice({
+export function Choice({
   id,
   label,
   value,

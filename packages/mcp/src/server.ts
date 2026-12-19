@@ -1,5 +1,6 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { templateList, templateNames } from "@weiui/composer-engine";
 import { z } from "zod";
 import { componentFacts, unknownComponentMessage } from "./component-facts.js";
 import { type DocsFiles, findDoc, loadDocs } from "./docs-build.js";
@@ -8,7 +9,13 @@ import { defaultLoadComponent, defaultLoadIndex } from "./registry-loader.js";
 import type { RegistryComponentSchema, RegistryIndex } from "./registry-types.js";
 import type { TokenTable } from "./tokens.js";
 import { checkUsageFiles, renderUsage } from "./tools/check-usage.js";
-import { describeDesign, editDesign, exportDesign, readDesign } from "./tools/design.js";
+import {
+  describeDesign,
+  editDesign,
+  exportDesign,
+  readDesign,
+  startDesign,
+} from "./tools/design.js";
 import { getComponent } from "./tools/get-component.js";
 import { getDiagnostic } from "./tools/get-diagnostic.js";
 import { getExample } from "./tools/get-example.js";
@@ -48,7 +55,7 @@ export const SERVER_INSTRUCTIONS = [
   "WeiUI component library. Look a component up before writing it: never guess a name, a part or a prop.",
   "Start with search_components or list_components, then get_component. Write the code, then run check_usage on it.",
   "Use design tokens (get_tokens), never raw colors or physical sides; get_diagnostic explains a WUI code; get_migration maps an old name to the new one.",
-  "A Composer design is a JSON document: describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
+  "A Composer design is a JSON file: start_design makes one (blank or from a template), describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
   "Offline docs are also resources: weiui://docs/index.",
 ].join(" ");
 
@@ -329,6 +336,43 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         : readOnly,
     },
     async (input) => json(editDesign(input, access)),
+  );
+
+  server.registerTool(
+    "start_design",
+    {
+      title: "Start a design",
+      description: `A new Composer design, blank or built from a template (${templateList()
+        .map(({ name, description }) => `${name}: ${description}`)
+        .join(
+          " ",
+        )}), with its text in English or Chinese. Call it to begin a design instead of writing every node; then edit it with edit_design. ${
+        access.files
+          ? "With `file` the design file is written there; a file that exists is never overwritten."
+          : "The answer holds the design file and its revision; nothing is stored here."
+      }`,
+      inputSchema: {
+        file: source.file,
+        template: z
+          .string()
+          .optional()
+          .describe(`${templateNames.join(", ")}. A blank design when left out.`),
+        locale: z
+          .enum(["en", "zh"])
+          .optional()
+          .describe("The language of its text. en by default."),
+        name: z.string().max(120).optional().describe("The template's title by default."),
+      },
+      annotations: access.files
+        ? {
+            readOnlyHint: false,
+            destructiveHint: false,
+            idempotentHint: false,
+            openWorldHint: false,
+          }
+        : readOnly,
+    },
+    async (input) => json(startDesign(input, access)),
   );
 
   server.registerTool(

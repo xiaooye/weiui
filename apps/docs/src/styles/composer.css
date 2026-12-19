@@ -593,6 +593,99 @@
     overflow-wrap: anywhere;
   }
 
+  /* The open design: its name, its actions, whether it is saved */
+  .wc-editor .wc-docbar {
+    margin: 0 0 var(--wui-spacing-3);
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  .wc-editor .wc-name {
+    inline-size: min(20rem, 100%);
+    font-weight: 600;
+  }
+  .wc-save {
+    font-size: 0.875rem;
+    color: var(--wui-color-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .wc-save[data-state="quota"],
+  .wc-save[data-state="unavailable"],
+  .wc-save[data-state="conflict"] {
+    color: var(--wui-color-destructive);
+  }
+  .wc-refused .wui-button {
+    margin-block-start: var(--wui-spacing-2);
+  }
+  .wc-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--wui-spacing-2);
+    margin-block-start: var(--wui-spacing-4);
+  }
+  .wc-docmenu {
+    max-block-size: min(70vh, 32rem);
+    overflow: auto;
+  }
+
+  /* A design file dragged over the page */
+  .wc-editor[data-dropping] {
+    outline: 3px dashed var(--wui-color-primary);
+    outline-offset: -3px;
+  }
+  .wc-drop-files {
+    position: fixed;
+    inset-block-start: var(--wui-spacing-4);
+    inset-inline: 0;
+    z-index: 10;
+    inline-size: fit-content;
+    margin-inline: auto;
+    padding: var(--wui-spacing-2) var(--wui-spacing-4);
+    border-radius: var(--wc-radius);
+    background: var(--wui-color-primary);
+    color: var(--wui-color-primary-foreground);
+    pointer-events: none;
+  }
+
+  /* The design's theme */
+  .wc-theme {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-2);
+    margin-block: var(--wui-spacing-3);
+    padding: var(--wui-spacing-3);
+    border: var(--wc-line);
+    border-inline-start: 3px solid var(--wui-color-primary);
+    border-radius: var(--wc-radius);
+  }
+  .wc-theme h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .wc-theme-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: var(--wui-spacing-3);
+  }
+  .wc-theme-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wui-spacing-1);
+    min-inline-size: 0;
+  }
+  .wc-field-error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--wui-color-destructive);
+    overflow-wrap: anywhere;
+  }
+  .wc-theme ul {
+    margin: 0;
+    padding-inline-start: var(--wui-spacing-5);
+    overflow-wrap: anywhere;
+  }
+
   @media (max-width: 64rem) {
     .wc-layout {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

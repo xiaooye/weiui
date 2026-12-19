@@ -8,8 +8,11 @@ import {
   catalog,
   childrenOf,
   createDocument,
+  type Design,
+  type DesignTheme,
   type Destination,
   DocumentError,
+  designJson,
   diff,
   type Editor,
   edit,
@@ -21,18 +24,58 @@ import {
   type Language,
   openEditor,
   parentOf,
+  parseDesign,
   type Runtime,
   renderPlan,
   revisionOf,
+  startDesign,
   starter,
+  templateList,
 } from "@weiui/composer-engine";
-import { Button, CommandPalette, Container, Kbd, Textarea } from "@weiui/react";
+import {
+  Button,
+  CommandPalette,
+  Container,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  Input,
+  Kbd,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+  Textarea,
+} from "@weiui/react";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "../../../components/chrome/Header";
 import { format, messagesOf } from "../../../i18n";
 import { LOCALE_INFO } from "../../../i18n/config";
+import { createThemeCode, evaluate, exportCss, previewCss } from "../themes/lib/theme-state";
 import { ComposerIntro } from "./ComposerIntro";
+import {
+  type Entry,
+  freshId,
+  idOfKey,
+  listDesigns,
+  openStorage,
+  outsideChange,
+  readEntry,
+  recordKey,
+  removeDesign,
+  restore,
+  restoreRecord,
+  type StorageLike,
+  type StoreFailure,
+  sameDesign,
+  saveDesign,
+  setOpen,
+} from "./designs";
 import {
   addedRoots,
   afterRemoval,
@@ -41,6 +84,8 @@ import {
   clipOf,
   contextual,
   duplicateAll,
+  fileNameOf,
+  firstAdded,
   intoEnd,
   isTyping,
   neighbour,
@@ -51,23 +96,50 @@ import {
   readClip,
   removeAll,
   siblingsOf,
+  themeValuesOf,
   type View,
   zoomStep,
 } from "./model";
 import { RuntimePreview } from "./RuntimePreview";
+import { decodeShare, encodeShare, isLong, isShare } from "./share";
+import { ThemePanel } from "./ThemePanel";
 import { type CommitOptions, Workbench } from "./Workbench";
 
 const targets = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" };
 const extensions = { react: "tsx", vue: "vue", svelte: "svelte", elements: "html" };
 type Mode = "design" | "preview" | "code" | "json";
+/** Where the open design stands against the browser's storage. */
+type SaveState = "saved" | "saving" | StoreFailure | "link" | "conflict";
+type Conflict = Exclude<ReturnType<typeof outsideChange>, { kind: "same" }>;
+const AUTOSAVE_MS = 500;
+const random = () => Math.random().toString(36).slice(2, 8);
 const addable = paletteGroups().flatMap(([, names]) => names);
 /** A pop-up whose own keys apply: a list being chosen from, a menu, a dialog. */
 const POPUP = '[role="listbox"],[role="option"],[role="menu"],[role="menuitem"],dialog';
 
-const firstInsert = (commands: readonly Command[]) => {
-  const first = commands[0];
-  return first?.type === "insert" ? first.id : undefined;
-};
+/** Downloads `text` as a file named `name`. */
+function save(text: string, name: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** What the engine refused, as it says it: where, why, and what to do. */
+function IssueList({ issues }: { issues: readonly Issue[] }) {
+  return (
+    <ul>
+      {issues.map((issue, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: issues have no identity of their own
+        <li key={index} lang="en">
+          {issue.path && <code>{issue.path}</code>} <strong>{issue.message}</strong> {issue.hint}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function ComposerApp({
   fallback,
@@ -97,7 +169,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
     if (!add || !isComponent(add)) return blank;
     const commands = starter(blank.doc, add, { parent: blank.doc.root, index: 0 }, locale);
     const result = apply(blank, commands);
-    const id = firstInsert(commands);
+    const id = firstAdded(commands);
     if (!result.ok) return blank;
     return id ? edit(result.editor, { type: "select", id }) : result.editor;
   });
@@ -120,6 +192,30 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
   const [refused, setRefused] = useState<readonly Issue[]>([]);
   const [message, notify] = useState("");
   const [commands, setCommands] = useState(false);
+  const f = t.files;
+  const store = useRef<StorageLike | undefined>(undefined);
+  const started = useRef(false);
+  const [ready, setReady] = useState(false);
+  /** The open design's record; none while it is not stored (a link's copy, storage off). */
+  const [docId, setDocId] = useState<string>();
+  const [name, setName] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
+  const [theme, setTheme] = useState<DesignTheme>();
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [saving, setSaving] = useState<SaveState>("saved");
+  /** What this tab last wrote or read for the open record. */
+  const saved = useRef<Design | undefined>(undefined);
+  /** The pending autosave, run at once before the open design changes or the page goes. */
+  const pending = useRef<(() => void) | undefined>(undefined);
+  const [trash, setTrash] = useState<{ id: string; name: string; text: string }>();
+  const [conflict, setConflict] = useState<Conflict>();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [shared, setShared] = useState<{ url: string; long: boolean }>();
+  const [themeOpen, setThemeOpen] = useState(false);
+  const [themeCode, setThemeCode] = useState<"css" | "code">();
+  const [dropping, setDropping] = useState(false);
+  const [fileIssues, setFileIssues] = useState<readonly Issue[]>([]);
+  const picker = useRef<HTMLInputElement>(null);
   const buffer = useRef("");
   const changesTitle = useRef<HTMLHeadingElement>(null);
   function switchLanguage() {
@@ -141,10 +237,294 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
   );
   const plan = useMemo(() => renderPlan(doc), [doc]);
   const revision = useMemo(() => revisionOf(doc), [doc]);
-  const code = useMemo(
-    () => (mode === "code" ? exportCode(plan, runtime) : ""),
-    [mode, plan, runtime],
+  const design = useMemo<Design>(
+    () => ({ name: name || f.untitled, ...(theme ? { theme } : {}), document: doc }),
+    [name, theme, doc, f.untitled],
   );
+  const themed = useMemo(() => {
+    if (!theme) return undefined;
+    const values = themeValuesOf(theme);
+    const result = evaluate(values);
+    return result.ok ? { values, theme: result.theme, css: previewCss(result.theme) } : undefined;
+  }, [theme]);
+  const code = useMemo(() => {
+    if (mode !== "code") return "";
+    if (themeCode && themed)
+      return themeCode === "css"
+        ? exportCss(themed.theme, themed.values)
+        : createThemeCode(themed.values);
+    return exportCode(plan, runtime);
+  }, [mode, plan, runtime, themeCode, themed]);
+
+  const refresh = () => {
+    if (store.current) setEntries(listDesigns(store.current));
+  };
+  const flush = () => pending.current?.();
+  /** Opens `next` as the design on screen, with a fresh history. */
+  function show(next: Design, id: string | undefined, state: SaveState) {
+    flush();
+    pending.current = undefined;
+    setState(openEditor(next.document));
+    setExtra([]);
+    setLoaded(undefined);
+    setName(next.name);
+    setNameDraft(next.name);
+    setTheme(next.theme);
+    setDocId(id);
+    saved.current = id ? next : undefined;
+    setSaving(state);
+    setConflict(undefined);
+    if (id && store.current) setOpen(store.current, id);
+  }
+  const failure = (reason: StoreFailure) => format(f.notSaved, { reason: f.reasons[reason] });
+  /** Stores `next` as a new design and opens it; the open design stays when storing fails. */
+  function create(next: Design, verb: string) {
+    const storage = store.current;
+    if (!storage) {
+      // Nothing is stored: the new design replaces this one as a step that can be undone.
+      commit([{ type: "load", doc: next.document }], { verb: format(verb, { name: next.name }) });
+      setName(next.name);
+      setNameDraft(next.name);
+      setTheme(next.theme);
+      return;
+    }
+    flush();
+    const id = freshId(new Set(listDesigns(storage).map((entry) => entry.id)), random);
+    const result = saveDesign(storage, id, next);
+    if (!result.ok) {
+      setSaving(result.reason);
+      notify(failure(result.reason));
+      return;
+    }
+    show(next, id, "saved");
+    refresh();
+    notify(format(verb, { name: next.name }));
+  }
+  function startNew(template?: string) {
+    const started = startDesign({ ...(template ? { template } : {}), locale });
+    if (started.ok)
+      create(template ? started.design : { ...started.design, name: f.untitled }, f.created);
+  }
+  function switchTo(entry: Extract<Entry, { design: Design }>) {
+    if (entry.id === docId) return;
+    show(entry.design, entry.id, "saved");
+    notify(format(f.opened, { name: entry.design.name }));
+  }
+  function rename() {
+    const next = nameDraft.trim().slice(0, 120);
+    if (!next || next === name) {
+      setNameDraft(name);
+      return;
+    }
+    setName(next);
+    setNameDraft(next);
+    notify(format(f.renamed, { name: next }));
+  }
+  function removeCurrent() {
+    const storage = store.current;
+    setConfirmDelete(false);
+    if (!storage || !docId) return;
+    flush();
+    pending.current = undefined;
+    const text = storage.getItem(recordKey(docId)) ?? designJson(design);
+    if (!removeDesign(storage, docId)) {
+      notify(failure("unavailable"));
+      return;
+    }
+    setTrash({ id: docId, name: design.name, text });
+    setDocId(undefined);
+    const next = listDesigns(storage).find((entry) => entry.name !== undefined);
+    if (next?.name !== undefined) show(next.design, next.id, "saved");
+    else startNew();
+    refresh();
+    notify(format(f.deleted, { name: design.name }));
+  }
+  function undoDelete() {
+    const storage = store.current;
+    if (!storage || !trash) return;
+    const back = restoreRecord(storage, trash.id, trash.text);
+    if (!back.ok) {
+      notify(failure(back.reason));
+      return;
+    }
+    setTrash(undefined);
+    const entry = readEntry(trash.id, trash.text);
+    if (entry.name !== undefined) show(entry.design, entry.id, "saved");
+    refresh();
+    notify(format(f.restored, { name: trash.name }));
+  }
+  function saveLinkCopy() {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    create(design, f.created);
+  }
+  async function importFile(file: File | undefined) {
+    if (!file) return;
+    const read = parseDesign(await file.text(), {
+      name: file.name.replace(/\.json$/i, "") || f.untitled,
+    });
+    if (!read.design) {
+      setFileIssues(read.issues);
+      notify(f.refused);
+      return;
+    }
+    setFileIssues([]);
+    create(read.design, f.imported);
+  }
+  function downloadFile() {
+    const file = fileNameOf(design.name);
+    save(designJson(design), file, "application/json");
+    notify(format(f.downloaded, { file }));
+  }
+  async function share() {
+    const hash = await encodeShare(designJson(design));
+    const url = `${window.location.origin}${window.location.pathname}${hash}`;
+    if (isLong(url)) {
+      setShared({ url, long: true });
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      notify(f.linkCopied);
+    } catch {
+      setShared({ url, long: false });
+    }
+  }
+  function resolve(choice: "theirs" | "mine" | "copy" | "close") {
+    const storage = store.current;
+    const open = conflict;
+    setConflict(undefined);
+    if (!storage || !open || !docId) return;
+    if (choice === "theirs" && open.kind === "changed") {
+      commit([{ type: "load", doc: open.design.document }], { verb: f.useTheirs });
+      setName(open.design.name);
+      setNameDraft(open.design.name);
+      setTheme(open.design.theme);
+      saved.current = open.design;
+      setSaving("saved");
+    } else if (choice === "mine") {
+      const result = saveDesign(storage, docId, design);
+      if (result.ok) saved.current = design;
+      setSaving(result.ok ? "saved" : result.reason);
+    } else if (choice === "copy") {
+      create(design, f.created);
+    } else {
+      const next = listDesigns(storage).find((entry) => entry.name !== undefined);
+      if (next?.name !== undefined) show(next.design, next.id, "saved");
+      else startNew();
+    }
+    refresh();
+  }
+
+  /** Opens the design a share link carries as an unsaved copy; says why when it cannot. */
+  async function openLink(hash: string): Promise<boolean> {
+    const decoded = await decodeShare(hash);
+    const read = decoded.ok ? parseDesign(decoded.text) : undefined;
+    if (read?.design) {
+      show(read.design, undefined, "link");
+      notify(f.linkOpened);
+      return true;
+    }
+    if (read) setFileIssues(read.issues);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    notify(
+      format(f.linkBroken, { reason: f.linkReasons[decoded.ok ? "invalid" : decoded.reason] }),
+    );
+    return false;
+  }
+
+  // Storage is read after the first render, never on the server or at import.
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const storage = openStorage(() => window.localStorage);
+    store.current = storage;
+    void (async () => {
+      const hash = window.location.hash;
+      if (isShare(hash)) {
+        if (storage) setEntries(listDesigns(storage));
+        if (await openLink(hash)) {
+          setReady(true);
+          return;
+        }
+      }
+      const add = search?.get("add");
+      const adding = !!add && isComponent(add);
+      if (!storage) {
+        setName(adding ? add : f.untitled);
+        setNameDraft(adding ? add : f.untitled);
+        setSaving("unavailable");
+        setReady(true);
+        return;
+      }
+      const { entry, broken } = restore(storage);
+      if (entry && !adding) show(entry.design, entry.id, "saved");
+      else {
+        // A first visit, or a component opened from its page: what is on screen is stored.
+        const first: Design = { name: adding ? add : f.untitled, document: state.doc };
+        const id = freshId(new Set(listDesigns(storage).map((item) => item.id)), random);
+        const result = saveDesign(storage, id, first);
+        setName(first.name);
+        setNameDraft(first.name);
+        if (result.ok) {
+          setDocId(id);
+          saved.current = first;
+          setOpen(storage, id);
+        } else setSaving(result.reason);
+      }
+      setEntries(listDesigns(storage));
+      if (broken.length && !isShare(hash))
+        notify(format(f.brokenRecords, { count: broken.length }));
+      setReady(true);
+    })();
+  });
+
+  // Autosave: a moment after the last committed change; selection, history and view are not saved.
+  useEffect(() => {
+    const storage = store.current;
+    if (!ready || !storage || !docId || conflict) return;
+    if (saved.current && sameDesign(design, saved.current)) return;
+    setSaving("saving");
+    const write = () => {
+      pending.current = undefined;
+      const result = saveDesign(storage, docId, design);
+      if (result.ok) {
+        saved.current = design;
+        setEntries(listDesigns(storage));
+      }
+      setSaving(result.ok ? "saved" : result.reason);
+    };
+    pending.current = write;
+    const timer = window.setTimeout(write, AUTOSAVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready, docId, conflict, design]);
+
+  useEffect(() => {
+    const leave = () => pending.current?.();
+    /** Another tab wrote a record: the list follows; the open design is never overwritten unasked. */
+    function outside(e: StorageEvent) {
+      const storage = store.current;
+      if (!storage || idOfKey(e.key) === undefined) return;
+      setEntries(listDesigns(storage));
+      if (!docId || e.key !== recordKey(docId)) return;
+      const change = outsideChange(e.newValue, saved.current, design);
+      if (change.kind === "same") return;
+      setConflict(change);
+      setSaving("conflict");
+      notify(f.conflictTitle);
+    }
+    /** A share link pasted into this tab changes only the fragment: it opens the same way. */
+    function linked() {
+      if (ready && isShare(window.location.hash)) void openLink(window.location.hash);
+    }
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("storage", outside);
+    window.addEventListener("hashchange", linked);
+    return () => {
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("storage", outside);
+      window.removeEventListener("hashchange", linked);
+    };
+  });
 
   /** Says what happened and where the selection is now. */
   function say(next: Editor, verb: string, count = 1) {
@@ -244,7 +624,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
       return;
     }
     const list = starter(doc, component, target, locale);
-    commit(list, { verb: t.added, select: firstInsert(list), pick: () => [] });
+    commit(list, { verb: t.added, select: firstAdded(list), pick: () => [] });
   }
   function remove() {
     const list = removeAll(doc, selection);
@@ -433,16 +813,24 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
   });
   const context = contextual(doc, selected);
   const output = mode === "json" ? draft : code;
-  const download = () => {
-    const url = URL.createObjectURL(
-      new Blob([output], { type: mode === "json" ? "application/json" : "text/plain" }),
+  const download = () =>
+    save(
+      output,
+      mode === "json"
+        ? "Composition.json"
+        : themeCode && themed
+          ? themeCode === "css"
+            ? "theme.css"
+            : "theme.ts"
+          : `Composition.${extensions[runtime]}`,
+      mode === "json" ? "application/json" : "text/plain",
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `Composition.${mode === "json" ? "json" : extensions[runtime]}`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  const saveText =
+    saving === "saved"
+      ? f.saved
+      : saving === "saving"
+        ? f.saving
+        : format(f.notSaved, { reason: f.reasons[saving] });
   const marked = useMemo(() => (loaded ? changedNodes(doc, loaded.changes) : []), [doc, loaded]);
   const closeChanges = () => {
     setLoaded(undefined);
@@ -484,7 +872,35 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
   return (
     <>
       <Header onLocaleChange={switchLanguage} searchShortcut={mode !== "design"} />
-      <main lang={locale} id="main-content" tabIndex={-1} className="wc-editor">
+      <main
+        lang={locale}
+        id="main-content"
+        tabIndex={-1}
+        className="wc-editor"
+        data-dropping={dropping ? "" : undefined}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "copy";
+          setDropping(true);
+        }}
+        onDragLeave={(e) => {
+          if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)))
+            setDropping(false);
+        }}
+        onDrop={(e) => {
+          if (!e.dataTransfer.types.includes("Files")) return;
+          e.preventDefault();
+          setDropping(false);
+          void importFile(e.dataTransfer.files[0]);
+        }}
+      >
+        {themed && <style>{themed.css}</style>}
+        {dropping && (
+          <p className="wc-drop-files" aria-hidden="true">
+            {f.dropHere}
+          </p>
+        )}
         <Container maxWidth="100rem" className="wui-tool-shell">
           <div className="wc-row wc-top">
             {zh ? <ComposerIntro zh /> : <ComposerIntro />}
@@ -517,6 +933,223 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               ]}
             />
           )}
+          <fieldset className="wc-row wc-docbar">
+            <legend className="wc-visually-hidden">{f.menuLabel}</legend>
+            <label className="wc-visually-hidden" htmlFor="wc-name">
+              {f.name}
+            </label>
+            <Input
+              id="wc-name"
+              className="wc-name"
+              value={nameDraft}
+              maxLength={120}
+              disabled={!ready}
+              onValueChange={setNameDraft}
+              onBlur={rename}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  rename();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  setNameDraft(name);
+                }
+              }}
+            />
+            <Menu>
+              <MenuTrigger asChild>
+                <Button variant="outline" disabled={!ready}>
+                  {f.menu} <span aria-hidden="true">▾</span>
+                </Button>
+              </MenuTrigger>
+              <MenuContent aria-label={f.menuLabel} className="wc-docmenu">
+                <MenuItem onSelect={() => startNew()}>{f.newBlank}</MenuItem>
+                {templateList(locale).map((item) => (
+                  <MenuItem key={item.name} onSelect={() => startNew(item.name)}>
+                    {format(f.newFrom, { title: item.title })}
+                  </MenuItem>
+                ))}
+                <MenuItem
+                  onSelect={() =>
+                    create(
+                      { ...design, name: format(f.copyName, { name: design.name }) },
+                      f.created,
+                    )
+                  }
+                >
+                  {f.duplicate}
+                </MenuItem>
+                <MenuItem onSelect={() => setThemeOpen(true)}>{f.theme}</MenuItem>
+                <MenuSeparator />
+                <MenuItem onSelect={downloadFile}>{f.download}</MenuItem>
+                <MenuItem onSelect={() => picker.current?.click()}>{f.upload}</MenuItem>
+                <MenuItem onSelect={() => void share()}>{f.share}</MenuItem>
+                <MenuItem disabled={!docId} onSelect={() => setConfirmDelete(true)}>
+                  {f.remove}
+                </MenuItem>
+                {entries.length > 0 && <MenuSeparator />}
+                {entries.length > 0 && <MenuLabel>{f.open}</MenuLabel>}
+                {entries.map((entry) =>
+                  entry.name !== undefined ? (
+                    <MenuRadioItem
+                      key={entry.id}
+                      value={entry.id}
+                      checked={entry.id === docId}
+                      onSelect={() => switchTo(entry)}
+                    >
+                      {entry.name}
+                    </MenuRadioItem>
+                  ) : (
+                    <MenuItem
+                      key={entry.id}
+                      onSelect={() => save(entry.text, `${entry.id}.json`, "application/json")}
+                    >
+                      {format(f.broken, { id: entry.id })}
+                    </MenuItem>
+                  ),
+                )}
+              </MenuContent>
+            </Menu>
+            {ready && (
+              <span className="wc-save" data-state={saving}>
+                {saveText}
+              </span>
+            )}
+            {saving === "link" && store.current && (
+              <Button variant="soft" onClick={saveLinkCopy}>
+                {f.saveCopy}
+              </Button>
+            )}
+            {trash && (
+              <Button variant="ghost" onClick={undoDelete}>
+                {f.undoDelete}
+              </Button>
+            )}
+            <input
+              ref={picker}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(e) => {
+                const file = e.currentTarget.files?.[0];
+                e.currentTarget.value = "";
+                void importFile(file);
+              }}
+            />
+          </fieldset>
+          {fileIssues.length > 0 && (
+            <div className="wc-refused" role="alert">
+              <p>
+                <strong>{f.refused}</strong>
+              </p>
+              <IssueList issues={fileIssues} />
+              <Button variant="ghost" onClick={() => setFileIssues([])}>
+                {f.close}
+              </Button>
+            </div>
+          )}
+          {themeOpen && (
+            <ThemePanel
+              locale={locale}
+              theme={theme}
+              onTheme={(next) => {
+                setTheme(next);
+                notify(next ? f.themeApplied : f.themeRemoved);
+              }}
+              onClose={() => setThemeOpen(false)}
+            />
+          )}
+          <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+            <DialogContent>
+              <DialogTitle>{format(f.deleteTitle, { name: design.name })}</DialogTitle>
+              <DialogDescription>{f.deleteBody}</DialogDescription>
+              <div className="wc-row wc-dialog-actions">
+                <Button variant="outline" onClick={() => setConfirmDelete(false)}>
+                  {f.cancel}
+                </Button>
+                <Button color="destructive" onClick={removeCurrent}>
+                  {f.deleteConfirm}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={!!shared} onOpenChange={(open) => !open && setShared(undefined)}>
+            <DialogContent>
+              <DialogTitle>
+                {shared?.long ? format(f.linkLong, { count: shared.url.length }) : f.link}
+              </DialogTitle>
+              <DialogDescription>{shared?.long ? f.linkLongBody : f.linkFailed}</DialogDescription>
+              <label className="wc-visually-hidden" htmlFor="wc-share-url">
+                {f.link}
+              </label>
+              <Input
+                id="wc-share-url"
+                readOnly
+                value={shared?.url ?? ""}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <div className="wc-row wc-dialog-actions">
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(shared?.url ?? "");
+                      notify(f.linkCopied);
+                      setShared(undefined);
+                    } catch {
+                      notify(t.copyFailed);
+                    }
+                  }}
+                >
+                  {f.copyLink}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setShared(undefined);
+                    downloadFile();
+                  }}
+                >
+                  {f.sendFile}
+                </Button>
+                <Button variant="ghost" onClick={() => setShared(undefined)}>
+                  {f.close}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Dialog open={!!conflict} onOpenChange={() => undefined}>
+            <DialogContent>
+              <DialogTitle>{f.conflictTitle}</DialogTitle>
+              <DialogDescription>
+                {format(
+                  conflict?.kind === "removed"
+                    ? f.conflictRemoved
+                    : conflict?.kind === "unreadable"
+                      ? f.conflictUnreadable
+                      : f.conflictChanged,
+                  { name: design.name },
+                )}
+              </DialogDescription>
+              <div className="wc-row wc-dialog-actions">
+                {conflict?.kind === "changed" && (
+                  <Button variant="outline" onClick={() => resolve("theirs")}>
+                    {f.useTheirs}
+                  </Button>
+                )}
+                {conflict?.kind === "unreadable" ? (
+                  <Button onClick={() => resolve("copy")}>{f.keepCopy}</Button>
+                ) : (
+                  <Button onClick={() => resolve("mine")}>{f.keepMine}</Button>
+                )}
+                {conflict?.kind === "removed" && (
+                  <Button variant="ghost" onClick={() => resolve("close")}>
+                    {f.close}
+                  </Button>
+                )}
+              </div>
+            </DialogContent>
+          </Dialog>
           <div className="wc-row wc-bar">
             <div className="wc-row">
               {(Object.keys(modes) as Mode[]).map((key) => (
@@ -559,16 +1192,34 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
             )}
             {(mode === "preview" || mode === "code") && (
               <div className="wc-row">
-                {(Object.keys(targets) as Runtime[]).map((key) => (
-                  <Button
-                    key={key}
-                    variant={key === runtime ? "soft" : "ghost"}
-                    aria-pressed={key === runtime}
-                    onClick={() => setRuntime(key)}
-                  >
-                    {targets[key]}
-                  </Button>
-                ))}
+                {(Object.keys(targets) as Runtime[]).map((key) => {
+                  const on = key === runtime && !(mode === "code" && themeCode && themed);
+                  return (
+                    <Button
+                      key={key}
+                      variant={on ? "soft" : "ghost"}
+                      aria-pressed={on}
+                      onClick={() => {
+                        setRuntime(key);
+                        setThemeCode(undefined);
+                      }}
+                    >
+                      {targets[key]}
+                    </Button>
+                  );
+                })}
+                {mode === "code" &&
+                  themed &&
+                  (["css", "code"] as const).map((key) => (
+                    <Button
+                      key={key}
+                      variant={themeCode === key ? "soft" : "ghost"}
+                      aria-pressed={themeCode === key}
+                      onClick={() => setThemeCode(key)}
+                    >
+                      {key === "css" ? f.themeCss : f.themeCode}
+                    </Button>
+                  ))}
               </div>
             )}
           </div>
@@ -677,6 +1328,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
                 selection={selection}
                 locale={locale}
                 view={view}
+                themed={!!themed}
                 marked={marked}
                 onView={(next, note) => {
                   setView((last) => ({ ...last, ...next }));
@@ -698,6 +1350,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               plan={plan}
               runtime={runtime}
               view={view}
+              themeCss={themed?.css}
               title={`${targets[runtime]} · ${modes.preview}`}
             />
           )}
@@ -724,15 +1377,7 @@ function Workspace({ initialLocale }: { initialLocale: Language }) {
               <p>
                 <strong>{t.importFailed}</strong>
               </p>
-              <ul>
-                {refused.map((issue, index) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: issues have no identity of their own
-                  <li key={index} lang="en">
-                    {issue.path && <code>{issue.path}</code>} <strong>{issue.message}</strong>{" "}
-                    {issue.hint}
-                  </li>
-                ))}
-              </ul>
+              <IssueList issues={refused} />
             </div>
           )}
           {(mode === "json" || mode === "code") && (
