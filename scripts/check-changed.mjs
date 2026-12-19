@@ -11,7 +11,7 @@
 //            --browser-grep <re>   when the browser plan is the whole suite: run only the
 //                           chromium, webkit and chromium-touch projects, `-g <re>`
 //
-// The plan is `verify`'s 20 steps, each judged against the changed files with the table in
+// The plan is `verify`'s steps, each judged against the changed files with the table in
 // scripts/lib/checks.mjs: what each step reads, and for build / typecheck / test which packages
 // (turbo.json's inputs and the workspace dependency graph). It says for every step why it runs —
 // which changed files reach it — or why not. It is not a full run: it never goes through
@@ -46,6 +46,7 @@ import {
   turboBuildHashes,
 } from "./lib/check-cache.mjs";
 import { CHECKS, loadContext, partName, planChecks, ROOT } from "./lib/checks.mjs";
+import { dependencyImpact, dependencyKeys, installedGraph } from "./lib/dependency-impact.mjs";
 import { watchTree } from "./lib/process-tree.mjs";
 
 /** The bounded stand-in for a full browser run: three engines / environments, one pattern. */
@@ -122,11 +123,11 @@ const clock = (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m${Math.floor(s %
 // ───────────────────────────── the browser plan ─────────────────────────────
 
 /** scripts/browser-affected.mjs's plan for the same change, summarised for this plan. */
-async function browserPlan(plan, options) {
+function browserScope(plan, options) {
   if (!plan.browserRelevant)
     return {
       planned: false,
-      why: "no changed file is under packages/ (browser-affected.mjs, rule 1)",
+      why: "no change reaches a browser fixture",
     };
   // Left out: not even listed (the listing is a Playwright run of its own).
   if (options.noBrowser)
@@ -134,6 +135,16 @@ async function browserPlan(plan, options) {
       planned: false,
       why: "left out (--no-browser); `pnpm test:browser:plan --json` lists what the change reaches",
     };
+  return {
+    planned: true,
+    deferred: true,
+    why: "browser selection deferred; `pnpm test:browser:plan --json` lists the affected tests",
+  };
+}
+
+async function browserPlan(plan, options) {
+  const scope = browserScope(plan, options);
+  if (!scope.deferred) return scope;
   const source = options.files ? ["--files", options.files.join(",")] : ["--base", options.base];
   if (!options.json) console.error("Planning the browser tests (playwright --list)…");
   const { code, output } = await execute(process.execPath, [
@@ -153,7 +164,17 @@ async function browserPlan(plan, options) {
       error: `browser-affected.mjs plan failed (exit ${code}): ${output.trim().split("\n").slice(-3).join(" | ")}`,
       why: "the browser plan could not be made; run `pnpm test:browser:plan` to see why",
     };
-  const browser = JSON.parse(line);
+  let browser;
+  try {
+    browser = JSON.parse(line);
+  } catch (error) {
+    return {
+      planned: true,
+      run: false,
+      error: `invalid browser plan: ${error.message}`,
+      why: "the browser plan could not be made",
+    };
+  }
   if (browser.projects.length === 0)
     return { planned: false, why: "browser-affected.mjs: no browser test is affected" };
   // More than half the suite is a milestone run too: the same treatment as the whole of it.
@@ -240,6 +261,7 @@ function printPlan(plan, browser) {
 
 function browserLine(browser) {
   if (!browser.planned) return `nothing to run — ${browser.why}`;
+  if (browser.deferred) return browser.why;
   if (browser.error) return `${browser.error}; ${browser.why}`;
   const size = browser.total
     ? `${browser.total.tests} of ${browser.total.of} tests, about ${browser.total.estimatedMinutes} min`
@@ -261,12 +283,12 @@ function cacheInputs(context) {
      * `null` when the step is not cached. Call after the builds it reads are done. With `part`,
      * the inputs of that part of the step (`check:generated`'s runtimes).
      */
-    inputs(name, part) {
+    inputs(name, part, refresh = false) {
       const step = CHECKS.find((each) => each.name === name);
       if (!step || !cacheable(step)) return null;
       const chosen = part && step.parts.find((each) => each.name === part);
       const check = chosen ? { ...chosen, name: partName(step, chosen) } : step;
-      files ??= repositoryFiles();
+      if (!files || refresh) files = repositoryFiles();
       const kinds = buildKinds(check.builtFrom ?? [], context);
       const builds = {};
       const turboNames = Object.keys(kinds).filter((each) => kinds[each].kind === "turbo");
@@ -285,10 +307,17 @@ function cacheInputs(context) {
           kind.kind === "turbo"
             ? { kind: "turbo", hash: turboHashes[pkg] }
             : { kind: "files", files: outputFiles(byName.get(pkg), kind.outputs) };
+      for (const pkg of turboNames) {
+        const def = context.turbo.tasks[`${pkg}#build`] ?? context.turbo.tasks.build;
+        const outputs =
+          pkg === "@weiui/docs" && name === "evals:test" ? ["public/**"] : def.outputs;
+        builds[pkg].files = outputFiles(byName.get(pkg), outputs);
+      }
       const memo = new Map();
       return stepInputs(check, {
         files,
         scriptFiles: context.scriptFiles[check.name] ?? [],
+        dependencies: dependencyKeys(check, context.packages),
         builds,
         hash: (file) => {
           if (!memo.has(file)) memo.set(file, hashFile(file));
@@ -321,10 +350,29 @@ async function runPlan(plan, browser, options, context) {
   const started = Date.now();
   const cache = options.noCache ? null : cacheInputs(context);
   const results = new Map();
+  const startOrder = [];
+  const running = new Set();
+  const labels = { passed: "PASS", failed: "FAIL", skipped: "SKIP", cached: "CACHE" };
   let failed = false;
+  let firstFailure = null;
+  const launch = (name) => {
+    startOrder.push({ name, seconds: seconds(started) });
+    running.add(name);
+  };
+  const markFailure = (name) => {
+    if (!failed)
+      firstFailure = {
+        name,
+        seconds: seconds(started),
+        alreadyRunning: [...running].filter((each) => each !== name),
+      };
+    failed = true;
+  };
   const report = (result) => {
+    running.delete(result.name);
+    if (result.status === "failed") markFailure(result.name);
     results.set(result.name, result);
-    const status = { passed: "PASS", failed: "FAIL", skipped: "SKIP" }[result.status];
+    const status = labels[result.status];
     const cached = result.cached ? `  cache ${result.cached}` : "";
     const scriptCache = cacheText(result) ? `  ${cacheText(result)}` : "";
     console.log(
@@ -339,6 +387,7 @@ async function runPlan(plan, browser, options, context) {
           .map((line) => `      │ ${line}`)
           .join("\n"),
       );
+    return result;
   };
   const skip = (step, note) => report({ name: step.name, status: "skipped", seconds: 0, note });
 
@@ -353,7 +402,7 @@ async function runPlan(plan, browser, options, context) {
     if (found?.hit) {
       const result = {
         name: step.name,
-        status: "passed",
+        status: "cached",
         seconds: seconds(since),
         cache: "hit",
         passedAt: found.pass.at,
@@ -362,7 +411,9 @@ async function runPlan(plan, browser, options, context) {
       report(result);
       return result;
     }
+    launch(step.name);
     const { code, output } = await pnpm(step.argv);
+    if (code !== 0) markFailure(step.name);
     const result = {
       name: step.name,
       status: code === 0 ? "passed" : "failed",
@@ -383,16 +434,17 @@ async function runPlan(plan, browser, options, context) {
           inputs,
           code,
           seconds: result.seconds,
-          inputsAfter: cache.inputs(step.name),
+          inputsAfter: cache.inputs(step.name, undefined, true),
         });
     } else if (!step.turbo) result.cache = options.noCache ? "off" : "not cached";
     if (step.turbo) {
       const cached = /Cached:\s+(\d+) cached, (\d+) total/.exec(output);
-      if (cached)
+      if (cached) {
         result.cached = `${cached[1]}/${cached[2]}${/FULL TURBO/.test(output) ? " FULL TURBO" : ""}`;
+        if (code === 0 && cached[1] === cached[2] && cached[2] !== "0") result.status = "cached";
+      }
     }
     if (code !== 0) {
-      failed = true;
       result.output = output;
       result.exitCode = code;
     }
@@ -415,7 +467,7 @@ async function runPlan(plan, browser, options, context) {
     const missed = looked.filter((each) => !each.found.hit);
     const result = {
       name: step.name,
-      status: "passed",
+      status: missed.length === 0 ? "cached" : "passed",
       cache: missed.length === 0 ? "hit" : "miss",
     };
     result.parts = Object.fromEntries(
@@ -442,25 +494,26 @@ async function runPlan(plan, browser, options, context) {
       result.changedInputs = changed.slice(0, 8);
     }
     result.ran = missed.map(({ part }) => part);
+    launch(step.name);
     const { code, output } = await execute(process.execPath, [
       join(ROOT, "scripts", "check-generated.mjs"),
       ...result.ran,
     ]);
+    if (code !== 0) markFailure(step.name);
     result.seconds = seconds(since);
-    // Each generator is independent: a part that printed `ok` passed even when another failed.
+    // Only a finished, successful batch can seed the cache.
     const passed = new Set([...output.matchAll(/^ok\s+(\S+)/gm)].map((match) => match[1]));
     for (const each of missed)
-      if (passed.has(each.part))
+      if (code === 0 && passed.has(each.part))
         settle({
           name: `${step.name}/${each.part}`,
           key: each.key,
           inputs: each.inputs,
           code: 0,
           seconds: result.seconds,
-          inputsAfter: cache.inputs(step.name, each.part),
+          inputsAfter: cache.inputs(step.name, each.part, true),
         });
     if (code !== 0) {
-      failed = true;
       result.status = "failed";
       result.output = output;
       result.exitCode = code;
@@ -496,13 +549,31 @@ async function runPlan(plan, browser, options, context) {
     else await runOne(step);
   }
   // 6. The browser tests, when the plan is bounded.
-  let browserResult = null;
-  if (browser.planned && browser.run && !(failed && options.bail)) {
+  const browserStep = { name: "browser" };
+  let browserResult;
+  if (browser.deferred && failed && options.bail) {
+    skip({ name: "browser-plan" }, "not started (--bail)");
+    browserResult = skip(browserStep, "not started (--bail)");
+  } else if (browser.deferred) {
+    const since = Date.now();
+    launch("browser-plan");
+    browser = await browserPlan(plan, options);
+    report({
+      name: "browser-plan",
+      status: browser.error ? "failed" : "passed",
+      seconds: seconds(since),
+      ...(browser.error ? { output: browser.error } : {}),
+    });
+  }
+  if (!browserResult && browser.error) {
+    browserResult = skip(browserStep, "browser planning failed");
+  } else if (!browserResult && browser.planned && browser.run && !(failed && options.bail)) {
     const since = Date.now();
     const args = [join(ROOT, "scripts", "browser-affected.mjs"), "run", ...browser.source];
     if (browser.full)
       args.push("--project", browser.boundedProjects.join(","), "--", "-g", options.browserGrep);
     console.log(`\nBrowser: ${browser.command}`);
+    launch("browser");
     const { code } = await execute(process.execPath, args, { inherit: true });
     browserResult = {
       name: "browser",
@@ -510,9 +581,12 @@ async function runPlan(plan, browser, options, context) {
       seconds: seconds(since),
       exitCode: code,
     };
-    if (code !== 0) failed = true;
     report(browserResult);
   }
+  browserResult ??= skip(
+    browserStep,
+    browser.planned && failed && options.bail ? "not started (--bail)" : browser.why,
+  );
 
   const total = seconds(started);
   console.log(`\nSummary — check:changed, ${clock(total)}:`);
@@ -520,15 +594,20 @@ async function runPlan(plan, browser, options, context) {
     const result = results.get(step.name);
     if (result)
       console.log(
-        `  ${{ passed: "PASS", failed: "FAIL", skipped: "SKIP" }[result.status].padEnd(5)} ${step.name.padEnd(18)} ${clock(result.seconds).padStart(7)}${result.cached ? `  cached ${result.cached}` : ""}${cacheText(result) ? `  ${cacheText(result)}` : ""}${result.note ? `  ${result.note}` : ""}`,
+        `  ${labels[result.status].padEnd(5)} ${step.name.padEnd(18)} ${clock(result.seconds).padStart(7)}${result.cached ? `  cached ${result.cached}` : ""}${cacheText(result) ? `  ${cacheText(result)}` : ""}${result.note ? `  ${result.note}` : ""}`,
       );
     else
       console.log(
         `  ${"—".padEnd(5)} ${step.name.padEnd(18)} ${"".padStart(7)}  not run: ${step.why}`,
       );
   }
+  const planner = results.get("browser-plan");
+  if (planner)
+    console.log(
+      `  ${labels[planner.status].padEnd(5)} ${"browser-plan".padEnd(18)} ${clock(planner.seconds).padStart(7)}  ${planner.note ?? browserLine(browser)}`,
+    );
   console.log(
-    `  ${(browserResult ? { passed: "PASS", failed: "FAIL" }[browserResult.status] : "—").padEnd(5)} ${"browser".padEnd(18)} ${browserResult ? clock(browserResult.seconds).padStart(7) : "".padStart(7)}  ${browserLine(browser)}`,
+    `  ${labels[browserResult.status].padEnd(5)} ${"browser".padEnd(18)} ${clock(browserResult.seconds).padStart(7)}  ${browserResult.note ?? browserLine(browser)}`,
   );
   console.log(
     `  ${"—".padEnd(5)} ${"docs e2e".padEnd(18)} ${"".padStart(7)}  ${plan.docsE2e.planned ? `listed, not run (needs the site running): ${plan.docsE2e.command}` : plan.docsE2e.why}`,
@@ -539,6 +618,9 @@ async function runPlan(plan, browser, options, context) {
       JSON.stringify({
         ok,
         seconds: total,
+        startOrder,
+        firstFailure,
+        timeToFirstFailure: firstFailure?.seconds ?? null,
         results: [...results.values()].map(({ output, ...rest }) => rest),
         notRun: plan.steps.filter((step) => !step.run).map(({ name, why }) => ({ name, why })),
         browser: { ...browser, result: browserResult },
@@ -590,7 +672,25 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   const files = options.files ?? changedFiles(options.base);
   const context = loadContext();
-  const plan = planChecks(files, context);
+  const impact = dependencyImpact(files, { base: options.base, explicit: Boolean(options.files) });
+  const plan = planChecks(files, context, impact);
+  if (options.mode === "run" && plan.steps.some((step) => step.run && step.turbo)) {
+    const graph = installedGraph();
+    process.env.WEIUI_TOOLCHAIN = [
+      process.version,
+      process.platform,
+      process.arch,
+      process.env.npm_config_user_agent,
+      graph.settings ?? graph.hash,
+      graph.entries?.["."]?.hash,
+    ].join("/");
+    for (const pkg of context.packages) {
+      const key = `WEIUI_DEPS_${pkg.dir.split("/")[1].replaceAll("-", "_").toUpperCase()}`;
+      process.env[key] = cacheKey(
+        dependencyKeys({ builtFrom: [pkg.name] }, context.packages, graph),
+      );
+    }
+  }
   plan.base = options.files ? null : options.base;
   if (plan.changed.length === 0) {
     const empty = { ...plan, browser: { planned: false, why: "nothing changed" } };
@@ -598,11 +698,17 @@ async function main() {
     else console.log("check:changed — nothing changed: nothing to run.");
     return;
   }
-  const browser = await browserPlan(plan, options);
+  const browser =
+    options.mode === "plan" && plan.everything
+      ? await browserPlan(plan, options)
+      : browserScope(plan, options);
   if (options.mode === "plan" && !options.noCache) predictCache(plan, context);
   if (options.json && options.mode === "plan") console.log(JSON.stringify({ ...plan, browser }));
   else printPlan(plan, browser);
-  if (options.mode !== "run") return;
+  if (options.mode !== "run") {
+    if (browser.error) process.exitCode = 1;
+    return;
+  }
   process.exitCode = await runPlan(plan, browser, options, context);
 }
 

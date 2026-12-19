@@ -14,9 +14,11 @@
 //   node scripts/assemble.mjs            assemble and pack
 //   node scripts/assemble.mjs --no-pack  assemble only
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -28,6 +30,7 @@ import {
 import { builtinModules } from "node:module";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readTarball } from "../../../scripts/lib/assembled.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const packageDir = resolve(here, "..");
@@ -279,6 +282,110 @@ function writeManifest(dir, manifest) {
 
 function copyText(from, to, transform) {
   writeFileSync(to, transform(readFileSync(from, "utf8")));
+}
+
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function packEnvironment(distributionFile) {
+  try {
+    const npm = spawnSync("npm --version", { encoding: "utf8", shell: true });
+    const config = spawnSync("npm config list --json", { encoding: "utf8", shell: true });
+    if (npm.status !== 0 || !/^\d+\.\d+\.\d+/.test(npm.stdout.trim()) || config.status !== 0)
+      return undefined;
+    const env = Object.entries(process.env)
+      .filter(([key]) => /^(npm_config_|node_options$|path$)/i.test(key))
+      .sort();
+    return sha256(
+      JSON.stringify({
+        npm: npm.stdout.trim(),
+        config: JSON.parse(config.stdout),
+        env,
+        platform: process.platform,
+        arch: process.arch,
+        node: process.version,
+        umask: process.umask(),
+        cwd: process.cwd(),
+        sources: [
+          fileURLToPath(import.meta.url),
+          distributionFile,
+          join(packageDir, "assembly.json"),
+        ].map((path) => sha256(readFileSync(path))),
+      }),
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+/** Include everything in the staged package; npm itself decides which files to include. */
+function packKey(dir, environment) {
+  if (environment === undefined) return undefined;
+  try {
+    const entries = [];
+    function visit(path) {
+      const stat = lstatSync(path);
+      const name = toPosix(relative(dir, path));
+      if (stat.isDirectory()) {
+        entries.push([name, "directory", stat.mode]);
+        for (const child of readdirSync(path).sort()) visit(join(path, child));
+      } else if (stat.isFile()) {
+        entries.push([name, "file", stat.mode, sha256(readFileSync(path))]);
+      } else {
+        throw new Error("Unknown staged file type");
+      }
+    }
+    visit(dir);
+    return sha256(JSON.stringify([environment, entries]));
+  } catch {
+    return undefined;
+  }
+}
+
+function previousPacks(finalDir) {
+  try {
+    const tarballs = join(finalDir, "tarballs");
+    const index = join(tarballs, "index.json");
+    if (
+      !lstatSync(finalDir).isDirectory() ||
+      !lstatSync(tarballs).isDirectory() ||
+      !lstatSync(index).isFile()
+    )
+      return [];
+    const entries = readJson(index);
+    return Array.isArray(entries) ? entries : [];
+  } catch {
+    return [];
+  }
+}
+
+function reusePack(finalDir, previous, item, tarballs) {
+  if (item.packKey === undefined) return false;
+  // Derive the only permitted archive path from the freshly generated manifest.
+  const filename = `${item.name.replace(/^@/, "").replace("/", "-")}-${item.version}.tgz`;
+  if (!/^[a-z0-9][a-z0-9._+-]*\.tgz$/i.test(filename)) return false;
+  const archive = `tarballs/${filename}`;
+  const cached = previous.find(
+    (entry) =>
+      entry?.name === item.name &&
+      entry.version === item.version &&
+      entry.packKey === item.packKey &&
+      entry.tarball === archive,
+  );
+  if (!cached) return false;
+  try {
+    const source = join(finalDir, archive);
+    if (!lstatSync(source).isFile()) return false;
+    const bytes = readFileSync(source);
+    if (sha256(bytes) !== cached.tarballSha256) return false;
+    const target = join(tarballs, filename);
+    writeFileSync(target, bytes);
+    item.tarball = target;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Assembles every published package into `outDir`; returns what it built. */
@@ -543,17 +650,29 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
   if (pack) {
     const tarballs = join(outDir, "tarballs");
     mkdirSync(tarballs, { recursive: true });
+    const previous = previousPacks(finalDir);
+    const environment = packEnvironment(distributionFile);
     for (const item of built) {
-      const result = spawnSync(`npm pack "${item.dir}" --json --pack-destination "${tarballs}"`, {
-        encoding: "utf8",
-        shell: true,
-      });
-      if (result.status !== 0) throw new Error(`npm pack ${item.name} failed:\n${result.stderr}`);
-      const [info] = JSON.parse(result.stdout.slice(result.stdout.indexOf("[")));
-      item.tarball = join(tarballs, info.filename);
-      item.size = info.size;
-      item.unpackedSize = info.unpackedSize;
-      item.packedFiles = info.files.map((file) => file.path).sort();
+      item.packKey = packKey(item.dir, environment);
+      const reused = reusePack(finalDir, previous, item, tarballs);
+      if (!reused) {
+        const result = spawnSync(`npm pack "${item.dir}" --json --pack-destination "${tarballs}"`, {
+          encoding: "utf8",
+          shell: true,
+        });
+        if (result.status !== 0) throw new Error(`npm pack ${item.name} failed:\n${result.stderr}`);
+        const [info] = JSON.parse(result.stdout.slice(result.stdout.indexOf("[")));
+        item.tarball = join(tarballs, info.filename);
+      }
+      const files = readTarball(item.tarball);
+      const archive = readFileSync(item.tarball);
+      item.size = archive.length;
+      item.unpackedSize = files.reduce((size, file) => size + file.data.length, 0);
+      item.packedFiles = files.map((file) => file.path).sort();
+      item.tarballSha256 = sha256(archive);
+      console.log(
+        `${item.name}@${item.version}: ${reused ? "reused" : "packed"} sha256=${item.tarballSha256}`,
+      );
     }
     writeFileSync(
       join(tarballs, "index.json"),

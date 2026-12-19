@@ -21,6 +21,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { browserInputs } from "./dependency-impact.mjs";
+
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** Files whose change can change every step. */
@@ -47,6 +49,22 @@ const UI = "@wx-dev/ui";
  * changed.
  */
 export const CROSS_READS = {
+  [`${UI}#build`]: {
+    reads: [
+      "LICENSE",
+      "packages/cli/README.md",
+      "packages/mcp/README.md",
+      "scripts/lib/assembled.mjs",
+      "scripts/lib/scratch-dir.mjs",
+    ],
+    why: "The assembled companions ship their README and all three ship the license.",
+  },
+  ...Object.fromEntries(
+    ["core", "genui"].map((name) => [
+      `@weiui/${name}#build`,
+      { reads: ["scripts/lib/compile.mjs"], why: "Shared incremental TypeScript emitter." },
+    ]),
+  ),
   "@weiui/core#test": {
     reads: ["packages/css/src/utilities/layout.css", "packages/tokens/src/primitives/spacing.json"],
     why: "src/__tests__/layout.test.ts reads the layout utilities and the spacing scale it mirrors.",
@@ -56,7 +74,12 @@ export const CROSS_READS = {
       ["build", "typecheck", "test"].map((task) => [
         `@weiui/${runtime}#${task}`,
         {
-          reads: ["packages/scenarios/src/**"],
+          reads: [
+            "packages/scenarios/src/**",
+            ...(task === "build" && ["react", "vue"].includes(runtime)
+              ? ["scripts/lib/compile.mjs"]
+              : []),
+          ],
           why: "tsconfig paths and the Vitest aliases point at @weiui/scenarios' sources, which the package does not declare.",
         },
       ]),
@@ -70,7 +93,7 @@ export const CROSS_READS = {
     why: "the adapters import the runtimes' behavior fixtures and Core's inspector by relative path; Elements' fixtures import its generated anatomy.",
   },
   "@weiui/composer-engine#build": {
-    reads: ["packages/elements/scripts/**", "scripts/baselines/api/**"],
+    reads: ["packages/elements/scripts/**", "scripts/baselines/api/**", "scripts/lib/compile.mjs"],
     why: "scripts/catalog.ts imports Elements' markup.ts and generated anatomy by relative path (Elements is not a declared dependency) and reads the entry points' exported names in scripts/baselines/api; Core's blueprints and GenUI's catalog are read from the declared dependencies' sources, so their changes arrive through ^build.",
   },
   "@weiui/cli#test": {
@@ -450,13 +473,26 @@ const isInput = (file, { include, exclude }) =>
  * The plan for `changed` (repository paths): for every step of `verify`, whether it runs and
  * why — which changed files reach it — or why not. `context` is `loadContext()`'s.
  */
-export function planChecks(changed, context) {
+export function planChecks(changed, context, impact) {
   const { packages, turbo, scriptFiles } = context;
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const all = [...new Set(changed)].sort();
   const ignored = all.filter((file) => OUTPUT.test(file));
   const files = all.filter((file) => !OUTPUT.test(file));
-  const global = files.filter((file) => GLOBAL.includes(file));
+  const global = files.filter(
+    (file) => GLOBAL.includes(file) && (file !== "pnpm-lock.yaml" || !impact || impact.global),
+  );
+  const resolutions = Object.entries(impact?.paths ?? {});
+  const dependencyReason = (reads, dir) => {
+    const hit = resolutions.find(
+      ([name]) =>
+        name === dir ||
+        reads.some(
+          (glob) => glob.startsWith(`${name}/`) || glob.startsWith(`${name.split("/")[0]}/*`),
+        ),
+    );
+    return hit && `dependency via ${hit[1].join(" → ")}`;
+  };
 
   // turbo tasks: `affected(name, task)` → Map(file → why), empty when not affected.
   const memo = new Map();
@@ -467,6 +503,8 @@ export function planChecks(changed, context) {
     memo.set(key, reasons);
     const pkg = byName.get(name);
     const inputs = taskInputs(pkg, task, turbo);
+    const resolution = dependencyReason(inputs.include, pkg.dir);
+    if (resolution) reasons.set("pnpm-lock.yaml", resolution);
     for (const file of files)
       if (global.includes(file))
         reasons.set(file, "changes every task (dependencies, workspace or task graph)");
@@ -503,6 +541,8 @@ export function planChecks(changed, context) {
     if (check.always) for (const file of files) reasons.set(file, "any change runs it");
     else {
       const reads = [...(check.reads ?? []), ...(scriptFiles?.[check.name] ?? [])];
+      const resolution = dependencyReason(reads);
+      if (resolution) reasons.set("pnpm-lock.yaml", resolution);
       for (const file of files) {
         if (global.includes(file))
           reasons.set(
@@ -601,17 +641,18 @@ export function planChecks(changed, context) {
       running.length === steps.length && running.every((step) => !step.turbo || step.whole),
     global,
     steps,
-    // browser-affected.mjs, rule 1: only files under packages/ (and the lockfile) reach a page.
-    browserRelevant: files.some(
-      (file) => file.startsWith("packages/") || file === "pnpm-lock.yaml",
-    ),
-    docsE2e: files.some((file) => file.startsWith("apps/docs/"))
-      ? {
-          planned: true,
-          command: "pnpm --filter @weiui/docs test:e2e",
-          why: "apps/docs changed. The docs end-to-end tests need the site running, so they are listed, not run: build and start the site, then run the command.",
-          files: files.filter((file) => file.startsWith("apps/docs/")),
-        }
-      : { planned: false, why: "nothing under apps/docs changed" },
+    dependencies: impact,
+    browserRelevant: browserInputs(files, impact).length > 0,
+    docsE2e:
+      files.some((file) => file.startsWith("apps/docs/")) ||
+      impact?.paths?.["apps/docs"] ||
+      impact?.global
+        ? {
+            planned: true,
+            command: "pnpm --filter @weiui/docs test:e2e",
+            why: "apps/docs changed. The docs end-to-end tests need the site running, so they are listed, not run: build and start the site, then run the command.",
+            files: files.filter((file) => file.startsWith("apps/docs/")),
+          }
+        : { planned: false, why: "nothing under apps/docs changed" },
   };
 }

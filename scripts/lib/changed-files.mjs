@@ -21,16 +21,19 @@ export const git = (...args) => {
 
 /** Committed since the base's merge base, staged, unstaged and untracked. */
 export function changedFiles(base = "HEAD") {
-  const lines = (text) =>
-    text
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
+  const lines = (text) => text.split("\0").filter(Boolean);
+  let committed;
+  try {
+    committed = lines(git("diff", "--no-renames", "--name-only", "-z", `${base}...`));
+  } catch {
+    // A shallow checkout cannot prove a narrow scope. The lock planner records why.
+    committed = ["pnpm-lock.yaml"];
+  }
   return [
     ...new Set([
-      ...lines(git("diff", "--name-only", `${base}...`)),
-      ...lines(git("diff", "--name-only", "HEAD")),
-      ...lines(git("ls-files", "--others", "--exclude-standard")),
+      ...committed,
+      ...lines(git("diff", "--no-renames", "--name-only", "-z", "HEAD")),
+      ...lines(git("ls-files", "-z", "--others", "--exclude-standard")),
     ]),
   ].sort();
 }

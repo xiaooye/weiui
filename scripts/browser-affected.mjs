@@ -34,8 +34,8 @@
 // audit walks through, so the audit-only projects see a behavior change as much as a style change.
 // (A project without the scenarios spec runs the audits of the selection only.)
 //
-//  1. Not under `packages/`, a Markdown file, or build output → nothing runs. `pnpm-lock.yaml`
-//     → everything (a dependency changed).
+//  1. Resolve lock changes to the affected fixture packages first. Unknown and global
+//     resolutions keep the full-suite sentinel. Ignore documentation and build output.
 //  2. `packages/css/src/elements/<x>.css` → the blueprints that use a class the file styles, and
 //     every runtime component that names one; every runtime, every project. Any other file of
 //     `@weiui/css` (base, reset, utilities, a11y, the build) and all of `@weiui/tokens` →
@@ -73,6 +73,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { changedFiles, fileList, git } from "./lib/changed-files.mjs";
+import { browserInputs, dependencyImpact } from "./lib/dependency-impact.mjs";
 import { watchTree } from "./lib/process-tree.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1291,7 +1292,12 @@ async function main() {
   const model = await loadModel();
   if (options.dumpModel) return void console.log(JSON.stringify(model));
   const files = options.files ?? changedFiles(options.base);
-  const plan = computePlan(files, model, { findingsDiff: () => findingsDiff(options.base) });
+  const impact = dependencyImpact(files, { base: options.base, explicit: Boolean(options.files) });
+  const plan = computePlan(browserInputs(files, impact), model, {
+    findingsDiff: () => findingsDiff(options.base),
+  });
+  plan.dependencies = impact;
+  plan.changed = files;
   plan.base = options.files ? null : options.base;
   if (options.projects) {
     // Only these projects of the plan: the total is then of what is left.
@@ -1299,7 +1305,7 @@ async function main() {
     plan.total.tests = plan.projects.reduce((sum, project) => sum + project.tests, 0);
     plan.full = false;
   }
-  await countWithPlaywright(plan);
+  if (plan.projects.length > 0) await countWithPlaywright(plan);
   if (options.json) console.log(JSON.stringify(plan));
   else console.log(summary(plan));
   if (options.mode !== "run") return;

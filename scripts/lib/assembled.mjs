@@ -36,7 +36,7 @@ export function assembledPackages() {
   }));
 }
 
-/** Every file of a `.tgz` as `{ path, data }`, the `package/` prefix removed. */
+/** Every file of a `.tgz` as `{ path, data, mode }`, the `package/` prefix removed. */
 export function readTarball(file) {
   const data = gunzipSync(readFileSync(file));
   const files = [];
@@ -60,7 +60,8 @@ export function readTarball(file) {
       const path = /\d+ path=([^\n]*)\n/.exec(body.toString("utf8"));
       if (path) longName = path[1];
     } else if (type === "0" || type === "") {
-      files.push({ path: name.replace(/^package\//, ""), data: Buffer.from(body) });
+      const mode = Number.parseInt(field(100, 8).trim(), 8);
+      files.push({ path: name.replace(/^package\//, ""), data: Buffer.from(body), mode });
     }
     offset += 512 + Math.ceil(size / 512) * 512;
   }

@@ -3,13 +3,9 @@
 //
 // THE INPUTS come from the table in scripts/lib/checks.mjs and nowhere else: for a step, every
 // repository file (tracked or untracked, not ignored) its `reads` globs match, its scripts and the
-// files they import (`scriptFiles`), the GLOBAL files (dependencies, workspace, task graph,
-// TypeScript base), and for each package in `builtFrom` its build — the content of the build's
-// outputs when turbo never caches that build (`@wx-dev/ui`: its tarballs are rebuilt every time),
-// else turbo's hash of the build task (the build step has just built or restored exactly those
-// outputs). Plus the step's own entry in the table, the Node version and platform, and the
-// environment variables `CI` and `WUI_*`. The key is a hash of all of it; any input that changes
-// changes the key. A miss names the inputs that differ from the last pass.
+// files they import, scoped lock resolutions, global settings and build outputs, plus the
+// Turbo hash for cacheable builds. Include the step definition, tools, platform and build
+// environment. A change in any of these changes the key. A miss names the inputs that differ from the last pass.
 //
 // Only a pass is recorded, and only when the inputs hashed after the run are the ones hashed
 // before it (a file edited while the step ran is not credited). `pnpm verify` does not use this.
@@ -27,7 +23,7 @@ import { join } from "node:path";
 import { GLOBAL, matchGlob, OUTPUT, ROOT } from "./checks.mjs";
 
 /** Bump when what goes into a key changes: every recorded pass is then a miss. */
-export const CACHE_VERSION = 1;
+export const CACHE_VERSION = 2;
 export const CACHE_DIR = join(ROOT, "node_modules", ".cache", "weiui-checks");
 /** How many passes are kept per step (a few trees to switch between). */
 const KEEP = 8;
@@ -132,17 +128,27 @@ export function turboBuildHashes(names, root = ROOT) {
  * package counts (`{ kind: "turbo", hash }` or `{ kind: "files", files: [...] }`), `hash` the
  * file hasher, `env` the environment.
  */
-export function stepInputs(check, { files, scriptFiles = [], builds = {}, hash, env, node }) {
+export function stepInputs(
+  check,
+  { files, scriptFiles = [], builds = {}, hash, env, node, dependencies },
+) {
   const inputs = {};
   const { why: _why, ...definition } = check;
   inputs["(step)"] = JSON.stringify({ version: CACHE_VERSION, definition });
   inputs["(node)"] = node;
   inputs["(env)"] = JSON.stringify(
     Object.entries(env)
-      .filter(([name]) => name === "CI" || name.startsWith("WUI_"))
+      .filter(
+        ([name]) =>
+          ["CI", "NODE_ENV", "NODE_OPTIONS", "TZ", "LANG", "npm_config_user_agent"].includes(
+            name,
+          ) || name.startsWith("WUI_"),
+      )
       .sort(([a], [b]) => a.localeCompare(b)),
   );
-  for (const file of GLOBAL) inputs[file] = hash(file);
+  for (const file of GLOBAL)
+    if (!dependencies || file !== "pnpm-lock.yaml") inputs[file] = hash(file);
+  Object.assign(inputs, dependencies);
   for (const file of scriptFiles) inputs[file] = hash(file);
   const reads = check.reads ?? [];
   for (const file of files)
@@ -152,7 +158,7 @@ export function stepInputs(check, { files, scriptFiles = [], builds = {}, hash, 
     const build = builds[name];
     if (!build) throw new Error(`${check.name}: no build hash for ${name}`);
     if (build.kind === "turbo") inputs[`(build ${name})`] = build.hash;
-    else for (const file of build.files) inputs[file] = hash(file);
+    for (const file of build.files ?? []) inputs[file] = hash(file);
   }
   return inputs;
 }

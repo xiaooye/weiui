@@ -15,7 +15,7 @@
     }
   },
   "scripts": {
-    "build": "tsx scripts/catalog.ts && tsc -p tsconfig.build.json",
+    "build": "tsx scripts/catalog.ts && node ../../scripts/lib/compile.mjs",
     "catalog:update": "tsx scripts/catalog.ts --write && biome format --write src/catalog.generated.ts src/anatomy.generated.ts",
     "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit"

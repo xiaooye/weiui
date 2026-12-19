@@ -64,7 +64,17 @@
         "@weiui/docs#build:registry"
       ],
       "outputs": ["dist/**"],
-      "cache": false
+      "cache": false,
+      "env": ["WEIUI_DEPS_UI"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!scripts/*.test.mjs",
+        "$TURBO_ROOT$/LICENSE",
+        "$TURBO_ROOT$/packages/cli/README.md",
+        "$TURBO_ROOT$/packages/mcp/README.md",
+        "$TURBO_ROOT$/scripts/lib/assembled.mjs",
+        "$TURBO_ROOT$/scripts/lib/scratch-dir.mjs"
+      ]
     },
     "@wx-dev/ui#test": {
       "dependsOn": ["build"],
@@ -86,7 +96,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_UI"]
     },
     "@weiui/core#test": {
       "dependsOn": ["build"],
@@ -107,7 +118,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_CORE", "WEIUI_DEPS_CSS", "WEIUI_DEPS_TOKENS"]
     },
     "@weiui/react#build": {
       "dependsOn": ["^build"],
@@ -116,9 +128,15 @@
         "!README.md",
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
-        "$TURBO_ROOT$/packages/scenarios/src/**"
+        "$TURBO_ROOT$/packages/scenarios/src/**",
+        "!src/**/__tests__/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx",
+        "!vitest.config.*",
+        "$TURBO_ROOT$/scripts/lib/compile.mjs"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_REACT", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/react#typecheck": {
       "dependsOn": ["^build"],
@@ -128,7 +146,8 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_REACT", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/react#test": {
       "dependsOn": ["build"],
@@ -148,7 +167,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_REACT", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/vue#build": {
       "dependsOn": ["^build"],
@@ -157,9 +177,15 @@
         "!README.md",
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
-        "$TURBO_ROOT$/packages/scenarios/src/**"
+        "$TURBO_ROOT$/packages/scenarios/src/**",
+        "!src/**/__tests__/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx",
+        "!vitest.config.*",
+        "$TURBO_ROOT$/scripts/lib/compile.mjs"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_VUE"]
     },
     "@weiui/vue#typecheck": {
       "dependsOn": ["^build"],
@@ -169,7 +195,8 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_VUE"]
     },
     "@weiui/vue#test": {
       "dependsOn": ["build"],
@@ -189,7 +216,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_VUE"]
     },
     "@weiui/svelte#build": {
       "dependsOn": ["^build"],
@@ -200,7 +228,8 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_SVELTE"]
     },
     "@weiui/svelte#typecheck": {
       "dependsOn": ["^build"],
@@ -210,7 +239,8 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_SVELTE"]
     },
     "@weiui/svelte#test": {
       "dependsOn": ["build"],
@@ -230,7 +260,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_SCENARIOS", "WEIUI_DEPS_SVELTE"]
     },
     "@weiui/elements#build": {
       "dependsOn": ["^build"],
@@ -241,7 +272,8 @@
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_ELEMENTS", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/elements#typecheck": {
       "dependsOn": ["^build"],
@@ -251,7 +283,8 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/scenarios/src/**"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_ELEMENTS", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/elements#test": {
       "dependsOn": ["build"],
@@ -271,7 +304,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_ELEMENTS", "WEIUI_DEPS_SCENARIOS"]
     },
     "@weiui/browser-tests#typecheck": {
       "dependsOn": ["^build"],
@@ -286,6 +320,14 @@
         "$TURBO_ROOT$/packages/svelte/src/**",
         "$TURBO_ROOT$/packages/elements/src/**",
         "$TURBO_ROOT$/packages/elements/scripts/**"
+      ],
+      "env": [
+        "WEIUI_DEPS_BROWSER_TESTS",
+        "WEIUI_DEPS_CORE",
+        "WEIUI_DEPS_ELEMENTS",
+        "WEIUI_DEPS_REACT",
+        "WEIUI_DEPS_SVELTE",
+        "WEIUI_DEPS_VUE"
       ]
     },
     "@weiui/composer-engine#build": {
@@ -296,9 +338,15 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json",
         "$TURBO_ROOT$/packages/elements/scripts/**",
-        "$TURBO_ROOT$/scripts/baselines/api/**"
+        "$TURBO_ROOT$/scripts/baselines/api/**",
+        "!src/**/__tests__/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx",
+        "!vitest.config.*",
+        "$TURBO_ROOT$/scripts/lib/compile.mjs"
       ],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["WEIUI_DEPS_COMPOSER_ENGINE", "WEIUI_DEPS_ELEMENTS"]
     },
     "@weiui/cli#build": {
       "dependsOn": ["^build", "@weiui/docs#build:registry"],
@@ -308,7 +356,8 @@
         "!CHANGELOG.md",
         "$TURBO_ROOT$/tsconfig.base.json"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_CLI"]
     },
     "@weiui/cli#test": {
       "dependsOn": ["build"],
@@ -328,7 +377,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_CLI"]
     },
     "@weiui/mcp#test": {
       "dependsOn": ["build", "@weiui/docs#build:registry"],
@@ -345,7 +395,8 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
-      ]
+      ],
+      "env": ["WEIUI_DEPS_MCP"]
     },
     "@weiui/docs#build:registry": {
       "dependsOn": ["@weiui/core#build"],
@@ -359,7 +410,8 @@
         "$TURBO_ROOT$/packages/mcp/src/**",
         "$TURBO_ROOT$/packages/react/src/**"
       ],
-      "outputs": ["public/registry/**"]
+      "outputs": ["public/registry/**"],
+      "env": ["WEIUI_DEPS_DOCS", "WEIUI_DEPS_MCP", "WEIUI_DEPS_REACT"]
     },
     "@weiui/docs#build": {
       "dependsOn": ["^build", "build:registry"],
@@ -376,7 +428,17 @@
         "$TURBO_ROOT$/packages/elements/README.md",
         "$TURBO_ROOT$/docs/design/agent-readiness.md"
       ],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": [
+        "WEIUI_DEPS_CLI",
+        "WEIUI_DEPS_DOCS",
+        "WEIUI_DEPS_ELEMENTS",
+        "WEIUI_DEPS_MCP",
+        "WEIUI_DEPS_REACT",
+        "WEIUI_DEPS_SCENARIOS",
+        "WEIUI_DEPS_SVELTE",
+        "WEIUI_DEPS_VUE"
+      ]
     },
     "@weiui/docs#typecheck": {
       "dependsOn": ["^build", "build"],
@@ -392,6 +454,16 @@
         "$TURBO_ROOT$/packages/svelte/README.md",
         "$TURBO_ROOT$/packages/elements/README.md",
         "$TURBO_ROOT$/docs/design/agent-readiness.md"
+      ],
+      "env": [
+        "WEIUI_DEPS_CLI",
+        "WEIUI_DEPS_DOCS",
+        "WEIUI_DEPS_ELEMENTS",
+        "WEIUI_DEPS_MCP",
+        "WEIUI_DEPS_REACT",
+        "WEIUI_DEPS_SCENARIOS",
+        "WEIUI_DEPS_SVELTE",
+        "WEIUI_DEPS_VUE"
       ]
     },
     "@weiui/docs#test": {
@@ -418,7 +490,50 @@
         "WUI_VITEST_AGENT_PRINT",
         "WUI_VITEST_JSON_OUT",
         "CI"
+      ],
+      "env": [
+        "WEIUI_DEPS_CLI",
+        "WEIUI_DEPS_DOCS",
+        "WEIUI_DEPS_ELEMENTS",
+        "WEIUI_DEPS_MCP",
+        "WEIUI_DEPS_REACT",
+        "WEIUI_DEPS_SCENARIOS",
+        "WEIUI_DEPS_SVELTE",
+        "WEIUI_DEPS_VUE"
       ]
+    },
+    "@weiui/core#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "!src/**/__tests__/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx",
+        "!vitest.config.*",
+        "$TURBO_ROOT$/scripts/lib/compile.mjs"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_CORE"]
+    },
+    "@weiui/genui#build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!README.md",
+        "!CHANGELOG.md",
+        "$TURBO_ROOT$/tsconfig.base.json",
+        "!src/**/__tests__/**",
+        "!src/**/*.test.ts",
+        "!src/**/*.test.tsx",
+        "!vitest.config.*",
+        "$TURBO_ROOT$/scripts/lib/compile.mjs"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/**", "src/generated/**"],
+      "env": ["WEIUI_DEPS_GENUI"]
     }
-  }
+  },
+  "globalEnv": ["WEIUI_TOOLCHAIN", "NODE_ENV", "NODE_OPTIONS", "npm_config_user_agent"]
 }

@@ -77,7 +77,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node ./scripts/fix-esm-specifiers.mjs",
+    "build": "node ./scripts/fix-esm-specifiers.mjs",
     "test": "node ../../scripts/vitest-guard.mjs src/__tests__",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   }
