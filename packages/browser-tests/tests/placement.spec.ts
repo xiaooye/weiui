@@ -760,6 +760,28 @@ async function openPaletteByShortcut(page: Page): Promise<void> {
   });
 }
 
+/**
+ * Every exit on the page done (what never ends, a spinner, left running), a frame asked for until
+ * then. WebKit runs a composited exit — a drawer's slide out — without frames of the page's own,
+ * and while other pages kept the machine busy (2026-12-19) it stopped asking for them: the
+ * document timeline stood five seconds behind the clock, the slide part way through, the closed
+ * drawer still drawn and in the accessibility tree, until something asked for a frame. Playwright's
+ * polling asks for none. Closed it was all along: Core's `data-state`, as the press landed.
+ */
+async function exitsDone(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const ending = () =>
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.playState === "running" &&
+            animation.effect?.getComputedTiming().iterations !== Infinity,
+        );
+    while (ending().length > 0) await new Promise((done) => requestAnimationFrame(done));
+  });
+}
+
 /*
  * A drawer, a dialog and a command palette that are not modal (`modal` false), in the top layer and on the
  * fallback path: open, the page behind still scrolls (no `overflow: hidden` on the body), is not
@@ -815,8 +837,13 @@ for (const runtime of RUNTIMES)
         expect(open.scrolled, "the page scrolls").toBeGreaterThan(0);
         expect(open.modal, "nothing is modal").toBe(false);
         expect(open.inert, "the page behind is not inert").toBe(false);
+        const id = await page.getByRole("dialog", { name }).getAttribute("id");
+        expect(id, "the dialog's id").toBeTruthy();
         await behind.click();
         await expect(page.getByRole("status")).toHaveText("Behind pressed: 1");
+        // Closed as the press lands (Core's `data-state`), then gone once its exit is done.
+        await expect(page.locator(`[id="${id}"][data-state="open"]`), "closed").toHaveCount(0);
+        await exitsDone(page);
         await expect(page.getByRole("dialog", { name })).toHaveCount(0);
         const after = await page.evaluate(() => ({
           scrolled: window.scrollY,
