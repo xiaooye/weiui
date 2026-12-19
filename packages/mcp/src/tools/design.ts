@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import {
   apply,
@@ -6,6 +6,8 @@ import {
   checkDesign,
   createDocument,
   type Design,
+  type DesignDiagnostic,
+  type DiagnosticsHandoff,
   type Document,
   decodeShare,
   describe,
@@ -15,6 +17,8 @@ import {
   exportCode,
   exportIssues,
   exportJson,
+  type HandoffRead,
+  handoffDiagnostics,
   type Issue,
   inspect,
   isLongLink,
@@ -34,6 +38,8 @@ import {
   templateList,
 } from "@weiui/composer-engine";
 import { docsUrl } from "@weiui/core/distribution";
+import { findDiagnostic } from "../diagnostics-table.js";
+import { writeAtomic } from "./write-file.js";
 
 /*
  * A Composer design, read and edited without a browser: the file is the design file the Composer
@@ -71,7 +77,14 @@ const fail = (path: string, message: string, hint: string): Failure => ({
   issues: [{ code: "invalid-document", path, message, hint, severity: "error" }],
 });
 
-type Loaded = { ok: true; design: Design | undefined; bare?: boolean; path?: string };
+type Loaded = {
+  ok: true;
+  design: Design | undefined;
+  bare?: boolean;
+  path?: string;
+  /** The accessibility diagnostics given with the design, read or not; none when none were. */
+  diagnostics?: HandoffRead;
+};
 
 const ASK_AGAIN =
   "Ask for the link again: the Composer's Design menu, Copy for agent. Or ask for the design's file and pass it as `file`.";
@@ -95,8 +108,13 @@ const linkRefusal = (reason: ShareFailure, message?: string): Failure => ({
   reason,
 });
 
-/** The design a Composer link carries, checked as a design file. Reads nothing but the text. */
-async function readLink(link: string): Promise<{ ok: true; design: Design } | Failure> {
+/**
+ * The design a Composer link carries, checked as a design file, and the diagnostics Copy for
+ * agent's text carries beside it (else the file's own). Reads nothing but the text.
+ */
+async function readLink(
+  link: string,
+): Promise<{ ok: true; design: Design; diagnostics?: HandoffRead } | Failure> {
   if (link.length > MAX_SHARE_CHARS) return linkRefusal("too-large");
   const hash = shareFragment(link);
   if (!hash)
@@ -106,8 +124,11 @@ async function readLink(link: string): Promise<{ ok: true; design: Design } | Fa
     );
   const decoded = await decodeShare(hash);
   if (!decoded.ok) return linkRefusal(decoded.reason);
-  const { design, issues } = parseDesign(decoded.text);
-  return design ? { ok: true, design } : { ok: false, issues };
+  const { design, issues, diagnostics } = parseDesign(decoded.text);
+  if (!design) return { ok: false, issues };
+  const carried = handoffDiagnostics(link);
+  const read = carried.ok || carried.reason !== "absent" ? carried : diagnostics;
+  return { ok: true, design, ...(read ? { diagnostics: read } : {}) };
 }
 
 async function load(
@@ -140,18 +161,100 @@ async function load(
       );
     }
   }
-  const { design, bare, issues } = checkDesign(raw, { name: nameOf(file) });
+  const { design, bare, issues, diagnostics } = checkDesign(raw, { name: nameOf(file) });
   return design
-    ? { ok: true, design, ...(bare ? { bare } : {}), ...(path ? { path } : {}) }
+    ? {
+        ok: true,
+        design,
+        ...(bare ? { bare } : {}),
+        ...(path ? { path } : {}),
+        ...(diagnostics ? { diagnostics } : {}),
+      }
     : { ok: false, issues };
+}
+
+/**
+ * The diagnostics given with a design that still hold for `doc`: read, and of exactly its revision.
+ * Whether diagnostics hold is the revision's to say, nothing else's.
+ */
+function holding(read: HandoffRead | undefined, doc: Document): DiagnosticsHandoff | undefined {
+  return read?.ok && read.handoff.revision === revisionOf(doc) ? read.handoff : undefined;
+}
+
+/**
+ * Writes a design file whole (`writeAtomic`), or refuses as any tool does: the file is left as it
+ * was.
+ */
+async function save(path: string, text: string): Promise<{ ok: true } | Failure> {
+  const result = await writeAtomic(path, text);
+  if (result.ok) return result;
+  const hint =
+    result.code === "ENOENT"
+      ? "Its folder does not exist: make it, or name a file in one that does."
+      : ["EPERM", "EBUSY", "EACCES"].includes(result.code)
+        ? "Another program holds the file or it may not be written: close it, or check its permissions, and try again."
+        : "Check the path and try again.";
+  return fail("file", `${path} was not written (${result.code}); it is as it was.`, hint);
+}
+
+const RECHECK =
+  "open_in_composer, have the person use Copy for agent there (Design view), and read_design what they paste";
+/** A diagnostic as answered: its docs a whole address, with the table's fix when it has one. */
+type Reported = DesignDiagnostic & { fix?: string };
+
+/**
+ * The diagnostics given with a design, for `revision` (the document read): the list, only when it
+ * is of exactly that revision, else `null` and a note that says why and what to do.
+ */
+function reportDiagnostics(
+  read: HandoffRead | undefined,
+  revision: string,
+  site: string,
+): { diagnostics: Reported[] | null; note?: string } {
+  if (!read || (!read.ok && read.reason === "absent"))
+    return {
+      diagnostics: null,
+      note: `No accessibility diagnostics: they exist only once the Composer draws the design. For them: ${RECHECK}.`,
+    };
+  if (!read.ok)
+    return {
+      diagnostics: null,
+      note: `The accessibility diagnostics given were not read (${read.detail}). For them: ${RECHECK}.`,
+    };
+  const { handoff } = read;
+  if (handoff.revision !== revision)
+    return {
+      diagnostics: null,
+      note: `The accessibility diagnostics given are of revision ${handoff.revision}, not this one (${revision}), so they no longer hold. For current ones: ${RECHECK}.`,
+    };
+  if (!handoff.diagnostics)
+    return {
+      diagnostics: null,
+      note: `The Composer did not check this design: it was not drawn. For its diagnostics: ${RECHECK}.`,
+    };
+  return {
+    diagnostics: handoff.diagnostics.map((each) => {
+      const fix = findDiagnostic(each.code)?.fix;
+      return { ...each, docs: addressOf(each.docs, site), ...(fix ? { fix } : {}) };
+    }),
+  };
+}
+
+/** A path on the docs site as a whole address, on the site the Composer page is on. */
+function addressOf(path: string, site: string): string {
+  try {
+    return new URL(path, site).href;
+  } catch {
+    return path;
+  }
 }
 
 /** A design read from a bare document or made for a file is named after the file. */
 const nameOf = (file: string | undefined) =>
   file === undefined ? "Untitled" : basename(file).replace(/\.json$/i, "") || "Untitled";
-/** The design as written: a file stays in the form it was read in. */
-const written = (design: Design, bare: boolean | undefined) =>
-  bare ? exportJson(design.document) : designJson(design);
+/** The design as written: a file stays in the form it was read in, with what diagnostics hold. */
+const written = (design: Design, bare: boolean | undefined, diagnostics?: DiagnosticsHandoff) =>
+  bare ? exportJson(design.document) : designJson(design, diagnostics);
 
 const missing = (file: string | undefined) =>
   fail("file", `${file} does not exist.`, "edit_design makes it: send commands with no base.");
@@ -171,17 +274,31 @@ export function describeDesign(input: { components?: readonly string[] }) {
   };
 }
 
-/** A node of the design and `depth` levels under it, with the revision an edit must name. */
+/**
+ * A node of the design and `depth` levels under it, with the revision an edit must name, and the
+ * accessibility diagnostics given with it when they are of that revision (`site`, the Composer
+ * page `open_in_composer` links to, makes their docs whole addresses).
+ */
 export async function readDesign(
   input: DesignSource & { id?: string; depth?: number },
   access: DesignAccess,
+  site: string = COMPOSER_URL,
 ) {
   const loaded = await load(input, access);
   if (!loaded.ok) return loaded;
   if (!loaded.design) return missing(input.file);
   const { name, theme, document } = loaded.design;
   const view = inspect(document, input.id, input.depth);
-  return view.ok ? { ...view, name, ...(theme ? { theme } : {}) } : view;
+  if (!view.ok) return view;
+  const report = reportDiagnostics(loaded.diagnostics, revisionOf(document), site);
+  // Part of the design read: only the problems of the nodes answered, and how many it has in all.
+  if (report.diagnostics && view.nodes.length < document.nodes.length) {
+    const shown = new Set(view.nodes.map((node) => node.id));
+    const total = report.diagnostics.length;
+    report.diagnostics = report.diagnostics.filter((each) => shown.has(each.nodeId));
+    return { ...view, name, ...(theme ? { theme } : {}), ...report, diagnosticsTotal: total };
+  }
+  return { ...view, name, ...(theme ? { theme } : {}), ...report };
 }
 
 /**
@@ -218,14 +335,19 @@ export async function editDesign(
   if (!result.ok) return result;
   const { revision, changes } = result;
   const next: Design = { ...design, document: result.editor.doc };
+  // A change makes another revision: the diagnostics given go with the design only when none was made.
+  const kept = holding(loaded.diagnostics, next.document);
   if (!loaded.path)
     return {
       ok: true as const,
       revision,
       changes,
-      document: loaded.bare ? next.document : designFile(next),
+      document: loaded.bare ? next.document : designFile(next, kept),
     };
-  if (changes.length || !loaded.design) writeFileSync(loaded.path, written(next, loaded.bare));
+  if (changes.length || !loaded.design) {
+    const saved = await save(loaded.path, written(next, loaded.bare, kept));
+    if (!saved.ok) return saved;
+  }
   return { ok: true as const, revision, changes, file: loaded.path };
 }
 
@@ -253,6 +375,7 @@ export async function startDesign(
   }
   let design: Design;
   let revision: string;
+  let kept: DiagnosticsHandoff | undefined;
   if (link !== undefined) {
     if (template !== undefined || locale !== undefined)
       return fail(
@@ -264,6 +387,7 @@ export async function startDesign(
     if (!read.ok) return read;
     design = name ? { ...read.design, name } : read.design;
     revision = revisionOf(design.document);
+    kept = holding(read.diagnostics, design.document);
   } else {
     const started = start({
       ...(template === undefined ? {} : { template }),
@@ -273,9 +397,11 @@ export async function startDesign(
     if (!started.ok) return { ok: false as const, issues: started.issues };
     ({ design, revision } = started);
   }
-  if (file === undefined) return { ok: true as const, revision, document: designFile(design) };
+  if (file === undefined)
+    return { ok: true as const, revision, document: designFile(design, kept) };
   const path = resolve(file);
-  writeFileSync(path, designJson(design));
+  const saved = await save(path, designJson(design, kept));
+  if (!saved.ok) return saved;
   return { ok: true as const, revision, file: path };
 }
 

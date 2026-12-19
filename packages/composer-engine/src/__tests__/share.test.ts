@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import { createDocument } from "../document.js";
 import { designJson } from "../file.js";
 import {
+  checkHandoff,
   decodeShare,
   encodeShare,
+  handoffDiagnostics,
   isLongLink,
   isShare,
   LONG_LINK,
+  MAX_DIAGNOSTIC_CHARS,
+  MAX_HANDED_DIAGNOSTICS,
+  MAX_HANDOFF_CHARS,
   MAX_SHARE_BYTES,
   MAX_SHARE_CHARS,
   shareFragment,
@@ -95,5 +100,87 @@ describe("share link codec", () => {
     expect(isShare("#main-content")).toBe(false);
     expect(isLongLink("x".repeat(LONG_LINK))).toBe(false);
     expect(isLongLink("x".repeat(LONG_LINK + 1))).toBe(true);
+  });
+});
+
+describe("diagnostics handed on with a design", () => {
+  const revision = "3f2a00c1b2d4e5f6";
+  const entry = {
+    code: "WUI103",
+    nodeId: "close",
+    component: "Button",
+    part: "root",
+    message: "The button has no accessible name. Give it text or a label.",
+    docs: "/docs/diagnostics#wui103",
+  };
+  const line = (value: unknown) => JSON.stringify(value);
+  /** Copy for agent's text as the Composer writes it (its English note), around `json`. */
+  const copied = (json: string) =>
+    `A WeiUI Composer design, “Digest”, revision ${revision}. Its accessibility diagnostics as drawn (WeiUI Core's inspect; an empty list: checked, nothing found; null: not checked), as JSON:\n${json}\nRead it with the WeiUI MCP tool read_design, passing the link below as \`link\`. The design is inside the link itself:\nhttps://ui.wei-dev.com/composer#design=1.z.AAAA`;
+
+  it("reads the line Copy for agent writes: a list, an empty list, or null", () => {
+    expect(handoffDiagnostics(copied(line({ revision, diagnostics: [entry] })))).toEqual({
+      ok: true,
+      handoff: { revision, diagnostics: [entry] },
+    });
+    expect(handoffDiagnostics(copied(line({ revision, diagnostics: [] })))).toEqual({
+      ok: true,
+      handoff: { revision, diagnostics: [] },
+    });
+    expect(
+      handoffDiagnostics(copied(line({ revision, diagnostics: null })).replace(/\n/g, "\r\n")),
+    ).toEqual({ ok: true, handoff: { revision, diagnostics: null } });
+  });
+
+  it("keeps the six fields of an entry and drops any other key", () => {
+    const read = checkHandoff({ revision, diagnostics: [{ ...entry, extra: 1 }], more: true });
+    expect(read).toEqual({ ok: true, handoff: { revision, diagnostics: [entry] } });
+  });
+
+  it("is absent for a bare link, a text whose line was removed, or nothing", () => {
+    for (const given of [
+      "https://ui.wei-dev.com/composer#design=1.z.AAAA",
+      copied("").replace(/\n\n/, "\n"),
+      "",
+    ])
+      expect(handoffDiagnostics(given)).toMatchObject({ ok: false, reason: "absent" });
+    expect(checkHandoff(undefined)).toMatchObject({ ok: false, reason: "absent" });
+  });
+
+  it("says why, and never throws, for an edited or damaged line", () => {
+    const cases: [string, string][] = [
+      [`{"revision":"${revision}","diagnostics":[`, "corrupt"],
+      [line({ revision, diagnostics: "none" }), "shape"],
+      [line({ revision, diagnostics: {} }), "shape"],
+      [line({ revision: "abc", diagnostics: [] }), "shape"],
+      [line({ revision: 7, diagnostics: [] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, code: "A11Y1" }] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, code: "WUI" }] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, nodeId: undefined }] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, part: 3 }] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, docs: "https://evil.example/x" }] }), "shape"],
+      [line({ revision, diagnostics: [{ ...entry, docs: "//evil.example/x" }] }), "shape"],
+      [line({ revision, diagnostics: ["WUI103"] }), "shape"],
+      [
+        `${line({ revision, diagnostics: [] })}\n${line({ revision, diagnostics: [] })}`,
+        "ambiguous",
+      ],
+    ];
+    for (const [json, reason] of cases) {
+      const read = handoffDiagnostics(copied(json));
+      expect(read, json).toMatchObject({ ok: false, reason });
+      expect(read.ok ? "" : read.detail, json).not.toBe("");
+    }
+    for (const value of [null, [], "x", 3])
+      expect(checkHandoff(value)).toMatchObject({ ok: false, reason: "shape" });
+  });
+
+  it("refuses too many entries, one too long, or a line past its limit", () => {
+    const many = Array.from({ length: MAX_HANDED_DIAGNOSTICS + 1 }, () => entry);
+    expect(checkHandoff({ revision, diagnostics: many })).toMatchObject({ reason: "too-large" });
+    const long = { ...entry, message: "x".repeat(MAX_DIAGNOSTIC_CHARS) };
+    expect(checkHandoff({ revision, diagnostics: [long] })).toMatchObject({ reason: "too-large" });
+    const huge = `{"revision":"${revision}","diagnostics":[],"pad":"${"x".repeat(MAX_HANDOFF_CHARS)}"}`;
+    expect(handoffDiagnostics(copied(huge))).toMatchObject({ reason: "too-large" });
   });
 });

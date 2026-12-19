@@ -64,9 +64,13 @@ export const SERVER_INSTRUCTIONS = [
   "Start with search_components or list_components, then get_component. Write the code, then run check_usage on it.",
   "Use design tokens (get_tokens), never raw colors or physical sides; get_diagnostic explains a WUI code; get_migration maps an old name to the new one.",
   "A Composer design is a JSON file: start_design makes one (blank or from a template), describe_design says what it may hold, read_design reads it, edit_design changes it with commands, export_design gives the code for a runtime.",
-  "To show a person a design, open_in_composer gives a link that opens it in the Composer; a Composer link a person gives you is read as `link` by read_design, or saved to a file with start_design.",
+  "To show a person a design, open_in_composer gives a link that opens it in the Composer; a Composer link a person gives you is read as `link` by read_design (with Copy for agent's text, also the accessibility diagnostics of what they see), or saved to a file with start_design.",
   "Offline docs are also resources: weiui://docs/index.",
 ].join(" ");
+
+/** Said by the tools that write a design: diagnostics go with it only while its revision is theirs. */
+const UNCHECKED =
+  "Accessibility diagnostics given with the design are written only while it keeps their revision (an edit drops them); for current ones, open_in_composer, have the person use Copy for agent, then read_design that.";
 
 /** Every answer names the published packages, never the internal units. */
 const text = (value: string) => ({ content: [{ type: "text" as const, text: publicText(value) }] });
@@ -303,12 +307,14 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     async ({ components }) => json(describeDesign(components ? { components } : {})),
   );
 
+  /** The Composer page open_in_composer links to; read_design makes diagnostics' docs whole on its site. */
+  const composer = options.composerUrl ?? COMPOSER_URL;
   server.registerTool(
     "read_design",
     {
       title: "Read a design",
       description:
-        "A Composer design, or one node of it with `depth` levels under it, and its revision. Call it before edit_design: the revision is what an edit names as `base`. `cut` lists the nodes whose children were left out; read them by their own id.",
+        "A Composer design, or one node of it with `depth` levels under it, and its revision. Call it before edit_design: the revision is what an edit names as `base`. `cut` lists the nodes whose children were left out; read them by their own id. `diagnostics`: the accessibility problems the Composer found as drawn ({ code, nodeId, message, fix, docs }; [] none), when Copy for agent's text or the file carries them for this revision (part of it read: its nodes' only, `diagnosticsTotal` all); otherwise null, and `note` says why.",
       inputSchema: {
         ...source,
         id: z.string().optional().describe("A node id. The root when left out."),
@@ -321,7 +327,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       },
       annotations: readOnly,
     },
-    async (input) => json(await readDesign(input, access)),
+    async (input) => json(await readDesign(input, access, composer)),
   );
 
   server.registerTool(
@@ -332,7 +338,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         access.files
           ? "With `file` the file is written and the answer holds the new revision and what changed; a file that does not exist is made."
           : "The answer holds the new document, its revision and what changed; nothing is stored here."
-      }`,
+      } ${UNCHECKED}`,
       inputSchema: {
         ...source,
         commands: z
@@ -365,7 +371,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
         access.files
           ? "With `file` the design file is written there; a file that exists is never overwritten."
           : "The answer holds the design file and its revision; nothing is stored here."
-      }`,
+      } ${UNCHECKED}`,
       inputSchema: {
         file: source.file,
         template: z
@@ -403,7 +409,6 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     async (input) => json(await exportDesign(input, access)),
   );
 
-  const composer = options.composerUrl ?? COMPOSER_URL;
   server.registerTool(
     "open_in_composer",
     {

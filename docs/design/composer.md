@@ -431,3 +431,15 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 这个分支多出的事实登记进了流水线（子代理，Sonnet，28 次调用、9.9 万）：`CROSS_READS` 加引擎的 build（未声明地读 `packages/elements/scripts/**` 与 `scripts/baselines/api/**`），`turbo.json` 加对应的 `@weiui/composer-engine#build`，`check:fixtures` 的 `builtFrom` 加引擎。引擎的 build 不写回自己的 `src`（不带 `--write` 时只比对生成物，不一致就失败），所以输出只有 `dist/**`。脚本测试里“改一个运行时组件的源码影响谁”的期望改成这个分支的事实：文档站声明依赖 `@weiui/vue`（四端预览），所以也受影响。
 - `check:changed --plan` 试算：改引擎源码、改 Elements 的 `markup.ts`、改 GenUI 的 `profiles.ts`，算出的范围都符合预期。只改画布也会带出 CLI 的构建与测试、MCP 的测试和发布包的检查——主会话登记了这两个包读 `apps/docs/src/**`（生成注册表用），登记偏宽；没有改，转告主会话。
 - 合并后跑了的：整仓构建 15 项（新的 `turbo.json` 下再跑一遍，10 项命中缓存）；接口、包内容（146 个子路径）、规范、边界、体积（157 项）、摇树（24 项）通过；仓库脚本的测试 44 条通过；Biome `Checked 3163 files`、无 `Found`；豁免 25；GenUI 345、引擎 834、MCP 210、CLI 55、**文档站 448 条全过**（上一步红着的 `schema.json` 那条转绿）；五处类型检查 0 错；`check:fixtures` 全绿。**此刻没有已知红着的测试。** 没跑：浏览器测试（合入的 Core 改动影响浮层关闭后的焦点；本分支端到端里浮层相关的文件下一批会跑到）、组件包与 Core 自己的测试、`check:generated`（没动蓝图和生成器）。
+
+### 代理读到画布的诊断；MCP 原子写（2026-12-19）
+
+- 子代理：1 个 Opus（两轮共 98 次调用、17.2 万），只动引擎、MCP、CLI 的一句工具说明。
+- 引擎 `share.ts`：`checkHandoff(value)` 校验 `{ revision, diagnostics: [...] | null }`（修订号 16 位十六进制；每条六个字段都是文字，码是 `WUI` 加数字，`docs` 是站内路径；上限 2000 条、单条 1000 字符、整段 100 万字符），`handoffDiagnostics(text)` 从“复制给智能体”的整段文字里取那一行。读不出时给原因（`absent` / `ambiguous` / `corrupt` / `shape` / `too-large`），不抛错。`file.ts`：设计文件多一个可选的 `diagnostics`，坏了当作没带、不拒绝设计；`designFile` / `designJson` 多一个可选参数。
+- MCP：`read_design` 返回 `diagnostics`（规则见路线图），`fix` 取自 `diagnostics-table.ts`、不另抄；`start_design` / `edit_design` 写出的设计只在修订号没变时带着诊断——“诊断成不成立只看修订号”这一条规则管读也管写。`tools/write-file.ts` 的 `writeAtomic`：同目录临时文件（名字带进程号和随机数，`wx` 打开）→ 写完 → `fsync` → `rename`；`EPERM` / `EBUSY` / `EACCES` 从 25 ms 起翻倍重试、总共不超过 1 秒；失败时删临时文件，返回 `path: "file"` 的结构化拒绝。目录本身不 `fsync`（Windows 上做不到）。交稿后我改了一行：写入用 `writeFileSync(handle, …)`，它会一直写到全部写完。
+- 工具说明：`read_design` 加长 222 字符，`edit_design` / `start_design` 各一句。每次不带诊断的 `read_design` 返回会多一句 `note`（约 30 个 token），换来代理知道怎么拿到诊断。
+- 对照项目目标：(a) 代理拿到结构化清单、能按修订号核对自己看的是不是这一版、每条有怎么修；(b) `pnpm check:changed` 只跑了受影响的 14 步；(c) 码与修法来自已有的码表，判定来自 Core 的 `inspect`，修订号用引擎的 `revisionOf`。
+- 跑了的（`pnpm check:changed`，5 分 28 秒，全部通过）：lint、豁免计数、边界、构建（15 项，10 项缓存）、包内容、接口、体积、摇树、类型检查、测试（引擎 844、MCP 225、CLI 55、文档站、发布包）、评测自检、SSR、`check:fixtures`、`check:agents`。基线没有变化（引擎没有接口基线，MCP 的导出名没变、体积仍在上限内）。没跑：规范、生成物、命名一致性、脚本测试、运行时对等、令牌对比度（它们读的东西没变）；浏览器测试与文档站端到端（没有受影响的）。
+- 给“文件夹同步”的约定：工作台写 `designJson(design, { revision: revisionOf(doc), diagnostics })`，只在拿到这个修订的诊断后带上，否则不带；读到的文件修订号变了且没有 `diagnostics`，重新画、重新查、再写回。
+- 遗留：码表里的 `fix` 是按写代码的口吻写的（如“加 `aria-label`”），不是“在 Composer 里填哪个属性”。
+

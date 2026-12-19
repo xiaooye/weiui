@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -7,6 +7,7 @@ import {
   createDocument,
   type Document,
   decodeShare,
+  designFile,
   designJson,
   encodeShare,
   exportJson,
@@ -45,6 +46,8 @@ interface Answer {
   readonly theme?: unknown;
   readonly templates?: readonly { readonly name: string }[];
   readonly nodes?: readonly { readonly id: string }[];
+  readonly diagnostics?: readonly Record<string, unknown>[] | null;
+  readonly diagnosticsTotal?: number;
   readonly issues?: readonly {
     readonly code?: string;
     readonly message?: string;
@@ -928,5 +931,200 @@ describe("Composer links", () => {
   it("describe_design says how a design travels to and from the Composer", async () => {
     const { answer } = await call(open, "describe_design");
     expect(answer.links).toContain("open_in_composer");
+  });
+
+  describe("accessibility diagnostics", () => {
+    const revision = revisionOf(design.document);
+    const named = {
+      code: "WUI103",
+      nodeId: "close",
+      component: "Button",
+      part: "root",
+      message: "The button has no accessible name. Give it text or a label.",
+      docs: "/docs/diagnostics#wui103",
+    };
+    const unknown = { ...named, code: "WUI999", docs: "/zh/docs/diagnostics#wui999" };
+    /** Copy for agent's text, as the Composer's English note writes it, around `json`. */
+    const copied = async (json: string) =>
+      `A WeiUI Composer design, “${design.name}”, revision ${revision}. Its accessibility diagnostics as drawn (WeiUI Core's inspect; an empty list: checked, nothing found; null: not checked), as JSON:\n${json}\nRead it with the WeiUI MCP tool read_design, passing the link below as \`link\`. The design is inside the link itself:\n${await linkOf(designJson(design))}`;
+    const line = (list: unknown, of = revision) =>
+      JSON.stringify({ revision: of, diagnostics: list });
+
+    it("gives the list of this revision, docs made whole on the Composer's site, the table's fix", async () => {
+      const { answer, error } = await call(open, "read_design", {
+        link: await copied(line([named, unknown])),
+      });
+      expect(error).toBe(false);
+      expect(answer.revision).toBe(revision);
+      expect(answer.note).toBeUndefined();
+      expect(answer.diagnostics).toEqual([
+        {
+          ...named,
+          docs: "http://localhost:3000/docs/diagnostics#wui103",
+          fix: expect.stringContaining("aria-label"),
+        },
+        { ...unknown, docs: "http://localhost:3000/zh/docs/diagnostics#wui999" },
+      ]);
+      const published = await call(files, "read_design", { link: await copied(line([named])) });
+      expect(published.answer.diagnostics?.[0]?.docs).toBe(
+        "https://ui.wei-dev.com/docs/diagnostics#wui103",
+      );
+      const none = await call(open, "read_design", { link: await copied(line([])) });
+      expect(none.answer.diagnostics).toEqual([]);
+      expect(none.answer.note).toBeUndefined();
+    });
+
+    it("gives null for another revision's list, saying so and what to do", async () => {
+      const { answer, error } = await call(open, "read_design", {
+        link: await copied(line([named], "0123456789abcdef")),
+      });
+      expect(error).toBe(false);
+      expect(answer.diagnostics).toBeNull();
+      expect(answer.note).toContain("0123456789abcdef");
+      expect(answer.note).toContain("no longer hold");
+      expect(answer.note).toContain("open_in_composer");
+      expect(answer.note).toContain("Copy for agent");
+    });
+
+    it("gives null when the Composer did not check, none were given, or the line is broken", async () => {
+      const cases: [string, string][] = [
+        [await copied(line(null)), "did not check"],
+        [await linkOf(designJson(design)), "only once the Composer draws"],
+        [await copied(`{"revision":"${revision}","diagnostics":[`), "were not read (The line"],
+        [await copied(line([{ ...named, code: "nope" }])), "is not a WUI code"],
+      ];
+      for (const [link, says] of cases) {
+        const { answer, error } = await call(open, "read_design", { link });
+        expect(error, says).toBe(false);
+        expect(answer.ok, says).toBe(true);
+        expect(answer.diagnostics, says).toBeNull();
+        expect(answer.note, says).toContain(says);
+        expect(answer.note, says).toContain("read_design");
+      }
+    });
+
+    it("reads them from a design file, and keeps the design when the field is broken", async () => {
+      const path = join(dir, "checked.json");
+      writeFileSync(path, designJson(design, { revision, diagnostics: [named] }));
+      const read = await call(files, "read_design", { file: path });
+      expect(read.answer.diagnostics).toMatchObject([{ code: "WUI103", nodeId: "close" }]);
+      const broken = join(dir, "broken.json");
+      writeFileSync(broken, JSON.stringify({ ...designFile(design), diagnostics: { revision } }));
+      const kept = await call(files, "read_design", { file: broken });
+      expect(kept.error).toBe(false);
+      expect(kept.answer.name).toBe(design.name);
+      expect(kept.answer.diagnostics).toBeNull();
+      expect(kept.answer.note).toContain("were not read");
+    });
+
+    it("edit_design writes a file without them once the document changed", async () => {
+      const path = join(dir, "checked.json");
+      writeFileSync(path, designJson(design, { revision, diagnostics: [named] }));
+      const edited = await call(files, "edit_design", {
+        file: path,
+        base: revision,
+        commands: [insert("Divider", 0, "rule")],
+      });
+      expect(edited.error).toBe(false);
+      expect(edited.answer.diagnostics).toBeUndefined();
+      expect("diagnostics" in JSON.parse(readFileSync(path, "utf8"))).toBe(false);
+      const after = await call(files, "read_design", { file: path });
+      expect(after.answer.diagnostics).toBeNull();
+      expect(after.answer.note).toContain("only once the Composer draws");
+    });
+
+    it("start_design keeps them in the file and the answer while the revision is theirs", async () => {
+      const handoff = { revision, diagnostics: [named] };
+      const saved = join(dir, "saved.json");
+      const started = await call(files, "start_design", {
+        link: await copied(line([named])),
+        file: saved,
+        name: "Renamed",
+      });
+      expect(started.error).toBe(false);
+      expect(started.answer.diagnostics).toBeUndefined();
+      expect(readFileSync(saved, "utf8")).toBe(designJson({ ...design, name: "Renamed" }, handoff));
+      const read = await call(files, "read_design", { file: saved });
+      expect(read.answer.diagnostics).toMatchObject([{ code: "WUI103", nodeId: "close" }]);
+      const answered = await call(open, "start_design", { link: await copied(line(null)) });
+      expect(answered.answer.document).toMatchObject({
+        diagnostics: { revision, diagnostics: null },
+      });
+      for (const [given, file] of [
+        [line([named], "0123456789abcdef"), "other.json"],
+        [`{"revision":"${revision}","diagnostics":[`, "broken.json"],
+        ["", "none.json"],
+      ] as const) {
+        const path = join(dir, file);
+        const result = await call(files, "start_design", { link: await copied(given), file: path });
+        expect(result.error, file).toBe(false);
+        expect(readFileSync(path, "utf8"), file).toBe(designJson(design));
+      }
+    });
+
+    it("reading part of the design gives only its nodes' diagnostics, and how many in all", async () => {
+      const document = {
+        ...createDocument("en", "blank"),
+        nodes: [
+          { id: "root", component: "Stack", children: ["a", "b"] },
+          { id: "a", component: "Stack", children: ["a1"] },
+          { id: "a1", component: "Button", children: "Go" },
+          { id: "b", component: "Button", children: "Stop" },
+        ],
+      } as Document;
+      const of = revisionOf(document);
+      const list = ["a", "a1", "b"].map((nodeId) => ({ ...named, nodeId }));
+      const path = join(dir, "parts.json");
+      writeFileSync(
+        path,
+        designJson({ name: "Parts", document }, { revision: of, diagnostics: list }),
+      );
+      const ids = (answer: Answer) => answer.diagnostics?.map((each) => each.nodeId);
+      const whole = await call(files, "read_design", { file: path });
+      expect(ids(whole.answer)).toEqual(["a", "a1", "b"]);
+      expect(whole.answer.diagnosticsTotal).toBeUndefined();
+      const branch = await call(files, "read_design", { file: path, id: "a" });
+      expect(ids(branch.answer)).toEqual(["a", "a1"]);
+      expect(branch.answer.diagnosticsTotal).toBe(3);
+      const cut = await call(files, "read_design", { file: path, id: "a", depth: 0 });
+      expect(cut.answer.cut).toEqual(["a"]);
+      expect(ids(cut.answer)).toEqual(["a"]);
+      expect(cut.answer.diagnosticsTotal).toBe(3);
+      const top = await call(files, "read_design", { file: path, depth: 0 });
+      expect(ids(top.answer)).toEqual([]);
+      expect(top.answer.diagnosticsTotal).toBe(3);
+      const leaf = await call(files, "read_design", { file: path, id: "b" });
+      expect(ids(leaf.answer)).toEqual(["b"]);
+      expect(leaf.answer.diagnosticsTotal).toBe(3);
+    });
+
+    it("the writing tools' descriptions say how to get them again", async () => {
+      const { tools } = await files.listTools();
+      for (const name of ["edit_design", "start_design"])
+        expect(tools.find((tool) => tool.name === name)?.description, name).toContain(
+          "Copy for agent, then read_design",
+        );
+      expect(tools.find((tool) => tool.name === "read_design")?.description).toContain(
+        "`diagnostics`",
+      );
+    });
+  });
+
+  it("refuses to write into a folder that does not exist, as a tool refusal, making nothing", async () => {
+    const path = join(dir, "missing", "page.json");
+    for (const [tool, args] of [
+      ["edit_design", { file: path, commands: [insert("Divider", 0, "rule")] }],
+      ["start_design", { file: path }],
+    ] as const) {
+      const { answer, error } = await call(files, tool, args);
+      expect(error, tool).toBe(true);
+      expect(answer.ok, tool).toBe(false);
+      expect(answer.issues?.[0], tool).toMatchObject({
+        path: "file",
+        message: expect.stringContaining("ENOENT"),
+        hint: expect.stringContaining("folder does not exist"),
+      });
+    }
+    expect(readdirSync(dir)).toEqual([]);
   });
 });

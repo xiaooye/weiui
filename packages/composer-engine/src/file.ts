@@ -1,6 +1,12 @@
 import { canonicalJson } from "@weiui/genui";
 import { rules } from "./catalog.js";
 import { checkDocument, type Document, type Issue } from "./document.js";
+import {
+  checkHandoff,
+  type DiagnosticsHandoff,
+  type HandoffRead,
+  MAX_HANDOFF_CHARS,
+} from "./share.js";
 
 /*
  * A saved design: the GenUI document and what it does not hold, its name and its theme. GenUI's
@@ -24,13 +30,18 @@ export interface Design {
   readonly theme?: DesignTheme;
   readonly document: Document;
 }
-/** A design file as JSON: `{ format, version, name, theme?, document }`. */
+/**
+ * A design file as JSON: `{ format, version, name, theme?, document, diagnostics? }`.
+ * `diagnostics` is what the Composer found as drawn, for the revision it names: a writer that
+ * changes the document leaves it out, since it no longer holds.
+ */
 export interface DesignFile {
   readonly format: typeof DESIGN_FORMAT;
   readonly version: number;
   readonly name: string;
   readonly theme?: DesignTheme;
   readonly document: Document;
+  readonly diagnostics?: DiagnosticsHandoff;
 }
 
 /** Turns a file of version `index + 1` into version `index + 2`; it never sees a file it did not get. */
@@ -42,7 +53,7 @@ export const DESIGN_VERSION = MIGRATIONS.length + 1;
 
 const DENSITIES = ["compact", "comfortable", "spacious"];
 const FONTS = ["sans", "mono", "display"];
-const FILE_KEYS = ["format", "version", "name", "theme", "document"];
+const FILE_KEYS = ["format", "version", "name", "theme", "document", "diagnostics"];
 const THEME_KEYS = ["brand", "neutral", "radius", "density", "fonts"];
 const MAX_NAME = 120;
 /** What the wrapper may add to a document's own limit: a name and a theme. */
@@ -114,6 +125,11 @@ export interface DesignCheck {
   issues: Issue[];
   /** Read from a bare GenUI document rather than a design file. */
   bare?: boolean;
+  /**
+   * The file's `diagnostics`, when it has the key: read, or why not. A broken one never refuses
+   * the design; it is as good as none.
+   */
+  diagnostics?: HandoffRead;
 }
 
 /**
@@ -189,6 +205,7 @@ export function checkDesign(
       document: checked.doc,
     },
     issues,
+    ...("diagnostics" in file ? { diagnostics: checkHandoff(file.diagnostics) } : {}),
   };
 }
 
@@ -198,12 +215,10 @@ export function parseDesign(
   options: { name?: string; migrations?: readonly Migration[] } = {},
 ): DesignCheck {
   const limit = rules.limits.maxDocumentChars + ENVELOPE_CHARS;
-  if (source.length > limit)
-    return {
-      issues: [
-        problem("", `The text is longer than ${limit} characters.`, "Give a smaller design."),
-      ],
-    };
+  const tooLong = (): DesignCheck => ({
+    issues: [problem("", `The text is longer than ${limit} characters.`, "Give a smaller design.")],
+  });
+  if (source.length > limit + MAX_HANDOFF_CHARS) return tooLong();
   let raw: unknown;
   try {
     raw = JSON.parse(source);
@@ -218,21 +233,30 @@ export function parseDesign(
       ],
     };
   }
+  // The diagnostics a file carries have their own limit; the rest is held to the design's. Their
+  // compact length is taken off, never more than the text spent on them.
+  const carried =
+    isRecord(raw) && "diagnostics" in raw ? JSON.stringify(raw.diagnostics).length : 0;
+  if (source.length - carried > limit) return tooLong();
   return checkDesign(raw, options);
 }
 
-/** The file a design is saved as, at this engine's version. */
-export function designFile(design: Design): DesignFile {
+/**
+ * The file a design is saved as, at this engine's version; with `diagnostics` only when they are
+ * given, which should be of this very document (`revisionOf`).
+ */
+export function designFile(design: Design, diagnostics?: DiagnosticsHandoff): DesignFile {
   return {
     format: DESIGN_FORMAT,
     version: DESIGN_VERSION,
     name: design.name,
     ...(design.theme ? { theme: design.theme } : {}),
     document: JSON.parse(canonicalJson(design.document)) as Document,
+    ...(diagnostics ? { diagnostics } : {}),
   };
 }
 
 /** The design file as text: its keys in a fixed order, the document canonical. */
-export function designJson(design: Design): string {
-  return `${JSON.stringify(designFile(design), null, 2)}\n`;
+export function designJson(design: Design, diagnostics?: DiagnosticsHandoff): string {
+  return `${JSON.stringify(designFile(design, diagnostics), null, 2)}\n`;
 }

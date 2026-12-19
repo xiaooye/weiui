@@ -73,7 +73,18 @@ itself is in the fragment, which a browser sends to no server. `open_in_composer
 refused with `reason: "too-large"` and the advice to import the file). The person hands a design
 back with **Copy for agent** in the Composer's Design menu; pass that link as `link` to
 `read_design`, `edit_design` or `export_design`, or to `start_design` with a `file` to save it. A
-link is untrusted: its length and what it unpacks to are capped, and nothing is fetched. Links
+link is untrusted: its length and what it unpacks to are capped, and nothing is fetched.
+
+Copy for agent's text also carries, on a line of its own, the accessibility diagnostics Core's
+`inspect` found on the design as the Composer drew it, with the revision they are of. `read_design`
+answers them as `diagnostics` (each with the fix from `get_diagnostic`'s table and a whole `docs`
+address) only when that revision is the document's; otherwise `diagnostics` is `null` and `note`
+says why. A design file may carry the same `{ revision, diagnostics }` as `diagnostics`; a broken
+one is read as none, never as a broken design. Read with `id` or `depth`, only the problems of the
+nodes answered are given, and `diagnosticsTotal` counts the design's. `edit_design` and
+`start_design` write the diagnostics given only while the document keeps their revision (an edit
+drops them): for the new revision's, `open_in_composer`, Copy for agent, then `read_design`. Files are written whole: a temporary file beside the target, flushed, then
+renamed over it. Links
 point at the published Composer; set `WEIUI_COMPOSER_URL` (or pass `base`) for a local docs server,
 such as `http://localhost:3000/composer`.
 

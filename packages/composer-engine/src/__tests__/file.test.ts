@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { rules } from "../catalog.js";
 import { createDocument, revisionOf } from "../document.js";
 import {
   checkDesign,
@@ -172,5 +173,71 @@ describe("checkTheme", () => {
     expect(checkDesign({ ...designFile(design), theme: { brand: 3 } }).issues[0]?.path).toBe(
       "theme.brand",
     );
+  });
+});
+
+describe("diagnostics in a design file", () => {
+  const revision = revisionOf(doc);
+  const entry = {
+    code: "WUI104",
+    nodeId: "email",
+    component: "Input",
+    part: "root",
+    message: "The input has no label. Give it one.",
+    docs: "/zh/docs/diagnostics#wui104",
+  };
+
+  it("writes them last, only when given, and reads them back", () => {
+    expect("diagnostics" in designFile(design)).toBe(false);
+    const handoff = { revision, diagnostics: [entry] };
+    const text = designJson(design, handoff);
+    expect(Object.keys(JSON.parse(text)).at(-1)).toBe("diagnostics");
+    const read = parseDesign(text);
+    expect(read.issues).toEqual([]);
+    expect(read.design).toEqual(design);
+    expect(read.diagnostics).toEqual({ ok: true, handoff });
+  });
+
+  it("reads a file without them as before, with no diagnostics key", () => {
+    const read = parseDesign(designJson(design));
+    expect(read.design).toEqual(design);
+    expect("diagnostics" in read).toBe(false);
+  });
+
+  it("keeps the design when the field is broken, saying why it was not read", () => {
+    for (const diagnostics of [
+      "none",
+      null,
+      { revision, diagnostics: "x" },
+      { revision, diagnostics: [{ ...entry, code: "E1" }] },
+    ]) {
+      const read = checkDesign({ ...designFile(design), diagnostics });
+      expect(read.design, JSON.stringify(diagnostics)).toEqual(design);
+      expect(read.issues).toEqual([]);
+      expect(read.diagnostics).toMatchObject({ ok: false, reason: "shape" });
+    }
+  });
+
+  it("holds the design to its own limit, the diagnostics to theirs", () => {
+    const limit = rules.limits.maxDocumentChars;
+    /** The design file's text with `spaces` more white space before its last brace. */
+    const padded = (spaces: number, diagnostics?: unknown) => {
+      const text = JSON.stringify({ ...designFile(design), diagnostics });
+      return `${text.slice(0, -1)}${" ".repeat(spaces)}}`;
+    };
+    const many = Array.from({ length: 1500 }, (_, index) => ({ ...entry, nodeId: `n${index}` }));
+    const near = padded(limit - 2000, { revision, diagnostics: many });
+    expect(near.length).toBeGreaterThan(limit + 100_000);
+    const read = parseDesign(near);
+    expect(read.design).toEqual(design);
+    expect(read.diagnostics).toMatchObject({ ok: true, handoff: { diagnostics: many } });
+    for (const over of [padded(limit + 5000), padded(limit + 5000, { revision, diagnostics: [] })])
+      expect(parseDesign(over).issues[0]?.message).toMatch(/longer than/);
+  });
+
+  it("still refuses a key a design file does not have", () => {
+    const read = checkDesign({ ...designFile(design), diagnostic: [] });
+    expect(read.design).toBeUndefined();
+    expect(read.issues[0]).toMatchObject({ path: "diagnostic" });
   });
 });
