@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated 06f41bcb24a415ab
+// @generated 784242820575695c
 import type { DrawerSide } from "@weiui/core";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -15,6 +15,11 @@ export interface DrawerProps {
   open?: boolean;
   /** The open at first, while it holds its own state. */
   defaultOpen?: boolean;
+  /**
+   * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus
+   * in it.
+   */
+  modal?: boolean;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
   /** The content. */

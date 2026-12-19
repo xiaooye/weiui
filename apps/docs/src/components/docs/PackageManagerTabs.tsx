@@ -15,6 +15,7 @@ import {
 } from "@weiui/react";
 import { useEffect, useRef, useState } from "react";
 import { useMessages } from "../../i18n/client";
+import { readStorage, writeStorage } from "../../lib/safe-storage";
 import { useScrollFocus } from "../../lib/use-scroll-focus";
 
 interface Props {
@@ -36,12 +37,13 @@ export function PackageManagerTabs({ command }: Props) {
   const messages = useMessages();
 
   useEffect(() => {
-    const stored = localStorage.getItem("wui-pm") as ManagerId | null;
-    if (stored && MANAGERS.some((m) => m.id === stored)) setActive(stored);
+    const stored = readStorage("wui-pm");
+    const known = MANAGERS.find((m) => m.id === stored);
+    if (known) setActive(known.id);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("wui-pm", active);
+    writeStorage("wui-pm", active);
   }, [active]);
 
   // biome-ignore lint/style/noNonNullAssertion: baseline 2026-12-16: was here before the linter; settle it when this code is next reworked

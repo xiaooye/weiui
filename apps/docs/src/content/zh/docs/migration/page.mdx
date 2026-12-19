@@ -306,7 +306,7 @@ const theme = createTheme({
 
 - MUI 许多控件的 `onChange` 返回 `(event, value)`——WeiUI 对 Select（`onValueChange`）、Tabs（`onValueChange`）这类控件只返回 `value`。基于原生 `<input>` 的控件（Input、Checkbox、Switch、Textarea）仍然带着事件触发，所以你读取的是 `e.target.value` / `e.target.checked`。
 - MUI 的 `<FormControl>` / `<InputLabel>` / `<FormHelperText>` 对应 WeiUI 的一个 `<Field>`，配上 `<FieldLabel>` 和 `<FieldDescription>`。不需要 provider。
-- MUI 的 `Grid xs={6} md={4}` 变成 WeiUI 的 `<Grid columns={3}>`（或者用 `columns="repeat(auto-fit, minmax(12rem, 1fr))"` 随视口重排）——子元素会自动撑满。
+- MUI 的 `Grid xs={6} md={4}` 变成 WeiUI 的 `<Grid columns={3}>`（或者用 `templateColumns="repeat(auto-fit, minmax(12rem, 1fr))"` 随视口重排）——子元素会自动撑满。
 
 ### 代码片段对照（MUI 到 WeiUI）
 

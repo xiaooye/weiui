@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4536c3255a32ba49
+// @generated 0c62a93945362c70
 import { dialogStrings } from "@weiui/core";
 import { createDialogController } from "@weiui/core/controllers";
 import { ask } from "./runtime/asks.js";
@@ -194,6 +194,7 @@ const family: Family = {
   ctl: (x: X) =>
     createDialogController({
       modal: () => x.p("modal"),
+      outsideInteraction: "reported",
       id: x.s.id(),
       open: () => ov(x.s, "open"),
       defaultOpen: x.p("defaultOpen"),

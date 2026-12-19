@@ -256,6 +256,64 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
       </DialogContent>
     </Dialog>
   `),
+  "dialog-in-container": fixture(`
+    <section aria-label="Preview" id="preview"></section>
+    <div id="page">
+      <Dialog defaultOpen>
+        <DialogTrigger>Edit profile</DialogTrigger>
+        <DialogContent to="#preview">
+          <DialogTitle>Edit profile</DialogTitle>
+          <DialogClose>Cancel</DialogClose>
+        </DialogContent>
+      </Dialog>
+    </div>
+  `),
+  "overlays-not-modal": fixture(
+    `
+    <button type="button" style="margin-block-start: 70vh" @click="presses++">Behind</button>
+    <div role="status">Behind pressed: {{ presses }}</div>
+    <Drawer :modal="false">
+      <DrawerTrigger>Filters</DrawerTrigger>
+      <DrawerContent aria-label="Filters">
+        <DrawerClose>Close</DrawerClose>
+      </DrawerContent>
+    </Drawer>
+    <Dialog :modal="false">
+      <DialogTrigger>Profile</DialogTrigger>
+      <DialogContent aria-label="Profile">
+        <DialogClose>Close</DialogClose>
+      </DialogContent>
+    </Dialog>
+    <CommandPalette label="Commands" :modal="false" :items="commands" />
+  `,
+    () => ({ presses: ref(0), commands: [{ id: "new", label: "New file" }] }),
+  ),
+  "overlays-interact-outside": fixture(
+    `
+    <label><input type="checkbox" v-model="keep" /> Keep open</label>
+    <button type="button" style="margin-block-start: 70vh">Elsewhere</button>
+    <div role="status">Outside presses: {{ presses }}</div>
+    <Menu>
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent @interact-outside="asked">
+        <MenuItem>Copy</MenuItem>
+      </MenuContent>
+    </Menu>
+    <CommandPalette label="Commands" :items="commands" @interact-outside="asked" />
+    <SpeedDial label="Quick actions" @interact-outside="asked">
+      <SpeedDialAction label="Share">S</SpeedDialAction>
+    </SpeedDial>
+  `,
+    () => {
+      const keep = ref(false);
+      const presses = ref(0);
+      const asked = (event: MouseEvent) => {
+        presses.value += 1;
+        if (keep.value) event.preventDefault();
+      };
+      return { keep, presses, asked, commands: [{ id: "new", label: "New file" }] };
+    },
+  ),
   "popover-open-initially": fixture(`
     <Popover defaultOpen>
       <PopoverTrigger>Settings</PopoverTrigger>

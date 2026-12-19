@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated acd7c3ad80eba10c
+// @generated eb5f51e808e8c255
 "use client";
 import type { DialogController } from "@weiui/core";
 import {
@@ -21,7 +21,7 @@ import { askOnEscape } from "../../headless/utils/ask-on-escape";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { PopupPortal } from "../../headless/utils/popup-portal";
+import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 
@@ -172,21 +172,18 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
     const root = requireRoot(useContext(DialogContext), "Dialog", "DialogContent");
     const controller = root.controller;
     const contentRef = useRef<HTMLDialogElement>(null);
-    const overlay = useOutsidePress(
-      [contentRef],
-      controller,
-      controller.isOpen(),
-      onInteractOutside,
-    );
-    useFocusMoves(controller.isOpen(), contentRef);
+    const portalTarget = usePortalTarget(to, inline);
+    const shown = controller.isOpen() && portalTarget !== undefined;
+    const overlay = useOutsidePress([contentRef], controller, shown, onInteractOutside);
+    useFocusMoves(shown, contentRef);
     const overlayRef = useRef<HTMLDivElement>(null);
-    const { native } = useUnanchoredLayer(contentRef, controller.isOpen(), {
+    const { native } = useUnanchoredLayer(contentRef, shown, {
       modal: controller.isModal(),
       lockScroll: controller.isModal(),
       onDismiss: () => controller.close(),
       backdrop: overlayRef,
     });
-    useFocusTrap(contentRef, controller.isOpen() && controller.isModal());
+    useFocusTrap(contentRef, shown && controller.isModal());
     const setRef = useMemo(() => mergeRefs<HTMLDialogElement>(ref, contentRef), [ref]);
     const nameRef = useOverlayNameRef<HTMLDialogElement>("Dialog", "DialogTitle", setRef);
     const content = <OverlayContext.Provider value={overlay}>{children}</OverlayContext.Provider>;
@@ -199,8 +196,8 @@ export const DialogContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-dialog__content", dialogContentVariants.size[size], className),
     } as const;
     return (
-      <PopupPortal layer={{ native, container: null }}>
-        {native ? null : (
+      <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
+        {native || !controller.isModal() ? null : (
           <div
             ref={overlayRef}
             {...domProps(controller.getOverlayProps())}

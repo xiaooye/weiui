@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c1b6e9d4b07ec05f -->
+<!-- @generated 66426cf9830baa76 -->
 <!--
 @component
 The dial: its trigger, then its menu of the actions in its default slot.
@@ -8,6 +8,7 @@ The dial: its trigger, then its menu of the actions in its default slot.
 import { createSpeedDialController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
+import { useOutsidePress } from "../../binding/page.svelte.ts";
 import { SpeedDialContext } from "./context.ts";
 import SpeedDialMenu from "./SpeedDialMenu.svelte";
 import { type SpeedDialProps } from "./types.ts";
@@ -20,6 +21,7 @@ let {
   direction = "up",
   trigger = "click",
   closeDelay = 200,
+  onInteractOutside,
   onOpenChange,
   icon,
   children,
@@ -28,8 +30,8 @@ let {
 }: SpeedDialProps = $props();
 const env = useConfig();
 const generatedId = $props.id();
-let rootElement: HTMLElement | null = $state(null);
 let triggerElement: HTMLElement | null = $state(null);
+let rootElement: HTMLElement | null = $state(null);
 const openModel = ownerModel(
   () => open,
   (next) => (open = next),
@@ -56,12 +58,6 @@ const binding = bindController(
 );
 SpeedDialContext.set(
   share(binding, {
-    get rootElement() {
-      return rootElement;
-    },
-    set rootElement(element: HTMLElement | null) {
-      rootElement = element;
-    },
     get triggerElement() {
       return triggerElement;
     },
@@ -72,6 +68,12 @@ SpeedDialContext.set(
       return direction;
     },
   }),
+);
+useOutsidePress(
+  () => [rootElement],
+  binding.controller,
+  () => binding.controller.isOpen(),
+  () => onInteractOutside,
 );
 </script>
 

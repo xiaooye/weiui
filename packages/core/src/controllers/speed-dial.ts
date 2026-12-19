@@ -23,6 +23,7 @@ import {
   keyIs,
   type Live,
   live,
+  ownerPrevented,
   pageTimers,
   prevent,
 } from "./shared";
@@ -68,8 +69,11 @@ export interface SpeedDialController extends Controller<SpeedDialState> {
   syncOpen(open: boolean): void;
   /** Whether the dial is open: the owner's value, when it holds one. */
   isOpen(): boolean;
-  /** A press outside the dial, as the runtime detects it (it alone can tell): it closes. */
-  interactOutside(event?: WeiUIEvent): void;
+  /**
+   * A press outside the dial, as the runtime detects it (it alone can tell). `onInteractOutside`
+   * is asked first; unless it prevents `event`, the dial closes.
+   */
+  interactOutside(event?: WeiUIEvent, onInteractOutside?: (event: WeiUIEvent) => void): void;
   /** Calls off a waiting close, as for a runtime about to unmount the dial. */
   cancelPending(): void;
   /**
@@ -175,8 +179,9 @@ export function createSpeedDialController(options: SpeedDialOptions): SpeedDialC
     toggle: () => setOpen(!isOpen()),
     syncOpen: base.syncOpen,
     isOpen,
-    interactOutside: () => {
-      if (isOpen()) setOpen(false);
+    interactOutside: (event = {}, onInteractOutside) => {
+      if (!isOpen() || ownerPrevented(event, onInteractOutside)) return;
+      setOpen(false);
     },
     cancelPending,
     menuShown: (menu) => {

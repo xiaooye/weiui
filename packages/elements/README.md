@@ -828,8 +828,8 @@ walks.
 
 - The element holds CommandPalette's own `<dialog>`, which the consumer writes inside it.
 - Written by the element as needed: `<div class="wui-command__input-wrapper">`, `<span class="wui-command__icon">`, `<input data-part="input" class="wui-command__input">`, `<div data-part="list" class="wui-command__list">`, `<div class="wui-command-palette__loading">`, `<span>`, `<span class="wui-command-palette__loading-label">`.
-- Attributes: `loading`, `label`, `placeholder`, `empty-text`, `loading-label`, `to`, `inline`, `open`.
-- Events: `open-change`.
+- Attributes: `loading`, `label`, `modal`, `placeholder`, `empty-text`, `loading-label`, `to`, `inline`, `open`.
+- Events: `open-change`, `interact-outside`.
 
 ```html
 <wui-command-palette id="commands" label="Commands">
@@ -895,7 +895,7 @@ walks.
 - DrawerHeader: `data-part="header"` on a `<div>`.
 - DrawerFooter: `data-part="footer"` on a `<div>`.
 - DrawerClose: `data-part="close"` on a `<button>`.
-- Attributes: `side`, `open`.
+- Attributes: `side`, `modal`, `open`.
 - Events: `open-change`, `interact-outside`, `escape-key-down`.
 
 ```html
@@ -1102,7 +1102,7 @@ walks.
 - MenuSeparator: `data-part="separator"` on a `<div>`.
 - Written by the element as needed: `<span class="wui-menu__shortcut">`, `<span>`, `<span class="wui-sr-only">`, `<span data-part="itemIndicator" class="wui-menu__indicator">`.
 - Attributes: `side`, `align`, `offset`, `open`.
-- Events: `open-change`, `select`, `checked-change`.
+- Events: `open-change`, `interact-outside`, `select`, `checked-change`.
 
 ```html
 <wui-menu>
@@ -1348,7 +1348,7 @@ walks.
 - SpeedDialMenu: `data-part="menu"` on a `<div>`.
 - SpeedDialAction: `data-part="action"` on a `<span>`; label `data-label`.
 - Attributes: `label`, `direction`, `trigger`, `close-delay`, `open`.
-- Events: `open-change`.
+- Events: `open-change`, `interact-outside`.
 
 ```html
 <wui-speed-dial label="Quick actions" trigger="click">
@@ -1723,7 +1723,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineGrid } from "@weiui/elements/grid";` Class `WuiGridElement`.
 
 - The element is Grid's root.
-- Attributes: `columns`, `gap`.
+- Attributes: `columns`, `rows`, `template-columns`, `template-rows`, `template-areas`, `auto-flow`, `auto-columns`, `auto-rows`, `gap`, `row-gap`, `column-gap`, `justify-items`, `align-items`, `justify-content`, `align-content`, `inline`.
 
 ```html
 <wui-grid columns="2" gap="2">
@@ -1733,6 +1733,21 @@ These components have no behavior: each element writes its component's classes a
   <wui-text>
     <p>Costs</p>
   </wui-text>
+</wui-grid>
+```
+
+#### `<wui-grid-item>` — GridItem
+
+`import { defineGridItem } from "@weiui/elements/grid-item";` Class `WuiGridItemElement`.
+
+- The element is GridItem's root.
+- Attributes: `column`, `row`, `column-span`, `row-span`, `area`, `justify-self`, `align-self`.
+
+```html
+<wui-grid columns="3" gap="4">
+  <wui-grid-item column="1 / -1">Spans every column</wui-grid-item>
+  <wui-grid-item column-span="2">Spans two columns</wui-grid-item>
+  <wui-grid-item justify-self="end">At the end of its column</wui-grid-item>
 </wui-grid>
 ```
 
@@ -1764,7 +1779,7 @@ These components have no behavior: each element writes its component's classes a
 `import { defineStack } from "@weiui/elements/stack";` Class `WuiStackElement`.
 
 - The element is Stack's root.
-- Attributes: `gap`, `direction`, `wrap`.
+- Attributes: `direction`, `wrap`, `gap`, `row-gap`, `column-gap`, `justify-content`, `align-items`, `align-content`, `inline`.
 
 ```html
 <wui-stack direction="row">
@@ -1773,6 +1788,20 @@ These components have no behavior: each element writes its component's classes a
   </wui-text>
   <wui-spacer></wui-spacer>
   <button type="button">Right</button>
+</wui-stack>
+```
+
+#### `<wui-stack-item>` — StackItem
+
+`import { defineStackItem } from "@weiui/elements/stack-item";` Class `WuiStackItemElement`.
+
+- The element is StackItem's root.
+- Attributes: `grow`, `shrink`, `basis`, `align-self`.
+
+```html
+<wui-stack direction="row" gap="4" align-items="center">
+  <wui-stack-item grow="1">Takes the free space</wui-stack-item>
+  <wui-stack-item basis="24" shrink="0">Stays 96px wide</wui-stack-item>
 </wui-stack>
 ```
 

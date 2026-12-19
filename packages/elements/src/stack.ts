@@ -1,24 +1,36 @@
 // Generated from packages/core/src/blueprint/components/stack.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ebd38bad41f7a207
+// @generated 500430f4fa4b321c
 import { defineVisual, put, type VisualFamily, WuiVisualElement } from "./runtime/visual.js";
 
 /** Stack's plan, compiled: what the element writes on its root and its parts. */
 const family: VisualFamily = {
   t: "stack",
   k: [],
-  p: { gap: [4], direction: [2, "column"], wrap: [1, false] },
+  p: {
+    direction: [2, "column"],
+    wrap: [2, "nowrap"],
+    gap: [4],
+    rowGap: [4],
+    columnGap: [4],
+    justifyContent: [2],
+    alignItems: [2],
+    alignContent: [2],
+    inline: [1],
+  },
   r: (node: HTMLElement, host: WuiStackElement) => {
-    put(
-      node,
-      [
-        "wui-stack",
-        ({ row: "wui-stack--row" } as Record<string, string>)[String(host.direction)],
-        ({ true: "wui-stack--wrap" } as Record<string, string>)[String(host.wrap)],
-      ],
-      { "data-wui-component": "stack", "data-part": "root" },
-      {},
-      { gap: host.gap === undefined ? undefined : `var(--wui-spacing-${host.gap})` },
-    );
+    put(node, ["wui-stack"], {
+      "data-wui-component": "stack",
+      "data-part": "root",
+      "data-direction": host.direction,
+      "data-wrap": host.wrap,
+      "data-gap": host.gap,
+      "data-row-gap": host.rowGap,
+      "data-column-gap": host.columnGap,
+      "data-justify-content": host.justifyContent,
+      "data-align-items": host.alignItems,
+      "data-align-content": host.alignContent,
+      "data-inline": host.inline ? "" : undefined,
+    });
   },
 };
 
@@ -29,14 +41,149 @@ const family: VisualFamily = {
 export class WuiStackElement extends WuiVisualElement {
   static override readonly family: VisualFamily = family;
 
-  /** The gap between children: a spacing token step (0–8). The `gap` attribute. */
-  declare gap: number | undefined;
+  /**
+   * The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left
+   * in a right-to-left page). The `-reverse` values draw the children in the opposite order to
+   * the page's, which a keyboard and a screen reader still follow (WCAG 1.3.2, 2.4.3): reverse
+   * only where that order means nothing. The `direction` attribute. Default: "column".
+   */
+  declare direction: "row" | "row-reverse" | "column" | "column-reverse";
 
-  /** Stack's `direction`. The `direction` attribute. Default: "column". */
-  declare direction: "column" | "row";
+  /**
+   * Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in
+   * the opposite order. The `wrap` attribute. Default: "nowrap".
+   */
+  declare wrap: "nowrap" | "wrap" | "wrap-reverse";
 
-  /** Stack's `wrap`. The `wrap` attribute. Default: false. */
-  declare wrap: boolean;
+  /**
+   * The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). The `gap`
+   * attribute.
+   */
+  declare gap:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
+
+  /**
+   * The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). Over
+   * `gap` for the rows. The `row-gap` attribute.
+   */
+  declare rowGap:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
+
+  /**
+   * The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).
+   * Over `gap` for the columns. The `column-gap` attribute.
+   */
+  declare columnGap:
+    | 0
+    | 0.5
+    | 1
+    | 1.5
+    | 2
+    | 2.5
+    | 3
+    | 3.5
+    | 4
+    | 5
+    | 6
+    | 8
+    | 10
+    | 12
+    | 16
+    | 20
+    | 24
+    | undefined;
+
+  /**
+   * How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal`
+   * (packed at the start). The `justify-content` attribute.
+   */
+  declare justifyContent:
+    | "normal"
+    | "start"
+    | "end"
+    | "center"
+    | "flex-start"
+    | "flex-end"
+    | "space-between"
+    | "space-around"
+    | "space-evenly"
+    | undefined;
+
+  /**
+   * Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf`
+   * overrides it. Unset: `normal` (stretched). The `align-items` attribute.
+   */
+  declare alignItems:
+    | "normal"
+    | "stretch"
+    | "start"
+    | "end"
+    | "center"
+    | "self-start"
+    | "self-end"
+    | "flex-start"
+    | "flex-end"
+    | "baseline"
+    | "first baseline"
+    | "last baseline"
+    | undefined;
+
+  /**
+   * How its lines share the free space on the cross axis, CSS `align-content`: only once the
+   * items wrap (`wrap`). Unset: `normal`. The `align-content` attribute.
+   */
+  declare alignContent:
+    | "normal"
+    | "start"
+    | "end"
+    | "center"
+    | "flex-start"
+    | "flex-end"
+    | "stretch"
+    | "space-between"
+    | "space-around"
+    | "space-evenly"
+    | undefined;
+
+  /**
+   * Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than
+   * as a block (`display: flex`). The `inline` attribute.
+   */
+  declare inline: boolean | undefined;
 }
 
 /** Registers `<wui-stack>`; safe to call more than once. */

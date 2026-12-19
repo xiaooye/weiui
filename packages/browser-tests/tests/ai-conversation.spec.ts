@@ -50,16 +50,54 @@ test.describe("the list scrolls", () => {
 
   test("history prepended at the start does not move what the reader sees", async ({ page }) => {
     const log = await open(page, "ai-message-list");
-    await log.evaluate((el) => {
+    type Sample = { status: string; top: number };
+    type Watch = { samples: Sample[]; stop: boolean };
+    // Scrolled to the start, the message being read measured in the same task, before anything
+    // reacts to the scroll; then its place and the history status on every frame from there.
+    const before = await log.evaluate((el) => {
+      const reading = Array.from(el.querySelectorAll("article, [role=article]")).find((each) =>
+        each.textContent?.includes("How do I sort"),
+      );
+      const status = el.querySelector('[data-part="historyStatus"]');
+      if (reading === undefined || status === null) throw new Error("no message or status");
       el.scrollTop = -(el.scrollHeight - el.clientHeight);
+      const top = () => reading.getBoundingClientRect().top;
+      const watch: Watch = { samples: [], stop: false };
+      (window as unknown as { __reading: Watch }).__reading = watch;
+      const sample = () => {
+        watch.samples.push({ status: status.textContent ?? "", top: top() });
+        if (!watch.stop) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      return top();
     });
-    const reading = page.getByRole("article", { name: "You" }).filter({ hasText: "How do I sort" });
-    await expect(reading).toBeVisible();
-    const before = (await reading.boundingBox())!.y;
     await expect(page.getByText("Hello", { exact: true })).toBeAttached({ timeout: 3000 });
     await expect(page.getByText("Start of conversation")).toBeVisible();
-    const after = (await reading.boundingBox())!.y;
-    expect(Math.abs(after - before), `message moved ${after - before}px`).toBeLessThanOrEqual(1);
+    // Two more frames: whatever the history's arrival sets off has been carried out.
+    const samples = await page.evaluate(
+      () =>
+        new Promise<Sample[]>((resolve) => {
+          const watch = (window as unknown as { __reading: Watch }).__reading;
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              watch.stop = true;
+              resolve(watch.samples);
+            }),
+          );
+        }),
+    );
+    const moved = (sample: Sample) => `${sample.top - before}px while "${sample.status}"`;
+    expect(
+      samples.filter((sample) => sample.status === "Loading earlier messages").length,
+      "frames that showed the loading status",
+    ).toBeGreaterThan(0);
+    for (const sample of samples)
+      expect(Math.abs(sample.top - before), `message moved ${moved(sample)}`).toBeLessThanOrEqual(
+        1,
+      );
+    const after = samples.at(-1)!;
+    expect(after.status, "the last frame measured").toBe("Start of conversation");
+    expect(Math.abs(after.top - before), `message moved ${moved(after)}`).toBeLessThanOrEqual(1);
   });
 });
 

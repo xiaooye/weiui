@@ -1,4 +1,9 @@
-import { createPopoverController, focusOrigin, type PopoverController } from "@weiui/core";
+import {
+  createPopoverController,
+  focusOrigin,
+  type PopoverController,
+  returnFocus,
+} from "@weiui/core";
 import { type RefObject, useEffect, useRef } from "react";
 import { useLocalizedOptions } from "../../../provider/config";
 import { useCoreController, useLatest } from "../../hooks/use-core-controller";
@@ -85,8 +90,11 @@ export function usePopoverFocus(
   // render, and must not pull focus back into the content each time.
   const ask = useLatest({ onOpenAutoFocus, onCloseAutoFocus });
   const previousFocusRef = useRef<HTMLElement | SVGElement | null>(null);
+  /** The content as it opened: gone from `contentRef` once it closes. */
+  const shownRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (open) {
+      shownRef.current = contentRef.current;
       previousFocusRef.current = focusOrigin(contentRef.current);
       const opened = new Event("openautofocus", { cancelable: true });
       ask.current.onOpenAutoFocus?.(opened);
@@ -96,7 +104,8 @@ export function usePopoverFocus(
     } else if (previousFocusRef.current) {
       const closed = new Event("closeautofocus", { cancelable: true });
       ask.current.onCloseAutoFocus?.(closed);
-      if (!closed.defaultPrevented) previousFocusRef.current.focus();
+      // Core decides, also whether a press outside has taken focus elsewhere for good.
+      if (!closed.defaultPrevented) returnFocus(shownRef.current, previousFocusRef.current, false);
       previousFocusRef.current = null;
     }
   }, [contentRef, open, ask]);

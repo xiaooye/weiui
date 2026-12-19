@@ -43,7 +43,9 @@ export const AS: Readonly<Record<string, string | null>> = {
 export const PART_OF: Readonly<Record<string, string>> = {
   Avatar: "AvatarGroup",
   AvatarGroup: "AvatarGroup",
+  GridItem: "Grid",
   SidebarSubMenu: "Sidebar",
+  StackItem: "Stack",
   Toaster: "Toast",
   // Its tooltips' group: no scenario of its own; `upgrade.test.ts` checks the warm-up.
   TooltipProvider: "Tooltip",

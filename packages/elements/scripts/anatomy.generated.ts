@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated ae874e2742f28869
+// @generated 9e5ebe6501cd8ba4
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -872,6 +872,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     attributes: {
       loading: "loading",
       label: "label",
+      modal: "modal",
       placeholder: "placeholder",
       emptyText: "empty-text",
       loadingLabel: "loading-label",
@@ -960,7 +961,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     name: "Drawer",
     tag: "wui-drawer",
     file: "drawer",
-    attributes: { side: "side", open: "open", defaultOpen: "open" },
+    attributes: { side: "side", modal: "modal", open: "open", defaultOpen: "open" },
     properties: [],
     inner: [{ slot: "default" }],
     parts: {
@@ -1947,7 +1948,40 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     name: "Grid",
     tag: "wui-grid",
     file: "grid",
-    attributes: { columns: "columns", gap: "gap" },
+    attributes: {
+      columns: "columns",
+      rows: "rows",
+      templateColumns: "template-columns",
+      templateRows: "template-rows",
+      templateAreas: "template-areas",
+      autoFlow: "auto-flow",
+      autoColumns: "auto-columns",
+      autoRows: "auto-rows",
+      gap: "gap",
+      rowGap: "row-gap",
+      columnGap: "column-gap",
+      justifyItems: "justify-items",
+      alignItems: "align-items",
+      justifyContent: "justify-content",
+      alignContent: "align-content",
+      inline: "inline",
+    },
+    properties: [],
+    parts: {},
+  },
+  GridItem: {
+    name: "GridItem",
+    tag: "wui-grid-item",
+    file: "grid-item",
+    attributes: {
+      column: "column",
+      row: "row",
+      columnSpan: "column-span",
+      rowSpan: "row-span",
+      area: "area",
+      justifySelf: "justify-self",
+      alignSelf: "align-self",
+    },
     properties: [],
     parts: {},
   },
@@ -1973,7 +2007,25 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
     name: "Stack",
     tag: "wui-stack",
     file: "stack",
-    attributes: { gap: "gap", direction: "direction", wrap: "wrap" },
+    attributes: {
+      direction: "direction",
+      wrap: "wrap",
+      gap: "gap",
+      rowGap: "row-gap",
+      columnGap: "column-gap",
+      justifyContent: "justify-content",
+      alignItems: "align-items",
+      alignContent: "align-content",
+      inline: "inline",
+    },
+    properties: [],
+    parts: {},
+  },
+  StackItem: {
+    name: "StackItem",
+    tag: "wui-stack-item",
+    file: "stack-item",
+    attributes: { grow: "grow", shrink: "shrink", basis: "basis", alignSelf: "align-self" },
     properties: [],
     parts: {},
   },

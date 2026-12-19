@@ -88,7 +88,7 @@ export default function PlaygroundPage() {
               </Text>
             </Stack>
             <Grid
-              columns="220px minmax(0, 1fr) 280px"
+              templateColumns="220px minmax(0, 1fr) 280px"
               gap={6}
               className="wui-tool-shell__layout wui-tool-shell__layout--playground"
             >

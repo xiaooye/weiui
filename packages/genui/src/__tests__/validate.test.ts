@@ -101,7 +101,9 @@ describe("validateDocument", () => {
       "nodes.root.props.direction",
       "nodes.h.props.level",
     ]);
-    expect(result.errors[1]?.hint).toBe('Give one of "column", "row".');
+    expect(result.errors[1]?.hint).toBe(
+      'Give one of "row", "row-reverse", "column", "column-reverse".',
+    );
     expect(result.errors[2]?.hint).toBe("Give one of 1, 2, 3, 4, 5, 6.");
   });
 

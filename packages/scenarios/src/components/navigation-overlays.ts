@@ -1,5 +1,10 @@
 import { controlledBy, isModal, popupOf } from "../a11y";
 import type { Driver } from "../driver";
+import {
+  expectInteractOutsideAsked,
+  expectOutsidePressKeepsFocus,
+  expectPageUsable,
+} from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Dialog (Modal): https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/ — a drawer
@@ -130,6 +135,37 @@ export const drawerScenarios = defineScenarios("Drawer", [
       expect.focusedOn(t, "textbox", "Search", "open at first");
       await t.click(t.getByRole("button", { name: "Close" }));
       expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "not-modal",
+    title:
+      "Not modal, the open drawer leaves the page behind usable — not aria-modal, still scrolling, not inert, its button clicked — and Escape or a press outside closes it",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      const trigger = t.getByRole("button", { name: "Filters" });
+      await t.click(trigger);
+      await t.frame();
+      expectPageUsable(t, filters(t));
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      await t.click(trigger);
+      await t.frame();
+      await t.click(t.getByRole("button", { name: "Behind" }));
+      expect.text("Behind pressed: 1", true);
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "outside-press-keeps-focus-where-pressed",
+    title:
+      "Not modal, a press outside closes the drawer and leaves focus where the press put it: it is not taken back to the trigger",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      const trigger = t.getByRole("button", { name: "Filters" });
+      await expectOutsidePressKeepsFocus(t, trigger, () => t.click(trigger), "dialog");
     },
   },
 ]);
@@ -330,6 +366,19 @@ export const speedDialScenarios = defineScenarios("SpeedDial", [
       t.getByRole("menu", { name: "Quick actions" });
       await t.advance(1);
       expect.absent(t, "menu");
+    },
+  },
+  {
+    id: "interact-outside-asked",
+    title:
+      "A press outside the open dial asks `onInteractOutside` once and closes it, unless that prevents it",
+    fixture: "overlays-interact-outside",
+    async run(t) {
+      await expectInteractOutsideAsked(
+        t,
+        () => t.click(t.getByRole("button", { name: "Open actions" })),
+        "menu",
+      );
     },
   },
 ]);

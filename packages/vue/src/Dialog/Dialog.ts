@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 4701324e22efbde6
+// @generated c73202e4a5ce83f4
 import {
   createDialogController,
   type DialogController,
@@ -68,6 +68,7 @@ export const Dialog = /* @__PURE__ */ defineComponent({
     const binding = bindController(() =>
       createDialogController({
         modal: () => props.modal,
+        outsideInteraction: "reported",
         id: props.id ?? generatedId,
         open: () => props.open,
         defaultOpen: props.defaultOpen,
@@ -169,7 +170,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
       const controller = root.read();
       const open = controller.isOpen()
         ? [
-            ...(native.value
+            ...(native.value || !controller.isModal()
               ? []
               : [
                   h("div", {

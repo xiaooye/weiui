@@ -456,3 +456,450 @@ for (const runtime of RUNTIMES)
       await expectClosed(page, each, "closed again", 15_000);
       expect(await tabStops(page), "Tab reaches what it reached before it opened").toEqual(before);
     });
+
+/*
+ * Stack and StackItem lay out as CSS flexbox does, whichever runtime wrote them: each prop is
+ * measured by where it puts the boxes (`stack-layout`; `@weiui/css`'s `utilities/layout.css`). The
+ * test sizes the items itself, so that each distance is known: a gap is its spacing token's value
+ * (a step with a decimal point too, `--wui-spacing-0\.5`), and in a right-to-left page `row` and
+ * `start` follow the page, as CSS has them.
+ */
+type Edges = { left: number; right: number; top: number; bottom: number };
+/** The box of each item by its text, and (`^`) of the stack around it. */
+type Boxes = (key: string) => Edges;
+
+/** Sizes the stack-layout fixture's items in `dir`, then the box of each item and (`^`) its stack. */
+async function stackBoxes(page: Page, runtime: string, dir: "ltr" | "rtl"): Promise<Boxes> {
+  await page.goto(`/${runtime}.html?fixture=stack-layout`);
+  await page.getByText("K2", { exact: true }).waitFor();
+  const boxes = await page.evaluate((direction) => {
+    document.documentElement.dir = direction;
+    const holder = (text: string) => {
+      for (const element of Array.from(document.querySelectorAll<HTMLElement>("body *")))
+        for (const node of Array.from(element.childNodes))
+          if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === text) return element;
+      throw new Error(`no text "${text}"`);
+    };
+    const size = (text: string, inline?: number, block?: number, stack?: [number?, number?]) => {
+      const item = holder(text);
+      if (inline !== undefined) item.style.inlineSize = `${inline}px`;
+      if (block !== undefined) item.style.blockSize = `${block}px`;
+      const [stackInline, stackBlock] = stack ?? [];
+      const around = item.parentElement as HTMLElement;
+      if (stackInline !== undefined) around.style.inlineSize = `${stackInline}px`;
+      if (stackBlock !== undefined) around.style.blockSize = `${stackBlock}px`;
+    };
+    for (const text of ["J1", "J2", "J3"]) size(text, 40, 20, [300]);
+    for (const text of ["R1", "R2"]) size(text, 40, 20, [300]);
+    for (const text of ["W1", "W2", "W3"]) size(text, 50, 20, [120]);
+    for (const text of ["H1", "H2", "V1", "V2"]) size(text, 40, 20);
+    size("C1", 40, 60);
+    size("C2", 40, 20);
+    size("C3", 40, 20);
+    for (const text of ["A1", "A2"]) size(text, 50, 20, [60, 200]);
+    size("G1", undefined, undefined, [300]);
+    size("K1", undefined, undefined, [120]);
+    const boxes: Record<string, { left: number; right: number; top: number; bottom: number }> = {};
+    const read = (element: Element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    const labels = ["J1", "J3", "R1", "R2", "W1", "W2", "W3", "H1", "H2", "V1", "V2"];
+    for (const text of [...labels, "C2", "C3", "A1", "A2", "G1", "B1", "K1", "K2", "I1"]) {
+      const item = holder(text);
+      boxes[text] = read(item);
+      boxes[`^${text}`] = read(item.parentElement as Element);
+    }
+    const paragraph = (holder("I1").parentElement as Element).parentElement as Element;
+    boxes.paragraph = read(paragraph);
+    return boxes;
+  }, dir);
+  return (key) => {
+    const found = boxes[key];
+    if (found === undefined) throw new Error(`no box ${key}`);
+    return found;
+  };
+}
+
+const near = (actual: number, expected: number, what: string) =>
+  expect(actual, what).toBeCloseTo(expected, 0);
+
+for (const runtime of RUNTIMES) {
+  test(`${runtime} stack: each prop lays its items out as its CSS property does`, async ({
+    page,
+  }) => {
+    const box = await stackBoxes(page, runtime, "ltr");
+    const width = (key: string) => box(key).right - box(key).left;
+    // justifyContent="space-between": the first item at the start edge, the last at the end.
+    near(box("J1").left, box("^J1").left, "space-between: J1 at the start");
+    near(box("J3").right, box("^J3").right, "space-between: J3 at the end");
+    // direction="row-reverse": the first item at the end of the row, the second before it.
+    near(box("R1").right, box("^R1").right, "row-reverse: R1 at the end");
+    expect(box("R2").right, "row-reverse: R2 before R1").toBeLessThanOrEqual(box("R1").left);
+    // wrap="wrap", gap=4 (16px), rowGap=1 (4px): two items fit a line, the third wraps.
+    near(box("W2").left - box("W1").right, 16, "gap 4: 16px between W1 and W2");
+    near(box("W3").left, box("^W3").left, "wrap: W3 starts the next line");
+    near(box("W3").top - box("W1").bottom, 4, "rowGap 1: 4px between the lines, over gap");
+    // A step with a decimal point is its token's value: gap=0.5 is 2px, columnGap=1.5 is 6px.
+    near(box("H2").left - box("H1").right, 2, "gap 0.5: 2px");
+    near(box("V2").left - box("V1").right, 6, "columnGap 1.5: 6px");
+    // alignItems="center" centers C2 on the line C1 makes 60px tall; alignSelf="end" moves C3.
+    near(
+      (box("C2").top + box("C2").bottom) / 2,
+      (box("^C2").top + box("^C2").bottom) / 2,
+      "center",
+    );
+    near(box("C3").bottom, box("^C3").bottom, "alignSelf end, over alignItems center");
+    // alignContent="end": the two lines (one item each) packed at the bottom of 200px.
+    near(box("A2").bottom, box("^A2").bottom, "alignContent end: the last line at the end");
+    near(box("A1").bottom, box("A2").top, "alignContent end: the lines packed together");
+    // grow=1 takes what basis=24 (96px) leaves.
+    near(width("B1"), 96, "basis 24: 96px");
+    near(box("G1").left, box("^G1").left, "grow: G1 from the start");
+    near(box("G1").right, box("B1").left, "grow: G1 up to B1");
+    near(box("B1").right, box("^B1").right, "grow: B1 at the end");
+    // shrink=0 keeps K1's basis while the 120px stack is too narrow; K2 shrinks.
+    near(width("K1"), 96, "shrink 0: K1 keeps 96px");
+    expect(width("K2"), "K2 shrinks").toBeLessThan(96);
+    // inline: an inline-flex box on the paragraph's line, after its text.
+    expect(box("^I1").left, "inline: after the text before it").toBeGreaterThan(
+      box("paragraph").left,
+    );
+    expect(box("^I1").top, "inline: on the paragraph's line").toBeLessThan(box("paragraph").bottom);
+    expect(width("^I1"), "inline: as wide as its content").toBeLessThan(width("paragraph") / 2);
+  });
+
+  test(`${runtime} stack: right to left, row and start follow the page`, async ({ page }) => {
+    const box = await stackBoxes(page, runtime, "rtl");
+    // The start edge is the right one: space-between's first item there, row-reverse's at the left.
+    near(box("J1").right, box("^J1").right, "rtl space-between: J1 at the right");
+    near(box("J3").left, box("^J3").left, "rtl space-between: J3 at the left");
+    near(box("R1").left, box("^R1").left, "rtl row-reverse: R1 at the left");
+    near(box("W1").left - box("W2").right, 16, "rtl gap 4: 16px between W2 and W1");
+  });
+}
+
+/*
+ * Grid and GridItem lay out as CSS Grid Layout does, whichever runtime wrote them: each prop is
+ * measured by where it puts the boxes (`grid-layout`; `@weiui/css`'s `utilities/layout.css` and
+ * the inline style each runtime writes from Core). The test sizes the grids, and where it matters
+ * the items, itself, so that each track is known: `columns={3}` in 300px is three 100px columns
+ * even with 250px of content no line break can split in one of them (put in by the test, so that
+ * the fixture itself does not spill under the audit's text spacing), a gap is its spacing token's value, and in a right-to-left page
+ * the columns and `start` / `end` follow the page.
+ */
+/** Sizes the grid-layout fixture's grids in `dir`, then the box of each item and (`^`) its grid. */
+async function gridBoxes(page: Page, runtime: string, dir: "ltr" | "rtl"): Promise<Boxes> {
+  await page.goto(`/${runtime}.html?fixture=grid-layout`);
+  await page.getByText("N2", { exact: true }).waitFor();
+  const boxes = await page.evaluate((direction) => {
+    document.documentElement.dir = direction;
+    const holder = (text: string) => {
+      for (const element of Array.from(document.querySelectorAll<HTMLElement>("body *")))
+        for (const node of Array.from(element.childNodes))
+          if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === text) return element;
+      throw new Error(`no text "${text}"`);
+    };
+    const sizeGrid = (text: string, inline?: number, block?: number) => {
+      const grid = holder(text).parentElement as HTMLElement;
+      if (inline !== undefined) grid.style.inlineSize = `${inline}px`;
+      if (block !== undefined) grid.style.blockSize = `${block}px`;
+    };
+    const sizeItem = (text: string, inline: number, block: number) => {
+      const item = holder(text);
+      item.style.inlineSize = `${inline}px`;
+      item.style.blockSize = `${block}px`;
+    };
+    sizeGrid("E1", 300);
+    // Content 250px wide that no line break can split, in the middle column.
+    const wide = document.createElement("span");
+    wide.style.display = "inline-block";
+    wide.style.inlineSize = "250px";
+    holder("E2").append(wide);
+    sizeGrid("F1", undefined, 200);
+    sizeGrid("T1", 400);
+    for (const text of ["O1", "O2", "O3"]) sizeItem(text, 40, 20);
+    sizeGrid("P1", 300);
+    sizeGrid("C1", 200);
+    for (const text of ["C1", "C2"]) sizeItem(text, 40, 20);
+    sizeGrid("D1", 300, 100);
+    sizeGrid("S1", 300);
+    sizeGrid("N1", 200);
+    const read = (element: Element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    };
+    const boxes: Record<string, { left: number; right: number; top: number; bottom: number }> = {};
+    const labels = ["E1", "E2", "E3", "F1", "F2", "T1", "T2", "O1", "O2", "O3", "P1", "P2"];
+    const more = ["P3", "Q1", "Q2", "U1", "U2", "C1", "C2", "D1", "D2", "S1", "S2", "S3"];
+    for (const text of [...labels, ...more, "L1", "M1", "N1", "N2", "I1"]) {
+      const item = holder(text);
+      boxes[text] = read(item);
+      boxes[`^${text}`] = read(item.parentElement as Element);
+    }
+    boxes.paragraph = read((holder("I1").parentElement as Element).parentElement as Element);
+    return boxes;
+  }, dir);
+  return (key) => {
+    const found = boxes[key];
+    if (found === undefined) throw new Error(`no box ${key}`);
+    return found;
+  };
+}
+
+for (const runtime of RUNTIMES) {
+  test(`${runtime} grid: each prop places its items as its CSS property does`, async ({ page }) => {
+    const box = await gridBoxes(page, runtime, "ltr");
+    const width = (key: string) => box(key).right - box(key).left;
+    const height = (key: string) => box(key).bottom - box(key).top;
+    // columns=3 in 300px: three 100px columns, E2's 250px of content overflowing its own.
+    near(width("E1"), 100, "columns 3: E1 100px");
+    near(width("E2"), 100, "columns 3: the long content does not widen its column");
+    near(box("E3").left, box("E2").right, "columns 3: E3 after it");
+    near(box("E3").right, box("^E3").right, "columns 3: E3 at the end");
+    // rows=2 in 200px: two 100px rows.
+    near(height("F1"), 100, "rows 2: F1 100px");
+    near(box("F2").top, box("F1").bottom, "rows 2: F2 under F1");
+    // templateColumns="1fr 3fr" in 400px, over columns=2: 100px and 300px.
+    near(width("T1"), 100, "templateColumns: T1 100px, over columns");
+    near(width("T2"), 300, "templateColumns: T2 300px");
+    // autoFlow="column" with rows=2: O2 under O1, O3 starts the next column.
+    near(box("O2").left, box("O1").left, "autoFlow column: O2 in O1's column");
+    near(box("O2").top, box("O1").bottom, "autoFlow column: O2 under O1");
+    near(box("O3").top, box("O1").top, "autoFlow column: O3 in O1's row");
+    expect(box("O3").left, "autoFlow column: O3 in the next column").toBeGreaterThanOrEqual(
+      box("O1").right,
+    );
+    // gap=4 (16px), rowGap=1 (4px); a step with a decimal point is its token's value.
+    near(box("P2").left - box("P1").right, 16, "gap 4: 16px between the columns");
+    near(box("P3").top - box("P1").bottom, 4, "rowGap 1: 4px between the rows, over gap");
+    near(box("Q2").left - box("Q1").right, 2, "gap 0.5: 2px");
+    near(box("U2").left - box("U1").right, 6, "columnGap 1.5: 6px");
+    // justifyItems="center", alignItems="end" in 100px columns of 60px rows (autoRows="60px");
+    // C2's justifySelf / alignSelf "start" over them.
+    near((box("C1").left + box("C1").right) / 2, box("^C1").left + 50, "justifyItems center");
+    near(box("C1").bottom, box("^C1").top + 60, "alignItems end, in a 60px row (autoRows)");
+    near(box("C2").left, box("^C2").left + 100, "justifySelf start, over justifyItems");
+    near(box("C2").top, box("^C2").top, "alignSelf start, over alignItems");
+    // justifyContent="end", alignContent="center": two 50px columns at the end of 300px, the
+    // 20px row in the middle of 100px.
+    near(box("D2").right, box("^D2").right, "justifyContent end: D2 at the end");
+    near(box("D1").left, box("^D1").right - 100, "justifyContent end: D1 before it");
+    near(box("D1").top, box("^D1").top + 40, "alignContent center");
+    // columnSpan=2, rowSpan=2 (30px rows), column="1 / -1", and column="2" over columnSpan=2.
+    near(width("S1"), 200, "columnSpan 2: two columns");
+    near(box("S2").left, box("^S2").left + 200, "columnSpan 2: S2 in the third column");
+    near(height("S3"), 60, "rowSpan 2: two 30px rows");
+    near(width("L1"), 300, 'column "1 / -1": every column');
+    near(width("M1"), 100, 'column "2" over columnSpan: one column');
+    near(box("M1").left, box("^M1").left + 100, 'column "2": the second column');
+    // templateAreas: N2 fills "head" (the first row, both columns), N1 "main" (second row, right).
+    near(width("N2"), 200, "area head: both columns");
+    near(box("N2").top, box("^N2").top, "area head: the first row");
+    near(box("N1").left, box("^N1").left + 100, "area main: the second column");
+    near(box("N1").top, box("N2").bottom, "area main: the second row");
+    // inline: an inline-grid box on the paragraph's line, after its text.
+    expect(box("^I1").left, "inline: after the text before it").toBeGreaterThan(
+      box("paragraph").left,
+    );
+    expect(box("^I1").top, "inline: on the paragraph's line").toBeLessThan(box("paragraph").bottom);
+    expect(width("^I1"), "inline: as wide as its content").toBeLessThan(width("paragraph") / 2);
+  });
+
+  test(`${runtime} grid: right to left, the columns and start follow the page`, async ({
+    page,
+  }) => {
+    const box = await gridBoxes(page, runtime, "rtl");
+    near(box("E1").right, box("^E1").right, "rtl columns: E1 at the right");
+    near(box("P1").left - box("P2").right, 16, "rtl gap 4: 16px between P2 and P1");
+    near(box("D2").left, box("^D2").left, "rtl justifyContent end: D2 at the left");
+    near(box("C2").right, box("^C2").left + 100, "rtl justifySelf start: the right of its column");
+    near(box("N1").left, box("^N1").left, "rtl area main: the left column");
+  });
+}
+
+/*
+ * A page that gives its overlays a container (a preview frame), on the fallback path
+ * (`?overlay=fallback`): the open dialog is moved into the container its `to` selects. Elements
+ * moves nothing — each part is rendered where it is written — so there it stays in its group.
+ */
+for (const runtime of RUNTIMES)
+  test(`${runtime} dialog-in-container: off the top layer the dialog is in its container`, async ({
+    page,
+  }) => {
+    await page.goto(`/${runtime}.html?fixture=dialog-in-container&overlay=fallback`);
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    await dialog.waitFor();
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    const where = await page.evaluate(() => {
+      const content = document.querySelector('[role="dialog"]') as Element;
+      return {
+        layer: content.getAttribute("data-wui-layer"),
+        inContainer: document.getElementById("preview")?.contains(content) ?? false,
+        inPage: document.getElementById("page")?.contains(content) ?? false,
+        drawn: content.getBoundingClientRect().height > 0,
+      };
+    });
+    expect(where.layer, "on the fallback path").toBe("fallback");
+    expect(where.drawn, "the dialog is drawn").toBe(true);
+    if (runtime === "elements") expect(where.inPage, "where it is written").toBe(true);
+    else expect(where.inContainer, "in the container `to` selects").toBe(true);
+  });
+
+/** Ctrl+K, as the page (Windows, Linux) reads it, on the document the palette listens to. */
+async function openPaletteByShortcut(page: Page): Promise<void> {
+  // ⌘K where the page takes the platform for Apple's (WebKit's user agent may say so).
+  await page.evaluate(async () => {
+    const press = (init: KeyboardEventInit) =>
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", bubbles: true, ...init }));
+    press({ ctrlKey: true });
+    await new Promise((done) => requestAnimationFrame(done));
+    if (document.querySelector('[role="dialog"]') === null) press({ metaKey: true });
+  });
+}
+
+/*
+ * A drawer, a dialog and a command palette that are not modal (`modal` false), in the top layer and on the
+ * fallback path: open, the page behind still scrolls (no `overflow: hidden` on the body), is not
+ * inert (nothing `:modal`), and a real click on its button lands there — no backdrop takes it —
+ * and closes the overlay as a press outside. The page is scrolled down to that button, the
+ * overlay's trigger (where focus was as it opened) out of view above: focus stays where the press
+ * put it — on the button, where the browser focuses a pressed button (WebKit does not) — and is not
+ * taken back to the trigger, which would scroll the page under the pointer before the release.
+ */
+for (const runtime of RUNTIMES)
+  for (const path of ["top layer", "fallback"] as const)
+    for (const overlay of ["drawer", "dialog", "palette"] as const)
+      test(`${runtime} overlays-not-modal: a ${overlay} not modal leaves the page usable, a press outside focus where it put it (${path})`, async ({
+        page,
+        browserName,
+      }) => {
+        const query = path === "fallback" ? "&overlay=fallback" : "";
+        await page.goto(`/${runtime}.html?fixture=overlays-not-modal${query}`);
+        const behind = page.getByRole("button", { name: "Behind" });
+        await behind.waitFor();
+        // The button far down the page, out of the flow: the trigger stays at the top.
+        await behind.evaluate((button) => {
+          document.body.style.minBlockSize = "300vh";
+          button.style.position = "absolute";
+          button.style.insetBlockStart = "200vh";
+          button.style.insetInlineStart = "8px";
+        });
+        const trigger = page.getByRole("button", {
+          name: overlay === "dialog" ? "Profile" : "Filters",
+        });
+        if (overlay !== "palette") await trigger.click();
+        else {
+          // Focus on the drawer's trigger as the palette opens: where it would go back to.
+          await trigger.focus();
+          await openPaletteByShortcut(page);
+        }
+        const name = { drawer: "Filters", dialog: "Profile", palette: "Commands" }[overlay];
+        await page.getByRole("dialog", { name }).waitFor();
+        const open = await behind.evaluate((button) => {
+          // The button near the bottom of the view, clear of the overlay; the trigger above it.
+          window.scrollTo(
+            0,
+            button.getBoundingClientRect().top + window.scrollY - innerHeight + 80,
+          );
+          return {
+            overflow: getComputedStyle(document.body).overflow,
+            scrolled: window.scrollY,
+            modal: document.querySelector(":modal") !== null,
+            inert: document.querySelector('[role="status"]')?.closest("[inert]") !== null,
+          };
+        });
+        expect(open.overflow, "the body is not locked").not.toBe("hidden");
+        expect(open.scrolled, "the page scrolls").toBeGreaterThan(0);
+        expect(open.modal, "nothing is modal").toBe(false);
+        expect(open.inert, "the page behind is not inert").toBe(false);
+        await behind.click();
+        await expect(page.getByRole("status")).toHaveText("Behind pressed: 1");
+        await expect(page.getByRole("dialog", { name })).toHaveCount(0);
+        const after = await page.evaluate(() => ({
+          scrolled: window.scrollY,
+          focused: document.activeElement?.textContent?.trim() ?? null,
+          onPage: document.activeElement === document.body,
+        }));
+        expect(after.scrolled, "the page is where it was scrolled to").toBe(open.scrolled);
+        if (browserName === "webkit")
+          expect(after.onPage, "WebKit focuses no pressed button: focus is on the page").toBe(true);
+        else expect(after.focused, "focus on the button pressed").toBe("Behind");
+      });
+
+/*
+ * A side drawer (the default placement) on a narrow view leaves a strip of the page beside it a
+ * finger can press: the backdrop to dismiss a modal drawer, the page itself beside one that is not
+ * modal. At 320 and 412 px wide the gap between the drawer's box and the view, in the inline
+ * direction, is at least 44 px (the rule keeps 56).
+ */
+for (const runtime of RUNTIMES)
+  for (const path of ["top layer", "fallback"] as const)
+    for (const width of [320, 412] as const)
+      test(`${runtime} overlays-not-modal: a side drawer leaves a 44px strip of the page at ${width}px (${path})`, async ({
+        page,
+      }) => {
+        const query = path === "fallback" ? "&overlay=fallback" : "";
+        await page.setViewportSize({ width, height: width === 320 ? 640 : 839 });
+        await page.goto(`/${runtime}.html?fixture=overlays-not-modal${query}`);
+        await page.getByRole("button", { name: "Filters" }).click();
+        const drawer = page.getByRole("dialog", { name: "Filters" });
+        await drawer.waitFor();
+        // Let the slide-in finish: the box is measured at rest.
+        await page.evaluate(
+          () =>
+            new Promise((done) =>
+              requestAnimationFrame(() =>
+                Promise.all(document.getAnimations().map((a) => a.finished)).then(done, done),
+              ),
+            ),
+        );
+        const box = await drawer.evaluate((element) => {
+          const { left, right } = element.getBoundingClientRect();
+          return { left, right, view: document.documentElement.clientWidth };
+        });
+        const gap = box.view - (box.right - box.left);
+        // Whichever edge it sits on, the strip on the other side is the whole gap.
+        expect(
+          gap,
+          `the view ${box.view}px, the drawer ${box.right - box.left}px wide`,
+        ).toBeGreaterThanOrEqual(44);
+      });
+
+/*
+ * A command palette, modal, whose `onInteractOutside` keeps it open while "Keep open" is checked:
+ * a real press on its backdrop — the overlay on the fallback path, `::backdrop` in the top layer —
+ * asks it once and closes the palette; with "Keep open" checked, it is asked again and the palette
+ * stays open, the click that follows the press on the overlay included.
+ */
+for (const runtime of RUNTIMES)
+  for (const path of ["top layer", "fallback"] as const)
+    test(`${runtime} overlays-interact-outside: a modal palette's backdrop asks onInteractOutside (${path})`, async ({
+      page,
+    }) => {
+      const query = path === "fallback" ? "&overlay=fallback" : "";
+      await page.goto(`/${runtime}.html?fixture=overlays-interact-outside${query}`);
+      const status = page.getByRole("status");
+      await expect(status).toHaveText("Outside presses: 0");
+      const palette = page.getByRole("dialog", { name: "Commands" });
+      const pressBackdrop = async () => {
+        await openPaletteByShortcut(page);
+        await palette.waitFor();
+        expect(await palette.getAttribute("aria-modal"), "the palette is modal").toBe("true");
+        // The view's top-left corner: the backdrop, away from the palette.
+        await page.mouse.click(4, 4);
+      };
+      await pressBackdrop();
+      await expect(status).toHaveText("Outside presses: 1");
+      await expect(palette).toHaveCount(0);
+      await page.getByRole("checkbox", { name: "Keep open" }).check();
+      await pressBackdrop();
+      await expect(status).toHaveText("Outside presses: 2");
+      // The click after the press: nothing more to close it.
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      await expect(palette).toBeVisible();
+    });

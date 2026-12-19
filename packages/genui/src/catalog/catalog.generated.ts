@@ -12,26 +12,117 @@ export const catalogData: CatalogData = {
       kind: "layout",
       description: "Lays its children out in a column (default) or a row, spaced by tokens.",
       props: {
-        gap: {
-          type: {
-            type: "integer",
-            minimum: 0,
-            maximum: 8,
-          },
-          description: "The gap between children: a spacing token step (0–8).",
-          source: "runtime",
-        },
         direction: {
           type: {
             type: "string",
-            enum: ["column", "row"],
+            enum: ["row", "row-reverse", "column", "column-reverse"],
           },
+          description:
+            "The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left in a right-to-left page).",
           source: "runtime",
         },
         wrap: {
           type: {
+            type: "string",
+            enum: ["wrap", "nowrap", "wrap-reverse"],
+          },
+          description:
+            "Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in the opposite order.",
+          source: "runtime",
+        },
+        gap: {
+          type: {
+            type: "integer",
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
+          },
+          description:
+            "The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        rowGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        columnGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        justifyContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+            ],
+          },
+          description: "How the free space on the main axis is shared out, CSS `justify-content`.",
+          source: "runtime",
+        },
+        alignItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it.",
+          source: "runtime",
+        },
+        alignContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "flex-start",
+              "flex-end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`).",
+          source: "runtime",
+        },
+        inline: {
+          type: {
             type: "boolean",
           },
+          description:
+            "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
           source: "runtime",
         },
       },
@@ -54,16 +145,135 @@ export const catalogData: CatalogData = {
             maximum: 12,
           },
           description:
-            "The number of equal columns, or a `grid-template-columns` value as written.",
+            "The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own column rather than widening it.",
+          source: "runtime",
+        },
+        rows: {
+          type: {
+            type: "number",
+          },
+          description:
+            "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it.",
+          source: "runtime",
+        },
+        autoFlow: {
+          type: {
+            type: "string",
+            enum: ["row", "column", "dense", "row dense", "column dense"],
+          },
+          description:
+            "How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each `column` in turn, and with `dense` filling earlier holes with later items.",
           source: "runtime",
         },
         gap: {
           type: {
             type: "integer",
-            minimum: 0,
-            maximum: 8,
+            enum: [0, 1, 2, 3, 4, 5, 6, 8],
           },
-          description: "The gap between its items: a spacing token step (0–8).",
+          description:
+            "The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        rowGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        columnGap: {
+          type: {
+            type: "number",
+            enum: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24],
+          },
+          description:
+            "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
+          source: "runtime",
+        },
+        justifyItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it.",
+          source: "runtime",
+        },
+        alignItems: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "stretch",
+              "self-start",
+              "self-end",
+              "baseline",
+              "first baseline",
+              "last baseline",
+            ],
+          },
+          description:
+            "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it.",
+          source: "runtime",
+        },
+        justifyContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "Where the columns sit, and how they share the free space, when they are narrower than the grid, CSS `justify-content`: `stretch` grows the `auto` columns.",
+          source: "runtime",
+        },
+        alignContent: {
+          type: {
+            type: "string",
+            enum: [
+              "center",
+              "normal",
+              "start",
+              "end",
+              "space-between",
+              "space-around",
+              "space-evenly",
+              "stretch",
+            ],
+          },
+          description:
+            "Where the rows sit, and how they share the free space, when they are shorter than the grid, CSS `align-content`: `stretch` grows the `auto` rows.",
+          source: "runtime",
+        },
+        inline: {
+          type: {
+            type: "boolean",
+          },
+          description:
+            "Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than as a block (`display: grid`).",
           source: "runtime",
         },
       },

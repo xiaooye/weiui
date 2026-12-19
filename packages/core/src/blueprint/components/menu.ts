@@ -71,6 +71,13 @@ export const menu = blueprint({
       },
       when: call("isOpen"),
       outsidePress: [],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          description:
+            "Called when a press lands outside the menu content, its trigger's included. Call `event.preventDefault()` to keep it open.",
+        },
+      },
       layer: { anchor: element("trigger"), portal: true, ...placedBy },
       focus: {
         enter: false,

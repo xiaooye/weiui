@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 5f5f53ed4c7509fa -->
+<!-- @generated 219733af317a2e0d -->
 <script lang="ts">
 import {
   createDrawerController,
@@ -16,6 +16,7 @@ let {
   id,
   open = $bindable(),
   defaultOpen = false,
+  modal = true,
   onOpenChange,
   children,
 }: DrawerProps = $props();
@@ -42,6 +43,7 @@ const binding = bindController(() =>
     closedContent: "unmounted",
     strings: () => stringsOf(env, "dialog", dialogDefaults),
     ignoreHandledEscape: true,
+    modal: () => modal,
     outsideInteraction: "reported",
     locale: () => env().locale,
   }),

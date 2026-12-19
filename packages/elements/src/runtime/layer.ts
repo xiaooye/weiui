@@ -58,11 +58,13 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
     if (!name) return undefined;
     const support = content ? layerSupport(content) : undefined;
     const native = support !== undefined && (modal ? support.modal : support.popover);
+    // A modal's only: one not modal leaves the page behind it usable.
+    const none = !open || native || !modal;
     let node: Element | null | undefined = Array.from(s.h.querySelectorAll("[data-part]")).find(
       (each) => consumerAttribute(each, "data-part") === name && !isGen(each),
     );
     if (!node) {
-      if (!open || native || !content) {
+      if (none || !content) {
         drop();
         return undefined;
       }
@@ -78,7 +80,7 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
       node,
       {
         ...props,
-        attributes: { ...props.attributes, ...(!open || native ? { hidden: true } : {}) },
+        attributes: { ...props.attributes, ...(none ? { hidden: true } : {}) },
       },
       [spec.bc ?? ""],
       () => s.u(),

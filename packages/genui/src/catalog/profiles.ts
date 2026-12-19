@@ -64,7 +64,7 @@ const cssLength: PropType = {
   pattern: "^[0-9]{1,4}(\\.[0-9]{1,2})?(px|rem|em|ch|%)$",
 };
 /** A spacing token step: the scale `--wui-spacing-0` … `--wui-spacing-8`. */
-const spacing = int(0, 8);
+const spacing: PropType = { type: "integer", enum: [0, 1, 2, 3, 4, 5, 6, 8] };
 
 /** Everything a component may hold in a block layout. */
 const flow = ["@flow"];
@@ -88,6 +88,13 @@ export const componentProfiles: Readonly<Record<string, ComponentProfile>> = {
     kind: "layout",
     description: "Equal columns.",
     narrow: { columns: int(1, 12), gap: spacing },
+    omit: {
+      templateColumns: "a free CSS string: a document sets columns",
+      templateRows: "a free CSS string: a document never writes CSS",
+      templateAreas: "a free CSS string: a document never writes CSS",
+      autoColumns: "a free CSS string: a document never writes CSS",
+      autoRows: "a free CSS string: a document never writes CSS",
+    },
     children: "nodes",
     accepts: flow,
     events: ["submit"],
@@ -509,6 +516,10 @@ export const notExposed: Readonly<Record<string, string>> = {
   Label: "Field.label names a control: one way to say it",
   SearchInput: "Input with type search: one way to say it",
   Spacer: "Stack and Grid gap: one way to say it",
+  StackItem:
+    "a Stack child's grow, shrink, basis and alignSelf: mapped with the Composer's node layout at the merge",
+  GridItem:
+    "a Grid child's column, row, span, area and self alignment: mapped with the Composer's node layout at the merge",
   AspectRatio: "a frame for media (video, maps, embeds), which a document never carries",
   Dialog:
     "an overlay leaves the generated region: it could cover the host's interface and pass for it",

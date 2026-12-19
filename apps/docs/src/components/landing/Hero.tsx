@@ -28,7 +28,7 @@ export function Hero() {
           <Text size="lg" color="muted" className="wui-landing-hero__sub">
             {t.sub}
           </Text>
-          <Stack direction="row" gap={3} wrap className="wui-landing-hero__cta">
+          <Stack direction="row" gap={3} wrap="wrap" className="wui-landing-hero__cta">
             <Button asChild variant="solid" size="lg">
               <NextLink href={localized("/docs/getting-started")}>{t.getStarted}</NextLink>
             </Button>

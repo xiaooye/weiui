@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a357961c2726f94e
+// @generated d2f83ba720f079bc
 export { default as Accordion } from "./Accordion/Accordion.svelte";
 export { default as AccordionContent } from "./Accordion/AccordionContent.svelte";
 export { default as AccordionItem } from "./Accordion/AccordionItem.svelte";
@@ -146,6 +146,8 @@ export { default as FormErrorSummary } from "./Form/FormErrorSummary.svelte";
 export type { FormErrorSummaryProps, FormProps } from "./Form/types.ts";
 export { default as Grid } from "./Grid/Grid.svelte";
 export type { GridProps } from "./Grid/types.ts";
+export { default as GridItem } from "./GridItem/GridItem.svelte";
+export type { GridItemProps } from "./GridItem/types.ts";
 export { default as Heading } from "./Heading/Heading.svelte";
 export type { HeadingProps } from "./Heading/types.ts";
 export { default as Input } from "./Input/Input.svelte";
@@ -260,6 +262,8 @@ export { default as SplitterPanel } from "./Splitter/SplitterPanel.svelte";
 export type { SplitterPanelProps, SplitterProps } from "./Splitter/types.ts";
 export { default as Stack } from "./Stack/Stack.svelte";
 export type { StackProps } from "./Stack/types.ts";
+export { default as StackItem } from "./StackItem/StackItem.svelte";
+export type { StackItemProps } from "./StackItem/types.ts";
 export { default as Step } from "./Step/Step.svelte";
 export { default as Stepper } from "./Step/Stepper.svelte";
 export { default as StepSeparator } from "./Step/StepSeparator.svelte";

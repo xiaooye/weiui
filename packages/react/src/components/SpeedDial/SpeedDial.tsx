@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8808075b21e3e342
+// @generated 6dc755df00f1125a
 "use client";
 import {
   type SpeedDialController,
@@ -20,7 +20,7 @@ import {
 } from "react";
 import { useSpeedDial } from "../../headless/components/SpeedDial/use-speed-dial";
 import { useAccessibleNameRef, useOverlayNameRef } from "../../headless/hooks/use-diagnostics";
-import { OverlayContext, useOutsidePress } from "../../headless/hooks/use-outside-press";
+import { useOutsidePress } from "../../headless/hooks/use-outside-press";
 import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
@@ -32,7 +32,6 @@ import { cn } from "../../utils/cn";
 /** What SpeedDial gives its parts: a new object each render, so that each reads the controller afresh. */
 const SpeedDialContext = /* @__PURE__ */ createContext<{
   readonly controller: SpeedDialController;
-  readonly root: RefObject<HTMLDivElement | null>;
   readonly trigger: RefObject<HTMLButtonElement | null>;
   readonly direction: SpeedDialDirection;
 } | null>(null);
@@ -50,6 +49,7 @@ export interface SpeedDialProps
     | "direction"
     | "icon"
     | "label"
+    | "onInteractOutside"
     | "onOpenChange"
     | "open"
     | "trigger"
@@ -70,6 +70,11 @@ export interface SpeedDialProps
    * period for a pointer that strays and comes back.
    */
   closeDelay?: number;
+  /**
+   * Called when a press lands outside the dial (its trigger and its menu). Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /** Called with the open an interaction asks for. */
   onOpenChange?: (open: boolean) => void;
   /** The content of its `icon` slot. */
@@ -87,6 +92,7 @@ export const SpeedDial = /* @__PURE__ */ Object.assign(
       direction = "up",
       trigger = "click",
       closeDelay = 200,
+      onInteractOutside,
       onOpenChange,
       icon,
       children,
@@ -95,8 +101,8 @@ export const SpeedDial = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
-    const rootRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
     const controller = useSpeedDial({
       id: rest.id,
       open,
@@ -107,11 +113,10 @@ export const SpeedDial = /* @__PURE__ */ Object.assign(
       trigger,
       closeDelay,
     });
+    useOutsidePress([rootRef], controller, controller.isOpen(), onInteractOutside);
     const setRef = useMemo(() => mergeRefs<HTMLDivElement>(ref, rootRef), [ref]);
     return (
-      <SpeedDialContext.Provider
-        value={{ controller, root: rootRef, trigger: triggerRef, direction: direction }}
-      >
+      <SpeedDialContext.Provider value={{ controller, trigger: triggerRef, direction: direction }}>
         <div
           ref={setRef}
           {...domProps<ComponentPropsWithoutRef<"div">>(controller.getRootProps(), rest)}
@@ -157,8 +162,6 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
     const controller = root.controller;
     const menuRef = useRef<HTMLDivElement>(null);
     const triggerRef = root.trigger;
-    const rootRef = root.root;
-    const overlay = useOutsidePress([menuRef, rootRef], controller, controller.isOpen());
     useOverlayLayer(menuRef, controller.isOpen(), {
       anchor: triggerRef,
       measure: true,
@@ -175,7 +178,6 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
     const nameRef = useOverlayNameRef<HTMLDivElement>("SpeedDial", undefined, setRef);
     const content = children;
     const { nodes: numbered } = SpeedDialActionPlaces.number(content, [SpeedDialAction]);
-    const overlaid = <OverlayContext.Provider value={overlay}>{numbered}</OverlayContext.Provider>;
     if (!controller.isOpen()) return null;
     const elementProps = {
       ...domProps<ComponentPropsWithoutRef<"div">>(controller.getMenuProps(), rest),
@@ -183,11 +185,11 @@ export const SpeedDialMenu = /* @__PURE__ */ Object.assign(
     } as const;
     return asChild ? (
       <Slot ref={nameRef} {...elementProps}>
-        {overlaid}
+        {numbered}
       </Slot>
     ) : (
       <div ref={nameRef} {...elementProps}>
-        {overlaid}
+        {numbered}
       </div>
     );
   }),

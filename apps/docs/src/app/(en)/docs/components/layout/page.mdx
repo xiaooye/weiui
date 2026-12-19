@@ -48,14 +48,18 @@ import { Container } from "@weiui/react";
 
 <RuntimeTabs component="Stack" />
 
-A flex container that stacks children vertically (default) or horizontally.
+A flex container (CSS Flexible Box Layout) that stacks its children vertically (default) or horizontally. Each prop is the CSS property of the same name, with the values CSS gives it: `direction` is `flex-direction`, `wrap` is `flex-wrap` (`"nowrap"`, `"wrap"`, `"wrap-reverse"`), `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`), `justifyContent`, `alignItems` and `alignContent` are the alignment properties, and `inline` makes it `inline-flex`. Wrap a child in `StackItem` only to set that item's own `grow`, `shrink`, `basis` or `alignSelf`.
+
+The props are written as `data-*` attributes that the stylesheet selects (`data-direction="row"`), so the layout is the same in every runtime, and a `<wui-stack>` lays out before its script runs. `row`, `start` and `end` follow the page's direction, as CSS has them: in a right-to-left page a row starts at the right.
+
+`direction="row-reverse"` and `"column-reverse"` draw the children in the opposite order to the one they are written in, but reading order and Tab still follow the written one (WCAG 1.3.2, 2.4.3): use them only where the order means nothing.
 
 <Preview label="Stack — vertical, row, wrap">
   <StackDemo />
 </Preview>
 
 ```tsx
-import { Stack } from "@weiui/react";
+import { Stack, StackItem } from "@weiui/react";
 
 // Vertical stack (default)
 <Stack gap={4}>
@@ -64,21 +68,33 @@ import { Stack } from "@weiui/react";
   <div>Item 3</div>
 </Stack>
 
-// Horizontal row
-<Stack direction="row" gap={2}>
+// A row: first and last at the two ends, centred across
+<Stack direction="row" justifyContent="space-between" alignItems="center" gap={2}>
   <div>Left</div>
   <div>Right</div>
 </Stack>
 
-// Wrapping row
-<Stack direction="row" wrap gap={2}>
+// Wrapping row, with less space between the lines than between the items
+<Stack direction="row" wrap="wrap" gap={2} rowGap={1}>
   <div>Tag 1</div>
   <div>Tag 2</div>
   <div>Tag 3</div>
 </Stack>
+
+// One item takes the free space; another keeps its size
+<Stack direction="row" gap={4}>
+  <StackItem grow={1}>Main</StackItem>
+  <StackItem basis={24} shrink={0} alignSelf="start">
+    Aside
+  </StackItem>
+</Stack>
 ```
 
 <ApiReference component="Stack" />
+
+### StackItem props
+
+<ApiReference component="StackItem" />
 
 ---
 
@@ -88,30 +104,61 @@ import { Stack } from "@weiui/react";
 
 <RuntimeTabs component="Grid" />
 
-A CSS grid container with configurable columns and gap.
+A grid container (CSS Grid Layout) that lays its children out in rows and columns. Each prop is the CSS property of the same name, with the values CSS gives it:
+
+- `columns` / `rows` take a whole number of equal tracks, `repeat(n, minmax(0, 1fr))`: each column takes an equal share, and long content overflows its own column rather than widening it.
+- `templateColumns`, `templateRows` and `templateAreas` are `grid-template-columns`, `-rows` and `-areas` written as CSS writes them (`minmax()`, `repeat(auto-fill, …)` / `auto-fit`, named lines, `subgrid`). A template is used over a count given beside it: `columns={2} templateColumns="1fr 3fr"` is `1fr 3fr`.
+- `autoFlow` is `grid-auto-flow` (`"row"`, `"column"`, `"dense"`, `"row dense"`, `"column dense"`); `autoColumns` / `autoRows` size the tracks the template does not make (`"min-content"`, `"10rem"`, `"minmax(0, 1fr)"`).
+- `gap` / `rowGap` / `columnGap` take a step of the spacing scale (`0`, `0.5`, `1` … `24`).
+- `justifyItems` / `alignItems` place every item in its area (`"stretch"`, `"start"`, `"end"`, `"center"`, `"baseline"` …); `justifyContent` / `alignContent` place the tracks when they are smaller than the grid (with `"stretch"` and the `space-*` distributions); `inline` makes it `inline-grid`.
+
+A grid's children are its items. Wrap one in `GridItem` only to place it or align it on its own: `column` / `row` are `grid-column` / `grid-row` as written (`"2"`, `"span 2"`, `"1 / -1"`, `"2 / span 3"`), `columnSpan` / `rowSpan` a whole number of tracks (`span n`), used only while `column` / `row` is not given; `area` is the name of one of the grid's `templateAreas`, used over both; `justifySelf` / `alignSelf` override the grid's `justifyItems` / `alignItems`.
+
+The keywords and spacing steps are `data-*` attributes the stylesheet selects (`data-auto-flow="column"`), so a `<wui-grid>` lays out with them before its script runs. What CSS writes freely (a template, a track size, a line, an area's name) is an inline style of that one property; a value with `;`, `{` or `}` in it is left out, so that it can never become a second declaration. `start` and `end`, and the order of the columns, follow the page's direction: in a right-to-left page the first column is at the right.
+
+`autoFlow="dense"` (and `"row dense"` / `"column dense"`), like placing items by `area`, `column` or `row`, can draw the items in an order other than the one they are written in, but reading order and Tab still follow the written one (WCAG 1.3.2, 2.4.3): use them only where the order means nothing.
 
 <Preview label="Grid — equal columns + custom template">
   <GridDemo />
 </Preview>
 
 ```tsx
-import { Grid } from "@weiui/react";
+import { Grid, GridItem } from "@weiui/react";
 
-// 3-column equal grid
+// Three equal columns: each a third, however long its content
 <Grid columns={3} gap={4}>
   <div>Cell 1</div>
   <div>Cell 2</div>
   <div>Cell 3</div>
 </Grid>
 
-// Custom column template
-<Grid columns="1fr 2fr" gap={4}>
-  <div>Narrow</div>
-  <div>Wide</div>
+// A template as CSS writes it: as many 12rem-or-wider columns as fit
+<Grid templateColumns="repeat(auto-fill, minmax(12rem, 1fr))" gap={4} rowGap={2}>
+  <div>Card</div>
+  <div>Card</div>
+</Grid>
+
+// Named areas, and items placed in them
+<Grid columns={2} templateAreas={'"head head" "nav main"'} gap={2}>
+  <GridItem area="head">Header</GridItem>
+  <GridItem area="nav">Navigation</GridItem>
+  <GridItem area="main">Content</GridItem>
+</Grid>
+
+// Spans, a full-width row, and an item's own alignment
+<Grid columns={3} gap={2} alignItems="center">
+  <GridItem columnSpan={2}>Two columns</GridItem>
+  <div>One</div>
+  <GridItem column="1 / -1">Every column</GridItem>
+  <GridItem justifySelf="end">At the end of its column</GridItem>
 </Grid>
 ```
 
 <ApiReference component="Grid" />
+
+### GridItem props
+
+<ApiReference component="GridItem" />
 
 ---
 

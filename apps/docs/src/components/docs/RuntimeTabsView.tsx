@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@weiui/react";
 import { useEffect, useState } from "react";
 import { useMessages } from "../../i18n/client";
 import { format } from "../../i18n/index";
+import { readStorage, writeStorage } from "../../lib/safe-storage";
 import { CodeBlock } from "../mdx/CodeBlock";
 
 export interface RuntimeTab {
@@ -22,13 +23,13 @@ export function RuntimeTabsView({ component, tabs }: { component: string; tabs: 
   const t = useMessages().runtimes;
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = readStorage(STORAGE_KEY);
     if (stored && tabs.some((tab) => tab.runtime === stored)) setActive(stored);
   }, [tabs]);
 
   const choose = (runtime: string) => {
     setActive(runtime);
-    localStorage.setItem(STORAGE_KEY, runtime);
+    writeStorage(STORAGE_KEY, runtime);
   };
 
   return (

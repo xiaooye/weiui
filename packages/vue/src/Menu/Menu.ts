@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated bfd05a49109ccd1e
+// @generated e283d254a49d6e61
 import {
   createMenuController,
   formatFor,
@@ -133,6 +133,11 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   props: {
     /**
+     * Called when a press lands outside the menu content, its trigger's included. Call
+     * `event.preventDefault()` to keep it open.
+     */
+    onInteractOutside: { type: Function as PropType<(event: MouseEvent) => void> },
+    /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
      * it. In the top layer it is rendered where it is written.
      */
@@ -161,6 +166,7 @@ export const MenuContent = /* @__PURE__ */ defineComponent({
       () => [content.value],
       root.controller,
       () => root.read().isOpen(),
+      () => props.onInteractOutside,
     );
     useFocusFollowsHighlight(
       () => known.value && root.read().isOpen(),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 742e75242db98e47
+// @generated 71d7b9cc7cd626e3
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
@@ -99,7 +99,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
                     {
                       ...without(attrs, ["class", "style", "aria-describedby"]),
                       value: controller.getValue(),
-                      maxlength: props.maxLength,
+                      maxlength: props.maxLength ?? attrs.maxlength,
                     },
                     "onInput",
                     (event: Event) => {
@@ -130,7 +130,7 @@ export const Textarea = /* @__PURE__ */ defineComponent({
                 {
                   ...without(attrs, ["aria-describedby"]),
                   value: controller.getValue(),
-                  maxlength: props.maxLength,
+                  maxlength: props.maxLength ?? attrs.maxlength,
                 },
                 "onInput",
                 (event: Event) => {

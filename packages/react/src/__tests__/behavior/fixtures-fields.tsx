@@ -223,6 +223,12 @@ export const fieldsFixtures: Record<FieldsFixtureName, ComponentType> = {
   "field-entry": FieldEntryFixture,
   input: InputFixture,
   textarea: TextareaFixture,
+  "text-native-attributes": () => (
+    <>
+      <Input aria-label="Zip" maxLength={5} readOnly defaultValue="12345" />
+      <Textarea aria-label="Bio" maxLength={40} />
+    </>
+  ),
   "field-control": () => (
     <Field error="Required">
       <FieldLabel>Email</FieldLabel>

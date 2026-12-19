@@ -34,6 +34,7 @@ import { field } from "./components/field";
 import { fileUpload } from "./components/file-upload";
 import { form } from "./components/form";
 import { grid } from "./components/grid";
+import { gridItem } from "./components/grid-item";
 import { heading } from "./components/heading";
 import { input } from "./components/input";
 import { inputNumber } from "./components/input-number";
@@ -59,6 +60,7 @@ import { speedDial } from "./components/speed-dial";
 import { spinner } from "./components/spinner";
 import { splitter } from "./components/splitter";
 import { stack } from "./components/stack";
+import { stackItem } from "./components/stack-item";
 import { stepper } from "./components/stepper";
 import { switchBlueprint } from "./components/switch";
 import { tabs } from "./components/tabs";
@@ -91,6 +93,7 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   divider,
   "empty-state": emptyState,
   grid,
+  "grid-item": gridItem,
   heading,
   kbd,
   label,
@@ -128,6 +131,7 @@ export const blueprintFiles: Readonly<Record<string, Blueprint>> = {
   "search-input": searchInput,
   select,
   stack,
+  "stack-item": stackItem,
   switch: switchBlueprint,
   tabs,
   tooltip,

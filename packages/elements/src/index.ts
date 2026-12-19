@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 167b2cb99dfb6dc9
+// @generated 15a88138e8279e80
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
@@ -34,6 +34,7 @@ import { defineField } from "./field.js";
 import { defineFileUpload } from "./file-upload.js";
 import { defineForm } from "./form.js";
 import { defineGrid } from "./grid.js";
+import { defineGridItem } from "./grid-item.js";
 import { defineHeading } from "./heading.js";
 import { defineInput } from "./input.js";
 import { defineInputNumber } from "./input-number.js";
@@ -60,6 +61,7 @@ import { defineSpeedDial } from "./speed-dial.js";
 import { defineSpinner } from "./spinner.js";
 import { defineSplitter } from "./splitter.js";
 import { defineStack } from "./stack.js";
+import { defineStackItem } from "./stack-item.js";
 import { defineStep } from "./stepper.js";
 import { defineSwitch } from "./switch.js";
 import { defineTabs } from "./tabs.js";
@@ -105,6 +107,7 @@ export * from "./field.js";
 export * from "./file-upload.js";
 export * from "./form.js";
 export * from "./grid.js";
+export * from "./grid-item.js";
 export * from "./heading.js";
 export * from "./input.js";
 export * from "./input-number.js";
@@ -131,6 +134,7 @@ export * from "./speed-dial.js";
 export * from "./spinner.js";
 export * from "./splitter.js";
 export * from "./stack.js";
+export * from "./stack-item.js";
 export * from "./stepper.js";
 export * from "./switch.js";
 export * from "./tabs.js";
@@ -178,6 +182,7 @@ export const elementTags = {
   FileUpload: "wui-file-upload",
   Form: "wui-form",
   Grid: "wui-grid",
+  GridItem: "wui-grid-item",
   Heading: "wui-heading",
   Input: "wui-input",
   InputNumber: "wui-input-number",
@@ -204,6 +209,7 @@ export const elementTags = {
   Spinner: "wui-spinner",
   Splitter: "wui-splitter",
   Stack: "wui-stack",
+  StackItem: "wui-stack-item",
   Step: "wui-step",
   Switch: "wui-switch",
   Tabs: "wui-tabs",
@@ -252,6 +258,7 @@ export function defineAll(): void {
   defineFileUpload();
   defineForm();
   defineGrid();
+  defineGridItem();
   defineHeading();
   defineInput();
   defineInputNumber();
@@ -278,6 +285,7 @@ export function defineAll(): void {
   defineSpinner();
   defineSplitter();
   defineStack();
+  defineStackItem();
   defineStep();
   defineSwitch();
   defineTabs();

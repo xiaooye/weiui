@@ -40,6 +40,15 @@ export const fixtureContracts = {
   // Open at first: what opens the overlay is the component's own `defaultOpen`, nothing the user did.
   "dialog-open-initially":
     'As `dialog`, but open at first (`defaultOpen`): a button "Edit profile" and its modal dialog titled "Edit profile", described "Change your name, then save.", holding a text field "Name" and a button "Cancel" that closes it.',
+  // A page that gives its overlays a container (a preview frame): off the top layer they go there.
+  "dialog-in-container":
+    'An empty region "Preview" (`id="preview"`), then an element `id="page"` holding a dialog open at first (`defaultOpen`) whose content is given `to="#preview"`: a button "Edit profile" and its dialog titled "Edit profile", holding a button "Cancel" that closes it.',
+  // Not modal (`modal` false): the page behind stays usable while they are open.
+  "overlays-not-modal":
+    'A button "Behind" and a status (role "status") reading "Behind pressed: <count>" (0 at first), one more for each click on the button. Then a drawer, not modal: a button "Filters" and its content named "Filters", holding a button "Close" that closes it. Then a dialog, not modal: a button "Profile" and its content named "Profile", holding a button "Close" that closes it. Then a command palette, not modal, named "Commands", opened by Ctrl/⌘+K, with the one command "New file".',
+  // `onInteractOutside` on the overlays that close on a press outside.
+  "overlays-interact-outside":
+    'A checkbox "Keep open", unchecked at first; a button "Elsewhere"; and a status (role "status") reading "Outside presses: <count>" (0 at first). Then a menu button "Actions" whose menu holds the item "Copy"; a command palette, modal (the default), named "Commands", opened by Ctrl/⌘+K, with the one command "New file"; and a speed dial labelled "Quick actions" with the action "Share". Each is given `onInteractOutside` (Vue `@interact-outside`, Elements the `interact-outside` event), which counts one press outside and, while "Keep open" is checked, prevents it (`event.preventDefault()`).',
   "popover-open-initially":
     'As `popover`, but open at first (`defaultOpen`): a button "Settings" and its non-modal popover (a dialog) named "Display settings", holding a text field "Width" and a button "Done" that closes it. After the trigger, outside the popover, a button "Elsewhere".',
   "menu-open-initially":

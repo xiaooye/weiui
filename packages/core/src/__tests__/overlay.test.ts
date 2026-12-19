@@ -211,6 +211,53 @@ describe("returnFocus", () => {
     expect(trigger.focus).toHaveBeenCalledTimes(2);
     expect(returnFocus(popup as unknown as Element, null)).toBe(false);
   });
+
+  it("without `onlyWhenLost`, gives focus back wherever it is", () => {
+    const { doc, make, body } = page();
+    const trigger = make("trigger", body);
+    const popup = make("popup", body);
+    doc.activeElement = make("elsewhere", body);
+    expect(returnFocus(popup as unknown as Element, trigger, false)).toBe(true);
+    expect(doc.activeElement).toBe(trigger);
+  });
+
+  it("leaves focus where a press outside a popup that is not modal put it, and not after a modal's", () => {
+    const { doc, make, body } = page();
+    const d = doc as unknown as Document;
+    const trigger = make("trigger", body);
+    const popup = make("popup", body);
+    const modal = make("modal", body, { "aria-modal": "true" });
+    const elsewhere = make("elsewhere", body);
+    const pressOutside = (content: FakeNode) => {
+      const stop = watchOutsidePress(d, {
+        inside: () => [content as unknown as Element],
+        onPress: () => {},
+      });
+      doc.dispatch("pointerdown", { target: elsewhere });
+      return stop;
+    };
+    // Closed by the press: focus is not taken back, either way.
+    pressOutside(popup)();
+    expect(returnFocus(popup as unknown as Element, trigger, false)).toBe(false);
+    pressOutside(popup)();
+    doc.activeElement = body;
+    expect(returnFocus(popup as unknown as Element, trigger)).toBe(false);
+    expect(trigger.focus).not.toHaveBeenCalled();
+    // Only once: the next closing (Escape, the close button) gives it back.
+    expect(returnFocus(popup as unknown as Element, trigger, false)).toBe(true);
+    // A key after the press — the Escape that closes it — is not the press.
+    const stop = pressOutside(popup);
+    doc.dispatch("keydown", { target: elsewhere, key: "Escape" });
+    stop();
+    expect(returnFocus(popup as unknown as Element, trigger, false)).toBe(true);
+    // Nor does a new opening remember a press outside the last one.
+    pressOutside(popup)();
+    focusOrigin(popup as unknown as Element);
+    expect(returnFocus(popup as unknown as Element, trigger, false)).toBe(true);
+    // A modal's press outside is on its backdrop: focus goes back.
+    pressOutside(modal)();
+    expect(returnFocus(modal as unknown as Element, trigger, false)).toBe(true);
+  });
 });
 
 describe("focusOrigin", () => {

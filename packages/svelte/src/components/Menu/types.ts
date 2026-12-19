@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/menu.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated a5ccb7a48f697fd0
+// @generated 040f0b6e301339b8
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
@@ -36,7 +36,15 @@ export interface MenuTriggerProps extends Omit<SvelteHTMLElements["button"], "ch
 }
 
 export interface MenuContentProps
-  extends Omit<SvelteHTMLElements["div"], "children" | "to" | "inline" | "child"> {
+  extends Omit<
+    SvelteHTMLElements["div"],
+    "children" | "onInteractOutside" | "to" | "inline" | "child"
+  > {
+  /**
+   * Called when a press lands outside the menu content, its trigger's included. Call
+   * `event.preventDefault()` to keep it open.
+   */
+  onInteractOutside?: (event: MouseEvent) => void;
   /**
    * Where the open content is rendered (a CSS selector) where the browser has no top layer for
    * it. In the top layer it is rendered where it is written.

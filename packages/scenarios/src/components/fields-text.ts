@@ -375,6 +375,21 @@ export const inputScenarios = defineScenarios("Input", [
     },
   },
   {
+    id: "native-attributes-reach-the-input",
+    title:
+      "An input written with the plain HTML maxlength and readonly has them on its input element, and keeps them",
+    fixture: "text-native-attributes",
+    async run(t) {
+      await t.mount("text-native-attributes");
+      const zip = textbox(t, "Zip");
+      expect.equal(zip.getAttribute("maxlength"), "5", "the maxlength of Zip");
+      expect.that(zip.hasAttribute("readonly"), "Zip is read-only");
+      await t.click(zip);
+      await t.type("x");
+      expect.value(zip, "12345");
+    },
+  },
+  {
     id: "disabled-is-inert",
     title: "A disabled input says so and is left out of the tab order",
     fixture: "input",
@@ -484,6 +499,15 @@ export const textareaScenarios = defineScenarios("Textarea", [
       await t.press("Enter");
       await t.press("Backspace");
       expect.value(textbox(t, "Notes"), "Fixed");
+    },
+  },
+  {
+    id: "native-attributes-reach-the-textarea",
+    title: "A textarea written with the plain HTML maxlength has it on its textarea element",
+    fixture: "text-native-attributes",
+    async run(t) {
+      await t.mount("text-native-attributes");
+      expect.equal(textbox(t, "Bio").getAttribute("maxlength"), "40", "the maxlength of Bio");
     },
   },
   {

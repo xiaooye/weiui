@@ -9,8 +9,9 @@ export const dialog = blueprint({
     modal: asProp(),
     closedContent: fixed("unmounted", "The content is rendered only while open."),
     component: omit("Drawer's, which builds on the dialog's controller."),
-    outsideInteraction: omit(
-      "A press outside is the overlay's (the default); reporting it is for components built on this one.",
+    outsideInteraction: fixed(
+      "reported",
+      "The page reports every press outside the content, the overlay's included, so that `onInteractOutside` can keep it open.",
     ),
     ignoreHandledEscape: omit("For components built on this one, which handle Escape themselves."),
   },

@@ -5352,6 +5352,15 @@
               "fieldName": "label"
             },
             {
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind stays usable; Escape and a press outside still close it.",
+              "default": "true",
+              "fieldName": "modal"
+            },
+            {
               "name": "placeholder",
               "type": {
                 "text": "string | undefined"
@@ -5453,6 +5462,16 @@
             },
             {
               "kind": "field",
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind stays usable; Escape and a press outside still close it.",
+              "default": "true",
+              "attribute": "modal"
+            },
+            {
+              "kind": "field",
               "name": "placeholder",
               "type": {
                 "text": "string | undefined"
@@ -5514,6 +5533,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "CommandPalette asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -6090,6 +6116,15 @@
               "fieldName": "side"
             },
             {
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
+              "default": "true",
+              "fieldName": "modal"
+            },
+            {
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -6107,6 +6142,16 @@
               },
               "default": "\"right\"",
               "attribute": "side"
+            },
+            {
+              "kind": "field",
+              "name": "modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps focus in it.",
+              "default": "true",
+              "attribute": "modal"
             },
             {
               "kind": "field",
@@ -6824,18 +6869,130 @@
             {
               "name": "columns",
               "type": {
-                "text": "string | number"
+                "text": "number"
               },
-              "description": "The number of equal columns, or a `grid-template-columns` value as written.",
+              "description": "The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own column rather than widening it. A whole number above 0; `templateColumns`, when given, is used over it.",
               "fieldName": "columns"
+            },
+            {
+              "name": "rows",
+              "type": {
+                "text": "number"
+              },
+              "description": "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it. A whole number above 0; `templateRows`, when given, is used over it.",
+              "fieldName": "rows"
+            },
+            {
+              "name": "template-columns",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS `grid-template-columns` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over `columns`. A value with `;`, `{` or `}` in it is no value of one property and is left out.",
+              "fieldName": "templateColumns"
+            },
+            {
+              "name": "template-rows",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS `grid-template-rows` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over `rows`. A value with `;`, `{` or `}` in it is no value of one property and is left out.",
+              "fieldName": "templateRows"
+            },
+            {
+              "name": "template-areas",
+              "type": {
+                "text": "string"
+              },
+              "description": "The named areas, CSS `grid-template-areas` as written: one quoted string a row (`'\"head head\" \"nav main\"'`), `.` for a cell of none; a `GridItem`'s `area` places it in one. A value with `;`, `{` or `}` in it is left out.",
+              "fieldName": "templateAreas"
+            },
+            {
+              "name": "auto-flow",
+              "type": {
+                "text": "\"row\" | \"column\" | \"dense\" | \"row dense\" | \"column dense\""
+              },
+              "description": "How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each `column` in turn, and with `dense` filling earlier holes with later items. `dense` draws items in an order other than the page's, which a keyboard and a screen reader still follow (WCAG 1.3.2, 2.4.3): use it only where that order means nothing. Unset: `row`.",
+              "fieldName": "autoFlow"
+            },
+            {
+              "name": "auto-columns",
+              "type": {
+                "text": "string"
+              },
+              "description": "The size of each column the template does not make, CSS `grid-auto-columns` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset: `auto`.",
+              "fieldName": "autoColumns"
+            },
+            {
+              "name": "auto-rows",
+              "type": {
+                "text": "string"
+              },
+              "description": "The size of each row the template does not make, CSS `grid-auto-rows` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset: `auto`.",
+              "fieldName": "autoRows"
             },
             {
               "name": "gap",
               "type": {
-                "text": "number"
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
               },
-              "description": "The gap between its items: a spacing token step (0–8).",
+              "description": "The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
               "fieldName": "gap"
+            },
+            {
+              "name": "row-gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the rows.",
+              "fieldName": "rowGap"
+            },
+            {
+              "name": "column-gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the columns.",
+              "fieldName": "columnGap"
+            },
+            {
+              "name": "justify-items",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset: `normal` (stretched).",
+              "fieldName": "justifyItems"
+            },
+            {
+              "name": "align-items",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it. Unset: `normal` (stretched).",
+              "fieldName": "alignItems"
+            },
+            {
+              "name": "justify-content",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "Where the columns sit, and how they share the free space, when they are narrower than the grid, CSS `justify-content`: `stretch` grows the `auto` columns. Unset: `normal` (packed at the start).",
+              "fieldName": "justifyContent"
+            },
+            {
+              "name": "align-content",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "Where the rows sit, and how they share the free space, when they are shorter than the grid, CSS `align-content`: `stretch` grows the `auto` rows. Unset: `normal` (packed at the start).",
+              "fieldName": "alignContent"
+            },
+            {
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than as a block (`display: grid`).",
+              "fieldName": "inline"
             }
           ],
           "members": [
@@ -6843,19 +7000,145 @@
               "kind": "field",
               "name": "columns",
               "type": {
-                "text": "string | number"
+                "text": "number"
               },
-              "description": "The number of equal columns, or a `grid-template-columns` value as written.",
+              "description": "The number of equal columns, CSS `grid-template-columns` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own column rather than widening it. A whole number above 0; `templateColumns`, when given, is used over it.",
               "attribute": "columns"
+            },
+            {
+              "kind": "field",
+              "name": "rows",
+              "type": {
+                "text": "number"
+              },
+              "description": "The number of equal rows, CSS `grid-template-rows` as `repeat(n, minmax(0, 1fr))`: each takes an equal share, and long content wraps or overflows its own row rather than widening it. A whole number above 0; `templateRows`, when given, is used over it.",
+              "attribute": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "templateColumns",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS `grid-template-columns` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over `columns`. A value with `;`, `{` or `}` in it is no value of one property and is left out.",
+              "attribute": "template-columns"
+            },
+            {
+              "kind": "field",
+              "name": "templateRows",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS `grid-template-rows` as written: any track list CSS takes, `minmax()`, `repeat(auto-fill, …)` / `repeat(auto-fit, …)`, named lines, or `subgrid`. Used over `rows`. A value with `;`, `{` or `}` in it is no value of one property and is left out.",
+              "attribute": "template-rows"
+            },
+            {
+              "kind": "field",
+              "name": "templateAreas",
+              "type": {
+                "text": "string"
+              },
+              "description": "The named areas, CSS `grid-template-areas` as written: one quoted string a row (`'\"head head\" \"nav main\"'`), `.` for a cell of none; a `GridItem`'s `area` places it in one. A value with `;`, `{` or `}` in it is left out.",
+              "attribute": "template-areas"
+            },
+            {
+              "kind": "field",
+              "name": "autoFlow",
+              "type": {
+                "text": "\"row\" | \"column\" | \"dense\" | \"row dense\" | \"column dense\""
+              },
+              "description": "How the items not placed are placed, CSS `grid-auto-flow`: filling each `row` or each `column` in turn, and with `dense` filling earlier holes with later items. `dense` draws items in an order other than the page's, which a keyboard and a screen reader still follow (WCAG 1.3.2, 2.4.3): use it only where that order means nothing. Unset: `row`.",
+              "attribute": "auto-flow"
+            },
+            {
+              "kind": "field",
+              "name": "autoColumns",
+              "type": {
+                "text": "string"
+              },
+              "description": "The size of each column the template does not make, CSS `grid-auto-columns` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset: `auto`.",
+              "attribute": "auto-columns"
+            },
+            {
+              "kind": "field",
+              "name": "autoRows",
+              "type": {
+                "text": "string"
+              },
+              "description": "The size of each row the template does not make, CSS `grid-auto-rows` as written: `auto`, `min-content`, `max-content`, or any track size (`minmax(0, 1fr)`, `10rem`). Unset: `auto`.",
+              "attribute": "auto-rows"
             },
             {
               "kind": "field",
               "name": "gap",
               "type": {
-                "text": "number"
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
               },
-              "description": "The gap between its items: a spacing token step (0–8).",
+              "description": "The `gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`).",
               "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "rowGap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `row-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the rows.",
+              "attribute": "row-gap"
+            },
+            {
+              "kind": "field",
+              "name": "columnGap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `column-gap` between its tracks: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the columns.",
+              "attribute": "column-gap"
+            },
+            {
+              "kind": "field",
+              "name": "justifyItems",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where each item sits in its area along the inline axis (a row), CSS `justify-items`; a `GridItem`'s `justifySelf` overrides it. `start` / `end` follow the writing direction. Unset: `normal` (stretched).",
+              "attribute": "justify-items"
+            },
+            {
+              "kind": "field",
+              "name": "alignItems",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where each item sits in its area along the block axis (a column), CSS `align-items`; a `GridItem`'s `alignSelf` overrides it. Unset: `normal` (stretched).",
+              "attribute": "align-items"
+            },
+            {
+              "kind": "field",
+              "name": "justifyContent",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "Where the columns sit, and how they share the free space, when they are narrower than the grid, CSS `justify-content`: `stretch` grows the `auto` columns. Unset: `normal` (packed at the start).",
+              "attribute": "justify-content"
+            },
+            {
+              "kind": "field",
+              "name": "alignContent",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "Where the rows sit, and how they share the free space, when they are shorter than the grid, CSS `align-content`: `stretch` grows the `auto` rows. Unset: `normal` (packed at the start).",
+              "attribute": "align-content"
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether it lays out inline with the text around it, CSS `display: inline-grid`, rather than as a block (`display: grid`).",
+              "attribute": "inline"
             }
           ],
           "events": []
@@ -6876,6 +7159,165 @@
           "declaration": {
             "name": "WuiGridElement",
             "module": "dist/grid.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/grid-item.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiGridItemElement",
+          "description": "GridItem: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-grid-item",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "column",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where it is placed among the columns, CSS `grid-column` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every column, `\"2 / span 3\"`). Used over `columnSpan`. A value with `;`, `{` or `}` in it is left out.",
+              "fieldName": "column"
+            },
+            {
+              "name": "row",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where it is placed among the rows, CSS `grid-row` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every row, `\"2 / span 3\"`). Used over `rowSpan`. A value with `;`, `{` or `}` in it is left out.",
+              "fieldName": "row"
+            },
+            {
+              "name": "column-span",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many columns it spans from where it is placed, CSS `grid-column` as `span n`: a whole number above 0. Not used while `column` is given.",
+              "fieldName": "columnSpan"
+            },
+            {
+              "name": "row-span",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many rows it spans from where it is placed, CSS `grid-row` as `span n`: a whole number above 0. Not used while `row` is given.",
+              "fieldName": "rowSpan"
+            },
+            {
+              "name": "area",
+              "type": {
+                "text": "string"
+              },
+              "description": "The named area it fills, CSS `grid-area` with one of its grid's `templateAreas` names (`\"main\"`). Written as `grid-column` and `grid-row` set to the name, the same lines; while it is given, `column`, `row` and their spans are not used. A value with `;`, `{` or `}` in it is left out.",
+              "fieldName": "area"
+            },
+            {
+              "name": "justify-self",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits in its area along the inline axis (a row), CSS `justify-self`, over its grid's `justifyItems`; `start` / `end` follow the writing direction. Unset: `auto` (the grid's).",
+              "fieldName": "justifySelf"
+            },
+            {
+              "name": "align-self",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`. Unset: `auto` (the grid's).",
+              "fieldName": "alignSelf"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "column",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where it is placed among the columns, CSS `grid-column` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every column, `\"2 / span 3\"`). Used over `columnSpan`. A value with `;`, `{` or `}` in it is left out.",
+              "attribute": "column"
+            },
+            {
+              "kind": "field",
+              "name": "row",
+              "type": {
+                "text": "string"
+              },
+              "description": "Where it is placed among the rows, CSS `grid-row` as written: a line, a span, or both (`\"2\"`, `\"span 2\"`, `\"1 / -1\"` for every row, `\"2 / span 3\"`). Used over `rowSpan`. A value with `;`, `{` or `}` in it is left out.",
+              "attribute": "row"
+            },
+            {
+              "kind": "field",
+              "name": "columnSpan",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many columns it spans from where it is placed, CSS `grid-column` as `span n`: a whole number above 0. Not used while `column` is given.",
+              "attribute": "column-span"
+            },
+            {
+              "kind": "field",
+              "name": "rowSpan",
+              "type": {
+                "text": "number"
+              },
+              "description": "How many rows it spans from where it is placed, CSS `grid-row` as `span n`: a whole number above 0. Not used while `row` is given.",
+              "attribute": "row-span"
+            },
+            {
+              "kind": "field",
+              "name": "area",
+              "type": {
+                "text": "string"
+              },
+              "description": "The named area it fills, CSS `grid-area` with one of its grid's `templateAreas` names (`\"main\"`). Written as `grid-column` and `grid-row` set to the name, the same lines; while it is given, `column`, `row` and their spans are not used. A value with `;`, `{` or `}` in it is left out.",
+              "attribute": "area"
+            },
+            {
+              "kind": "field",
+              "name": "justifySelf",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits in its area along the inline axis (a row), CSS `justify-self`, over its grid's `justifyItems`; `start` / `end` follow the writing direction. Unset: `auto` (the grid's).",
+              "attribute": "justify-self"
+            },
+            {
+              "kind": "field",
+              "name": "alignSelf",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits in its area along the block axis (a column), CSS `align-self`, over its grid's `alignItems`. Unset: `auto` (the grid's).",
+              "attribute": "align-self"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiGridItemElement",
+          "declaration": {
+            "name": "WuiGridItemElement",
+            "module": "dist/grid-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-grid-item",
+          "declaration": {
+            "name": "WuiGridItemElement",
+            "module": "dist/grid-item.js"
           }
         }
       ]
@@ -7938,6 +8380,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "MenuContent asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             },
             {
               "name": "select",
@@ -10384,6 +10833,13 @@
                 "text": "CustomEvent<boolean>"
               },
               "description": "The open a user asked for. Cancelable: preventing it keeps the open as it was."
+            },
+            {
+              "name": "interact-outside",
+              "type": {
+                "text": "CustomEvent<MouseEvent>"
+              },
+              "description": "SpeedDial asks before a press outside closes it, dispatched on its element with the DOM event as its detail; it bubbles. Cancelable: preventing it refuses the step."
             }
           ]
         }
@@ -10602,46 +11058,88 @@
           },
           "attributes": [
             {
-              "name": "gap",
-              "type": {
-                "text": "number"
-              },
-              "description": "The gap between children: a spacing token step (0–8).",
-              "fieldName": "gap"
-            },
-            {
               "name": "direction",
               "type": {
-                "text": "\"column\" | \"row\""
+                "text": "\"row\" | \"row-reverse\" | \"column\" | \"column-reverse\""
               },
+              "description": "The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left in a right-to-left page). The `-reverse` values draw the children in the opposite order to the page's, which a keyboard and a screen reader still follow (WCAG 1.3.2, 2.4.3): reverse only where that order means nothing.",
               "default": "\"column\"",
               "fieldName": "direction"
             },
             {
               "name": "wrap",
               "type": {
+                "text": "\"nowrap\" | \"wrap\" | \"wrap-reverse\""
+              },
+              "description": "Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in the opposite order.",
+              "default": "\"nowrap\"",
+              "fieldName": "wrap"
+            },
+            {
+              "name": "gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+              "fieldName": "gap"
+            },
+            {
+              "name": "row-gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the rows.",
+              "fieldName": "rowGap"
+            },
+            {
+              "name": "column-gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the columns.",
+              "fieldName": "columnGap"
+            },
+            {
+              "name": "justify-content",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal` (packed at the start).",
+              "fieldName": "justifyContent"
+            },
+            {
+              "name": "align-items",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it. Unset: `normal` (stretched).",
+              "fieldName": "alignItems"
+            },
+            {
+              "name": "align-content",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`). Unset: `normal`.",
+              "fieldName": "alignContent"
+            },
+            {
+              "name": "inline",
+              "type": {
                 "text": "boolean"
               },
-              "default": "false",
-              "fieldName": "wrap"
+              "description": "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
+              "fieldName": "inline"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "gap",
-              "type": {
-                "text": "number"
-              },
-              "description": "The gap between children: a spacing token step (0–8).",
-              "attribute": "gap"
-            },
-            {
-              "kind": "field",
               "name": "direction",
               "type": {
-                "text": "\"column\" | \"row\""
+                "text": "\"row\" | \"row-reverse\" | \"column\" | \"column-reverse\""
               },
+              "description": "The main axis, CSS `flex-direction`: `row` follows the text's inline direction (right to left in a right-to-left page). The `-reverse` values draw the children in the opposite order to the page's, which a keyboard and a screen reader still follow (WCAG 1.3.2, 2.4.3): reverse only where that order means nothing.",
               "default": "\"column\"",
               "attribute": "direction"
             },
@@ -10649,10 +11147,74 @@
               "kind": "field",
               "name": "wrap",
               "type": {
+                "text": "\"nowrap\" | \"wrap\" | \"wrap-reverse\""
+              },
+              "description": "Whether its items wrap onto more lines, CSS `flex-wrap`: `wrap-reverse` stacks the lines in the opposite order.",
+              "default": "\"nowrap\"",
+              "attribute": "wrap"
+            },
+            {
+              "kind": "field",
+              "name": "gap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`).",
+              "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "rowGap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `row-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the rows.",
+              "attribute": "row-gap"
+            },
+            {
+              "kind": "field",
+              "name": "columnGap",
+              "type": {
+                "text": "0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "The `column-gap` between its items: a step of the spacing scale (`--wui-spacing-<step>`). Over `gap` for the columns.",
+              "attribute": "column-gap"
+            },
+            {
+              "kind": "field",
+              "name": "justifyContent",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "How the free space on the main axis is shared out, CSS `justify-content`. Unset: `normal` (packed at the start).",
+              "attribute": "justify-content"
+            },
+            {
+              "kind": "field",
+              "name": "alignItems",
+              "type": {
+                "text": "\"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where its items sit on the cross axis, CSS `align-items`; a `StackItem`'s `alignSelf` overrides it. Unset: `normal` (stretched).",
+              "attribute": "align-items"
+            },
+            {
+              "kind": "field",
+              "name": "alignContent",
+              "type": {
+                "text": "\"normal\" | \"start\" | \"end\" | \"center\" | \"flex-start\" | \"flex-end\" | \"stretch\" | \"space-between\" | \"space-around\" | \"space-evenly\""
+              },
+              "description": "How its lines share the free space on the cross axis, CSS `align-content`: only once the items wrap (`wrap`). Unset: `normal`.",
+              "attribute": "align-content"
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "type": {
                 "text": "boolean"
               },
-              "default": "false",
-              "attribute": "wrap"
+              "description": "Whether it lays out inline with the text around it, CSS `display: inline-flex`, rather than as a block (`display: flex`).",
+              "attribute": "inline"
             }
           ],
           "events": []
@@ -10673,6 +11235,114 @@
           "declaration": {
             "name": "WuiStackElement",
             "module": "dist/stack.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "dist/stack-item.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "WuiStackItemElement",
+          "description": "StackItem: classes and attributes only, written on the HTML a consumer writes.",
+          "tagName": "wui-stack-item",
+          "customElement": true,
+          "superclass": {
+            "name": "HTMLElement",
+            "package": "global:"
+          },
+          "attributes": [
+            {
+              "name": "grow",
+              "type": {
+                "text": "number"
+              },
+              "description": "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it). Unset: 0.",
+              "fieldName": "grow"
+            },
+            {
+              "name": "shrink",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size). Unset: 1.",
+              "fieldName": "shrink"
+            },
+            {
+              "name": "basis",
+              "type": {
+                "text": "\"auto\" | \"content\" | \"max-content\" | \"min-content\" | \"fit-content\" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.",
+              "fieldName": "basis"
+            },
+            {
+              "name": "align-self",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
+              "fieldName": "alignSelf"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "grow",
+              "type": {
+                "text": "number"
+              },
+              "description": "The share of the stack's free space it takes, CSS `flex-grow`: 0 or more (`1` beside items at 0 takes all of it). Unset: 0.",
+              "attribute": "grow"
+            },
+            {
+              "kind": "field",
+              "name": "shrink",
+              "type": {
+                "text": "number"
+              },
+              "description": "How much it gives up when the stack has too little room, CSS `flex-shrink`: 0 or more (`0` keeps its size). Unset: 1.",
+              "attribute": "shrink"
+            },
+            {
+              "kind": "field",
+              "name": "basis",
+              "type": {
+                "text": "\"auto\" | \"content\" | \"max-content\" | \"min-content\" | \"fit-content\" | 0 | 0.5 | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 20 | 24"
+              },
+              "description": "Its size on the main axis before growing or shrinking, CSS `flex-basis`: `auto` (its own size), `content`, `max-content`, `min-content`, `fit-content`, or a step of the spacing scale (`--wui-spacing-<step>`; `0` for none). Unset: `auto`.",
+              "attribute": "basis"
+            },
+            {
+              "kind": "field",
+              "name": "alignSelf",
+              "type": {
+                "text": "\"auto\" | \"normal\" | \"stretch\" | \"start\" | \"end\" | \"center\" | \"self-start\" | \"self-end\" | \"flex-start\" | \"flex-end\" | \"baseline\" | \"first baseline\" | \"last baseline\""
+              },
+              "description": "Where it sits on the cross axis, CSS `align-self`, over its stack's `alignItems`. Unset: `auto` (the stack's).",
+              "attribute": "align-self"
+            }
+          ],
+          "events": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WuiStackItemElement",
+          "declaration": {
+            "name": "WuiStackItemElement",
+            "module": "dist/stack-item.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "wui-stack-item",
+          "declaration": {
+            "name": "WuiStackItemElement",
+            "module": "dist/stack-item.js"
           }
         }
       ]

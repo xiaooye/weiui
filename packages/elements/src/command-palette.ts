@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 92fc06866f317e62
+// @generated 51cc1a2ba31426a8
 import {
   type CommandPaletteFilter,
   type CommandPaletteItem,
@@ -40,6 +40,11 @@ import { el, hide, list, lit, slot, text, unslot, use } from "./runtime/render.j
 export interface WuiCommandPaletteEventMap extends HTMLElementEventMap {
   /** The open a user asked for. Cancelable: preventing it keeps the open as it was. */
   "open-change": CustomEvent<boolean>;
+  /**
+   * CommandPalette asks before a press outside closes it, dispatched on its element with the DOM
+   * event as its detail; it bubbles. Cancelable: preventing it refuses the step.
+   */
+  "interact-outside": CustomEvent<MouseEvent>;
 }
 
 /** CommandPalette's plan, compiled: its parts, its models and its controller. */
@@ -465,6 +470,7 @@ const family: Family = {
       recent: [16],
       loading: [1, false],
       label: [2],
+      modal: [1, true],
       placeholder: [2],
       emptyText: [2],
       loadingLabel: [2],
@@ -480,8 +486,8 @@ const family: Family = {
       [
         unanchoredLayer,
         {
-          mo: () => true,
-          ls: () => true,
+          mo: (x: X) => x.c.isModal?.(),
+          ls: (x: X) => x.c.isModal?.(),
           di:
             (x: X) =>
             (...a: unknown[]) =>
@@ -492,8 +498,8 @@ const family: Family = {
           f: {},
         },
       ],
-      [focus, { t: () => true }],
-      [outsidePress, { i: () => [] }],
+      [focus, { t: (x: X) => x.c.isModal?.() }],
+      [outsidePress, { i: () => [], k: "interact-outside" }],
       [documentKeys, { w: () => true, c: "shortcutKeydown" }],
       [
         effects,
@@ -538,6 +544,8 @@ const family: Family = {
       recent: () => x.p("recent"),
       loading: () => x.p("loading"),
       label: () => x.p("label"),
+      modal: () => x.p("modal"),
+      outsideInteraction: "reported",
       platform: () => platform(),
       locale: () => locale(x.s.h),
       strings: () => commandPaletteStrings,
@@ -571,6 +579,13 @@ export class WuiCommandPaletteElement extends WuiElement<WuiCommandPaletteEventM
 
   /** The dialog's accessible name. */
   declare label: string | undefined;
+
+  /**
+   * Whether the palette is modal, as a dialog is: the content says so in `aria-modal`, and the
+   * runtime keeps the page behind from scrolling and focus inside. Not modal, the page behind
+   * stays usable; Escape and a press outside still close it.
+   */
+  declare modal: boolean;
 
   /** What the empty search field reads. Default: the strings table's. */
   declare placeholder: string | undefined;

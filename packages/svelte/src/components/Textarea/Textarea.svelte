@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/textarea.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0bfa225aac48695e -->
+<!-- @generated 1cfe4a057493f8f7 -->
 <script lang="ts">
 import { createTextareaController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -79,7 +79,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
     class={["wui-textarea-wrapper", className]}
   >
     <textarea
-      {...partProps(binding.controller.getTextareaProps(), withListener({ ...rest, value: binding.controller.getValue(), maxlength: maxLength }, "oninput", (event: Event) => {
+      {...partProps(binding.controller.getTextareaProps(), withListener({ ...rest, value: binding.controller.getValue(), maxlength: maxLength ?? (rest as Record<string, unknown>).maxlength }, "oninput", (event: Event) => {
       if (event.defaultPrevented) return;
       {
       const next = (event.currentTarget as HTMLInputElement).value;
@@ -100,7 +100,7 @@ const variants = { size: { sm: "wui-input--sm", md: "", lg: "wui-input--lg" } } 
   </div>
 {:else}
   <textarea
-    {...partProps(binding.controller.getTextareaProps(), withListener({ ...{ ...rest, style }, value: binding.controller.getValue(), maxlength: maxLength }, "oninput", (event: Event) => {
+    {...partProps(binding.controller.getTextareaProps(), withListener({ ...{ ...rest, style }, value: binding.controller.getValue(), maxlength: maxLength ?? (rest as Record<string, unknown>).maxlength }, "oninput", (event: Event) => {
     if (event.defaultPrevented) return;
     {
     const next = (event.currentTarget as HTMLInputElement).value;

@@ -33,6 +33,8 @@ export const drawer = blueprint({
   options: {
     open: asModel({ current: call("isOpen") }),
     side: asProp(),
+    // Modal by default, as a dialog; not modal, the page behind stays usable.
+    modal: asProp(),
     // Nothing follows a drag for a reader who asked for less motion.
     swipeable: from(not(provided("reducedMotion"))),
     direction: from(service("readDirection")),

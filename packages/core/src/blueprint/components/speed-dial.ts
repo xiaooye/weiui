@@ -38,6 +38,16 @@ export const speedDial = blueprint({
       class: ["wui-speed-dial", "wui-speed-dial--{direction}"],
       // A hover close still waiting as the dial goes would close nothing anyone sees.
       dispose: "cancelPending",
+      // A press outside the dial — its trigger and its menu are inside it — closes it; the owner is
+      // asked first, and may keep it open.
+      outsidePress: [],
+      asks: {
+        onInteractOutside: {
+          before: "outsidePress",
+          description:
+            "Called when a press lands outside the dial (its trigger and its menu). Call `event.preventDefault()` to keep it open.",
+        },
+      },
       children: [
         el("button", {
           part: "trigger",
@@ -56,8 +66,6 @@ export const speedDial = blueprint({
       when: call("isOpen"),
       // Each action's index is its place in the menu: Core finds the actions on the page itself.
       numbers: ["SpeedDialAction"],
-      // The trigger is the dial's own: its click is what opens and closes it.
-      outsidePress: [element("root")],
       // In the top layer beside the trigger, on the side the actions fly out to.
       layer: {
         anchor: element("trigger"),

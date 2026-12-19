@@ -42,7 +42,7 @@ export function ValueProps() {
             {t.sub}
           </Text>
         </Stack>
-        <Grid columns="repeat(auto-fit, minmax(260px, 1fr))" gap={4}>
+        <Grid templateColumns="repeat(auto-fit, minmax(260px, 1fr))" gap={4}>
           {PROPS.map((p) => (
             <Card key={p.title} variant="outlined" className="wui-home-values__card">
               <CardHeader>

@@ -57,7 +57,7 @@ export function Footer() {
     <footer className="wui-home-footer">
       <Container maxWidth="72rem" className="wui-home-footer__inner">
         <Stack direction="column" gap={8}>
-          <Stack direction="row" gap={8} wrap className="wui-home-footer__cols">
+          <Stack direction="row" gap={8} wrap="wrap" className="wui-home-footer__cols">
             <Stack direction="column" gap={3} className="wui-home-footer__brand">
               <Stack direction="row" gap={2}>
                 <Text as="span" size="xl" color="primary" aria-hidden="true">
@@ -79,7 +79,7 @@ export function Footer() {
             <LinkColumn title={t.project} links={PROJECT_LINKS} id="wui-footer-project-heading" />
           </Stack>
           <Divider />
-          <Stack direction="row" gap={4} wrap className="wui-home-footer__bottom">
+          <Stack direction="row" gap={4} wrap="wrap" className="wui-home-footer__bottom">
             <Text size="sm" color="muted">
               {t.copyright}
             </Text>

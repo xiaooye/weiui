@@ -641,6 +641,13 @@ export const examples: Readonly<Record<string, Child>> = {
     family("Text", {}, "Revenue"),
     family("Text", {}, "Costs"),
   ),
+  GridItem: family(
+    "Grid",
+    { columns: 3, gap: 4 },
+    family("GridItem", { column: "1 / -1" }, "Spans every column"),
+    family("GridItem", { columnSpan: 2 }, "Spans two columns"),
+    family("GridItem", { justifySelf: "end" }, "At the end of its column"),
+  ),
   Heading: family("Heading", { level: 2 }, "Dashboard"),
   Kbd: family("Kbd", {}, "Esc"),
   Label: [
@@ -659,6 +666,12 @@ export const examples: Readonly<Record<string, Child>> = {
     family("Text", {}, "Left"),
     family("Spacer"),
     tag("button", { type: "button" }, "Right"),
+  ),
+  StackItem: family(
+    "Stack",
+    { direction: "row", gap: 4, alignItems: "center" },
+    family("StackItem", { grow: 1 }, "Takes the free space"),
+    family("StackItem", { basis: 24, shrink: 0 }, "Stays 96px wide"),
   ),
   Text: family("Text", { size: "sm", color: "muted" }, "Version 2.0 is out."),
   Timeline: family(

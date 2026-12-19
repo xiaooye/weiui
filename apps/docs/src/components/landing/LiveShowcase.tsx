@@ -85,7 +85,7 @@ export function LiveShowcase() {
 
 function ButtonDemo({ t }: { t: ShowcaseText }) {
   return (
-    <Stack direction="row" gap={3} wrap className="wui-home-showcase__row">
+    <Stack direction="row" gap={3} wrap="wrap" className="wui-home-showcase__row">
       <Button variant="solid">Solid</Button>
       <Button variant="outline">Outline</Button>
       <Button variant="ghost">Ghost</Button>
@@ -157,7 +157,7 @@ function CardDemo({ t }: { t: ShowcaseText }) {
 
 function ChipDemo({ t }: { t: ShowcaseText }) {
   return (
-    <Stack direction="row" gap={3} wrap className="wui-home-showcase__row">
+    <Stack direction="row" gap={3} wrap="wrap" className="wui-home-showcase__row">
       <Chip>{t.chipDefault}</Chip>
       <Chip color="primary">{t.chipPrimary}</Chip>
       <Chip color="success">{t.chipShipped}</Chip>

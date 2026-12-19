@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated fec50c86c44a7ae9
+// @generated a26a4470fe4968df
 import {
   createDrawerController,
   type DrawerController,
@@ -46,6 +46,11 @@ export const Drawer = /* @__PURE__ */ defineComponent({
     open: { type: Boolean, default: undefined },
     /** The open at first, while it holds its own state. */
     defaultOpen: Boolean,
+    /**
+     * Whether the dialog is modal: the content says so in `aria-modal`, and the runtime traps
+     * focus in it.
+     */
+    modal: { type: Boolean, default: true },
   },
   emits: { "update:open": (_value: boolean) => true },
   slots: Object as SlotsType<{
@@ -68,6 +73,7 @@ export const Drawer = /* @__PURE__ */ defineComponent({
         closedContent: "unmounted",
         strings: () => stringsOf(env, "dialog", dialogStrings),
         ignoreHandledEscape: true,
+        modal: () => props.modal,
         outsideInteraction: "reported",
         locale: () => env().locale,
       }),
@@ -172,7 +178,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       const open =
         controller.isOpen() || localOpened.value
           ? [
-              ...(native.value
+              ...(native.value || !controller.isModal()
                 ? []
                 : [
                     h("div", {

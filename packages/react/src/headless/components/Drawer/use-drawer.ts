@@ -23,6 +23,11 @@ export interface UseDrawerOptions {
   onOpenChange?: (open: boolean) => void;
   /** Edge the drawer slides in from; `start` and `end` follow the writing direction. @default "right" */
   side?: DrawerSide;
+  /**
+   * Whether it is modal: the page behind is inert and does not scroll, and focus stays inside.
+   * Not modal, the page behind stays usable. @default true
+   */
+  modal?: boolean;
 }
 
 /** Whether the reader asked for less motion: then nothing follows a drag. */
@@ -47,6 +52,7 @@ export function useDrawer(options: UseDrawerOptions): DrawerController {
       open: () => latest.current.open,
       onOpenChange: (next) => latest.current.onOpenChange?.(next),
       side: () => latest.current.side ?? "right",
+      modal: () => latest.current.modal ?? true,
       swipeable: () => !prefersReducedMotion(),
       direction: readDirection,
       // The content is rendered only while open, and through its exit animation.

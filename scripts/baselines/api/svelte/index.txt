@@ -136,6 +136,8 @@ FormErrorSummary	value
 FormErrorSummaryProps	type
 FormProps	type
 Grid	value
+GridItem	value
+GridItemProps	type
 GridProps	type
 Heading	value
 HeadingProps	type
@@ -246,6 +248,8 @@ SplitterPanel	value
 SplitterPanelProps	type
 SplitterProps	type
 Stack	value
+StackItem	value
+StackItemProps	type
 StackProps	type
 StateOf	type
 Step	value

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7640c629f0ead785 -->
+<!-- @generated d41ec65500e447ec -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -41,9 +41,11 @@ let {
   recent,
   loading = false,
   label,
+  modal = true,
   placeholder,
   emptyText,
   loadingLabel,
+  onInteractOutside,
   to = "body",
   inline = false,
   onOpenChange,
@@ -62,7 +64,7 @@ const openModel = ownerModel(
   true,
 );
 // Where the browser has no top layer, the open content moves to the end of the page.
-const topLayer = useTopLayer(() => true);
+const topLayer = useTopLayer(() => binding.controller.isModal());
 const target = $derived(inline || topLayer.current ? undefined : to);
 const binding = bindController(() =>
   createCommandPaletteController<CommandPaletteItem<string>>({
@@ -79,6 +81,8 @@ const binding = bindController(() =>
     recent: () => recent,
     loading: () => loading,
     label: () => label,
+    modal: () => modal,
+    outsideInteraction: "reported",
     platform: () => envPlatform(),
     locale: () => env().locale,
     strings: () => env().strings?.commandPalette,
@@ -89,11 +93,16 @@ useOutsidePress(
   () => [elementElement],
   binding.controller,
   () => binding.controller.isOpen(),
+  () => onInteractOutside,
 );
 useFocusMoves({
   open: () => topLayer.known && binding.controller.isOpen(),
   content: () => elementElement,
-  layer: () => ({ modal: true, lockScroll: true, onDismiss: () => binding.controller.close() }),
+  layer: () => ({
+    modal: binding.controller.isModal(),
+    lockScroll: binding.controller.isModal(),
+    onDismiss: () => binding.controller.close(),
+  }),
   show: showUnanchoredOverlay,
 });
 useDocumentKeys(
@@ -114,12 +123,12 @@ whileOn(
 );
 </script>
 
-<!-- In the top layer the content's own ::backdrop stands for it. -->{#if binding.controller.isOpen() && !topLayer.current}
+<!-- In the top layer the content's own ::backdrop stands for it. -->{#if binding.controller.isOpen() && !topLayer.current && binding.controller.isModal()}
   <div {...partProps(binding.controller.getOverlayProps())} class="wui-command-overlay" {@attach portal(target)}></div>
 {/if}{#if binding.controller.isOpen()}
   <dialog
     {...partProps(binding.controller.getContentProps(), withListener(rest, "onkeydown", (event: Event) => {
-    trapFocus(event as KeyboardEvent, elementElement);
+    if (binding.controller.isModal()) trapFocus(event as KeyboardEvent, elementElement);
     }))}
     bind:this={elementElement}
     class={["wui-command", className]}

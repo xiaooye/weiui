@@ -222,3 +222,120 @@ export const shortcutProp = {
       'A keyboard shortcut hint at the end of the item: `"mod+k"` shows as ⌘K or Ctrl+K, other text as it is.',
   },
 } as const;
+
+/*
+ * Layout: the values of CSS's own layout properties, as the specifications define them, for the
+ * layout components (Stack and StackItem, Grid and GridItem). Each value is written as a
+ * `data-*` attribute that `@weiui/css` selects, so every runtime shares one stylesheet and an
+ * element's layout holds before its script runs. `layout.test.ts` holds these lists to the tokens
+ * and to the stylesheet.
+ */
+
+/** The spacing scale's steps, as `@weiui/tokens` names them (`--wui-spacing-<step>`). */
+export const spacingSteps = [
+  0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 8, 10, 12, 16, 20, 24,
+] as const;
+
+/**
+ * `justify-content` in a flex container (CSS Box Alignment §5.1): `normal`, the content
+ * distributions but `stretch` (in flexbox it is `flex-start`), the content positions. Not `left` /
+ * `right` (physical), nor the `safe` / `unsafe` overflow positions.
+ */
+export const flexJustifyContent = [
+  "normal",
+  "start",
+  "end",
+  "center",
+  "flex-start",
+  "flex-end",
+  "space-between",
+  "space-around",
+  "space-evenly",
+] as const;
+
+/** `align-items` (CSS Box Alignment §6.3): `normal`, `stretch`, the baselines, the self positions. */
+export const flexAlignItems = [
+  "normal",
+  "stretch",
+  "start",
+  "end",
+  "center",
+  "self-start",
+  "self-end",
+  "flex-start",
+  "flex-end",
+  "baseline",
+  "first baseline",
+  "last baseline",
+] as const;
+
+/** `align-content` (CSS Box Alignment §5.1): `normal`, the content distributions and positions. */
+export const flexAlignContent = [
+  "normal",
+  "start",
+  "end",
+  "center",
+  "flex-start",
+  "flex-end",
+  "stretch",
+  "space-between",
+  "space-around",
+  "space-evenly",
+] as const;
+
+/** `align-self` (CSS Box Alignment §6.1): `auto` (its container's `align-items`), then the same. */
+export const flexAlignSelf = ["auto", ...flexAlignItems] as const;
+
+/** `flex-basis` (CSS Flexbox §7.3.3): the keywords, then a step of the spacing scale. */
+export const flexBasis = [
+  "auto",
+  "content",
+  "max-content",
+  "min-content",
+  "fit-content",
+  ...spacingSteps,
+] as const;
+
+/*
+ * Grid's alignment (CSS Box Alignment as CSS Grid Layout applies it). In a grid `flex-start` /
+ * `flex-end` are only `start` / `end` again, and so are left out; so are `left` / `right`
+ * (physical), `legacy`, and the `safe` / `unsafe` overflow positions.
+ */
+
+/**
+ * `justify-items` and `align-items` in a grid (CSS Box Alignment §6.2, §6.3): `normal`, `stretch`,
+ * the baselines, the self positions.
+ */
+export const gridItemsAlignment = [
+  "normal",
+  "stretch",
+  "start",
+  "end",
+  "center",
+  "self-start",
+  "self-end",
+  "baseline",
+  "first baseline",
+  "last baseline",
+] as const;
+
+/** `justify-self` and `align-self` of a grid item (CSS Box Alignment §6.1): `auto`, then the same. */
+export const gridSelfAlignment = ["auto", ...gridItemsAlignment] as const;
+
+/**
+ * `justify-content` and `align-content` in a grid (CSS Box Alignment §5.1): `normal`, the content
+ * positions, the content distributions — `stretch` too, which grows the `auto` tracks.
+ */
+export const gridContentAlignment = [
+  "normal",
+  "start",
+  "end",
+  "center",
+  "stretch",
+  "space-between",
+  "space-around",
+  "space-evenly",
+] as const;
+
+/** `grid-auto-flow` (CSS Grid Layout §7.7): `[ row | column ] || dense`, written in that order. */
+export const gridAutoFlow = ["row", "column", "dense", "row dense", "column dense"] as const;

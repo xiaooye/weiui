@@ -30,6 +30,11 @@ export interface UseCommandPaletteOptions<Item extends CommandPaletteItem> {
   loading?: boolean;
   /** The dialog's accessible name. */
   label?: string;
+  /**
+   * Whether it is modal: the page behind is inert and does not scroll, and focus stays inside.
+   * Not modal, the page behind stays usable. @default true
+   */
+  modal?: boolean;
 }
 
 /**
@@ -58,7 +63,10 @@ export function useCommandPalette<Item extends CommandPaletteItem>(
       recent: () => latest.current.recent,
       loading: () => latest.current.loading ?? false,
       label: () => latest.current.label,
+      modal: () => latest.current.modal ?? true,
       platform: () => platform.current,
+      // Every press outside is reported from the page, by `useOutsidePress`.
+      outsideInteraction: "reported",
     }),
   );
   useEffect(() => {

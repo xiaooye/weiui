@@ -19,6 +19,7 @@ export const conversationFacts: Readonly<Record<string, ComponentFacts>> = {
       "jump-to-latest-focuses-last-message",
       "history-load-keeps-focus",
       "history-load-is-announced",
+      "loading-history-keeps-the-reading-position",
       // The announcer's (§13, R13): MessageList renders the provider when none is above it.
       "regions-present-at-load",
       "same-text-twice-is-said-twice",

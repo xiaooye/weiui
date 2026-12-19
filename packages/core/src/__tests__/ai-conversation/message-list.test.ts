@@ -176,6 +176,94 @@ describe("createMessageListController: sticking to the end", () => {
     expect(controller.resized(at(1600, 2200))).toEqual({ distanceFromEnd: 1640 });
   });
 
+  describe("a change at the start moves nothing, whichever of sync and resized comes first", () => {
+    type Order = "sync first" | "resized first";
+    /**
+     * Released 1600 px from the end of 2000 px; `observed` hands Core the scroller, as every
+     * runtime does, so `sync` can read the height itself.
+     */
+    function reading(observed: boolean) {
+      const setup_ = setup();
+      const scroller = { scrollTop: -1600, scrollHeight: 2000, clientHeight: 400 };
+      if (observed) setup_.controller.observe(scroller);
+      else setup_.controller.resized(at(1600, 2000));
+      // The reader scrolls up there (stuck at first, the list had put the scroller at the end).
+      scroller.scrollTop = -1600;
+      setup_.controller.scrolled(at(1600, 2000));
+      /** The page renders at `height` with the state set; the binding syncs and measures. */
+      const render = (order: Order, height: number) => {
+        scroller.scrollHeight = height;
+        const measure = () => setup_.controller.resized(at(1600, height));
+        if (order === "sync first") {
+          setup_.controller.sync();
+          return measure();
+        }
+        const instruction = measure();
+        setup_.controller.sync();
+        return instruction;
+      };
+      return { ...setup_, render };
+    }
+
+    for (const observed of [true, false])
+      for (const order of ["sync first", "resized first"] as const) {
+        const how = `${order}${observed ? "" : ", not observed"}`;
+
+        it(`the loading status appears, then history arrives (${how})`, () => {
+          const { controller, state, render } = reading(observed);
+          state.loading = true;
+          expect(render(order, 2034)).toBeNull();
+          state.loading = false;
+          state.count = 7;
+          state.moreHistory = false;
+          expect(render(order, 2160)).toBeNull();
+          // Growth at the end after that is the end's: the text being read keeps its place.
+          expect(controller.resized(at(1600, 2200))).toEqual({ distanceFromEnd: 1640 });
+        });
+
+        it(`the loading status goes when loading fails, more still to load (${how})`, () => {
+          const { controller, state, render } = reading(observed);
+          state.loading = true;
+          expect(render(order, 2034)).toBeNull();
+          state.loading = false;
+          expect(controller.getHistoryStatusText()).toBe("");
+          expect(render(order, 2000)).toBeNull();
+          expect(controller.resized(at(1600, 2040))).toEqual({ distanceFromEnd: 1640 });
+        });
+
+        it(`the loading status becomes the start of the conversation, nothing loaded (${how})`, () => {
+          const { controller, state, render } = reading(observed);
+          state.loading = true;
+          expect(render(order, 2034)).toBeNull();
+          state.loading = false;
+          state.moreHistory = false;
+          // A status as tall as the one it replaces: the page's height does not change.
+          expect(render(order, 2034)).toBeNull();
+          expect(controller.resized(at(1600, 2074))).toEqual({ distanceFromEnd: 1640 });
+        });
+      }
+
+    it("observed: a status swapped for one as tall, which no resize reports, is not the end's growth", () => {
+      const { controller, state, render } = reading(true);
+      state.loading = true;
+      expect(render("sync first", 2034)).toBeNull();
+      // Loading ends with nothing more: synced, never resized (the height stayed 2034).
+      state.loading = false;
+      state.moreHistory = false;
+      controller.sync();
+      // The next growth is a reply streaming at the end: the text being read keeps its place.
+      expect(controller.resized(at(1600, 2074))).toEqual({ distanceFromEnd: 1640 });
+    });
+
+    it("the start of the conversation shown with no sync at all moves nothing", () => {
+      const { controller, state } = reading(true);
+      // `moreHistory` alone is not what a binding syncs on: only the resize sees it.
+      state.moreHistory = false;
+      expect(controller.resized(at(1600, 2034))).toBeNull();
+      expect(controller.resized(at(1600, 2074))).toEqual({ distanceFromEnd: 1640 });
+    });
+  });
+
   it("jump to latest: sticks, clears unseen, glides unless motion is reduced", () => {
     const onStuckChange = vi.fn();
     let reduced = false;

@@ -85,6 +85,45 @@ const plainContainer = (component: string, fixture: "layout" | "typography", tex
     },
   ]);
 
+const stackScenarios = defineScenarios("Stack", [
+  ...plainContainer("Stack", "layout", "Left").scenarios,
+  {
+    id: "reversed-items-keep-written-order",
+    title:
+      "A reversed stack draws its items the other way, but leaves them in the order written: the order reading and Tab follow",
+    fixture: "stack-layout",
+    async run(t) {
+      await t.mount("stack-layout");
+      const first = holderOf("R1");
+      expect.that(
+        (first.compareDocumentPosition(holderOf("R2")) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        "R2 comes after R1 in the page",
+      );
+      expect.equal(rolesAround(first).join(", "), "", 'the roles around "R1"');
+    },
+  },
+]);
+
+const gridScenarios = defineScenarios("Grid", [
+  ...plainContainer("Grid", "layout", "Revenue").scenarios,
+  {
+    id: "placed-items-keep-written-order",
+    title:
+      "A grid that places its items by column, or an item by its area, draws them elsewhere, but leaves them in the order written: the order reading and Tab follow",
+    fixture: "grid-layout",
+    async run(t) {
+      await t.mount("grid-layout");
+      const follows = (before: string, after: string) =>
+        (holderOf(before).compareDocumentPosition(holderOf(after)) &
+          Node.DOCUMENT_POSITION_FOLLOWING) !==
+        0;
+      expect.that(follows("O1", "O2") && follows("O2", "O3"), "O1, O2, O3 in the page in order");
+      expect.that(follows("N1", "N2"), "N2 (the head area) comes after N1 in the page");
+      expect.equal(rolesAround(holderOf("N1")).join(", "), "", 'the roles around "N1"');
+    },
+  },
+]);
+
 const headingScenarios = defineScenarios("Heading", [
   {
     id: "level-one-named-by-its-text",
@@ -461,7 +500,7 @@ export const displayScenarios: readonly ComponentScenarios[] = [
   plainContainer("Container", "layout", "Chart area"),
   dividerScenarios,
   emptyStateScenarios,
-  plainContainer("Grid", "layout", "Revenue"),
+  gridScenarios,
   headingScenarios,
   kbdScenarios,
   labelScenarios,
@@ -471,7 +510,7 @@ export const displayScenarios: readonly ComponentScenarios[] = [
   skeletonScenarios,
   spacerScenarios,
   spinnerScenarios,
-  plainContainer("Stack", "layout", "Left"),
+  stackScenarios,
   textScenarios,
   timelineScenarios,
   visuallyHiddenScenarios,

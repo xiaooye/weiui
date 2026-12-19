@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 63b06810e6f298c9
+// @generated 8837bd2584dca4c2
 "use client";
 import type { TooltipController } from "@weiui/core";
 import {
@@ -17,7 +17,7 @@ import { useOverlayLayer } from "../../headless/hooks/use-overlay-layer";
 import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { PopupPortal } from "../../headless/utils/popup-portal";
+import { PopupPortal, usePortalTarget } from "../../headless/utils/popup-portal";
 import { Slot } from "../../headless/utils/slot";
 import { cn } from "../../utils/cn";
 import { TooltipProviderContext } from "../TooltipProvider/TooltipProvider";
@@ -157,7 +157,9 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
     const root = requireRoot(useContext(TooltipContext), "Tooltip", "TooltipContent");
     const controller = root.controller;
     const contentRef = useRef<HTMLSpanElement>(null);
-    const { native } = useOverlayLayer(contentRef, controller.isOpen(), {
+    const portalTarget = usePortalTarget(to, inline);
+    const shown = controller.isOpen() && portalTarget !== undefined;
+    const { native } = useOverlayLayer(contentRef, shown, {
       anchored: true,
       measure: true,
       side: root.side,
@@ -172,7 +174,7 @@ export const TooltipContent = /* @__PURE__ */ Object.assign(
       className: cn("wui-tooltip__content", className),
     } as const;
     return (
-      <PopupPortal layer={{ native, container: null }}>
+      <PopupPortal layer={{ native: native || portalTarget === null, container: portalTarget }}>
         {asChild ? (
           <Slot ref={nameRef} {...elementProps}>
             {children}

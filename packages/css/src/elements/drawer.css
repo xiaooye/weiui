@@ -39,13 +39,24 @@
       background-color: var(--wui-color-card);
     }
   }
+  /*
+   * A side drawer leaves the page a strip of 3.5rem (56px, over the 44px target): the page keeps a
+   * strip a finger can press, the scrim to dismiss a modal drawer, the page itself beside one that
+   * is not modal. No spacing token is 3.5rem.
+   */
+  .wui-drawer--right,
+  .wui-drawer--left,
+  .wui-drawer--start,
+  .wui-drawer--end {
+    --wui-drawer-max-inline-size: calc(100% - 3.5rem);
+  }
   .wui-drawer--right {
     inset-inline-start: auto;
     block-size: auto;
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: 24rem;
-    max-inline-size: 100%;
+    max-inline-size: var(--wui-drawer-max-inline-size);
   }
   .wui-drawer--left {
     inset-inline-end: auto;
@@ -53,7 +64,7 @@
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 24rem;
-    max-inline-size: 100%;
+    max-inline-size: var(--wui-drawer-max-inline-size);
   }
   /* `start` and `end` follow the writing direction; `--wui-drawer-flip` mirrors the slide. */
   .wui-drawer--start {
@@ -63,7 +74,7 @@
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: 24rem;
-    max-inline-size: 100%;
+    max-inline-size: var(--wui-drawer-max-inline-size);
   }
   .wui-drawer--end {
     --wui-drawer-flip: 1;
@@ -72,7 +83,7 @@
     inset-block: 0;
     inset-inline-end: 0;
     inline-size: 24rem;
-    max-inline-size: 100%;
+    max-inline-size: var(--wui-drawer-max-inline-size);
   }
   .wui-drawer--start:dir(rtl),
   .wui-drawer--end:dir(rtl) {

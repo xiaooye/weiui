@@ -1,5 +1,6 @@
 import { controlledBy, isModal } from "../a11y";
 import type { Driver } from "../driver";
+import { expectOutsidePressKeepsFocus, expectPageUsable } from "../harness";
 import { defineScenarios, expect } from "../scenario";
 
 // WAI-ARIA APG, Dialog (Modal) holding a Combobox (editable, list autocomplete):
@@ -26,6 +27,19 @@ const lastCommand = (t: Driver, label: string) =>
  * with Enter on it, so that the button has focus in every browser (Safari gives a pressed button
  * none); focus goes to the search field.
  */
+/**
+ * A press on the open modal palette's backdrop: its overlay where it has one (no top layer, the
+ * fallback path), else the palette itself, beside its box (its `::backdrop` in the top layer).
+ */
+async function pressBackdrop(t: Driver) {
+  const dialog = palette(t);
+  const overlay = dialog.ownerDocument.querySelector(
+    '[data-wui-component="command-palette"][data-part="overlay"]',
+  );
+  if (overlay !== null) await t.click(overlay);
+  else await t.clickAt(dialog, { inline: -0.25, block: 0.5 });
+}
+
 async function openPalette(t: Driver, by: "click" | "Enter" = "click") {
   await t.mount("command-palette");
   if (by === "click") await t.click(opener(t));
@@ -80,6 +94,63 @@ export const commandPaletteScenarios = defineScenarios("CommandPalette", [
       expect.focused(t, search(t), "after Ctrl+K");
       await t.press("k", { mod: true });
       expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "not-modal",
+    title:
+      "Not modal, the open palette leaves the page behind usable — not aria-modal, still scrolling, not inert, its button clicked — and Escape or a press outside closes it",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      await t.press("k", { mod: true });
+      await t.frame();
+      expect.focused(t, search(t), "after Ctrl+K");
+      expectPageUsable(t, palette(t));
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      await t.press("k", { mod: true });
+      await t.frame();
+      await t.click(t.getByRole("button", { name: "Behind" }));
+      expect.text("Behind pressed: 1", true);
+      expect.absent(t, "dialog");
+    },
+  },
+  {
+    id: "outside-press-keeps-focus-where-pressed",
+    title:
+      "Not modal, a press outside closes the palette and leaves focus where the press put it: it is not taken back to what had focus as it opened",
+    fixture: "overlays-not-modal",
+    async run(t) {
+      await t.mount("overlays-not-modal");
+      // Focus on the drawer's trigger as the palette opens: where it would go back to.
+      await t.tab({ times: 2 });
+      expect.focusedOn(t, "button", "Filters", "before the palette opens");
+      const from = t.getByRole("button", { name: "Filters" });
+      await expectOutsidePressKeepsFocus(t, from, () => t.press("k", { mod: true }), "dialog");
+    },
+  },
+  {
+    id: "interact-outside-asked",
+    title:
+      "A press on the backdrop of the open palette, modal, asks `onInteractOutside` once and closes it, unless that prevents it — the backdrop's own click included",
+    fixture: "overlays-interact-outside",
+    async run(t) {
+      await t.mount("overlays-interact-outside");
+      const open = async () => {
+        await t.press("k", { mod: true });
+        await t.frame();
+        expect.that(isModal(palette(t)), "the palette is modal (aria-modal)");
+      };
+      await open();
+      await pressBackdrop(t);
+      expect.text("Outside presses: 1", true);
+      expect.absent(t, "dialog");
+      await t.click(t.getByRole("checkbox", { name: "Keep open" }));
+      await open();
+      await pressBackdrop(t);
+      expect.text("Outside presses: 2", true);
+      palette(t);
     },
   },
   {

@@ -408,6 +408,7 @@ createTooltipGroupController	value
 createTransferController	value
 createTreeViewController	value
 cssLength	value
+cssValue	value
 dataTableStrings	value
 datePickerStrings	value
 describeDiagnostic	value
@@ -443,7 +444,8 @@ formatColor	value
 formatFor	value
 formatShortcut	value
 getComponentMetadata	value
-gridColumns	value
+gridLine	value
+gridTracks	value
 hasAccessibleName	value
 hasControlLabel	value
 hexToHsv	value

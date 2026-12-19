@@ -3,7 +3,9 @@
  * the control gives its form, and reset it, the way a page does — with a submit and a reset
  * button, and a status that reads what was submitted.
  */
+import { isModal } from "./a11y";
 import type { Driver } from "./driver";
+import { expect } from "./scenario";
 
 /** What a fixture contract says when it puts its component in the form harness. */
 export const FORM_HARNESS =
@@ -20,4 +22,76 @@ export async function submitted(t: Driver): Promise<string> {
 /** Presses the harness's "Reset": the form resets its controls. */
 export async function resetForm(t: Driver): Promise<void> {
   await t.click(t.getByRole("button", { name: "Reset" }));
+}
+
+/**
+ * `overlays-not-modal`: while `overlay` is open, the page behind it is usable — it still scrolls
+ * (no `overflow: hidden` on the body), and its button "Behind" is not inert.
+ */
+export function expectPageUsable(t: Driver, overlay: Element): void {
+  expect.that(!isModal(overlay), "the overlay is not modal (no aria-modal)");
+  const body = overlay.ownerDocument.body;
+  expect.that(body.style.overflow !== "hidden", "the page behind still scrolls");
+  const behind = t.getByRole("button", { name: "Behind" });
+  expect.that(behind.closest("[inert]") === null, "the page behind is not inert");
+}
+
+/**
+ * `overlays-not-modal`: focus is on `from` (the overlay's trigger, or what had focus as it opened)
+ * when `open` opens the overlay shown as `role`. A press on "Behind" closes it, and focus stays
+ * where that press put it: at no point is it taken back to `from` — focus taken back would scroll
+ * the page under the pointer between the press and its release. Escape and the overlay's own close
+ * still take it back (their scenarios say so).
+ */
+export async function expectOutsidePressKeepsFocus(
+  t: Driver,
+  from: Element,
+  open: () => Promise<void>,
+  role: string,
+): Promise<void> {
+  await open();
+  await t.frame();
+  t.getByRole(role);
+  let takenBack = 0;
+  const count = () => {
+    takenBack += 1;
+  };
+  from.addEventListener("focus", count);
+  try {
+    const behind = t.getByRole("button", { name: "Behind" });
+    await t.click(behind);
+    await t.frame();
+    expect.text("Behind pressed: 1", true);
+    expect.absent(t, role);
+    expect.focusedByPress(t, behind, "after the press outside");
+    expect.equal(takenBack, 0, "how many times focus was taken back by the press outside");
+  } finally {
+    from.removeEventListener("focus", count);
+  }
+}
+
+/**
+ * `overlays-interact-outside`: `open` opens the overlay shown as `role`. A press on "Elsewhere"
+ * asks its `onInteractOutside` once, and it closes; with "Keep open" checked, the next press is
+ * asked too, prevented, and the overlay stays open.
+ */
+export async function expectInteractOutsideAsked(
+  t: Driver,
+  open: () => Promise<void>,
+  role: string,
+): Promise<void> {
+  await t.mount("overlays-interact-outside");
+  const elsewhere = () => t.getByRole("button", { name: "Elsewhere" });
+  await open();
+  await t.frame();
+  t.getByRole(role);
+  await t.click(elsewhere());
+  expect.text("Outside presses: 1", true);
+  expect.absent(t, role);
+  await t.click(t.getByRole("checkbox", { name: "Keep open" }));
+  await open();
+  await t.frame();
+  await t.click(elsewhere());
+  expect.text("Outside presses: 2", true);
+  t.getByRole(role);
 }

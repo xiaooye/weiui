@@ -69,15 +69,36 @@ export function trapFocus(event: TabKeyEvent, container: Element | null | undefi
 }
 
 /**
- * Gives focus back to `to` (the popup's trigger or field) once `popup` has closed with focus in
- * it — on the popup, or on the page it fell to as the popup went — and leaves alone focus that a
- * press or a Tab has already put somewhere else. Returns whether it gave focus back.
+ * The content of each overlay that is not modal and that the last press, while it was open, landed
+ * outside of (`watchOutsidePress` notes it). A press, or a key, after that one forgets it; so does
+ * its next opening (`focusOrigin`), and giving focus back (`returnFocus`).
+ */
+const pressedAway = new WeakSet<Element>();
+
+/**
+ * Gives focus back to `to` (the popup's trigger or field) as `popup` closes. Where it closed on a
+ * press outside it, and it is not modal, focus is not given back at all: it goes where the press
+ * puts it (the element pressed, or the page where that takes none), as the browser moves it — focus
+ * taken back to the trigger would scroll the page under the pointer between the press and its
+ * release, and the release would land elsewhere. A modal's press outside lands on its backdrop,
+ * where there is nothing to take focus: focus goes back.
+ *
+ * Otherwise, with `onlyWhenLost` (the default), focus goes back once `popup` has closed with focus
+ * in it — on the popup, or on the page it fell to as the popup went — and focus that a press or a
+ * Tab has already put somewhere else is left alone; without it, focus goes back wherever it is.
+ * Returns whether it gave focus back.
  */
 export function returnFocus(
   popup: Element | null | undefined,
   to: { focus(options?: { preventScroll?: boolean }): void } | null | undefined,
+  onlyWhenLost = true,
 ): boolean {
-  if (to === null || to === undefined) return false;
+  const pressed = popup !== null && popup !== undefined && pressedAway.delete(popup);
+  if (to === null || to === undefined || pressed) return false;
+  if (!onlyWhenLost) {
+    to.focus();
+    return true;
+  }
   const document = popup?.ownerDocument ?? (to as Partial<Element>).ownerDocument ?? undefined;
   const focused = document?.activeElement ?? null;
   const lost = focused === null || focused === document?.body || popup?.contains(focused) === true;
@@ -92,6 +113,8 @@ export function returnFocus(
  * to (`controlOf`: the trigger that names it), and `null` for content no control names.
  */
 export function focusOrigin(content: Element | null | undefined): HTMLElement | null {
+  // A new opening: a press outside an earlier one is no longer what closes it.
+  if (content !== null && content !== undefined) pressedAway.delete(content);
   const document =
     content?.ownerDocument ?? (globalThis as { document?: Document | undefined }).document;
   if (document === undefined || document === null) return null;
@@ -268,21 +291,30 @@ export interface OutsidePressOptions {
  * Watches `document` for a press outside an overlay. Both kinds of press are heard — a page that
  * prevents `pointerdown` gets no `mousedown` after it — and the `mousedown` that follows a
  * `pointerdown` on the same element is the same press, reported once. A press on a modal's
- * backdrop lands on the dialog itself, outside its box: that is outside. Returns what stops it.
+ * backdrop lands on the dialog itself, outside its box: that is outside. A press outside content
+ * that is not modal (no `aria-modal`) is noted, so that the focus it moves is not taken back as
+ * the overlay closes on it (`returnFocus`); a later press or key forgets it. Returns what stops it.
  */
 export function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void {
   let pressed: EventTarget | null | undefined;
+  /** Each press and key, before anything on the page hears it: an earlier press is not this one. */
+  const forget = () => {
+    const content = options.inside()[0];
+    if (content) pressedAway.delete(content);
+  };
   const report = (event: Event) => {
     const regions = options.inside();
-    if (!regions[0]) return;
+    const content = regions[0];
+    if (!content) return;
     const overlay = options.overlay;
     if (overlay !== undefined && !overlay.isTopmost()) return;
     // A press whose target is the content itself may be on its backdrop (a modal `<dialog>`): that
     // one `pressedOutside` settles by where it landed. Any other press in the overlay, or in one
     // opened inside it, is inside.
-    if (overlay !== undefined && event.target !== regions[0] && overlay.contains(event.target))
-      return;
-    if (pressedOutside(event, regions)) options.onPress(event);
+    if (overlay !== undefined && event.target !== content && overlay.contains(event.target)) return;
+    if (!pressedOutside(event, regions)) return;
+    if (content.getAttribute?.("aria-modal") !== "true") pressedAway.add(content);
+    options.onPress(event);
   };
   const pointerDown = (event: Event) => {
     pressed = event.target;
@@ -293,9 +325,13 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     pressed = undefined;
     if (!same) report(event);
   };
+  document.addEventListener("pointerdown", forget, true);
+  document.addEventListener("keydown", forget, true);
   document.addEventListener("pointerdown", pointerDown);
   document.addEventListener("mousedown", mouseDown);
   return () => {
+    document.removeEventListener("pointerdown", forget, true);
+    document.removeEventListener("keydown", forget, true);
     document.removeEventListener("pointerdown", pointerDown);
     document.removeEventListener("mousedown", mouseDown);
   };

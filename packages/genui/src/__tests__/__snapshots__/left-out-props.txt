@@ -1,5 +1,10 @@
 Stack.children: a node's children are its `children`
 Stack.asChild: clones a child element, and a document has none
+Grid.templateColumns: a free CSS string: a document sets columns
+Grid.templateRows: a free CSS string: a document never writes CSS
+Grid.templateAreas: a free CSS string: a document never writes CSS
+Grid.autoColumns: a free CSS string: a document never writes CSS
+Grid.autoRows: a free CSS string: a document never writes CSS
 Grid.children: a node's children are its `children`
 Grid.asChild: clones a child element, and a document has none
 Container.children: a node's children are its `children`
