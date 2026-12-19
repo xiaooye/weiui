@@ -107,6 +107,23 @@ export const dialogScenarios = defineScenarios("Dialog", [
     },
   },
   {
+    id: "escape-returns-focus-to-a-trigger-the-press-left-unfocused",
+    title:
+      "Opened by a press that gives its trigger no focus (Safari), Escape returns focus to the trigger",
+    fixture: "dialog",
+    async run(t) {
+      // As Safari presses: a pointer gives a button no focus.
+      await t.mount("dialog", { pressFocus: "safari" });
+      const trigger = t.getByRole("button", { name: "Edit profile" });
+      expect.equal(t.pressFocus(trigger), null, "the element a press on the trigger focuses");
+      await t.click(trigger);
+      t.getByRole("dialog");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      expect.focused(t, trigger, "after Escape");
+    },
+  },
+  {
     id: "close-button-returns-focus",
     title: "Its close button closes the dialog and returns focus to the trigger",
     fixture: "dialog",
@@ -238,6 +255,23 @@ export const popoverScenarios = defineScenarios("Popover", [
       await t.tab();
       await t.press("Enter");
       expect.focusWithin(t, t.getByRole("dialog", { name: "Display settings" }), "after Enter");
+    },
+  },
+  {
+    id: "escape-returns-focus-to-a-trigger-the-press-left-unfocused",
+    title:
+      "Opened by a press that gives its trigger no focus (Safari), Escape returns focus to the trigger",
+    fixture: "popover",
+    async run(t) {
+      // As Safari presses: a pointer gives a button no focus.
+      await t.mount("popover", { pressFocus: "safari" });
+      const trigger = t.getByRole("button", { name: "Settings" });
+      expect.equal(t.pressFocus(trigger), null, "the element a press on the trigger focuses");
+      await t.click(trigger);
+      t.getByRole("dialog");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      expect.focused(t, trigger, "after Escape");
     },
   },
   {

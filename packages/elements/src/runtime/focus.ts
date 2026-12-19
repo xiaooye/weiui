@@ -36,6 +36,7 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
   };
   return {
     after() {
+      move.note();
       const x = new X(s, n);
       const own = n.o as HTMLElement | null;
       if (own !== bound && (spec.t || spec.tf)) {
@@ -60,6 +61,7 @@ export function focus(s: State, n: Inst, spec: Focus): Run {
       }
     },
     dispose() {
+      move.stop();
       bound?.removeEventListener("keydown", keys);
       bound = null;
       followed = null;

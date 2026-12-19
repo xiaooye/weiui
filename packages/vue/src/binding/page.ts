@@ -7,6 +7,7 @@ import {
   focusableElements,
   focusFirst,
   focusOrigin,
+  notePresses,
   type OverlayEntry,
   partSelector,
   returnFocus,
@@ -191,6 +192,11 @@ export function useFocusMoves(moves: FocusMoves): void {
   let before: MaybeElement;
   let shown: MaybeElement;
   let hide: (() => void) | undefined;
+  // The press that opens it comes before it opens: heard from the start (Core's `notePresses`).
+  let unnote: (() => void) | undefined;
+  onMounted(() => {
+    unnote = notePresses();
+  });
   watchPostEffect(() => {
     const open = moves.open();
     const content = moves.content();
@@ -213,7 +219,10 @@ export function useFocusMoves(moves: FocusMoves): void {
     // Core decides, also whether a press outside has taken focus elsewhere for good.
     returnFocus(shown, target, moves.onlyWhenLost === true);
   });
-  onScopeDispose(() => hide?.());
+  onScopeDispose(() => {
+    hide?.();
+    unnote?.();
+  });
 }
 
 /**

@@ -1130,3 +1130,229 @@ for (const runtime of RUNTIMES) {
     await expect(trigger).not.toBeInViewport();
   });
 }
+
+/** An overlay opened from a trigger a pointer presses, and the ways a pointer closes it. */
+interface Triggered {
+  fixture: string;
+  trigger: (page: Page) => ReturnType<Page["getByRole"]>;
+  /** The open content, by its role and name. */
+  content: (page: Page) => ReturnType<Page["getByRole"]>;
+  /** A part in it whose press closes it: an item, its close button, a day. */
+  item: (page: Page) => ReturnType<Page["getByRole"]>;
+}
+
+const TRIGGERED: readonly Triggered[] = [
+  {
+    fixture: "dialog",
+    trigger: (page) => page.getByRole("button", { name: "Edit profile" }),
+    content: (page) => page.getByRole("dialog", { name: "Edit profile" }),
+    item: (page) => page.getByRole("button", { name: "Cancel" }),
+  },
+  {
+    fixture: "drawer",
+    trigger: (page) => page.getByRole("button", { name: "Filters" }),
+    content: (page) => page.getByRole("dialog", { name: "Filters" }),
+    item: (page) => page.getByRole("button", { name: "Close", exact: true }),
+  },
+  {
+    fixture: "popover",
+    trigger: (page) => page.getByRole("button", { name: "Settings" }),
+    content: (page) => page.getByRole("dialog", { name: "Display settings" }),
+    item: (page) => page.getByRole("button", { name: "Done" }),
+  },
+  {
+    fixture: "menu",
+    trigger: (page) => page.getByRole("button", { name: "Actions" }),
+    content: (page) => page.getByRole("menu", { name: "Actions" }),
+    item: (page) => page.getByRole("menuitem", { name: "Copy" }),
+  },
+  {
+    fixture: "select",
+    trigger: (page) => page.getByRole("combobox", { name: "Fruit" }),
+    content: (page) => page.getByRole("listbox"),
+    item: (page) => page.getByRole("option", { name: "Apple" }),
+  },
+  {
+    fixture: "date-picker",
+    trigger: (page) => page.getByRole("button", { name: /^Due date\b/ }),
+    content: (page) => page.getByRole("dialog", { name: "Choose date" }),
+    item: (page) => page.getByRole("button", { name: "Thursday, March 20, 2025" }),
+  },
+  {
+    fixture: "command-palette",
+    trigger: (page) => page.getByRole("button", { name: "Open commands" }),
+    content: (page) => page.getByRole("dialog", { name: "Commands" }),
+    item: (page) => page.getByRole("option", { name: "New file" }),
+  },
+  {
+    fixture: "speed-dial",
+    trigger: (page) => page.getByRole("button", { name: "Open actions" }),
+    content: (page) => page.getByRole("menuitem", { name: "Share" }),
+    item: (page) => page.getByRole("menuitem", { name: "Share" }),
+  },
+];
+
+/**
+ * Where focus is, said against the trigger the test marked: `trigger`, `body`, or the element. Read
+ * after a frame, asked for: a runtime that renders the close in a frame waits for one, and WebKit,
+ * busy, has given none until asked (`exitsDone`); Playwright's polling asks for none.
+ */
+const focusIs = (page: Page) =>
+  page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(done));
+    const at = document.activeElement;
+    if (at === null || at === document.body) return "body";
+    if (at.hasAttribute("data-trigger")) return "trigger";
+    return `${at.localName} "${(at.textContent ?? "").trim().slice(0, 20)}"`;
+  });
+
+/*
+ * Focus given back to the trigger a pointer pressed (WAI-ARIA APG: a popup that closes returns
+ * focus to the control that opened it). WebKit gives no focus to a button a pointer presses (Safari
+ * on macOS does the same): as the overlay opens, focus is on the page, and Core's `focusOrigin`
+ * falls back to the trigger that names the content, or the button pressed (a command palette's
+ * owner's button names none). Closed with Escape or by a press on an item or a close button, focus
+ * is on the trigger in every engine. Whether the trigger then shows a focus ring is the browser's
+ * own call (`:focus-visible`), noted with each test, not asserted: see Core's `focusOrigin`.
+ */
+for (const runtime of RUNTIMES)
+  for (const each of TRIGGERED)
+    for (const close of ["Escape", "a press in it"] as const)
+      test(`${runtime} overlay-trigger-focus: a ${each.fixture} a pointer opened, closed by ${close}, gives focus back to its trigger`, async ({
+        page,
+      }) => {
+        await page.goto(`/${runtime}.html?fixture=${each.fixture}`);
+        const trigger = each.trigger(page);
+        await trigger.waitFor();
+        await trigger.evaluate((element) => {
+          element.setAttribute("data-trigger", "");
+          const focused: string[] = [];
+          (window as unknown as { focusedAtPress: string[] }).focusedAtPress = focused;
+          document.addEventListener(
+            "focusin",
+            (event) => {
+              const at = event.target as Element;
+              focused.push(at === element ? "trigger" : at.localName);
+            },
+            true,
+          );
+        });
+        await trigger.click();
+        await expect(each.content(page).first()).toBeVisible();
+        await exitsDone(page);
+        const atOpen = await page.evaluate(
+          () => (window as unknown as { focusedAtPress: string[] }).focusedAtPress,
+        );
+        test.info().annotations.push({ type: "focus on opening", description: atOpen.join(" > ") });
+        if (close === "Escape") await page.keyboard.press("Escape");
+        else await each.item(page).click();
+        // Its exit run to the end: WebKit, busy, has held one back for seconds (`exitsDone`).
+        await exitsDone(page);
+        await expect.poll(() => focusIs(page), "focus back on the trigger").toBe("trigger");
+        const visible = await trigger.evaluate((element) => element.matches(":focus-visible"));
+        test.info().annotations.push({ type: ":focus-visible", description: String(visible) });
+        console.log(
+          `[probe] ${runtime} ${each.fixture} ${close}: opening ${atOpen.join(">")} :focus-visible ${visible}`,
+        );
+      });
+
+/** An overlay with an exit, the text only its content shows, and how it opens. */
+const EXITING = [
+  { fixture: "drawer", text: "Search", open: press("button", "Filters"), role: "dialog" },
+  {
+    fixture: "dialog",
+    text: "Change your name, then save.",
+    open: press("button", "Edit profile"),
+    role: "dialog",
+  },
+  { fixture: "popover", text: "Width", open: press("button", "Settings"), role: "dialog" },
+  { fixture: "menu", text: "Duplicate", open: press("button", "Actions"), role: "menu" },
+  {
+    fixture: "command-palette",
+    text: "New file",
+    open: press("button", "Open commands"),
+    role: "dialog",
+  },
+] as const;
+
+/*
+ * An overlay closed is closed at once for everyone, while it may still be seen going: its exit (a
+ * fade, a slide, with `display` and `overlay` held by `allow-discrete`) is frozen the moment it
+ * starts — every animation on the page held at `playbackRate` 0, as WebKit has held one for seconds
+ * on a busy machine — and then, in that frame, nothing in its content takes focus, a press in its
+ * box lands on the page behind, and it is not in the accessibility tree: inert (HTML: an inert node
+ * is hidden from assistive technology), and so in Chromium's own tree, read through its DevTools
+ * protocol. Playwright's `ariaSnapshot` and `getByRole` do not read `inert` (1.59: its injected
+ * role code has no word of it), so a snapshot is no witness here: the content's `inert` is.
+ */
+for (const runtime of RUNTIMES)
+  for (const each of EXITING)
+    test(`${runtime} overlay-exit-inert: a ${each.fixture} closed is out of reach while its exit runs`, async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto(`/${runtime}.html?fixture=${each.fixture}`);
+      await page.locator("button").first().waitFor();
+      await each.open(page);
+      const content = page.getByRole(each.role).first();
+      await expect(content).toBeVisible();
+      await exitsDone(page);
+      // Marked, and every exit frozen as it starts.
+      await content.evaluate((element) => {
+        element.setAttribute("data-exiting", "");
+        const freeze = () => {
+          for (const animation of document.getAnimations()) animation.playbackRate = 0;
+        };
+        document.addEventListener("transitionrun", freeze, true);
+        document.addEventListener("animationstart", freeze, true);
+      });
+      const box = await content.boundingBox();
+      await page.keyboard.press("Escape");
+      await expect(page.locator(`[data-exiting][data-state="open"]`), "closed").toHaveCount(0);
+      const seen = await page.evaluate((box) => {
+        const element = document.querySelector<HTMLElement>("[data-exiting]");
+        if (element === null) return { onPage: false, drawn: false, focusable: false, hit: false };
+        const drawn = element.checkVisibility();
+        // Anything in it a script can focus: its fields, buttons, items, and itself.
+        const parts = [
+          element,
+          ...element.querySelectorAll<HTMLElement>("input, button, [tabindex], [role]"),
+        ];
+        const focusable = parts.some((part) => {
+          part.focus();
+          return element.contains(document.activeElement);
+        });
+        const at = box
+          ? document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+          : null;
+        return { onPage: true, drawn, focusable, hit: at !== null && element.contains(at) };
+      }, box);
+      const snapshot = (await page.locator("body").ariaSnapshot({ timeout: 15_000 })).includes(
+        each.text,
+      );
+      const inert = await page.evaluate(
+        () => document.querySelector("[data-exiting]")?.closest("[inert]") != null,
+      );
+      // Chromium's own accessibility tree: a node, not ignored, that reads the text.
+      let chromium: boolean | undefined;
+      if (browserName === "chromium") {
+        const cdp = await page.context().newCDPSession(page);
+        const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+          nodes: { ignored: boolean; name?: { value?: unknown } }[];
+        };
+        chromium = nodes.some(
+          (node) => !node.ignored && String(node.name?.value ?? "").includes(each.text),
+        );
+        await cdp.detach();
+      }
+      console.log(
+        `[exit] ${runtime} ${each.fixture}: on page ${seen.onPage}, drawn ${seen.drawn}, focusable ${seen.focusable}, hit ${seen.hit}, inert ${inert}, in snapshot ${snapshot}, in Chromium's tree ${chromium}`,
+      );
+      expect(seen.focusable, "a part of it takes focus").toBe(false);
+      expect(seen.hit, "a press in its box lands in it").toBe(false);
+      if (chromium !== undefined)
+        expect(chromium, `"${each.text}" in Chromium's accessibility tree`).toBe(false);
+      // On the page and drawn, it is inert; not drawn, the snapshot sees what is there.
+      if (seen.drawn) expect(inert, "drawn as it goes, it is inert").toBe(true);
+      else expect(snapshot, `"${each.text}" in the accessibility tree`).toBe(false);
+    });

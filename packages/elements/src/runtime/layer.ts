@@ -90,6 +90,7 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
   };
   return {
     after() {
+      move.note();
       const x = new X(s, n);
       const open = isOpen(s, n, spec.o);
       const content = n.o as HTMLElement | null;
@@ -141,6 +142,7 @@ function shownWith(show: typeof showOverlay, s: State, n: Inst, spec: Layer): Ru
       move(x, false, content, shown);
     },
     dispose() {
+      move.stop();
       hide?.();
       hide = undefined;
       was = undefined;

@@ -87,7 +87,8 @@ const closedBy = new WeakMap<Element, ClosedBy>();
  * Gives focus back to `to` (the popup's trigger or field) as `popup` closes, in a way that depends
  * on what closed it (what the user last did while it was open, as `watchOutsidePress` noted it).
  * Core has no list of close reasons: each runtime calls this after the close has rendered, so the
- * reason is read from that note.
+ * reason is read from that note. Whom focus goes back to is `to`, as `focusOrigin` chose it (or a
+ * runtime's own `back`); what closed the popup decides only whether it goes back, and how.
  *
  * | Closed by                                                | Focus goes back       | Page may scroll to it |
  * | -------------------------------------------------------- | --------------------- | --------------------- |
@@ -147,11 +148,97 @@ export function returnFocus(
   return lost;
 }
 
+/** The last press on each document `notePresses` watches, and how many watch it. */
+interface Presses {
+  /** What the last press landed on; `null` once a key was pressed after it. */
+  target: Element | null;
+  watchers: number;
+  stop(): void;
+}
+const presses = new WeakMap<object, Presses>();
+
 /**
- * The element an overlay opened from, noted as it opens, for focus to return to as it closes:
- * what has focus then. Where nothing has — Safari gives a button pressed with a pointer no focus,
- * so the trigger just pressed is not the focused element — it is the control `content` belongs
- * to (`controlOf`: the trigger that names it), and `null` for content no control names.
+ * Notes, on `document`, what each press lands on — until a key is pressed after it — for
+ * `focusOrigin` to read as an overlay opens on that press. A runtime calls it as each overlay that
+ * gives focus back is put on the page, open or not: the press that opens it comes before it opens.
+ * One pair of listeners per document, however many call it. Returns what stops this call's share.
+ */
+export function notePresses(
+  document: Document | null | undefined = (globalThis as { document?: Document }).document,
+): () => void {
+  if (document === null || document === undefined) return () => {};
+  let record = presses.get(document);
+  if (record === undefined) {
+    const press = (event: Event) => {
+      const target = event.target as Partial<Element> | null;
+      if (record)
+        record.target = typeof target?.closest === "function" ? (target as Element) : null;
+    };
+    const key = () => {
+      if (record) record.target = null;
+    };
+    const options = { capture: true, passive: true } as const;
+    // A press is a `pointerdown`; a `click` alone is one too (what a script or an assistive
+    // technology sends, with no pointer events). A key's own `click` (Enter on a button) comes
+    // after its `keydown`, on the element that has focus.
+    document.addEventListener("pointerdown", press, options);
+    document.addEventListener("click", press, options);
+    document.addEventListener("keydown", key, options);
+    const made: Presses = {
+      target: null,
+      watchers: 0,
+      stop() {
+        document.removeEventListener("pointerdown", press, options);
+        document.removeEventListener("click", press, options);
+        document.removeEventListener("keydown", key, options);
+        presses.delete(document);
+      },
+    };
+    record = made;
+    presses.set(document, made);
+  }
+  const shared = record;
+  shared.watchers += 1;
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    shared.watchers -= 1;
+    if (shared.watchers === 0) shared.stop();
+  };
+}
+
+/**
+ * The element an overlay opened from, noted as it opens, for focus to return to as it closes
+ * (WAI-ARIA APG: a popup that closes gives focus back to the control that opened it). `returnFocus`
+ * then decides whether focus goes back, and how; this decides only to what. The first of:
+ *
+ * | # | Where it comes from                                   | Taken when                         |
+ * | - | ----------------------------------------------------- | ---------------------------------- |
+ * | 1 | The runtime's own `back` (a menu's trigger)            | given: the runtime asks no further |
+ * | 2 | What has focus as it opens                            | an element that takes focus, not   |
+ * |   |                                                       |   the page, not in `content`       |
+ * | 3 | The control naming `content` (`controlOf`: its        | one names it                       |
+ * |   |   trigger's `aria-controls`, `aria-describedby`)       |                                    |
+ * | 4 | What the press that opened it landed on: the nearest  | the last input was that press (no  |
+ * |   |   element there that takes focus (`notePresses`)      |   key since), not in `content`     |
+ * | - | Nothing (`null`): focus stays where closing puts it   | none of these                      |
+ *
+ * Focus comes first: what a user had focused — a field, or a button they reached by keyboard and
+ * opened with a key or a script — is where they were. Where nothing has focus, the overlay was
+ * opened by a pointer in Safari (which gives a button pressed with a pointer no focus, nor a link,
+ * a checkbox, a radio: on macOS and in WebKit everywhere), or by the program: the trigger naming it,
+ * else the button pressed (a controlled overlay opened from a button of the owner's, which names no
+ * content). A key forgets the press, so an overlay a key opens, with nothing focused and no
+ * trigger, keeps focus where closing puts it, as before.
+ *
+ * In Safari the trigger never showed focus as it was pressed. Focus put on it as the overlay closes
+ * shows a focus ring as the browser decides (`:focus-visible`, measured 2026-12-19 in WebKit,
+ * Chromium and Firefox — `placement.spec.ts`, `overlay-trigger-focus`): after Escape, Chromium shows
+ * it; WebKit for a dialog, a drawer, a select and a speed dial, not for a popover, a menu, a date
+ * picker; Firefox does not. Closed by a press in it, Chromium and Firefox do not show it, nor does
+ * WebKit, but for a command palette (shown after Escape too). Focus is on the trigger in every case,
+ * for a screen reader and the next key; nothing here changes what the browser shows.
  */
 export function focusOrigin(content: Element | null | undefined): HTMLElement | null {
   // A new opening: what the user did while an earlier one was open is no longer what closes it.
@@ -159,12 +246,20 @@ export function focusOrigin(content: Element | null | undefined): HTMLElement | 
   const document =
     content?.ownerDocument ?? (globalThis as { document?: Document | undefined }).document;
   if (document === undefined || document === null) return null;
-  const takesFocus = (element: Element | null): element is HTMLElement =>
-    element !== null && typeof (element as Partial<HTMLElement>).focus === "function";
+  const outside = (element: Element) =>
+    content === null || content === undefined || !holds(content, element);
+  const takesFocus = (element: Element | null | undefined): element is HTMLElement =>
+    element !== null &&
+    element !== undefined &&
+    typeof (element as Partial<HTMLElement>).focus === "function" &&
+    outside(element);
   const focused = document.activeElement;
   if (takesFocus(focused) && focused !== document.body) return focused;
   const control = content === null || content === undefined ? null : controlOf(content);
-  return takesFocus(control) ? control : null;
+  if (takesFocus(control)) return control;
+  const pressed = presses.get(document)?.target;
+  const from = pressed?.closest(FOCUSABLE_SELECTOR) ?? pressed?.closest("[tabindex]");
+  return takesFocus(from) && from.isConnected !== false && from !== document.body ? from : null;
 }
 
 /** An open overlay, as the stack of open overlays knows it. */

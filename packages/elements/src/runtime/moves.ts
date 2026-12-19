@@ -3,7 +3,7 @@
  * an expression names, focus moved in as it opens and back as it closes — each move asked first
  * where the part asks (`asks.ts`).
  */
-import { focusableElements, focusFirst, focusOrigin, returnFocus } from "@weiui/core";
+import { focusableElements, focusFirst, focusOrigin, notePresses, returnFocus } from "@weiui/core";
 import { asked } from "./asks.js";
 import { type Dyn, type Inst, type State, X } from "./element.js";
 
@@ -38,7 +38,8 @@ export interface Moves {
  */
 export function mover(s: State, moves: Moves | undefined) {
   let before: HTMLElement | null = null;
-  return (
+  let unnote: (() => void) | undefined;
+  const move = (
     x: X,
     open: boolean,
     content: HTMLElement | null,
@@ -59,4 +60,17 @@ export function mover(s: State, moves: Moves | undefined) {
     // Core decides, also whether a press outside has taken focus elsewhere for good.
     returnFocus(shown as HTMLElement | null, back, moves.w === 1);
   };
+  return Object.assign(move, {
+    /**
+     * Hears presses from the time the part is on the page, open or not: the press that opens it
+     * comes before it opens (Core's `notePresses`, for `focusOrigin`).
+     */
+    note() {
+      if (moves && unnote === undefined) unnote = notePresses(s.h.ownerDocument);
+    },
+    stop() {
+      unnote?.();
+      unnote = undefined;
+    },
+  });
 }
