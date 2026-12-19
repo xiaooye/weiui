@@ -108,6 +108,32 @@ async function mode(scene: Scene, name: string) {
   await expect(button).toHaveAttribute("aria-pressed", "true", SHORT);
 }
 
+/**
+ * A design with accessibility problems Core finds (a button with no name, an input with no label),
+ * its input selected: the marks on the layers and the canvas, the problem in the panel.
+ */
+async function flawed(scene: Scene, words: Words, locale: Locale) {
+  const doc: Design = {
+    version: "1.1",
+    locale,
+    root: "root",
+    nodes: [
+      { id: "root", component: "Stack", props: { gap: 4 }, children: ["close", "email"] },
+      {
+        id: "close",
+        component: "Button",
+        props: { iconOnly: true, variant: "ghost" },
+        layout: { align: "start" },
+      },
+      { id: "email", component: "Input", props: { placeholder: "Email" } },
+    ],
+  };
+  await scene.open(doc, words.composer);
+  await expect(scene.diagnostics).toHaveAttribute("data-count", "2", SHORT);
+  await scene.select("email");
+  await expect(scene.page.locator(".wc-node-diagnostics")).toBeVisible(SHORT);
+}
+
 interface State {
   name: string;
   reach(scene: Scene, words: Words, locale: Locale): Promise<void>;
@@ -141,6 +167,23 @@ const STATES: readonly State[] = [
       await expect.poll(() => scene.page.evaluate(() => window.scrollY), SHORT).toBe(0);
       await scene.page.locator("#wc-bar-align").click(SHORT);
       await expect(scene.page.locator(".wc-align-pop")).toBeVisible(SHORT);
+    },
+  },
+  {
+    name: "a design with accessibility problems",
+    reach: flawed,
+    shows: (scene) => scene.page.locator(".wc-node-diagnostics"),
+  },
+  {
+    name: "the accessibility problems listed",
+    shows: (scene) => scene.diagnosticsList,
+    reach: async (scene, words, locale) => {
+      await flawed(scene, words, locale);
+      // Opened at the page's top, where it is scanned: a scroll of the page closes a popover.
+      await scene.page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expect.poll(() => scene.page.evaluate(() => window.scrollY), SHORT).toBe(0);
+      await scene.diagnostics.click(SHORT);
+      await expect(scene.diagnosticsList).toBeVisible(SHORT);
     },
   },
   {

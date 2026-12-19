@@ -109,6 +109,13 @@ interface Props {
   /** Whether the design's theme applies: its stylesheet is scoped to `PREVIEW_ATTRIBUTE`. */
   themed?: boolean;
   marked: readonly string[];
+  /** How many accessibility problems each node has: marked on it, by a sign and its number. */
+  flags?: ReadonlyMap<string, number>;
+  /**
+   * After each drawing of the design: its element, the document drawn (a selected overlay opened)
+   * and its language. A theme that moves no box changes nothing Core checks: it is not a drawing.
+   */
+  onDrawn?(design: Element, shown: DesignDocument, locale: Language): void;
   surface: RefObject<HTMLDivElement | null>;
   board: RefObject<HTMLDivElement | null>;
   /** The container a drag would drop into, and where; in the surface's pixels. */
@@ -213,6 +220,8 @@ export function Canvas({
   view,
   themed,
   marked,
+  flags,
+  onDrawn,
   surface,
   board,
   drop,
@@ -1049,6 +1058,11 @@ export function Canvas({
     onEditDone(value);
   };
 
+  // The design was drawn anew: its diagnostics are asked for again. `layout` changes with every
+  // revision drawn and every box that moved (a width, a density, a direction, a theme's sizes).
+  useEffect(() => {
+    if (design.current && layout) onDrawn?.(design.current, shown, locale);
+  }, [layout, shown, locale, onDrawn]);
   const boxes = current?.boxes;
   const selectedBox = boxes?.get(selected);
   // Handles for one selected node that has a box of its own; kept where they were while a new
@@ -1223,6 +1237,21 @@ export function Canvas({
                   box && (
                     <div key={id} className="wc-changed" data-changed={id} style={style(box)}>
                       <span className="wc-mark">±</span>
+                    </div>
+                  )
+                );
+              })}
+              {[...(flags ?? [])].map(([id, count]) => {
+                const box = boxes?.get(id);
+                return (
+                  box && (
+                    <div
+                      key={`flag:${id}`}
+                      className="wc-flagged"
+                      data-flagged={id}
+                      style={style(box)}
+                    >
+                      <span className="wc-flag">{`⚠ ${count}`}</span>
                     </div>
                   )
                 );

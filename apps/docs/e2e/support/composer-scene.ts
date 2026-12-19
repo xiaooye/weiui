@@ -550,6 +550,145 @@ export class Scene {
     return this.page.locator("textarea.wc-code");
   }
 
+  /** The entry to the design's accessibility diagnostics, in the bar above the workbench. */
+  get diagnostics(): Locator {
+    return this.page.locator(".wc-diagnostics-entry");
+  }
+  /** The list the entry opens. */
+  get diagnosticsList(): Locator {
+    return this.page.locator(".wc-diagnostics-pop");
+  }
+  /**
+   * Records what the diagnostics show for nodes `ids` at every frame and after every change of
+   * the page (a `MutationObserver`), from now on until the page reloads: whether a check is under
+   * way, the entry's count, each node's mark on the canvas and the number on its layer row, how
+   * many problems the open list holds. A mark gone for a moment between two checks is seen too:
+   * read with `diagnosticsFrames`.
+   */
+  async watchDiagnostics(ids: readonly string[]) {
+    await this.page.evaluate((ids) => {
+      const frames: DiagnosticsFrame[] = [];
+      Reflect.set(window, "__diagnostics", frames);
+      const watching = () => Reflect.get(window, "__diagnostics") === frames;
+      const record = () => {
+        const list = document.querySelector(".wc-diagnostics-pop");
+        frames.push({
+          busy: document.querySelector(".wc-diagnostics")?.getAttribute("aria-busy") === "true",
+          count:
+            document.querySelector(".wc-diagnostics-entry")?.getAttribute("data-count") ?? null,
+          marks: ids.map(
+            (id) =>
+              document
+                .querySelector(`[data-flagged="${id}"]`)
+                ?.textContent?.replace(/\s+/g, " ")
+                .trim() ?? null,
+          ),
+          layers: ids.map(
+            (id) =>
+              document
+                .querySelector(`[data-layer="${id}"] .wc-layer-issues`)
+                ?.getAttribute("data-issues") ?? null,
+          ),
+          listed: list ? list.querySelectorAll("[data-diagnostic]").length : null,
+          scrollY: window.scrollY,
+        });
+      };
+      const tick = () => {
+        if (!watching()) return;
+        record();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const changes = new MutationObserver(() => {
+        if (watching()) record();
+        else changes.disconnect();
+      });
+      changes.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+    }, ids);
+  }
+  /**
+   * Holds back what the page asks to run when it is idle (`requestIdleCallback`) until
+   * `releaseIdle`: the workbench checks a change on an idle moment, so while held a change stays
+   * "being checked" for as long as the test needs, instead of a race with the page's clock.
+   */
+  async holdIdle() {
+    await this.page.evaluate(() => {
+      const own = {
+        request: Reflect.get(window, "requestIdleCallback"),
+        cancel: Reflect.get(window, "cancelIdleCallback"),
+      };
+      const held = new Map<number, IdleRequestCallback>();
+      let next = 1;
+      Reflect.set(window, "requestIdleCallback", (callback: IdleRequestCallback) => {
+        held.set(next, callback);
+        return next++;
+      });
+      Reflect.set(window, "cancelIdleCallback", (id: number) => held.delete(id));
+      Reflect.set(window, "__releaseIdle", () => {
+        Reflect.set(window, "requestIdleCallback", own.request);
+        Reflect.set(window, "cancelIdleCallback", own.cancel);
+        for (const callback of held.values())
+          callback({ didTimeout: true, timeRemaining: () => 0 });
+        held.clear();
+      });
+    });
+  }
+  /** Runs what `holdIdle` held back, and lets the page's idle callbacks be again. */
+  async releaseIdle() {
+    await this.page.evaluate(() => (Reflect.get(window, "__releaseIdle") as () => void)());
+  }
+  /** The frames `watchDiagnostics` recorded so far. */
+  diagnosticsFrames(): Promise<DiagnosticsFrame[]> {
+    return this.page.evaluate(() => {
+      const frames = Reflect.get(window, "__diagnostics") as DiagnosticsFrame[] | undefined;
+      if (!frames) throw new Error("watchDiagnostics was not called on this page");
+      return [...frames];
+    });
+  }
+
+  /**
+   * Core's `inspect` run over the whole page as it is now: every problem, with the design node its
+   * instance's root is drawn in (`node`, null for one outside the design: the workbench's own).
+   * The function is Core's own, bundled from the installed `@weiui/core` (`inspectSource`) and added
+   * to the page once; nothing the workbench reports is read.
+   */
+  async inspect(): Promise<Inspected[]> {
+    if (
+      !(await this.page.evaluate(() => typeof Reflect.get(window, "__wuiInspect") === "function"))
+    )
+      await this.page.addScriptTag({ content: await inspectSource() });
+    return this.page.evaluate(() => {
+      const inspect = Reflect.get(window, "__wuiInspect") as (root: ParentNode) => {
+        code: string;
+        component: string;
+        part: string;
+        element: Element;
+        root: Element;
+      }[];
+      const design = document.querySelector(".wc-design");
+      const name = (element: Element) =>
+        `${element.localName}${element.id ? `#${element.id}` : ""}${[...element.classList]
+          .slice(0, 2)
+          .map((each) => `.${each}`)
+          .join("")}`;
+      return inspect(document).map((problem) => {
+        const holder = problem.root.closest("[data-genui-node]");
+        return {
+          code: problem.code,
+          component: problem.component,
+          part: problem.part,
+          node: holder && design?.contains(holder) ? holder.getAttribute("data-genui-node") : null,
+          element: name(problem.element),
+        };
+      });
+    });
+  }
+
   async undo() {
     await this.changes(() =>
       this.bar.getByRole("button", { name: "Undo", exact: true }).click(SHORT),
@@ -560,6 +699,57 @@ export class Scene {
       this.bar.getByRole("button", { name: "Redo", exact: true }).click(SHORT),
     );
   }
+}
+
+/** What the diagnostics showed at one frame or change (`Scene.watchDiagnostics`); null: not there. */
+export interface DiagnosticsFrame {
+  /** A newer revision was being checked (`aria-busy` around the entry). */
+  busy: boolean;
+  /** The entry's `data-count`. */
+  count: string | null;
+  /** Each watched node's mark on the canvas (`⚠ 1`), in the order given. */
+  marks: (string | null)[];
+  /** Each watched node's number on its layer row (`data-issues`). */
+  layers: (string | null)[];
+  /** How many problems the open list held; null while it is closed. */
+  listed: number | null;
+  /** How far the page was scrolled (a scroll outside it closes the list). */
+  scrollY: number;
+}
+
+/** One problem Core's `inspect` found on the page (`Scene.inspect`). */
+export interface Inspected {
+  code: string;
+  component: string;
+  part: string;
+  /** The design node it belongs to; null when it is not the design's. */
+  node: string | null;
+  /** The element, as a short selector, to say which one in a failure. */
+  element: string;
+}
+
+let bundled: Promise<string> | undefined;
+/**
+ * `@weiui/core/inspect` as one script for a page, built once per worker with the docs app's own
+ * esbuild from what is installed: what the workbench imports, nothing written to disk.
+ */
+function inspectSource(): Promise<string> {
+  bundled ??= import("esbuild").then(async ({ build }) => {
+    const made = await build({
+      stdin: {
+        contents:
+          'import { inspect } from "@weiui/core/inspect"; Reflect.set(globalThis, "__wuiInspect", inspect);',
+        resolveDir: base.info().config.rootDir,
+      },
+      bundle: true,
+      format: "iife",
+      platform: "browser",
+      write: false,
+      logLevel: "silent",
+    });
+    return made.outputFiles[0]?.text ?? "";
+  });
+  return bundled;
 }
 
 /** The four runtimes, as the bar names them. */

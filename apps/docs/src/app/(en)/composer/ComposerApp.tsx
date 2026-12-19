@@ -60,7 +60,9 @@ import { format, messagesOf } from "../../../i18n";
 import { LOCALE_INFO, localizePath } from "../../../i18n/config";
 import { COMPONENT_PARAM, PLAYGROUND_PATH } from "../../../lib/playground";
 import { createThemeCode, evaluate, exportCss, previewCss } from "../themes/lib/theme-state";
+import { ChangesPanel } from "./ChangesPanel";
 import { ComposerIntro } from "./ComposerIntro";
+import { DiagnosticsEntry, useDiagnostics } from "./Diagnostics";
 import {
   adoptDesign,
   type Entry,
@@ -80,6 +82,7 @@ import {
   saveDesign,
   setOpen,
 } from "./designs";
+import { handoffOf } from "./diagnostics-model";
 import {
   addedRoots,
   afterRemoval,
@@ -260,6 +263,7 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
   );
   const plan = useMemo(() => renderPlan(doc), [doc]);
   const revision = useMemo(() => revisionOf(doc), [doc]);
+  const diagnostics = useDiagnostics(revision, doc);
   const design = useMemo<Design>(
     () => ({ name: name || f.untitled, ...(theme ? { theme } : {}), document: doc }),
     [name, theme, doc, f.untitled],
@@ -423,10 +427,14 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
    * to paste into the agent's chat. The playground's scratch design goes as the Composer's.
    */
   async function copyForAgent() {
+    // The diagnostics of the revision copied: worked out now if the last ones are older; none
+    // (`null`, not checked) when the design is not drawn, outside the Design view.
+    const checked = diagnostics.now();
     const handoff = await agentHandoff(
       solo ? { name: picked, document: doc } : design,
       `${window.location.origin}${localizePath("/composer", locale)}`,
       f.agentText,
+      handoffOf(revision, checked?.diagnostics ?? null),
     );
     try {
       await navigator.clipboard.writeText(handoff.text);
@@ -986,46 +994,6 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
     setLoaded(undefined);
     document.getElementById("wc-canvas")?.focus();
   };
-  const describe = (change: Change): string => {
-    const show = (value: unknown) =>
-      value === undefined ? t.none : typeof value === "string" ? value : JSON.stringify(value);
-    const kinds = t.changeKinds;
-    switch (change.type) {
-      case "added":
-        return format(kinds.added, { component: change.component, id: change.id });
-      case "removed":
-        return format(kinds.removed, { component: change.component, id: change.id });
-      case "moved":
-        return format(kinds.moved, {
-          id: change.id,
-          parent: change.parent,
-          position: change.index + 1,
-        });
-      case "prop":
-        return format(kinds.prop, {
-          id: change.id,
-          key: change.key,
-          before: show(change.before),
-          after: show(change.after),
-        });
-      case "text":
-        return format(kinds.text, { id: change.id, before: change.before, after: change.after });
-      case "layout":
-        return format(kinds.layout, { id: change.id });
-      case "replaced":
-        return format(kinds.replaced, {
-          id: change.id,
-          before: change.before,
-          after: change.after,
-        });
-      default:
-        return format(kinds.document, {
-          key: change.key,
-          before: show(change.before),
-          after: show(change.after),
-        });
-    }
-  };
   const canUndoLoad = loaded?.revision === revision && state.past.length > 0;
   return (
     <>
@@ -1410,6 +1378,13 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                 >
                   {t.redo}
                 </Button>
+                <DiagnosticsEntry
+                  result={diagnostics.shown}
+                  checking={diagnostics.checking}
+                  doc={doc}
+                  locale={locale}
+                  onSelect={select}
+                />
                 {solo ? (
                   <Button variant="outline" onClick={() => pickComponent(picked, false)}>
                     {p.reset}
@@ -1478,77 +1453,20 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
             </div>
           )}
           {mode === "design" && loaded && (
-            <section
-              className="wc-changes"
-              aria-labelledby="wc-changes-title"
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  closeChanges();
-                }
+            <ChangesPanel
+              changes={loaded.changes}
+              doc={doc}
+              selection={selection}
+              locale={locale}
+              canUndoLoad={canUndoLoad}
+              titleRef={changesTitle}
+              onUndoLoad={() => {
+                go({ type: "undo" });
+                setLoaded(undefined);
               }}
-            >
-              <div className="wc-row wc-changes-head">
-                <h2 id="wc-changes-title" ref={changesTitle} tabIndex={-1}>
-                  {t.changes}
-                </h2>
-                <div className="wc-row">
-                  <Button
-                    variant="outline"
-                    disabled={!canUndoLoad}
-                    aria-describedby={canUndoLoad ? undefined : "wc-undo-load-note"}
-                    onClick={() => {
-                      go({ type: "undo" });
-                      setLoaded(undefined);
-                    }}
-                  >
-                    {t.undoLoad}
-                  </Button>
-                  <Button variant="ghost" onClick={closeChanges}>
-                    {t.closeChanges}
-                  </Button>
-                </div>
-              </div>
-              {!canUndoLoad && (
-                <p id="wc-undo-load-note" className="wc-help">
-                  {t.undoLoadLater}
-                </p>
-              )}
-              <p className="wc-help">
-                {loaded.changes.length
-                  ? format(t.changesCount, { count: loaded.changes.length })
-                  : t.noChanges}
-              </p>
-              <ul>
-                {loaded.changes.map((change) => {
-                  const text = describe(change);
-                  const id = "id" in change ? change.id : undefined;
-                  return (
-                    <li
-                      key={`${change.type}:${id ?? ""}:${"key" in change ? change.key : ""}`}
-                      data-change={change.type}
-                    >
-                      {id && change.type !== "removed" && nodeOf(doc, id) ? (
-                        <Button
-                          variant="ghost"
-                          className="wc-change"
-                          aria-current={selection.includes(id) ? "true" : undefined}
-                          onClick={() => select(id)}
-                        >
-                          <span aria-hidden="true">{change.type === "added" ? "＋" : "±"} </span>
-                          {text}
-                        </Button>
-                      ) : (
-                        <span className="wc-change">
-                          <span aria-hidden="true">− </span>
-                          {text}
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+              onClose={closeChanges}
+              onSelect={select}
+            />
           )}
           {mode === "design" && (
             <>
@@ -1560,6 +1478,8 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
                 view={view}
                 themed={!!themed}
                 marked={marked}
+                diagnosed={diagnostics.shown}
+                onDrawn={diagnostics.drawn}
                 solo={solo}
                 onView={(next, note) => {
                   setView((last) => ({ ...last, ...next }));

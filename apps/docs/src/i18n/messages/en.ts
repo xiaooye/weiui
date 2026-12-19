@@ -1,3 +1,4 @@
+import type { InspectCode } from "../../app/(en)/composer/diagnostics-model";
 import { siteConfig } from "../../lib/site-config";
 
 /**
@@ -172,6 +173,38 @@ export const en = {
     settingIs: "{setting}: {value}",
     sizeIs: "{width} × {height} px",
     gaps: "{before} px · {after} px",
+    diagnostics: {
+      checking: "Checking accessibility",
+      none: "No accessibility issues",
+      one: "1 accessibility issue",
+      some: "{count} accessibility issues",
+      inside: "{count} inside",
+      insideLabel: "{count} accessibility issues inside",
+      listLabel: "Accessibility issues of the design",
+      closedNote:
+        "Closed overlays are checked when they are selected (opened): {count} closed now.",
+      docs: "{code} docs",
+      newTab: "(opens in a new tab)",
+      fill: "Go to the field",
+      codes: {
+        WUI102: {
+          what: "A dialog, drawer, popover or command palette has no name.",
+          fix: "Give it a title, or a label a screen reader reads.",
+        },
+        WUI103: {
+          what: "This button has nothing to read: an icon alone has no name.",
+          fix: "Give it text, or a label a screen reader reads.",
+        },
+        WUI104: {
+          what: "This form control has no label.",
+          fix: "Fill in its label; a placeholder is not a label.",
+        },
+        WUI108: {
+          what: "This tooltip's trigger cannot receive keyboard focus.",
+          fix: "Make the trigger an enabled button or a link.",
+        },
+      } satisfies Record<InspectCode, { what: string; fix: string }>,
+    },
     handles: {
       names: {
         "top-start": "Top start corner",
@@ -278,7 +311,7 @@ export const en = {
       agentCopied:
         "Copied for an agent: paste it into its chat. The design is in the link; nothing is sent to a server.",
       agentText:
-        "A WeiUI Composer design, “{name}”, revision {revision}. Read it with the WeiUI MCP tool read_design, passing the link below as `link` (start_design with `link` and `file` saves it as a file). The design is inside the link itself:\n{url}",
+        "A WeiUI Composer design, “{name}”, revision {revision}. Its accessibility diagnostics as drawn (WeiUI Core's inspect; an empty list: checked, nothing found; null: not checked), as JSON:\n{diagnostics}\nRead it with the WeiUI MCP tool read_design, passing the link below as `link` (start_design with `link` and `file` saves it as a file). The design is inside the link itself:\n{url}",
       agentTitle: "Text for the agent",
       agentFailed: "The text could not be copied. Copy it from the field below.",
       copyText: "Copy text",

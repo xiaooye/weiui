@@ -28,6 +28,8 @@ import {
 } from "@weiui/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { format, messagesOf } from "../../../i18n";
+import { NodeDiagnostics } from "./Diagnostics";
+import type { Diagnostic } from "./diagnostics-model";
 import { LayoutFields } from "./LayoutFields";
 import { editsText, textOf } from "./model";
 
@@ -485,6 +487,7 @@ export function Inspector({
   locale,
   dir,
   hidden,
+  diagnostics = [],
   commit,
   onStep,
   onRemove,
@@ -495,6 +498,8 @@ export function Inspector({
   /** The design's writing direction. */
   dir?: "ltr" | "rtl";
   hidden: boolean;
+  /** The accessibility problems of the node shown (one node selected). */
+  diagnostics?: readonly Diagnostic[];
   commit: Commit;
   onStep(direction: LayerStep): void;
   onRemove(): void;
@@ -566,6 +571,7 @@ export function Inspector({
           {t.hidden}
         </p>
       )}
+      <NodeDiagnostics node={node} diagnostics={diagnostics} t={t} />
       {editsText(node) && <TextContent node={node} t={t} commit={commit} />}
       {entry.fields.length === 0 && <p className="wc-help">{t.noFields}</p>}
       {entry.fields.map((field) => (

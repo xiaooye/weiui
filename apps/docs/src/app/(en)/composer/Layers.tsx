@@ -16,6 +16,7 @@ import {
   useState,
 } from "react";
 import { format, messagesOf } from "../../../i18n";
+import { inside } from "./diagnostics-model";
 import { ancestry, captionOf, type Edge, isEmptyContainer, motionOf, nodeOf } from "./model";
 import type { Modifiers } from "./Workbench";
 
@@ -26,6 +27,8 @@ interface Props {
   locale: Language;
   /** A row the pointer is dropping on, where, and the slot of the container that takes it. */
   drop?: { row: string; edge: Edge; at: Destination };
+  /** How many accessibility problems each node has (`countsOf`). */
+  issues?: ReadonlyMap<string, number>;
   onSelect(id: string, modifiers?: Modifiers): void;
   onStep(step: LayerStep, move: boolean, extend?: boolean): void;
   onPress(e: PointerEvent, id: string): void;
@@ -47,6 +50,7 @@ export function Layers({
   selection,
   locale,
   drop,
+  issues,
   onSelect,
   onStep,
   onPress,
@@ -158,6 +162,10 @@ export function Layers({
     // The container that takes the drop is outlined and named, wherever the pointer is in it.
     const target = drop?.at.parent === id;
     const empty = isEmptyContainer(node);
+    const d = t.diagnostics;
+    const own = issues?.get(id) ?? 0;
+    // A folded branch says what its hidden rows would: how many problems are inside it.
+    const folded = issues && children.length > 0 && !open ? inside(doc, id, issues) : 0;
     return (
       <div
         key={id}
@@ -224,6 +232,20 @@ export function Layers({
             <span className="wc-layer-slot">{format(t.slot, { slot: node.slot })}</span>
           )}
           {empty && <span className="wc-layer-empty">{t.emptyHere}</span>}
+          {own > 0 && (
+            <span className="wc-layer-issues" data-issues={own}>
+              <span aria-hidden="true">{`⚠ ${own}`}</span>
+              <span className="wc-visually-hidden">
+                {own === 1 ? d.one : format(d.some, { count: own })}
+              </span>
+            </span>
+          )}
+          {folded > 0 && (
+            <span className="wc-layer-issues" data-inside={folded}>
+              <span aria-hidden="true">{`⚠ ${format(d.inside, { count: folded })}`}</span>
+              <span className="wc-visually-hidden">{format(d.insideLabel, { count: folded })}</span>
+            </span>
+          )}
           {target && drop && (
             <span className="wc-layer-target">
               {format(t.dropInto, { component: node.component, position: drop.at.index + 1 })}

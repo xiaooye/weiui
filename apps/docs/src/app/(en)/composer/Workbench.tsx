@@ -23,11 +23,13 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
 import { format, messagesOf } from "../../../i18n";
 import { Canvas } from "./Canvas";
+import { countsOf, type Diagnosed } from "./diagnostics-model";
 import { Inspector } from "./Inspector";
 import { Layers } from "./Layers";
 import { LayoutBar } from "./LayoutBar";
@@ -87,6 +89,10 @@ interface Props {
   themed?: boolean;
   /** Nodes the last load changed, outlined until its panel closes. */
   marked: readonly string[];
+  /** The design's accessibility diagnostics, when they are of the document shown. */
+  diagnosed?: Diagnosed;
+  /** After each drawing of the design (see `Canvas`'s `onDrawn`). */
+  onDrawn?(design: Element, shown: Editor["doc"], locale: Language): void;
   /** The playground: one component, so no palette and no layer tree; the canvas and the inspector. */
   solo?: boolean;
   onView(next: Partial<View>, note?: string): void;
@@ -168,6 +174,8 @@ export function Workbench({
   view,
   themed,
   marked,
+  diagnosed,
+  onDrawn,
   solo = false,
   onView,
   onZoom,
@@ -182,6 +190,10 @@ export function Workbench({
 }: Props) {
   const t = messagesOf(locale).composer;
   const { doc, selected } = editor;
+  const issues = useMemo(
+    () => (diagnosed ? countsOf(diagnosed.diagnostics) : undefined),
+    [diagnosed],
+  );
   const surface = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const layout = useRef<HTMLDivElement>(null);
@@ -724,6 +736,8 @@ export function Workbench({
           view={view}
           themed={themed}
           marked={marked}
+          flags={issues}
+          onDrawn={onDrawn}
           surface={surface}
           board={board}
           drop={drop?.where === "canvas" ? drop.target : undefined}
@@ -756,6 +770,7 @@ export function Workbench({
             doc={doc}
             selection={selection}
             locale={locale}
+            issues={issues}
             drop={
               drop?.where === "layers" ? { row: drop.row, edge: drop.edge, at: drop.at } : undefined
             }
@@ -774,6 +789,11 @@ export function Workbench({
             locale={locale}
             dir={view.dir}
             hidden={hidden}
+            diagnostics={
+              nodes.length === 1
+                ? diagnosed?.diagnostics.filter((each) => each.nodeId === selected)
+                : undefined
+            }
             commit={(commands, verb) => commit(commands, { select: selected, verb })}
             onStep={(direction) => step(direction, true)}
             onRemove={remove}

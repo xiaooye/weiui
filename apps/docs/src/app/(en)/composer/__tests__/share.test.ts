@@ -8,6 +8,7 @@ import {
 } from "@weiui/composer-engine";
 import { describe, expect, it } from "vitest";
 import { messagesOf } from "../../../../i18n";
+import { handoffOf } from "../diagnostics-model";
 import { agentHandoff, decodeShare, encodeShare, isLong, isShare, LONG_LINK } from "../share";
 
 const text = designJson({ name: "Digest · 摘要", document: createDocument("zh") });
@@ -64,11 +65,19 @@ describe("copy for agent", () => {
   it.each(["en", "zh"] as const)(
     "copies, in %s, the link with the design's name, its revision and the tool that reads it",
     async (locale) => {
+      const diagnostics = handoffOf(revisionOf(design.document), []);
       const { url, text } = await agentHandoff(
         design,
         page,
         messagesOf(locale).composer.files.agentText,
+        diagnostics,
       );
+      // The diagnostics ride on a line of their own, as JSON, with the revision they are of.
+      const line = text.split("\n").find((each) => each.startsWith('{"revision"'));
+      expect(line && JSON.parse(line)).toEqual({
+        revision: revisionOf(design.document),
+        diagnostics: [],
+      });
       expect(url).toMatch(/^https:\/\/ui\.wei-dev\.com\/composer#design=1\.z\./);
       expect(text).toContain("WeiUI Composer");
       expect(text).toContain(design.name);

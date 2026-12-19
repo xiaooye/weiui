@@ -33,16 +33,17 @@ export async function decodeShare(hash: string, streams?: ShareStreams): Promise
 export const isLong = isLongLink;
 
 /**
- * What Copy for agent copies: `note` (the design's name, its revision and the MCP tool that reads
- * it) around a link to `page` that carries the design. The MCP server's `link` takes the link, or
- * this whole text.
+ * What Copy for agent copies: `note` (the design's name, its revision, its accessibility
+ * `diagnostics` as one line of JSON and the MCP tool that reads it) around a link to `page` that
+ * carries the design, last. The MCP server's `link` takes the link, or this whole text.
  */
 export async function agentHandoff(
   design: Design,
   page: string,
   note: string,
+  diagnostics: string,
 ): Promise<{ url: string; text: string }> {
   const url = `${page}${await encodeShare(designJson(design))}`;
   const revision = revisionOf(design.document);
-  return { url, text: format(note, { name: design.name, revision, url }) };
+  return { url, text: format(note, { name: design.name, revision, diagnostics, url }) };
 }

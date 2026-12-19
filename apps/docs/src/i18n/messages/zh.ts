@@ -153,6 +153,37 @@ export const zh: Messages = {
     settingIs: "{setting}：{value}",
     sizeIs: "{width} × {height} px",
     gaps: "{before} px · {after} px",
+    diagnostics: {
+      checking: "正在检查无障碍",
+      none: "没有无障碍问题",
+      one: "1 个无障碍问题",
+      some: "{count} 个无障碍问题",
+      inside: "内含 {count}",
+      insideLabel: "里面有 {count} 个无障碍问题",
+      listLabel: "设计的无障碍问题",
+      closedNote: "关闭的浮层在选中（打开）时才检查：现在有 {count} 个是关着的。",
+      docs: "{code} 文档",
+      newTab: "（在新标签页打开）",
+      fill: "去填",
+      codes: {
+        WUI102: {
+          what: "对话框、抽屉、弹出层或命令面板没有名字。",
+          fix: "给它一个标题，或者一个屏幕阅读器能读的标签。",
+        },
+        WUI103: {
+          what: "这个按钮没有可读的名字：只有图标就没有名字。",
+          fix: "给它文字，或者一个屏幕阅读器能读的标签。",
+        },
+        WUI104: {
+          what: "这个表单控件没有标签。",
+          fix: "填上它的标签；占位文字不算标签。",
+        },
+        WUI108: {
+          what: "这个 Tooltip 的触发器拿不到键盘焦点。",
+          fix: "把触发器做成可用的按钮或链接。",
+        },
+      },
+    },
     handles: {
       names: {
         "top-start": "上起始角",
@@ -252,7 +283,7 @@ export const zh: Messages = {
       linkFailed: "无法复制链接，请从下面的输入框手动复制。",
       agentCopied: "已复制给代理：粘贴到它的对话里即可。设计就在链接里，不会发送到服务器。",
       agentText:
-        "这是一份 WeiUI Composer 设计“{name}”，修订号 {revision}。请用 WeiUI MCP 工具 read_design 读取，把下面的链接作为 `link` 传入（用 start_design 并给出 `link` 和 `file` 可把它存成文件）。设计就在链接本身里：\n{url}",
+        "这是一份 WeiUI Composer 设计“{name}”，修订号 {revision}。它画出来时的无障碍诊断（WeiUI Core 的 inspect；空列表表示查过、没有问题；null 表示没有查），JSON：\n{diagnostics}\n请用 WeiUI MCP 工具 read_design 读取，把下面的链接作为 `link` 传入（用 start_design 并给出 `link` 和 `file` 可把它存成文件）。设计就在链接本身里：\n{url}",
       agentTitle: "给代理的文字",
       agentFailed: "无法复制文字，请从下面的输入框手动复制。",
       copyText: "复制文字",
