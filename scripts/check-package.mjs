@@ -89,7 +89,7 @@ function exportTargets(value, into = []) {
   return into;
 }
 
-const packages = unpacked();
+const packages = unpacked("package");
 const sections = allowList();
 const exportsOf = new Map(packages.map((pkg) => [pkg.name, pkg.manifest.exports ?? {}]));
 const summary = [];
