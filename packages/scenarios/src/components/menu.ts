@@ -250,6 +250,33 @@ export const menuScenarios = defineScenarios("Menu", [
     },
   },
   {
+    id: "outside-press-closes-and-keeps-focus",
+    title:
+      "A menu is not modal: a click outside closes it and leaves focus where the click put it, never taken back to the menu button",
+    fixture: "menu",
+    async run(t) {
+      await t.mount("menu");
+      const trigger = actions(t);
+      await t.click(trigger);
+      t.getByRole("menu", { name: "Actions" });
+      let takenBack = 0;
+      const count = () => {
+        takenBack += 1;
+      };
+      trigger.addEventListener("focus", count);
+      try {
+        const next = t.getByRole("button", { name: "Next" });
+        await t.click(next);
+        await t.frame();
+        expect.absent(t, "menu");
+        expect.focusedByPress(t, next, "after the click outside");
+        expect.equal(takenBack, 0, "how many times focus was taken back to the menu button");
+      } finally {
+        trigger.removeEventListener("focus", count);
+      }
+    },
+  },
+  {
     id: "interact-outside-asked",
     title:
       "A press outside the open menu asks `onInteractOutside` once and closes it, unless that prevents it",

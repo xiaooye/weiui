@@ -86,6 +86,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "tab-closes-and-moves-on",
       "checkbox-item-toggles",
       "outside-press-closes",
+      "outside-press-closes-and-keeps-focus",
       "interact-outside-asked",
       "open-initially",
       "open-initially-through-as-child",

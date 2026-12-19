@@ -52,6 +52,10 @@ const status = (text: string, label?: string) =>
 const label = (target: string, text: string) => tag("label", { for: target }, text);
 
 /** The form harness (`FORM_HARNESS`): a form "Order" around the content, its buttons and status. */
+/** An icon given to a Button's icon slot, as a consumer marks it (`slot="start-icon"`). */
+const icon = (slot: "start-icon" | "end-icon", text: string) => tag("span", { slot }, text);
+const iconOnly = (label: string) =>
+  family("Button", { iconOnly: true, "aria-label": label }, icon("start-icon", "✕"));
 const harness = (...content: Child[]) =>
   tag(
     "form",
@@ -636,6 +640,13 @@ const written = {
   // Elements has no `asChild`: a part renders its own element, and the trigger's is a button. The
   // consumer's content goes into it, as in `menu-open-initially` (a `wui-button` would nest buttons).
   "menu-open-initially-as-child": menuOpenInitially(),
+  "button-icons": fixture([
+    family("Button", {}, icon("start-icon", "★"), "Save", icon("end-icon", "→")),
+    iconOnly("Close"),
+    family("Stack", {}, iconOnly("Close in column")),
+    family("Stack", { direction: "row" }, iconOnly("Close in row")),
+    family("Grid", { columns: 1 }, iconOnly("Close in grid")),
+  ]),
   button: fixture(
     [example("Button"), status("Saves: 0, uploads: 0", "Activity")],
     // The page's own script: counts, the toggle's pressed state, and the upload's loading.

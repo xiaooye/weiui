@@ -386,12 +386,18 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       children: [
         {
           slot: "startIcon",
+          attrs: {
+            "aria-hidden": "true",
+          },
         },
         {
           slot: "default",
         },
         {
           slot: "endIcon",
+          attrs: {
+            "aria-hidden": "true",
+          },
         },
       ],
     },

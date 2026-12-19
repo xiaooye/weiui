@@ -4,13 +4,30 @@
  * (`inspect.generated.ts`, `pnpm spec:update`), and the checks themselves are the ones every
  * runtime reports from a mounted part (`partProblems`): the two cannot say different things.
  */
-import { type PartChecks, partProblems } from "./diagnostics-checks";
+import {
+  PART_CHECK_CODES,
+  type PartCheckCode,
+  type PartChecks,
+  partProblems,
+} from "./diagnostics-checks";
 import { inspectedComponents } from "./inspect.generated";
+
+/**
+ * The code each kind of check in `InspectedPart["checks"]` reports: `overlay` WUI102, `name`
+ * WUI103, `label` WUI104, `trigger` WUI108. The table the checks report from, not a copy of it.
+ */
+export const INSPECT_CHECK_CODES = PART_CHECK_CODES;
+
+/** A code `inspect` can report. */
+export type InspectCode = PartCheckCode;
+
+/** Every code `inspect` can report: one per kind of check, each kind its own code. */
+export const INSPECT_CODES: readonly InspectCode[] = Object.freeze(Object.values(PART_CHECK_CODES));
 
 /** What `inspect` found wrong with one element. */
 export interface InspectProblem {
-  /** The diagnostic code: `WUI102`, `WUI103`, `WUI104` or `WUI108`. */
-  code: string;
+  /** The diagnostic code: one of `INSPECT_CODES` (`WUI102`, `WUI103`, `WUI104`, `WUI108`). */
+  code: InspectCode;
   /** What is wrong and how to fix it, in one sentence pair (the text the runtimes print). */
   message: string;
   /** The element that is wrong. */

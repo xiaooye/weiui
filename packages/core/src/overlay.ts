@@ -336,7 +336,9 @@ export interface OutsidePressOptions {
  * it is open is noted, for `returnFocus` to read as the overlay closes: a press outside content that
  * is not modal (no `aria-modal`), so that the focus it moves is not taken back; any other press, a
  * key, or a scroll of something the content is not in, so that focus goes back without scrolling
- * the page after a pointer or a scroll, and with it after a key. Returns what stops it.
+ * the page after a pointer or a scroll, and with it after a key. A press outside a modal (on its
+ * backdrop) moves no focus of its own (`keepFocusFromPress`): focus is where the modal keeps it, or
+ * where it was given back as the press closed it. Returns what stops it.
  */
 export function watchOutsidePress(document: Document, options: OutsidePressOptions): () => void {
   let pressed: EventTarget | null | undefined;
@@ -373,6 +375,7 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     if (overlay !== undefined && event.target !== content && overlay.contains(event.target)) return;
     if (!pressedOutside(event, regions)) return;
     if (content.getAttribute?.("aria-modal") !== "true") closedBy.set(content, "away");
+    else keepFocusFromPress(document, event);
     options.onPress(event);
   };
   const pointerDown = (event: Event) => {
@@ -397,6 +400,48 @@ export function watchOutsidePress(document: Document, options: OutsidePressOptio
     document.removeEventListener("pointerdown", pointerDown);
     document.removeEventListener("mousedown", mouseDown);
   };
+}
+
+/**
+ * A press on a modal's backdrop closes it on its `pointerdown`, and focus goes back to the trigger
+ * (`returnFocus`) before the browser moves focus for that press: on its `mousedown`, which comes
+ * after (after the touch ends, for a finger), on what is under the pointer once the modal is gone —
+ * the page, which would take focus from the trigger. That move is cancelled: this press's
+ * `mousedown`, or the press itself when it is one. WebKit sends no `mousedown` where the element
+ * pressed is gone (a runtime that takes the modal off the page as it closes), and still moves focus
+ * to nothing: focus that leaves an element for nothing during the press is given back to it, without
+ * scrolling, as the press ends (its `mouseup`). The wait ends there, or with the next press where no
+ * `mouseup` comes (the page prevented this one's `pointerdown`).
+ */
+function keepFocusFromPress(document: Document, press: Event): void {
+  if (press.type === "mousedown") {
+    press.preventDefault();
+    return;
+  }
+  let lost: HTMLElement | null = null;
+  const cancel = (event: Event) => event.preventDefault();
+  const blurred = (event: Event) => {
+    const from = event.target as Partial<HTMLElement> | null;
+    if ((event as FocusEvent).relatedTarget === null && typeof from?.focus === "function")
+      lost = from as HTMLElement;
+  };
+  const stop = () => {
+    document.removeEventListener("mousedown", cancel, true);
+    document.removeEventListener("focusout", blurred, true);
+    document.removeEventListener("mouseup", end, true);
+    document.removeEventListener("pointerdown", stop, true);
+  };
+  const end = () => {
+    stop();
+    const focused = document.activeElement;
+    if (lost?.isConnected === true && (focused === null || focused === document.body))
+      lost.focus({ preventScroll: true });
+  };
+  // Added as this press is dispatched: none of them hears it.
+  document.addEventListener("mousedown", cancel, true);
+  document.addEventListener("focusout", blurred, true);
+  document.addEventListener("mouseup", end, true);
+  document.addEventListener("pointerdown", stop, true);
 }
 
 /** The form `element` takes part in: the one `form` names by ID, else its own, else its ancestor. */

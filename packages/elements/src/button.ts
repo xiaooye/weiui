@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e1bccd81b9b92a9a
+// @generated dbaab2b2e8120933
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { cctx } from "./runtime/cctx.js";
 import { checks } from "./runtime/checks.js";
@@ -186,7 +186,7 @@ const family: Family = {
               "9",
               { m: ["span"], sl: ["startIcon"] },
               (node: Element) => {
-                w(x, node, undefined, ["wui-button-icon"]);
+                w(x, node, undefined, ["wui-button-icon"], { a: { "aria-hidden": "true" } });
               },
               (pl: Place) => {
                 slot(x, pl, "startIcon");
@@ -214,7 +214,7 @@ const family: Family = {
               "14",
               { m: ["span"], sl: ["endIcon"] },
               (node: Element) => {
-                w(x, node, undefined, ["wui-button-icon"]);
+                w(x, node, undefined, ["wui-button-icon"], { a: { "aria-hidden": "true" } });
               },
               (pl: Place) => {
                 slot(x, pl, "endIcon");

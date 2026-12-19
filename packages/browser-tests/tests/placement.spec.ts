@@ -1014,3 +1014,92 @@ for (const runtime of RUNTIMES)
     await expect(trigger).toBeFocused();
     await expect(trigger).toBeInViewport();
   });
+
+/**
+ * `fixture` on a tall page that scrolls smoothly, its trigger `name` a screen down; the page
+ * scrolled until the trigger is just out of view above, focus on it without the page moving, and
+ * the overlay opened from it with Enter (by keyboard: the page does not move to a pointer). Returns
+ * the trigger and where the page rests.
+ */
+async function openFromTriggerOutOfView(
+  page: Page,
+  runtime: string,
+  fixture: string,
+  name: string,
+) {
+  await page.goto(`/${runtime}.html?fixture=${fixture}`);
+  const trigger = page.getByRole("button", { name, exact: true });
+  await trigger.waitFor();
+  await page.addStyleTag({
+    content: "html { scroll-behavior: smooth } body { min-block-size: 400vh }",
+  });
+  await trigger.evaluate((element) => {
+    const spacer = document.createElement("div");
+    spacer.style.blockSize = "100vh";
+    document.body.prepend(spacer);
+    const box = element.getBoundingClientRect();
+    window.scrollTo({ top: box.bottom + window.scrollY + 4, behavior: "instant" });
+    (element as HTMLElement).focus({ preventScroll: true });
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  await settledScroll(page);
+  await expect(trigger).not.toBeInViewport();
+  await page.keyboard.press("Enter");
+  return { trigger, scrolled: await settledScroll(page) };
+}
+
+/*
+ * Focus given back as a menu or a dialog closes, after what closed it (Core's `returnFocus`, the
+ * same for every runtime): the trigger out of view above. A press outside a menu (not modal) leaves
+ * focus where the press put it — the page — and the page where it was: focus taken back to the
+ * trigger would scroll the page under the pointer. Escape gives focus back to the trigger and the
+ * browser scrolls it into view: a keyboard user has to see where focus went. A press on a modal
+ * dialog's backdrop gives focus back to its trigger without scrolling the page.
+ */
+for (const runtime of RUNTIMES) {
+  test(`${runtime} overlay-close-focus: a press outside a menu leaves focus and the page where the press put them`, async ({
+    page,
+  }) => {
+    const { trigger, scrolled } = await openFromTriggerOutOfView(page, runtime, "menu", "Actions");
+    const menu = page.getByRole("menu", { name: "Actions" });
+    await expect(menu).toBeVisible();
+    const view = page.viewportSize() ?? { width: 800, height: 600 };
+    // The bottom corner of the view: the page itself, away from the menu and every control.
+    await page.mouse.click(4, view.height - 4);
+    await expect(menu).toHaveCount(0);
+    expect(await settledScroll(page), "the page where it was").toBe(scrolled);
+    await expect(trigger, "focus not taken back to the trigger").not.toBeFocused();
+  });
+
+  test(`${runtime} overlay-close-focus: Escape closes a menu and gives focus back to its trigger, scrolled into view`, async ({
+    page,
+  }) => {
+    const { trigger } = await openFromTriggerOutOfView(page, runtime, "menu", "Actions");
+    const menu = page.getByRole("menu", { name: "Actions" });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toBeInViewport();
+  });
+
+  test(`${runtime} overlay-close-focus: a press on a modal dialog's backdrop gives focus back to its trigger without scrolling the page`, async ({
+    page,
+  }) => {
+    const { trigger, scrolled } = await openFromTriggerOutOfView(
+      page,
+      runtime,
+      "dialog",
+      "Edit profile",
+    );
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    await expect(dialog).toBeVisible();
+    expect(await dialog.getAttribute("aria-modal"), "the dialog is modal").toBe("true");
+    // The view's top-left corner: the backdrop, away from the dialog.
+    await page.mouse.click(4, 4);
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger, "focus back on the trigger").toBeFocused();
+    expect(await settledScroll(page), "the page where it was").toBe(scrolled);
+    await expect(trigger).not.toBeInViewport();
+  });
+}

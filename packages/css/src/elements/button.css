@@ -44,19 +44,39 @@
     padding: 0;
   }
 
-  /* Icon-only: square padding */
+  /*
+   * Icon-only: a square whose side is the height a text button of the same size has: its size's
+   * floor (the target, or the size's own minimum) or, when larger, one line of text plus the
+   * block padding and border a text button has (--wui-button-content). Under compact density the
+   * floor drops to 24px but the text button stays as tall as its content, so a fixed target-sized
+   * square would sit shorter beside it. Set in both directions: a size given in both is one a
+   * flex or grid container's stretching leaves alone (a column Stack stretches an item only across
+   * an auto width, and a ratio would then make it as tall), and it does not shrink in a row.
+   */
   .wui-button--icon-only {
-    padding-inline: 0;
-    aspect-ratio: 1 / 1;
+    --wui-button-content: calc(
+      1lh +
+      var(--wui-spacing-2) *
+      2 +
+      var(--wui-shape-border-width-medium) *
+      2
+    );
+    --wui-button-square: max(var(--wui-size-target), var(--wui-button-content));
+    padding: 0;
+    inline-size: var(--wui-button-square);
+    block-size: var(--wui-button-square);
+    min-inline-size: var(--wui-button-square);
+    min-block-size: var(--wui-button-square);
+    flex-shrink: 0;
   }
   .wui-button--icon-only.wui-button--sm {
-    min-inline-size: max(36px, var(--wui-size-target));
+    --wui-button-square: max(36px, var(--wui-size-target), var(--wui-button-content));
   }
   .wui-button--icon-only.wui-button--lg {
-    min-inline-size: 48px;
+    --wui-button-square: max(48px, var(--wui-size-target), var(--wui-button-content));
   }
   .wui-button--icon-only.wui-button--xl {
-    min-inline-size: 56px;
+    --wui-button-square: max(56px, var(--wui-size-target), var(--wui-button-content));
   }
 
   /* Full-width — stretches to container */

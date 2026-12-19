@@ -110,12 +110,22 @@ export const button = blueprint({
             ],
           }),
         ]),
+        // The icons are decoration, left out of the name: the name is the text, or `aria-label`
+        // on a button that holds only an icon. What the consumer puts in the button is read.
         when(and(not(prop("loading")), slotted("startIcon")), [
-          el("span", { class: ["wui-button-icon"], children: [slot({ name: "startIcon" })] }),
+          el("span", {
+            class: ["wui-button-icon"],
+            attrs: { "aria-hidden": "true" },
+            children: [slot({ name: "startIcon" })],
+          }),
         ]),
         el("span", { class: ["wui-button-label"], children: [slot()] }),
         when(slotted("endIcon"), [
-          el("span", { class: ["wui-button-icon"], children: [slot({ name: "endIcon" })] }),
+          el("span", {
+            class: ["wui-button-icon"],
+            attrs: { "aria-hidden": "true" },
+            children: [slot({ name: "endIcon" })],
+          }),
         ]),
       ],
     },

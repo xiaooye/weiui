@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated c882e4c4ed798c61 -->
+<!-- @generated f4ace50cc2303ee1 -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -96,13 +96,13 @@ const variants = {
         <Spinner size={((size ?? buttonGroupContext?.size ?? "md") === "lg") ? "md" : "sm"} label="" />
       </span>
     {/if}{#if (!loading) && startIcon !== undefined}
-      <span class="wui-button-icon">
+      <span aria-hidden="true" class="wui-button-icon">
         {@render startIcon?.()}
       </span>
     {/if}<span class="wui-button-label">
       {@render children?.()}
     </span>{#if endIcon !== undefined}
-      <span class="wui-button-icon">
+      <span aria-hidden="true" class="wui-button-icon">
         {@render endIcon?.()}
       </span>
     {/if}

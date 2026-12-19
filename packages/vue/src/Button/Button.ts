@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/button.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated ead9d3284709934e
+// @generated 9ac64e5ad03668b0
 import { announceOnPage, preparePageAnnouncer, semanticPart, spinnerStrings } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { ButtonGroupContext } from "../ButtonGroup/ButtonGroup";
@@ -84,11 +84,15 @@ export const Button = /* @__PURE__ */ defineComponent({
                   )
                 : null,
               !props.loading && slots.startIcon !== undefined
-                ? h("span", { class: "wui-button-icon" }, slots.startIcon?.())
+                ? h(
+                    "span",
+                    { "aria-hidden": "true", class: "wui-button-icon" },
+                    slots.startIcon?.(),
+                  )
                 : null,
               h("span", { class: "wui-button-label" }, slots.default?.()),
               slots.endIcon !== undefined
-                ? h("span", { class: "wui-button-icon" }, slots.endIcon?.())
+                ? h("span", { "aria-hidden": "true", class: "wui-button-icon" }, slots.endIcon?.())
                 : null,
             ]))(
         refuse(

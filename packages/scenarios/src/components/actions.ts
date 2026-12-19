@@ -1,5 +1,6 @@
 import { ancestorWithRole, nameOf } from "../a11y";
 import type { Driver } from "../driver";
+import { expectInspectFindsNothing } from "../harness";
 import { type ComponentScenarios, defineScenarios, expect, focusByKeyboard } from "../scenario";
 
 // WAI-ARIA APG, Button (and toggle button): https://www.w3.org/WAI/ARIA/apg/patterns/button/
@@ -165,6 +166,44 @@ const buttonScenarios = defineScenarios("Button", [
         t.spoken().some((text) => /loading|uploading|busy/i.test(text)),
         `the loading state is announced (heard: ${JSON.stringify(t.spoken())})`,
       );
+    },
+  },
+  {
+    id: "icons-are-not-in-the-name",
+    title:
+      "A button's start and end icons are decoration: its name is its text alone, and an icon-only button's is its label",
+    fixture: "button-icons",
+    async run(t) {
+      await t.mount("button-icons");
+      expect.name(t.getByRole("button", { name: /Save/ }), "Save");
+      expect.name(button(t, "Close"), "Close");
+      for (const name of ["Close in column", "Close in row", "Close in grid"])
+        expect.name(button(t, name), name);
+      expectInspectFindsNothing(t, "on buttons named by their text or their label");
+    },
+  },
+  {
+    id: "inspect-reports-icon-only-left-unnamed",
+    title:
+      "With its label taken off, an icon-only button has no name (its icon is not read), and `inspect` reports WUI103 on it",
+    fixture: "button-icons",
+    async run(t) {
+      await t.mount("button-icons");
+      const close = button(t, "Close");
+      // The wrong structure, made on the rendered page: an icon-only button with no label.
+      close.removeAttribute("aria-label");
+      try {
+        expect.name(close, "");
+        const found = t.inspect();
+        expect.equal(
+          found.map((each) => `${each.code} ${each.component}.${each.part}`).join(", "),
+          "WUI103 Button.root",
+          "what inspect finds on an icon-only button with no label",
+        );
+        expect.that(found[0]?.element === close, "WUI103 is reported on the button");
+      } finally {
+        close.setAttribute("aria-label", "Close");
+      }
     },
   },
 ]);

@@ -10,8 +10,8 @@ import { blueprints, planBlueprints } from "../blueprint";
 import { inspectTable } from "../blueprint/inspect-table";
 import { partChecks } from "../blueprint/plan";
 import { resetDiagnostics } from "../diagnostics";
-import { diagnosePart } from "../diagnostics-checks";
-import { type InspectProblem, inspect } from "../inspect";
+import { diagnosePart, type PartChecks, partProblems } from "../diagnostics-checks";
+import { INSPECT_CHECK_CODES, INSPECT_CODES, type InspectProblem, inspect } from "../inspect";
 import { inspectedComponents } from "../inspect.generated";
 import { componentSpecs } from "../spec/spec.generated";
 
@@ -158,6 +158,20 @@ describe("other parts", () => {
     expect(problems[0]?.root).toBe($("#a"));
   });
 
+  it("WUI103: a Button whose only content is in its hidden icon slots, a named image too", () => {
+    const icon = (inside: string) =>
+      `<span class="wui-button-icon" aria-hidden="true">${inside}</span>`;
+    page(
+      `<button id="glyph" class="wui-button wui-button--icon-only">${icon("✕")}<span class="wui-button-label"></span></button>
+       <button id="image" class="wui-button wui-button--icon-only">${icon('<svg><title>Close</title></svg><img alt="Close">')}</button>
+       <button class="wui-button wui-button--icon-only" aria-label="Close">${icon("✕")}</button>
+       <button class="wui-button">${icon("★")}<span class="wui-button-label">Save</span>${icon("→")}</button>`,
+    );
+    const problems = inspect(document);
+    expect(summary(problems)).toEqual(["WUI103 Button.root", "WUI103 Button.root"]);
+    expect(problems.map((each) => each.element.id)).toEqual(["glyph", "image"]);
+  });
+
   it("a menu in a menu: the submenu's unnamed trigger is the submenu's", () => {
     const menu = (part: string, attrs = "") =>
       `data-wui-component="menu" data-part="${part}" ${attrs}`;
@@ -214,5 +228,45 @@ describe("inspect itself", () => {
           `[WeiUI ${each.code}] ${each.message} See /docs/diagnostics#${each.code.toLowerCase()}`,
       ),
     );
+  });
+});
+
+describe("the codes it can report", () => {
+  /** For each kind of check, an element that fails it. */
+  const failing: Record<keyof PartChecks, [html: string, checks: PartChecks]> = {
+    overlay: ['<div role="dialog"></div>', { overlay: ["Dialog"] }],
+    name: [`<button>${closeIcon}</button>`, { name: "Button" }],
+    label: ["<input>", { label: "Input" }],
+    trigger: ["<span>Help</span>", { trigger: true }],
+  };
+
+  it("each kind of check reports its own code from the exported table, and no other", () => {
+    for (const [kind, [html, checks]] of Object.entries(failing)) {
+      const element = page(html).firstElementChild as Element;
+      expect(partProblems(element, checks).map((each) => each.code)).toEqual([
+        INSPECT_CHECK_CODES[kind as keyof PartChecks],
+      ]);
+    }
+    expect(Object.keys(INSPECT_CHECK_CODES).sort()).toEqual(Object.keys(failing).sort());
+    expect(INSPECT_CODES).toEqual(Object.values(INSPECT_CHECK_CODES));
+    expect(new Set(INSPECT_CODES).size).toBe(INSPECT_CODES.length);
+    expect(Object.isFrozen(INSPECT_CODES) && Object.isFrozen(INSPECT_CHECK_CODES)).toBe(true);
+  });
+
+  it("every kind of check is on some part of the table, so every code can be reported", () => {
+    const used = new Set(
+      inspectedComponents.flatMap((each) => each.parts.flatMap((part) => Object.keys(part.checks))),
+    );
+    expect([...used].sort()).toEqual(Object.keys(INSPECT_CHECK_CODES).sort());
+  });
+
+  it("a page with every problem reports exactly INSPECT_CODES", () => {
+    page(
+      `${portalDialog(`<button ${dialog("close")}>${closeIcon}</button>`)}
+       <div data-wui-component="input" data-part="group"><input data-wui-component="input" data-part="input"></div>
+       <span data-wui-component="tooltip" data-part="trigger">Help</span>`,
+    );
+    const reported = [...new Set(inspect(document).map((each) => each.code))].sort();
+    expect(reported).toEqual([...INSPECT_CODES].sort());
   });
 });

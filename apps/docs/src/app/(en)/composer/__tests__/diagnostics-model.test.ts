@@ -52,7 +52,12 @@ function drawn(): { page: HTMLElement; design: HTMLElement } {
   return { page, design: page.querySelector(".wc-design") as HTMLElement };
 }
 
-const problem = (root: Element, code: string, component = "Button", part = "root"): Problem => ({
+const problem = (
+  root: Element,
+  code: Problem["code"],
+  component = "Button",
+  part = "root",
+): Problem => ({
   code,
   message: `${code} message`,
   root,

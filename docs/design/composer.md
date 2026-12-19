@@ -452,3 +452,10 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 实测耗时（文件变化 → 画布画出 → 带诊断写回）：Chromium 209–830 ms → 492–1075 ms，Firefox 573–772 ms → 888–1072 ms。前一段主要是轮询间隔，后一段是诊断的静止等待加空闲回调。
 - 我复核时跑的：Biome `Checked 3170 files`、无 `Found`；豁免 25；文档站类型检查 0 错；文档站单元测试 50 个文件 478 条通过（新增 30 条）；经防护脚本，`composer-sync` 与 `composer-documents` × 三个浏览器 60 条通过，`composer-a11y`（多了“菜单里有这一项”“同步中”两个状态）与 `composer-diagnostics` × Chromium、WebKit 通过。子代理另报这四个文件在三个浏览器上全过、期间 Firefox 出现一次开发模式的“代码块加载失败”（重跑通过）。没跑：其余七个端到端文件、各包的测试、整仓构建（只动了文档站）。第一次运行没有执行任何测试：Playwright 配置用 `pnpm` 起服务器，而这台机器的 `pnpm` 不在 PATH 上——要先自己起开发服务器再跑。
 - 下一批要改的两处：因“切换 / 删除设计”而停止时，状态切过去后不该留在另一份设计上；文件的修订号相同但名字或主题不同，现在被忽略、会在下次本地改动时被覆盖，应当载入。
+
+### 合并主会话的按钮图标、诊断码导出、遮罩归还焦点（2026-12-19）
+
+- 合入 `024f43ca`（点模态遮罩关闭后焦点回到触发器；React 无样式层的 Dialog / Menu 归还焦点改走 Core）、`c07a9744`（Button 的图标包裹元素带 `aria-hidden`、不再算进名字——只有图标又没有 `aria-label` 的 Button 现在报 WUI103；`iconOnly` 两个方向定死尺寸，纵向 Stack / Grid 里不再被拉大；`@weiui/core/inspect` 导出 `INSPECT_CODES`、`INSPECT_CHECK_CODES`、`InspectCode`）、`7c078e4e`（计划文件）。无冲突。
+- 我这边跟着做的：引擎的 `anatomy.generated.ts` 重新生成（图标槽多了 `attrs`）；`diagnostics-model.test.ts` 里造问题的辅助函数参数类型由 `string` 改成 `Problem["code"]`（Core 把问题的码收窄成了联合类型）。
+- 跑了的（`pnpm check:changed --no-browser`，9 分 47 秒）：lint、豁免、边界、构建 15 项、包内容、规范、生成物、接口、命名一致性、体积、摇树、测试（28 项任务全过）、脚本测试、评测自检、运行时对等、SSR、`check:fixtures`、`check:agents` 通过；类型检查第一次红在上面那个辅助函数，改后文档站类型检查 0 错、该文件 13 条通过。没跑：令牌对比度（没变）；浏览器——计划是整套 18084 条（改了共享文件），按规则不在提交前跑，主会话在它那边跑过受影响的 840 条；文档站端到端（下一批改文档站时跑）。
+- 待做（下一批）：`diagnostics-model.ts` 里手写的“检查种类 → 码”改用 Core 的 `INSPECT_CHECK_CODES`；端到端里为绕开 `iconOnly` 被拉大而写的 `align: start` 去掉；Elements 的打印器在转发元素里把具名槽内容打成没有 `slot=` 的普通文字（实测 Button 带前后图标导出成 `<button type="button">★Save→</button>`，运行时在转发元素里只认带标记的子节点）。

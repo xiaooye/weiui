@@ -92,6 +92,18 @@ describe("Dialog", () => {
     expect(trigger).toHaveFocus();
   });
 
+  it("closed by a press, gives focus back to the trigger without scrolling the page", async () => {
+    render(<TestDialog />);
+    const user = userEvent.setup();
+    const trigger = screen.getByText("Open");
+    await user.click(trigger);
+    const focus = vi.spyOn(trigger, "focus");
+    await user.click(screen.getByText("Close"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it("trigger has aria-haspopup and aria-expanded", () => {
     render(<TestDialog />);
     const trigger = screen.getByText("Open");
