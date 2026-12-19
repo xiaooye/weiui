@@ -4,7 +4,14 @@
  * binding of Core's page functions; every one runs after the component is on the page, never on
  * the server.
  */
-import { focusableElements, focusFirst, focusOrigin, partSelector, returnFocus } from "@weiui/core";
+import {
+  focusableElements,
+  focusFirst,
+  focusOrigin,
+  notePresses,
+  partSelector,
+  returnFocus,
+} from "@weiui/core";
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 type Ref = RefObject<HTMLElement | null>;
@@ -139,6 +146,8 @@ export function useFocusMoves(open: boolean, content: Ref, moves: FocusMoves = {
   const opened = useRef(false);
   const latest = useRef(moves);
   latest.current = moves;
+  // The press that opens it comes before it opens: heard from the start (Core's `notePresses`).
+  useEffect(() => notePresses(), []);
   // Noted before paint, as the overlay opens: what has focus is still where it was (and where
   // nothing has, the trigger: Core's `focusOrigin`).
   useLayoutEffect(() => {

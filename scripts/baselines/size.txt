@@ -111,7 +111,7 @@
 @wx-dev/ui/elements/tree-view	168500
 @wx-dev/ui/elements/visually-hidden	1900
 @wx-dev/ui/elements/ai	279600
-@wx-dev/ui/genui	213400
+@wx-dev/ui/genui	225300
 @wx-dev/ui/genui/react	354800
 @wx-dev/ui/genui/extended	13200
 @wx-dev/ui/genui/layout	6700

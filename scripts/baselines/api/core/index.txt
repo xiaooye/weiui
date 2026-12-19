@@ -490,6 +490,7 @@ moveFocusByKey	value
 multiSelectStrings	value
 nameColorOf	value
 nextFocusIndex	value
+notePresses	value
 numberInputMode	value
 openLayer	value
 openOverlays	value

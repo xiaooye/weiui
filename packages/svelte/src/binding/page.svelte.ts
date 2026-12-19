@@ -9,6 +9,7 @@ import {
   focusFirst,
   focusOrigin,
   layerSupport,
+  notePresses,
   type OverlayOptions,
   partSelector,
   returnFocus,
@@ -158,6 +159,8 @@ export function useFocusMoves(moves: FocusMoves): void {
   let before: MaybeElement;
   let shown: MaybeElement;
   let hide: (() => void) | undefined;
+  // The press that opens it comes before it opens: heard from the start (Core's `notePresses`).
+  $effect(() => notePresses());
   $effect(() => {
     const open = moves.open();
     const content = moves.content();

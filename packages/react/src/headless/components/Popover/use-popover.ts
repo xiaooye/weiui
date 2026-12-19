@@ -1,6 +1,7 @@
 import {
   createPopoverController,
   focusOrigin,
+  notePresses,
   type PopoverController,
   returnFocus,
 } from "@weiui/core";
@@ -92,6 +93,8 @@ export function usePopoverFocus(
   const previousFocusRef = useRef<HTMLElement | SVGElement | null>(null);
   /** The content as it opened: gone from `contentRef` once it closes. */
   const shownRef = useRef<HTMLElement | null>(null);
+  // The press that opens it comes before it opens: heard from the start (Core's `notePresses`).
+  useEffect(() => notePresses(), []);
   useEffect(() => {
     if (open) {
       shownRef.current = contentRef.current;

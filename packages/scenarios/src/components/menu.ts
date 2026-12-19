@@ -214,6 +214,23 @@ export const menuScenarios = defineScenarios("Menu", [
     },
   },
   {
+    id: "escape-returns-focus-to-a-button-the-press-left-unfocused",
+    title:
+      "Opened by a press that gives the menu button no focus (Safari), Escape returns focus to it",
+    fixture: "menu",
+    async run(t) {
+      // As Safari presses: a pointer gives a button no focus.
+      await t.mount("menu", { pressFocus: "safari" });
+      const trigger = actions(t);
+      expect.equal(t.pressFocus(trigger), null, "the element a press on the trigger focuses");
+      await t.click(trigger);
+      t.getByRole("menu");
+      await t.press("Escape");
+      expect.absent(t, "menu");
+      expect.focused(t, trigger, "after Escape");
+    },
+  },
+  {
     id: "tab-closes-and-moves-on",
     title: "Tab closes the menu and moves focus to what follows the menu button",
     fixture: "menu",

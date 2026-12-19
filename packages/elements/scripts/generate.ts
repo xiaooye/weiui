@@ -1271,7 +1271,13 @@ class Compiler {
         ];
       }
       case "slot": {
-        const fallback = this.nodes((node.fallback ?? []) as readonly PlanNode[], c);
+        // Text written as it is in the fallback is written where the consumer wrote nothing, even
+        // in the consumer's own element (a breadcrumb separator's "/").
+        const fallback = ((node.fallback ?? []) as readonly PlanNode[]).flatMap((each) =>
+          typeof each === "string"
+            ? [`${this.rt("render", "lit")}(${x}, pl, ${this.key(c)}, ${q(each)}, 1);`]
+            : this.node(each, c),
+        );
         // A slot inside an `each` (a calendar's day, an option, a rating's icon) is the
         // element's own: content written once in the light DOM cannot stand in each entry.
         if (c.kp !== undefined) return fallback;

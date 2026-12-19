@@ -77,6 +77,11 @@ export interface MountOptions {
    * `direction`, or the nearest `dir`. @default the document's (left to right)
    */
   direction?: "ltr" | "rtl";
+  /**
+   * What a pointer press gives focus to while this fixture is mounted (`PressFocus`): `"safari"`
+   * tries it as WebKit presses, in any test DOM. @default the driver's own
+   */
+  pressFocus?: PressFocus;
 }
 
 export interface KeyOptions {
@@ -271,7 +276,8 @@ function livePriority(region: Element): AnnouncePriority | undefined {
 
 /** A driver for `adapter`, on the current document. */
 export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptions = {}): Driver {
-  const pressFocusKind = options.pressFocus ?? "any";
+  const driverPressFocus = options.pressFocus ?? "any";
+  let pressFocusKind = driverPressFocus;
   const document = globalThis.document;
   const view = (document.defaultView ?? globalThis) as Window & typeof globalThis;
   let container: HTMLElement | undefined;
@@ -835,6 +841,7 @@ export function createDomDriver(adapter: RuntimeAdapter, options: DomDriverOptio
     runtime: adapter.name,
     async mount(fixture, options = {}) {
       await driver.cleanup();
+      pressFocusKind = options.pressFocus ?? driverPressFocus;
       container = document.createElement("div");
       if (options.direction !== undefined) {
         container.setAttribute("dir", options.direction);

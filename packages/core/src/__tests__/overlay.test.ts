@@ -7,6 +7,7 @@ import {
   focusOrigin,
   formOf,
   measureElement,
+  notePresses,
   openOverlays,
   overlayContainer,
   overlayContaining,
@@ -20,6 +21,7 @@ import {
 /** A page as far as these functions read it: a tree of nodes, focus, and listeners. */
 interface FakeNode {
   name: string;
+  id: string;
   parent: FakeNode | null;
   children: FakeNode[];
   attributes: Record<string, string>;
@@ -65,6 +67,7 @@ function listenable() {
 /** Whether `node` matches the few selectors these functions ask about. */
 function matches(node: FakeNode, selector: string): boolean {
   if (selector === FOCUSABLE_SELECTOR) return node.attributes.focusable !== undefined;
+  if (selector === "[tabindex]") return node.attributes.tabindex !== undefined;
   if (selector === '[aria-modal="true"]') return node.attributes["aria-modal"] === "true";
   if (selector === "form") return node.localName === "form";
   if (selector === "[hidden], [inert]")
@@ -99,6 +102,7 @@ function page() {
   ): FakeNode => {
     const node: FakeNode = {
       name,
+      id: "",
       parent,
       children: [],
       attributes,
@@ -396,6 +400,65 @@ describe("focusOrigin", () => {
     expect(focusOrigin(content as unknown as Element)).toBeNull();
     expect(focusOrigin(Object.assign(make("unnamed", body), { id: "" }) as never)).toBeNull();
     expect(focusOrigin(null)).toBeNull();
+  });
+
+  it("takes what has focus, then the control naming the content, then the button pressed", () => {
+    const { doc, make, body, controls } = withControls();
+    const stop = notePresses(doc as unknown as Document);
+    const content = Object.assign(make("content", body), { id: "content" });
+    const field = make("field", content, { focusable: "" });
+    const opener = make("opener", body, { focusable: "" });
+    const icon = make("icon", opener);
+    const trigger = make("trigger", body, { "aria-controls": "content" });
+    const origin = () => focusOrigin(content as unknown as Element);
+    // A press on the opener's icon, focus left on the page (Safari): the opener.
+    doc.dispatch("pointerdown", { target: icon });
+    doc.activeElement = body;
+    expect(origin()).toBe(opener);
+    // Focus in the content is no origin: the press still decides.
+    doc.activeElement = field;
+    expect(origin()).toBe(opener);
+    // A control naming the content comes before the press.
+    controls.push(trigger);
+    expect(origin()).toBe(trigger);
+    // What has focus, outside the content, comes before both.
+    doc.activeElement = opener;
+    expect(origin()).toBe(opener);
+    stop();
+  });
+
+  it("takes the press only as the last input: a key forgets it, and so does stopping", () => {
+    const { doc, make, body } = withControls();
+    const content = Object.assign(make("content", body), { id: "content" });
+    const opener = make("opener", body, { focusable: "" });
+    const item = make("item", content, { tabindex: "-1" });
+    const origin = () => focusOrigin(content as unknown as Element);
+    doc.activeElement = body;
+    const stops = [
+      notePresses(doc as unknown as Document),
+      notePresses(doc as unknown as Document),
+    ];
+    // A click alone (a script's, an assistive technology's) is a press too.
+    doc.dispatch("click", { target: opener });
+    expect(origin()).toBe(opener);
+    doc.dispatch("keydown", { key: "k" });
+    expect(origin()).toBeNull();
+    // A press in the content is no origin; one on nothing that takes focus neither.
+    doc.dispatch("pointerdown", { target: item });
+    expect(origin()).toBeNull();
+    doc.dispatch("pointerdown", { target: make("text", body) });
+    expect(origin()).toBeNull();
+    // One pair of listeners for both watchers, taken off with the last.
+    expect(doc.listeners.get("pointerdown")?.size).toBe(1);
+    stops[0]?.();
+    stops[0]?.();
+    expect(doc.listeners.get("pointerdown")?.size).toBe(1);
+    stops[1]?.();
+    expect(doc.listeners.get("pointerdown")?.size ?? 0).toBe(0);
+    expect(doc.listeners.get("keydown")?.size ?? 0).toBe(0);
+    doc.dispatch("pointerdown", { target: opener });
+    expect(origin()).toBeNull();
+    expect(notePresses(null)()).toBeUndefined();
   });
 });
 

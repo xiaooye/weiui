@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/speed-dial.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated c7c73d48e0c99497
+// @generated fd06e1ed4d968b70
 import {
   type SpeedDialDirection,
   type SpeedDialTriggerMode,
@@ -69,7 +69,7 @@ const family: Family = {
             },
             (pl: Place) => {
               slot(x, pl, "icon", (pl: Place) => {
-                lit(x, pl, "4", "+");
+                lit(x, pl, "4", "+", 1);
               });
             },
           );

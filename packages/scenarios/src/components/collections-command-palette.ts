@@ -288,6 +288,23 @@ export const commandPaletteScenarios = defineScenarios("CommandPalette", [
     },
   },
   {
+    id: "escape-returns-focus-to-a-button-the-press-left-unfocused",
+    title:
+      "Opened from a button of the page by a press that gives it no focus (Safari), Escape returns focus to that button",
+    fixture: "command-palette",
+    async run(t) {
+      // As Safari presses: a pointer gives a button no focus.
+      await t.mount("command-palette", { pressFocus: "safari" });
+      const trigger = opener(t);
+      expect.equal(t.pressFocus(trigger), null, "the element a press on the trigger focuses");
+      await t.click(trigger);
+      t.getByRole("dialog");
+      await t.press("Escape");
+      expect.absent(t, "dialog");
+      expect.focused(t, trigger, "after Escape");
+    },
+  },
+  {
     id: "command-shortcut-runs-while-open",
     title: "A command's own shortcut runs it while the palette is open, and only then",
     fixture: "command-palette",

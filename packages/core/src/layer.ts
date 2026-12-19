@@ -256,12 +256,19 @@ type Placer = (
   cleanups: (() => void)[],
 ) => Pick<Layer, "placement" | "update">;
 
+/** Content `close()` made inert for its exit: open again, it is made usable again. */
+const exiting = new WeakSet<Element>();
+
 function open(content: HTMLElement, options: LayerOptions, place: Placer | undefined): Layer {
   const support = layerSupport(content);
   const document = content.ownerDocument;
   const view = document.defaultView;
   const cleanups: (() => void)[] = [];
   let closed = false;
+  if (exiting.has(content)) {
+    exiting.delete(content);
+    content.removeAttribute("inert");
+  }
 
   // The top layer.
   let path: Layer["path"] = "fallback";
@@ -341,6 +348,15 @@ function open(content: HTMLElement, options: LayerOptions, place: Placer | undef
       closed = true;
       for (const cleanup of cleanups.splice(0)) cleanup();
       hide();
+      // Closed for everyone at once, while it may still be seen going: its exit (a fade, a slide,
+      // `display` and `overlay` held by `allow-discrete`) is drawn, but nothing in it takes focus or
+      // a press, and it is out of the accessibility tree (`inert`), for as long as the exit runs —
+      // which WebKit, busy, has stretched to seconds. Inert drawing is the same drawing. Focus in
+      // it is lost with it, and given back as Core's `returnFocus` says; its trigger is not in it.
+      if (content.isConnected && !content.hasAttribute("inert")) {
+        content.setAttribute("inert", "");
+        exiting.add(content);
+      }
     },
   };
 }

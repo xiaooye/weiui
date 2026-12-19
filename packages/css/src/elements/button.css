@@ -1,5 +1,19 @@
 /* packages/css/src/elements/button.css */
 @layer wui-elements {
+  /* `<wui-button>` holds the `<button>` its consumer writes, and is that button's box (a custom
+     element is an inline box of itself): an inline flex box, its button stretched across it, so a
+     width, a margin or a Stack's stretching put on the element reach the button. Full width, it is
+     a block; icon-only, as wide as its square, which a container's stretching leaves alone. */
+  wui-button {
+    display: inline-flex;
+    flex-direction: column;
+  }
+  wui-button:has(> .wui-button--full-width) {
+    display: flex;
+  }
+  wui-button:has(> .wui-button--icon-only) {
+    inline-size: fit-content;
+  }
   .wui-button {
     display: inline-flex;
     align-items: center;

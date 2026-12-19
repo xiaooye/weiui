@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/stepper.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated a62abc8050b2316d
+// @generated 5c6f326e90d6eca2
 import type { StepperOrientation } from "@weiui/core";
 import { createStepperController } from "@weiui/core/controllers";
 import { number } from "./runtime/collect.js";
@@ -78,7 +78,7 @@ const family: Family = {
               (pl: Place) => {
                 if (x.p("error")) {
                   slot(x, pl, "errorIcon", (pl: Place) => {
-                    lit(x, pl, "7", "!");
+                    lit(x, pl, "7", "!", 1);
                   });
                   unslot(x, ["completedIcon", "icon"]);
                 } else {
@@ -87,7 +87,7 @@ const family: Family = {
                       ?.completed
                   ) {
                     slot(x, pl, "completedIcon", (pl: Place) => {
-                      lit(x, pl, "10", "✓");
+                      lit(x, pl, "10", "✓", 1);
                     });
                     unslot(x, ["icon"]);
                   } else {

@@ -19,11 +19,17 @@
   }
 
   /* A link in the trail is a control of its own, not a link in a sentence: its box is the target. */
-  .wui-breadcrumb__item > .wui-link {
+  .wui-breadcrumb__item > .wui-link,
+  .wui-breadcrumb__item > wui-link > .wui-link {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--wui-size-target);
     min-inline-size: var(--wui-size-target);
+  }
+  /* `<wui-link>` in an item is its link's box, the target's (see link.css). */
+  .wui-breadcrumb__item > wui-link {
+    display: inline-flex;
+    flex-direction: column;
   }
 
   .wui-breadcrumb__item[aria-current="page"] {
