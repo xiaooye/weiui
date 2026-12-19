@@ -123,7 +123,7 @@ export const componentParts = {
   input: ["group", "input", "clear", "reveal", "count"],
   "input-number": ["root", "input", "incrementTrigger", "decrementTrigger"],
   "input-otp": ["root", "separator", "slot"],
-  menu: ["root", "trigger", "content", "item", "itemIndicator", "separator", "label"],
+  menu: ["root", "trigger", "content", "item", "itemIndicator", "separator", "label", "group"],
   message: ["root", "author", "avatar", "body", "status", "actions", "time"],
   "message-feedback": [
     "root",
@@ -187,7 +187,11 @@ export const componentParts = {
   sidebar: [
     "root",
     "trigger",
+    "header",
+    "content",
+    "footer",
     "group",
+    "groupLabel",
     "item",
     "submenu",
     "submenuTrigger",

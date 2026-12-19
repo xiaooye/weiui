@@ -7,6 +7,8 @@ export const navigationFixtureContracts = {
     'An alert (role "alert") that can be dismissed, reading "Payment failed" and "Your card was declined.", with its dismiss button "Dismiss". After it, a button "Show warning" that adds, after itself, a second alert (not dismissible, no "Dismiss" button) reading "Storage almost full". The page has no other alert.',
   drawer:
     'A button "Filters" that opens a modal drawer: a dialog named "Filters" (by `aria-label`) holding, in order, a text field "Search", a menu button "Sort" whose menu holds the items "Newest" and "Oldest", and a button "Close" that closes the drawer. After the trigger, outside the drawer, a button "After".',
+  "drawer-open-initially":
+    'As `drawer`, but open at first (`defaultOpen`) and without the menu: a button "Filters" and its modal drawer, a dialog named "Filters" (by `aria-label`) holding a text field "Search" and a button "Close" that closes it. After the trigger, outside the drawer, a button "After".',
   sidebar:
     'A sidebar, expanded at first, holding in order: its toggle button, named "Toggle sidebar", which narrows the sidebar to icons and widens it again; a navigation landmark named "Main" holding the items "Dashboard", "Projects" and "Settings", each a button named by its label, "Dashboard" the current page (`aria-current="page"`); then a submenu: a button "Reports", collapsed at first, that shows a group named "Reports" holding the item buttons "Monthly" and "Yearly". The owner holds the current page: choosing any item makes it the current page, and only it.',
   "speed-dial":

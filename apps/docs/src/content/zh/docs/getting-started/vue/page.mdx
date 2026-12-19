@@ -83,7 +83,7 @@ const accepted = ref(false);
 
 ## 服务端渲染
 
-每个组件都能用 `renderToString` 渲染，并且水合时不会出现不匹配：ID 来自 Vue 的 `useId()`，组件挂载之前不会碰 `window` 或 `document`。`DialogContent` 默认被传送（teleport）到 `body`（用 `to` 可以改目标，用 `inline` 可以留在原处）；传送到 `body` 的内容无法水合，所以在服务端渲染的页面上要给对话框一个专用的容器：`<DialogContent to="#overlays">`，并把服务端渲染器给出的 `context.teleports["#overlays"]` 放进这个元素。
+每个组件都能用 `renderToString` 渲染，并且水合时不会出现不匹配：ID 来自 Vue 的 `useId()`，组件挂载之前不会碰 `window` 或 `document`。`DialogContent`、`DrawerContent`、`MenuContent`、`TooltipContent` 和 `CommandPalette` 打开时的内容，只在浏览器没有顶层（top layer）的地方、并且在挂载之后，才被传送（teleport）到 `to`（默认 `body`；`inline` 让它留在原处）。服务端和水合的那一次渲染都把它留在书写的位置，所以一开始就打开的浮层（`defaultOpen`）在任何页面上都能水合，不管 `to` 是什么；页面不用为它放置任何东西。
 
 ## 接下来
 

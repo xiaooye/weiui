@@ -100,6 +100,16 @@ export const navigationFixtures: Partial<Record<FixtureName, Component>> = {
     </Drawer>
     <button type="button">After</button>
   `),
+  "drawer-open-initially": fixture(`
+    <Drawer defaultOpen>
+      <DrawerTrigger>Filters</DrawerTrigger>
+      <DrawerContent aria-label="Filters">
+        <label>Search <input class="wui-input" type="text" /></label>
+        <DrawerClose>Close</DrawerClose>
+      </DrawerContent>
+    </Drawer>
+    <button type="button">After</button>
+  `),
   sidebar: fixture(
     `
     <Sidebar>

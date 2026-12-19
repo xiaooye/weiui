@@ -370,7 +370,11 @@ export const controllerSamples: Readonly<Record<string, AnySample>> = {
   Sidebar: sample({
     create: () => createSidebarController({ id: "sb" }),
     states: { collapsed: (c) => c.setCollapsed(true) },
-    args: { getItemProps: [[{ active: true, label: "Home" }]] },
+    args: {
+      getItemProps: [[{ active: true, label: "Home" }]],
+      getGroupProps: [["nav"]],
+      getGroupLabelProps: [["nav"]],
+    },
   }),
   SidebarSubmenu: sample({
     create: () => createSidebarSubmenuController({ id: "sm" }),

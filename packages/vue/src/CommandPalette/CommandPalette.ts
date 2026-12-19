@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e1a3f0225ab210cd
+// @generated a4998059013c919e
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -109,13 +109,21 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
       }),
     );
     CommandPaletteContext.provide(binding);
+    // The top layer, known once on the page: the server, and hydration, render the content where it is written.
+    const native = ref(false);
+    const known = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = support.modal;
+      known.value = true;
+    });
     useOutsidePress(
       () => [element.value],
       binding.controller,
       () => binding.read().isOpen(),
     );
     useFocusMoves({
-      open: () => binding.read().isOpen(),
+      open: () => known.value && binding.read().isOpen(),
       content: () => element.value,
       layer: (element: HTMLElement) =>
         showUnanchoredOverlay(element, {
@@ -123,12 +131,6 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
           lockScroll: true,
           onDismiss: () => binding.read().close(),
         }),
-    });
-    // The top layer, known once on the page: the server, and hydration, render the fallback.
-    const native = ref(false);
-    onMounted(() => {
-      const support = layerSupport(document);
-      native.value = support.modal;
     });
     useDocumentKeys(
       () => true,
@@ -298,7 +300,11 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
             ),
           ]
         : [];
-      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
+      return h(
+        Teleport,
+        { to: props.to, disabled: props.inline || !known.value || native.value },
+        open,
+      );
     };
   },
 });

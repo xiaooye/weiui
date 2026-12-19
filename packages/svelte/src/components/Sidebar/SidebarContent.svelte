@@ -1,15 +1,21 @@
 <!-- Generated from packages/core/src/blueprint/components/sidebar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a5e368501e1b98c6 -->
+<!-- @generated 18b43beb2dc0c88a -->
 <script lang="ts">
+import { partProps } from "../../binding/core.svelte.ts";
+import { SidebarContext } from "./context.ts";
 import { type SidebarContentProps } from "./types.ts";
 
 let { children, child, class: className, ...rest }: SidebarContentProps = $props();
+const root = SidebarContext.get("SidebarContent");
 </script>
 
 {#if child}
-  {@render child({ props: { ...rest, class: ["wui-sidebar__content", className] } })}
+  {@render child({ props: { ...partProps(root.controller.getContentProps(), rest), class: ["wui-sidebar__content", className] } })}
 {:else}
-  <div {...rest} class={["wui-sidebar__content", className]}>
+  <div
+    {...partProps(root.controller.getContentProps(), rest)}
+    class={["wui-sidebar__content", className]}
+  >
     {@render children?.()}
   </div>
 {/if}

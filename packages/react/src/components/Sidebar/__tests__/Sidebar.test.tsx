@@ -289,4 +289,23 @@ describe("SidebarItem — tooltip when collapsed (P1)", () => {
     );
     expect(screen.getByTestId("item")).not.toHaveAttribute("title");
   });
+
+  it("marks its header, content, footer and group label, and names a group by its label", () => {
+    render(
+      <Sidebar>
+        <SidebarHeader data-testid="header">H</SidebarHeader>
+        <SidebarContent data-testid="content">
+          <SidebarGroup>
+            <SidebarGroupLabel data-testid="label">Main</SidebarGroupLabel>
+            <SidebarItem>Home</SidebarItem>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter data-testid="footer">F</SidebarFooter>
+      </Sidebar>,
+    );
+    for (const part of ["header", "content", "footer"])
+      expect(screen.getByTestId(part)).toHaveAttribute("data-part", part);
+    expect(screen.getByTestId("label")).toHaveAttribute("data-part", "groupLabel");
+    expect(screen.getByRole("group", { name: "Main" })).toHaveAttribute("data-part", "group");
+  });
 });

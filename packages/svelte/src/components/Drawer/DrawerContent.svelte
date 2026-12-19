@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/drawer.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e162f72ad98e43a8 -->
+<!-- @generated a3cea4a4028beb99 -->
 <!--
 @component
 The drawer itself: name it with `aria-label` or `aria-labelledby`.
@@ -42,7 +42,7 @@ useOutsidePress(
   () => onInteractOutside,
 );
 useFocusMoves({
-  open: () => root.controller.isOpen(),
+  open: () => topLayer.known && root.controller.isOpen(),
   content: () => contentElement,
   layer: () => ({
     modal: root.controller.isModal(),

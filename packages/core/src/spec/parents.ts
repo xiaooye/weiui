@@ -54,6 +54,7 @@ export const partParents: Readonly<Record<string, Readonly<Record<string, string
   popover: { close: "content", arrow: "content" },
   select: { item: "content" },
   sidebar: {
+    groupLabel: "group",
     submenuTrigger: "submenu",
     submenuContent: "submenu",
     submenuIndicator: "submenuTrigger",

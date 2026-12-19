@@ -8,6 +8,9 @@
  *
  * And where a switch's track labels are drawn: the word for its state on its track, set as the
  * stylesheet sets it (upper case), the other one not shown — whichever runtime wrote the markup.
+ *
+ * And that what is closed (an overlay, a collapsed panel, a tab panel not shown) is not drawn,
+ * not in the accessibility tree, and not reached by Tab, whichever runtime keeps it on the page.
  */
 import { expect, type Page, test } from "@playwright/test";
 
@@ -106,6 +109,75 @@ for (const runtime of RUNTIMES) {
   });
 }
 
+/*
+ * A menu open at first (`defaultOpen`), its menu button the runtime's own or (React's and Vue's
+ * `asChild`, Svelte's `child` snippet) the runtime's Button standing in for it: the menu is placed
+ * against that button from the first frame — below it, at its start, the menu's gap between —
+ * and nothing on the page throws (an anchor that is not an element, a component instead of the
+ * element it renders, has thrown in `ResizeObserver.observe`).
+ */
+for (const runtime of RUNTIMES)
+  for (const fixture of ["menu-open-initially", "menu-open-initially-as-child"])
+    test(`${runtime} ${fixture}: the menu is placed below its menu button`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      await page.goto(`/${runtime}.html?fixture=${fixture}`);
+      const menu = page.getByRole("menu", { name: "Actions" });
+      await menu.waitFor();
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      const placed = await page.evaluate(() => {
+        const read = (element: Element) => {
+          const { left, top, right, bottom } = element.getBoundingClientRect();
+          return { left, top, right, bottom };
+        };
+        const content = document.querySelector('[role="menu"]') as HTMLElement;
+        const trigger = document.querySelector('[aria-haspopup="menu"]') as Element;
+        return {
+          trigger: read(trigger),
+          content: read(content),
+          position: content.getAttribute("data-wui-position"),
+          shown: content.matches("[popover]") ? content.matches(":popover-open") : true,
+        };
+      });
+      expect(errors, "errors on the page").toEqual([]);
+      expect(placed.shown, "the menu is shown (in the top layer, where it is one)").toBe(true);
+      expect(placed.position, "how it is placed").toMatch(/^(anchor|measured)$/);
+      expect(placed.content.top, "the menu's top edge").toBeGreaterThanOrEqual(
+        placed.trigger.bottom,
+      );
+      // The menu's gap is 4 pixels.
+      expect(placed.content.top - placed.trigger.bottom, "the gap").toBeLessThanOrEqual(5);
+      expect(
+        Math.abs(placed.content.left - placed.trigger.left),
+        "aligned at its start",
+      ).toBeLessThan(1);
+    });
+
+/*
+ * A modal dialog open at first (`defaultOpen`) is modal from the first frame: in the top layer
+ * (`:modal`), the page behind it inert. A dialog the page moves after showing it (its fallback's
+ * place left once the top layer is known) is taken out of the top layer by the browser, and
+ * stays drawn, `open`, but no longer modal.
+ */
+for (const runtime of RUNTIMES)
+  test(`${runtime} dialog-open-initially: the dialog is modal in the top layer`, async ({
+    page,
+  }) => {
+    await page.goto(`/${runtime}.html?fixture=dialog-open-initially`);
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    await dialog.waitFor();
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    const modal = await page.evaluate(() => {
+      const content = document.querySelector('[role="dialog"]') as Element;
+      return content.localName === "dialog" ? content.matches(":modal") : null;
+    });
+    expect(modal, "the dialog is in the top layer, modal").toBe(true);
+  });
+
 /** The switch of `switch-track-labels`, its track's box, and how each of its track labels is drawn. */
 async function trackLabels(page: Page) {
   return page.evaluate(() => {
@@ -156,3 +228,231 @@ for (const runtime of RUNTIMES)
     });
     expect(on.off.shown, "the off label shown while on").toBe(false);
   });
+
+/*
+ * What is closed is out of reach (WCAG 1.3.1, 2.4.3, 4.1.2): an overlay that is closed, a panel
+ * that is collapsed, a tab panel that is not the current one — at first, and again after it was
+ * opened and closed — is not drawn, not in the accessibility tree (Playwright's, from the
+ * browser's own computed style: what `hidden` beside a `display` rule, `inert` or `aria-hidden`
+ * leave there), and Tab passes over it. A runtime may keep it on the page (Elements' content is
+ * the consumer's markup; a native `<dialog>` or `popover` stays in the DOM): the guarantee is the
+ * same. Opened in between, it is drawn, so the check looks at the right thing.
+ */
+interface Closable {
+  readonly fixture: string;
+  /** Text that only the closed part holds: not drawn, not in the accessibility tree, while closed. */
+  readonly text: string;
+  /** A role only the closed part has: none in the accessibility tree while closed. */
+  readonly role?: Parameters<Page["getByRole"]>[0];
+  readonly open: (page: Page) => Promise<void>;
+  readonly close: (page: Page) => Promise<void>;
+}
+
+const press = (role: Parameters<Page["getByRole"]>[0], name: string | RegExp) => (page: Page) =>
+  page.getByRole(role, { name }).click();
+/** The text, matched in case and anywhere in an element's text. */
+const textOf = (page: Page, text: string) =>
+  page.getByText(new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+const pressEscape = (page: Page) => page.keyboard.press("Escape");
+
+const CLOSABLE: readonly Closable[] = [
+  // Overlays, rendered only while open.
+  {
+    fixture: "dialog",
+    text: "Change your name, then save.",
+    role: "dialog",
+    open: press("button", "Edit profile"),
+    close: pressEscape,
+  },
+  {
+    fixture: "drawer",
+    text: "Search",
+    role: "dialog",
+    open: press("button", "Filters"),
+    close: pressEscape,
+  },
+  {
+    fixture: "popover",
+    text: "Width",
+    role: "dialog",
+    open: press("button", "Settings"),
+    close: pressEscape,
+  },
+  {
+    fixture: "menu",
+    text: "Duplicate",
+    role: "menu",
+    open: press("button", "Actions"),
+    close: pressEscape,
+  },
+  {
+    fixture: "tooltip",
+    text: "Save changes",
+    role: "tooltip",
+    open: (page) => page.getByRole("button", { name: "Save" }).focus(),
+    close: pressEscape,
+  },
+  {
+    fixture: "speed-dial",
+    text: "Download",
+    role: "menuitem",
+    open: press("button", "Open actions"),
+    close: pressEscape,
+  },
+  {
+    fixture: "command-palette",
+    text: "Commands",
+    role: "dialog",
+    open: press("button", "Open commands"),
+    close: pressEscape,
+  },
+  {
+    fixture: "select",
+    text: "Durian",
+    role: "listbox",
+    open: press("combobox", "Fruit"),
+    close: pressEscape,
+  },
+  {
+    fixture: "combobox",
+    text: "Durian",
+    role: "listbox",
+    open: async (page) => {
+      await page.getByRole("combobox", { name: "Fruit" }).focus();
+      await page.keyboard.press("ArrowDown");
+    },
+    close: pressEscape,
+  },
+  // What a press expands and collapses.
+  {
+    fixture: "accordion",
+    text: "Ships in two days.",
+    role: "region",
+    open: press("button", "Shipping"),
+    close: press("button", "Shipping"),
+  },
+  {
+    fixture: "ai-reasoning",
+    text: "Considering the options.",
+    open: press("button", /^Thinking/),
+    close: press("button", /^Thinking/),
+  },
+  {
+    fixture: "ai-tool-call",
+    text: "21°C",
+    open: press("button", "Get weather"),
+    close: press("button", "Get weather"),
+  },
+  {
+    fixture: "sidebar",
+    text: "Monthly",
+    role: "group",
+    open: press("button", "Reports"),
+    close: press("button", "Reports"),
+  },
+  {
+    fixture: "tree-view",
+    text: "Invoices",
+    open: async (page) => {
+      await page.getByRole("treeitem", { name: "Documents" }).focus();
+      await page.keyboard.press("ArrowRight");
+    },
+    close: (page) => page.keyboard.press("ArrowLeft"),
+  },
+  {
+    fixture: "tabs",
+    text: "Password panel",
+    open: press("tab", "Password"),
+    close: press("tab", "Profile"),
+  },
+];
+
+/** Every element Tab reaches from the top of the page to its end: each drawn, none inert. */
+async function tabStops(page: Page) {
+  // Tab goes on from the element focus is on: from one put first on the page, out of the order.
+  await page.evaluate(() => {
+    const start = document.createElement("span");
+    start.tabIndex = -1;
+    start.dataset.tabStart = "";
+    document.body.prepend(start);
+    start.focus();
+  });
+  const stops: string[] = [];
+  for (let step = 0; step < 40; step++) {
+    await page.keyboard.press("Tab");
+    const stop = await page.evaluate(() => {
+      const at = document.activeElement;
+      if (at === null || at === document.body || at.hasAttribute("data-tab-start"))
+        return undefined;
+      const { width, height } = at.getBoundingClientRect();
+      const drawn = at.checkVisibility({ visibilityProperty: true }) && width > 0 && height > 0;
+      // Numbers left out: a time that runs on (a reasoning's seconds) is the same stop.
+      const text = (at.textContent ?? "").trim().replace(/\d+/g, "#").slice(0, 30);
+      const label = `${at.localName}${at.id ? `#${at.id}` : ""} "${text}"`;
+      return { label, drawn, inert: at.closest("[inert], [aria-hidden='true']") !== null };
+    });
+    // Past the last stop focus leaves the page (or, in some engines, comes round to the first).
+    if (stop === undefined || stops.includes(stop.label)) break;
+    expect(stop.drawn, `Tab reached ${stop.label}, which is not drawn`).toBe(true);
+    expect(stop.inert, `Tab reached ${stop.label}, inside an inert or aria-hidden part`).toBe(
+      false,
+    );
+    stops.push(stop.label);
+  }
+  // Focus back where it was at first, on nothing: a click does not focus a button in WebKit, and
+  // a key pressed next would go to the last stop.
+  await page.evaluate(() => {
+    const start = document.querySelector<HTMLElement>("[data-tab-start]");
+    start?.focus();
+    start?.remove();
+  });
+  return stops;
+}
+
+async function expectClosed(page: Page, each: Closable, when: string, timeout?: number) {
+  await expect(
+    textOf(page, each.text).filter({ visible: true }),
+    `${when}: "${each.text}" is drawn`,
+  ).toHaveCount(0, { timeout });
+  if (each.role)
+    await expect(
+      page.getByRole(each.role),
+      `${when}: a ${each.role} in the accessibility tree`,
+    ).toHaveCount(0, { timeout });
+  // Read once, after the waits above: what is not drawn has left the tree with it. A snapshot
+  // of the page is slow in WebKit, so it is given more time than an assertion.
+  const tree = await page.locator("body").ariaSnapshot({ timeout: 15_000 });
+  expect(tree.includes(each.text), `${when}: "${each.text}" in the accessibility tree`).toBe(false);
+}
+
+for (const runtime of RUNTIMES)
+  for (const each of CLOSABLE)
+    test(`${runtime} ${each.fixture}: closed, its content is not drawn, not in the accessibility tree, and Tab passes it`, async ({
+      page,
+    }) => {
+      await page.goto(`/${runtime}.html?fixture=${each.fixture}`);
+      await page.locator("button, [role='treeitem'], [role='combobox']").first().waitFor();
+      await expectClosed(page, each, "at first");
+      const before = await tabStops(page);
+      await each.open(page);
+      // Text that is a name only (an icon button's) is not drawn: there its role is.
+      const shown = each.role ? page.getByRole(each.role) : textOf(page, each.text);
+      await expect(shown.first(), "opened, it is drawn").toBeVisible();
+      // Opened all the way before it closes: a press while it still moves has waited out
+      // Playwright's action timeout in WebKit.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            // What never ends (a spinner, a shimmer) is left running.
+            .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+            .map((animation) => animation.finished),
+        ).then(() => undefined),
+      );
+      await each.close(page);
+      // Closing renders after the key or the click, and a fade out, where there is one, ends
+      // first: the first check waits for it. WebKit has been seen to take more than five seconds
+      // to end a fade out while other pages ran.
+      await expectClosed(page, each, "closed again", 15_000);
+      expect(await tabStops(page), "Tab reaches what it reached before it opened").toEqual(before);
+    });

@@ -238,4 +238,58 @@ export const pilotFixtures: Partial<Record<FixtureName, Component>> = {
     </Tooltip>
     <button type="button">Other</button>
   `),
+  "tooltip-open-initially": fixture(`
+    <Tooltip defaultOpen>
+      <TooltipTrigger><button type="button">Save</button></TooltipTrigger>
+      <TooltipContent>Save changes</TooltipContent>
+    </Tooltip>
+    <button type="button">Other</button>
+  `),
+  "dialog-open-initially": fixture(`
+    <Dialog defaultOpen>
+      <DialogTrigger>Edit profile</DialogTrigger>
+      <DialogContent>
+        <DialogTitle>Edit profile</DialogTitle>
+        <DialogDescription>Change your name, then save.</DialogDescription>
+        <label>Name <input class="wui-input" type="text" /></label>
+        <DialogClose>Cancel</DialogClose>
+      </DialogContent>
+    </Dialog>
+  `),
+  "popover-open-initially": fixture(`
+    <Popover defaultOpen>
+      <PopoverTrigger>Settings</PopoverTrigger>
+      <PopoverContent aria-label="Display settings">
+        <label>Width <input class="wui-input" type="text" /></label>
+        <PopoverClose>Done</PopoverClose>
+      </PopoverContent>
+    </Popover>
+    <button type="button">Elsewhere</button>
+  `),
+  "menu-open-initially": fixture(
+    `
+    <Menu defaultOpen>
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem @select="last = 'Copy'">Copy</MenuItem>
+        <MenuItem @select="last = 'Paste'">Paste</MenuItem>
+      </MenuContent>
+    </Menu>
+    <p role="status">Last action: {{ last }}</p>
+  `,
+    () => ({ last: ref("none") }),
+  ),
+  "menu-open-initially-as-child": fixture(
+    `
+    <Menu defaultOpen>
+      <MenuTrigger asChild><Button>Actions</Button></MenuTrigger>
+      <MenuContent>
+        <MenuItem @select="last = 'Copy'">Copy</MenuItem>
+        <MenuItem @select="last = 'Paste'">Paste</MenuItem>
+      </MenuContent>
+    </Menu>
+    <p role="status">Last action: {{ last }}</p>
+  `,
+    () => ({ last: ref("none") }),
+  ),
 };

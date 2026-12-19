@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e84fe9b32e2251d0
+// @generated ae874e2742f28869
 import type { Anatomy } from "./markup";
 
 /** Each element family's anatomy, by its component: what a consumer writes (`markup.ts`). */
@@ -1475,9 +1475,10 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         inner: [{ slot: "icon", attrs: { "aria-hidden": "true" } }, { slot: "default" }],
       },
       group: { name: "SidebarGroup", tag: "div", props: {}, inner: [{ slot: "default" }] },
-      "group-label": {
+      groupLabel: {
         name: "SidebarGroupLabel",
         tag: "div",
+        parent: "group",
         props: {},
         inner: [{ slot: "default" }],
       },

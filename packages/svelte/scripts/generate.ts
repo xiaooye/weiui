@@ -1440,6 +1440,14 @@ class PartPrinter {
         ? ({ $: "call", method: "isOpen", args: [] } as Expr)
         : undefined);
     const openFn = open === undefined ? undefined : `() => ${this.expr(open)}`;
+    // Where the open content moves once the top layer is known (from the end of the page to
+    // where it is written), it is shown, and focus moved into it, only then: the browser closes an
+    // open popover, takes a modal dialog out of the top layer, and drops focus, as the page moves
+    // it. Open at first (`defaultOpen`), it would be shown before the move.
+    const shownFn =
+      part.layer?.portal && open !== undefined
+        ? `() => topLayer.known && ${this.expr(open)}`
+        : openFn;
     if (part.outsidePress !== undefined && main && openFn) {
       this.binding("page.svelte.ts", "useOutsidePress");
       const inside = [main.slice(6), ...part.outsidePress.map((each) => this.expr(each))];
@@ -1455,7 +1463,7 @@ class PartPrinter {
     if (part.focus?.followsHighlight && main && openFn) {
       this.binding("page.svelte.ts", "useFocusFollowsHighlight");
       script.push(
-        `useFocusFollowsHighlight(${openFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${this.state});`,
+        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${this.state});`,
       );
     }
     if (part.layer !== undefined && main && openFn) {
@@ -1484,7 +1492,7 @@ class PartPrinter {
       this.core(show);
       if (part.focus !== undefined) {
         this.binding("page.svelte.ts", "useFocusMoves");
-        const moves = [`open: ${openFn}`, `content: ${main}`];
+        const moves = [`open: ${shownFn}`, `content: ${main}`];
         if (part.focus.enter === false) moves.push("enter: false");
         if (part.focus.back !== undefined) moves.push(`back: () => ${this.expr(part.focus.back)}`);
         if (part.focus.onlyWhenLost) moves.push("onlyWhenLost: true");
@@ -1496,7 +1504,7 @@ class PartPrinter {
         script.push(`useFocusMoves({ ${moves.join(", ")} });`);
       } else {
         this.binding("page.svelte.ts", "useOverlayLayer");
-        script.push(`useOverlayLayer(${openFn}, ${main}, ${layerFn}, ${show});`);
+        script.push(`useOverlayLayer(${shownFn}, ${main}, ${layerFn}, ${show});`);
       }
     }
     if (part.documentKeys !== undefined) {

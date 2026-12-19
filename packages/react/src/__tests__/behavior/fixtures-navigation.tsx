@@ -65,6 +65,23 @@ function DrawerFixture() {
   );
 }
 
+function DrawerOpenInitiallyFixture() {
+  return (
+    <>
+      <Drawer defaultOpen>
+        <DrawerTrigger>Filters</DrawerTrigger>
+        <DrawerContent aria-label="Filters">
+          <label>
+            Search <input className="wui-input" type="text" />
+          </label>
+          <DrawerClose>Close</DrawerClose>
+        </DrawerContent>
+      </Drawer>
+      <button type="button">After</button>
+    </>
+  );
+}
+
 function SidebarFixture() {
   const [page, setPage] = useState("Dashboard");
   const item = (name: string) => (
@@ -208,6 +225,7 @@ function TreeViewLazyFixture() {
 export const navigationFixtures: Record<NavigationFixtureName, ComponentType> = {
   alert: AlertFixture,
   drawer: DrawerFixture,
+  "drawer-open-initially": DrawerOpenInitiallyFixture,
   sidebar: SidebarFixture,
   "speed-dial": () => <SpeedDialFixture trigger="click" />,
   "speed-dial-hover": () => <SpeedDialFixture trigger="hover" />,

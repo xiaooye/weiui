@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated e556b379ae4c0d3a
+// @generated 82dce458a2c3b404
 import { sidebarStrings } from "@weiui/core";
 import { createSidebarController } from "@weiui/core/controllers";
 import { checks } from "./runtime/checks.js";
@@ -14,8 +14,10 @@ import {
   w,
   type X,
 } from "./runtime/element.js";
+import { it } from "./runtime/item.js";
 import { binding, ch, ov } from "./runtime/models.js";
 import { discover } from "./runtime/parts.js";
+import { pid } from "./runtime/pid.js";
 import { el, slot, slotted, text } from "./runtime/render.js";
 
 /** The events `<wui-sidebar>` and its parts dispatch. */
@@ -54,16 +56,16 @@ const family: Family = {
           x,
           pl,
           "3",
-          { m: ["div", undefined, 1] },
+          { m: ["div", "header", 1] },
           (node: Element) => {
-            w(x, node, undefined, ["wui-sidebar__header"]);
+            w(x, node, x.c.getHeaderProps?.(), ["wui-sidebar__header"]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      sl: { default: [["div", undefined, 1]] },
+      sl: { default: [["div", "header", 1]] },
     },
     content: {
       n: "SidebarContent",
@@ -72,16 +74,16 @@ const family: Family = {
           x,
           pl,
           "5",
-          { m: ["div", undefined, 1] },
+          { m: ["div", "content", 1] },
           (node: Element) => {
-            w(x, node, undefined, ["wui-sidebar__content"]);
+            w(x, node, x.c.getContentProps?.(), ["wui-sidebar__content"]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      sl: { default: [["div", undefined, 1]] },
+      sl: { default: [["div", "content", 1]] },
     },
     footer: {
       n: "SidebarFooter",
@@ -90,16 +92,16 @@ const family: Family = {
           x,
           pl,
           "7",
-          { m: ["div", undefined, 1] },
+          { m: ["div", "footer", 1] },
           (node: Element) => {
-            w(x, node, undefined, ["wui-sidebar__footer"]);
+            w(x, node, x.c.getFooterProps?.(), ["wui-sidebar__footer"]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      sl: { default: [["div", undefined, 1]] },
+      sl: { default: [["div", "footer", 1]] },
     },
     trigger: {
       n: "SidebarTrigger",
@@ -205,35 +207,40 @@ const family: Family = {
           "19",
           { m: ["div", "group", 1] },
           (node: Element) => {
-            w(x, node, x.c.getGroupProps?.(), ["wui-sidebar__group"]);
+            w(x, node, x.c.getGroupProps?.(x.n.v.has("key") ? x.n.v.get("key") : pid(x)), [
+              "wui-sidebar__group",
+            ]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
+      pv: ["key"],
+      ov: { key: (x: X) => (x.n.v.has("key") ? x.n.v.get("key") : pid(x)) },
       sl: { default: [["div", "group", 1]] },
     },
-    "group-label": {
+    groupLabel: {
       n: "SidebarGroupLabel",
       r: (x: X, pl: Place) => {
         el(
           x,
           pl,
           "21",
-          { m: ["div", undefined, 1] },
+          { m: ["div", "groupLabel", 1] },
           (node: Element) => {
-            w(x, node, undefined, ["wui-sidebar__group-label"]);
+            w(x, node, x.c.getGroupLabelProps?.(it(x, "key")), ["wui-sidebar__group-label"]);
           },
           (pl: Place) => {
             slot(x, pl, "default", undefined, 1);
           },
         );
       },
-      sl: { default: [["div", undefined, 1]] },
+      w: "SidebarGroup",
+      sl: { default: [["div", "groupLabel", 1]] },
     },
   },
-  k: ["content", "footer", "group", "group-label", "header", "item", "root", "trigger"],
+  k: ["content", "footer", "group", "groupLabel", "header", "item", "root", "trigger"],
   models: { collapsed: [1, "collapsed-change", (x: X) => x.c.isCollapsed?.(), "defaultCollapsed"] },
   ctl: (x: X) =>
     createSidebarController({

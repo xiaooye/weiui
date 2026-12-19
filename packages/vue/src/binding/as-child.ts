@@ -2,7 +2,7 @@
  * `asChild`: a module of its own, so that a component that takes it (a button) brings no other
  * part of the slots' reading with it.
  */
-import { Comment, cloneVNode, Fragment, isVNode, mergeProps, type VNode } from "vue";
+import { Comment, cloneVNode, Fragment, isRef, isVNode, mergeProps, type VNode } from "vue";
 
 /** A slot's output: vnodes, nested arrays of them, text, or nothing. */
 type Rendered = unknown;
@@ -31,6 +31,29 @@ export function asChild(rendered: Rendered, props: Record<string, unknown> | nul
     const joined = [own[name], props?.[name]].filter((each) => typeof each === "string" && each);
     if (joined.length > 0) merged[name] = [...new Set(joined)].join(" ");
   }
+  // The part's ref holds an element (a trigger an overlay is placed against): on a component — a
+  // Button in place of the part's own button — it would hold the component, so it holds the
+  // element the component renders instead.
+  if (typeof child.type !== "string" && props?.ref !== undefined)
+    merged.ref = elementRef(props.ref);
   // Its props go once, merged: the child's own are among them.
   return cloneVNode({ ...child, props: null } as VNode, merged, true);
+}
+
+/** The element a ref is given: itself, or the root element of the component it is given. */
+function elementOf(value: unknown): Element | null {
+  const node =
+    value !== null && typeof value === "object" && "$el" in value
+      ? (value as { $el: unknown }).$el
+      : value;
+  return typeof Element !== "undefined" && node instanceof Element ? node : null;
+}
+
+/** `ref`, a ref object or a function, as one that is given an element (or `null`). */
+function elementRef(ref: unknown): (value: unknown) => void {
+  return (value) => {
+    const element = elementOf(value);
+    if (isRef(ref)) ref.value = element;
+    else if (typeof ref === "function") ref(element);
+  };
 }

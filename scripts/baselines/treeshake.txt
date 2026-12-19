@@ -8,14 +8,14 @@ react/headless: useDialog	4500
 core: createAccordionController	3500
 icons/react: Check	800
 # floor: the loading announcement (core/live, 1.6 kB), asChild and the Spinner it renders
-vue: Button	6400
+vue: Button	6700
 vue: Dialog	5000
-vue: Dialog + parts	19400
-vue: Select	11500
-vue: Select + parts	26600
+vue: Dialog + parts	19700
+vue: Select	11800
+vue: Select + parts	26800
 svelte: Button	7600
 svelte: Dialog	5900
-svelte: Dialog + parts	22700
+svelte: Dialog + parts	22800
 svelte: Select	12600
 svelte: Select + parts	30000
 # floor: the shared element runtime (element, render, patch: 12 kB, a recorded decision) and core/live

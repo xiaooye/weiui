@@ -84,6 +84,23 @@ export const dialogScenarios = defineScenarios("Dialog", [
       expect.focusedOn(t, "button", "Cancel", "Shift+Tab from the first control");
     },
   },
+  {
+    id: "open-initially",
+    title:
+      "Open at first, the modal dialog is shown, named by its title, holds focus on its first field, and its close button closes it",
+    fixture: "dialog-open-initially",
+    async run(t) {
+      await t.mount("dialog-open-initially");
+      await t.frame();
+      const dialog = t.getByRole("dialog", { name: "Edit profile" });
+      expect.that(isModal(dialog), "the dialog is modal (aria-modal)");
+      // Open at first is opening: focus moves in as it does on a click (WAI-ARIA, Dialog (Modal)).
+      expect.focusedOn(t, "textbox", "Name", "open at first");
+      expect.expanded(t.getByRole("button", { name: "Edit profile", hidden: true }), true);
+      await t.click(t.getByRole("button", { name: "Cancel" }));
+      expect.absent(t, "dialog");
+    },
+  },
 ]);
 
 export const popoverScenarios = defineScenarios("Popover", [
@@ -175,6 +192,23 @@ export const popoverScenarios = defineScenarios("Popover", [
       await t.click(elsewhere);
       expect.absent(t, "dialog");
       expect.focusedByPress(t, elsewhere, "after the click outside");
+    },
+  },
+  {
+    id: "open-initially",
+    title:
+      "Open at first, the popover is shown, named, holds focus on its first field, and its close button closes it",
+    fixture: "popover-open-initially",
+    async run(t) {
+      await t.mount("popover-open-initially");
+      await t.frame();
+      t.getByRole("dialog", { name: "Display settings" });
+      expect.expanded(t.getByRole("button", { name: "Settings" }), true);
+      // Focus moves in as the popover opens, at first as on a click (Core's `focus.enter`).
+      expect.focusedOn(t, "textbox", "Width", "open at first");
+      await t.click(t.getByRole("button", { name: "Done" }));
+      expect.absent(t, "dialog");
+      expect.expanded(t.getByRole("button", { name: "Settings" }), false);
     },
   },
 ]);
@@ -301,6 +335,20 @@ export const tooltipScenarios = defineScenarios("Tooltip", [
       await t.press("Escape");
       expect.absent(t, "tooltip");
       expect.focusedOn(t, "button", "Save", "after Escape");
+    },
+  },
+  {
+    id: "open-initially",
+    title:
+      "Shown at first, the tooltip is in the accessibility tree and describes its trigger; Escape hides it",
+    fixture: "tooltip-open-initially",
+    async run(t) {
+      await t.mount("tooltip-open-initially");
+      await t.frame();
+      t.getByRole("tooltip", { name: "Save changes" });
+      expect.description(t.getByRole("button", { name: "Save" }), "Save changes");
+      await t.press("Escape");
+      expect.absent(t, "tooltip");
     },
   },
 ]);

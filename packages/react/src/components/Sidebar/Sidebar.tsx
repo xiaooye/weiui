@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/sidebar.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1b92e857e57e81cf
+// @generated d2e79d7c73217901
 "use client";
 import {
   type SidebarController,
@@ -13,6 +13,7 @@ import {
   type ReactNode,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -28,6 +29,9 @@ import { cn } from "../../utils/cn";
 const SidebarContext = /* @__PURE__ */ createContext<{
   readonly controller: SidebarController;
 } | null>(null);
+
+/** What SidebarGroup gives the parts inside it. */
+const SidebarGroupContext = /* @__PURE__ */ createContext<{ readonly key: string } | null>(null);
 
 export interface SidebarProps
   extends Omit<
@@ -101,7 +105,12 @@ export const SidebarHeader = /* @__PURE__ */ Object.assign(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
-    const elementProps = { ...rest, className: cn("wui-sidebar__header", className) } as const;
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarHeader");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getHeaderProps(), rest),
+      className: cn("wui-sidebar__header", className),
+    } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>
         {children}
@@ -130,7 +139,12 @@ export const SidebarContent = /* @__PURE__ */ Object.assign(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
-    const elementProps = { ...rest, className: cn("wui-sidebar__content", className) } as const;
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarContent");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getContentProps(), rest),
+      className: cn("wui-sidebar__content", className),
+    } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>
         {children}
@@ -159,7 +173,12 @@ export const SidebarFooter = /* @__PURE__ */ Object.assign(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
-    const elementProps = { ...rest, className: cn("wui-sidebar__footer", className) } as const;
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarFooter");
+    const controller = root.controller;
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getFooterProps(), rest),
+      className: cn("wui-sidebar__footer", className),
+    } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>
         {children}
@@ -269,6 +288,7 @@ export const SidebarItem = /* @__PURE__ */ Object.assign(
   { displayName: "SidebarItem" },
 );
 
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
 export interface SidebarGroupProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
   children?: ReactNode;
@@ -279,6 +299,7 @@ export interface SidebarGroupProps
   asChild?: boolean;
 }
 
+/** A group of items, labelled by the SidebarGroupLabel inside it. */
 export const SidebarGroup = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupProps>(function SidebarGroup(
     { asChild = false, children, className, ...rest },
@@ -286,23 +307,30 @@ export const SidebarGroup = /* @__PURE__ */ Object.assign(
   ) {
     const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarGroup");
     const controller = root.controller;
+    const partId = useId();
+    const [localKey] = useState(partId);
     const elementProps = {
-      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getGroupProps(), rest),
+      ...domProps<ComponentPropsWithoutRef<"div">>(controller.getGroupProps(localKey), rest),
       className: cn("wui-sidebar__group", className),
     } as const;
-    return asChild ? (
-      <Slot ref={ref} {...elementProps}>
-        {children}
-      </Slot>
-    ) : (
-      <div ref={ref} {...elementProps}>
-        {children}
-      </div>
+    return (
+      <SidebarGroupContext.Provider value={{ key: localKey }}>
+        {asChild ? (
+          <Slot ref={ref} {...elementProps}>
+            {children}
+          </Slot>
+        ) : (
+          <div ref={ref} {...elementProps}>
+            {children}
+          </div>
+        )}
+      </SidebarGroupContext.Provider>
     );
   }),
   { displayName: "SidebarGroup" },
 );
 
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
 export interface SidebarGroupLabelProps
   extends Omit<ComponentPropsWithoutRef<"div">, "asChild" | "children"> {
   children?: ReactNode;
@@ -313,12 +341,22 @@ export interface SidebarGroupLabelProps
   asChild?: boolean;
 }
 
+/** A heading over a group of items. Inside a SidebarGroup, it names the group. */
 export const SidebarGroupLabel = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLDivElement, SidebarGroupLabelProps>(function SidebarGroupLabel(
     { asChild = false, children, className, ...rest },
     ref,
   ) {
-    const elementProps = { ...rest, className: cn("wui-sidebar__group-label", className) } as const;
+    const root = requireRoot(useContext(SidebarContext), "Sidebar", "SidebarGroupLabel");
+    const controller = root.controller;
+    const sidebarGroup = useContext(SidebarGroupContext);
+    const elementProps = {
+      ...domProps<ComponentPropsWithoutRef<"div">>(
+        controller.getGroupLabelProps(sidebarGroup?.key),
+        rest,
+      ),
+      className: cn("wui-sidebar__group-label", className),
+    } as const;
     return asChild ? (
       <Slot ref={ref} {...elementProps}>
         {children}

@@ -237,4 +237,44 @@ export const menuScenarios = defineScenarios("Menu", [
       expect.expanded(actions(t), false);
     },
   },
+  {
+    id: "open-initially",
+    title:
+      "Open at first, the menu is shown with its items, its first item holds focus, and a click on one chooses it and closes the menu",
+    fixture: "menu-open-initially",
+    async run(t) {
+      await openInitially(t, "menu-open-initially");
+    },
+  },
+  {
+    id: "open-initially-through-as-child",
+    title:
+      "Open at first with the runtime's own button standing in for the menu button's element, the menu is shown against it, and a click on an item chooses it",
+    fixture: "menu-open-initially-as-child",
+    async run(t) {
+      await openInitially(t, "menu-open-initially-as-child");
+    },
+  },
 ]);
+
+/** Mounts a menu open at first: it is shown with its items, and a click on one chooses it. */
+async function openInitially(
+  t: Driver,
+  fixture: "menu-open-initially" | "menu-open-initially-as-child",
+) {
+  await t.mount(fixture);
+  await t.frame();
+  const menu = t.getByRole("menu", { name: "Actions" });
+  expect.expanded(actions(t), true);
+  expect.focusWithin(t, menu, "open at first");
+  // Focus follows the highlight, and the first item takes it as the menu opens, at first too.
+  expect.focusedOn(t, "menuitem", "Copy", "open at first");
+  expect.names(t.getAllByRole("menuitem", { within: menu }), ["Copy", "Paste"], "the menu items");
+  await t.click(t.getByRole("menuitem", { name: "Paste" }));
+  expect.absent(t, "menu");
+  expect.expanded(actions(t), false);
+  expect.that(
+    status(t).textContent?.trim() === "Last action: Paste",
+    `the status reads "Last action: Paste"; it reads "${status(t).textContent?.trim()}"`,
+  );
+}

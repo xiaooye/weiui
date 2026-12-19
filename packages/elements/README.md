@@ -1281,7 +1281,7 @@ walks.
 - SidebarTrigger: `data-part="trigger"` on a `<button>`.
 - SidebarItem: `data-part="item"` on a `<button>`; active `data-active`, tooltip `data-tooltip`.
 - SidebarGroup: `data-part="group"` on a `<div>`.
-- SidebarGroupLabel: `data-part="group-label"` on a `<div>`.
+- SidebarGroupLabel: `data-part="groupLabel"` on a `<div>`, inside its SidebarGroup.
 - Attributes: `collapsed`.
 - Events: `collapsed-change`.
 

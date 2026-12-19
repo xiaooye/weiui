@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated cf35eeb5f974c7c8 -->
+<!-- @generated 7640c629f0ead785 -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -91,7 +91,7 @@ useOutsidePress(
   () => binding.controller.isOpen(),
 );
 useFocusMoves({
-  open: () => binding.controller.isOpen(),
+  open: () => topLayer.known && binding.controller.isOpen(),
   content: () => elementElement,
   layer: () => ({ modal: true, lockScroll: true, onDismiss: () => binding.controller.close() }),
   show: showUnanchoredOverlay,

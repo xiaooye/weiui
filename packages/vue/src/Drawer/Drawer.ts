@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/drawer.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 7040088db4936c07
+// @generated fec50c86c44a7ae9
 import {
   createDrawerController,
   type DrawerController,
@@ -136,6 +136,14 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
   setup(props, { attrs, slots }) {
     const root = DrawerContext.use("DrawerContent");
     const content = ref<HTMLElement | null>(null);
+    // The top layer, known once on the page: the server, and hydration, render the content where it is written.
+    const native = ref(false);
+    const known = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = root.read().isModal() ? support.modal : support.popover;
+      known.value = true;
+    });
     useOutsidePress(
       () => [content.value],
       root.controller,
@@ -143,7 +151,7 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
       () => props.onInteractOutside,
     );
     useFocusMoves({
-      open: () => root.read().isOpen(),
+      open: () => known.value && root.read().isOpen(),
       content: () => content.value,
       layer: (element: HTMLElement) =>
         showUnanchoredOverlay(element, {
@@ -151,12 +159,6 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
           lockScroll: root.read().isModal(),
           onDismiss: () => root.read().close(),
         }),
-    });
-    // The top layer, known once on the page: the server, and hydration, render the fallback.
-    const native = ref(false);
-    onMounted(() => {
-      const support = layerSupport(document);
-      native.value = root.read().isModal() ? support.modal : support.popover;
     });
     const localOpened = ref(root.read().isOpen());
     onRise(
@@ -210,7 +212,11 @@ export const DrawerContent = /* @__PURE__ */ defineComponent({
               ),
             ]
           : [];
-      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
+      return h(
+        Teleport,
+        { to: props.to, disabled: props.inline || !known.value || native.value },
+        open,
+      );
     };
   },
 });

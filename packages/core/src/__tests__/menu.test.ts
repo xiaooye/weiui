@@ -97,6 +97,26 @@ describe("menu: opening", () => {
     expect(controller.getState().highlightedIndex).toBe(-1);
   });
 
+  it("open from the start, highlights the first item that can be chosen once it has its items", () => {
+    const open = createMenuController({ id: "m", defaultOpen: true, highlightOnOpen: "first" });
+    expect(open.getState().highlightedIndex).toBe(-1);
+    open.setItems([
+      { value: "a", label: "A", disabled: true },
+      { value: "b", label: "B" },
+    ]);
+    expect(open.getState()).toEqual({ open: true, highlightedIndex: 1 });
+    // Once: items handed over again later (one added) move nothing.
+    open.highlight(0);
+    open.setItems([
+      { value: "a", label: "A" },
+      { value: "b", label: "B" },
+    ]);
+    expect(open.getState().highlightedIndex).toBe(0);
+    // Without `highlightOnOpen`, or closed at first, nothing.
+    expect(menu({ defaultOpen: true }).getState().highlightedIndex).toBe(-1);
+    expect(menu({ highlightOnOpen: "first" }).getState().highlightedIndex).toBe(-1);
+  });
+
   it("only opens from the trigger, when that is its action", () => {
     const controller = menu({ triggerAction: "open" });
     controller.getTriggerProps().listeners?.click?.({});
@@ -414,6 +434,8 @@ describe("menu: semantics", () => {
     });
     expect(controller.getLabelProps("a").attributes).not.toHaveProperty("role");
     expect(controller.getGroupProps("a").attributes).toMatchObject({
+      "data-wui-component": "menu",
+      "data-part": "group",
       role: "group",
       "aria-labelledby": "m-label-a",
     });

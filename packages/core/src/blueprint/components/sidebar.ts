@@ -12,7 +12,9 @@ import {
   fallback,
   get,
   ifElse,
+  item,
   own,
+  partId,
   prop,
   provided,
   setOwn,
@@ -28,9 +30,9 @@ export const sidebar = blueprint({
   options: { collapsed: asModel({ current: call("isCollapsed") }) },
   parts: {
     Sidebar: { tag: "aside", part: "root", class: ["wui-sidebar"] },
-    SidebarHeader: { tag: "div", class: ["wui-sidebar__header"] },
-    SidebarContent: { tag: "div", class: ["wui-sidebar__content"] },
-    SidebarFooter: { tag: "div", class: ["wui-sidebar__footer"] },
+    SidebarHeader: { tag: "div", part: "header", class: ["wui-sidebar__header"] },
+    SidebarContent: { tag: "div", part: "content", class: ["wui-sidebar__content"] },
+    SidebarFooter: { tag: "div", part: "footer", class: ["wui-sidebar__footer"] },
     SidebarTrigger: {
       description: 'The button that narrows and widens the sidebar: named "Toggle sidebar".',
       tag: "button",
@@ -82,7 +84,22 @@ export const sidebar = blueprint({
         el("span", { ref: "label", class: ["wui-sidebar__label"], children: [slot()] }),
       ],
     },
-    SidebarGroup: { tag: "div", part: "group", class: ["wui-sidebar__group"] },
-    SidebarGroupLabel: { tag: "div", class: ["wui-sidebar__group-label"] },
+    SidebarGroup: {
+      description: "A group of items, labelled by the SidebarGroupLabel inside it.",
+      tag: "div",
+      part: "group",
+      class: ["wui-sidebar__group"],
+      // The key its label's ID is made from: this group's own.
+      own: { key: partId },
+      args: [own("key")],
+      provides: ["key"],
+    },
+    SidebarGroupLabel: {
+      description: "A heading over a group of items. Inside a SidebarGroup, it names the group.",
+      tag: "div",
+      part: "groupLabel",
+      class: ["wui-sidebar__group-label"],
+      args: [item("key", { optional: true })],
+    },
   },
 });

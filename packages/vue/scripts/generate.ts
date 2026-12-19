@@ -1125,6 +1125,24 @@ class ComponentPrinter {
         ? { $: "call" as const, method: "isOpen", args: [] }
         : undefined);
     const openFn = open === undefined ? undefined : `() => ${this.expr(open, closure)}`;
+    // Where the open content may move once the top layer is known (from where it is written to
+    // `to`, where there is none), it is shown, and focus moved into it, only then: the browser closes
+    // an open popover, takes a modal dialog out of the top layer, and drops focus, as the page
+    // moves it. Open at first (`defaultOpen`), it would be shown before the move.
+    let shownFn = openFn;
+    if (part.layer?.portal && main && open !== undefined) {
+      this.vue("onMounted");
+      this.core("layerSupport");
+      const modal = part.layer.modal === undefined ? "false" : this.expr(part.layer.modal, closure);
+      setup.push(
+        "// The top layer, known once on the page: the server, and hydration, render the content where it is written.",
+        "const native = ref(false);",
+        "const known = ref(false);",
+        `onMounted(() => {\nconst support = layerSupport(document);\nnative.value = ${modal === "true" ? "support.modal" : modal === "false" ? "support.popover" : `${modal} ? support.modal : support.popover`};\nknown.value = true;\n});`,
+      );
+      this.vue("ref");
+      shownFn = `() => known.value && ${this.expr(open, closure)}`;
+    }
     if (part.outsidePress !== undefined && main && openFn) {
       this.binding("page", "useOutsidePress");
       const inside = [main.slice(6), ...part.outsidePress.map((each) => this.expr(each, closure))];
@@ -1142,7 +1160,7 @@ class ComponentPrinter {
     if (part.focus?.followsHighlight && main && openFn) {
       this.binding("page", "useFocusFollowsHighlight");
       setup.push(
-        `useFocusFollowsHighlight(${openFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${closure.state});`,
+        `useFocusFollowsHighlight(${shownFn}, ${main}, ${JSON.stringify(plan.component)}, () => ${closure.state});`,
       );
     }
     if (part.layer !== undefined && main && openFn) {
@@ -1174,7 +1192,7 @@ class ComponentPrinter {
       const layerFn = `(element: HTMLElement) => ${show}(element, { ${options.join(", ")} })`;
       if (part.focus !== undefined) {
         this.binding("page", "useFocusMoves");
-        const moves = [`open: ${openFn}`, `content: ${main}`];
+        const moves = [`open: ${shownFn}`, `content: ${main}`];
         if (part.focus.enter === false) moves.push("enter: false");
         if (part.focus.back !== undefined)
           moves.push(`back: () => ${this.expr(part.focus.back, closure)}`);
@@ -1187,18 +1205,7 @@ class ComponentPrinter {
         setup.push(`useFocusMoves({ ${moves.join(", ")} });`);
       } else {
         this.binding("page", "useOverlayLayer");
-        setup.push(`useOverlayLayer(${openFn}, ${main}, ${layerFn});`);
-      }
-      if (layer.portal) {
-        this.vue("onMounted");
-        this.core("layerSupport");
-        const modal = layer.modal === undefined ? "false" : this.expr(layer.modal, closure);
-        setup.push(
-          "// The top layer, known once on the page: the server, and hydration, render the fallback.",
-          "const native = ref(false);",
-          `onMounted(() => {\nconst support = layerSupport(document);\nnative.value = ${modal === "true" ? "support.modal" : modal === "false" ? "support.popover" : `${modal} ? support.modal : support.popover`};\n});`,
-        );
-        this.vue("ref");
+        setup.push(`useOverlayLayer(${shownFn}, ${main}, ${layerFn});`);
       }
     }
     if (part.documentKeys !== undefined) {
@@ -1385,9 +1392,13 @@ class ComponentPrinter {
           ? ""
           : `...(native.value ? [] : [h("div", { ...partProps(controller.${this.partMethod(backdrop)}()), class: ${JSON.stringify(layer.backdropClass ?? `wui-${plan.component}__${backdrop}`)} })]), `;
       const test = part.when === undefined ? "true" : this.expr(part.when, render);
+      // Until the top layer is known (on the server, and in the render that hydrates) the content
+      // stays where it is written, whatever page it is on: the server's markup is then the
+      // markup hydration finds, wherever the page puts what is teleported to `to`. Moved to `to`
+      // after that only where there is no top layer, before it is shown.
       body.push(
         `const open = ${test} ? [${overlay}${this.element(content, part, scope)}] : [];`,
-        "return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);",
+        "return h(Teleport, { to: props.to, disabled: props.inline || !known.value || native.value }, open);",
       );
     } else {
       if (part.when !== undefined)

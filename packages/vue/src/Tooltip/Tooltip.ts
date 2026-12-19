@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/tooltip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1cc33ab9bc03489a
+// @generated b5a2d4534a1668d7
 import {
   createTooltipController,
   layerSupport,
@@ -149,8 +149,16 @@ export const TooltipContent = /* @__PURE__ */ defineComponent({
   setup(props, { attrs, slots }) {
     const root = TooltipContext.use("TooltipContent");
     const content = ref<HTMLElement | null>(null);
+    // The top layer, known once on the page: the server, and hydration, render the content where it is written.
+    const native = ref(false);
+    const known = ref(false);
+    onMounted(() => {
+      const support = layerSupport(document);
+      native.value = support.popover;
+      known.value = true;
+    });
     useOverlayLayer(
-      () => root.read().isOpen(),
+      () => known.value && root.read().isOpen(),
       () => content.value,
       (element: HTMLElement) =>
         showOverlay(element, {
@@ -160,12 +168,6 @@ export const TooltipContent = /* @__PURE__ */ defineComponent({
           offset: root.offset(),
         }),
     );
-    // The top layer, known once on the page: the server, and hydration, render the fallback.
-    const native = ref(false);
-    onMounted(() => {
-      const support = layerSupport(document);
-      native.value = support.popover;
-    });
     return () => {
       const controller = root.read();
       const open = controller.isOpen()
@@ -181,7 +183,11 @@ export const TooltipContent = /* @__PURE__ */ defineComponent({
             }),
           ]
         : [];
-      return h(Teleport, { to: props.to, disabled: props.inline || native.value }, open);
+      return h(
+        Teleport,
+        { to: props.to, disabled: props.inline || !known.value || native.value },
+        open,
+      );
     };
   },
 });
