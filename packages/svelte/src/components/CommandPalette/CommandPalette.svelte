@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/command-palette.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated d41ec65500e447ec -->
+<!-- @generated 14eded3506179a0d -->
 <!--
 @component
 The palette: a modal dialog, shown while open, that Ctrl/⌘+K anywhere on the page opens and closes.
@@ -76,7 +76,9 @@ const binding = bindController(() =>
       openModel.set(value);
       onOpenChange?.(value);
     },
-    onSelect: onSelect,
+    get onSelect() {
+      return onSelect;
+    },
     filter: () => filter,
     recent: () => recent,
     loading: () => loading,

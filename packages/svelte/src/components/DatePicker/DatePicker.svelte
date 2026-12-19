@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/date-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated defad0dce97473ed -->
+<!-- @generated 5e7fbd2a34e1509e -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -74,14 +74,18 @@ const binding = bindController(() =>
       onValueChange?.(value);
     },
     range: () => range,
-    onRangeChange: onRangeChange,
+    get onRangeChange() {
+      return onRangeChange;
+    },
     disabled: () => disabled,
     label: () => label,
     placeholder: () => placeholder,
     clearable: () => clearable,
     min: () => min,
     max: () => max,
-    isDateDisabled: isDateDisabled,
+    get isDateDisabled() {
+      return isDateDisabled;
+    },
     locale: () => locale ?? env().locale,
     strings: () => env().strings?.datePicker,
   }),

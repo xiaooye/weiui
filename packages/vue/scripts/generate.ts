@@ -1061,17 +1061,10 @@ class ComponentPrinter {
       this.core(plan.controller.factory);
       this.binding("use-core-controller", "bindController");
       const options = plan.options.map((option) => {
-        // A callback the consumer must give is called through its prop as it is when called.
-        const given =
-          option.callback !== undefined && isRef(option.value) && option.value.$ === "prop"
-            ? this.params(option.callback)
-            : undefined;
-        if (
-          given !== undefined ||
-          (option.callback !== undefined && isRef(option.value) && option.value.$ === "prop")
-        )
-          return `${key(option.name)}: (${given?.params.join(", ") ?? ""}) => props.${option.name}(${given?.names.join(", ") ?? ""})`;
         const value = this.expr(option.value, render);
+        // A function the consumer gives: read from its prop as the controller reads it, so the
+        // one a re-render swapped in is the one called, and a prop left out reads `undefined`.
+        if (option.getter === true) return `get ${key(option.name)}() {\nreturn ${value};\n}`;
         return `${key(option.name)}: ${option.accessor && isRef(option.value) && !["modelChange", "action"].includes(option.value.$) ? `() => ${value}` : value}`;
       });
       // What the provider gives: read as the controller asks, so a provider's change reaches it.

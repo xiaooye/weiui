@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/slider.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 333c77ba045546b7
+// @generated 8d332532dab8b807
 import {
   announceFormValue,
   createSliderController,
@@ -87,7 +87,9 @@ export const Slider = /* @__PURE__ */ defineComponent({
         disabled: () => props.disabled,
         orientation: () => props.orientation,
         label: () => props.label,
-        formatValueText: props.formatValueText,
+        get formatValueText() {
+          return props.formatValueText;
+        },
         measure: measureElement,
         direction: readDirection,
         locale: () => env().locale,

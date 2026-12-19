@@ -1333,12 +1333,10 @@ class PartPrinter {
       this.core(plan.controller.factory);
       this.binding("core.svelte.ts", "bindController");
       const options = plan.options.map((option) => {
-        // A callback the consumer must give is called through its prop as it is when called.
-        if (option.callback !== undefined && isRef(option.value) && option.value.$ === "prop") {
-          const given = this.params(option.callback);
-          return `${key(option.name)}: (${given?.params.join(", ") ?? ""}) => ${option.value.name}(${given?.names.join(", ") ?? ""})`;
-        }
         const value = this.expr(option.value);
+        // A function the consumer gives: read from its prop as the controller reads it, so the
+        // one the page swapped in is the one called, and a prop left out reads `undefined`.
+        if (option.getter === true) return `get ${key(option.name)}() {\nreturn ${value};\n}`;
         const accessor =
           option.accessor &&
           isRef(option.value) &&

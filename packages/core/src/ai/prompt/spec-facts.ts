@@ -18,6 +18,8 @@ export const promptFacts: Readonly<Record<string, ComponentFacts>> = {
       "typing-allowed-while-streaming",
       "enter-while-streaming-explains",
       "focus-stays-in-textarea-after-send",
+      "submits-without-a-handler",
+      "a-replaced-handler-is-the-one-called",
     ],
   },
   PromptAttachments: {

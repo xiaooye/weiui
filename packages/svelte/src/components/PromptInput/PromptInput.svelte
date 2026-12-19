@@ -1,11 +1,11 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 1ce7a5dbe836ec96 -->
+<!-- @generated a9cf6ac3023c5c9e -->
 <!--
 @component
 Its `submit` listener (`@submit`) is handed the text and `{ attachments }`; its answer `false` vetoes the send, and a promise that rejects or resolves to `false` gives the text back.
 -->
 <script lang="ts">
-import { createPromptInputController, type PromptSubmitDetails } from "@weiui/core/ai";
+import { createPromptInputController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { PromptAttachmentsContext } from "../PromptAttachments/context.ts";
@@ -56,7 +56,9 @@ const binding = bindController(() =>
       onValueChange?.(value);
     },
     label: () => label,
-    onSubmit: (value: string, details: PromptSubmitDetails) => onSubmit(value, details),
+    get onSubmit() {
+      return onSubmit;
+    },
     onStop: () => onStop?.(),
     streaming: () => streaming,
     submitWhileStreaming: () => submitWhileStreaming,

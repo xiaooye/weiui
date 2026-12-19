@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/form.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2b61a5726ea187b8
+// @generated b42b9b459322fd1e
 import {
   createFormValidationController,
   type FormFirstCheck,
@@ -67,8 +67,12 @@ export const Form = /* @__PURE__ */ defineComponent({
         nativeConstraints: () => props.nativeConstraints,
         firstCheck: () => props.firstCheck,
         values: () => props.values,
-        onValidSubmit: props.onValidSubmit,
-        onInvalidSubmit: props.onInvalidSubmit,
+        get onValidSubmit() {
+          return props.onValidSubmit;
+        },
+        get onInvalidSubmit() {
+          return props.onInvalidSubmit;
+        },
         strings: () => stringsOf(env, "form", formStrings),
         locale: () => env().locale,
       }),

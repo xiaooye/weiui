@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated dfd214847f9bcd75
+// @generated 01a2bf5aeeb4a1e1
 import {
   type Block,
   type CitationRef,
@@ -121,7 +121,9 @@ export const StreamingText = /* @__PURE__ */ defineComponent({
           linkTarget: props.linkTarget,
           allowedProtocols: props.allowedProtocols,
           linkHost: props.linkHost,
-          allowImage: props.allowImage,
+          get allowImage() {
+            return props.allowImage;
+          },
           announce: () => props.announce ?? env().announce,
           announceInterval: props.announceInterval,
           announcePause: props.announcePause,

@@ -370,4 +370,31 @@ export const inputOTPScenarios = defineScenarios("InputOTP", [
       expect.equal(t.focused(), null, "what Tab focused in a page holding only the disabled code");
     },
   },
+  {
+    id: "a-replaced-handler-is-the-one-called",
+    title:
+      "An onComplete the page replaces while the code stays mounted is the one a completed code calls; the one it replaced is called no more",
+    fixture: "input-otp-replaced-handler",
+    async run(t) {
+      await t.mount("input-otp-replaced-handler");
+      const completed = () =>
+        t
+          .getAllByRole("listitem", { within: t.getByRole("list", { name: "Completed" }) })
+          .map((item) => item.textContent ?? "")
+          .join("|");
+      await t.tab();
+      expect.focused(t, digit(t, 1), "after Tab");
+      await t.type("1234");
+      expect.equal(completed(), "first: 1234", "what the first handler took");
+      await t.click(t.getByRole("button", { name: "Replace handler" }));
+      await t.click(digit(t, 4));
+      await t.press("Backspace");
+      await t.type("5");
+      expect.equal(
+        completed(),
+        "first: 1234|second: 1235",
+        "what was completed after the handler was replaced",
+      );
+    },
+  },
 ]);

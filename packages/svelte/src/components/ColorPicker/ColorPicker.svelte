@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/color-picker.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7274b1288f7f6f7d -->
+<!-- @generated 7b3adf48fb480f90 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -60,7 +60,9 @@ const binding = bindController(
       showAlpha: () => showAlpha,
       defaultAlpha: defaultAlpha,
       format: () => format,
-      onFormatChange: onFormatChange,
+      get onFormatChange() {
+        return onFormatChange;
+      },
       measure: measureElement,
       swatches: () => swatches,
       locale: () => env().locale,

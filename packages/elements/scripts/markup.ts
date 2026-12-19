@@ -51,6 +51,8 @@ export interface PartAnatomy {
   readonly holder?: string;
   /** The part it sits in, by its `data-part`: from the specification, or the part it reads. */
   readonly parent?: string;
+  /** The parts that may come between it and its parent, one at a time (a menu's group). */
+  readonly via?: readonly string[];
   /** Its props, each to its attribute; those read from the text it holds; the defaults a tag uses. */
   readonly props: Readonly<Record<string, string>>;
   readonly text?: readonly string[];
@@ -337,7 +339,11 @@ class Printer {
         `<${anatomy.tag}> has no part "${node.name}" (${Object.keys(anatomy.parts)})`,
       );
     if (anatomy.visual !== undefined) return this.#plain(spec, node.props, node.children, within);
-    if (spec.parent !== undefined && within.part !== spec.parent)
+    if (
+      spec.parent !== undefined &&
+      within.part !== spec.parent &&
+      !(within.part !== undefined && spec.via?.includes(within.part))
+    )
       throw new Error(
         `<${anatomy.tag}>: "${node.name}" sits in its "${spec.parent}", not in ${within.part ? `"${within.part}"` : "the element"}`,
       );

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/code-block.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated a3cef93cecebbfa7 -->
+<!-- @generated 98ebdcf4b0e7b8a1 -->
 <!--
 @component
 Without content it renders the whole block: a header with the language, Copy and Wrap, then the code.
@@ -53,8 +53,12 @@ const binding = bindController(
         wrapModel.set(value);
         onWrapChange?.(value);
       },
-      highlight: highlight,
-      copyText: copyText,
+      get highlight() {
+        return highlight;
+      },
+      get copyText() {
+        return copyText;
+      },
       copiedDuration: copiedDuration,
       onCopy: onCopy !== undefined ? (text: string) => onCopy?.(text) : undefined,
       strings: () => env().strings?.ai,

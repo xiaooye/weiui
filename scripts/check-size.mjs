@@ -38,7 +38,7 @@ function reach(file, seen = new Set()) {
 
 const sizes = new Map();
 const problems = [];
-for (const pkg of unpacked()) {
+for (const pkg of unpacked("size")) {
   sizes.set(`${pkg.name} (tarball)`, pkg.size);
   for (const [key, entry] of Object.entries(pkg.manifest.exports ?? {})) {
     if (key.includes("*")) continue;

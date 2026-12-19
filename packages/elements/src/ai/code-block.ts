@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/code-block.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 53614a71d6fddf49
+// @generated 42754eee0c3892f6
 import { AI_STRINGS, createCodeBlockController, type HighlightToken } from "@weiui/core/ai";
 import { announcer } from "../runtime/ai.js";
 import { checks } from "../runtime/checks.js";
@@ -269,7 +269,9 @@ const family: Family = {
       get highlight() {
         return x.p("highlight");
       },
-      copyText: x.p("copyText"),
+      get copyText() {
+        return x.p("copyText");
+      },
       copiedDuration: x.p("copiedDuration"),
       get onCopy() {
         return ls(x, "copy") ? (d?: unknown) => x.emit("copy", d) : undefined;

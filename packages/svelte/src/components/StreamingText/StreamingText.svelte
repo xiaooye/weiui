@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/streaming-text.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated ceb09ef3e73e414c -->
+<!-- @generated c970f14bd6e6154d -->
 <!--
 @component
 Give it the text so far and whether more is coming. The `code` slot replaces how a fence renders (`{ code, language, streaming }`), the `citation` slot a citation (`{ citation }`).
@@ -57,7 +57,9 @@ const binding = bindController(
       linkTarget: linkTarget,
       allowedProtocols: allowedProtocols,
       linkHost: linkHost,
-      allowImage: allowImage,
+      get allowImage() {
+        return allowImage;
+      },
       announce: () => announce ?? env().announce,
       announceInterval: announceInterval,
       announcePause: announcePause,

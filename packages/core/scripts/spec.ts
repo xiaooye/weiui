@@ -19,7 +19,7 @@ import * as controllers from "../src/controllers";
 import { componentCatalog, coreComponentOf } from "../src/registry-catalog";
 import { componentFacts } from "../src/spec/facts";
 import { introspect, type PartMethodInfo } from "../src/spec/introspect";
-import { partParents } from "../src/spec/parents";
+import { partParents, partVia } from "../src/spec/parents";
 import { controllerSamples } from "../src/spec/samples";
 import type { ComponentSpec, SpecMethod, SpecOption } from "../src/spec/types";
 
@@ -213,6 +213,28 @@ const parentOf = (component: string, part: string): string | null => {
   return part === top ? null : (top ?? null);
 };
 
+/* The wrappers a part may sit in on the way to its parent: written by hand beside the parents. */
+for (const [component, wrappers] of Object.entries(partVia)) {
+  const parts = componentParts.get(component);
+  if (parts === undefined) {
+    problems.push(`parents.ts: partVia's ${component} names no component of the specification`);
+    continue;
+  }
+  for (const [child, via] of Object.entries(wrappers)) {
+    if (!parts.includes(child)) problems.push(`parents.ts: ${component} has no part ${child}`);
+    for (const wrapper of via) {
+      if (!parts.includes(wrapper))
+        problems.push(
+          `parents.ts: ${component}.${child} sits via ${wrapper}, which is not its part`,
+        );
+      else if (wrapper === child || parentOf(component, wrapper) !== parentOf(component, child))
+        problems.push(
+          `parents.ts: ${component}.${child} sits via ${wrapper}, which does not sit in its parent`,
+        );
+    }
+  }
+}
+
 /* Stability, and what the catalog must not say by hand. */
 for (const entry of componentCatalog) {
   const component = coreComponentOf(entry, components);
@@ -232,7 +254,14 @@ const finished = specs.map((spec) => ({
   parts: spec.parts.map(({ name, ...part }) =>
     spec.component === null || part.unmarked
       ? { name, ...part }
-      : { name, parent: parentOf(spec.component, name), ...part },
+      : {
+          name,
+          parent: parentOf(spec.component, name),
+          ...(partVia[spec.component]?.[name] === undefined
+            ? {}
+            : { via: partVia[spec.component]?.[name] }),
+          ...part,
+        },
   ),
   stability:
     spec.component !== null && statusOf.get(spec.component) === "stable"

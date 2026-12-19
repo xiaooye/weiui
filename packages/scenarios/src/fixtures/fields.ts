@@ -28,6 +28,8 @@ export const fieldsFixtureContracts = {
   "input-otp": `Inside ${FORM_HARNESS}. One numeric one-time code of six slots, named "Verification code" (by \`aria-label\`), empty, \`name="code"\`.`,
   "input-otp-disabled":
     'One disabled numeric one-time code of four slots, named "PIN" (by `aria-label`), holding "12".',
+  "input-otp-replaced-handler":
+    'One numeric one-time code of four slots, named "PIN" (by `aria-label`), empty, whose `onComplete` is one of two handlers the page holds: "first" at first, "second" once the button "Replace handler" (after the code) is pressed — replaced as the page\'s state changes, the code staying mounted. After the button, a list named "Completed", empty at first: each completion adds an item reading the handler\'s name, a colon and the code ("second: 1234").',
   "file-upload": `Inside ${FORM_HARNESS}. A file upload whose drop zone is named "Attachments" (its label), with the hint "Images or PDF, up to 1 MB": it takes several files (\`multiple\`), accepts \`image/*,.pdf\`, at most 1 MB (1048576 bytes) a file and 2 files in all, \`name="attachments"\`, none chosen at first.`,
   "file-upload-disabled":
     'A disabled file upload whose drop zone is named "Attachments" (its label), accepting any file, none chosen.',

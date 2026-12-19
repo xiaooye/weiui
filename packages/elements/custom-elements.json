@@ -1376,9 +1376,9 @@
               "kind": "field",
               "name": "onSubmit",
               "type": {
-                "text": "(value: string, details: PromptSubmitDetails) => unknown"
+                "text": "((value: string, details: PromptSubmitDetails) => unknown) | undefined"
               },
-              "description": "Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send."
+              "description": "Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`, the text comes back into a textarea that is still empty. Anything else is a send, and so is no `onSubmit` at all: a send that is done at once, as a form without a handler is."
             },
             {
               "kind": "field",
@@ -1490,6 +1490,13 @@
                 "text": "CustomEvent<string>"
               },
               "description": "The value a user asked for. Cancelable: preventing it keeps the value as it was."
+            },
+            {
+              "name": "prompt-submit",
+              "type": {
+                "text": "CustomEvent<{ value: string } & PromptSubmitDetails>"
+              },
+              "description": "`onSubmit` as an event, for a page that sets no property: dispatched on its element each time PromptInput hands a value over, before the `onSubmit` set (if any) is called, with the value and the fields of its details as the detail; it bubbles."
             },
             {
               "name": "stop",

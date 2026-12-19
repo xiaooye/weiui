@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 4b0fdee11f7107b8
+// @generated 38c3d59cb24c5dc1
 import {
   AI_STRINGS,
   createPromptInputController,
@@ -32,6 +32,12 @@ export interface WuiPromptInputEventMap extends HTMLElementEventMap {
   /** The value a user asked for. Cancelable: preventing it keeps the value as it was. */
   "value-change": CustomEvent<string>;
   /**
+   * `onSubmit` as an event, for a page that sets no property: dispatched on its element each time
+   * PromptInput hands a value over, before the `onSubmit` set (if any) is called, with the value
+   * and the fields of its details as the detail; it bubbles.
+   */
+  "prompt-submit": CustomEvent<{ value: string } & PromptSubmitDetails>;
+  /**
    * PromptInput's `stop`, dispatched on its element; it bubbles. The detail is what Core reports
    * with it.
    */
@@ -61,7 +67,7 @@ const family: Family = {
       id: [2],
       defaultValue: [2, "", undefined, "value"],
       label: [2],
-      onSubmit: [80],
+      onSubmit: [16],
       streaming: [1, false],
       submitWhileStreaming: [1, false],
       submitKey: [2, "enter"],
@@ -187,7 +193,11 @@ const family: Family = {
       onValueChange: (v: unknown) => ch(x.s, undefined, "value", v),
       label: () => x.p("label"),
       get onSubmit() {
-        return x.p("onSubmit");
+        const given = x.p("onSubmit") as ((...args: unknown[]) => unknown) | undefined;
+        return (value: unknown, details: unknown) => {
+          x.emit("prompt-submit", { value, ...(details as object) });
+          return given?.(value, details);
+        };
       },
       onStop: (d?: unknown) => x.emit("stop", d),
       streaming: () => x.p("streaming"),
@@ -224,9 +234,10 @@ export class WuiPromptInputElement extends WuiElement<WuiPromptInputEventMap> {
   /**
    * Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the
    * send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`,
-   * the text comes back into a textarea that is still empty. Anything else is a send.
+   * the text comes back into a textarea that is still empty. Anything else is a send, and so is
+   * no `onSubmit` at all: a send that is done at once, as a form without a handler is.
    */
-  declare onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
+  declare onSubmit: ((value: string, details: PromptSubmitDetails) => unknown) | undefined;
 
   /** A response is streaming: the button is Stop, and sending waits. */
   declare streaming: boolean;

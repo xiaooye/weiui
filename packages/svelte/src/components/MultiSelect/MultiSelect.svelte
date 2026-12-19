@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/multi-select.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 22a4b8df39c41f89 -->
+<!-- @generated faafd0da468b3c3f -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -65,7 +65,9 @@ const binding = bindController(() =>
     },
     max: () => max,
     creatable: () => creatable,
-    onCreate: onCreate,
+    get onCreate() {
+      return onCreate;
+    },
     disabled: () => disabled,
     loading: () => loading,
     loop: () => loop,

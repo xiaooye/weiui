@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/file-upload.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated db1bf4747468491c -->
+<!-- @generated 39f81d38af109af3 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -65,8 +65,12 @@ const binding = bindController(
         onFilesChange?.(value);
       },
       progress: () => progress,
-      onError: onError,
-      onFilesAdd: onFilesAdd,
+      get onError() {
+        return onError;
+      },
+      get onFilesAdd() {
+        return onFilesAdd;
+      },
       openPicker: () => openFilePicker(inputElement),
       thumbnails: () => thumbnails,
       locale: () => env().locale,

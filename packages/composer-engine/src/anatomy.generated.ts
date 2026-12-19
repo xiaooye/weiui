@@ -1504,6 +1504,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {
           disabled: "data-disabled",
           shortcut: "data-shortcut",
@@ -1518,6 +1519,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuCheckboxItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {
           disabled: "data-disabled",
           shortcut: "data-shortcut",
@@ -1534,6 +1536,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuRadioItem",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {
           disabled: "data-disabled",
           shortcut: "data-shortcut",
@@ -1549,6 +1552,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
       group: {
         name: "MenuGroup",
         tag: "div",
+        parent: "content",
         props: {},
         inner: [
           {
@@ -1560,6 +1564,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuLabel",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {},
         inner: [
           {
@@ -1571,6 +1576,7 @@ export const anatomies: Readonly<Record<string, Anatomy>> = {
         name: "MenuSeparator",
         tag: "div",
         parent: "content",
+        via: ["group"],
         props: {},
       },
     },

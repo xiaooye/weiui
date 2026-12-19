@@ -406,3 +406,9 @@ GenUI 文档里没有放名称和主题的地方：`data` 是节点绑定的值�
 - 复核（我自己跑，按受影响的范围）：Biome `Checked 3147 files`、无 `Found`；豁免 25；文档站类型检查 0 错；整仓构建 15 项成功；经 `playwright-guard` 在三个浏览器上跑布局、拖动、无障碍、纯键盘搭建四个文件，225 条全过（4.7 分钟）。没跑：其余六个端到端文件（子代理在 Chromium 上跑过）、包的测试（这一步没改包）。
 - 文档站单元测试 432 条：我跑了两遍整套，第一遍 4 条失败、第二遍 1 条超时，失败的单独重跑都过。超时的是 `changes-panel.test.tsx` 的“names a node whose layout changed”：它挂载整个工作台，单独跑 1.6 秒，机器负载 76% 时超过 5 秒上限。不是这一步改的，但离上限太近，是个脆弱点，待处理（让它不必挂载整个工作台，而不是调大上限）。
 - 子代理另报一次未复现的页面错误：开发模式下“CommandPalette 代码块加载失败”，只出现一次，没查。
+
+### 合并主会话的临时目录、`onSubmit` 可选、`via`（2026-12-19）
+
+- 合入 `7e05c5a2`（读发布包的检查用按工作树区分的临时目录，本工作树是 `…-73ddeff3`）、`f6e254f4`（`PromptInput.onSubmit` 可选；Elements 只写标记也画出来，新增 `prompt-submit` 事件；Vue / Svelte 的回调属性调用时读当前值）、`6d7ebee7`（规范加 `via`：可以夹在部件与它的 parent 之间的可选包裹部件；Menu 的 group 的 parent 改为 content）。无冲突。引擎的 `anatomy.generated.ts` / `markup.generated.ts` 重新生成。`bindings.ts` 按 parent 把相邻部件归进设计里没有节点的那层部件：只读 parent，不把 `via` 当必经祖先，核对后不用改。
+- 合并后跑了的：整仓构建 15 项；接口、包内容（146 个子路径）、规范、生成物、边界、体积（157 项）通过，基线无变化；**`check:fixtures` 第一次全绿**（9 份设计 × 4 端）；Biome `Checked 3152 files`、无 `Found`；豁免 25；GenUI 345、引擎 834、MCP 210、CLI 55 条测试通过；五处类型检查 0 错。没跑：浏览器测试、组件包与 Core 自己的测试。
+- **合并带来 1 条红**（主会话那边的，已报它修，本分支没改）：文档站 `scripts/__tests__/build-static-endpoints.test.ts` 的“schema.json accepts every component specification”——`apps/docs/scripts/build-static-endpoints.ts` 给部件写的 JSON schema 没有 `via`，站点发给智能体的 `schema.json` 因此拒绝自己的规范（Menu 3 处、CommandPalette 1 处、Sidebar 1 处）。文档站其余 431 条通过。

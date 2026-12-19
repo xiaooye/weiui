@@ -48,9 +48,10 @@ export interface PromptInputOptions extends AiControllerOptions {
   /**
    * Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the
    * send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`,
-   * the text comes back into a textarea that is still empty. Anything else is a send.
+   * the text comes back into a textarea that is still empty. Anything else is a send, and so is
+   * no `onSubmit` at all: a send that is done at once, as a form without a handler is.
    */
-  onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
+  onSubmit?: (value: string, details: PromptSubmitDetails) => unknown;
   /** The Stop button was pressed while a response streams. */
   onStop?: () => void;
   /** A response is streaming: the button is Stop, and sending waits. @default false */
@@ -115,7 +116,7 @@ export interface PromptInputController extends Controller<PromptInputState> {
   getSubmitState(): PromptSubmitState;
   /**
    * Sends the text, or `value` in its place (a suggestion: the draft is then left alone). Returns
-   * whether it was handed to `onSubmit` and not vetoed.
+   * whether it was sent: handed to `onSubmit` (if any) and not vetoed.
    */
   submit(value?: string): boolean;
   stop(): void;
@@ -294,7 +295,7 @@ export function createPromptInputController(options: PromptInputOptions): Prompt
     const attachments = files();
     const sent = draft ? (attachments?.getAttachments() ?? []) : [];
     // A throw leaves the text where it was: nothing is cleared before the owner has taken it.
-    const result = options.onSubmit(value, { attachments: sent });
+    const result = options.onSubmit?.(value, { attachments: sent });
     if (result === false) return false;
     // The attachments go with the text; they stay until a pending send is known to have gone.
     if (attachments !== undefined && sent.length > 0 && live(options.clearOnSubmit ?? true)) {

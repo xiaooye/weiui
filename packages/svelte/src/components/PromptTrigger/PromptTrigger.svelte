@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/prompt-trigger.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated e22916278e23bfc0 -->
+<!-- @generated 80d511e15eb343ae -->
 <!--
 @component
 Place it around a PromptInput, with a PromptTriggerPopup inside the prompt. It renders no element of its own. `onSelect` may answer `false` to write nothing (a command that runs at once).
@@ -32,10 +32,14 @@ const binding = bindController(() =>
       onQueryChange !== undefined
         ? (kind: string, query: string) => onQueryChange?.(kind, query)
         : undefined,
-    onSelect: onSelect,
+    get onSelect() {
+      return onSelect;
+    },
     loop: () => loop,
     closedContent: "unmounted",
-    measureCaret: measureCaret,
+    get measureCaret() {
+      return measureCaret;
+    },
     strings: () => env().strings?.ai,
     locale: () => env().locale,
     announcer: env().announcer,

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/ai/prompt-input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file.
-// @generated b04f5c4120c000d7
+// @generated b9a851f545caa24b
 import type { PromptSubmitDetails } from "@weiui/core/ai";
 import type { Snippet } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
@@ -45,9 +45,10 @@ export interface PromptInputProps
   /**
    * Sends the text, with the attachments of its `attachments`. It may answer `false` to veto the
    * send: the text stays as it is. A promise is waited on: if it rejects or resolves to `false`,
-   * the text comes back into a textarea that is still empty. Anything else is a send.
+   * the text comes back into a textarea that is still empty. Anything else is a send, and so is
+   * no `onSubmit` at all: a send that is done at once, as a form without a handler is.
    */
-  onSubmit: (value: string, details: PromptSubmitDetails) => unknown;
+  onSubmit?: (value: string, details: PromptSubmitDetails) => unknown;
   /** A response is streaming: the button is Stop, and sending waits. */
   streaming?: boolean;
   /** Enter sends even while a response streams. */

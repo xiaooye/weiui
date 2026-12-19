@@ -146,6 +146,18 @@ export interface OptionPlan {
    * are the event's payload. (Added 2026-12-17.)
    */
   readonly callback?: string;
+  /**
+   * A function the consumer gives as a prop (a callback, `isDateDisabled`, `highlight`): handed
+   * over as a getter of the prop (`get onSubmit() { return props.onSubmit; }`), so the controller
+   * calls the one the prop holds when it reads it — not the one it held at creation — and finds
+   * `undefined` while none is given, as its `options.onX ? …` branches expect. (Added 2026-12-19.)
+   */
+  readonly getter?: boolean;
+  /**
+   * A callback a custom element also reports as this event (`asProp({ event })`): its `callback`
+   * is then its type, whose parameters the event's detail carries. (Added 2026-12-19.)
+   */
+  readonly event?: string;
 }
 
 /** An element node, as a plan has it: where the consumer's `class`/`style` and other attributes go. */
@@ -637,10 +649,23 @@ function planOptions(context: Context) {
           name: option.name,
           value: { $: "prop", name: option.name },
           accessor: shape.accessor !== "never",
-          // A callback the consumer must give (`onSubmit` whose answer vetoes a send): called
-          // through the prop as it is when called (added 2026-12-17).
-          ...(shape.callback && binding.required === true ? { callback: option.type } : {}),
+          // A function the consumer gives (`onSubmit`, `isDateDisabled`, `highlight`): read from
+          // the prop each time the controller reads it, so a page that swaps it after mount has
+          // the new one called, and a prop left out reads `undefined` (changed 2026-12-19).
+          ...(shape.accessor === "never" && shape.type.kinds.includes("function")
+            ? { getter: true }
+            : {}),
+          // A callback a custom element reports as an event too (added 2026-12-19).
+          ...(binding.event === undefined ? {} : { event: binding.event, callback: option.type }),
         });
+        if (binding.event !== undefined && !shape.callback)
+          problems.push(
+            `${where(context)}: option "${option.name}" is bound with an event, which only a callback takes`,
+          );
+        if (binding.event !== undefined && !/^[a-z]+(-[a-z]+)+$/.test(binding.event))
+          problems.push(
+            `${where(context)}: the event of "${option.name}" is "${binding.event}": write it in kebab case of two words or more, so that it is no native event's name (\`submit\`)`,
+          );
         break;
       }
       case "fixed":

@@ -94,6 +94,41 @@ function PromptFixture() {
   );
 }
 
+/** A prompt given no `onSubmit`: it sends as a form without a handler does. */
+function UnhandledFixture() {
+  return (
+    <AiProvider>
+      <PromptInput>
+        <PromptInputTextarea />
+        <PromptInputToolbar>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+    </AiProvider>
+  );
+}
+
+/** A prompt whose `onSubmit` the page's state picks: "first", then "second" once replaced. */
+function ReplacedHandlerFixture() {
+  const [sent, addSent] = useSent();
+  const [replaced, setReplaced] = useState(false);
+  const by = (name: string) => (text: string) => addSent(`${name}: ${text}`);
+  return (
+    <AiProvider>
+      <PromptInput onSubmit={replaced ? by("second") : by("first")}>
+        <PromptInputTextarea />
+        <PromptInputToolbar>
+          <PromptInputSubmit />
+        </PromptInputToolbar>
+      </PromptInput>
+      <button type="button" onClick={() => setReplaced(true)}>
+        Replace handler
+      </button>
+      <Sent items={sent} />
+    </AiProvider>
+  );
+}
+
 function AttachmentsFixture() {
   const [attachments, setAttachments] = useState<readonly PromptAttachment[]>([]);
   const [sent, addSent] = useSent();
@@ -210,6 +245,8 @@ const SendSuggestionsFixture = () => <SuggestionsFixture action="send" />;
 
 export const aiPromptFixtures: Record<AiPromptFixtureName, ComponentType> = {
   "ai-prompt": PromptFixture,
+  "ai-prompt-unhandled": UnhandledFixture,
+  "ai-prompt-replaced-handler": ReplacedHandlerFixture,
   "ai-prompt-attachments": AttachmentsFixture,
   "ai-prompt-trigger": TriggerFixture,
   "ai-prompt-suggestions": FillSuggestionsFixture,

@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/ai/tool-call.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9d0807da17dbe61d -->
+<!-- @generated a9ca52f30493445e -->
 <script lang="ts">
 import { createToolCallController } from "@weiui/core/ai";
 import { useConfig, useReducedMotion } from "../../binding/config.svelte.ts";
@@ -55,7 +55,9 @@ const binding = bindController(() =>
       onOpenChange?.(value);
     },
     maxChars: () => maxChars,
-    formatValue: formatValue,
+    get formatValue() {
+      return formatValue;
+    },
     closedContent: "unmounted",
     strings: () => env().strings?.ai,
     locale: () => env().locale,

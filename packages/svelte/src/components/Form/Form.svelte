@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/form.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated fdbe7c390189346e -->
+<!-- @generated 46308281a8d1dd8c -->
 <script lang="ts">
 import {
   createFormValidationController,
@@ -33,8 +33,12 @@ const binding = bindController(() =>
     nativeConstraints: () => nativeConstraints,
     firstCheck: () => firstCheck,
     values: () => values,
-    onValidSubmit: onValidSubmit,
-    onInvalidSubmit: onInvalidSubmit,
+    get onValidSubmit() {
+      return onValidSubmit;
+    },
+    get onInvalidSubmit() {
+      return onInvalidSubmit;
+    },
     strings: () => stringsOf(env, "form", formDefaults),
     locale: () => env().locale,
   }),

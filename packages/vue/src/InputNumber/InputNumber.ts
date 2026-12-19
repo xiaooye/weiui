@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/input-number.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated de4edff5c031160d
+// @generated efcccbb29eb7fd17
 import {
   announceFormValue,
   createInputNumberController,
@@ -76,7 +76,9 @@ export const InputNumber = /* @__PURE__ */ defineComponent({
         onValueChange: (value) => emit("update:modelValue", value),
         disabled: () => props.disabled,
         formatOptions: () => props.formatOptions,
-        formatValueText: props.formatValueText,
+        get formatValueText() {
+          return props.formatValueText;
+        },
         label: () =>
           (attrs["aria-label"] as string | undefined) ?? (field?.read() ? null : undefined),
         labelledBy: () => attrs["aria-labelledby"] as string | undefined,

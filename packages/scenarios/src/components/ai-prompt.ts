@@ -194,6 +194,55 @@ const promptInputScenarios = defineScenarios("PromptInput", [
       expect.focused(t, message(t), "after sending");
     },
   },
+  {
+    id: "submits-without-a-handler",
+    title:
+      "A prompt given no onSubmit renders and takes typing; Enter and Send each send at once and empty the textarea, as a form without a handler does",
+    fixture: "ai-prompt-unhandled",
+    async run(t) {
+      await focusMessage(t, "ai-prompt-unhandled");
+      expect.description(message(t), HINT);
+      await t.type("Hello");
+      expect.value(message(t), "Hello");
+      await t.press("Enter");
+      expect.value(message(t), "");
+      expect.focused(t, message(t), "after sending with Enter");
+      await t.type("Again");
+      const button = t.getByRole("button", { name: "Send message" });
+      expect.disabled(button, false);
+      await t.click(button);
+      expect.value(message(t), "");
+      expect.name(button, "Send message");
+    },
+  },
+  {
+    id: "a-replaced-handler-is-the-one-called",
+    title:
+      "An onSubmit the page replaces while the prompt stays mounted is the one a send calls, Enter or Send alike; the one it replaced is called no more",
+    fixture: "ai-prompt-replaced-handler",
+    async run(t) {
+      await focusMessage(t, "ai-prompt-replaced-handler");
+      await t.type("Before");
+      await t.press("Enter");
+      expect.equal(sent(t).join("|"), "first: Before", "what the first handler took");
+      await t.click(t.getByRole("button", { name: "Replace handler" }));
+      await t.click(message(t));
+      await t.type("After");
+      await t.press("Enter");
+      expect.equal(
+        sent(t).join("|"),
+        "first: Before|second: After",
+        "what was sent after the handler was replaced",
+      );
+      await t.type("Again");
+      await t.click(t.getByRole("button", { name: "Send message" }));
+      expect.equal(
+        sent(t).join("|"),
+        "first: Before|second: After|second: Again",
+        "what Send sent after the handler was replaced",
+      );
+    },
+  },
 ]);
 
 const attachmentsScenarios = defineScenarios("PromptAttachments", [

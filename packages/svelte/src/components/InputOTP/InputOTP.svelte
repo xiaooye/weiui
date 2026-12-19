@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-otp.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 79fe3652469bf463 -->
+<!-- @generated f9cfe9e33222d8f2 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -55,7 +55,9 @@ const binding = bindController(() =>
     pattern: () => pattern,
     groups: () => groups,
     disabled: () => disabled,
-    onComplete: onComplete,
+    get onComplete() {
+      return onComplete;
+    },
     label: () => ariaLabelAttribute ?? undefined,
     field: () => fieldContext?.controller,
     locale: () => env().locale,

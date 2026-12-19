@@ -28,6 +28,14 @@ export interface SpecPart {
    * of its own.
    */
   readonly parent?: string | null;
+  /**
+   * The parts that may sit between it and its `parent`, one of them at a time and each optional:
+   * wrappers the owner may put it in or leave out (a menu's item in a `group`, or straight in the
+   * `content`). `parent` stays the part it must be inside; the element around it is that part or
+   * one of these, and the one of these sits in `parent` itself. From `src/spec/parents.ts`;
+   * absent where nothing may come between.
+   */
+  readonly via?: readonly string[];
   /** The controller methods that give its props. */
   readonly methods: readonly string[];
   /** Whether it carries no `data-part`: props a runtime merges onto an element of another part. */

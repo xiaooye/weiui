@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input-number.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 033f51979e20638b -->
+<!-- @generated c84e99fbeb9022fb -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -62,7 +62,9 @@ const binding = bindController(() =>
     },
     disabled: () => disabled,
     formatOptions: () => formatOptions,
-    formatValueText: formatValueText,
+    get formatValueText() {
+      return formatValueText;
+    },
     label: () => ariaLabelAttribute ?? (fieldContext?.controller ? null : undefined),
     labelledBy: () => ariaLabelledbyAttribute ?? undefined,
     inputId: () => fieldContext?.controller?.getIds()?.control,

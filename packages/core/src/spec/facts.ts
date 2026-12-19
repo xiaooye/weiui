@@ -380,6 +380,7 @@ export const componentFacts: Readonly<Record<string, ComponentFacts>> = {
       "form-value",
       "form-reset",
       "disabled-is-inert",
+      "a-replaced-handler-is-the-one-called",
     ],
   },
   MultiSelect: {

@@ -16,10 +16,10 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { scratchDir } from "./scratch-dir.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const assembledDir = join(root, "packages", "ui", "dist");
@@ -143,7 +143,10 @@ const DEV_TOOLS = ["@types/react", "@types/react-dom", "esbuild"];
 export function consumer({ name, optionalPeers = true, companions = false } = {}) {
   const packages = assembledPackages();
   const [main] = packages;
-  const dir = join(tmpdir(), "weiui-consumer", name ?? (optionalPeers ? "full" : "minimal"));
+  const dir = join(
+    scratchDir("weiui-consumer", root),
+    name ?? (optionalPeers ? "full" : "minimal"),
+  );
   rmSync(dir, { recursive: true, force: true });
   const nodeModules = join(dir, "node_modules");
   mkdirSync(nodeModules, { recursive: true });
@@ -185,9 +188,12 @@ export function consumer({ name, optionalPeers = true, companions = false } = {}
   return { dir, nodeModules, packages: installedPackages, main };
 }
 
-/** Each published package's files, unpacked from its tarball once per call. */
-export function unpacked() {
-  const dir = join(tmpdir(), "weiui-unpacked");
+/**
+ * Each published package's files, unpacked from its tarball once per call. `name` is the caller's
+ * own subfolder, so two checks running at once in one worktree do not delete each other's files.
+ */
+export function unpacked(name = "default") {
+  const dir = join(scratchDir("weiui-unpacked", root), name);
   rmSync(dir, { recursive: true, force: true });
   return assembledPackages().map((pkg) => {
     const into = join(dir, pkg.name);

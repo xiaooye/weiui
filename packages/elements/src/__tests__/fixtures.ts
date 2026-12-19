@@ -429,6 +429,30 @@ const sending = (container: HTMLElement): (() => void) => {
   };
 };
 
+/**
+ * A page that hands the element `name` (`onSubmit`, `onComplete`) one of two handlers: "first",
+ * then "second" once "Replace handler" is pressed — set again as a property, the element staying
+ * up. Each call adds "<handler>: <value>" to the list `list`.
+ */
+const replacedHandler =
+  (selector: string, name: string, list: string): Wire =>
+  (container) => {
+    const element = container.querySelector(selector) as HTMLElement & Record<string, unknown>;
+    const by = (handler: string) => (value: string) => {
+      const item = document.createElement("li");
+      item.textContent = `${handler}: ${value}`;
+      container.querySelector(`[aria-label="${list}"]`)?.append(item);
+    };
+    element[name] = by("first");
+    const undo = on(container, "#replace-handler", "click", () => {
+      element[name] = by("second");
+    });
+    return () => {
+      undo();
+      element[name] = undefined;
+    };
+  };
+
 /** An attachment as the page marks it: uploading, part of the way. */
 type Attachment = PromptAttachment;
 const uploading = (each: Attachment): Attachment => ({
@@ -913,6 +937,14 @@ const written = {
     family("InputNumber", { "aria-label": "Guests", disabled: true, min: 1, max: 10, value: 3 }),
   ),
   "input-otp": fixture(harness(example("InputOTP")), formHarness),
+  "input-otp-replaced-handler": fixture(
+    [
+      family("InputOTP", { "aria-label": "PIN", length: 4, pattern: "numeric" }),
+      button("Replace handler", { id: "replace-handler" }),
+      tag("ul", { "aria-label": "Completed" }),
+    ],
+    replacedHandler("wui-input-otp", "onComplete", "Completed"),
+  ),
   "input-otp-disabled": fixture(
     family("InputOTP", {
       "aria-label": "PIN",
@@ -1340,6 +1372,18 @@ const written = {
   ),
   /* AI prompt: input, suggestions, triggers, attachments. */
   "ai-prompt": prompt(),
+  // Markup alone: no onSubmit is set, and it sends as a form without a handler does.
+  "ai-prompt-unhandled": fixture(
+    family("PromptInput", {}, part("textarea"), [], part("toolbar", {}, part("submit"))),
+  ),
+  "ai-prompt-replaced-handler": fixture(
+    [
+      family("PromptInput", {}, part("textarea"), [], part("toolbar", {}, part("submit"))),
+      button("Replace handler", { id: "replace-handler" }),
+      SENT,
+    ],
+    replacedHandler("wui-prompt-input", "onSubmit", "Sent"),
+  ),
   "ai-prompt-suggestions": prompt(example("PromptSuggestions")),
   "ai-prompt-suggestions-send": prompt(
     family("PromptSuggestions", {

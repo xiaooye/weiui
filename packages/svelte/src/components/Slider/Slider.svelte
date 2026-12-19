@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/slider.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 228cb284a2f27801 -->
+<!-- @generated a45b881135dfb94e -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -63,7 +63,9 @@ const binding = bindController(() =>
     disabled: () => disabled,
     orientation: () => orientation,
     label: () => label,
-    formatValueText: formatValueText,
+    get formatValueText() {
+      return formatValueText;
+    },
     measure: measureElement,
     direction: readDirection,
     locale: () => env().locale,

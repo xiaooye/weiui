@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/command-palette.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 395e8eade92613cd
+// @generated 8a5be29c0ba1bd84
 import {
   type CommandPaletteController,
   type CommandPaletteFilter,
@@ -109,7 +109,9 @@ export const CommandPalette = /* @__PURE__ */ defineComponent({
         items: () => props.items,
         open: () => props.open,
         onOpenChange: (value) => emit("update:open", value),
-        onSelect: props.onSelect,
+        get onSelect() {
+          return props.onSelect;
+        },
         filter: () => props.filter,
         recent: () => props.recent,
         loading: () => props.loading,

@@ -185,6 +185,118 @@ describe("what a part asks, gives and says", () => {
     expect(submit?.querySelector("svg path")).toBeNull();
     expect(submit?.querySelector("svg rect")).not.toBeNull();
   });
+
+  it("a prompt written as markup alone, with no onSubmit, is made and sends as a form does", async () => {
+    const input = mount(
+      '<wui-prompt-input><form><textarea data-part="textarea"></textarea><div data-part="toolbar"><button data-part="submit"></button></div></form></wui-prompt-input>',
+    ).querySelector("wui-prompt-input") as WuiPromptInputElement;
+    // Typed as the element declares it: it may go without one.
+    input.onSubmit = undefined;
+    await flush();
+    const textarea = input.querySelector("textarea") as HTMLTextAreaElement;
+    const submit = input.querySelector('[data-part="submit"]') as HTMLButtonElement;
+    expect(textarea.getAttribute("aria-label")).toBe("Message");
+    expect(submit.getAttribute("aria-label")).toBe("Send message");
+    expect(submit.querySelector("svg path")?.getAttribute("d")).toBe("M12 19V5");
+    const submitted = vi.fn();
+    input.addEventListener("submit", submitted);
+    const type = async (text: string) => {
+      textarea.value = text;
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    };
+    await type("Hello");
+    submit.click();
+    await flush();
+    expect(submitted).toHaveBeenCalledTimes(1);
+    expect(submitted.mock.calls[0]?.[0].defaultPrevented).toBe(true);
+    expect(textarea.value).toBe("");
+    await type("Again");
+    textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await flush();
+    expect(textarea.value).toBe("");
+  });
+
+  /** A prompt of markup alone, and how a person types into it. */
+  const markupPrompt = () => {
+    const input = mount(
+      '<wui-prompt-input><form><textarea data-part="textarea"></textarea><div data-part="toolbar"><button data-part="submit"></button></div></form></wui-prompt-input>',
+    ).querySelector("wui-prompt-input") as WuiPromptInputElement;
+    const textarea = input.querySelector("textarea") as HTMLTextAreaElement;
+    const submit = input.querySelector('[data-part="submit"]') as HTMLButtonElement;
+    const type = async (text: string) => {
+      textarea.value = text;
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+      await flush();
+    };
+    const enter = async () => {
+      textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await flush();
+    };
+    return { input, textarea, submit, type, enter };
+  };
+
+  it("a prompt of markup alone tells its listener each send as prompt-submit, once, by Send and by Enter", async () => {
+    const { input, textarea, submit, type, enter } = markupPrompt();
+    await flush();
+    const sent: { value: string; attachments: unknown; text: string }[] = [];
+    // On the page, not the element: the event bubbles.
+    const listener = (event: Event) => {
+      const { value, attachments } = (event as CustomEvent).detail;
+      // What the textarea holds as it is dispatched: the text, not yet emptied.
+      sent.push({ value, attachments, text: textarea.value });
+    };
+    document.addEventListener("prompt-submit", listener);
+    try {
+      await type("Hello");
+      submit.click();
+      await flush();
+      expect(sent).toEqual([{ value: "Hello", attachments: [], text: "Hello" }]);
+      expect(textarea.value).toBe("");
+      await type("Again");
+      await enter();
+      expect(sent.map((each) => each.value)).toEqual(["Hello", "Again"]);
+      expect(textarea.value).toBe("");
+      // Nothing to send: nothing told.
+      await type("   ");
+      await enter();
+      expect(sent).toHaveLength(2);
+    } finally {
+      document.removeEventListener("prompt-submit", listener);
+    }
+    expect(input.onSubmit).toBeUndefined();
+  });
+
+  it("a prompt given onSubmit calls it and tells prompt-submit too; the callback's answer still counts", async () => {
+    const { input, textarea, submit, type, enter } = markupPrompt();
+    const order: string[] = [];
+    let answer: unknown;
+    input.onSubmit = (value) => {
+      order.push(`callback ${value}`);
+      return answer;
+    };
+    input.addEventListener("prompt-submit", (event) =>
+      order.push(`event ${(event as CustomEvent<{ value: string }>).detail.value}`),
+    );
+    await flush();
+    await type("Hello");
+    await enter();
+    expect(order).toEqual(["event Hello", "callback Hello"]);
+    expect(textarea.value).toBe("");
+    // A veto keeps the text, as without the event.
+    answer = false;
+    await type("Kept");
+    submit.click();
+    await flush();
+    expect(order.slice(2)).toEqual(["event Kept", "callback Kept"]);
+    expect(textarea.value).toBe("Kept");
+    // A promise is waited on: one that resolves to false brings the text back.
+    answer = Promise.resolve(false);
+    await enter();
+    expect(order.slice(4)).toEqual(["event Kept", "callback Kept"]);
+    await flush();
+    expect(textarea.value).toBe("Kept");
+  });
 });
 
 describe("nested elements", () => {
