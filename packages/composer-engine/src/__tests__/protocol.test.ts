@@ -486,12 +486,6 @@ describe("malformed commands", () => {
     ["text without a string", { type: "text", id: "title", value: 5 }, "commands.0.value", false],
     ["prop without key", { type: "prop", id: "title" }, "commands.0.key", false],
     [
-      "prop with an object value",
-      { type: "prop", id: "title", key: "x", value: { a: { b: 1 } } },
-      "commands.0.value",
-      false,
-    ],
-    [
       "insert without component",
       { type: "insert", at: at("root", 0) },
       "commands.0.component",
@@ -725,13 +719,61 @@ describe("rows a command writes (a chart's or a table's data)", () => {
     expect(props(loaded.editor, "g").data).toEqual(ROWS);
   });
 
-  it("refuses a row that is not flat before anything is applied", () => {
-    const result = refused(withTable(), [prop("data", [{ name: { first: "Ada" } }])]);
-    expect(result.issues[0]).toMatchObject({ code: "invalid-command", path: "commands.0.value" });
+  it("refuses a row that is not flat before anything is applied, at the row and the key", () => {
+    const state = withTable();
+    const result = refused(state, [prop("data", [{ name: { first: "Ada" } }])]);
+    expect(result.revision).toBe(revisionOf(state.doc));
+    expect(result.issues).toEqual([
+      {
+        code: "invalid-prop",
+        path: "nodes.t.props.data.0.name",
+        message: 'Row 1: "name" holds an object: a record is flat.',
+        hint: 'Give "name" text, a number, true or false, or null.',
+        severity: "error",
+        nodeId: "t",
+        found: "object",
+        command: 0,
+      },
+    ]);
     expect(
       refused(start(), [insert("DataTable", at("root", 0), "t", { props: { data: [[1, 2]] } })])
         .issues[0],
     ).toMatchObject({ code: "invalid-command", path: "commands.0.props" });
+  });
+
+  it("says where a value of no shape a prop holds goes wrong, and what it holds there", () => {
+    const first = (value: unknown, key = "data") =>
+      refused(withTable(), [{ type: "select", id: "root" }, prop(key, value)]).issues[0];
+    // The later row, the key in it: a list in a cell, and the batch's position of the command.
+    expect(first([ROWS[0], { name: "Lin", tags: ["a"] }])).toMatchObject({
+      code: "invalid-prop",
+      path: "nodes.t.props.data.1.tags",
+      message: 'Row 2: "tags" holds a list: a record is flat.',
+      found: "list",
+      command: 1,
+    });
+    // An item that is no row among rows, and one no list of plain values takes.
+    expect(first([ROWS[0], "Lin"])).toMatchObject({
+      path: "nodes.t.props.data.1",
+      message: "Item 2 is text among rows: a list holds rows or plain values, not both.",
+      found: "text",
+    });
+    expect(first([1, [2]], "pageSizeOptions")).toMatchObject({
+      path: "nodes.t.props.pageSizeOptions.1",
+      message: "Item 2 is a list: a list holds text, numbers, true or false, or rows.",
+      found: "list",
+    });
+    // The value itself: a row not in a list, a range not of two texts, null.
+    expect(first({ name: "Ada" })).toMatchObject({
+      path: "nodes.t.props.data",
+      found: "object",
+      hint: "Put rows in a list: [{ … }].",
+    });
+    expect(first({ start: 1, end: 2 }, "caption")).toMatchObject({
+      path: "nodes.t.props.caption",
+      message: "A range is { start, end }, both dates written as text.",
+    });
+    expect(first(null)).toMatchObject({ path: "nodes.t.props.data", found: "null" });
   });
 
   it("checks them against the field's type in the catalog", () => {

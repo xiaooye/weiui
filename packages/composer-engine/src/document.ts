@@ -121,7 +121,10 @@ export const ROW_LIMITS = {
   chars: rules.limits.maxDataChars,
 } as const;
 
-/** Why a list of rows is more than a design holds, or has a key it may not. */
+/**
+ * Why a list of rows is more than a design holds, or has a key it may not. How each message
+ * begins tells `explain` (issues.ts) which limit it is: keep them as they are.
+ */
 function rowProblem(rows: readonly Row[], at: string, nodeId: string): Issue | undefined {
   const issue = (code: Issue["code"], path: string, message: string, hint: string): Issue => ({
     code,
@@ -243,6 +246,11 @@ export type Issue = Omit<GenError, "code"> & {
   readonly allowed?: readonly (string | number)[];
   /** The position, in a batch, of the command that caused it. */
   readonly command?: number;
+  /**
+   * What a value no prop holds has at `path` (a row's key holding an object): set on a command's
+   * value refused for its shape, before the catalog reads it.
+   */
+  readonly found?: "object" | "list" | "null" | "text" | "number" | "boolean";
 };
 export class DocumentError extends Error {
   readonly issues: readonly Issue[];

@@ -92,6 +92,101 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 /** What a prop's value may be written as (`isValue`), for a refusal. */
 const VALUES =
   "booleans, strings, numbers, lists of them, lists of rows (objects of them and null) and a range { start, end }";
+type Found = NonNullable<Issue["found"]>;
+const foundIn = (value: unknown): Found =>
+  value === null || value === undefined
+    ? "null"
+    : Array.isArray(value)
+      ? "list"
+      : typeof value === "string"
+        ? "text"
+        : typeof value === "number"
+          ? "number"
+          : typeof value === "boolean"
+            ? "boolean"
+            : "object";
+const FOUND_WORDS: { readonly [found in Found]: string } = {
+  object: "an object",
+  list: "a list",
+  null: "null",
+  text: "text",
+  number: "a number",
+  boolean: "a boolean",
+};
+const isScalar = (value: unknown) =>
+  typeof value === "boolean" || typeof value === "string" || Number.isFinite(value);
+/**
+ * Why `value` is no value of a prop (`isValue` says it is not), at the place in it that is wrong:
+ * `at` goes on from the prop's path, to an item (`.1`) or a row's key (`.0.name`), as the catalog's
+ * own paths into rows do (`nodes.<id>.props.data.0`). Rows are counted from 1 in the words.
+ */
+function misshapen(value: unknown): { at: string; found: Found; message: string; hint: string } {
+  if (Array.isArray(value)) {
+    const rows = value.some(isRecord);
+    for (const [index, item] of value.entries()) {
+      if (rows && isRecord(item)) {
+        const bad = Object.entries(item).find(([, cell]) => cell !== null && !isScalar(cell));
+        if (!bad) continue;
+        const key = bad[0].slice(0, 40);
+        const found = foundIn(bad[1]);
+        return {
+          at: `.${index}.${key}`,
+          found,
+          message: `Row ${index + 1}: "${key}" holds ${FOUND_WORDS[found]}: a record is flat.`,
+          hint: `Give "${key}" text, a number, true or false, or null.`,
+        };
+      }
+      if (!rows && isScalar(item)) continue;
+      const found = foundIn(item);
+      return rows
+        ? {
+            at: `.${index}`,
+            found,
+            message: `Item ${index + 1} is ${FOUND_WORDS[found]} among rows: a list holds rows or plain values, not both.`,
+            hint: "Make every item a row { key: value }.",
+          }
+        : {
+            at: `.${index}`,
+            found,
+            message: `Item ${index + 1} is ${FOUND_WORDS[found]}: a list holds text, numbers, true or false, or rows.`,
+            hint: "Write it as one of them.",
+          };
+    }
+  }
+  const found = foundIn(value);
+  if (isRecord(value) && ("start" in value || "end" in value))
+    return {
+      at: "",
+      found,
+      message: "A range is { start, end }, both dates written as text.",
+      hint: 'Write { "start": "2026-01-01", "end": "2026-01-31" }.',
+    };
+  return {
+    at: "",
+    found,
+    message: `The value is ${FOUND_WORDS[found]}: a prop holds ${VALUES}.`,
+    hint: isRecord(value)
+      ? "Put rows in a list: [{ … }]."
+      : "Leave value out to go back to the default.",
+  };
+}
+/**
+ * A `prop` command whose value no prop holds: the prop's own issue, at the document's path into it,
+ * as the catalog would give it (`apply` leaves that path as it is).
+ */
+function refusedValue(raw: Readonly<Record<string, unknown>>): Issue {
+  const id = String(raw.id);
+  const { at, found, message, hint } = misshapen(raw.value);
+  return {
+    code: "invalid-prop",
+    path: `nodes.${id}.props.${String(raw.key)}${at}`,
+    message,
+    hint,
+    severity: "error",
+    nodeId: id,
+    found,
+  };
+}
 const NODE_KEYS = ["id", "component", "props", "children", "slot", "layout"];
 const TYPES = [
   "insert",
@@ -212,13 +307,7 @@ function readCommand(raw: unknown): Command | Issue {
       (typeof raw.key === "string"
         ? undefined
         : failure("key", "key is a field's name.", "Give one of the component's fields.")) ??
-      (raw.value === undefined || isValue(raw.value)
-        ? undefined
-        : failure(
-            "value",
-            `value is JSON of the field's type: ${VALUES}.`,
-            "Leave value out to go back to the default.",
-          ));
+      (raw.value === undefined || isValue(raw.value) ? undefined : refusedValue(raw));
   else if (type === "graft") {
     const { nodes } = raw;
     const bad = Array.isArray(nodes)
@@ -315,7 +404,11 @@ export function apply(
       command: index,
     });
     const command = readCommand(raw);
-    if ("code" in command) return refused([at(command)]);
+    // A value of no shape a prop holds is the prop's issue: its path is the document's own.
+    if ("code" in command)
+      return refused([
+        command.code === "invalid-command" ? at(command) : { ...command, command: index },
+      ]);
     if ((command.type === "undo" || command.type === "redo") && commands.length > 1)
       return refused([
         at(failure("type", `${command.type} is not part of a batch.`, "Send it alone.")),

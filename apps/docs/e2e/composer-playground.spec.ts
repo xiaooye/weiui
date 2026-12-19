@@ -100,8 +100,8 @@ test("a property changes the canvas and the code of every runtime", async ({ sce
   let last = "";
   for (const runtime of RUNTIMES) {
     await scene.runtime(runtime);
-    await expect.poll(() => scene.code.innerText(), SHORT).not.toBe(last);
-    last = await scene.code.innerText();
+    await expect.poll(() => scene.code.inputValue(), SHORT).not.toBe(last);
+    last = await scene.code.inputValue();
     expect(last).toContain(`"${PACKAGE}/${runtime.toLowerCase()}`);
     expect(last).toContain("Press me now");
   }

@@ -431,4 +431,41 @@ test.describe("in Chinese", () => {
     expect(text).not.toContain("Sign in");
     expect(text).not.toContain("Remember me");
   });
+
+  test("a refused document is said in Chinese, with the path of what is wrong", async ({
+    scene,
+    page,
+  }) => {
+    await scene.openCopy(LINKED, "/zh/composer");
+    const shown = await scene.designText();
+    const mode = (name: string) => scene.bar.getByRole("button", { name, exact: true });
+    await mode("JSON").click(SHORT);
+    const json = page.locator("#wc-json");
+    const doc = JSON.parse(await json.inputValue(SHORT)) as Design;
+    await json.fill(
+      JSON.stringify({
+        ...doc,
+        nodes: [
+          ...doc.nodes.map((node) =>
+            node.id === "root" ? { ...node, children: ["title", "go", "nope"] } : node,
+          ),
+          { id: "nope", component: "NoSuchComponent" },
+        ],
+      }),
+    );
+    await page.getByRole("button", { name: "应用 JSON", exact: true }).click(SHORT);
+    const refused = page.locator("#wc-refused[role=alert]");
+    await expect(refused).toContainText("文档被拒绝，画布未改动。", SHORT);
+    const issue = refused.locator("li").first();
+    await expect(issue.locator("code")).toHaveText("nodes.nope.component", SHORT);
+    expect(squash(await issue.innerText())).toBe(
+      'nodes.nope.component 节点 "nope" 的组件不在目录里。 换成目录里的组件。',
+    );
+    await expect(json).toHaveAttribute("aria-describedby", "wc-refused");
+
+    // The canvas is as it was.
+    await mode("设计").click(SHORT);
+    await expect(scene.stage).toBeVisible(SHORT);
+    expect(await scene.designText()).toBe(shown);
+  });
 });

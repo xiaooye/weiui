@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createDocument, type Issue, importJson } from "../document.js";
+import { createDocument, type Issue, importJson, ROW_LIMITS } from "../document.js";
 import { openEditor } from "../editor.js";
 import { exportIssues } from "../export.js";
 import { explain, issueCodes } from "../issues.js";
@@ -107,7 +107,13 @@ describe("explain", () => {
     );
     found.push(...exportIssues(renderPlan(chart), "vue"));
     expect(new Set(found.map((issue) => issue.code))).toEqual(
-      new Set(["invalid-command", "stale-revision", "missing-root", "not-in-runtime"]),
+      new Set([
+        "invalid-command",
+        "invalid-prop",
+        "stale-revision",
+        "missing-root",
+        "not-in-runtime",
+      ]),
     );
     for (const issue of found) {
       const zh = explain(issue, "zh");
@@ -115,5 +121,58 @@ describe("explain", () => {
       expect(zh.hint, issue.hint).toMatch(HAN);
       expect(zh.path).toBe(issue.path);
     }
+  });
+
+  it("says in Chinese which row and key of a prop's rows is wrong, and the limit it is past", () => {
+    const table = openEditor({
+      ...createDocument("en", "blank"),
+      nodes: [
+        { id: "root", component: "Stack", children: ["t"] },
+        {
+          id: "t",
+          component: "DataTable",
+          props: { columns: [{ accessorKey: "name", header: "Name" }], data: [{ name: "Ada" }] },
+        },
+      ],
+    });
+    const zh = (value: unknown) => {
+      const result = apply(table, [{ type: "prop", id: "t", key: "data", value }]);
+      if (result.ok) throw new Error("Applied");
+      const issue = result.issues[0] as Issue;
+      return { ...explain(issue, "zh"), english: issue.message };
+    };
+    const nested = zh([{ name: { first: "Grace" } }]);
+    expect(nested).toMatchObject({ code: "invalid-prop", path: "nodes.t.props.data.0.name" });
+    expect(nested.message).toBe(
+      '节点 "t" 的属性 data 第 1 行的 name 放了对象：一行是扁平的，每个键的值只能是文字、数字、布尔值或 null。',
+    );
+    expect(nested.hint).toBe("把 name 改成文字、数字、布尔值或 null。");
+    expect(zh([{ name: "Ada" }, "Lin"]).message).toContain("属性 data 第 2 项是文字");
+    expect(zh({ name: "Ada" }).hint).toBe("行数据要放进列表：[{ … }]。");
+
+    const wide = Object.fromEntries(
+      Array.from({ length: ROW_LIMITS.keys + 1 }, (_, index) => [`k${index}`, index]),
+    );
+    const keys = zh([{ name: "Ada" }, wide]);
+    expect(keys.english).toBe(
+      `A row has ${ROW_LIMITS.keys + 1} keys: more than ${ROW_LIMITS.keys}.`,
+    );
+    expect(keys.message).toBe(`节点 "t" 的属性 data 第 2 行的键超过 ${ROW_LIMITS.keys} 个。`);
+    const long = zh([{ ["k".repeat(ROW_LIMITS.keyLength + 1)]: 1 }]);
+    expect(long.english).toMatch(/^A key of /);
+    expect(long.message).toBe(
+      `节点 "t" 的属性 data 第 1 行有一个以 ${"k".repeat(40)} 开头的键名超过 ${ROW_LIMITS.keyLength} 个字符。`,
+    );
+    const unsafe = zh(JSON.parse('[{ "name": "Ada" }, { "constructor": 1 }]'));
+    expect(unsafe.message).toContain("第 2 行用了不允许的键名 constructor");
+    const row = { name: "y".repeat(1000) };
+    const large = zh(Array.from({ length: Math.ceil(ROW_LIMITS.chars / 1000) + 1 }, () => row));
+    expect(large.english).toMatch(/^The rows are /);
+    expect(large.message).toBe(
+      `节点 "t" 的属性 data 的行数据写成 JSON 超过 ${ROW_LIMITS.chars} 个字符。`,
+    );
+    // The catalog's own issue in a row is placed at the row too.
+    const text = zh([{ name: "y".repeat(5000) }, { name: 1 }]);
+    expect(text.message).toMatch(/^节点 "t" 的属性 data 第 \d 行/);
   });
 });

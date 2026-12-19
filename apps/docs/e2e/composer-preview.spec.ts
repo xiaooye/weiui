@@ -268,8 +268,8 @@ test.describe("Code", () => {
       await scene.runtime(runtime);
       const key = runtime.toLowerCase();
       // Switching the runtime changes the code.
-      await expect.poll(() => scene.code.innerText(), SHORT).not.toBe(last);
-      const code = await scene.code.innerText();
+      await expect.poll(() => scene.code.inputValue(), SHORT).not.toBe(last);
+      const code = await scene.code.inputValue();
       last = code;
       expect(code, `${runtime} imports ${PACKAGE}/${key}`).toContain(`"${PACKAGE}/${key}`);
       for (const other of RUNTIMES.filter((each) => each !== runtime))

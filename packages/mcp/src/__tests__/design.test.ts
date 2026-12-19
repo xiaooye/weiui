@@ -251,9 +251,13 @@ describe("design tools with files", () => {
       commands: [{ type: "prop", id: "t", key: "data", value: [{ name: { first: "Ada" } }] }],
     });
     expect(nested.answer.ok).toBe(false);
+    // Where in the rows, and what is there: the row and the key, as the catalog's paths go.
     expect(nested.answer.issues?.[0]).toMatchObject({
-      code: "invalid-command",
-      path: "commands.0.value",
+      code: "invalid-prop",
+      path: "nodes.t.props.data.0.name",
+      message: 'Row 1: "name" holds an object: a record is flat.',
+      found: "object",
+      command: 0,
     });
   });
 

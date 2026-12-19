@@ -129,8 +129,8 @@ describe("the inspector's rows field", () => {
     await user.click(screen.getByRole("button", { name: "应用 data" }));
     expect(commit).toHaveBeenCalledTimes(1);
     const alert = screen.getByRole("alert");
-    expect(alert).toHaveTextContent("值的形状不对");
+    expect(alert).toHaveTextContent('节点 "t" 的属性 data 第 1 行的 name 放了对象');
     expect(alert).not.toHaveAttribute("lang");
-    expect(data).toHaveAccessibleDescription(/值的形状不对/);
+    expect(data).toHaveAccessibleDescription(/第 1 行的 name 放了对象/);
   });
 });

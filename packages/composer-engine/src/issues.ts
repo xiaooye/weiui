@@ -1,4 +1,4 @@
-import type { Issue, Language } from "./document.js";
+import { type Issue, type Language, ROW_LIMITS } from "./document.js";
 
 /*
  * An issue in the language of the person reading it. The engine writes each issue in English,
@@ -14,6 +14,14 @@ interface Facts {
   readonly layout?: string;
   /** The command's own field the issue is about (`key`, `at`), for a command's issue. */
   readonly field?: string;
+  /** In a prop's list (`props.data.1`): the item, counted from 1, as a person counts rows. */
+  readonly row?: number;
+  /** In that row (`props.data.1.name`): the key. */
+  readonly cell?: string;
+  /** What the value holds there that it may not (a command's value refused for its shape). */
+  readonly found?: Issue["found"];
+  /** Which of `ROW_LIMITS` a list of rows is past. */
+  readonly limit?: keyof typeof ROW_LIMITS;
 }
 type Words = (facts: Facts) => readonly [message: string, hint: string];
 
@@ -30,13 +38,30 @@ function factsOf(issue: Issue): Facts {
   const node = issue.nodeId ?? named;
   const prop = after("props");
   const layout = after("layout");
+  const inside = prop === undefined ? [] : own.slice(own.indexOf("props") + 2);
+  const row = /^\d+$/.test(inside[0] ?? "") ? Number(inside[0]) + 1 : undefined;
+  const cell = row === undefined ? undefined : inside.slice(1).join(".") || undefined;
+  const limit = LIMIT_WORDS.find(([, words]) => issue.message.startsWith(words))?.[0];
   return {
     ...(node === undefined ? {} : { node }),
     ...(prop === undefined ? {} : { prop }),
     ...(layout === undefined ? {} : { layout }),
     ...(command && own[0] !== undefined ? { field: own[0] } : {}),
+    ...(row === undefined ? {} : { row }),
+    ...(cell === undefined ? {} : { cell }),
+    ...(issue.found === undefined ? {} : { found: issue.found }),
+    ...(limit === undefined || prop === undefined ? {} : { limit }),
   };
 }
+/**
+ * How the engine's English begins for each limit of `ROW_LIMITS` a list of rows is past
+ * (`rowProblem` in document.ts): the code and the path are those of other issues too.
+ */
+const LIMIT_WORDS: readonly (readonly [keyof typeof ROW_LIMITS, string])[] = [
+  ["keys", "A row has "],
+  ["keyLength", "A key of "],
+  ["chars", "The rows are "],
+];
 
 /** The node, as the subject of a sentence. */
 const it = ({ node }: Facts) => (node === undefined ? "这个节点" : `节点 "${node}" `);
@@ -45,6 +70,36 @@ const its = ({ node }: Facts) => (node === undefined ? "" : `节点 "${node}" �
 /** The prop, as the subject of a sentence: its name as written. */
 const propOf = (facts: Facts) =>
   facts.prop === undefined ? `${its(facts)}属性` : `${its(facts)}属性 ${facts.prop} `;
+/** The prop, down to the row and the key in it the issue is about. */
+const placeOf = (facts: Facts) =>
+  facts.row === undefined
+    ? propOf(facts)
+    : `${propOf(facts)}第 ${facts.row} 行${facts.cell === undefined ? "" : `的 ${facts.cell} `}`;
+const FOUND: { readonly [found in NonNullable<Issue["found"]>]: string } = {
+  object: "对象",
+  list: "列表",
+  null: "null",
+  text: "文字",
+  number: "数字",
+  boolean: "布尔值",
+};
+/** A prop's value of no shape a prop holds, where it is wrong and what it holds there. */
+const misshapen = (facts: Facts, found: NonNullable<Issue["found"]>): ReturnType<Words> => {
+  if (facts.cell !== undefined)
+    return [
+      `${propOf(facts)}第 ${facts.row} 行的 ${facts.cell} 放了${FOUND[found]}：一行是扁平的，每个键的值只能是文字、数字、布尔值或 null。`,
+      `把 ${facts.cell} 改成文字、数字、布尔值或 null。`,
+    ];
+  if (facts.row !== undefined)
+    return [
+      `${propOf(facts)}第 ${facts.row} 项是${FOUND[found]}：列表里要么全是行（对象），要么全是文字、数字、布尔值。`,
+      "把它改成和其他项一样的形状。",
+    ];
+  return [
+    `${propOf(facts)}的值是${FOUND[found]}，不是属性能放的值：只能是布尔值、文字、数字、它们的列表、行（对象）的列表，或日期范围 { start, end }。`,
+    found === "object" ? "行数据要放进列表：[{ … }]。" : "按属性的类型写 JSON；不写值即恢复默认。",
+  ];
+};
 
 /** A command's issue, by the field of the command it is about. */
 const commandWords: Words = (facts) => {
@@ -98,10 +153,15 @@ const ZH: { readonly [code in Issue["code"]]: Words } = {
   "duplicate-id": (facts) => [`${its(facts)} id 用了不止一次。`, "每个节点用不同的 id。"],
   "unknown-component": (facts) => [`${its(facts)}组件不在目录里。`, "换成目录里的组件。"],
   "unknown-prop": (facts) => [`${propOf(facts)}不存在。`, "去掉它，或换成该组件的属性。"],
-  "invalid-prop": (facts) => [
-    `${propOf(facts)}的值不合要求。`,
-    "按该属性的类型和范围填写，或清空以恢复默认。",
-  ],
+  "invalid-prop": (facts) =>
+    facts.found !== undefined
+      ? misshapen(facts, facts.found)
+      : facts.limit === "keys"
+        ? [
+            `${placeOf(facts)}的键超过 ${ROW_LIMITS.keys} 个。`,
+            `一行最多 ${ROW_LIMITS.keys} 个键：只留它的列要显示的。`,
+          ]
+        : [`${placeOf(facts)}的值不合要求。`, "按该属性的类型和范围填写，或清空以恢复默认。"],
   "missing-prop": (facts) => [`缺少必填的${propOf(facts).trimEnd()}。`, "给它一个值。"],
   "invalid-children": (facts) => [
     `${its(facts)}内容不合要求：它放的子节点或文字不对。`,
@@ -120,12 +180,28 @@ const ZH: { readonly [code in Issue["code"]]: Words } = {
   "too-many-nodes": () => ["节点太多。", "删掉一些节点。"],
   "too-many-children": (facts) => [`${its(facts)}子节点太多。`, "把一部分移到别的容器里。"],
   "too-deep": (facts) => [`${it(facts)}嵌套得太深。`, "减少容器的层数。"],
-  "too-long": (facts) => [
-    facts.prop === undefined ? `${its(facts)}文字太长。` : `${propOf(facts)}太长。`,
-    "缩短它；行数据只留展示设计所需的部分。",
-  ],
+  "too-long": (facts) =>
+    facts.limit === "keyLength"
+      ? [
+          `${propOf(facts)}第 ${facts.row} 行有一个以 ${facts.cell} 开头的键名超过 ${ROW_LIMITS.keyLength} 个字符。`,
+          `把这个键名缩短到 ${ROW_LIMITS.keyLength} 个字符以内。`,
+        ]
+      : facts.limit === "chars"
+        ? [
+            `${propOf(facts)}的行数据写成 JSON 超过 ${ROW_LIMITS.chars} 个字符。`,
+            "只留展示设计所需的行；其余由宿主作为数据提供。",
+          ]
+        : [
+            facts.prop === undefined ? `${its(facts)}文字太长。` : `${placeOf(facts)}太长。`,
+            "缩短它；行数据只留展示设计所需的部分。",
+          ],
   "document-too-large": () => ["文档太大。", "删掉一些内容。"],
-  "unsafe-key": (facts) => [`${propOf(facts)}用了不允许的键名。`, "换一个键名。"],
+  "unsafe-key": (facts) => [
+    facts.cell === undefined
+      ? `${propOf(facts)}用了不允许的键名。`
+      : `${propOf(facts)}第 ${facts.row} 行用了不允许的键名 ${facts.cell}：__proto__、constructor、prototype 都不能作键。`,
+    "换一个键名。",
+  ],
   "unsafe-url": (facts) => [
     `${propOf(facts)}的链接或图片地址被拒绝。`,
     "用允许的绝对地址（图片只能是 https），或去掉它。",

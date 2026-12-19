@@ -91,6 +91,7 @@ export const en = {
     jsonSyntax: "Check the JSON syntax.",
     importFailed: "The document was refused; the canvas is unchanged.",
     exportRefused: "This design cannot be exported to {runtime}",
+    codeLabel: "The design as {runtime} code",
     apply: "Apply JSON",
     copied: "Copied",
     copyFailed: "Clipboard unavailable. Download the file instead.",

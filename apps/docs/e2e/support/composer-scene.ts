@@ -325,6 +325,42 @@ export class Scene {
   }
 
   /**
+   * Presses `key` (Tab by default) from wherever focus is until `target` has it: the way a keyboard
+   * gets there, nothing focused by script (`tabTo` focuses its start first).
+   */
+  async pressTo(target: Locator, key = "Tab", limit = 200) {
+    const focused = () =>
+      target.evaluateAll((elements) =>
+        elements.some((element) => element === document.activeElement),
+      );
+    for (let step = 0; step < limit && !(await focused()); step++)
+      await this.page.keyboard.press(key);
+    expect(await focused(), `${key} × ${limit} reaches ${target}`).toBe(true);
+  }
+
+  /**
+   * The name of what the keyboard is on: the option a focused combobox points at
+   * (`aria-activedescendant`), else the focused element; its `aria-label`, else its text.
+   */
+  activeName(): Promise<string> {
+    return this.page.evaluate(() => {
+      const focused = document.activeElement;
+      const pointed = focused?.getAttribute("aria-activedescendant");
+      const active = (pointed && document.getElementById(pointed)) || focused;
+      if (!active) return "";
+      return (active.getAttribute("aria-label") ?? active.textContent ?? "")
+        .replace(/\s+/g, " ")
+        .trim();
+    });
+  }
+  /** Presses `key` (↓ by default) until what the keyboard is on is named `name` (`activeName`). */
+  async pressToName(name: string, key = "ArrowDown", limit = 80) {
+    for (let step = 0; step < limit && (await this.activeName()) !== name; step++)
+      await this.page.keyboard.press(key);
+    expect(await this.activeName()).toBe(name);
+  }
+
+  /**
    * How the focused element shows its focus: "shown" when it matches `:focus-visible` and draws an
    * outline (a layer row's ring is drawn on its inner row), else what is missing.
    */
@@ -449,7 +485,7 @@ export class Scene {
   }
   /** The Code view's code. */
   get code(): Locator {
-    return this.page.locator("pre.wc-code");
+    return this.page.locator("textarea.wc-code");
   }
 
   async undo() {

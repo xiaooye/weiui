@@ -358,6 +358,10 @@
     border: var(--wc-line);
     border-inline-start: 3px solid var(--wui-color-primary);
     border-radius: var(--wc-radius);
+    /* The panel scrolls, not its list: what a load removed is no button, and its Close button
+       always is, so a keyboard scrolls it (WCAG 2.1.1). */
+    max-block-size: 24rem;
+    overflow: auto;
   }
   .wc-changes-head {
     justify-content: space-between;
@@ -375,8 +379,6 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    max-block-size: 16rem;
-    overflow: auto;
   }
   .wc-editor .wc-change {
     display: block;
@@ -736,7 +738,7 @@
   .wc-json {
     margin-block: var(--wui-spacing-4);
   }
-  .wc-code,
+  .wc-editor textarea.wc-code,
   .wc-editor .wc-json textarea {
     font: 0.9rem / 1.6 monospace;
     padding: var(--wui-spacing-4);

@@ -73,6 +73,7 @@ export const zh: Messages = {
     jsonSyntax: "请检查 JSON 语法。",
     importFailed: "文档被拒绝，画布未改动。",
     exportRefused: "这份设计不能导出为 {runtime}",
+    codeLabel: "这份设计的 {runtime} 代码",
     apply: "应用 JSON",
     copied: "已复制",
     copyFailed: "无法复制，请下载文件",

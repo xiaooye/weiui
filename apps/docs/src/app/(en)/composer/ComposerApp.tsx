@@ -1592,9 +1592,17 @@ function Workspace({ initialLocale, entry }: { initialLocale: Language; entry: C
             />
           )}
           {mode === "code" && unexportable.length === 0 && (
-            <pre className="wc-code">
-              <code>{code}</code>
-            </pre>
+            // Read-only text, not a `pre`: it takes focus, so a keyboard scrolls it, and moves
+            // through it line by line; named by its runtime.
+            <textarea
+              className="wc-code"
+              readOnly
+              wrap="off"
+              spellCheck={false}
+              rows={Math.min(code.split("\n").length, 24)}
+              value={code}
+              aria-label={format(t.codeLabel, { runtime: targets[runtime] })}
+            />
           )}
           {mode === "code" && unexportable.length > 0 && (
             <div className="wc-refused" role="alert">
