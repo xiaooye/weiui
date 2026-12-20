@@ -669,12 +669,16 @@ function predictCache(plan, context) {
   }
 }
 
+/** Shared by the local CLI and the repository-only, read-only MCP server. */
+export function filePlan(files, context = loadContext(), { base = "HEAD", explicit = true } = {}) {
+  return planChecks(files, context, dependencyImpact(files, { base, explicit }));
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   const files = options.files ?? changedFiles(options.base);
   const context = loadContext();
-  const impact = dependencyImpact(files, { base: options.base, explicit: Boolean(options.files) });
-  const plan = planChecks(files, context, impact);
+  const plan = filePlan(files, context, { base: options.base, explicit: Boolean(options.files) });
   if (options.mode === "run" && plan.steps.some((step) => step.run && step.turbo)) {
     const graph = installedGraph();
     process.env.WEIUI_TOOLCHAIN = [

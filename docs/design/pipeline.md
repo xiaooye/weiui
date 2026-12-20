@@ -1,12 +1,20 @@
 # The check pipeline
 
-How the repository's checks are run, what they cost, and what is left to do (`SUBAGENT-PLAN.md`, group G and H-3). Every number below was measured on 2026-12-19 on the owner's Windows machine, with another worktree's `next dev` and a Playwright run going at the same time; single steps vary by a factor of up to two between runs (lint 1.2–9.3 s), so read them as orders of magnitude.
+## Querying a checkout
+
+The CLI and the local MCP server both call `filePlan` in `scripts/check-changed.mjs`. Use `node scripts/check-changed.mjs --plan --json --no-browser --files packages/mcp/src/naming-rules.ts` for the local plan. Its cache predictions are additional to selection.
+
+For a read-only development server, launch `node packages/mcp/scripts/plan.mjs --worktree .` from the WeiUI checkout over stdio. It exposes only `plan_checks`. Supply `files`, an array of up to 100 repository-relative file names. The output retains selected steps, reasons, package names, lock impact, ignored outputs, global changes and relevance to browser and documentation checks. Cache probing, browser discovery, writes and command execution are outside this tool. A lock comparison reads Git at a fixed base (HEAD). The caller cannot choose a base or a command. The launcher requires the checkout that owns the running script. With no worktree configured it explains the missing setup. Absolute paths, parent traversal and symlinks are rejected. A removed source file can still be queried.
+
+The published design server has no checkout access. See [the CI comparison and decisions](pipeline-comparison.md) for the available upstream evidence.
+
+Follow the [P0 pipeline tasks](../milestones/0.1.0/pipeline.md) before the [P1 dependency upgrade](../milestones/0.1.0/dependencies.md) for milestone 1. Follow-up work on browser focus, diagnostics, package size and CI is tracked in the [milestone task sheets](../../ROADMAP.md#里程碑一收尾). The timings below were measured on 2026-12-19 on the owner's Windows machine while another worktree ran `next dev` and Playwright. Individual timings varied substantially.
 
 ## What `pnpm check:changed` does (G-1, G-2, G-3, local part)
 
 `pnpm check:changed` answers "I changed these files: what do I run before the commit?" and runs it. `--plan --json` gives the answer without running: every step, whether it runs, which changed files reach it (or why not), and for each script step whether it would come from the cache (`cache: "hit" | "miss" | "partly hit" | "after build" | "not cached"`, with the changed inputs of a miss).
 
-- **The table** is `scripts/lib/checks.mjs`: for each of `verify`'s 21 steps, what it reads — globs, its scripts (their imports are followed), the packages whose build output it reads — with a sentence saying why. A test fails when `verify` gains a step the table does not list.
+- **Selection.** `scripts/lib/checks.mjs` tracks each step's input globs, script imports, and build dependencies. Root configuration changes select every step. Lockfile changes follow the affected importers and their dependents. Changes to root tools or shared resolution settings, unreadable graphs and unknown bases select every step. Count selected steps separately from cache hits, steps actually run, and skipped work.
 - **build, typecheck, test** run for the affected packages only, as one `turbo run` each with `--filter`. A package's task is affected when a changed file is one of its turbo inputs (read from `turbo.json`) or a task it depends on is affected — `dependsOn` is read from `turbo.json` too (`^build`, its own `build`, or `<package>#<task>`), so the plan and turbo's graph agree.
 - **Tiers.** Cheap steps (`lint`, `check:exemptions`, `check:boundaries`) run on any change; the source checks run three at a time; the checks that read build output run after the build, one at a time. The browser tests run from `scripts/browser-affected.mjs`'s plan when it is bounded; `--no-browser` leaves them out without even listing them (the listing is a Playwright run). The docs end-to-end tests are listed, not run.
 - **turbo's cache** covers build, typecheck and test: `turbo.json` declares their inputs, and per task the files it reads in other packages (`CROSS_READS` in the table; a test keeps the two in agreement).
@@ -22,7 +30,7 @@ A script step that passed on exactly the same inputs is not run again. The line 
 
 - every repository file (tracked or untracked, not ignored; never build output) its `reads` globs match, by content;
 - its `scripts` and every file they import by relative path (the closure the plan already uses);
-- the `GLOBAL` files (root `package.json`, lockfile, workspace, `.npmrc`, `turbo.json`, `tsconfig.base.json`) — dependencies and the task graph;
+- root configuration and the resolved dependencies each step uses, falling back to the entire lockfile when the graph cannot be determined,
 - for each package in `builtFrom`: when turbo never caches that build (`cache: false`, which is `@wx-dev/ui`, the tarballs), the content of every file its `outputs` name (`packages/ui/dist/**`); otherwise turbo's hash of `<package>#build`, from one `turbo run build --dry=json` after the build step (the build step has just built or restored exactly those outputs);
 - the step's own entry in the table (so a change to what it reads changes the key), a format version, the Node version, platform and architecture, and the environment variables `CI` and `WUI_*`.
 
@@ -78,7 +86,7 @@ On a clean tree (no file changed; `--files` names the file), turbo's cache warm,
 | `check:agents`                                            | not planned                                        | not planned          | 7.8 s                                                             | 0 s (hit)          |
 | **whole run**                                             | **4 min 25 s**                                     | **1 min 5 s**        | **4 min 35 s**                                                    | **41.2 s**         |
 
-What a warm second run still spends is what cannot be cached: `@wx-dev/ui`'s build (the tarballs, `cache: false`, inside `build`) and its test (inside `test`), 15–20 s each, and the three cheap steps. Between the two blueprint runs there was a third, not counted: `turbo.json` was edited while the first ran, so `check:spec` and `check:generated` were not recorded and missed once more (3 min 4 s), as they must.
+In this warm run, `@wx-dev/ui`'s build and test each took 15–20 s. The build explicitly disables caching. The three cheap steps also ran. A third run between the two blueprint measurements was excluded because an edit to `turbo.json` during the first run invalidated the inputs for `check:spec` and `check:generated`, adding 3 min 4 s.
 
 The whole plan (every step, the state of this change): **10 min 58 s** the first time, **26.8 s** the second, every cached step a hit; before this change the second run took 8 min 2 s.
 
@@ -248,9 +256,9 @@ Vitest's answer is right but is per package and almost the whole package each ti
 
 ## Not done yet
 
-- **G-0, the comparison**: how the ten reference libraries run these steps. It needs research on the web.
-- **G-0, a cold baseline**: one cold and one warm `verify` with a time per step. Needs the owner's full run.
-- **G-1, test files out of the build inputs**: a change to a package's test still rebuilds it and so re-runs the tests of every package that depends on it. Leaving `__tests__` out of `build`'s inputs needs each build checked to read no test file.
-- **`@wx-dev/ui`'s build and test are never cached** (about half a minute of every warm run that reaches them).
+- **G-0 comparison.** Five of ten library names are traceable. The remaining five require the original table.
+- **G-0, baseline.** Collect per-step timings from comparable scoped runs as cold and warm observations become available. Mark missing measurements explicitly. Keep caches intact and reserve the single owner-authorized full run for the frozen candidate.
+- **G-1.** The incremental compilers exclude files they never emit. See the P0 sheet for the affected packages and the remaining custom builds.
+- **Assembly.** The UI task runs every time. Archives with matching input and output digests can be reused.
 - **G-4, what is left**: a remote turbo cache (needs an account and a token: not wanted), retries only for registered flaky tests with a quarantine list, and everything in "CI" above that needs a first real run. **G-6** packaging: not started here. **G-5** and **H-3**: "The test runs" above, with what is left of them.
-- `check:changed` through MCP (G-2: "an agent can ask"): the `--plan --json` output is the answer; no MCP tool serves it yet.
+- **G-2.** See [Querying a checkout](#querying-a-checkout) for the local MCP tool.
