@@ -106,6 +106,19 @@ const components = componentRegistry.map((entry) => {
     parts,
     description: doc.description || element?.description,
     docs: doc.docs,
+    accessibility: doc.accessibility,
+    semantics: componentSpecs
+      .filter((spec) => plan?.component && spec.component === plan.component)
+      .flatMap((spec) =>
+        spec.parts
+          .map((part) => ({
+            controller: spec.name,
+            part: part.name,
+            roles: part.roles,
+            aria: part.attributes.map((a) => a.name).filter((a) => a.startsWith("aria-")),
+          }))
+          .filter((part) => part.roles.length || part.aria.length),
+      ),
     imports,
     element,
     snippets: doc.examples,
@@ -176,6 +189,10 @@ function emit(file: string, value: unknown) {
   );
 }
 emit("index.json", index);
+emit(
+  "brief.mjs",
+  readFileSync(new URL("./brief.mjs", import.meta.url), "utf8").replaceAll("\r\n", "\n"),
+);
 editors(index, emit);
 const refs = exportThemes(index, emit);
 atlas(index, emit, refs);

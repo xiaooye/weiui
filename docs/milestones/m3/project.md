@@ -13,4 +13,4 @@
 ## 交接记录
 
 - CTX-01　参照 [shadcn 项目上下文](https://ui.shadcn.com/docs/skills) 和 [MUI 文档发现](https://mui.com/material-ui/getting-started/mcp/)。原有 add 输出用法、describe 提供描述，缺少项目选择与可用性集合。新增命令只读取当前目录配置、包清单与本地依赖版本，不返回任意依赖值或路径。
-- CTX-02–03　[命令说明](../../../packages/cli/README.md)。以 bbcf2e0e 为基点，复用 13/15 项构建。0.1.0 三个 tarball 离线装入 m3-cli，四端对话工程识别正确。React 专属路径在其他端为空。文档站三框架冲突返回 ambiguous，显式覆盖可选 Svelte。CLI 77675 → 78571 字节。
+- CTX-02–03　[命令说明](../../../packages/cli/README.md)。以 bbcf2e0e 为基点，复用 13/15 项构建。0.1.0 三个 tarball 离线装入 m3-cli，四端对话工程识别正确。React 专属路径在其他端为空。文档站三框架冲突返回 ambiguous，显式覆盖可选 Svelte。CLI 初始包 77675 → 78571 字节，包含新 README 的最终包 78921 字节，已在 m3-release 重装复核四端输出。
