@@ -12,7 +12,7 @@
 | [x]  | PIPE-14 | PIPE-04、PIPE-05                  | G-2 查询接口                                                                                          | 本地命令与 MCP 复用同一规划结果，能按文件查原因与影响范围。MCP 只读，限定仓库内路径，不执行外部传入的命令，未提供工作树时明确说明。                                  |
 | [x]  | SAFE-01 | SPEC-06、PIPE-14                  | I-5 兼容性和四端现有护栏                                                                              | 从实际导出核对注册表、手写例外、类型与运行时可用性。复核 SSR 导入、水合、React StrictMode 和跨端差异。列不适用和证据范围，已有 2026-12-18 记录不能替代变更后的结果。 |
 | [x]  | SAFE-02 | SAFE-01                           | 代理和 Composer 的共同来源                                                                            | 从同批规格核对 JSON Schema、MCP、CLI、GenUI、Composer、WebMCP、llms.txt、迁移表。工具名、可见组件、约束、错误码与公开子路径一致，区分默认目录与按需开放。            |
-| [ ]  | SAFE-03 | SAFE-02、WCAG-01、NAME-07、LAY-07 | WCAG 证据收口                                                                                         | 逐个核对 P2 至 P4 的 16 项和此前已完成条目。保留结果、环境、范围、证据路径、缺口及宿主责任，所有声明的保证能追溯。遗漏或失效项退回源任务，不能靠降级措辞结项。       |
+| [x]  | SAFE-03 | SAFE-02、WCAG-01、NAME-07、LAY-07 | WCAG 证据收口                                                                                         | 逐个核对 P2 至 P4 的 16 项和此前已完成条目。保留结果、环境、范围、证据路径、缺口及宿主责任，所有声明的保证能追溯。遗漏或失效项退回源任务，不能靠降级措辞结项。       |
 | [ ]  | WCAG-02 | SAFE-03                           | 声明生成                                                                                              | 由已核对的对照表生成中英声明和约束摘要。分列已证实、部分支持、宿主责任与人工待核。核实条目数量、链接和首页措辞来源。最终页面实看归 DOC-08。                          |
 
 **阶段出口**　接口、语义、生成器和工具可依赖同一份输入。冻结用于生成文档的组件清单、规格、导入和样式。若有变化，标记关联证据失效。真实读屏、Safari 满载和原生文件夹同步未实际完成时单列。
@@ -26,6 +26,8 @@
 - SAFE-02　p5schema.json 用 Ajv 8.20.0 按发布的 2020-12 Schema 分别核对 Core 条目 93、注册记录 93、控制器规格 61，差异 0。p5-tools.json 核对同批 CLI（指定组装包 ui-mcp/registry）、MCP、静态索引各 93 个同名条目，llms 两份清单均无缺名。开发目录裸跑 CLI 缺本地注册表会查询线上回退，曾返回 65 条，不能用于本地候选验收。GenUI 默认 45 根、含部件 67，Composer 显式打开扩展、预览和布局后 156 个节点与校验目录完全一致。所有者和排除说明合计 93。GridItem、StackItem 的部分布局在子项表达，PromptTrigger 的触发定义未映射。MCP 源码注册 14 个工具，远程能力依配置。WebMCP 对应 search_components、get_component、get_example，另有浏览器专属 open_playground。36 个诊断均有修复文本（静态 14、运行时 22），迁移表 52 条，CLI 与 MCP 读取同一份。生产端点由 check:agents 核对。
 - SAFE-02　从公开入口过滤 17 个无效导出，Chart 使用图表子路径，AI 组件保留专用入口及样式，Elements Stepper 注册 wui-step，安装说明与 import 在序列化前按行处理。p5-examples.json 核对 363 组 CLI add 和 MCP get_example 的名称与导入路径，含 Combobox 的公开 headless 用法。此处不代替 DOC-03 的逐例编译。p5sm-size.log 的 157 项预算通过，get-example 实测 gzip 680 / 700 字节。p5sm-api.log 的 148 项入口签名不变。
 - SAFE-02 签收　7247ad65，p5-safe4.log，全差异计划 14/22，150 秒，14 项全过。生产站 2JuRfC2gkePXqRP-wAuaW，工具改动未命中浏览器。所有本机记录位于 C:/Code/weiui-m1-evidence/。
+
+- SAFE-03　[逐项复核](../../design/wcag.md#54-integration-review-safe-03)。P2–P4 的六项 G、十项 D 及原有 15 个 G 和集成样本均已回查。Chromium 159.0.8154.6，Windows。p5-audit.log 抽查 78 项，76 通过，1 项强制颜色专用证明在普通模式跳过，Editor 四处可见文字缺失。修复后 p5-modes.log 在 8 个 Chromium 项目抽查 93 项，92 通过，含此前跳过的证明与 Editor 普通模式。强制颜色暴露编辑区无边界，修复后仅该模式的样式受影响，p5-editor-final.log 1/1 通过。无新增豁免。2702c6cc，p5-editor-guard.log，19 项通过含浏览器选取计划，283 秒。范围超过浏览器矩阵一半，按约定推迟全量。无真实读屏、Safari 满载和原生文件夹同步结论。
 
 ## 独立管线项
 
