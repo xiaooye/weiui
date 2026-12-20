@@ -116,6 +116,16 @@ The tokens are published in the Design Tokens Community Group format, for design
 
 The [theme builder](/themes) on this site shows a generated theme live.
 
+## Export a wide-gamut theme
+
+From a WeiUI checkout, generate one stylesheet and separate light and dark design token files.
+
+```sh
+pnpm --dir packages/tokens run theme --brand "#155dfc" --p3 --out theme.css --dtcg theme.json
+```
+
+Load `theme.css` after the base styles. It uses sRGB by default and switches to Display P3 only on a supporting browser and display with forced colors off. Design tools can read the sRGB fallback from the DTCG `$value` and the wide-gamut color from `$extensions["com.wei-dev.weiui"].displayP3`. Omit `--p3` to keep the original OKLCH output.
+
 ## Related
 
 [Design tokens](/docs/tokens), [Colors](/docs/colors), the [CSS layer](/docs/css) and the [accessibility statement](/docs/accessibility-statement).

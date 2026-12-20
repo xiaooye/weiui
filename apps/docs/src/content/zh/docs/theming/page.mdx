@@ -126,6 +126,16 @@ DTCG 没有对应类型的值（CSS 阴影、相对颜色、`em` 长度）会保
 
 本站的[主题构建器](/themes)可以实时查看生成的主题。
 
+## 导出广色域主题
+
+在 WeiUI 源码仓库运行以下命令，生成一份包含两种色域的样式表，以及明暗两份设计令牌文件。
+
+```sh
+pnpm --dir packages/tokens run theme --brand "#155dfc" --p3 --out theme.css --dtcg theme.json
+```
+
+在基础样式后加载 `theme.css`。默认使用 sRGB。浏览器和显示设备都支持 Display P3 且未启用强制颜色时，样式表才启用广色域值。设计工具可读取 DTCG 的 `$value` 作为 sRGB 回退，或读取 `$extensions["com.wei-dev.weiui"].displayP3`。如果要沿用原有 OKLCH 输出，请省略 `--p3`。
+
 ## 相关内容
 
 [设计令牌](/docs/tokens)、[颜色](/docs/colors)、[CSS 层](/docs/css)和[无障碍声明](/docs/accessibility-statement)。

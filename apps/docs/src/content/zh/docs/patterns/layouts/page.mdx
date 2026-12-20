@@ -1,4 +1,4 @@
-import { Preview } from "../../../../../components/preview/Preview";
+import { AdaptiveSettings } from "../../../../../components/demos/AdaptiveSettings";
 
 # 常见应用布局
 
@@ -304,6 +304,20 @@ export function LoginPage() {
 - 为认证页面的 `<main>` 地标提供明确的 `aria-label`，便于屏幕阅读器用户识别页面用途。
 
 ---
+
+## 根据卡片宽度排列设置项
+
+缩放窗口，观察名称和团队何时分成两列。打开“编辑资料”后，窄屏会从底部显示编辑面板。
+
+<AdaptiveSettings />
+
+在 `CardContent` 内给 `Grid` 加上 `data-layout="settings"`。卡片内宽达到 36rem 时，每列可用约 16rem。空间不足或浏览器不支持容器查询时，字段按原顺序排成一列。请让外层布局分配卡片宽度，避免同时指定固定列数。
+
+给 `DialogContent` 加上 `data-narrow="sheet"`，视口不超过 40rem 时面板贴近底边。更宽时恢复居中。两种布局共用同一个对话框，保留标题、取消按钮和焦点管理。Elements 把这两个属性分别放在 `<wui-grid>` 和 `<dialog data-part="content">` 上。
+
+### 为桌面窗口按钮留出空间
+
+已安装的桌面应用启用[窗口控件叠加](https://developer.mozilla.org/en-US/docs/Web/API/Window_Controls_Overlay_API)后，在顶端吸附或固定的 `AppBar` 上添加 `data-window-controls=""`。系统标题栏的可用区域可以拖动，导航和操作按钮位于其下方。普通浏览器沿用原布局。固定栏需要应用为正文预留实际栏高。
 
 ## 组合你自己的布局
 
