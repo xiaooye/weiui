@@ -237,7 +237,7 @@ export const CHECKS = [
   },
   {
     name: "check:size",
-    scripts: ["scripts/check-size.mjs"],
+    scripts: ["scripts/check-size.mjs", "scripts/compare-size.mjs"],
     reads: ["scripts/baselines/size.txt", "scripts/lib/size-budgets.mjs"],
     builtFrom: [UI],
     build: true,

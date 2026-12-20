@@ -115,6 +115,8 @@ jobs:
         run: pnpm check:generated
       - name: Public API matches its snapshots
         run: pnpm check:api
+      - name: Component contracts and interaction coverage
+        run: pnpm check:contract && pnpm check:coverage
       - name: Public props and options follow the naming rules
         run: pnpm check:consistency
       - name: Entry points within their size budgets
@@ -204,11 +206,184 @@ jobs:
         run: pnpm --filter @weiui/browser-tests exec playwright install --with-deps ${{ matrix.engine }}
       # Through scripts/playwright-guard.mjs, which passes `--shard` on to Playwright.
       - name: Part ${{ matrix.shard }}/4 of every scenario, audit and matrix point in ${{ matrix.engine }}
-        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/4
+        run: pnpm --filter @weiui/browser-tests test:browser --project="${{ matrix.engine }}*" --shard=${{ matrix.shard }}/4 --reporter=list,html,blob
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_BLOB_OUTPUT_FILE: ${{ runner.temp }}/browser-blob/results-${{ matrix.engine }}-${{ matrix.shard }}.zip
+      - name: Collect each shard, including failures
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-blob-${{ matrix.engine }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/browser-blob/results-*.zip
+          if-no-files-found: error
+          retention-days: 3
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report-${{ matrix.engine }}-${{ matrix.shard }}
           path: packages/browser-tests/playwright-report
+          retention-days: 14
+
+  browser-report:
+    needs: browser
+    if: always() && !cancelled() && (github.event_name == 'push' || github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --filter @weiui/browser-tests...
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: browser-blob-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/shards
+      - name: Require all shards and merge the reports
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ${{ runner.temp }}/merged-report
+        run: |
+          for engine in chromium firefox webkit; do
+            for shard in 1 2 3 4; do
+              test -s "$RUNNER_TEMP/shards/results-$engine-$shard.zip"
+            done
+          done
+          pnpm --filter @weiui/browser-tests exec playwright merge-reports --reporter html "$RUNNER_TEMP/shards"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-all-engines
+          path: ${{ runner.temp }}/merged-report
+          if-no-files-found: error
+          retention-days: 14
+
+  size-revision:
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    name: Measure PR package sizes (${{ matrix.side }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: base
+            revision: ${{ github.event.pull_request.base.sha }}
+          - side: head
+            revision: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # The verify jobs still validate the merge result. This independent comparison measures the
+      # actual revisions with their own locks; no PR code runs in a privileged pull_request_target.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - name: Identify the revision and package layout
+        id: revision
+        env:
+          SIZE_REVISION: ${{ matrix.revision }}
+          SIZE_SIDE: ${{ matrix.side }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SIZE_REVISION"
+          mkdir -p "$RUNNER_TEMP/size"
+          printf '%s\n' "$SIZE_REVISION" > "$RUNNER_TEMP/size/revision.txt"
+          if test -f packages/ui/package.json; then
+            echo 'assembled=true' >> "$GITHUB_OUTPUT"
+          elif test "$SIZE_SIDE" = base; then
+            echo 'assembled=false' >> "$GITHUB_OUTPUT"
+            echo 'This revision predates the public assembled package.' > "$RUNNER_TEMP/size/unavailable.txt"
+          else
+            echo 'Candidate has no public assembled package.' >&2
+            exit 1
+          fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.revision.outputs.assembled == 'true'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.revision.outputs.assembled == 'true'
+        with:
+          node-version: 24.23.0
+          cache: "pnpm"
+      - name: Install the revision's dependencies
+        if: steps.revision.outputs.assembled == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Restore turbo's build cache
+        if: steps.revision.outputs.assembled == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ matrix.revision }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+      - name: Assemble the public package and its dependencies
+        if: steps.revision.outputs.assembled == 'true'
+        run: pnpm exec turbo run build --filter=@wx-dev/ui
+      - name: Read the candidate's measurement methods for both revisions
+        if: matrix.side == 'base' && steps.revision.outputs.assembled == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: .size-method
+          persist-credentials: false
+      - name: Apply the same measurements to the base build
+        if: matrix.side == 'base' && steps.revision.outputs.assembled == 'true'
+        run: |
+          cp .size-method/scripts/check-size.mjs scripts/check-size.mjs
+          cp .size-method/apps/docs/scripts/{measure-components,component-sizes,runtime-matrix}.ts apps/docs/scripts/
+          cp .size-method/packages/mcp/src/component-export.ts packages/mcp/src/component-export.ts
+          node scripts/check-size.mjs --measure-only --out "$RUNNER_TEMP/size/entries.json"
+      - name: Measure and enforce the candidate's export budgets
+        if: matrix.side == 'head' && steps.revision.outputs.assembled == 'true'
+        id: budgets
+        continue-on-error: true
+        run: node scripts/check-size.mjs --out "$RUNNER_TEMP/size/entries.json"
+      - name: Measure every assembled component import
+        if: steps.revision.outputs.assembled == 'true'
+        run: |
+          pnpm exec tsx apps/docs/scripts/measure-components.ts --out "$RUNNER_TEMP/size/components.json"
+          if test -f apps/docs/src/lib/component-sizes.jsonl; then
+            cp apps/docs/src/lib/component-sizes.jsonl "$RUNNER_TEMP/size/"
+          fi
+          test -s "$RUNNER_TEMP/size/entries.json"
+      - name: Upload the measured sizes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size-${{ matrix.side }}
+          path: ${{ runner.temp }}/size
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail the job on a size budget error
+        if: steps.budgets.outcome == 'failure'
+        run: exit 1
+
+  size-report:
+    if: always() && !cancelled() && github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    name: Compare base and head package sizes
+    needs: size-revision
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.23.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: size-*
+          path: ${{ runner.temp }}/size-revisions
+      - name: Write the PR comparison
+        run: |
+          node scripts/compare-size.mjs "$RUNNER_TEMP/size-revisions/size-base" "$RUNNER_TEMP/size-revisions/size-head" > "$RUNNER_TEMP/size-report.md"
+          cat "$RUNNER_TEMP/size-report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: size-report
+          path: ${{ runner.temp }}/size-report.md
+          if-no-files-found: error
           retention-days: 14

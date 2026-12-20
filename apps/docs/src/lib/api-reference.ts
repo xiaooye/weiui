@@ -31,6 +31,8 @@ export function runtimeExamples(name: string): [ApiRuntime, ApiExample][] {
   const found = apiReferenceData().examples[name] ?? {};
   return (["react", "vue", "svelte", "elements"] as const).flatMap((runtime) => {
     const example = found[runtime];
-    return example ? [[runtime, example] as [ApiRuntime, ApiExample]] : [];
+    if (!example) return [];
+    const code = example.preamble ? `${example.preamble}\n\n${example.code}` : example.code;
+    return [[runtime, { ...example, code }] as [ApiRuntime, ApiExample]];
   });
 }

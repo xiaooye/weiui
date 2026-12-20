@@ -50,10 +50,14 @@ function entriesOf(runtime: ApiRuntime, assembled?: string) {
 }
 
 /** Use the styled entry for docs and the direct family entry for unbundled Elements. */
-export function runtimeMatrix(assembled?: string): RuntimeMatrix {
+export function runtimeMatrix(
+  assembled?: string,
+  exportsByPath?: Map<string, Set<string>>,
+): RuntimeMatrix {
   const matrix: RuntimeMatrix = {};
   for (const runtime of runtimes) {
     const entries = entriesOf(runtime, assembled);
+    for (const entry of entries) if (entry.names) exportsByPath?.set(entry.path, entry.names);
     for (const { name, frameworks, status } of componentRegistry) {
       const value =
         runtime === "elements" ? `define${name === "Stepper" ? "Step" : name}` : reactExport(name);

@@ -88,6 +88,8 @@ export interface ApiComponent {
 
 /** The primary example of a component in one runtime, and where it was read from. */
 export interface ApiExample {
+  /** Vue script setup, kept separate from the HTML template. */
+  preamble?: string;
   code: string;
   language: string;
   /** A short, readable origin: "the Vue runtime's behavior fixture `dialog`". */

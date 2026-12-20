@@ -606,13 +606,17 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
       })),
       dependencies: [...new Set(component.dependencies.map((name) => publicPackage(name) ?? name))],
     };
-    const text = publicText(`${JSON.stringify(published, null, 2)}\n`);
+    // Compact the records shared by the site and MCP tarball. Convert each
+    // string separately so a command cannot change a neighbouring import.
+    const text = `${JSON.stringify(published, (_, value) =>
+      typeof value === "string" ? publicText(value) : value,
+    )}\n`;
     content.update(`${component.name}.json\0${text}\0`);
     writeIfChanged(join(outDir, `${component.name}.json`), text);
     indexEntries.push({
       name: component.name,
       category: component.category,
-      description: component.description,
+      description: publicText(component.description),
       url: `https://ui.wei-dev.com/registry/${component.name}.json`,
       exports: [
         ...new Set([
@@ -630,7 +634,7 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
     generatedAt: `sha256-${content.digest("hex").slice(0, 16)}`,
     version: REGISTRY_VERSION,
   };
-  writeIfChanged(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
+  writeIfChanged(join(outDir, "index.json"), `${JSON.stringify(index)}\n`);
 
   return index;
 }

@@ -9,15 +9,28 @@
 //   node scripts/check-size.mjs --write --raise   change only the budgets that are over: each such
 //                                         line gets today's size plus 5%, the rest stay as they are
 //                                         (new entry points are added, gone ones removed)
+//   node scripts/check-size.mjs --out file.json  also record the measured sizes for PR comparison
+//   node scripts/check-size.mjs --out file.json --measure-only  measure a historical revision
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { root, unpacked } from "./lib/assembled.mjs";
 import { describeChanges, raiseOver, writeAll } from "./lib/size-budgets.mjs";
 
 const budgetFile = join(root, "scripts", "baselines", "size.txt");
-const raise = process.argv.includes("--raise");
-const write = process.argv.includes("--write") || raise;
+const { values } = parseArgs({
+  options: {
+    raise: { type: "boolean" },
+    write: { type: "boolean" },
+    out: { type: "string" },
+    "measure-only": { type: "boolean" },
+  },
+});
+const raise = values.raise;
+const write = values.write || raise;
+if (values["measure-only"] && (!values.out || write))
+  throw new Error("--measure-only requires --out and cannot write budgets");
 
 /** The file an `exports` entry runs or serves: its `import`/`default` JavaScript, or a stylesheet. */
 function fileOf(entry) {
@@ -84,6 +97,7 @@ const budgets = new Map(
     .map((line) => line.split("\t"))
     .map(([label, bytes]) => [label, Number(bytes)]),
 );
+const measurementProblems = [...problems];
 for (const [label, bytes] of sizes) {
   const budget = budgets.get(label);
   if (budget === undefined)
@@ -93,6 +107,28 @@ for (const [label, bytes] of sizes) {
 }
 for (const label of budgets.keys())
   if (!sizes.has(label)) problems.push(`${label}: has a budget, but the entry point is gone`);
+
+if (values.out)
+  writeFileSync(
+    values.out,
+    `${JSON.stringify(
+      {
+        methodology: "Packed tarball bytes; each reachable relative JS/CSS file gzipped separately",
+        node: process.version,
+        zlib: process.versions.zlib,
+        entries: Object.fromEntries(sizes),
+        budgets: Object.fromEntries(budgets),
+        problems,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+if (values["measure-only"]) {
+  if (measurementProblems.length) throw new Error(measurementProblems.join("\n"));
+  console.log(`Measured ${sizes.size} historical entry points.`);
+  process.exit(0);
+}
 
 if (problems.length > 0) {
   console.error(`Size budgets:\n  ${problems.join("\n  ")}`);

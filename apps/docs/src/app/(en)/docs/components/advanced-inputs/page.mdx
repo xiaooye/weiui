@@ -288,7 +288,7 @@ const options = [
 
 <RuntimeTabs component="Combobox" />
 
-An editable combobox: a text field whose list of options narrows as you type. Unlike `AutoComplete`, which filters for you, `Combobox` is the unstyled building block: it owns the roles, the active option and the keyboard, and you decide which options are shown, so any matching rule or a remote search works. In React it is in the unstyled layer, `@weiui/react/headless`.
+Combobox manages the active option, keyboard navigation and accessibility attributes. Filter the visible options in your application or load matches from a server. AutoComplete includes a built-in filter.
 
 ```tsx
 import { useState } from "react";
@@ -297,7 +297,7 @@ import {
   ComboboxContent,
   ComboboxInput,
   ComboboxItem,
-} from "@weiui/react/headless";
+} from "@weiui/react";
 
 const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
 
@@ -305,8 +305,8 @@ function FruitCombobox() {
   const [query, setQuery] = useState("");
   const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
   return (
-    <Combobox>
-      <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
+    <Combobox inputValue={query} onInputValueChange={setQuery}>
+      <ComboboxInput aria-label="Fruit" />
       <ComboboxContent>
         {shown.map((fruit) => (
           <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>

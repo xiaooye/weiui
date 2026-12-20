@@ -171,7 +171,11 @@ function manual(component: ApiComponent, runtime: ApiRuntime): BoundPart[] {
   });
 }
 
-export function runtimeBindings(components: Record<string, ApiComponent>): RuntimeBindings {
+export function runtimeBindings(
+  components: Record<string, ApiComponent>,
+  isExported: (component: string, runtime: ApiRuntime, part: string) => boolean,
+  reactProps: (part: string) => Set<string> | null,
+): RuntimeBindings {
   const root = fileURLToPath(new URL("../../../packages/core/", import.meta.url));
   const plans = planBlueprints(blueprints, componentSpecs, coreTypes(root).kinds);
   const out: RuntimeBindings = {};
@@ -188,37 +192,50 @@ export function runtimeBindings(components: Record<string, ApiComponent>): Runti
     for (const runtime of component.runtimes)
       byRuntime[runtime] =
         plan && anatomy
-          ? plan.parts.map((part) => {
-              const result = binding(part, runtime, anatomy);
-              if (runtime === "elements" && part.root)
-                for (const option of plan.options)
-                  if (option.event) result.events.push(option.event);
-              // SearchInput delegates to Input. The Svelte wrapper's public type
-              // only adds clearable to div attributes. Elements uses overridable defaults.
-              if (part.name === "SearchInput") {
-                const clearable = result.fields.find((f) => f.name === "clearable");
-                if (!clearable) throw new Error("Missing SearchInput.clearable");
-                clearable.default = "true";
-                if (runtime !== "svelte") {
-                  const base = plans.find((p) => p.name === "Input")?.parts.find((p) => p.root);
-                  if (!base) throw new Error("Missing Input for SearchInput");
-                  const input = binding(base, runtime, anatomy);
-                  for (const field of input.fields) {
-                    if (field.name === "clearable") continue;
-                    if (field.name === "type") {
-                      if (runtime !== "elements") continue;
-                      field.default = JSON.stringify("search");
+          ? plan.parts
+              .filter(
+                (part) => runtime === "elements" || isExported(component.name, runtime, part.name),
+              )
+              .map((part) => {
+                const result = binding(part, runtime, anatomy);
+                if (runtime === "elements" && part.root)
+                  for (const option of plan.options)
+                    if (option.event) result.events.push(option.event);
+                // SearchInput delegates to Input. The Svelte wrapper's public type
+                // only adds clearable to div attributes. Elements uses overridable defaults.
+                if (part.name === "SearchInput") {
+                  const clearable = result.fields.find((f) => f.name === "clearable");
+                  if (!clearable) throw new Error("Missing SearchInput.clearable");
+                  clearable.default = "true";
+                  if (runtime !== "svelte") {
+                    const base = plans.find((p) => p.name === "Input")?.parts.find((p) => p.root);
+                    if (!base) throw new Error("Missing Input for SearchInput");
+                    const input = binding(base, runtime, anatomy);
+                    for (const field of input.fields) {
+                      if (field.name === "clearable") continue;
+                      if (field.name === "type") {
+                        if (runtime !== "elements") continue;
+                        field.default = JSON.stringify("search");
+                      }
+                      result.fields.push(field);
                     }
-                    result.fields.push(field);
+                    result.slots = input.slots.filter(
+                      (s) => runtime === "elements" || s.name !== "startAddon",
+                    );
+                    result.events.push(...input.events);
                   }
-                  result.slots = input.slots.filter(
-                    (s) => runtime === "elements" || s.name !== "startAddon",
-                  );
-                  result.events.push(...input.events);
                 }
-              }
-              return result;
-            })
+                // A public barrel may export a handwritten implementation (React
+                // Select) instead of the generator's styled part. Consult its type.
+                if (runtime === "react") {
+                  const names = reactProps(part.name);
+                  if (!names) throw new Error(`Missing React declaration for ${part.name}`);
+                  result.fields = result.fields.filter((field) => names.has(field.name));
+                  result.events = result.events.filter((event) => names.has(event));
+                  result.slots = result.slots.filter((slot) => names.has(slot.name));
+                }
+                return result;
+              })
           : manual(component, runtime);
     // A component may override its controller (e.g. AutoComplete and Combobox).
     // Keep documented, contextual defaults only when the plan supplies no literal.

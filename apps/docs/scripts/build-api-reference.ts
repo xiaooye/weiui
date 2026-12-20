@@ -25,8 +25,10 @@ import type {
 } from "../src/lib/api-reference-types";
 import { buildRegistryRecords } from "./build-registry";
 import { type DeclaredProp, ReactProps } from "./docs-props";
+import { reactExample } from "./react-examples";
 import { runtimeBindings } from "./runtime-bindings";
 import { runtimes as RUNTIMES, runtimeMatrix } from "./runtime-matrix";
+import { elementExamples, styles, templateExample } from "./template-examples";
 
 /**
  * The API reference of every component, read from the code and written as one JSON file the docs
@@ -37,8 +39,7 @@ import { runtimes as RUNTIMES, runtimeMatrix } from "./runtime-matrix";
  * - the props of purely visual components, and those a component's React type adds, from the React
  *   types through the TypeScript compiler API (`ReactProps.declared`);
  * - the keyboard behavior and what every runtime guarantees from the behavior scenarios;
- * - each runtime's primary example from that runtime's own scenario fixture, or its README, as
- *   the files are: never retyped.
+ * - copyable examples from the page, portable templates and Elements anatomy.
  */
 
 const APP_ROOT = process.cwd();
@@ -233,17 +234,6 @@ function scenariosOf(name: string, specNames: readonly string[]) {
   return behaviorScenarios.find((entry) => wanted.has(entry.component.toLowerCase()));
 }
 
-/** Removes the indentation the lines share, and blank edges. */
-function dedent(text: string): string {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  while (lines.length > 0 && lines[0]?.trim() === "") lines.shift();
-  while (lines.length > 0 && lines.at(-1)?.trim() === "") lines.pop();
-  const indent = Math.min(
-    ...lines.filter((line) => line.trim() !== "").map((line) => /^\s*/.exec(line)?.[0].length ?? 0),
-  );
-  return lines.map((line) => line.slice(Number.isFinite(indent) ? indent : 0)).join("\n");
-}
-
 const kebab = (name: string) =>
   name
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
@@ -282,106 +272,6 @@ export function readmeExample(runtime: ApiRuntime, name: string, text = readme(r
 type FixtureTable = Partial<Record<string, ApiExample>>;
 
 /**
- * Vue: each fixture is a component whose `template` (and the `setup` state it reads) is the markup;
- * the groups' files in `fixtures/` are gathered by its `index.ts`.
- */
-async function vueFixtures(): Promise<FixtureTable> {
-  const path = join(
-    REPO_ROOT,
-    "packages",
-    "vue",
-    "src",
-    "__tests__",
-    "behavior",
-    "fixtures",
-    "index.ts",
-  );
-  if (!existsSync(path)) return {};
-  const module = (await import(pathToFileURL(path).href)) as {
-    vueFixtures?: Record<string, { template?: string; setup?: () => Record<string, unknown> }>;
-  };
-  const out: FixtureTable = {};
-  for (const [name, component] of Object.entries(module.vueFixtures ?? {})) {
-    if (typeof component.template !== "string") continue;
-    const state = component.setup?.() ?? {};
-    const declared = Object.entries(state)
-      .filter(([, value]) => value !== null && typeof value === "object" && "value" in value)
-      .map(
-        ([key, value]) =>
-          `const ${key} = ref(${JSON.stringify((value as { value: unknown }).value)});`,
-      );
-    const script =
-      declared.length > 0
-        ? `<script setup lang="ts">\nimport { ref } from "vue";\n\n${declared.join("\n")}\n</script>\n\n`
-        : "";
-    out[name] = {
-      code: `${script}<template>\n${dedent(component.template)
-        .split("\n")
-        .map((line) => (line === "" ? line : `  ${line}`))
-        .join("\n")}\n</template>`,
-      language: "vue",
-      origin: `the Vue runtime's behavior fixture \`${name}\``,
-    };
-  }
-  return out;
-}
-
-/**
- * Svelte: the fixture files the behavior tests mount, with the props they are mounted with applied.
- * `fixtures.ts` names each one's file (`[() => import("./fixtures/….svelte"), { props }]`), loaded
- * only by the test that mounts it: the file is read, not imported.
- */
-function svelteFixtures(): FixtureTable {
-  const table = join(
-    REPO_ROOT,
-    "packages",
-    "svelte",
-    "src",
-    "__tests__",
-    "behavior",
-    "fixtures.ts",
-  );
-  if (!existsSync(table)) return {};
-  const text = readFileSync(table, "utf8");
-  const out: FixtureTable = {};
-  for (const match of text.matchAll(
-    /^\s*(?:"([a-z0-9-]+)"|([a-z0-9]+)):\s*\[\s*\(\)\s*=>\s*import\("([^"]+\.svelte)"\)\s*(?:,\s*\{([^}]*)\})?\s*,?\s*\]/gm,
-  )) {
-    const name = match[1] ?? match[2];
-    const path = match[3] === undefined ? undefined : join(dirname(table), match[3]);
-    if (!name || !path || !existsSync(path)) continue;
-    let markup = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
-    // The fixture takes its props from the test that mounts it: give them where they are used.
-    const props = new Map<string, string>();
-    for (const [, key, value] of (match[4] ?? "").matchAll(/(\w+):\s*("[^"]*"|[\w.]+)/g)) {
-      if (key && value) props.set(key, value);
-    }
-    // Only expand shorthand attributes. Named attributes like action={suggestions}
-    // and control flow still need a local binding for the original identifier.
-    const initial = [...props].map(([key, value]) => `${key}: ${value}`).join(", ");
-    markup = markup.replace(
-      /(let\s+[^;]+?=\s*)\$props\(\);/g,
-      (_, prefix: string) => `${prefix}{ ${initial} };`,
-    );
-    for (const [key, value] of props) {
-      const literal = value.startsWith('"') ? value : `{${value}}`;
-      markup = markup.replace(
-        new RegExp(`(\\s)\\{${key}\\}(?=[\\s/>])`, "g"),
-        `$1${key}=${literal}`,
-      );
-    }
-    markup = markup.replace(/(\.\.\/)+index\.ts/g, "@weiui/svelte");
-    markup = markup.replace(/<script lang="ts">\n\s*<\/script>\n+/, "");
-    out[name] = {
-      code: markup.trim(),
-      language: "svelte",
-      origin: `the Svelte runtime's behavior fixture \`${name}\``,
-    };
-  }
-  return out;
-}
-
-/**
  * Elements: each family's example (`scripts/examples.ts`, by family name), printed from the
  * family's anatomy as a page writes it — the HTML and the script that sets its complex properties
  * (`scripts/markup.ts`). The README shows the same, and a family's first behavior fixture mounts it.
@@ -418,7 +308,8 @@ async function elementsExamples(): Promise<FixtureTable> {
 // Build
 
 export async function buildApiReference(): Promise<ApiReferenceData> {
-  const matrix = runtimeMatrix();
+  const exportsByPath = new Map<string, Set<string>>();
+  const matrix = runtimeMatrix(undefined, exportsByPath);
   const react = new ReactProps();
   const fallbackNames: Record<string, string[]> = {};
   const wanted = new Set([...componentRegistry.map((entry) => entry.name), ...referencedNames()]);
@@ -524,49 +415,43 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     };
   }
 
-  // Examples: React from the page's own (type-checked) example; the others from the runtime's fixture.
-  const fixtures: Record<ApiRuntime, FixtureTable> = {
-    react: {},
-    vue: await vueFixtures(),
-    svelte: svelteFixtures(),
-    elements: await elementsExamples(),
-  };
+  const bindings = runtimeBindings(
+    components,
+    (component, runtime, part) => {
+      const entry = matrix[component]?.[runtime];
+      if (!entry || entry.support === "missing") throw new Error(`No entry for ${component}`);
+      return exportsByPath.get(entry.importPath)?.has(part) ?? false;
+    },
+    (part) => react.of(part),
+  );
+  const html = elementExamples(await elementsExamples(), matrix, bindings);
   const records = new Map(buildRegistryRecords().map((record) => [record.name, record]));
   const examples: ApiReferenceData["examples"] = {};
-  for (const name of Object.keys(components)) {
-    const component = components[name] as ApiComponent;
-    const scenarios = scenariosOf(
-      name,
-      specsOfComponent(componentRegistry.find((each) => each.name === name)?.component ?? "").map(
-        (s) => s.name,
-      ),
-    );
-    const fixtureName = scenarios?.scenarios[0]?.fixture;
+  for (const [name, component] of Object.entries(components)) {
+    if (!component.registered) continue;
     const found: Partial<Record<ApiRuntime, ApiExample>> = {};
-    const reactExample = records.get(name)?.examples[0];
-    if (reactExample)
-      found.react = {
-        code: reactExample.code,
-        language: "tsx",
-        origin: "this page's example, type-checked and rendered by the docs tests",
-      };
-    for (const runtime of ["vue", "svelte", "elements"] as const) {
-      if (!component.runtimes.includes(runtime)) continue;
-      // Elements' examples are by family (the component's name); the others' by scenario fixture.
-      const key = runtime === "elements" ? name : fixtureName;
-      const fromFixture = key === undefined ? undefined : fixtures[runtime][key];
-      if (fromFixture) {
-        found[runtime] = fromFixture;
-        continue;
-      }
-      const fromReadme = readmeExample(runtime, name);
-      if (fromReadme)
-        found[runtime] = {
-          ...fromReadme,
-          origin: `the ${runtime === "elements" ? "Elements" : runtime === "vue" ? "Vue" : "Svelte"} runtime's README`,
+    for (const runtime of component.runtimes) {
+      if (runtime === "react") {
+        const sample = reactExample(name, records.get(name)?.examples[0]?.code);
+        const entry = matrix[name]?.react;
+        if (!entry || entry.support === "missing")
+          throw new Error(`Missing React export for ${name}`);
+        const directive = sample.code.match(/^["']use client["'];?\s*/)?.[0] ?? "";
+        found.react = {
+          ...sample,
+          code:
+            directive +
+            styles(entry.importPath.endsWith("/ai")) +
+            "\n" +
+            sample.code.slice(directive.length),
         };
+      } else if (runtime === "elements") {
+        const sample = html[name];
+        if (!sample) throw new Error(`No HTML for ${name}`);
+        found.elements = sample;
+      } else found[runtime] = templateExample(name, runtime, matrix);
     }
-    if (Object.keys(found).length > 0) examples[name] = found;
+    examples[name] = found;
   }
 
   const fallbackDescriptions = Object.values(fallbackNames).reduce(
@@ -575,7 +460,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
   );
   return {
     matrix,
-    bindings: runtimeBindings(components),
+    bindings,
     components,
     examples,
     fallbackDescriptions,

@@ -288,7 +288,7 @@ const options = [
 
 <RuntimeTabs component="Combobox" />
 
-可编辑的组合框：一个文本框，它的选项列表随着你输入而收窄。`AutoComplete` 替你做筛选，`Combobox` 则不同，它是无样式的积木：它负责角色、当前选项和键盘，显示哪些选项由你决定，所以任何匹配规则或远程搜索都能用。在 React 里它位于无样式层 `@weiui/react/headless`。
+Combobox 管理当前选项、键盘导航和无障碍属性。应用可以在本地筛选选项，也可以从服务器加载匹配结果。需要内置筛选时可使用 AutoComplete。
 
 ```tsx
 import { useState } from "react";
@@ -297,7 +297,7 @@ import {
   ComboboxContent,
   ComboboxInput,
   ComboboxItem,
-} from "@weiui/react/headless";
+} from "@weiui/react";
 
 const FRUIT = ["Apple", "Banana", "Blueberry", "Cherry", "Durian"];
 
@@ -305,8 +305,8 @@ function FruitCombobox() {
   const [query, setQuery] = useState("");
   const shown = FRUIT.filter((fruit) => fruit.toLowerCase().includes(query.toLowerCase()));
   return (
-    <Combobox>
-      <ComboboxInput aria-label="Fruit" onChange={(event) => setQuery(event.target.value)} />
+    <Combobox inputValue={query} onInputValueChange={setQuery}>
+      <ComboboxInput aria-label="Fruit" />
       <ComboboxContent>
         {shown.map((fruit) => (
           <ComboboxItem key={fruit} value={fruit.toLowerCase()} disabled={fruit === "Cherry"}>

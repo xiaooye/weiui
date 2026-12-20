@@ -38,7 +38,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node scripts/build-docs.mjs && tsup src/index.ts --format esm --dts --shims",
+    "build": "node scripts/build-docs.mjs && tsup src/index.ts --format esm --dts --shims --minify",
     "test": "node ../../scripts/vitest-guard.mjs",
     "typecheck": "tsc --noEmit"
   },
