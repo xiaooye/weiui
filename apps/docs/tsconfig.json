@@ -8,11 +8,12 @@
     ],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "jsx": "preserve",
+    "jsx": "react-jsx",
     "noEmit": true,
     "incremental": true,
     "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true
+    "allowJs": true,
+    "types": ["node", "mdx"]
   },
   "include": [
     "**/*.mdx",

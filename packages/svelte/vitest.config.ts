@@ -50,7 +50,7 @@ export default defineConfig({
     // (`node_modules/.experimental-vitest-cache`), keyed by its source, this config file and the
     // lockfile: a second run compiles nothing it compiled before. Measured on 2026-12-19, three
     // runs each, alternated: 21–29 s with the cache against 31–44 s without.
-    experimental: { fsModuleCache: true },
+    fsModuleCache: true,
     // The first test of a file pays for compiling the components it mounts (the plugin above
     // compiles on demand, with no cache between files). On a machine that is also running other
     // packages' tests that alone can take more than the default 5 seconds; the run as a whole is

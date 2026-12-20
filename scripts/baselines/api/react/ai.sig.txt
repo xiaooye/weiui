@@ -5,7 +5,7 @@ AiConfig.locale	readonly locale: string
 AiConfig.provided	readonly provided: boolean
 AiConfig.strings	readonly strings: AiStrings
 AiConfig.text	readonly text: (key: AiTextKey, values?: AiTextValues) => string
-AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react/jsx-runtime").JSX.Element
+AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react").JSX.Element
 AiProviderProps	interface AiProviderProps extends Omit<WeiUIProviderProps, "strings">
 AiProviderProps.strings	strings?: Partial<AiStrings>
 CitationMarker	const CitationMarker: import("react").ForwardRefExoticComponent<CitationMarkerProps & import("react").RefAttributes<HTMLAnchorElement>> & {…}
@@ -23,7 +23,7 @@ CitationSources.displayName	displayName: string
 CitationSourcesProps	interface CitationSourcesProps extends Omit<ComponentPropsWithoutRef<"section">, "children" | "headingLevel">
 CitationSourcesProps.children	children?: ReactNode
 CitationSourcesProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
-Citations	const Citations: (({ sources, numbers, linkTarget, allowedProtocols, children, ...rest }: CitationsProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Citations	const Citations: (({ sources, numbers, linkTarget, allowedProtocols, children, ...rest }: CitationsProps) => import("react").JSX.Element) & {…}
 Citations.displayName	displayName: string
 CitationsProps	interface CitationsProps
 CitationsProps.allowedProtocols	allowedProtocols?: readonly string[]
@@ -228,7 +228,7 @@ PromptAttachmentRetry	const PromptAttachmentRetry: import("react").ForwardRefExo
 PromptAttachmentRetry.displayName	displayName: string
 PromptAttachmentRetryProps	interface PromptAttachmentRetryProps extends Omit<ComponentPropsWithoutRef<"button">, "children">
 PromptAttachmentRetryProps.children	children?: ReactNode
-PromptAttachments	const PromptAttachments: (({ accept, maxSize, maxFiles, multiple, disabled, attachments, defaultAttachments, onAttachmentsChange, onFilesAccepted, onReject, onRetry, children, ...rest }: PromptAttachmentsProps) => import("react/jsx-runtime").JSX.Element) & {…}
+PromptAttachments	const PromptAttachments: (({ accept, maxSize, maxFiles, multiple, disabled, attachments, defaultAttachments, onAttachmentsChange, onFilesAccepted, onReject, onRetry, children, ...rest }: PromptAttachmentsProps) => import("react").JSX.Element) & {…}
 PromptAttachments.displayName	displayName: string
 PromptAttachmentsDropOverlay	const PromptAttachmentsDropOverlay: import("react").ForwardRefExoticComponent<PromptAttachmentsDropOverlayProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 PromptAttachmentsDropOverlay.displayName	displayName: string
@@ -314,7 +314,7 @@ PromptSuggestionsProps.children	children?: ReactNode
 PromptSuggestionsProps.items	items: readonly CollectionItem[]
 PromptSuggestionsProps.label	label?: string
 PromptSuggestionsProps.onSelect	onSelect?: (item: CollectionItem, action: PromptSuggestionAction) => void
-PromptTrigger	const PromptTrigger: (({ triggers, onSelect, loop, measureCaret, onQueryChange, children, ...rest }: PromptTriggerProps) => import("react/jsx-runtime").JSX.Element) & {…}
+PromptTrigger	const PromptTrigger: (({ triggers, onSelect, loop, measureCaret, onQueryChange, children, ...rest }: PromptTriggerProps) => import("react").JSX.Element) & {…}
 PromptTrigger.displayName	displayName: string
 PromptTriggerEmpty	const PromptTriggerEmpty: import("react").ForwardRefExoticComponent<PromptTriggerEmptyProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 PromptTriggerEmpty.displayName	displayName: string

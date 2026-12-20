@@ -10,6 +10,7 @@ LICENSE
 a11y/*.{js,d.ts}
 core/**/*.{js,d.ts}
 css/**/*.css
+css/style.d.ts
 css/bundle-manifest.json
 css/{config,config-cli}.mjs
 elements/**/*.{js,d.ts}

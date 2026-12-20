@@ -56,7 +56,15 @@ The package declares peer ranges, and the supported runtime versions are those r
 | `svelte`                         | `^5.29.0` |
 | Node (tooling, server rendering) | `>=20.19` |
 
-All of them are optional peers: install the one you use. Raising a minimum is breaking; the ranges are declared by each runtime package and assembled into the published package. Browsers are supported by feature, not by version: see [Browser support](https://ui.wei-dev.com/docs/browser-support).
+React and React DOM go together. Vue and Svelte are independent. Install the peers for the subpaths you use. Elements and the CSS and tokens entries require no UI framework. The same optional integration peers apply to the React and GenUI React subpaths.
+
+| Subpath             | Additional peers                                                                                                                          |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `/react/chart`      | Recharts ^3.11.3                                                                                                                          |
+| `/react/data-table` | @tanstack/react-table ^8.21.3 and @tanstack/react-virtual ^3.14.32                                                                        |
+| `/react/editor`     | Tiptap ^3.35.1 (react, pm, starter-kit and the six extension packages listed in the manifest), lowlight ^3.3.0 and tiptap-markdown ^0.9.0 |
+
+The 0.1.0 development toolchain uses pnpm 12.27.0, TypeScript 6.0.3 and Node 22.23.5 or 24.23.0 in CI. The consumer Node floor is 20.19. The upgrade checks use React 19.3.1, Vue 3.5.47 and Svelte 5.60.2. The package declaration check uses both bundler and Node16 resolution with library checking enabled. Native template checks also run vue-tsc and svelte-check with skipLibCheck enabled. Raising a minimum is breaking. Browsers are supported by feature. See [Browser support](https://ui.wei-dev.com/docs/browser-support).
 
 ## How a release is checked
 

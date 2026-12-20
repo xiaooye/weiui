@@ -372,7 +372,7 @@ DatePickerProps.variant	variant?: "trigger" | "input"
 DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
 DiagnosticsConfig	interface DiagnosticsConfig
 DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
-Dialog	const Dialog: (({ modal, open, defaultOpen, onOpenChange, children, ...rest }: DialogProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Dialog	const Dialog: (({ modal, open, defaultOpen, onOpenChange, children, ...rest }: DialogProps) => import("react").JSX.Element) & {…}
 Dialog.displayName	displayName: string
 DialogClose	const DialogClose: import("react").ForwardRefExoticComponent<DialogCloseProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
 DialogClose.displayName	displayName: string
@@ -421,7 +421,7 @@ Divider.displayName	displayName: string
 DividerProps	interface DividerProps extends Omit<ComponentPropsWithoutRef<"hr">, "children" | "orientation">
 DividerProps.children	children?: ReactNode
 DividerProps.orientation	orientation?: "horizontal" | "vertical"
-Drawer	const Drawer: (({ side, open, defaultOpen, modal, onOpenChange, children, ...rest }: DrawerProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Drawer	const Drawer: (({ side, open, defaultOpen, modal, onOpenChange, children, ...rest }: DrawerProps) => import("react").JSX.Element) & {…}
 Drawer.displayName	displayName: string
 DrawerClose	const DrawerClose: import("react").ForwardRefExoticComponent<DrawerCloseProps & import("react").RefAttributes<HTMLButtonElement>> & {…}
 DrawerClose.displayName	displayName: string
@@ -631,7 +631,7 @@ LinkProps.external	external?: boolean
 LinkProps.href	href?: string
 LinkProps.showExternalIcon	showExternalIcon?: boolean
 LinkProps.underline	underline?: "always" | "hover" | "none"
-Menu	const Menu: (({ open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: MenuProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Menu	const Menu: (({ open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: MenuProps) => import("react").JSX.Element) & {…}
 Menu.displayName	displayName: string
 MenuCheckboxItem	const MenuCheckboxItem: import("react").ForwardRefExoticComponent<MenuCheckboxItemProps & import("react").RefAttributes<HTMLDivElement>> & {…}
 MenuCheckboxItem.displayName	displayName: string
@@ -734,7 +734,7 @@ PaginationProps.siblingCount	siblingCount?: number
 PaginationProps.size	size?: "sm" | "md" | "lg"
 PaginationProps.total	total?: number
 PaginationProps.totalPages	totalPages?: number
-Popover	const Popover: (({ modal, stickyOnScroll, open, defaultOpen, side, align, offset, collisionPadding, onOpenChange, children, ...rest }: PopoverProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Popover	const Popover: (({ modal, stickyOnScroll, open, defaultOpen, side, align, offset, collisionPadding, onOpenChange, children, ...rest }: PopoverProps) => import("react").JSX.Element) & {…}
 Popover.displayName	displayName: string
 PopoverArrow	const PopoverArrow: import("react").ForwardRefExoticComponent<PopoverArrowProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
 PopoverArrow.displayName	displayName: string
@@ -772,7 +772,7 @@ PopoverTrigger.displayName	displayName: string
 PopoverTriggerProps	interface PopoverTriggerProps extends Omit<ComponentPropsWithoutRef<"button">, "asChild" | "children">
 PopoverTriggerProps.asChild	asChild?: boolean
 PopoverTriggerProps.children	children?: ReactNode
-Portal	function Portal({ children, container, disabled }: PortalProps): import("react/jsx-runtime").JSX.Element | null
+Portal	function Portal({ children, container, disabled }: PortalProps): import("react").JSX.Element | null
 Portal#2	namespace Portal
 PortalProps	interface PortalProps
 PortalProps.children	children: ReactNode
@@ -831,11 +831,11 @@ SearchInput	const SearchInput: import("react").ForwardRefExoticComponent<SearchI
 SearchInput.displayName	displayName: string
 SearchInputProps	interface SearchInputProps extends Omit<ComponentPropsWithoutRef<typeof Input>, "type" | "startAddon">
 SearchInputProps.clearable	clearable?: boolean
-Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react/jsx-runtime").JSX.Element
-SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react/jsx-runtime").JSX.Element | null
+Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react").JSX.Element
+SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react").JSX.Element | null
 SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
 SelectContentProps.children	children: ReactNode
-SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react/jsx-runtime").JSX.Element
+SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react").JSX.Element
 SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
 SelectItemProps.children	children: ReactNode
 SelectItemProps.disabled	disabled?: boolean
@@ -848,10 +848,10 @@ SelectProps.name	name?: string
 SelectProps.onValueChange	onValueChange?: (value: string) => void
 SelectProps.required	required?: boolean
 SelectProps.value	value?: string
-SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react/jsx-runtime").JSX.Element
+SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react").JSX.Element
 SelectTriggerProps	interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 SelectTriggerProps.children	children: ReactNode
-SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react/jsx-runtime").JSX.Element
+SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react").JSX.Element
 SelectValueProps	interface SelectValueProps
 SelectValueProps.placeholder	placeholder?: string
 Sidebar	const Sidebar: import("react").ForwardRefExoticComponent<SidebarProps & import("react").RefAttributes<HTMLElement>> & {…}
@@ -1156,7 +1156,7 @@ ToggleGroupProps.required	required?: boolean
 ToggleGroupProps.size	size?: "sm" | "md" | "lg"
 ToggleGroupProps.type	type?: ToggleGroupType
 ToggleGroupProps.value	value?: ToggleGroupValue
-Tooltip	const Tooltip: (({ openDelay, closeDelay, open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: TooltipProps) => import("react/jsx-runtime").JSX.Element) & {…}
+Tooltip	const Tooltip: (({ openDelay, closeDelay, open, defaultOpen, side, align, offset, onOpenChange, children, ...rest }: TooltipProps) => import("react").JSX.Element) & {…}
 Tooltip.displayName	displayName: string
 TooltipArrow	const TooltipArrow: import("react").ForwardRefExoticComponent<TooltipArrowProps & import("react").RefAttributes<HTMLSpanElement>> & {…}
 TooltipArrow.displayName	displayName: string
@@ -1181,7 +1181,7 @@ TooltipProps.onOpenChange	onOpenChange?: (open: boolean) => void
 TooltipProps.open	open?: boolean
 TooltipProps.openDelay	openDelay?: number
 TooltipProps.side	side?: "top" | "bottom" | "start" | "end" | "left" | "right"
-TooltipProvider	const TooltipProvider: (({ openDelay, skipDelayDuration, children, }: TooltipProviderProps) => import("react/jsx-runtime").JSX.Element) & {…}
+TooltipProvider	const TooltipProvider: (({ openDelay, skipDelayDuration, children, }: TooltipProviderProps) => import("react").JSX.Element) & {…}
 TooltipProvider.displayName	displayName: string
 TooltipProviderProps	interface TooltipProviderProps
 TooltipProviderProps.children	children?: ReactNode
@@ -1240,7 +1240,7 @@ WeiUIConfig.format	readonly format: WeiFormat
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
 WeiUIConfig.strings	readonly strings: WeiUIStrings
-WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react/jsx-runtime").JSX.Element
+WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
 WeiUIProviderProps	interface WeiUIProviderProps
 WeiUIProviderProps.announce	announce?: AnnounceMode
 WeiUIProviderProps.announcer	announcer?: Announcer
@@ -1249,7 +1249,7 @@ WeiUIProviderProps.dir	dir?: TextDirection
 WeiUIProviderProps.locale	locale?: string
 WeiUIProviderProps.strings	strings?: WeiStringsOverride
 addToast	function addToast(props: Omit<ToastItem, "id" | "duration"> & { duration?: number; }): string
-buttonVariants	const buttonVariants: import("tailwind-variants/lite").TVReturnType<{ variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined, "wui-button", { variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined, import("tailwind-variants/lite").TVReturnTypeLike<{ variant: { solid: "wui-button--solid"; outline: "wui-button--outline"; ghost: "wui-button--ghost"; soft: "wui-button--soft"; link: "wui-button--link"; }; size: { sm: "wui-button--sm"; md: ""; lg: "wui-button--lg"; xl: "wui-button--xl"; icon: "wui-button--icon"; }; color: { primary: ""; secondary: ""; destructive: "wui-button--destructive"; success: ""; warning: ""; neutral: ""; }; }, undefined>>
+buttonVariants	const buttonVariants: import("tailwind-variants/config").TVReturnType<{ readonly variant: { readonly solid: "wui-button--solid"; readonly outline: "wui-button--outline"; readonly ghost: "wui-button--ghost"; readonly soft: "wui-button--soft"; readonly link: "wui-button--link"; }; readonly size: { readonly sm: "wui-button--sm"; readonly md: ""; readonly lg: "wui-button--lg"; readonly xl: "wui-button--xl"; readonly icon: "wui-button--icon"; }; readonly color: { readonly primary: ""; readonly secondary: ""; readonly destructive: "wui-button--destructive"; readonly success: ""; readonly warning: ""; readonly neutral: ""; }; }, undefined, "wui-button", undefined, undefined, undefined>
 cn	function cn(...inputs: (string | undefined | null | false)[]): string
 configureDiagnostics	function configureDiagnostics(config: DiagnosticsConfig): void
 getToasts	function getToasts(): ToastItem[]

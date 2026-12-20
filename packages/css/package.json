@@ -31,7 +31,10 @@
     "weiui-css": "./dist/config-cli.mjs"
   },
   "exports": {
-    ".": "./dist/weiui.css",
+    ".": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/weiui.css"
+    },
     "./weiui.css": "./dist/weiui.css",
     "./weiui.min.css": "./dist/weiui.min.css",
     "./ai.css": "./dist/ai.css",
@@ -52,10 +55,10 @@
     "test": "node scripts/test-build.mjs"
   },
   "devDependencies": {
-    "postcss": "^8.5",
-    "postcss-cli": "^11.0",
-    "postcss-import": "^16.1",
-    "postcss-nesting": "^13.0",
-    "lightningcss-cli": "^1.33"
+    "lightningcss-cli": "1.33.0",
+    "postcss": "8.5.34",
+    "postcss-cli": "12.0.0",
+    "postcss-import": "17.0.1",
+    "postcss-nesting": "14.0.3"
   }
 }

@@ -5,20 +5,20 @@ AiConfig.locale	readonly locale: string
 AiConfig.provided	readonly provided: boolean
 AiConfig.strings	readonly strings: AiStrings
 AiConfig.text	readonly text: (key: AiTextKey, values?: AiTextValues) => string
-AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react/jsx-runtime").JSX.Element
+AiProvider	function AiProvider({ strings, ...props }: AiProviderProps): import("react").JSX.Element
 AiProviderProps	interface AiProviderProps extends Omit<WeiUIProviderProps, "strings">
 AiProviderProps.strings	strings?: Partial<AiStrings>
-CitationMarker	function CitationMarker({ sourceId, ...props }: CitationMarkerProps): import("react/jsx-runtime").JSX.Element
+CitationMarker	function CitationMarker({ sourceId, ...props }: CitationMarkerProps): import("react").JSX.Element
 CitationMarkerProps	interface CitationMarkerProps extends HTMLAttributes<HTMLAnchorElement>
 CitationMarkerProps.sourceId	sourceId: string
-CitationSource	function CitationSource({ sourceId, ...props }: CitationSourceProps): import("react/jsx-runtime").JSX.Element
+CitationSource	function CitationSource({ sourceId, ...props }: CitationSourceProps): import("react").JSX.Element
 CitationSourceProps	interface CitationSourceProps extends HTMLAttributes<HTMLLIElement>
 CitationSourceProps.sourceId	sourceId: string
-CitationSources	function CitationSources({ headingLevel, children, ...props }: CitationSourcesProps): import("react/jsx-runtime").JSX.Element
+CitationSources	function CitationSources({ headingLevel, children, ...props }: CitationSourcesProps): import("react").JSX.Element
 CitationSourcesProps	interface CitationSourcesProps extends HTMLAttributes<HTMLElement>
 CitationSourcesProps.children	children?: ReactNode
 CitationSourcesProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
-Citations	function Citations({ children, ...options }: CitationsProps): import("react/jsx-runtime").JSX.Element
+Citations	function Citations({ children, ...options }: CitationsProps): import("react").JSX.Element
 CitationsProps	interface CitationsProps extends UseCitationsOptions
 CitationsProps.children	children?: ReactNode
 CodeBlock	const CodeBlock: import("react").ForwardRefExoticComponent<CodeBlockProps & import("react").RefAttributes<HTMLDivElement>>
@@ -37,30 +37,30 @@ CodeBlockProps	interface CodeBlockProps extends UseCodeBlockOptions, Omit<HTMLAt
 CodeBlockProps.children	children?: ReactNode
 CodeBlockWrap	const CodeBlockWrap: import("react").ForwardRefExoticComponent<CodeBlockWrapProps & import("react").RefAttributes<HTMLButtonElement>>
 CodeBlockWrapProps	interface CodeBlockWrapProps extends ButtonHTMLAttributes<HTMLButtonElement>
-Confirmation	function Confirmation({ id, title, description, destructive, status, streaming, onApprove, onDeny, onEdit, approveLabel, denyLabel, editLabel, presentation, focusOnAppear, initialFocus, announce, children, ...props }: ConfirmationProps): import("react/jsx-runtime").JSX.Element
-ConfirmationActions	function ConfirmationActions({ children, ...props }: ConfirmationActionsProps): import("react/jsx-runtime").JSX.Element | null
+Confirmation	function Confirmation({ id, title, description, destructive, status, streaming, onApprove, onDeny, onEdit, approveLabel, denyLabel, editLabel, presentation, focusOnAppear, initialFocus, announce, children, ...props }: ConfirmationProps): import("react").JSX.Element
+ConfirmationActions	function ConfirmationActions({ children, ...props }: ConfirmationActionsProps): import("react").JSX.Element | null
 ConfirmationActionsProps	interface ConfirmationActionsProps extends HTMLAttributes<HTMLDivElement>
 ConfirmationActionsProps.children	children?: ReactNode
-ConfirmationApprove	function ConfirmationApprove({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationApprove	function ConfirmationApprove({ children, ...props }: ConfirmationButtonProps): import("react").JSX.Element | null
 ConfirmationButtonProps	interface ConfirmationButtonProps extends HTMLAttributes<HTMLButtonElement>
 ConfirmationButtonProps.children	children?: ReactNode
-ConfirmationDeny	function ConfirmationDeny({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
-ConfirmationDescription	function ConfirmationDescription({ children, ...props }: ConfirmationDescriptionProps): import("react/jsx-runtime").JSX.Element
+ConfirmationDeny	function ConfirmationDeny({ children, ...props }: ConfirmationButtonProps): import("react").JSX.Element | null
+ConfirmationDescription	function ConfirmationDescription({ children, ...props }: ConfirmationDescriptionProps): import("react").JSX.Element
 ConfirmationDescriptionProps	interface ConfirmationDescriptionProps extends HTMLAttributes<HTMLParagraphElement>
 ConfirmationDescriptionProps.children	children?: ReactNode
-ConfirmationDetails	function ConfirmationDetails({ children, ...props }: ConfirmationDetailsProps): import("react/jsx-runtime").JSX.Element
+ConfirmationDetails	function ConfirmationDetails({ children, ...props }: ConfirmationDetailsProps): import("react").JSX.Element
 ConfirmationDetailsProps	interface ConfirmationDetailsProps extends HTMLAttributes<HTMLDivElement>
 ConfirmationDetailsProps.children	children?: ReactNode
-ConfirmationEdit	function ConfirmationEdit({ children, ...props }: ConfirmationButtonProps): import("react/jsx-runtime").JSX.Element | null
-ConfirmationEditor	function ConfirmationEditor({ children, ...props }: ConfirmationEditorProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationEdit	function ConfirmationEdit({ children, ...props }: ConfirmationButtonProps): import("react").JSX.Element | null
+ConfirmationEditor	function ConfirmationEditor({ children, ...props }: ConfirmationEditorProps): import("react").JSX.Element | null
 ConfirmationEditorProps	interface ConfirmationEditorProps extends HTMLAttributes<HTMLDivElement>
 ConfirmationEditorProps.children	children?: ReactNode
 ConfirmationProps	interface ConfirmationProps extends UseConfirmationOptions, Omit<HTMLAttributes<HTMLDivElement>, "title">
 ConfirmationProps.children	children?: ReactNode
-ConfirmationResult	function ConfirmationResult({ children, ...props }: ConfirmationResultProps): import("react/jsx-runtime").JSX.Element | null
+ConfirmationResult	function ConfirmationResult({ children, ...props }: ConfirmationResultProps): import("react").JSX.Element | null
 ConfirmationResultProps	interface ConfirmationResultProps extends HTMLAttributes<HTMLParagraphElement>
 ConfirmationResultProps.children	children?: ReactNode
-ConfirmationTitle	function ConfirmationTitle({ headingLevel, children, ...props }: ConfirmationTitleProps): import("react/jsx-runtime").JSX.Element
+ConfirmationTitle	function ConfirmationTitle({ headingLevel, children, ...props }: ConfirmationTitleProps): import("react").JSX.Element
 ConfirmationTitleProps	interface ConfirmationTitleProps extends HTMLAttributes<HTMLHeadingElement>
 ConfirmationTitleProps.children	children?: ReactNode
 ConfirmationTitleProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
@@ -81,12 +81,12 @@ MessageContext	const MessageContext: import("react").Context<MessageContextValue
 MessageContextValue	interface MessageContextValue
 MessageContextValue.arrived	arrived: { readonly current: boolean; }
 MessageContextValue.controller	controller: MessageController
-MessageFeedback	function MessageFeedback({ id, value, defaultValue, onValueChange, reasons, askReasonFor, comment, onSubmit, upIcon, downIcon, children, ...props }: MessageFeedbackProps): import("react/jsx-runtime").JSX.Element
+MessageFeedback	function MessageFeedback({ id, value, defaultValue, onValueChange, reasons, askReasonFor, comment, onSubmit, upIcon, downIcon, children, ...props }: MessageFeedbackProps): import("react").JSX.Element
 MessageFeedbackProps	interface MessageFeedbackProps extends UseMessageFeedbackOptions, Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onSubmit">
 MessageFeedbackProps.children	children?: ReactNode
 MessageFeedbackProps.downIcon	downIcon?: ReactNode
 MessageFeedbackProps.upIcon	upIcon?: ReactNode
-MessageFeedbackReasons	function MessageFeedbackReasons(props: MessageFeedbackReasonsProps): import("react/jsx-runtime").JSX.Element | null
+MessageFeedbackReasons	function MessageFeedbackReasons(props: MessageFeedbackReasonsProps): import("react").JSX.Element | null
 MessageFeedbackReasonsProps	interface MessageFeedbackReasonsProps extends HTMLAttributes<HTMLDivElement>
 MessageList	const MessageList: import("react").ForwardRefExoticComponent<MessageListProps & import("react").RefAttributes<HTMLDivElement>>
 MessageListContext	const MessageListContext: import("react").Context<MessageListContextValue | null>
@@ -109,99 +109,99 @@ MessageStatusProps	interface MessageStatusProps extends HTMLAttributes<HTMLDivEl
 MessageTime	const MessageTime: import("react").ForwardRefExoticComponent<MessageTimeProps & import("react").RefAttributes<HTMLTimeElement>>
 MessageTimeProps	interface MessageTimeProps extends HTMLAttributes<HTMLTimeElement>
 MessageTimeProps.dateTime	dateTime?: string
-PromptAttachment	function PromptAttachment({ attachment, children, ...props }: PromptAttachmentProps): import("react/jsx-runtime").JSX.Element
-PromptAttachmentError	function PromptAttachmentError({ children, ...props }: PromptAttachmentErrorProps): import("react/jsx-runtime").JSX.Element
+PromptAttachment	function PromptAttachment({ attachment, children, ...props }: PromptAttachmentProps): import("react").JSX.Element
+PromptAttachmentError	function PromptAttachmentError({ children, ...props }: PromptAttachmentErrorProps): import("react").JSX.Element
 PromptAttachmentErrorProps	interface PromptAttachmentErrorProps extends HTMLAttributes<HTMLDivElement>
 PromptAttachmentErrorProps.children	children?: ReactNode
-PromptAttachmentName	function PromptAttachmentName({ children, ...props }: PromptAttachmentNameProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentName	function PromptAttachmentName({ children, ...props }: PromptAttachmentNameProps): import("react").JSX.Element
 PromptAttachmentNameProps	interface PromptAttachmentNameProps extends HTMLAttributes<HTMLSpanElement>
 PromptAttachmentNameProps.children	children?: ReactNode
-PromptAttachmentProgress	function PromptAttachmentProgress({ children, ...props }: PromptAttachmentProgressProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentProgress	function PromptAttachmentProgress({ children, ...props }: PromptAttachmentProgressProps): import("react").JSX.Element
 PromptAttachmentProgressProps	interface PromptAttachmentProgressProps extends HTMLAttributes<HTMLDivElement>
 PromptAttachmentProgressProps.children	children?: ReactNode
 PromptAttachmentProps	interface PromptAttachmentProps extends LiHTMLAttributes<HTMLLIElement>
 PromptAttachmentProps.attachment	attachment: Attachment
 PromptAttachmentProps.children	children?: ReactNode
-PromptAttachmentRemove	function PromptAttachmentRemove({ children, ...props }: PromptAttachmentRemoveProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentRemove	function PromptAttachmentRemove({ children, ...props }: PromptAttachmentRemoveProps): import("react").JSX.Element
 PromptAttachmentRemoveProps	interface PromptAttachmentRemoveProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PromptAttachmentRemoveProps.children	children?: ReactNode
-PromptAttachmentRetry	function PromptAttachmentRetry({ children, ...props }: PromptAttachmentRetryProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentRetry	function PromptAttachmentRetry({ children, ...props }: PromptAttachmentRetryProps): import("react").JSX.Element
 PromptAttachmentRetryProps	interface PromptAttachmentRetryProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PromptAttachmentRetryProps.children	children?: ReactNode
-PromptAttachments	function PromptAttachments({ children, ...options }: PromptAttachmentsProps): import("react/jsx-runtime").JSX.Element
-PromptAttachmentsDropOverlay	function PromptAttachmentsDropOverlay({ children, ...props }: PromptAttachmentsDropOverlayProps): import("react/jsx-runtime").JSX.Element
+PromptAttachments	function PromptAttachments({ children, ...options }: PromptAttachmentsProps): import("react").JSX.Element
+PromptAttachmentsDropOverlay	function PromptAttachmentsDropOverlay({ children, ...props }: PromptAttachmentsDropOverlayProps): import("react").JSX.Element
 PromptAttachmentsDropOverlayProps	interface PromptAttachmentsDropOverlayProps extends HTMLAttributes<HTMLDivElement>
 PromptAttachmentsDropOverlayProps.children	children?: ReactNode
-PromptAttachmentsList	function PromptAttachmentsList({ children, ...props }: PromptAttachmentsListProps): import("react/jsx-runtime").JSX.Element | null
+PromptAttachmentsList	function PromptAttachmentsList({ children, ...props }: PromptAttachmentsListProps): import("react").JSX.Element | null
 PromptAttachmentsListProps	interface PromptAttachmentsListProps extends Omit<HTMLAttributes<HTMLUListElement>, "children">
 PromptAttachmentsListProps.children	children?: ReactNode | ((attachment: Attachment) => ReactNode)
-PromptAttachmentsPick	function PromptAttachmentsPick({ children, ...props }: PromptAttachmentsPickProps): import("react/jsx-runtime").JSX.Element
+PromptAttachmentsPick	function PromptAttachmentsPick({ children, ...props }: PromptAttachmentsPickProps): import("react").JSX.Element
 PromptAttachmentsPickProps	interface PromptAttachmentsPickProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PromptAttachmentsPickProps.children	children?: ReactNode
 PromptAttachmentsProps	interface PromptAttachmentsProps extends UsePromptAttachmentsOptions
 PromptAttachmentsProps.children	children?: ReactNode
-PromptAttachmentsRejections	function PromptAttachmentsRejections(props: PromptAttachmentsRejectionsProps): import("react/jsx-runtime").JSX.Element | null
+PromptAttachmentsRejections	function PromptAttachmentsRejections(props: PromptAttachmentsRejectionsProps): import("react").JSX.Element | null
 PromptAttachmentsRejectionsProps	interface PromptAttachmentsRejectionsProps extends HTMLAttributes<HTMLDivElement>
-PromptInput	function PromptInput({ id, value, defaultValue, onValueChange, label, onSubmit, onStop, streaming, submitWhileStreaming, submitKey, attached, attachmentsPending, minRows, maxRows, maxLength, disabled, clearOnSubmit, children, ...props }: PromptInputProps): import("react/jsx-runtime").JSX.Element
-PromptInputHint	function PromptInputHint({ children, ...props }: PromptInputHintProps): import("react/jsx-runtime").JSX.Element
+PromptInput	function PromptInput({ id, value, defaultValue, onValueChange, label, onSubmit, onStop, streaming, submitWhileStreaming, submitKey, attached, attachmentsPending, minRows, maxRows, maxLength, disabled, clearOnSubmit, children, ...props }: PromptInputProps): import("react").JSX.Element
+PromptInputHint	function PromptInputHint({ children, ...props }: PromptInputHintProps): import("react").JSX.Element
 PromptInputHintProps	interface PromptInputHintProps extends HTMLAttributes<HTMLDivElement>
 PromptInputHintProps.children	children?: ReactNode
 PromptInputProps	interface PromptInputProps extends Omit<UsePromptInputOptions, "onSubmit">, Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "defaultValue" | "onChange">
 PromptInputProps.children	children?: ReactNode
 PromptInputProps.onSubmit	onSubmit?: (value: string, details: PromptSubmitDetails) => unknown
 PromptInputProps.ref	ref?: Ref<HTMLFormElement>
-PromptInputSubmit	function PromptInputSubmit({ children, ...props }: PromptInputSubmitProps): import("react/jsx-runtime").JSX.Element
+PromptInputSubmit	function PromptInputSubmit({ children, ...props }: PromptInputSubmitProps): import("react").JSX.Element
 PromptInputSubmitProps	interface PromptInputSubmitProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PromptInputSubmitProps.children	children?: ReactNode
 PromptInputSubmitProps.ref	ref?: Ref<HTMLButtonElement>
-PromptInputTextarea	function PromptInputTextarea({ ref, hint, ...props }: PromptInputTextareaProps): import("react/jsx-runtime").JSX.Element
+PromptInputTextarea	function PromptInputTextarea({ ref, hint, ...props }: PromptInputTextareaProps): import("react").JSX.Element
 PromptInputTextareaProps	interface PromptInputTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "defaultValue">
 PromptInputTextareaProps.hint	hint?: boolean
 PromptInputTextareaProps.ref	ref?: Ref<HTMLTextAreaElement>
-PromptInputToolbar	function PromptInputToolbar({ children, ...props }: PromptInputToolbarProps): import("react/jsx-runtime").JSX.Element
+PromptInputToolbar	function PromptInputToolbar({ children, ...props }: PromptInputToolbarProps): import("react").JSX.Element
 PromptInputToolbarProps	interface PromptInputToolbarProps extends HTMLAttributes<HTMLDivElement>
 PromptInputToolbarProps.children	children?: ReactNode
 PromptSubmitDetails	interface PromptSubmitDetails
 PromptSubmitDetails.attachments	attachments: readonly PromptAttachment[]
-PromptSuggestion	function PromptSuggestion({ index, children, onClick, ...props }: PromptSuggestionProps): import("react/jsx-runtime").JSX.Element | null
+PromptSuggestion	function PromptSuggestion({ index, children, onClick, ...props }: PromptSuggestionProps): import("react").JSX.Element | null
 PromptSuggestionProps	interface PromptSuggestionProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PromptSuggestionProps.children	children?: ReactNode
 PromptSuggestionProps.index	index: number
-PromptSuggestions	function PromptSuggestions({ id, items, action, label, onSelect, children, ...props }: PromptSuggestionsProps): import("react/jsx-runtime").JSX.Element
+PromptSuggestions	function PromptSuggestions({ id, items, action, label, onSelect, children, ...props }: PromptSuggestionsProps): import("react").JSX.Element
 PromptSuggestionsProps	interface PromptSuggestionsProps extends UsePromptSuggestionsOptions, Omit<HTMLAttributes<HTMLDivElement>, "onSelect">
 PromptSuggestionsProps.children	children?: ReactNode
-PromptTrigger	function PromptTrigger({ children, measureCaret, ...options }: PromptTriggerProps): import("react/jsx-runtime").JSX.Element
-PromptTriggerEmpty	function PromptTriggerEmpty({ children, ...props }: PromptTriggerEmptyProps): import("react/jsx-runtime").JSX.Element
+PromptTrigger	function PromptTrigger({ children, measureCaret, ...options }: PromptTriggerProps): import("react").JSX.Element
+PromptTriggerEmpty	function PromptTriggerEmpty({ children, ...props }: PromptTriggerEmptyProps): import("react").JSX.Element
 PromptTriggerEmptyProps	interface PromptTriggerEmptyProps extends HTMLAttributes<HTMLDivElement>
 PromptTriggerEmptyProps.children	children?: ReactNode
-PromptTriggerItem	function PromptTriggerItem({ index, children, ...props }: PromptTriggerItemProps): import("react/jsx-runtime").JSX.Element | null
+PromptTriggerItem	function PromptTriggerItem({ index, children, ...props }: PromptTriggerItemProps): import("react").JSX.Element | null
 PromptTriggerItemProps	interface PromptTriggerItemProps extends HTMLAttributes<HTMLDivElement>
 PromptTriggerItemProps.children	children?: ReactNode
 PromptTriggerItemProps.index	index: number
-PromptTriggerPopup	function PromptTriggerPopup({ children, ...props }: PromptTriggerPopupProps): import("react/jsx-runtime").JSX.Element | null
+PromptTriggerPopup	function PromptTriggerPopup({ children, ...props }: PromptTriggerPopupProps): import("react").JSX.Element | null
 PromptTriggerPopupProps	interface PromptTriggerPopupProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">
 PromptTriggerPopupProps.children	children?: ReactNode | ((item: Item, index: number) => ReactNode)
 PromptTriggerProps	interface PromptTriggerProps extends Omit<UsePromptTriggerOptions, "write">
 PromptTriggerProps.children	children?: ReactNode
 PromptTriggerProps.measureCaret	measureCaret?: CaretMeasure
-Reasoning	function Reasoning({ id, streaming, startedAt, duration, redacted, open, defaultOpen, onOpenChange, children, ...props }: ReasoningProps): import("react/jsx-runtime").JSX.Element
-ReasoningContent	function ReasoningContent({ children, ...props }: ReasoningContentProps): import("react/jsx-runtime").JSX.Element | null
+Reasoning	function Reasoning({ id, streaming, startedAt, duration, redacted, open, defaultOpen, onOpenChange, children, ...props }: ReasoningProps): import("react").JSX.Element
+ReasoningContent	function ReasoningContent({ children, ...props }: ReasoningContentProps): import("react").JSX.Element | null
 ReasoningContentProps	interface ReasoningContentProps extends HTMLAttributes<HTMLDivElement>
 ReasoningContentProps.children	children?: ReactNode
 ReasoningProps	interface ReasoningProps extends UseReasoningOptions, HTMLAttributes<HTMLDivElement>
 ReasoningProps.children	children?: ReactNode
-ReasoningTrigger	function ReasoningTrigger(props: ReasoningTriggerProps): import("react/jsx-runtime").JSX.Element
+ReasoningTrigger	function ReasoningTrigger(props: ReasoningTriggerProps): import("react").JSX.Element
 ReasoningTriggerProps	interface ReasoningTriggerProps extends HTMLAttributes<HTMLButtonElement>
-ResponseError	function ResponseError({ id, title, message, details, retryable, retrying, onRetry, announce, open, defaultOpen, onOpenChange, headingLevel, children, ...props }: ResponseErrorProps): import("react/jsx-runtime").JSX.Element
-ResponseErrorDetails	function ResponseErrorDetails({ children, ...props }: ResponseErrorDetailsProps): import("react/jsx-runtime").JSX.Element
+ResponseError	function ResponseError({ id, title, message, details, retryable, retrying, onRetry, announce, open, defaultOpen, onOpenChange, headingLevel, children, ...props }: ResponseErrorProps): import("react").JSX.Element
+ResponseErrorDetails	function ResponseErrorDetails({ children, ...props }: ResponseErrorDetailsProps): import("react").JSX.Element
 ResponseErrorDetailsProps	interface ResponseErrorDetailsProps extends HTMLAttributes<HTMLPreElement>
 ResponseErrorDetailsProps.children	children?: ReactNode
 ResponseErrorProps	interface ResponseErrorProps extends UseResponseErrorOptions, Omit<HTMLAttributes<HTMLDivElement>, "title">
 ResponseErrorProps.children	children?: ReactNode
 ResponseErrorProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
-ResponseErrorRetry	function ResponseErrorRetry(props: ResponseErrorRetryProps): import("react/jsx-runtime").JSX.Element | null
+ResponseErrorRetry	function ResponseErrorRetry(props: ResponseErrorRetryProps): import("react").JSX.Element | null
 ResponseErrorRetryProps	interface ResponseErrorRetryProps extends HTMLAttributes<HTMLButtonElement>
-SourceCard	function SourceCard({ id, source, onOpen, linkTarget, allowedProtocols, icon, ...props }: SourceCardProps): import("react/jsx-runtime").JSX.Element
+SourceCard	function SourceCard({ id, source, onOpen, linkTarget, allowedProtocols, icon, ...props }: SourceCardProps): import("react").JSX.Element
 SourceCardProps	interface SourceCardProps extends UseSourceCardOptions, Omit<HTMLAttributes<HTMLElement>, "onClick">
 SourceCardProps.icon	icon?: ReactNode
 StreamingText	const StreamingText: import("react").ForwardRefExoticComponent<StreamingTextProps & import("react").RefAttributes<HTMLDivElement>>
@@ -212,32 +212,32 @@ StreamingTextSlots.renderCode	renderCode?: (code: { code: string; language: stri
 StreamingTextView	const StreamingTextView: import("react").ForwardRefExoticComponent<StreamingTextViewProps & import("react").RefAttributes<HTMLDivElement>>
 StreamingTextViewProps	interface StreamingTextViewProps extends StreamingTextSlots, Omit<HTMLAttributes<HTMLDivElement>, "children">
 StreamingTextViewProps.controller	controller: StreamingTextController
-TaskList	function TaskList({ id, tasks, label, announce, headingLevel, children, ...props }: TaskListProps): import("react/jsx-runtime").JSX.Element
-TaskListItem	function TaskListItem({ task, ...props }: TaskListItemProps): import("react/jsx-runtime").JSX.Element
+TaskList	function TaskList({ id, tasks, label, announce, headingLevel, children, ...props }: TaskListProps): import("react").JSX.Element
+TaskListItem	function TaskListItem({ task, ...props }: TaskListItemProps): import("react").JSX.Element
 TaskListItemProps	interface TaskListItemProps extends HTMLAttributes<HTMLLIElement>
 TaskListItemProps.task	task: Task
 TaskListProps	interface TaskListProps extends UseTaskListOptions, HTMLAttributes<HTMLDivElement>
 TaskListProps.children	children?: ReactNode
 TaskListProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
-ToolCall	function ToolCall({ id, name, title, status, input, inputSummary, output, error, open, defaultOpen, onOpenChange, maxChars, formatValue, children, ...props }: ToolCallProps): import("react/jsx-runtime").JSX.Element
-ToolCallApproval	function ToolCallApproval({ children, ...props }: ToolCallApprovalProps): import("react/jsx-runtime").JSX.Element | null
+ToolCall	function ToolCall({ id, name, title, status, input, inputSummary, output, error, open, defaultOpen, onOpenChange, maxChars, formatValue, children, ...props }: ToolCallProps): import("react").JSX.Element
+ToolCallApproval	function ToolCallApproval({ children, ...props }: ToolCallApprovalProps): import("react").JSX.Element | null
 ToolCallApprovalProps	interface ToolCallApprovalProps extends HTMLAttributes<HTMLDivElement>
 ToolCallApprovalProps.children	children?: ReactNode
-ToolCallContent	function ToolCallContent({ children, ...props }: ToolCallContentProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallContent	function ToolCallContent({ children, ...props }: ToolCallContentProps): import("react").JSX.Element | null
 ToolCallContentProps	interface ToolCallContentProps extends HTMLAttributes<HTMLDivElement>
 ToolCallContentProps.children	children?: ReactNode
-ToolCallInput	function ToolCallInput({ headingLevel, ...props }: ToolCallSectionProps): import("react/jsx-runtime").JSX.Element | null
-ToolCallOutput	function ToolCallOutput({ headingLevel, ...props }: ToolCallSectionProps): import("react/jsx-runtime").JSX.Element | null
+ToolCallInput	function ToolCallInput({ headingLevel, ...props }: ToolCallSectionProps): import("react").JSX.Element | null
+ToolCallOutput	function ToolCallOutput({ headingLevel, ...props }: ToolCallSectionProps): import("react").JSX.Element | null
 ToolCallProps	interface ToolCallProps extends UseToolCallOptions, Omit<HTMLAttributes<HTMLDivElement>, "title" | "onError">
 ToolCallProps.children	children?: ReactNode
 ToolCallSectionProps	interface ToolCallSectionProps extends HTMLAttributes<HTMLElement>
 ToolCallSectionProps.headingLevel	headingLevel?: 2 | 3 | 4 | 5 | 6
-ToolCallStatus	function ToolCallStatus(props: ToolCallStatusProps): import("react/jsx-runtime").JSX.Element
+ToolCallStatus	function ToolCallStatus(props: ToolCallStatusProps): import("react").JSX.Element
 ToolCallStatusProps	interface ToolCallStatusProps extends HTMLAttributes<HTMLSpanElement>
-ToolCallTrigger	function ToolCallTrigger({ children, ...props }: ToolCallTriggerProps): import("react/jsx-runtime").JSX.Element
+ToolCallTrigger	function ToolCallTrigger({ children, ...props }: ToolCallTriggerProps): import("react").JSX.Element
 ToolCallTriggerProps	interface ToolCallTriggerProps extends HTMLAttributes<HTMLButtonElement>
 ToolCallTriggerProps.children	children?: ReactNode
-UsageMeter	function UsageMeter({ id, used, max, label, thresholds, valueText, compact, ...props }: UsageMeterProps): import("react/jsx-runtime").JSX.Element
+UsageMeter	function UsageMeter({ id, used, max, label, thresholds, valueText, compact, ...props }: UsageMeterProps): import("react").JSX.Element
 UsageMeterProps	interface UsageMeterProps extends UseUsageMeterOptions, HTMLAttributes<HTMLDivElement>
 UseCitationsOptions	interface UseCitationsOptions
 UseCitationsOptions.allowedProtocols	allowedProtocols?: readonly string[]
@@ -431,7 +431,7 @@ UseWorkingStatusOptions.minLabelInterval	minLabelInterval?: number
 UseWorkingStatusOptions.remindEvery	remindEvery?: number
 UseWorkingStatusOptions.showElapsed	showElapsed?: boolean
 UseWorkingStatusOptions.startedAt	startedAt?: number
-WorkingStatus	function WorkingStatus({ label, active, startedAt, showElapsed, remindEvery, minLabelInterval, ...props }: WorkingStatusProps): import("react/jsx-runtime").JSX.Element
+WorkingStatus	function WorkingStatus({ label, active, startedAt, showElapsed, remindEvery, minLabelInterval, ...props }: WorkingStatusProps): import("react").JSX.Element
 WorkingStatusProps	interface WorkingStatusProps extends UseWorkingStatusOptions, HTMLAttributes<HTMLDivElement>
 useAiConfig	function useAiConfig(): AiConfig
 useAnnouncer	function useAnnouncer(): ProvidedConfig["announcer"]

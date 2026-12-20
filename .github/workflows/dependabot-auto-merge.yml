@@ -8,12 +8,14 @@ on:
       - completed
 
 permissions:
-  contents: read
   pull-requests: read
 
 jobs:
   merge:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - name: Resolve eligible Dependabot pull request
@@ -44,6 +46,7 @@ jobs:
           CURRENT_HEAD_SHA=$(echo "$PR" | jq -r '.head.sha')
           STATE=$(echo "$PR" | jq -r '.state')
           DRAFT=$(echo "$PR" | jq -r '.draft')
+          BASE_BRANCH=$(echo "$PR" | jq -r '.base.ref')
 
           if [ "$AUTHOR" != "dependabot[bot]" ]; then
             echo "PR #$PR_NUMBER was opened by $AUTHOR, not Dependabot."
@@ -51,14 +54,22 @@ jobs:
             exit 0
           fi
 
-          if [ "$STATE" != "open" ] || [ "$DRAFT" = "true" ]; then
-            echo "PR #$PR_NUMBER is not an open, ready pull request."
+          if [ "$STATE" != "open" ] || [ "$DRAFT" = "true" ] || [ "$BASE_BRANCH" != "main" ]; then
+            echo "PR #$PR_NUMBER is not an open, ready pull request targeting main."
             echo "eligible=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           if [ "$CURRENT_HEAD_SHA" != "$HEAD_SHA" ]; then
             echo "PR head moved after the successful gate; refusing stale merge."
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Action updates change executable workflow configuration and need manual review.
+          PR_FILES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -q '^\.github/' <<< "$PR_FILES"; then
+            echo "PR #$PR_NUMBER changes GitHub configuration and requires manual review."
             echo "eligible=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -95,4 +106,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DEPENDABOT_MERGE_TOKEN }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
-        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$HEAD_SHA"

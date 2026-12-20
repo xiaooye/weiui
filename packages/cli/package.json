@@ -2,7 +2,7 @@
   "name": "@weiui/cli",
   "version": "0.0.1",
   "private": true,
-  "description": "WeiUI multi-runtime CLI \u2014 detect projects, initialize runtimes, scaffold components, and manage tokens.",
+  "description": "WeiUI multi-runtime CLI — detect projects, initialize runtimes, scaffold components, and manage tokens.",
   "author": "WeiUI Contributors",
   "license": "MIT",
   "publishConfig": {
@@ -45,10 +45,10 @@
   "dependencies": {
     "@weiui/core": "workspace:*",
     "@weiui/mcp": "workspace:*",
-    "commander": "^13.1"
+    "commander": "^14.0.3"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "tsup": "^8.4"
+    "@types/node": "26.6.11",
+    "tsup": "9.0.0"
   }
 }

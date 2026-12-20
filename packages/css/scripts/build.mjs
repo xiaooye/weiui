@@ -63,6 +63,9 @@ async function compile(sourcePath, outputPath) {
 await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 await compile(INDEX, path.join(DIST, "weiui.css"));
+// The extensionless CSS import cannot use a bundler's "*.css" declaration.
+// Give TypeScript a module with no value exports, leaving the runtime target as CSS.
+await writeFile(path.join(DIST, "style.d.ts"), "export {};\n", "utf8");
 
 const fragments = [];
 for (let order = 0; order < imports.length; order += 1) {

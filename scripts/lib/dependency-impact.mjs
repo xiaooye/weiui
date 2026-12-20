@@ -3,7 +3,6 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
-import { fileURLToPath } from "node:url";
 import { git } from "./changed-files.mjs";
 
 const require = createRequire(import.meta.url);
@@ -24,13 +23,23 @@ const keys = (a, b) => new Set([...Object.keys(a), ...Object.keys(b)]);
 const record = (value) => value && typeof value === "object" && !Array.isArray(value);
 
 function parseLock(text) {
-  // Before the tooling upgrade, use the workspace's already installed YAML parser.
-  const yaml = require(
-    require.resolve("yaml", {
-      paths: [fileURLToPath(new URL("../../node_modules/.pnpm/", import.meta.url))],
-    }),
-  );
-  const { importers, packages, snapshots, ...settings } = yaml.parse(text, { maxAliasCount: 0 });
+  const yaml = require("yaml");
+  // pnpm 12 prefixes the workspace graph with the package manager's own lock.
+  const documents = yaml.parseAllDocuments(text).map((doc) => {
+    if (doc.errors.length) throw doc.errors[0];
+    return doc.toJS({ maxAliasCount: 0 });
+  });
+  if (
+    documents.length !== 1 &&
+    !(
+      documents.length === 2 &&
+      documents[0]?.lockfileVersion === "9.0" &&
+      documents[0]?.importers?.["."]?.packageManagerDependencies?.pnpm
+    )
+  )
+    throw new Error("unknown lockfile documents");
+  const { importers, packages, snapshots, ...settings } = documents.pop();
+  if (documents.length) settings.packageManagerLock = documents[0];
   if (
     settings.lockfileVersion !== "9.0" ||
     !record(importers?.["."]) ||

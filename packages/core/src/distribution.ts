@@ -60,7 +60,8 @@ export function publicPackage(specifier: string): string | undefined {
 
 const INSTALL =
   /(?:^|[\s`>"'(])(?:npm\s+(?:i|install|add)|pnpm\s+(?:add|i|install)|yarn\s+add|bun\s+add)\s/;
-const MENTION = /(?<!--filter[ =])@weiui\/[a-z0-9-]+(?:\/[\w.*-]+)*/g;
+// Keep the HTML comment opener out of the regex literal. Next escapes it when minifying.
+const MENTION = /(?<!-{2}filter[ =])@weiui\/[a-z0-9-]+(?:\/[\w.*-]+)*/g;
 /** `npx weiui …` would fetch whatever is published as `weiui`; the CLI's package is `cliPackageName`. */
 const NPX_CLI = new RegExp(`\\bnpx(\\s+-y)?\\s+${cliCommand}(?=[\\s\`'"]|$)`, "g");
 

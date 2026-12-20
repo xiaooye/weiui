@@ -2,10 +2,6 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
-    "typeRoots": [
-      "./node_modules/@types",
-      "../../node_modules/.pnpm/@types+node@25.6.0/node_modules/@types"
-    ],
     "paths": {
       "@weiui/core": ["../core/dist/index.d.ts"],
       "@weiui/core/ai": ["../core/dist/ai/index.d.ts"],
@@ -17,8 +13,7 @@
       "react/*": ["../react/node_modules/@types/react/*"],
       "react-dom": ["../react/node_modules/@types/react-dom/index.d.ts"],
       "react-dom/*": ["../react/node_modules/@types/react-dom/*"],
-      "@testing-library/react": ["../react/node_modules/@testing-library/react/types/index.d.ts"],
-      "ajv/dist/2020": ["../../node_modules/.pnpm/ajv@8.18.0/node_modules/ajv/dist/2020.d.ts"]
+      "@testing-library/react": ["../react/node_modules/@testing-library/react/types/index.d.ts"]
     }
   },
   "include": ["src/**/*"]

@@ -27,7 +27,7 @@ AnyComponent	type AnyComponent = ComponentType<never>
 ComponentMap	type ComponentMap = Record<string, AnyComponent>
 DEFAULT_GENUI_STRINGS	const DEFAULT_GENUI_STRINGS: GenUIStrings
 FormCheck	type FormCheck = { readonly values: JsonObject; } | { readonly errors: readonly { readonly name: string; readonly message: string; }[]; }
-GenUI	function GenUI(props: GenUIProps): import("react/jsx-runtime").JSX.Element
+GenUI	function GenUI(props: GenUIProps): import("react").JSX.Element
 GenUIProps	interface GenUIProps
 GenUIProps.actions	readonly actions?: Readonly<Record<string, ActionHandler>>
 GenUIProps.adapters	readonly adapters?: Readonly<Record<string, Adapter>>

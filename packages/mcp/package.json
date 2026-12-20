@@ -104,17 +104,20 @@
     "prepack": "node -e \"try { require('fs').cpSync('../../apps/docs/public/registry', './registry', { recursive: true }) } catch (e) {}\""
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@vue/compiler-dom": "^3.5.47",
     "@weiui/core": "workspace:*",
     "@weiui/genui": "workspace:*",
-    "zod": "^3.23.0"
+    "parse5": "^8.1.1",
+    "svelte": "^5.60.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "26.6.11",
     "@weiui/composer-engine": "workspace:*",
     "@weiui/tokens": "workspace:*",
-    "tsup": "^8.3",
-    "typescript": "^5.8",
-    "vitest": "^4.1"
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }

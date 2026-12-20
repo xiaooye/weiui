@@ -28,6 +28,8 @@ const darkOverrides = theme.dark.filter(
 );
 
 mkdirSync(DIST, { recursive: true });
+// Support side-effect imports under strict TypeScript without a global *.css shim.
+writeFileSync(join(DIST, "style.d.ts"), "export {};\n");
 writeFileSync(join(DIST, "tokens.css"), `${generateCss(light)}\n${generateDarkCss(darkOverrides)}`);
 
 // The generator's public surface, re-exported next to the token name constants.

@@ -28,7 +28,10 @@
   ],
   "type": "module",
   "exports": {
-    "./tokens.css": "./dist/tokens.css",
+    "./tokens.css": {
+      "types": "./dist/style.d.ts",
+      "default": "./dist/tokens.css"
+    },
     "./tokens.json": "./dist/tokens.json",
     "./tokens.dtcg.json": "./dist/tokens.dtcg.json",
     "./tokens.dtcg.dark.json": "./dist/tokens.dtcg.dark.json",
@@ -55,8 +58,8 @@
     "@weiui/a11y": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "tsx": "^4.19",
-    "vitest": "^4.1"
+    "@types/node": "26.6.11",
+    "tsx": "4.23.15",
+    "vitest": "5.1.2"
   }
 }

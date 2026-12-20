@@ -282,7 +282,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
           : "Not available on this server: pass `document`.",
       ),
     document: z
-      .union([z.string(), z.record(z.unknown())])
+      .union([z.string(), z.record(z.string(), z.unknown())])
       .optional()
       .describe("The design itself, as an object or as JSON text."),
     link: z

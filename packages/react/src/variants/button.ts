@@ -31,7 +31,7 @@ export const buttonVariants = tv({
       warning: "",
       neutral: "",
     },
-  },
+  } as const,
   defaultVariants: {
     variant: "solid",
     size: "md",

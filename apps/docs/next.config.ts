@@ -61,7 +61,31 @@ const nextConfig = {
   // The remote MCP endpoint (src/app/mcp) runs the MCP package's source, which imports its own
   // modules with the `.js` extension of its build output (NodeNext style): resolve those to `.ts`,
   // in that folder only.
-  webpack(config: { module: { rules: unknown[] }; ignoreWarnings?: unknown[] }) {
+  webpack(
+    config: { module: { rules: unknown[] }; ignoreWarnings?: unknown[] },
+    { isServer }: { isServer: boolean },
+  ) {
+    // @next/mdx uses the Pages SWC loader for App Router pages (vercel/next.js#91735).
+    // These MDX files export server metadata. Clone only their loader, never the shared default.
+    if (isServer) {
+      type Loader = { loader?: string; options?: { bundleLayer?: string; esm?: boolean } };
+      for (const rule of config.module.rules as { test?: RegExp; use?: Loader[] }[]) {
+        if (
+          !(rule?.test instanceof RegExp) ||
+          !rule.test.test("page.mdx") ||
+          !Array.isArray(rule.use) ||
+          !rule.use.some((item) => item?.loader?.includes("mdx-js-loader"))
+        )
+          continue;
+        rule.use = rule.use.map((item) =>
+          item?.loader?.includes("next-swc-loader") &&
+          item.options &&
+          item.options.bundleLayer == null
+            ? { ...item, options: { ...item.options, bundleLayer: "rsc", esm: true } }
+            : item,
+        );
+      }
+    }
     // `tokens.ts` finds the installed token file with `createRequire(...).resolve(<expression>)`;
     // the endpoint passes its tokens in and never calls it, so webpack's note that it cannot
     // follow the expression is not a problem here.

@@ -82,9 +82,10 @@ function parseArgs(argv) {
 
 /** pnpm as it started this script (`npx pnpm@… check:changed` leaves no pnpm on PATH). */
 const pnpmEntry = { ...process.env }.npm_execpath ?? "";
-const PNPM = /pnpm/i.test(pnpmEntry)
-  ? { command: process.execPath, prefix: [pnpmEntry], shell: false }
-  : { command: "pnpm", prefix: [], shell: process.platform === "win32" };
+const PNPM =
+  /pnpm/i.test(pnpmEntry) && /\.[cm]?js$/i.test(pnpmEntry)
+    ? { command: process.execPath, prefix: [pnpmEntry], shell: false }
+    : { command: "pnpm", prefix: [], shell: process.platform === "win32" };
 
 /** Runs `command args`; resolves to `{ code, output }` (the last lines of both streams). */
 function execute(command, args, { inherit = false, shell = false } = {}) {

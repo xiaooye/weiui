@@ -43,10 +43,10 @@
     "test": "node ../../scripts/vitest-guard.mjs"
   },
   "dependencies": {
-    "colorjs.io": "^0.5"
+    "colorjs.io": "^0.7.1"
   },
   "devDependencies": {
-    "tsup": "^8.4",
-    "vitest": "^4.1"
+    "tsup": "9.0.0",
+    "vitest": "5.1.2"
   }
 }

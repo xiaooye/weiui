@@ -1,8 +1,8 @@
-Accordion	function Accordion({ children, type, defaultValue, value, onValueChange, }: AccordionProps): import("react/jsx-runtime").JSX.Element
-AccordionContent	function AccordionContent({ children, ...props }: AccordionContentProps): import("react/jsx-runtime").JSX.Element | null
+Accordion	function Accordion({ children, type, defaultValue, value, onValueChange, }: AccordionProps): import("react").JSX.Element
+AccordionContent	function AccordionContent({ children, ...props }: AccordionContentProps): import("react").JSX.Element | null
 AccordionContentProps	interface AccordionContentProps extends HTMLAttributes<HTMLDivElement>
 AccordionContentProps.children	children: ReactNode
-AccordionItem	function AccordionItem({ value, children }: AccordionItemProps): import("react/jsx-runtime").JSX.Element
+AccordionItem	function AccordionItem({ value, children }: AccordionItemProps): import("react").JSX.Element
 AccordionItemProps	interface AccordionItemProps
 AccordionItemProps.children	children: ReactNode
 AccordionItemProps.value	value: string
@@ -12,20 +12,20 @@ AccordionProps.defaultValue	defaultValue?: string[]
 AccordionProps.onValueChange	onValueChange?: (value: string[]) => void
 AccordionProps.type	type?: "single" | "multiple"
 AccordionProps.value	value?: string[]
-AccordionTrigger	function AccordionTrigger({ children, ...props }: AccordionTriggerProps): import("react/jsx-runtime").JSX.Element
+AccordionTrigger	function AccordionTrigger({ children, ...props }: AccordionTriggerProps): import("react").JSX.Element
 AccordionTriggerProps	interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 AccordionTriggerProps.children	children: ReactNode
-Combobox	function Combobox({ children, defaultValue, onValueChange }: ComboboxProps): import("react/jsx-runtime").JSX.Element
-ComboboxContent	function ComboboxContent({ children, ...props }: ComboboxContentProps): import("react/jsx-runtime").JSX.Element | null
+Combobox	function Combobox({ children, defaultValue, onValueChange }: ComboboxProps): import("react").JSX.Element
+ComboboxContent	function ComboboxContent({ children, ...props }: ComboboxContentProps): import("react").JSX.Element | null
 ComboboxContentProps	interface ComboboxContentProps extends HTMLAttributes<HTMLDivElement>
 ComboboxContentProps.children	children: ReactNode
-ComboboxEmpty	function ComboboxEmpty({ children }: ComboboxEmptyProps): import("react/jsx-runtime").JSX.Element
+ComboboxEmpty	function ComboboxEmpty({ children }: ComboboxEmptyProps): import("react").JSX.Element
 ComboboxEmptyProps	interface ComboboxEmptyProps
 ComboboxEmptyProps.children	children: ReactNode
-ComboboxInput	function ComboboxInput({ onChange, ...props }: ComboboxInputProps): import("react/jsx-runtime").JSX.Element
+ComboboxInput	function ComboboxInput({ onChange, ...props }: ComboboxInputProps): import("react").JSX.Element
 ComboboxInputProps	interface ComboboxInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "value">
 ComboboxInputProps.placeholder	placeholder?: string
-ComboboxItem	function ComboboxItem({ value, children, disabled, ...props }: ComboboxItemProps): import("react/jsx-runtime").JSX.Element
+ComboboxItem	function ComboboxItem({ value, children, disabled, ...props }: ComboboxItemProps): import("react").JSX.Element
 ComboboxItemProps	interface ComboboxItemProps extends HTMLAttributes<HTMLDivElement>
 ComboboxItemProps.children	children: ReactNode
 ComboboxItemProps.disabled	disabled?: boolean
@@ -56,23 +56,23 @@ DIAGNOSTIC_CODES.WUI210	readonly WUI210: "A prompt trigger is not one character,
 DiagnosticCode	type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES
 DiagnosticsConfig	interface DiagnosticsConfig
 DiagnosticsConfig.silence	silence?: boolean | readonly DiagnosticCode[]
-Dialog	function Dialog({ children, ...disclosureProps }: DialogProps): import("react/jsx-runtime").JSX.Element
-DialogClose	function DialogClose({ children, asChild, ...props }: DialogCloseProps): import("react/jsx-runtime").JSX.Element
+Dialog	function Dialog({ children, ...disclosureProps }: DialogProps): import("react").JSX.Element
+DialogClose	function DialogClose({ children, asChild, ...props }: DialogCloseProps): import("react").JSX.Element
 DialogCloseProps	interface DialogCloseProps extends ButtonHTMLAttributes<HTMLButtonElement>
 DialogCloseProps.asChild	asChild?: boolean
 DialogCloseProps.children	children: ReactNode
-DialogContent	function DialogContent({ children, ...props }: DialogContentProps): import("react/jsx-runtime").JSX.Element | null
+DialogContent	function DialogContent({ children, ...props }: DialogContentProps): import("react").JSX.Element | null
 DialogContentProps	interface DialogContentProps extends HTMLAttributes<HTMLDialogElement>
 DialogContentProps.children	children: ReactNode
-DialogDescription	function DialogDescription({ children, ...props }: DialogDescriptionProps): import("react/jsx-runtime").JSX.Element
+DialogDescription	function DialogDescription({ children, ...props }: DialogDescriptionProps): import("react").JSX.Element
 DialogDescriptionProps	interface DialogDescriptionProps extends HTMLAttributes<HTMLParagraphElement>
 DialogDescriptionProps.children	children: ReactNode
 DialogProps	interface DialogProps extends UseDisclosureProps
 DialogProps.children	children: ReactNode
-DialogTitle	function DialogTitle({ children, ...props }: DialogTitleProps): import("react/jsx-runtime").JSX.Element
+DialogTitle	function DialogTitle({ children, ...props }: DialogTitleProps): import("react").JSX.Element
 DialogTitleProps	interface DialogTitleProps extends HTMLAttributes<HTMLHeadingElement>
 DialogTitleProps.children	children: ReactNode
-DialogTrigger	function DialogTrigger({ children, asChild, ...props }: DialogTriggerProps): import("react/jsx-runtime").JSX.Element
+DialogTrigger	function DialogTrigger({ children, asChild, ...props }: DialogTriggerProps): import("react").JSX.Element
 DialogTriggerProps	interface DialogTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 DialogTriggerProps.asChild	asChild?: boolean
 DialogTriggerProps.children	children: ReactNode
@@ -96,42 +96,42 @@ Keys.Escape	readonly Escape: "Escape"
 Keys.Home	readonly Home: "Home"
 Keys.Space	readonly Space: " "
 Keys.Tab	readonly Tab: "Tab"
-Menu	function Menu({ children }: MenuProps): import("react/jsx-runtime").JSX.Element
-MenuContent	function MenuContent({ children, ...props }: MenuContentProps): import("react/jsx-runtime").JSX.Element | null
+Menu	function Menu({ children }: MenuProps): import("react").JSX.Element
+MenuContent	function MenuContent({ children, ...props }: MenuContentProps): import("react").JSX.Element | null
 MenuContentProps	interface MenuContentProps extends HTMLAttributes<HTMLDivElement>
 MenuContentProps.children	children: ReactNode
-MenuItem	function MenuItem({ children, onSelect, _menuIndex, ...props }: MenuItemProps): import("react/jsx-runtime").JSX.Element
+MenuItem	function MenuItem({ children, onSelect, _menuIndex, ...props }: MenuItemProps): import("react").JSX.Element
 MenuItemProps	interface MenuItemProps extends HTMLAttributes<HTMLDivElement>
 MenuItemProps._menuIndex	_menuIndex?: number
 MenuItemProps.children	children: ReactNode
 MenuItemProps.onSelect	onSelect?: () => void
 MenuProps	interface MenuProps
 MenuProps.children	children: ReactNode
-MenuSeparator	function MenuSeparator({ ...props }: MenuSeparatorProps): import("react/jsx-runtime").JSX.Element
+MenuSeparator	function MenuSeparator({ ...props }: MenuSeparatorProps): import("react").JSX.Element
 MenuSeparator#2	namespace MenuSeparator
 MenuSeparatorProps	interface MenuSeparatorProps extends HTMLAttributes<HTMLDivElement>
-MenuTrigger	function MenuTrigger({ children, asChild, ...props }: MenuTriggerProps): import("react/jsx-runtime").JSX.Element
+MenuTrigger	function MenuTrigger({ children, asChild, ...props }: MenuTriggerProps): import("react").JSX.Element
 MenuTriggerProps	interface MenuTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 MenuTriggerProps.asChild	asChild?: boolean
 MenuTriggerProps.children	children: ReactNode
-Popover	function Popover({ children }: PopoverProps): import("react/jsx-runtime").JSX.Element
-PopoverClose	function PopoverClose({ children, ...props }: PopoverCloseProps): import("react/jsx-runtime").JSX.Element
+Popover	function Popover({ children }: PopoverProps): import("react").JSX.Element
+PopoverClose	function PopoverClose({ children, ...props }: PopoverCloseProps): import("react").JSX.Element
 PopoverCloseProps	interface PopoverCloseProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PopoverCloseProps.children	children: ReactNode
-PopoverContent	function PopoverContent({ children, ...props }: PopoverContentProps): import("react/jsx-runtime").JSX.Element | null
+PopoverContent	function PopoverContent({ children, ...props }: PopoverContentProps): import("react").JSX.Element | null
 PopoverContentProps	interface PopoverContentProps extends HTMLAttributes<HTMLDivElement>
 PopoverContentProps.children	children: ReactNode
 PopoverProps	interface PopoverProps
 PopoverProps.children	children: ReactNode
-PopoverTrigger	function PopoverTrigger({ children, asChild, ...props }: PopoverTriggerProps): import("react/jsx-runtime").JSX.Element
+PopoverTrigger	function PopoverTrigger({ children, asChild, ...props }: PopoverTriggerProps): import("react").JSX.Element
 PopoverTriggerProps	interface PopoverTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 PopoverTriggerProps.asChild	asChild?: boolean
 PopoverTriggerProps.children	children: ReactNode
-Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react/jsx-runtime").JSX.Element
-SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react/jsx-runtime").JSX.Element | null
+Select	function Select({ children, defaultValue, value, onValueChange, name, form, required, }: SelectProps): import("react").JSX.Element
+SelectContent	function SelectContent({ children, ...props }: SelectContentProps): import("react").JSX.Element | null
 SelectContentProps	interface SelectContentProps extends HTMLAttributes<HTMLDivElement>
 SelectContentProps.children	children: ReactNode
-SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react/jsx-runtime").JSX.Element
+SelectItem	function SelectItem({ value, children, disabled, ...props }: SelectItemProps): import("react").JSX.Element
 SelectItemProps	interface SelectItemProps extends HTMLAttributes<HTMLDivElement>
 SelectItemProps.children	children: ReactNode
 SelectItemProps.disabled	disabled?: boolean
@@ -144,19 +144,19 @@ SelectProps.name	name?: string
 SelectProps.onValueChange	onValueChange?: (value: string) => void
 SelectProps.required	required?: boolean
 SelectProps.value	value?: string
-SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react/jsx-runtime").JSX.Element
+SelectTrigger	function SelectTrigger({ children, ...props }: SelectTriggerProps): import("react").JSX.Element
 SelectTriggerProps	interface SelectTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 SelectTriggerProps.children	children: ReactNode
-SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react/jsx-runtime").JSX.Element
+SelectValue	function SelectValue({ placeholder }: SelectValueProps): import("react").JSX.Element
 SelectValueProps	interface SelectValueProps
 SelectValueProps.placeholder	placeholder?: string
-Tabs	function Tabs({ children, defaultValue, value, onValueChange, ...rest }: TabsProps): import("react/jsx-runtime").JSX.Element
-TabsContent	function TabsContent({ value, children, ...props }: TabsContentProps): import("react/jsx-runtime").JSX.Element | null
+Tabs	function Tabs({ children, defaultValue, value, onValueChange, ...rest }: TabsProps): import("react").JSX.Element
+TabsContent	function TabsContent({ value, children, ...props }: TabsContentProps): import("react").JSX.Element | null
 TabsContentProps	interface TabsContentProps extends HTMLAttributes<HTMLDivElement>
 TabsContentProps.children	children: ReactNode
 TabsContentProps.ref	ref?: Ref<HTMLDivElement>
 TabsContentProps.value	value: string
-TabsList	function TabsList({ children, orientation, loop, activationMode, ...props }: TabsListProps): import("react/jsx-runtime").JSX.Element
+TabsList	function TabsList({ children, orientation, loop, activationMode, ...props }: TabsListProps): import("react").JSX.Element
 TabsListProps	interface TabsListProps extends HTMLAttributes<HTMLDivElement>
 TabsListProps.activationMode	activationMode?: TabsActivationMode
 TabsListProps.children	children: ReactNode
@@ -168,19 +168,19 @@ TabsProps.children	children: ReactNode
 TabsProps.defaultValue	defaultValue?: string
 TabsProps.onValueChange	onValueChange?: (value: string) => void
 TabsProps.value	value?: string
-TabsTrigger	function TabsTrigger({ value, children, ...props }: TabsTriggerProps): import("react/jsx-runtime").JSX.Element
+TabsTrigger	function TabsTrigger({ value, children, ...props }: TabsTriggerProps): import("react").JSX.Element
 TabsTriggerProps	interface TabsTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement>
 TabsTriggerProps.children	children: ReactNode
 TabsTriggerProps.ref	ref?: Ref<HTMLButtonElement>
 TabsTriggerProps.value	value: string
-Tooltip	function Tooltip({ children, openDelay }: TooltipProps): import("react/jsx-runtime").JSX.Element
-TooltipContent	function TooltipContent({ children, ...props }: TooltipContentProps): import("react/jsx-runtime").JSX.Element | null
+Tooltip	function Tooltip({ children, openDelay }: TooltipProps): import("react").JSX.Element
+TooltipContent	function TooltipContent({ children, ...props }: TooltipContentProps): import("react").JSX.Element | null
 TooltipContentProps	interface TooltipContentProps extends HTMLAttributes<HTMLDivElement>
 TooltipContentProps.children	children: ReactNode
 TooltipProps	interface TooltipProps
 TooltipProps.children	children: ReactNode
 TooltipProps.openDelay	openDelay?: number
-TooltipTrigger	function TooltipTrigger({ children }: TooltipTriggerProps): import("react/jsx-runtime").JSX.Element
+TooltipTrigger	function TooltipTrigger({ children }: TooltipTriggerProps): import("react").JSX.Element
 TooltipTriggerProps	interface TooltipTriggerProps
 TooltipTriggerProps.children	children: ReactNode
 UseAccordionOptions	interface UseAccordionOptions
@@ -616,7 +616,7 @@ WeiUIConfig.format	readonly format: WeiFormat
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
 WeiUIConfig.strings	readonly strings: WeiUIStrings
-WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react/jsx-runtime").JSX.Element
+WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
 WeiUIProviderProps	interface WeiUIProviderProps
 WeiUIProviderProps.announce	announce?: AnnounceMode
 WeiUIProviderProps.announcer	announcer?: Announcer
