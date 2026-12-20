@@ -2,7 +2,7 @@
 
 目标是让开发者与代理都能从同一份规格使用、组合和核实四端组件。公开产品为 `@wx-dev/ui` 及其子路径、`@wx-dev/ui-cli` 和 `@wx-dev/ui-mcp`。
 
-**当前 [Q8 / EVAL-01](docs/milestones/0.1.x/evaluation.md)**。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。M1 17d55bfe 已[冻结](docs/milestones/0.1.0/candidate.md)，86/89。verify 通过，用户授权跳过其余 P8 验收继续 M2，未作发布结论。
+**当前 [Q8 / EVAL-02](docs/milestones/0.1.x/evaluation.md)**。[Q7](docs/milestones/0.1.x/quality.md) 本地复核完成，真实读屏待核。[Q6](docs/milestones/0.1.x/integrations.md) 8 项本地完成。[Q5](docs/milestones/0.1.x/blocks.md) 7 项完成。[Q4](docs/milestones/0.1.x/environment.md) 6 项完成。[Q3](docs/milestones/0.1.x/extension.md) 8 项完成。[Q2](docs/milestones/0.1.x/workflow.md) 4 项完成。[Q1](docs/milestones/0.1.x/measurement.md) 6 项完成。[Q0](docs/milestones/0.1.x/foundation.md) 6 项完成。M1 17d55bfe 已[冻结](docs/milestones/0.1.0/candidate.md)，86/89。verify 通过，用户授权跳过其余 P8 验收继续 M2，未作发布结论。
 
 - [范围复核与旧编号对照](docs/milestones/scope.md) · [人工与外部放行](docs/milestones/external.md) · [版本政策](VERSIONING.md) · [迁移](MIGRATION.md) · [发布](RELEASING.md)
 - 共享 Core、蓝图生成、四端原生渲染、GenUI、Composer、主题与双语站均已有实现。按当前候选核实差异。已完成记录和旧排期保存在[原路线图](ROADMAP.history.md)与[原工作包](SUBAGENT-PLAN.history.md)，旧指令不再执行。
