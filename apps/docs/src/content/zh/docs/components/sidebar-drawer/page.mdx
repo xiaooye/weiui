@@ -3,21 +3,21 @@ import { DrawerDemo } from "../../../../../components/demos/DrawerDemo";
 import { SidebarDemo } from "../../../../../components/demos/SidebarDemo";
 import { SidebarGroupedDemo } from "../../../../../components/demos/SidebarGroupedDemo";
 
-# Sidebar 与 Drawer
+# 侧边栏与抽屉
 
-导航面板（**Sidebar**）是常驻的应用外壳——它待在内容旁边，一直都在。抽屉（**Drawer**）是按需滑入的临时覆盖层。
+桌面端的常驻导航和辅助内容适合 Sidebar，需要由用户按需打开的临时面板适合 Drawer，也可以在不同屏幕尺寸下组合使用。
 
 ---
 
-## Sidebar
+## 侧边栏（Sidebar）
 
 <Runtimes name="Sidebar" />
 
 <RuntimeTabs component="Sidebar" />
 
-常驻的导航面板，停靠在视口的 inline-start 边缘。支持折叠到只有图标的宽度、嵌套子菜单、分组，以及内置的触发按钮。
+Sidebar 位于视口的行内起始侧（`inline-start`），用于常驻导航，支持折叠为图标模式、嵌套子菜单、条目分组和内置切换控件。
 
-<Preview label="扁平的侧边栏">
+<Preview label="单层侧边栏">
   <SidebarDemo />
 </Preview>
 
@@ -42,7 +42,7 @@ import {
 
 ### 带子菜单的分组侧边栏
 
-用 `SidebarGroup` + `SidebarGroupLabel` 把很长的条目列表分开。用 `SidebarSubMenu` 把条目嵌套一层，父项可折叠。
+条目较多时，可使用 `SidebarGroup` 和 `SidebarGroupLabel` 按类别分组；需要一层可折叠的下级导航时，用 `SidebarSubMenu` 嵌套子项。
 
 <Preview label="带嵌套子菜单的分组侧边栏">
   <SidebarGroupedDemo />
@@ -74,9 +74,9 @@ import {
 </Sidebar>
 ```
 
-### 折叠（仅图标）模式与 tooltip
+### 折叠模式与文字提示
 
-折叠时，标签在视觉上隐藏，但仍留在 DOM 里供屏幕阅读器读取。给条目配上 `Tooltip`，这样悬停图标时，看得见的用户也能看到标签：
+折叠模式仅隐藏标签的视觉展示，文字仍保留在 DOM 中供屏幕阅读器读取。可为条目添加 `Tooltip`，方便用户悬停图标时理解其含义：
 
 ```tsx
 import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
@@ -90,7 +90,7 @@ import { Home, Settings } from "@weiui/icons/react";
 </Sidebar>
 ```
 
-没有 `tooltip` 的折叠条目，以它标签的文字作为 title。`SidebarItem` 必须放在 `Sidebar` 里面（在外面会抛出 WUI101）。要用路由链接，请使用 `asChild`（这里是普通的锚点；路由的 `Link` 用法相同）：链接保留自己的内容，所以图标和标签要你自己放进去。
+折叠条目未设置 `tooltip` 时，采用标签文本作为 title。`SidebarItem` 必须位于 `Sidebar` 内部，否则会抛出 WUI101。接入应用路由时使用 `asChild`（下例以普通链接演示，路由 `Link` 用法相同），在链接子元素内自行放置图标和标签。
 
 ```tsx
 import { Sidebar, SidebarContent, SidebarItem } from "@weiui/react";
@@ -105,9 +105,9 @@ import { Settings } from "@weiui/icons/react";
 </Sidebar>
 ```
 
-### 移动端：把 Sidebar 变成抽屉
+### 移动端侧边栏抽屉
 
-在窄视口下，优先把 Sidebar 渲染在从左侧滑出的 Drawer 里，让用户通过菜单按钮把它叫出来：
+在较窄的屏幕上，可将 Sidebar 放进从左侧滑出的 Drawer，通过菜单按钮按需打开，为正文留出空间：
 
 ```tsx
 <Drawer side="left">
@@ -122,7 +122,7 @@ import { Settings } from "@weiui/icons/react";
 </Drawer>
 ```
 
-### Sidebar + Drawer：完整的仪表盘模板
+### 侧边栏与抽屉组合布局
 
 ```tsx
 import {
@@ -175,13 +175,13 @@ import { Menu as MenuIcon } from "@weiui/icons/react";
 
 ---
 
-## Drawer
+## 抽屉（Drawer）
 
 <Runtimes name="Drawer" />
 
 <RuntimeTabs component="Drawer" />
 
-从任意边缘滑入的临时面板，显示在顶层（浏览器没有顶层时用 portal），打开时限制焦点，按 Escape 或点击遮罩关闭。六个方向——物理方向的 `left`、`right`、`top` 和 `bottom`，以及逻辑方向的 `start` 和 `end`，后两者跟随书写方向（从左到右的文字里是左和右，从右到左的文字里是右和左）——并且可以安全地嵌套。
+Drawer 用于从页面边缘滑入临时面板。打开后限制焦点，支持通过 Escape 或点击遮罩关闭，内容优先显示在顶层，无顶层支持时使用 Portal。支持物理方向 `left`、`right`、`top`、`bottom` 和遵循书写方向的逻辑方向 `start`、`end`（从左到右时分别为左、右，从右到左时分别为右、左），也支持嵌套。
 
 <Preview label="右侧抽屉">
   <DrawerDemo />
@@ -240,7 +240,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 
 ### 拦截关闭
 
-用 `onInteractOutside` 和 `onEscapeKeyDown` 在有未保存的改动时提示用户：
+填过的内容还未保存时，可通过 `onInteractOutside` 和 `onEscapeKeyDown` 拦截关闭操作并提示用户：
 
 ```tsx
 <DrawerContent
@@ -271,7 +271,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 
 ---
 
-## Sidebar 与 Drawer 的取舍
+## 侧边栏与抽屉的选用
 
 | 需求                                              | 使用                |
 |---------------------------------------------------|--------------------|
@@ -281,4 +281,4 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader } from "@weiui/react
 | 盖在页面上的筛选 / 设置托盘     | **Drawer**         |
 | 选中列表项的详情视图（替换，而不是覆盖） | 面板 / 路由——不是 Drawer |
 
-经验法则：如果面板 95% 的时间都在，它就是 Sidebar。如果是用户把它叫出来的，它就是 Drawer。
+希望用户始终看到导航和辅助内容时，用 Sidebar；需要时才打开面板、处理一件任务后返回当前页面时，用 Drawer。

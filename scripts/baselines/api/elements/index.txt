@@ -126,6 +126,7 @@ WuiTransferEventMap	type
 WuiTreeViewElement	value
 WuiTreeViewEventMap	type
 WuiVisuallyHiddenElement	value
+connectDefaults	value
 defineAccordion	value
 defineAlert	value
 defineAll	value

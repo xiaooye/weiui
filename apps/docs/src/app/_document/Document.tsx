@@ -50,7 +50,8 @@ export function Document({ locale, children }: { locale: Locale; children: React
       className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
+        {/* Resolve the theme and keyboard before the first paint, including static pages. */}
+        <script src="/theme-init.js" />
       </head>
       <body>
         <a className="wui-skip-link" href={`#${MAIN_ID}`}>

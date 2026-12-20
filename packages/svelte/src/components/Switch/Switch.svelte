@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/switch.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated bd957b069c55f842 -->
+<!-- @generated b3fc78d7d6ad0397 -->
 <script lang="ts">
 import { createChoiceController, resetChoiceInput } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { useDomProperties, useFormReset } from "../../binding/page.svelte.ts";
@@ -16,7 +17,7 @@ let {
   disabled,
   invalid,
   label,
-  size = "md",
+  size: explicitSize,
   onCheckedChange,
   onLabel,
   offLabel,
@@ -26,6 +27,10 @@ let {
   style,
   ...rest
 }: SwitchProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Switch?.size ?? "md") : explicitSize,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 let inputElement: HTMLElement | null = $state(null);

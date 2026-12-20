@@ -9,6 +9,7 @@
  * of them over the group's English defaults, which it imports itself (`useGroupStrings`).
  */
 import {
+  type ComponentDefaults,
   DEFAULT_LOCALE,
   formatFor,
   resolveStrings,
@@ -23,6 +24,7 @@ import { useLatest } from "../headless/hooks/use-core-controller";
 
 /** What a provider gives the components inside it. */
 export interface ProvidedConfig {
+  readonly defaults?: ComponentDefaults | undefined;
   /** The BCP 47 locale numbers, dates and plurals follow. */
   readonly locale: string;
   readonly dir: TextDirection;

@@ -1,15 +1,15 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { KbdDemo } from "../../../../../components/demos/KbdDemo";
 
-# Kbd
+# 键盘按键（Kbd）
 
 <Runtimes name="Kbd" />
 
 <RuntimeTabs component="Kbd" />
 
-键盘快捷键标记。渲染原生的 `<kbd>` 元素，用设计令牌设置样式。
+在菜单、帮助提示和文档中展示单个按键或键盘快捷键时，可使用 Kbd。它渲染为原生 `<kbd>` 元素，样式使用设计令牌。
 
-<Preview label="Kbd">
+<Preview label="键盘按键">
   <KbdDemo />
 </Preview>
 
@@ -31,5 +31,5 @@ import { Kbd } from "@weiui/react";
 
 ### 无障碍
 
-- 渲染语义化的 `<kbd>` 元素——屏幕阅读器会把它当作键盘输入读出来。
+- 原生 `<kbd>` 提供键盘输入语义，屏幕阅读器可识别。
 - 表示组合键时，在两个 `<Kbd>` 之间放一个分隔符（比如字面的 `+`），这样读出来才自然。

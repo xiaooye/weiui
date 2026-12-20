@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/radio-group.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 9c31aa3aeb6dbb88 -->
+<!-- @generated 5542979be3dc02c7 -->
 <script lang="ts">
 import {
   announceFormValue,
@@ -8,6 +8,7 @@ import {
   formFieldInvalid,
   readDirection,
 } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { bindController, ownerModel, partProps, share } from "../../binding/core.svelte.ts";
 import { useFormReset, useSync } from "../../binding/page.svelte.ts";
 import { FieldContext } from "../Field/context.ts";
@@ -24,12 +25,16 @@ let {
   disabled = false,
   required = false,
   invalid = false,
-  size = "md",
+  size: explicitSize,
   onValueChange,
   children,
   class: className,
   ...rest
 }: RadioGroupProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.RadioGroup?.size ?? "md") : explicitSize,
+);
 const generatedId = $props.id();
 const fieldContext = FieldContext.optional();
 const formContext = FormContext.optional();

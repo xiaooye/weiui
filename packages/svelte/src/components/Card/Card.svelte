@@ -1,10 +1,15 @@
 <!-- Generated from packages/core/src/blueprint/components/card.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 8a0cbf069a9f5458 -->
+<!-- @generated 0a8b550e1207fab3 -->
 <script lang="ts">
 import { semanticPart } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { type CardProps } from "./types.ts";
 
-let { variant = "elevated", children, child, class: className, ...rest }: CardProps = $props();
+let { variant: explicitVariant, children, child, class: className, ...rest }: CardProps = $props();
+const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Card?.variant ?? "elevated") : explicitVariant,
+);
 /** The classes of its variants, by prop and value. */
 const variants = {
   variant: { elevated: "", outlined: "wui-card--outlined", filled: "wui-card--filled" },

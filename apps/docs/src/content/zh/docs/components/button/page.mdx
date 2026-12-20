@@ -5,17 +5,17 @@ import { ButtonDestructiveDemo } from "../../../../../components/demos/ButtonDes
 import { ButtonStatesDemo } from "../../../../../components/demos/ButtonStatesDemo";
 import { ButtonLoadingDemo } from "../../../../../components/demos/ButtonLoadingDemo";
 
-# Button
+# 按钮（Button）
 
 <Runtimes name="Button" />
 
 <RuntimeTabs component="Button" />
 
-触发一个操作或事件。
+用按钮执行保存、提交或删除等操作。跳转到其他页面时，请使用链接。
 
 ## 变体
 
-<Preview label="Button 变体">
+<Preview label="按钮样式">
   <ButtonVariantsDemo />
 </Preview>
 
@@ -29,7 +29,7 @@ import { ButtonLoadingDemo } from "../../../../../components/demos/ButtonLoading
 
 ## 尺寸
 
-<Preview label="Button 尺寸">
+<Preview label="按钮尺寸">
   <ButtonSizesDemo />
 </Preview>
 
@@ -41,11 +41,11 @@ import { ButtonLoadingDemo } from "../../../../../components/demos/ButtonLoading
 
 ## 状态
 
-<Preview label="Button 状态">
+<Preview label="按钮状态">
   <ButtonStatesDemo />
 </Preview>
 
-<Preview label="Button 加载中">
+<Preview label="按钮加载状态">
   <ButtonLoadingDemo />
 </Preview>
 
@@ -57,7 +57,7 @@ import { Button } from "@weiui/react";
 <Button variant="solid" size="md" color="primary">Click me</Button>
 ```
 
-只用 CSS（不需要 JavaScript）：
+如果只需要按钮的外观，可以直接在原生按钮上使用 CSS 类。
 
 ```html
 <button class="wui-button wui-button--solid">Click me</button>
@@ -67,15 +67,15 @@ import { Button } from "@weiui/react";
 
 ### 加载指示
 
-`loading` 为 true 时，Button 会在子内容旁边内联渲染 `Spinner` 组件，并设置 `aria-busy="true"`。在 `loading` 变回 false 之前，按钮不可交互。
+异步请求期间设置 `loading`。按钮会保留原有文字，显示 `Spinner` 并设置 `aria-busy="true"`，直到请求结束才允许再次操作。
 
 ```tsx
 <Button loading>Saving…</Button>
 ```
 
-### 默认的 type
+### 默认按钮类型
 
-Button 默认 `type="button"`。需要提交表单时，请显式设置：
+按钮默认使用 `type="button"`。要提交所在表单，请显式设置 `type="submit"`。
 
 ```tsx
 <Button type="submit">Create account</Button>
@@ -83,8 +83,8 @@ Button 默认 `type="button"`。需要提交表单时，请显式设置：
 
 ## 无障碍
 
-- 默认目标尺寸为 44×44 CSS 像素。没有粗指针时，紧凑模式允许 24×24。
-- 加载中带有 `aria-busy`，并内联显示 `<Spinner>`
-- 禁用时带有 `aria-disabled`
-- 键盘：Enter 和 Space 触发
-- 焦点环：3px 实线，2px 偏移
+- 默认点击区域至少为 44 × 44 CSS 像素。只有所有指针设备都支持精确定位时，紧凑模式才允许缩小至 24 × 24。
+- 加载时保留按钮文字，避免用 `<Spinner>` 替换按钮的可访问名称。
+- 禁用按钮后，辅助技术可以获取其禁用状态。
+- 按 Enter 或 Space 触发按钮。
+- 键盘聚焦时，按钮外侧显示 3 px 宽的焦点环，间距为 2 px。

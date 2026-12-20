@@ -431,6 +431,10 @@ const states = new WeakMap<object, State>();
 /** The state of a WeiUI element, for the helpers that work on it. */
 export const stateOf = (element: object) => states.get(element);
 
+export const variants = new WeakMap<
+  Element,
+  Readonly<Record<string, Readonly<Record<string, unknown>>>>
+>();
 const NONE: ReadonlySet<Element> = new Set();
 
 export class State {
@@ -706,7 +710,11 @@ export class State {
         const node = this.m(n, text);
         raw = node ? ctext(node) || null : null;
       }
-      if (value === undefined) value = parse(raw, kinds, absent, this.f.dy);
+      if (value === undefined)
+        value =
+          raw === null
+            ? (variants.get(this.h)?.[n.d.n]?.[name] ?? absent)
+            : parse(raw, kinds, absent, this.f.dy);
     }
     n.p.set(name, value);
     return value;

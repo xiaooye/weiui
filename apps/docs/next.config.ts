@@ -65,6 +65,12 @@ const nextConfig = {
     config: { module: { rules: unknown[] }; ignoreWarnings?: unknown[] },
     { isServer }: { isServer: boolean },
   ) {
+    // MDX plugins are passed in as functions. Track their files even when the page text is unchanged.
+    config.module.rules.push({
+      test: /\.mdx$/,
+      enforce: "pre",
+      loader: resolve(process.cwd(), "scripts/mdx-dependencies.cjs"),
+    });
     // @next/mdx uses the Pages SWC loader for App Router pages (vercel/next.js#91735).
     // These MDX files export server metadata. Clone only their loader, never the shared default.
     if (isServer) {

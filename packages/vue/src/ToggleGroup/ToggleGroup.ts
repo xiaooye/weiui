@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated eeb6f7826e7f022e
+// @generated 01219b0ce74d5b7e
 import {
   announceFormValue,
   createToggleGroupController,
@@ -22,6 +22,7 @@ import {
   type VNode,
 } from "vue";
 import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld, uniqueValue } from "../binding/diagnostics";
 import { useFormReset, useSync } from "../binding/page";
@@ -75,11 +76,23 @@ export const ToggleGroup = /* @__PURE__ */ defineComponent({
     /** The form is invalid while no value is chosen. */
     required: Boolean,
     /** @remarks Size of the toggle buttons in the group. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
   emits: { "update:modelValue": (_value: ToggleGroupValue) => true },
   slots: Object as SlotsType<{ default?: (scope: { value: ToggleGroupValue }) => VNode[] }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.ToggleGroup?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const generatedId = useId();
     const field = FieldContext.optional();
     const form = FormContext.optional();

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated c4909c7f0772ed4c
+// @generated f01ce285a6340c95
 "use client";
 import {
   chipStrings as chipDefaults,
@@ -18,7 +18,7 @@ import {
   useState,
 } from "react";
 import { mergeRefs } from "../../headless/utils/merge-refs";
-import { useGroupStrings } from "../../provider/config";
+import { useGroupStrings, useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** The classes of Chip's variants, by prop and value. */
@@ -59,9 +59,9 @@ export const Chip = /* @__PURE__ */ Object.assign(
   /* @__PURE__ */ forwardRef<HTMLElement, ChipProps>(function Chip(
     {
       disabled = false,
-      color = "default",
-      size = "md",
-      variant = "filled",
+      color: suppliedColor,
+      size: suppliedSize,
+      variant: suppliedVariant,
       onRemove,
       icon,
       children,
@@ -71,6 +71,11 @@ export const Chip = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Chip;
+    const color = suppliedColor === undefined ? (configured?.color ?? "default") : suppliedColor;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "filled") : suppliedVariant;
     const chipStrings = useGroupStrings("chip", chipDefaults);
     const [localLabel, setLocalLabel] = useState("");
     const chipRef = useRef<HTMLSpanElement>(null);

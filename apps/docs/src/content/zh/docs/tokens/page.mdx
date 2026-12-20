@@ -1,6 +1,6 @@
 # 设计令牌
 
-WeiUI 的令牌分三层：从原始值，到语义，再到组件专用。所有令牌都由 W3C Design Token 格式的 JSON 源文件生成为 CSS 自定义属性。
+在组件样式中使用令牌，可以统一调整产品的颜色、间距、字体和其他视觉属性。WeiUI 将 W3C Design Token 格式的 JSON 源文件转换为 CSS 自定义属性，按原始值、语义和组件分为三层。
 
 ## 令牌层级
 
@@ -10,7 +10,7 @@ Primitive → Semantic → Component
 
 ### 原始令牌
 
-不带任何含义的原始值——以 OKLCH 坐标表示的颜色、数值刻度、字体族：
+原始令牌保存颜色坐标、间距刻度和字体族等基础值。它们是语义令牌的取值来源。
 
 ```css
 /* Color primitives */
@@ -26,7 +26,7 @@ Primitive → Semantic → Component
 
 ### 语义令牌
 
-给原始令牌赋予含义。它们的值在明暗模式之间不同。
+编写业务界面时，通常使用语义令牌。它们描述颜色的用途，例如页面背景、正文文字和主操作按钮。亮色和暗色模式可以为同一语义令牌设置不同的原始值。
 
 ```css
 /* Light mode (default) */
@@ -50,7 +50,7 @@ Primitive → Semantic → Component
 
 ### 组件令牌
 
-只属于某一个组件，由语义令牌构成：
+组件令牌为单个组件指定样式，通常由语义令牌派生。例如，按钮的背景、文字、圆角和高度可以通过以下变量设置。
 
 ```css
 .wui-button {
@@ -63,7 +63,7 @@ Primitive → Semantic → Component
 
 ## CSS 自定义属性的命名
 
-所有令牌都遵循 `--wui-<category>-<name>` 的格式：
+根据需要的样式类别，可以通过 `--wui-<category>-<name>` 查找令牌。
 
 | 前缀 | 类别 | 示例 |
 |--------|----------|---------|
@@ -78,7 +78,7 @@ Primitive → Semantic → Component
 
 ## OKLCH 色彩空间
 
-WeiUI 的所有颜色值都用 [OKLCH](https://oklch.com/)。OKLCH 是感知均匀的——数值上相等的步长，人眼看起来也相等，很适合用来生成符合无障碍要求的色阶。
+WeiUI 使用 [OKLCH](https://oklch.com/) 定义颜色。它分别描述明度、彩度和色相，数值变化与人眼感知的变化更接近，适合构建连续色阶和计算对比度。
 
 ```css
 /* OKLCH: oklch(lightness% chroma hue) */
@@ -88,25 +88,25 @@ WeiUI 的所有颜色值都用 [OKLCH](https://oklch.com/)。OKLCH 是感知均�
                             0-1  0-0.4 0-360 */
 ```
 
-相比 HSL/RGB 的好处：
-- 不同色相之间的感知明度一致
-- 对比度可以可靠地预测
-- 色阶过渡平滑、自然
+选择和调整主题色时，OKLCH 有以下特点。
+- 可以在不同色相间保持相近的感知明度
+- 更便于预测对比度
+- 可以构造视觉上较均匀的色阶
 
 ## 暗色模式
 
-暗色模式就是 `<html>` 或任意子树上的 `.dark` 类。语义令牌在它之下解析为暗色值，`color-scheme` 也随之变化，所以原生表单控件和滚动条会保持一致。没有任何东西会自动跟随 `prefers-color-scheme`；要跟随系统设置，请用一段在首次绘制之前运行的脚本来设置这个类。
+在 `<html>` 或指定区域的容器上添加 `.dark`，即可使用暗色语义令牌。`color-scheme` 也会随之调整，原生表单控件和滚动条采用相应的配色。需要在初次加载时读取系统的 `prefers-color-scheme` 时，请在首次绘制之前执行下面的脚本。
 
 ```ts
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 document.documentElement.classList.toggle("dark", prefersDark);
 ```
 
-生成整套主题见[主题定制](/docs/theming)。
+如果需要修改亮色和暗色的完整配色，请参见[主题定制](/docs/theming)。
 
 ## 动效令牌
 
-WeiUI 的动画引用两组动效令牌。每个组件都把过渡写在 `@media (prefers-reduced-motion: no-preference)` 里面，所以动效是按需启用的。
+为自定义组件添加过渡时，可以沿用以下时长和缓动令牌，使它与其他控件的动画节奏一致。WeiUI 的组件过渡在 `@media (prefers-reduced-motion: no-preference)` 中启用，以尊重用户的动效偏好。
 
 ```css
 /* Durations */
@@ -124,26 +124,26 @@ WeiUI 的动画引用两组动效令牌。每个组件都把过渡写在 `@media
 --wui-motion-easing-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
 ```
 
-`standard` 是状态变化（悬停、聚焦）的默认缓动。`emphasized` 用于值得注意的入场。`spring` 带一点轻微的回弹，用于有触感的交互。
+悬停、聚焦等日常状态变化使用 `standard` 即可。需要突出弹出层的入场时，可以使用 `emphasized`。`spring` 带有轻微回弹，适合需要触感反馈的操作。
 
 ## 层级（elevation）刻度
 
-六个层级对应到 8 级阴影刻度（`xs` → `2xl`，外加 `inset`）。在组件上请使用层级令牌而不是原始阴影，这样整个系统可以一次性重新调整。
+卡片、菜单、对话框在界面中的高度感不同，可以用层级令牌统一表达。六个层级映射到底层的 8 级阴影刻度（`xs` → `2xl`，外加 `inset`），方便将来统一调整阴影。
 
 | 令牌 | 用途 | 对应 |
 |-------|---------|---------|
-| `--wui-elevation-0` | 平面——贴在背景上 | `none` |
-| `--wui-elevation-1` | 静止——输入框、卡片 | `--wui-shadow-xs` |
-| `--wui-elevation-2` | 悬停——抬起的按钮 | `--wui-shadow-sm` |
-| `--wui-elevation-3` | 浮起——弹出层、下拉 | `--wui-shadow-md` |
-| `--wui-elevation-4` | 覆盖层——对话框、抽屉面板 | `--wui-shadow-lg` |
-| `--wui-elevation-5` | 模态顶层——聚光的表面 | `--wui-shadow-xl` |
+| `--wui-elevation-0` | 与背景齐平的内容 | `none` |
+| `--wui-elevation-1` | 输入框、卡片的默认状态 | `--wui-shadow-xs` |
+| `--wui-elevation-2` | 悬停时抬起的按钮 | `--wui-shadow-sm` |
+| `--wui-elevation-3` | 弹出层、下拉菜单 | `--wui-shadow-md` |
+| `--wui-elevation-4` | 对话框、抽屉面板 | `--wui-shadow-lg` |
+| `--wui-elevation-5` | 模态层中需要突出显示的表面 | `--wui-shadow-xl` |
 
-底层的阴影刻度还提供 `--wui-shadow-2xl`（深投影）和 `--wui-shadow-inset`（凹陷的槽），供特殊场合使用。
+需要更强的投影或凹陷效果时，还可以使用底层阴影令牌 `--wui-shadow-2xl` 或 `--wui-shadow-inset`。
 
 ## 表面令牌
 
-表面令牌描述的是*容器*的颜色，与文字（`foreground`）令牌分开。在暗色模式下，覆盖层的表面可能与页面背景不同，以保留层次。
+为卡片、下拉菜单或输入槽设置背景时，选择相应的表面令牌，并用 `foreground` 令牌设置文字颜色。暗色主题下，覆盖层会通过不同的背景明度保留视觉层次。
 
 | 令牌 | 用途 |
 |-------|---------|
@@ -153,7 +153,7 @@ WeiUI 的动画引用两组动效令牌。每个组件都把过渡写在 `@media
 
 ## 焦点环令牌
 
-焦点环使用 `--wui-color-ring`（3px 实线）。`--wui-color-ring-soft` 通过 `oklch(from …)` 派生出 35% 透明度的版本，用于较弱的强调（例如次要的校验高亮）。
+自定义可聚焦控件时，用 `--wui-color-ring` 绘制 3 px 实线焦点环。次要校验高亮等较弱的强调可用 `--wui-color-ring-soft`，它通过 `oklch(from …)` 派生，透明度为 35%。
 
 ```css
 :focus-visible {
@@ -168,7 +168,7 @@ WeiUI 的动画引用两组动效令牌。每个组件都把过渡写在 `@media
 
 ## 在你自己的 CSS 里使用令牌
 
-在你自己的样式里可以引用任何令牌：
+自定义组件可以直接引用 CSS 令牌。以下示例使用语义色、间距、圆角、字号、层级和动效令牌定义样式。
 
 ```css
 .my-component {

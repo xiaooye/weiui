@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/dialog.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated d66d427e68eaaca3
+// @generated 4a339811ee82f680
 import {
   createDialogController,
   type DialogController,
@@ -125,7 +125,7 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
     /** Called when Escape is pressed. Call `event.preventDefault()` to keep the dialog open. */
     onEscapeKeyDown: { type: Function as PropType<(event: KeyboardEvent) => void> },
     /** @remarks Size of the dialog panel. */
-    size: { type: String as PropType<"sm" | "md" | "lg" | "full">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg" | "full">, default: undefined },
     /**
      * Where the open content is rendered (a CSS selector) where the browser has no top layer for
      * it. In the top layer it is rendered where it is written.
@@ -140,7 +140,19 @@ export const DialogContent = /* @__PURE__ */ defineComponent({
     asChild: Boolean,
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  setup(supplied, { attrs, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.DialogContent?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const root = DialogContext.use("DialogContent");
     const content = ref<HTMLElement | null>(null);
     // The top layer, known once on the page: the server, and hydration, render the content where it is written.

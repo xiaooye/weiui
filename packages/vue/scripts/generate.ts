@@ -20,6 +20,7 @@ import {
   classTemplate,
   type Expr,
   exprType,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type ModelPlan,
@@ -526,7 +527,7 @@ class ComponentPrinter {
 
   /* Props, emits, slots */
 
-  propDecl(prop: PropPlan): string {
+  propDecl(part: PartPlan, prop: PropPlan): string {
     const ctor: Record<string, string> = {
       string: "String",
       number: "Number",
@@ -553,7 +554,10 @@ class ComponentPrinter {
     }
     const fields = [`type: ${type}`];
     if (prop.required) fields.push("required: true");
-    if (prop.default !== undefined) fields.push(`default: ${JSON.stringify(prop.default)}`);
+    // Leave omitted configurable variants undefined (including Boolean props) so setup can
+    // distinguish them from a consumer's explicit value and read the nearest provider.
+    if (isConfigurableVariant(part, prop)) fields.push("default: undefined");
+    else if (prop.default !== undefined) fields.push(`default: ${JSON.stringify(prop.default)}`);
     else if ((prop.optional || prop.model) && kinds.includes("boolean"))
       fields.push("default: undefined");
     const name = prop.model === undefined ? prop.name : modelProp(prop.name);
@@ -1432,7 +1436,7 @@ class ComponentPrinter {
     }
 
     // Props, emits, slots.
-    const props = [
+    const declaredProps: PropPlan[] = [
       ...part.props,
       ...(part.asChild
         ? [
@@ -1446,7 +1450,26 @@ class ComponentPrinter {
             } satisfies PropPlan,
           ]
         : []),
-    ].map((prop) => this.propDecl(prop));
+    ];
+    const props = declaredProps.map((prop) => this.propDecl(part, prop));
+    const configurable = declaredProps.some((prop) => isConfigurableVariant(part, prop));
+    if (configurable) {
+      this.usesEnv = true;
+      // Give setup, the controller and the render a live view with the same resolved types as
+      // the original static defaults. Other props still read the owner's reactive Vue props.
+      const defaults = declaredProps
+        .filter((prop) => isConfigurableVariant(part, prop))
+        .map((prop) => `${key(prop.name)}: ${JSON.stringify(prop.default)}`);
+      setup.unshift(`const fallback = { ${defaults.join(", ")} };
+        const props = new Proxy(supplied, {
+          get(target, key) {
+            const value = Reflect.get(target, key);
+            if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+            const name = key as keyof typeof fallback;
+            return env().defaults?.${part.name}?.[name] ?? fallback[name];
+          },
+        }) as typeof supplied & { [K in keyof typeof fallback]: Exclude<typeof supplied[K], undefined> };`);
+    }
     const emits = this.emits(part);
     const slots = this.slotsType(part);
     for (const reader of this.usesPage) {
@@ -1471,7 +1494,7 @@ class ComponentPrinter {
     const all = `${setupText}\n${bodyText}`;
     const used = (name: string) => new RegExp(`\\b${name}\\b`).test(all);
     const context = ["attrs", "emit", "slots"].filter(used);
-    const propsParam = /\bprops\b/.test(all) ? "props" : "_props";
+    const propsParam = configurable ? "supplied" : /\bprops\b/.test(all) ? "props" : "_props";
     this.vue("defineComponent");
     this.vue("h");
     const options = [`name: ${JSON.stringify(`Wui${part.name}`)},`, "inheritAttrs: false,"];

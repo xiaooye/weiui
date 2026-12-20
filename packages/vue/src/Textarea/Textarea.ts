@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 3ae4a5e8c3140030
+// @generated 7e1f765aafeb496b
 import { createTextareaController, type TextareaController } from "@weiui/core";
 import { defineComponent, h, type PropType, ref } from "vue";
 import { useConfig } from "../binding/config";
@@ -41,11 +41,22 @@ export const Textarea = /* @__PURE__ */ defineComponent({
     /** Shows a character count: the length against `maxLength`, when given. */
     showCount: Boolean,
     /** @remarks Padding and typography scale of the textarea. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
   emits: { "update:modelValue": (_value: string) => true },
-  setup(props, { attrs, emit }) {
+  setup(supplied, { attrs, emit }) {
     const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Textarea?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const field = FieldContext.optional();
     const textarea = ref<HTMLElement | null>(null);
     ownerHeld("Textarea", props, ["modelValue"]);

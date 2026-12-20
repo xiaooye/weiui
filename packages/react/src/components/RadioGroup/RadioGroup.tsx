@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/radio-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated f09570a9ce16f854
+// @generated 228e6d6c93a95291
 "use client";
 import {
   announceFormValue,
@@ -33,6 +33,7 @@ import { requireRoot } from "../../headless/utils/diagnostics";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What RadioGroup gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -95,7 +96,7 @@ export const RadioGroup = /* @__PURE__ */ Object.assign(
       disabled = false,
       required = false,
       invalid = false,
-      size = "md",
+      size: suppliedSize,
       onValueChange,
       children,
       className,
@@ -103,6 +104,8 @@ export const RadioGroup = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.RadioGroup;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const form = useContext(FormValidationContext);

@@ -24,6 +24,7 @@ import {
   BlueprintError,
   blueprintFiles,
   type ComponentPlan,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type PartPlan,
@@ -2915,6 +2916,14 @@ function generate(): Map<string, string> {
     );
   }
 
+  // Only the opt-in root binder needs the list of scope-aware families.
+  const scoped = Object.fromEntries(
+    [...families, ...visuals]
+      .filter(({ plan }) =>
+        plan.parts.some((part) => part.props.some((prop) => isConfigurableVariant(part, prop))),
+      )
+      .map((item) => ["tag" in item ? item.tag : tagOf(item.plan), item.plan.name]),
+  );
   // The entries: the main one, and `ai` for the AI families (`@weiui/elements/ai`).
   for (const ai of [false, true]) {
     const entry = members.filter((member) => member.ai === ai);
@@ -2932,9 +2941,16 @@ function generate(): Map<string, string> {
         ? " * the `define…()` of each element a page uses, or `defineAllAi()`."
         : " * `define…()` of each element a page uses, or `defineAll()`.",
       " */",
+      ...(ai ? [] : ['import {bindScopes} from "./runtime/defaults.js";']),
       ...entry.map((member) => `import { define${member.name} } from "${from(member)}";`),
       "",
       ...entry.map((member) => `export * from "${from(member)}";`),
+      ...(ai
+        ? []
+        : [
+            "/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */",
+            `export function connectDefaults(root:Element | ShadowRoot):()=>void{return bindScopes(root,${JSON.stringify(scoped)})}`,
+          ]),
       "",
       `/** Every element's tag, by the component it is, in the order \`${all}()\` registers them. */`,
       `export const ${tags} = ${JSON.stringify(Object.fromEntries(entry.map((member) => [member.name, member.tag])))} as const;`,

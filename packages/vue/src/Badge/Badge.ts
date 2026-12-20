@@ -1,8 +1,9 @@
 // Generated from packages/core/src/blueprint/components/badge.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 152e3c298d8a0d2e
+// @generated 44e684fbc6b91a09
 import { semanticPart } from "@weiui/core";
 import { defineComponent, h, type PropType, type SlotsType, type VNode } from "vue";
 import { asChild } from "../binding/as-child";
+import { useConfig } from "../binding/config";
 
 /** The classes of Badge's variants, by prop and value. */
 const badgeVariants = {
@@ -21,14 +22,14 @@ export const Badge = /* @__PURE__ */ defineComponent({
   inheritAttrs: false,
   props: {
     /** @remarks Visual treatment of the badge: solid, soft or outlined. */
-    variant: { type: String as PropType<"solid" | "soft" | "outline">, default: "solid" },
+    variant: { type: String as PropType<"solid" | "soft" | "outline">, default: undefined },
     /** @remarks Semantic color of the badge. */
     color: {
       type: String as PropType<"primary" | "destructive" | "success" | "warning">,
-      default: "primary",
+      default: undefined,
     },
     /** @remarks Badge height, padding and typography scale. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
     /**
      * Render the single child element in place of this part's own element, with the part's props
      * merged onto it; what the part would render inside it is the child's own.
@@ -36,7 +37,19 @@ export const Badge = /* @__PURE__ */ defineComponent({
     asChild: Boolean,
   },
   slots: Object as SlotsType<{ default?: () => VNode[] }>,
-  setup(props, { attrs, slots }) {
+  setup(supplied, { attrs, slots }) {
+    const env = useConfig();
+    const fallback = { variant: "solid", color: "primary", size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Badge?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     return () => {
       return ((ownProps) =>
         props.asChild

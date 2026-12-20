@@ -995,6 +995,7 @@ VisuallyHidden.$slots.default	default?: () => VNode[]
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 WeiUIConfig.dir	readonly dir: TextDirection
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
@@ -1002,6 +1003,7 @@ WeiUIConfig.strings	readonly strings: WeiStrings
 WeiUIProvider	const WeiUIProvider: Vue component
 WeiUIProvider.$props.announce	announce?: "complete" | "sentences" | "status"
 WeiUIProvider.$props.announcer	announcer?: Announcer
+WeiUIProvider.$props.defaults	defaults?: ComponentDefaults
 WeiUIProvider.$props.dir	dir?: "ltr" | "rtl"
 WeiUIProvider.$props.locale	locale?: string
 WeiUIProvider.$props.strings	strings?: WeiStringsOverride
@@ -1012,6 +1014,7 @@ useCoreController	function useCoreController<CoreController extends Controller<u
 useWeiUI	function useWeiUI(): Provided
 internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:Controller	as in core/index.sig.txt
 internal:Provided	interface Provided
 internal:Provided.announce	announce(): AnnounceMode

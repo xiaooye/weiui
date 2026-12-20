@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { format, messagesOf } from "../../i18n";
+import { renderLocale } from "../../i18n/server";
 import { apiReferenceData, runtimeExamples } from "../../lib/api-reference";
 import type { ApiRuntime } from "../../lib/api-reference-types";
 import { type RuntimeSize, type RuntimeTab, RuntimeTabsView } from "./RuntimeTabsView";
@@ -70,5 +72,11 @@ export function RuntimeTabs({ component }: { component: string }) {
   });
   if (!available?.length || tabs.length !== available.length)
     throw new Error(`Missing examples for ${component}`);
-  return <RuntimeTabsView component={component} tabs={tabs} />;
+  const t = messagesOf(renderLocale().content).runtimes;
+  return (
+    <details className="wui-native-reference wui-example-reference">
+      <summary>{format(t.examples, { component })}</summary>
+      <RuntimeTabsView component={component} tabs={tabs} />
+    </details>
+  );
 }

@@ -351,6 +351,7 @@ CommandPaletteStrings.recent	readonly recent: string
 ComponentAnatomy	interface ComponentAnatomy<Name extends string = string, Part extends string = string>
 ComponentAnatomy.name	readonly name: Name
 ComponentAnatomy.parts	readonly parts: readonly Part[]
+ComponentDefaults	type ComponentDefaults = { readonly [Part in keyof Fields]?: { readonly [Key in keyof Fields[Part]]?: Fields[Part][Key] extends readonly (infer Value)[] ? Value : never; }; }
 ComponentRegistryEntry	interface ComponentRegistryEntry
 ComponentRegistryEntry.category	readonly category: "visual" | "interactive" | "composite" | "integration"
 ComponentRegistryEntry.component	readonly component?: string
@@ -2052,6 +2053,7 @@ lockPageScroll	function lockPageScroll(document: Document): () => void
 matchesAccept	function matchesAccept(file: FileInfo, accept: string): boolean
 matchesShortcut	function matchesShortcut(shortcut: string, event: WeiUIEvent, platform?: ShortcutPlatform): boolean
 measureElement	function measureElement(element: unknown): { left: number; top: number; width: number; height: number; } | undefined
+mergeComponentDefaults	function mergeComponentDefaults(outer: ComponentDefaults | undefined, local: ComponentDefaults | undefined): ComponentDefaults | undefined
 mergeDOMProps	function mergeDOMProps(...items: readonly WeiDOMProps[]): WeiDOMProps
 mergeStrings	function mergeStrings(base: WeiStrings, override: WeiStringsOverride | undefined): WeiStrings
 mergeStrings#2	function mergeStrings(base: WeiStringsOverride | undefined, override: WeiStringsOverride | undefined): WeiStringsOverride | undefined
@@ -2149,6 +2151,7 @@ internal:ControlLike.willValidate	willValidate?: boolean
 internal:EnvironmentFacts	as in core/environment.sig.txt
 internal:FailureResult	interface FailureResult
 internal:FailureResult.issues	readonly issues: ReadonlyArray<Issue>
+internal:Fields	type internal:Fields = typeof componentVariantValues
 internal:Issue	interface Issue
 internal:Issue.message	readonly message: string
 internal:Issue.path	readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined
@@ -2186,3 +2189,17 @@ internal:FormLike	interface FormLike
 internal:FormLike.elements	elements: ArrayLike<ControlLike>
 internal:FormLike.requestSubmit	requestSubmit?: (submitter?: unknown) => void
 internal:FormLike.submit	submit?: () => void
+internal:componentVariantValues	const internal:componentVariantValues: {…}
+internal:componentVariantValues.Avatar	readonly Avatar: { readonly size: readonly [ "sm", "md", "lg", "xl" ]; }
+internal:componentVariantValues.Badge	readonly Badge: { readonly variant: readonly [ "solid", "soft", "outline" ]; readonly color: readonly [ "primary", "destructive", "success", "warning" ]; readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.Button	readonly Button: { readonly variant: readonly [ "solid", "outline", "ghost", "soft", "link" ]; readonly color: readonly [ "primary", "destructive", "success", "warning" ]; readonly fullWidth: readonly [ true, false ]; }
+internal:componentVariantValues.Card	readonly Card: { readonly variant: readonly [ "elevated", "outlined", "filled" ]; }
+internal:componentVariantValues.Checkbox	readonly Checkbox: { readonly size: readonly [ "sm", "md", "lg" ]; readonly color: readonly [ "primary", "success", "warning", "destructive" ]; }
+internal:componentVariantValues.Chip	readonly Chip: { readonly color: readonly [ "default", "primary", "success", "warning", "destructive" ]; readonly size: readonly [ "sm", "md", "lg" ]; readonly variant: readonly [ "filled", "outlined" ]; }
+internal:componentVariantValues.ColorPicker	readonly ColorPicker: { readonly variant: readonly [ "popover", "inline" ]; }
+internal:componentVariantValues.DialogContent	readonly DialogContent: { readonly size: readonly [ "sm", "md", "lg", "full" ]; }
+internal:componentVariantValues.Input	readonly Input: { readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.RadioGroup	readonly RadioGroup: { readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.Switch	readonly Switch: { readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.Textarea	readonly Textarea: { readonly size: readonly [ "sm", "md", "lg" ]; }
+internal:componentVariantValues.ToggleGroup	readonly ToggleGroup: { readonly size: readonly [ "sm", "md", "lg" ]; }

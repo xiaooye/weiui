@@ -1239,16 +1239,18 @@ VisuallyHidden.displayName	displayName: string
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 WeiUIConfig.dir	readonly dir: TextDirection
 WeiUIConfig.format	readonly format: WeiFormat
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
 WeiUIConfig.strings	readonly strings: WeiUIStrings
-WeiUIProvider	function WeiUIProvider({ children, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
+WeiUIProvider	function WeiUIProvider({ children, defaults, locale, dir, strings, announce, announcer, }: WeiUIProviderProps): import("react").JSX.Element
 WeiUIProviderProps	interface WeiUIProviderProps
 WeiUIProviderProps.announce	announce?: AnnounceMode
 WeiUIProviderProps.announcer	announcer?: Announcer
 WeiUIProviderProps.children	children?: ReactNode
+WeiUIProviderProps.defaults	defaults?: ComponentDefaults
 WeiUIProviderProps.dir	dir?: TextDirection
 WeiUIProviderProps.locale	locale?: string
 WeiUIProviderProps.strings	strings?: WeiStringsOverride
@@ -1312,6 +1314,7 @@ internal:ComboboxController	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
 internal:DialogController	as in core/index.sig.txt
 internal:DrawerController	as in core/index.sig.txt

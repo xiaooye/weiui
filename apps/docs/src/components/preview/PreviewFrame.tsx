@@ -1,71 +1,75 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 interface PreviewFrameProps {
   children: ReactNode;
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark" | "inherit";
   dir: "ltr" | "rtl";
-  width: number | "100%";
-  /** The frame's accessible name. */
+  width: number;
   title: string;
 }
 
+/** Only a width preset needs a separate viewport for media queries. */
 export function PreviewFrame({ children, theme, dir, width, title }: PreviewFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [container, setContainer] = useState<HTMLElement | null>(null);
 
-  useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-    const doc = iframe.contentDocument;
-    if (!doc) return;
-
-    const sheets = Array.from(document.styleSheets)
-      .map((s) => {
-        try {
-          return (s.ownerNode as HTMLElement)?.outerHTML ?? "";
-        } catch {
-          return "";
-        }
-      })
-      .filter(Boolean)
-      .join("\n");
-
-    const resolved =
-      theme === "system"
-        ? window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light"
-        : theme;
-
-    doc.open();
-    doc.write(`<!DOCTYPE html>
-<html lang="${document.documentElement.lang}" dir="${dir}" data-theme="${resolved}" class="${resolved === "dark" ? "dark" : ""}">
-  <head>
-    ${sheets}
-    <style>
-      body { margin: 0; padding: 24px; font-family: var(--wui-font-family-sans); background: var(--wui-color-background); color: var(--wui-color-foreground); }
-      #wui-preview-root { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    </style>
-  </head>
-  <body><div id="wui-preview-root"></div></body>
-</html>`);
-    doc.close();
-
-    const root = doc.getElementById("wui-preview-root");
+  useLayoutEffect(() => {
+    const frame = iframeRef.current;
+    const doc = frame?.contentDocument;
+    if (!frame || !doc) return;
+    doc.documentElement.lang = document.documentElement.lang;
+    // Next's font variables are scoped to classes on the document element.
+    doc.documentElement.className = document.documentElement.className;
+    for (const sheet of document.querySelectorAll('link[rel="stylesheet"], style')) {
+      doc.head.append(sheet.cloneNode(true));
+    }
+    doc.body.style.margin = "0";
+    doc.body.className = "wui-prose";
+    const root = doc.createElement("div");
+    root.className = "wui-preview__stage";
+    doc.body.replaceChildren(root);
     setContainer(root);
-  }, [theme, dir]);
+    // Measure the content box with padding, never the viewport's scrollHeight.
+    // This allows the frame to shrink again after a wrap or disclosure closes.
+    const observer = new ResizeObserver(() => {
+      frame.style.blockSize = `${Math.ceil(root.getBoundingClientRect().height)}px`;
+    });
+    observer.observe(root, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      doc.head.replaceChildren();
+      root.remove();
+    };
+  }, []);
 
-  const inlineSize = width === "100%" ? "100%" : `${width}px`;
+  useLayoutEffect(() => {
+    if (!container) return;
+    const html = container.ownerDocument.documentElement;
+    html.dir = dir;
+    const sync = () => {
+      const dark =
+        theme === "inherit"
+          ? document.documentElement.classList.contains("dark")
+          : theme === "dark";
+      html.classList.toggle("dark", dark);
+      html.dataset.theme = dark ? "dark" : "light";
+    };
+    sync();
+    if (theme !== "inherit") return;
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [container, theme, dir]);
 
   return (
     <>
       <iframe
         ref={iframeRef}
         className="wui-preview__frame"
-        style={{ inlineSize, blockSize: 320, border: 0 }}
+        style={{ inlineSize: width }}
         title={title}
       />
       {container && createPortal(children, container)}

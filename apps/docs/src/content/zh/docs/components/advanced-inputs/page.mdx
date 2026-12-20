@@ -11,21 +11,21 @@ import { InputNumberCurrencyDemo } from "../../../../../components/demos/InputNu
 import { InputOTPDemo } from "../../../../../components/demos/InputOTPDemo";
 import { InputOTP4Demo } from "../../../../../components/demos/InputOTP4Demo";
 
-# 高级输入
+# 专用输入控件
 
-Slider、Rating、InputNumber 和 InputOTP——用于范围、评分、数值和一次性密码的专用输入控件。
+当普通文本输入框无法满足范围选择、数字格式、验证码或文件选择需求时，可以使用这些控件。
 
 ---
 
-## Slider
+## 滑块（Slider）
 
 <Runtimes name="Slider" />
 
 <RuntimeTabs component="Slider" />
 
-范围滑块，支持 min/max/step 和完整的键盘导航。
+通过拖动滑块选择数值或范围，可设置最小值 `min`、最大值 `max` 与步长 `step`，支持完整的键盘交互。
 
-<Preview label="Slider">
+<Preview label="滑块">
   <SliderDemo />
 </Preview>
 
@@ -39,9 +39,9 @@ import { Slider } from "@weiui/react";
 
 ### 范围模式
 
-把 `[low, high]` 数组作为值传入，滑块就成了范围滑块：`onValueChange` 拿到的是这一对值。每个滑钮都可以单独聚焦、单独用键盘控制。配合 `showTooltip` 可以在拖动时显示实时的值。
+传入 `[low, high]` 数组即可选择范围，`onValueChange` 也返回这个数值对。两个滑钮可以分别聚焦和使用键盘调整。开启 `showTooltip` 后，拖动时会显示实时数值。
 
-<Preview label="Slider 范围 + tooltip">
+<Preview label="范围滑块与数值提示">
   <SliderRangeDemo />
 </Preview>
 
@@ -73,15 +73,15 @@ const [priceRange, setPriceRange] = useState<number[]>([20, 120]);
 
 ---
 
-## Rating
+## 评分（Rating）
 
 <Runtimes name="Rating" />
 
 <RuntimeTabs component="Rating" />
 
-星级评分组件，支持键盘和指针。
+用于星级评分，支持键盘和指针操作。
 
-<Preview label="Rating">
+<Preview label="评分">
   <RatingDemo />
 </Preview>
 
@@ -106,23 +106,23 @@ const [halfRating, setHalfRating] = useState(2.5);
 - `role="radiogroup"`，每颗星是 `role="radio"`
 - `aria-checked` 反映选中的星
 - 每颗星的默认目标高度为 44 CSS 像素。
-- 组内使用游走 tabIndex
+- 整组在 Tab 顺序中只有一个停靠点，方向键可在星星之间导航。
 
 ---
 
-## InputNumber
+## 数字输入（InputNumber）
 
 <Runtimes name="InputNumber" />
 
 <RuntimeTabs component="InputNumber" />
 
-带增减按钮和键盘步进控制的数字输入。
+通过文本输入、增减按钮或键盘步进调整数值。
 
-<Preview label="InputNumber 默认">
+<Preview label="数字输入框">
   <InputNumberDemo />
 </Preview>
 
-<Preview label="InputNumber 禁用">
+<Preview label="禁用的数字输入框">
   <InputNumberDisabledDemo />
 </Preview>
 
@@ -136,9 +136,9 @@ import { InputNumber } from "@weiui/react";
 
 ### 区域与货币格式
 
-通过 `formatOptions` 属性传入任意 `Intl.NumberFormatOptions`，即可把显示本地化。输入框存的仍然是普通数字——格式只在渲染时应用，`aria-valuetext` 会给屏幕阅读器提供同样的格式化字符串。
+通过 `formatOptions` 传入 `Intl.NumberFormatOptions`，即可按地区设置货币等数字格式。组件仍使用普通数值保存结果，显示时采用指定格式，`aria-valuetext` 也提供相同的格式化文本。
 
-<Preview label="带 formatOptions 的 InputNumber">
+<Preview label="格式化数字输入">
   <InputNumberCurrencyDemo />
 </Preview>
 
@@ -170,19 +170,19 @@ import { InputNumber } from "@weiui/react";
 
 ---
 
-## InputOTP
+## 一次性验证码输入（InputOTP）
 
 <Runtimes name="InputOTP" />
 
 <RuntimeTabs component="InputOTP" />
 
-一次性密码输入，每位数字一个格子，自动前进。
+分格输入一次性验证码，填写一位数字后自动聚焦下一格。
 
-<Preview label="InputOTP 6 位">
+<Preview label="六位验证码">
   <InputOTPDemo />
 </Preview>
 
-<Preview label="InputOTP 4 位">
+<Preview label="四位验证码">
   <InputOTP4Demo />
 </Preview>
 
@@ -212,16 +212,16 @@ const [otp, setOtp] = useState("");
 
 ---
 
-## AutoComplete
+## 自动完成（AutoComplete）
 
 <Runtimes name="AutoComplete" />
 
 <RuntimeTabs component="AutoComplete" />
 
-带可筛选建议下拉列表的文本输入。浏览器有顶层时，列表显示在顶层，所以不会被 overflow 裁剪；它支持异步的 `loading` 状态。
+需要用户输入文字并从匹配结果中选择时，可用 AutoComplete。它支持通过 `loading` 展示异步加载状态；浏览器支持顶层时，建议列表可避开祖先元素的溢出裁剪。
 
 <Preview
-  label="AutoComplete"
+  label="自动补全"
   code={`import { useState } from "react";
 import { AutoComplete } from "@weiui/react";
 
@@ -256,7 +256,7 @@ const [isFetching, setIsFetching] = useState(false);
 <AutoComplete label="Package" options={results} loading={isFetching} placeholder="Search packages..." />
 ```
 
-`option` 和 `emptyState` 是插槽：`option` 是一个节点，或者 `{ option }` 的函数，用来替换每一行显示的内容；`emptyState` 是没有匹配项时显示的节点（`emptyText` 则只改那句普通文字）。`openOnFocus`、`autoHighlight` 和 `loop` 用来调整列表，`open` / `onOpenChange` 让你自己掌管它是否打开。
+需要自定义选项布局时，通过 `option` 传入节点或接收 `{ option }` 的函数。无匹配项时，可用 `emptyState` 插槽展示自定义内容，或仅通过 `emptyText` 修改提示文字。通过 `openOnFocus`、`autoHighlight` 和 `loop` 调整列表交互，使用 `open` 和 `onOpenChange` 从外部控制打开状态。
 
 ```tsx
 const options = [
@@ -278,17 +278,17 @@ const options = [
 
 - 输入框以 `role="combobox"` 暴露，带 `aria-expanded`、`aria-controls`、`aria-activedescendant`
 - 键盘：ArrowDown 打开列表，方向键导航，Enter 选择，Escape 关闭
-- 下拉列表由 Core 定位——会翻转和平移，以保持在屏幕内
+- 下拉列表靠近视口边缘时会自动翻转或平移，尽量保持可见。
 
 ---
 
-## Combobox
+## 组合框（Combobox）
 
 <Runtimes name="Combobox" />
 
 <RuntimeTabs component="Combobox" />
 
-Combobox 管理当前选项、键盘导航和无障碍属性。应用可以在本地筛选选项，也可以从服务器加载匹配结果。需要内置筛选时可使用 AutoComplete。
+应用需要自行筛选选项或从服务器加载匹配结果时，可用 Combobox 管理当前选项、键盘操作和无障碍属性。需要组件内置筛选时，可直接选择 AutoComplete。
 
 ```tsx
 import { useState } from "react";
@@ -323,16 +323,16 @@ function FruitCombobox() {
 
 ---
 
-## MultiSelect
+## 多选框（MultiSelect）
 
 <Runtimes name="MultiSelect" />
 
 <RuntimeTabs component="MultiSelect" />
 
-从列表里选多个值。触发器显示已选的 chip，下拉层自带一个预输入搜索框。
+支持从列表选择多个值，已选值以交互标签呈现，下拉面板内提供搜索输入框。
 
 <Preview
-  label="MultiSelect"
+  label="多选下拉框"
   code={`import { useState } from "react";
 import { MultiSelect } from "@weiui/react";
 
@@ -370,19 +370,19 @@ const [values, setValues] = useState<string[]>([]);
 
 - 下拉层使用 `role="listbox"`，带 `aria-multiselectable="true"`
 - 下拉层顶部自带的搜索框会随着输入筛选选项
-- 浏览器有顶层时显示在顶层，所以滚动容器不会裁剪它
+- 浏览器支持顶层时，下拉层可避开滚动容器的裁剪。
 
 ---
 
-## FileUpload
+## 文件上传（FileUpload）
 
 <Runtimes name="FileUpload" />
 
 <RuntimeTabs component="FileUpload" />
 
-拖放或点击浏览的文件输入，带校验钩子。
+支持拖放或浏览本地文件，并通过校验回调处理不符合要求的文件。
 
-<Preview label="FileUpload">
+<Preview label="文件上传">
   <FileUploadDemo />
 </Preview>
 
@@ -401,7 +401,7 @@ import { FileUpload } from "@weiui/react";
 
 ### 错误处理
 
-拖放或选择被拒绝时会触发 `onError`——例如 `accept` 的 MIME 类型不对（`reason: "type"`）、超过 `maxSize`（`"size"`）或超过 `maxFiles`（`"count"`）。处理函数收到 `{ reason, file, message }`，所以你可以决定是弹 toast、内联显示，还是只悄悄记日志。拖放区内也会自动渲染一条内联错误。
+拖放或选择的文件不符合要求时，组件会显示错误提示并调用 `onError`。常见原因包括 MIME 类型不符合 `accept`（`reason: "type"`）、超过 `maxSize`（`"size"`）或 `maxFiles`（`"count"`）。回调接收 `{ reason, file, message }`，便于按需增加通知、字段提示或日志记录。
 
 <ApiReference component="FileUpload" />
 

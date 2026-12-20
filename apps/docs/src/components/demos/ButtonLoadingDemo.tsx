@@ -2,8 +2,10 @@
 
 import { Button } from "@weiui/react";
 import { useState } from "react";
+import { useMessages } from "../../i18n/client";
 
 export function ButtonLoadingDemo() {
+  const labels = useMessages().buttonDemo;
   const [loading, setLoading] = useState(false);
 
   const simulateSave = () => {
@@ -20,12 +22,12 @@ export function ButtonLoadingDemo() {
         alignItems: "center",
       }}
     >
-      <Button loading>Loading…</Button>
+      <Button loading>{labels.loading}</Button>
       <Button variant="outline" loading>
-        Loading…
+        {labels.loading}
       </Button>
       <Button onClick={simulateSave} loading={loading}>
-        {loading ? "Saving…" : "Click to save"}
+        {loading ? labels.saving : labels.save}
       </Button>
     </div>
   );

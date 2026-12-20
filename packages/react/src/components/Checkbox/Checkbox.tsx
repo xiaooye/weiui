@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 1c04e44f8075d336
+// @generated 58cd8c88a3bdd381
 "use client";
 import { type ChoiceController, flagOf, messageOf, resetChoiceInput } from "@weiui/core";
 import {
@@ -21,6 +21,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useDomProperties } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Checkbox gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -108,8 +109,8 @@ export const Checkbox = /* @__PURE__ */ Object.assign(
       invalid,
       description,
       error,
-      size = "md",
-      color = "primary",
+      size: suppliedSize,
+      color: suppliedColor,
       onCheckedChange,
       "aria-describedby": attrAriaDescribedby,
       children,
@@ -119,6 +120,9 @@ export const Checkbox = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Checkbox;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
+    const color = suppliedColor === undefined ? (configured?.color ?? "primary") : suppliedColor;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const inputRef = useRef<HTMLInputElement>(null);

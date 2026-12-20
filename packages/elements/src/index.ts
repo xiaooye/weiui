@@ -1,9 +1,10 @@
 // Generated from packages/core/src/blueprint by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated 15a88138e8279e80
+// @generated 96b60bd27df4c177
 /*
  * `@weiui/elements`: WeiUI's Core behavior on plain HTML. Importing registers nothing: call the
  * `define…()` of each element a page uses, or `defineAll()`.
  */
+
 import { defineAccordion } from "./accordion.js";
 import { defineAlert } from "./alert.js";
 import { defineAppBar } from "./app-bar.js";
@@ -50,6 +51,7 @@ import { definePortal } from "./portal.js";
 import { defineProgressBar } from "./progress-bar.js";
 import { defineRadioGroup } from "./radio-group.js";
 import { defineRating } from "./rating.js";
+import { bindScopes } from "./runtime/defaults.js";
 import { defineSearchInput } from "./search-input.js";
 import { defineSelect } from "./select.js";
 import { defineSidebar } from "./sidebar.js";
@@ -149,6 +151,25 @@ export * from "./tooltip-provider.js";
 export * from "./transfer.js";
 export * from "./tree-view.js";
 export * from "./visually-hidden.js";
+/** Read data-wui-defaults in one light DOM root. Call the returned function to detach. */
+export function connectDefaults(root: Element | ShadowRoot): () => void {
+  return bindScopes(root, {
+    "wui-avatar": "Avatar",
+    "wui-button": "Button",
+    "wui-checkbox": "Checkbox",
+    "wui-chip": "Chip",
+    "wui-color-picker": "ColorPicker",
+    "wui-dialog": "Dialog",
+    "wui-input": "Input",
+    "wui-radio-group": "RadioGroup",
+    "wui-search-input": "SearchInput",
+    "wui-switch": "Switch",
+    "wui-textarea": "Textarea",
+    "wui-toggle-group": "ToggleGroup",
+    "wui-badge": "Badge",
+    "wui-card": "Card",
+  });
+}
 
 /** Every element's tag, by the component it is, in the order `defineAll()` registers them. */
 export const elementTags = {

@@ -2,41 +2,41 @@ import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTa
 
 # 快速上手
 
-WeiUI 的运行时、样式和令牌都在 `@wx-dev/ui` 一个包中：React 用 `@weiui/react`，其他运行时用同一个包的其他子路径。行为、状态和无障碍只在与框架无关的核心里实现一次；每个运行时用自己的方式把它渲染出来，再由同一份样式表（`wui-` 类名加设计令牌）统一外观。先选你的运行时：
+安装 `@wx-dev/ui` 后，按项目使用的框架选择导入路径。四种运行时共用一套设计令牌和组件样式。
 
-| 运行时 | 导入路径 | 组件 | 指南 |
+| 运行时 | 导入路径 | 组件数量 | 接入指南 |
 |---------|-------------|------------|-------|
-| React 19 | `@weiui/react` | 全部 | [React 快速上手](/docs/getting-started/react) |
-| Vue 3.5 | `@weiui/vue` | 目前 <RuntimeCoverage runtime="vue" /> 个 | [Vue 快速上手](/docs/getting-started/vue) |
-| Svelte 5 | `@weiui/svelte` | 目前 <RuntimeCoverage runtime="svelte" /> 个 | [Svelte 快速上手](/docs/getting-started/svelte) |
-| Web Components | `@weiui/elements` | 目前 <RuntimeCoverage runtime="elements" /> 个 | [Elements 快速上手](/docs/getting-started/elements) |
+| React 19 | `@weiui/react` | <RuntimeCoverage runtime="react" /> | [React 快速上手](/docs/getting-started/react) |
+| Vue 3.5 | `@weiui/vue` | <RuntimeCoverage runtime="vue" /> | [Vue 快速上手](/docs/getting-started/vue) |
+| Svelte 5 | `@weiui/svelte` | <RuntimeCoverage runtime="svelte" /> | [Svelte 快速上手](/docs/getting-started/svelte) |
+| Web Components | `@weiui/elements` | <RuntimeCoverage runtime="elements" /> | [Elements 快速上手](/docs/getting-started/elements) |
 
-[组件总览](/docs/components)列出了每个组件在哪些运行时可用，这张表的数据来自注册表。Vue、Svelte 和 Elements 共同拥有 <RuntimeCoverage /> 个组件（<RuntimeList />）；其余组件目前只有 React 版。
+在[组件总览](/docs/components)中查看各组件支持的运行时。
 
-## 各运行时相同的步骤
+## 安装与配置
 
-1. **安装这一个包**，以及你所用的框架。React、Vue 和 Svelte 都是可选的 peer 依赖：只装你用的那个。
+1. **安装 WeiUI。** 已有项目只需补齐当前框架所需的依赖。
 
 <PackageManagerTabs command="@weiui/react" />
 
-使用 React 入口时，还需安装 `react@19`、`react-dom@19` 和 `@floating-ui/react@^0.27.20`。
+React 项目还需安装 `react@19`、`react-dom@19` 和 `@floating-ui/react@^0.27.20`。
 
-2. **加载一次令牌和样式。** 令牌是 CSS 自定义属性（`--wui-*`）；样式表包含所有组件的样式，按级联层组织，只使用逻辑属性。
+2. **引入全局样式。** 在应用入口依次导入设计令牌和组件样式，每个文件只需引入一次。
 
 ```ts
 import "@weiui/tokens/tokens.css";
 import "@weiui/css";
 ```
 
-AI 组件有自己的样式表 `@weiui/css/ai.css`，没有对话界面的应用不必为它付出体积。不用打包工具时，直接链接本站提供的文件：`/tokens.css` 和 `/weiui.min.css`（见 [CSS 层](/docs/css)）。
+使用 AI 组件时，另行引入 `@weiui/css/ai.css`。如果项目没有使用打包工具，可以直接加载本站提供的 `/tokens.css` 和 `/weiui.min.css`，详见 [CSS 分层](/docs/css)。
 
-3. **深色模式就是一个类名。** 令牌在 `:root` 上声明浅色值、在 `.dark` 上声明深色值，并分别设置了 `color-scheme`，所以原生表单控件和滚动条也会跟着变。给 `<html>`（或任意子树）加上 `class="dark"` 即可切换；没有任何东西会自动跟随 `prefers-color-scheme`，想跟随系统的页面需要自己根据媒体查询设置这个类名。见[主题定制](/docs/theming)。
+3. **配置深色模式（可选）。** 默认使用浅色主题。在 `<html>` 上添加 `class="dark"` 可切换整个页面的配色，也可以只给局部容器添加该类。原生表单控件和滚动条会随主题切换。如需跟随系统设置，请根据 `prefers-color-scheme` 更新类名，详见[主题定制](/docs/theming)。
 
-4. **交互目标默认至少 44×44 CSS 像素。** 在祖先元素上设置 `data-wui-density="compact"` 可启用紧凑密度，仅在所有指针均为精细指针的设备上允许 24×24 的目标。
+4. **调整交互密度（可选）。** 默认点击区域至少为 44 × 44 CSS 像素。在父容器上设置 `data-wui-density="compact"` 后，只有在所有指针设备都支持精确定位时，点击区域才可缩小至 24 × 24 CSS 像素。
 
-## 只用 CSS
+## 仅使用 CSS
 
-完全不用框架？这份 CSS 不需要 JavaScript：
+在 HTML 中引入两份样式表，即可通过类名设置组件外观。
 
 ```html
 <link rel="stylesheet" href="/tokens.css">
@@ -44,29 +44,29 @@ AI 组件有自己的样式表 `@weiui/css/ai.css`，没有对话界面的应用
 <button class="wui-button wui-button--solid">Hello WeiUI</button>
 ```
 
-不使用 Elements 或某个运行时的话，凡是需要行为的地方（打开的对话框、带游走焦点的标签列表）都要你自己写脚本；这些类名只负责样式。
+CSS 只控制外观。对话框的开关、选项卡的键盘导航等交互需要使用 Elements、框架组件或自行编写的脚本。
 
-## 一次导入的体积
+## 按需导入与体积预算
 
-这个包支持摇树：导入什么，就只带上它用到的部分。CI 会从打包后的发布包里各导入一样东西来构建应用（压缩后、不计框架、计入第三方依赖），并让每一项都不超过预算。预算以字节计，取自 `scripts/baselines/treeshake.txt`：
+打包工具可以移除未使用的导出。下表列出持续集成中单独导入各项时的体积上限，单位为字节。测量结果包含第三方依赖，不含框架本身。预算见 `scripts/baselines/treeshake.txt`。
 
 | 导入 | 预算 |
 |--------|--------|
 | React `Button` | 6,100 |
 | React `Dialog` | 5,000 |
 | React `Select` | 12,000 |
-| React headless `useDialog` | 4,500 |
+| React 无样式接口 `useDialog` | 4,500 |
 | Core `createAccordionController` | 3,500 |
 | React 图标 `Check` | 800 |
 | Vue `Button` | 6,700 |
 | Elements `defineButton` | 21,000 |
 
-这些是 CI 强制执行的上限，你的打包工具产物可能有所不同。共享部分在每一项里均有计入，同时导入两项可能会复用代码。
+实际体积取决于打包配置。多个组件可以复用共享代码，因此各项预算不能直接相加。
 
 ## 下一步
 
-- [组件](/docs/components)：每个组件的属性、键盘行为，以及它所在的运行时。
-- [主题定制](/docs/theming)：品牌色、密度、动效、深色模式。
-- [AI 组件](/docs/ai-components)：对话、提示词输入、工具调用与确认。
-- [与 AI 代理协作](/docs/ai-guide)：`weiui init`、MCP 服务器、`llms.txt`。
-- [无障碍声明](/docs/accessibility-statement)和[浏览器支持](/docs/browser-support)。
+- 查阅[组件总览](/docs/components)，了解组件属性、键盘操作和运行时支持情况。
+- 通过[主题定制](/docs/theming)调整品牌色、间距、动效和深色模式。
+- 使用 [AI 组件](/docs/ai-components)构建对话界面，处理提示词输入和工具调用。
+- 阅读[与 AI 智能体协作](/docs/ai-guide)，了解 `weiui init`、MCP 服务器和 `llms.txt` 的用法。
+- 查看[无障碍声明](/docs/accessibility-statement)和[浏览器兼容性](/docs/browser-support)。

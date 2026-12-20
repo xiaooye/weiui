@@ -15,6 +15,7 @@ import { STATIC_ENDPOINTS } from "./build-static-endpoints";
 
 // `src` is CommonJS under tsx and this folder an ES-module scope: take the exports from either shape.
 const from = <T>(mod: T): T => (mod as unknown as { default?: T }).default ?? mod;
+const { comparisonMarkdown } = from(await import("../src/lib/library-comparison"));
 const { AGENT_PATHS } = from(await import("../src/lib/agent-readiness"));
 const { LOCALE_INFO, PREFIXED_LOCALES, DEFAULT_LOCALE } = from(await import("../src/i18n/config"));
 const { messagesOf } = from(await import("../src/i18n/index"));
@@ -120,6 +121,8 @@ function extractDescription(raw: string): string {
     .join(" ")
     .replace(/\s+/g, " ")
     .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .trim();
 }
 
@@ -158,6 +161,7 @@ function runtimeProse(text: string, locale: Locale) {
         RUNTIMES.find((key) => attrs.includes(`runtime="${key}"`)),
       ),
     )
+    .replace(/<LibraryComparison\s*\/>/g, () => comparisonMarkdown(locale))
     .replace(/<ReactOnlyList\s*\/>/g, () => reactOnlyNames(locale))
     .replace(
       /<Runtimes name="([^"]+)"\s*\/>/g,
@@ -297,7 +301,7 @@ export function readLocalizedDocs(locale: Locale, english = readDocs()): DocPage
 const LOCALIZED_INDEX: Record<string, { summary: string; translated: string; rest: string }> = {
   zh: {
     summary:
-      "WeiUI 是一套无障碍优先的设计系统：同一个与框架无关的核心之上，提供 React、Vue、Svelte 和 Web Components 四种运行时的组件、CSS 与设计令牌，以及给编码代理用的机器可读元数据。本文件列出已有简体中文版的文档页；完整的索引、组件规范和机器可读入口见英文版 llms.txt。",
+      "WeiUI 是以 WCAG 2.2 AA 为目标的 AI 原生组件库，为 React、Vue、Svelte 和 Web Components 提供组件。可单独采用设计令牌、纯 CSS 或 React Headless。AI 组件覆盖流式输出、引用、工具调用和人工审批。",
     translated: "已翻译的页面",
     rest: "其余页面尚未翻译：在 /zh 下访问时显示英文原文并注明，Markdown 版的 front matter 里是 `lang: en`。完整索引：",
   },
@@ -313,6 +317,8 @@ export function renderLocalizedIndex(locale: Locale, pages: DocPage[], siteUrl: 
     "",
     `> ${text.summary}`,
     "",
+    `[为什么选择 WeiUI](${siteUrl}/zh/docs/why-weiui.md) · [组件总览](${siteUrl}/zh/docs/components.md) · [无障碍支持范围](${siteUrl}/zh/docs/accessibility-statement.md) · [AI 组件](${siteUrl}/zh/docs/ai-components.md)`,
+    "",
     `## ${text.translated}（${own.length} / ${pages.length}）`,
     "",
     ...own.map(
@@ -320,7 +326,7 @@ export function renderLocalizedIndex(locale: Locale, pages: DocPage[], siteUrl: 
         `- [${page.title}](${siteUrl}${page.href}.md)${page.description ? ` — ${page.description}` : ""}`,
     ),
     "",
-    `${text.rest}[llms.txt](${siteUrl}/llms.txt)、[llms-full.txt](${siteUrl}/llms-full.txt)。`,
+    `${own.length < pages.length ? text.rest : "完整索引与组件规格见 "}[llms.txt](${siteUrl}/llms.txt)、[llms-full.txt](${siteUrl}/llms-full.txt)。`,
     "",
   ].join("\n");
 }
@@ -372,7 +378,9 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
   const foundations = pages.filter((p) => p.kind === "foundation");
   const guides = pages.filter((p) => p.kind === "guide" && p.href !== "/docs");
   const runtimeStarts = guides.filter((p) => p.href.startsWith("/docs/getting-started/"));
-  const otherGuides = guides.filter((p) => !p.href.startsWith("/docs/getting-started/"));
+  const otherGuides = guides.filter(
+    (p) => p.href !== "/docs/why-weiui" && !p.href.startsWith("/docs/getting-started/"),
+  );
   const line = (page: DocPage) => {
     const desc = page.description ? ` — ${page.description}` : "";
     return `- [${page.title}](${siteUrl}${page.href})${desc}`;
@@ -382,11 +390,14 @@ function renderSmall(pages: DocPage[], siteUrl: string, mcpTools: readonly strin
   out.push("# WeiUI");
   out.push("");
   out.push(
-    "> An accessible design system for React, Vue, Svelte and Web Components on one framework-neutral core: components, CSS and design tokens, AI interface components, and machine-readable metadata for coding agents. One npm package, `@weiui/react` and the other runtimes as subpaths. WCAG-driven: contrast checked by construction, 44 px default targets, keyboard behaviour tested in four runtimes. MIT license.",
+    "> WeiUI is an AI-native component library for React, Vue, Svelte and Web Components. It targets WCAG 2.2 AA. Adopt design tokens, plain CSS or React Headless independently. AI components cover streaming responses, citations, tool calls and human approval. MIT license.",
   );
   out.push("");
   out.push("## Getting started");
   out.push("");
+  out.push(
+    `- [Why WeiUI?](${siteUrl}/docs/why-weiui) — accessibility, UI layers and AI-native workflows`,
+  );
   out.push(`- [Installation](${siteUrl}/docs/installation)`);
   out.push(`- [Quick start](${siteUrl}/docs/getting-started)`);
   for (const page of runtimeStarts) out.push(line(page));

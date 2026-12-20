@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 366b34addcd8a9ca
+// @generated 55b6d8b90c90737e
 "use client";
 import { type ChoiceController, resetChoiceInput } from "@weiui/core";
 import {
@@ -21,6 +21,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useDomProperties } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Switch gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -80,7 +81,7 @@ export const Switch = /* @__PURE__ */ Object.assign(
       disabled,
       invalid,
       label,
-      size = "md",
+      size: suppliedSize,
       onCheckedChange,
       onLabel,
       offLabel,
@@ -92,6 +93,8 @@ export const Switch = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Switch;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const inputRef = useRef<HTMLInputElement>(null);

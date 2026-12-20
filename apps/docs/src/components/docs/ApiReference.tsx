@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
-import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from "../../i18n/config";
+import behavior from "../../i18n/api-behavior.zh.json";
+import descriptions from "../../i18n/api-props.zh.json";
+import type { Locale } from "../../i18n/config";
 import { format, type Messages, messagesOf } from "../../i18n/index";
 import { renderLocale } from "../../i18n/server";
 import { apiComponent } from "../../lib/api-reference";
@@ -32,13 +34,13 @@ const isCallback = (prop: ApiProp) => /^on[A-Z]/.test(prop.name);
 
 type ApiText = Messages["api"];
 
-/**
- * The specification's prose (a prop's description, a key's effect, a scenario's title) is English:
- * it comes from `packages/core/src/spec`, which has no other language yet. On a page in another
- * language it is shown as it is and marked `lang="en"`, so a screen reader reads it as English.
- */
-const specLang = (locale: Locale) =>
-  locale === DEFAULT_LOCALE ? undefined : LOCALE_INFO[DEFAULT_LOCALE].lang;
+// Keep translations server-side. The original sentence is the key so a changed
+// contract can never accidentally pick up a translation of an older description.
+function prose(locale: Locale, text: string, dictionary: Readonly<Record<string, string>>) {
+  if (locale !== "zh") return inline(text);
+  const localized = Object.hasOwn(dictionary, text) && dictionary[text];
+  return localized ? inline(localized) : <span lang="en">{inline(text)}</span>;
+}
 
 function PropRows({
   props,
@@ -63,8 +65,8 @@ function PropRows({
             <code>{prop.type}</code>
           </td>
           <td>{prop.default === undefined ? "—" : <code>{prop.default}</code>}</td>
-          <td data-generated={prop.fallback ? "true" : undefined} lang={specLang(locale)}>
-            {inline(prop.description)}
+          <td data-generated={prop.fallback ? "true" : undefined}>
+            {prose(locale, prop.description, descriptions)}
           </td>
         </tr>
       ))}
@@ -116,7 +118,7 @@ const slug = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLow
 
 /** A key scenario is one whose title names a key. */
 const KEY_TITLE =
-  /\b(Enter|Space|Escape|Arrow|Home|End|Tab|Backspace|Delete|Page(Up|Down)|type-ahead|typing)\b/i;
+  /\b(Enter|Space|Escape|Arrow(?:Up|Down|Left|Right)?|Home|End|Tab|Backspace|Delete|Page(?:Up|Down)|type-ahead)\b/;
 
 /**
  * The API reference of a component, rendered from the specification the build read
@@ -149,7 +151,14 @@ export function ApiReference({
   const facts: string[] = [];
   if (data.status)
     facts.push(
-      data.status === "ecosystem" ? t.ecosystem : format(t.stability, { status: data.status }),
+      data.status === "ecosystem"
+        ? t.ecosystem
+        : format(t.stability, {
+            status:
+              data.status === "stable" || data.status === "preview"
+                ? messagesOf(locale).runtimes[data.status]
+                : data.status,
+          }),
     );
   if (data.portability) facts.push(format(t.class, { portability: data.portability }));
 
@@ -157,13 +166,15 @@ export function ApiReference({
     <section className="wui-api" data-component={component} aria-labelledby={id}>
       <h3 id={id}>{format(t.title, { component })}</h3>
       <p className="wui-api__summary">
-        {facts.length > 0 ? <>{facts.join(" · ")}. </> : null}
+        {facts.length > 0 ? <>{facts.join(" · ")} </> : null}
         {data.registered ? (
           <>
             {format(t.runtimes, {
               list:
                 data.runtimes.length > 0
-                  ? data.runtimes.map((runtime) => RUNTIME_LABEL[runtime]).join(", ")
+                  ? data.runtimes
+                      .map((runtime) => RUNTIME_LABEL[runtime])
+                      .join(locale === "zh" ? "、" : ", ")
                   : t.runtimesNone,
             })}{" "}
           </>
@@ -174,7 +185,6 @@ export function ApiReference({
           </>
         )}
       </p>
-      {locale === DEFAULT_LOCALE ? null : <p className="wui-api__note">{t.sourceNote}</p>}
 
       <details className="wui-native-reference">
         <summary>{messagesOf(locale).runtimes.contract}</summary>
@@ -250,8 +260,8 @@ export function ApiReference({
         ))}
       </details>
       {states.length > 0 ? (
-        <>
-          <h4>{t.stateAttributes}</h4>
+        <details className="wui-native-reference">
+          <summary>{t.stateAttributes}</summary>
           <ScrollTable>
             <thead>
               <tr>
@@ -281,12 +291,12 @@ export function ApiReference({
               ))}
             </tbody>
           </ScrollTable>
-        </>
+        </details>
       ) : null}
 
       {data.keyboard.length > 0 || keyScenarios.length > 0 ? (
-        <>
-          <h4>{t.keyboard}</h4>
+        <details className="wui-native-reference">
+          <summary>{t.keyboard}</summary>
           {data.keyboard.length > 0 ? (
             <ScrollTable>
               <thead>
@@ -310,31 +320,31 @@ export function ApiReference({
                         </Fragment>
                       ))}
                     </td>
-                    <td lang={specLang(locale)}>{key.effect}</td>
+                    <td>{prose(locale, key.effect, behavior)}</td>
                   </tr>
                 ))}
               </tbody>
             </ScrollTable>
           ) : null}
           {keyScenarios.length > 0 ? (
-            <ul lang={specLang(locale)}>
+            <ul>
               {keyScenarios.map((scenario) => (
-                <li key={scenario.id}>{scenario.title}</li>
+                <li key={scenario.id}>{prose(locale, scenario.title, behavior)}</li>
               ))}
             </ul>
           ) : null}
-        </>
+        </details>
       ) : null}
 
       {otherScenarios.length > 0 ? (
-        <>
-          <h4>{t.guarantees}</h4>
-          <ul lang={specLang(locale)}>
+        <details className="wui-native-reference">
+          <summary>{t.guarantees}</summary>
+          <ul>
             {otherScenarios.map((scenario) => (
-              <li key={scenario.id}>{scenario.title}</li>
+              <li key={scenario.id}>{prose(locale, scenario.title, behavior)}</li>
             ))}
           </ul>
-        </>
+        </details>
       ) : null}
     </section>
   );

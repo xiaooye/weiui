@@ -2,43 +2,30 @@
 
 import { packageName, publicModule } from "@weiui/core/distribution";
 import { Code } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 const react = publicModule("@weiui/react");
 
 export function CodeDemo() {
+  const t = useMessages().codeDemo;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "var(--wui-spacing-4)" }}>
+    <div className="wui-preview__code-demo">
       <div>
-        <p
-          style={{
-            margin: "0 0 var(--wui-spacing-2)",
-            fontSize: "var(--wui-font-size-sm)",
-            color: "var(--wui-color-muted-foreground)",
-          }}
-        >
-          Inline code:
-        </p>
-        <p style={{ margin: 0, fontSize: "var(--wui-font-size-sm)" }}>
-          Install with <Code>{`pnpm add ${packageName}`}</Code>, then import{" "}
-          <Code>{"{ Button }"}</Code> from <Code>{react}</Code>.
+        <strong>{t.inline}</strong>
+        <p dir="auto">
+          {t.before}
+          <Code>{`pnpm add ${packageName}`}</Code>
+          {t.after}
         </p>
       </div>
-
       <div>
-        <p
-          style={{
-            margin: "0 0 var(--wui-spacing-2)",
-            fontSize: "var(--wui-font-size-sm)",
-            color: "var(--wui-color-muted-foreground)",
-          }}
-        >
-          Block code:
-        </p>
+        <strong>{t.block}</strong>
         <Code inline={false}>
-          {`import { Button } from "${react}";
+          {`import { Button } from
+  "${react}";
 
 export function Example() {
-  return <Button>Click me</Button>;
+  return <Button>${t.save}</Button>;
 }`}
         </Code>
       </div>

@@ -1,7 +1,8 @@
 <!-- Generated from packages/core/src/blueprint/components/dialog.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 2b49ef385b4e7cb6 -->
+<!-- @generated 53cda4bd1bff200a -->
 <script lang="ts">
 import { showUnanchoredOverlay, trapFocus } from "@weiui/core";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { attachment, partProps, withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import {
@@ -17,7 +18,7 @@ import { type DialogContentProps } from "./types.ts";
 let {
   onInteractOutside,
   onEscapeKeyDown,
-  size = "md",
+  size: explicitSize,
   to = "body",
   inline = false,
   children,
@@ -25,6 +26,10 @@ let {
   class: className,
   ...rest
 }: DialogContentProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.DialogContent?.size ?? "md") : explicitSize,
+);
 const root = DialogContext.get("DialogContent");
 let contentElement: HTMLElement | null = $state(null);
 // Where the browser has no top layer, the open content moves to the end of the page.

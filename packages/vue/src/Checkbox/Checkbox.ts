@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/checkbox.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8c92f9bb8d11a9ac
+// @generated c339b6d2b895a64e
 import {
   type ChoiceController,
   createChoiceController,
@@ -8,6 +8,7 @@ import {
   resetChoiceInput,
 } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset } from "../binding/page";
@@ -66,11 +67,11 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
      */
     error: { type: [Boolean, String] as PropType<boolean | string> },
     /** @remarks Size of the checkbox indicator. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
     /** @remarks Semantic color of the checked indicator. */
     color: {
       type: String as PropType<"primary" | "success" | "warning" | "destructive">,
-      default: "primary",
+      default: undefined,
     },
   },
   emits: { "update:checked": (_value: boolean) => true },
@@ -78,7 +79,19 @@ export const Checkbox = /* @__PURE__ */ defineComponent({
     default?: (scope: { checked: boolean; indeterminate: boolean }) => VNode[];
     description?: () => VNode[];
   }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md", color: "primary" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Checkbox?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const generatedId = useId();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);

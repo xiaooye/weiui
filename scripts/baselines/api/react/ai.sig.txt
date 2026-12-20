@@ -518,6 +518,7 @@ internal:PromptTriggerItem	as in core/ai.sig.txt
 internal:ProvidedConfig	interface ProvidedConfig
 internal:ProvidedConfig.announce	readonly announce: AnnounceMode
 internal:ProvidedConfig.announcer	readonly announcer: Announcer | undefined
+internal:ProvidedConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 internal:ProvidedConfig.dir	readonly dir: TextDirection
 internal:ProvidedConfig.locale	readonly locale: string
 internal:ProvidedConfig.provided	readonly provided: boolean
@@ -532,5 +533,6 @@ internal:WeiUIProviderProps	as in react/index.sig.txt
 internal:fenceCode	as in core/ai.sig.txt
 internal:AnnounceMode	as in core/ai.sig.txt
 internal:Announcer	as in core/ai.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:TextDirection	as in core/index.sig.txt
 internal:WeiStringsOverride	as in core/index.sig.txt

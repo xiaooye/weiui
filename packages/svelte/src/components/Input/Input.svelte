@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/input.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 6b1a3a27cc1ddf97 -->
+<!-- @generated bea8f1749c2f9234 -->
 <script lang="ts">
 import { createInputController } from "@weiui/core";
 import { useConfig } from "../../binding/config.svelte.ts";
@@ -24,7 +24,7 @@ let {
   invalid,
   disabled,
   readOnly = false,
-  size = "md",
+  size: explicitSize,
   onValueChange,
   startAddon,
   prefix,
@@ -36,6 +36,9 @@ let {
   ...rest
 }: InputProps = $props();
 const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Input?.size ?? "md") : explicitSize,
+);
 const fieldContext = FieldContext.optional();
 let inputElement: HTMLElement | null = $state(null);
 const valueModel = ownerModel(

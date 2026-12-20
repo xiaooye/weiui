@@ -42,31 +42,59 @@ const ids = (list) => list.map((row) => row.id).join(", ");
 const limits = {
   "1.3.2": [
     "Reading order was compared with visual order in both directions. Check custom grid placement and reordering.",
-    "已对照双向布局中的阅读顺序与视觉顺序。自定义网格位置或重排后仍需复核。",
+    [
+      "调整网格顺序",
+      "用键盘从头到尾走一遍页面，确认焦点顺序与阅读顺序一致。",
+      "已对照从左到右、从右到左两种布局的视觉顺序和阅读顺序。",
+    ],
   ],
   "1.4.1": [
     "Selected and invalid states use marks, movement or patterns in the sampled controls. Keep cues beyond color in your graphics.",
-    "抽查的选中和无效状态另有标记、位置变化或线型提示。自定义图形也要提供颜色以外的线索。",
+    [
+      "标记选中项或错误",
+      "在颜色之外加上图标、文字或边框，让用户能分辨状态。",
+      "抽查的控件还提供标记、位置变化或不同线型。",
+    ],
   ],
   "1.4.11": [
     "Sampled control boundaries and state marks meet 3∶1. Check custom themes and overlays against the actual background.",
-    "抽查的控件边界和状态标记达到 3∶1。自定义主题和浮层需对照实际背景复核。",
+    [
+      "更换主题或叠加浮层",
+      "将控件边框、状态标记与实际背景对比，确认对比度至少为 3∶1。",
+      "抽查的默认控件达到 3∶1。",
+    ],
   ],
   "2.2.2": [
     "The seven automatic effects reviewed stop within five seconds. Let people pause or stop ongoing updates and streams.",
-    "核对的七种自动动效均在五秒内停止。持续更新的数据和流式内容需提供暂停或停止控件。",
+    [
+      "展示实时数据或流式内容",
+      "为持续更新的区域提供暂停或停止按钮。",
+      "检查过的七种自动动效均在五秒内结束。",
+    ],
   ],
   "2.4.11": [
     "Keyboard focus stayed visible past fixed bars, toasts and a sticky table header in the layouts checked. Retest your own scroll containers.",
-    "在核对的布局中，键盘焦点经过固定栏、通知和吸顶表头时保持可见。自建滚动容器需重测。",
+    [
+      "添加固定导航或吸顶表头",
+      "按 Tab 移动焦点，确认当前控件没有被遮住。",
+      "已在包含固定栏、通知或吸顶表头的示例中检查焦点可见性。",
+    ],
   ],
   "2.5.2": [
     "Controls activate on release or allow cancellation of a preview. Check custom handlers and physical touch devices.",
-    "已核对释放时触发和可取消的预览。自定义事件与真实触屏操作仍需复核。",
+    [
+      "自定义点击或拖动",
+      "在触屏上按住控件，移出后松手，检查能否取消操作。",
+      "检查过的控件在松开时触发操作，或允许取消预览。",
+    ],
   ],
   "2.5.8": [
     "The default target is 44×44 CSS pixels. Compact density permits 24×24 only without a coarse pointer. Check actual hit areas, including labels.",
-    "默认目标为 44×44 CSS 像素。只有在没有粗指针时，紧凑模式才允许缩至 24×24。请连同关联标签核对实际命中区域。",
+    [
+      "缩小表单间距",
+      "检查实际可点击的区域，包括与控件关联的标签。",
+      "默认尺寸为 44 × 44 CSS 像素。只有设备不含粗指针时，紧凑模式才允许缩至 24 × 24。",
+    ],
   ],
 };
 for (const [lang, path] of [
@@ -75,53 +103,99 @@ for (const [lang, path] of [
 ]) {
   const zh = lang === "zh";
   const t = (en, cn) => (zh ? cn : en);
+  const reference = (title, body) =>
+    `<details className="wui-native-reference">\n<summary>${title}</summary>\n\n${body}\n\n</details>`;
   const lines = [
     t("# Accessibility statement", "# 无障碍声明"),
     t(
-      `WeiUI targets WCAG 2.2 AA for its own components. Of the ${active.length} active A and AA criteria, ${owned.length} cover behavior or styling WeiUI controls. Conformance depends on the whole page and the complete user journey.`,
-      `WeiUI 的组件以 WCAG 2.2 AA 为目标。现行 A 和 AA 共 ${active.length} 项，其中 ${owned.length} 项涉及 WeiUI 控制的行为或样式。是否符合标准需要结合整个页面和完整操作流程判定。`,
+      "WeiUI targets WCAG 2.2 AA. To assess your application, check a complete task such as filling in a form, correcting an error and submitting it using only the keyboard.",
+      "WeiUI 以 WCAG 2.2 AA 为目标。判断页面是否符合标准，要看用户能否完成整个操作。例如，只用键盘填写并提交表单，遇到错误时，能否找到出错的字段、读到提示并完成修改？",
     ),
-    t("## Verified behavior in the checked states", "## 已验证的组件行为"),
+    t("## Verified behavior in the checked states", "## WeiUI 检查了什么"),
     t(
-      `For ${full.length} criteria the checks cover the component states reached by the shared scenarios. They inspect keyboard operation, focus, names, roles, states, text spacing, reflow and the contents of live regions. See the [component checklist](/docs/accessibility) for the actions exercised.`,
-      `在共享场景到达的组件状态中，有 ${full.length} 项具备完整的自动检查。检查内容包括键盘操作、焦点、名称、角色、状态、文字间距、重排和实时区域的文本。[组件检查清单](/docs/accessibility)列出了对应操作。`,
-    ),
-    ...["A", "AA"].map(
-      (level) => `**${level}** · ${ids(full.filter((row) => row.level === level))}`,
+      `Automated checks cover ${full.length} criteria in the component states exercised. They check keyboard access, focus, accessible names, roles, states, live messages, text spacing and reflow. Use the [component checklist](/docs/accessibility) to check your own implementation.`,
+      `自动检查覆盖了 ${full.length} 项要求，包括键盘操作、焦点移动、读屏软件能获取的控件名称和状态，以及放大文字后内容能否重新排布。检查只覆盖示例中实际出现的状态。接入后，可以按[无障碍指南](/docs/accessibility)检查自己的页面。`,
     ),
     t(
-      "The default theme checks 106 color pairs per scheme. Text tokens target 7∶1, fills and their foregrounds 4.5∶1, control borders and focus rings 3∶1. [Theming](/docs/theming) explains how to check overrides.",
-      "默认主题在明暗两种配色下各检查 106 对颜色。正文令牌的目标为 7∶1，填充与前景为 4.5∶1，控件边框和焦点环为 3∶1。覆盖令牌时请参照[主题指南](/docs/theming)。",
+      "Each default color scheme is checked against 106 color pairs. The targets are 7∶1 for text, 4.5∶1 for fills and their foregrounds, and 3∶1 for control borders and focus rings. [Check custom themes](/docs/theming) after changing colors.",
+      "默认的浅色和深色主题各检查 106 组配色。正文的对比度目标为 7∶1，填充色与前景色为 4.5∶1，控件边框和焦点环为 3∶1。更换品牌色后，请按[主题指南](/docs/theming)重新检查对比度。",
+    ),
+    reference(
+      t("WCAG criteria covered by automation", "查看自动检查对应的 WCAG 条款"),
+      ["A", "AA"]
+        .map((level) => `**${level}** · ${ids(full.filter((row) => row.level === level))}`)
+        .join("\n\n"),
+    ),
+    t(`## Partial support and manual observations (${partial.length})`, "## 自定义组件后怎么检查"),
+    t(
+      "The following observations apply only to the examples reviewed. Repeat the checks on your own pages and devices.",
+      "以下检查只在部分示例中做过。修改布局、样式或事件处理后，请在目标设备上再检查一次。",
+    ),
+    zh
+      ? [
+          "| 使用场景 | 建议操作 |",
+          "| --- | --- |",
+          ...partial.map(({ id }) => {
+            const [title, action] = limits[id][1];
+            return `| ${title} | ${action} |`;
+          }),
+        ].join("\n")
+      : partial.map(({ id }) => `- **${id}** · ${limits[id][0]}`).join("\n"),
+    ...(zh
+      ? [
+          reference(
+            "查看已检查的示例和对应条款",
+            partial
+              .map(({ id }) => `- **${limits[id][1][0]}**（${id}）${limits[id][1][2]}`)
+              .join("\n"),
+          ),
+        ]
+      : []),
+    t("## Page responsibilities", "## 页面还需要提供什么"),
+    t(
+      "Give controls clear labels, supply alternative text and explain how to recover from errors. Include timing controls when needed. [Diagnostics](/docs/diagnostics) can flag omissions. Set the page language and title, provide media alternatives, and keep navigation and help consistent.",
+      "组件可以把提示和输入框关联起来，提示的内容需要由你提供。例如，邮箱格式有误时，告诉用户“请输入完整的邮箱地址，例如 name@example.com”。也可以用[诊断工具](/docs/diagnostics)查找缺少标签的控件。",
     ),
     t(
-      `## Partial support and manual observations (${partial.length})`,
-      `## 部分支持与人工观察（${partial.length} 项）`,
+      "Review headings, link text and time limits across the entire user journey.",
+      "为每个页面设置准确的标题和语言，为图片提供替代文本，为视频提供字幕。检查链接文字能否说明目的，限时操作能否延长，以及导航和帮助入口在各页面的位置是否一致。",
     ),
-    ...partial.map(({ id }) => `- **${id}** · ${limits[id][zh ? 1 : 0]}`),
-    t("## Page responsibilities", "## 宿主页面责任"),
-    t(
-      `WeiUI provides attributes, parts or controls for ${shared.length} criteria. Supply meaningful labels, alternatives, instructions, errors and timing controls. [Diagnostics](/docs/diagnostics) help identify missing information.`,
-      `有 ${shared.length} 项由组件提供属性、部件或控件，使用方需补齐有意义的标签、替代文本、说明、错误提示和计时控制。[诊断指南](/docs/diagnostics)可帮助定位遗漏。`,
+    reference(
+      t("Page-level criteria", "查看页面和组件各自负责的条款"),
+      [
+        t(
+          `Of ${active.length} A and AA criteria, WeiUI controls ${owned.length}.`,
+          `A 和 AA 级共 ${active.length} 项，其中 ${owned.length} 项涉及组件本身的样式或行为。`,
+        ),
+        t(
+          `**Component support, application content (${shared.length})**`,
+          `**组件提供功能，应用填写内容（${shared.length} 项）**`,
+        ),
+        ids(shared),
+        t(`**Page content (${host.length})**`, `**页面内容与组织方式（${host.length} 项）**`),
+        ids(host),
+      ].join("\n\n"),
     ),
-    ids(shared),
+    t("## Level AAA", "## 是否支持 AAA 级"),
     t(
-      `The remaining ${host.length} criteria concern the host page, including media alternatives, language, titles, navigation and consistent help.`,
-      `其余 ${host.length} 项属于页面内容责任，包括媒体替代方案、语言、标题、导航和一致的帮助入口。`,
+      "WeiUI makes no overall AAA claim. Selected components offer additional keyboard support, reduced motion, larger targets and multiple input methods.",
+      "WeiUI 没有声明整体达到 AAA 级。部分组件在键盘操作、减少动效、点击区域大小和多种输入方式上提供额外支持。",
     ),
-    ids(host),
-    t("## Level AAA", "## AAA 级"),
-    t(
-      `Of the 31 AAA criteria, ${enhanced.length} have additional component support in the reviewed scope (${ids(enhanced)}). These concern keyboard access, motion preferences, default target size and concurrent input. WeiUI makes no overall AAA claim. Retired criterion 4.1.1 is excluded from the counts.`,
-      `AAA 级共 31 项，其中 ${enhanced.length} 项在核对的组件范围内有额外支持（${ids(enhanced)}），涉及键盘操作、动效偏好、默认目标大小和多种输入方式。WeiUI 不声明整体符合 AAA。已移除的 4.1.1 不计入各级总数。`,
+    reference(
+      t("AAA criteria", "查看 AAA 级条款范围"),
+      t(
+        `The reviewed components support ${enhanced.length} of 31 criteria (${ids(enhanced)}). Retired criterion 4.1.1 is excluded from all counts.`,
+        `在 31 项 AAA 级要求中，已检查的组件对其中 ${enhanced.length} 项提供额外支持（${ids(enhanced)}）。统计时已排除废止的 4.1.1 条款。`,
+      ),
     ),
-    t("## What is not verified", "## 未经验证的部分"),
+    t("## What is not verified", "## 哪些体验需要在真机上确认"),
     t(
-      "Real screen reader output remains unverified. Browser accessibility trees and live-region text cannot establish what NVDA, JAWS, VoiceOver, TalkBack or Narrator announce. Check speech, reading order, zoom, translated labels and custom colors on the devices you support.",
-      "真实读屏器播报仍待验证。浏览器无障碍树和实时区域文本无法证明 NVDA、JAWS、VoiceOver、TalkBack 或 Narrator 的实际播报。请在目标设备上复核语音、阅读顺序、放大显示、翻译后的标签和自定义配色。",
+      "Real screen reader output remains unverified. Check speech, reading order, zoom and translated labels with NVDA, JAWS, VoiceOver, TalkBack or Narrator on the devices you support.",
+      "目前尚未验证读屏软件的实际播报。请在目标设备上使用 NVDA、JAWS、VoiceOver、TalkBack 或 Narrator，听一遍字段名称、错误提示和提交结果，确认播报顺序和翻译符合预期。",
     ),
     t(
-      "The mode checks use Chromium emulation. Coverage of dark mode, right-to-left layout, forced colors, reduced motion, contrast, touch and reflow varies by fixture. WebKit checks do not verify Safari under load. [Browser support](/docs/browser-support) describes engine coverage.",
-      "模式检查采用 Chromium 模拟。暗色、从右向左、强制颜色、减弱动效、增强对比度、触控和重排的覆盖范围因样例而异。WebKit 检查无法验证 Safari 满载表现。引擎范围见[浏览器支持](/docs/browser-support)。",
+      "Chromium emulation covers selected examples of dark mode, right-to-left layout, forced colors, reduced motion, high contrast, touch and reflow. WebKit checks do not verify Safari under load. See [browser support](/docs/browser-support).",
+      "深色模式、从右到左的布局、强制颜色、减少动效、高对比度、触控和页面重排只在部分示例中用 Chromium 模拟过。WebKit 检查也无法反映 Safari 在高负载下的表现。详见[浏览器支持范围](/docs/browser-support)。",
     ),
     t("## Reporting a problem", "## 报告问题"),
     t(

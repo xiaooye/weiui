@@ -271,3 +271,11 @@ Two changes came before the renames above, when the library became multi-runtime
 - **The root of `@weiui/icons` is framework-neutral icon data.** The renderers are subpaths: `@weiui/icons/react`, `/vue`, `/svelte` and `/svg` (`toSvg`). React code that imported icon components from the old root imports them from `@weiui/icons/react`.
 
 Styled React imports and heavy integration suffixes remain the same under the new package root; use `@wx-dev/ui/react` and its `/editor`, `/data-table`, `/chart` subpaths.
+
+## Optional component defaults in 0.1.x
+
+Existing applications need no changes. To set a visual default for one React, Vue or Svelte tree, pass a `defaults` object such as `{ Button: { variant: "outline", fullWidth: true } }` to its `WeiUIProvider`. Nested providers inherit unspecified fields. Explicit props, including `fullWidth={false}`, take precedence. This does not supply form values, callbacks, disabled state or accessible names. Keep request-specific objects inside the request.
+
+For Elements, put `data-wui-defaults='{"Button":{"variant":"outline"}}'` on a container and call `const disconnect = connectDefaults(container)` from `@wx-dev/ui/elements` once per independent root. Changes are observed after DOM mutations. Disconnect before disposing the root. Use explicit attributes if the initial HTML must already reflect those settings before JavaScript runs.
+
+To revert, remove the provider's `defaults` prop or call `disconnect()` and remove the configuration attributes. The component's built-in defaults apply again.

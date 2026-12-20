@@ -2,7 +2,7 @@ import { ColorSwatch } from "../../../../components/docs/ColorSwatch";
 
 # 颜色
 
-WeiUI 的所有颜色都使用 OKLCH 色彩空间。语义令牌由原始的中性色和色相派生而来。点击任意色块即可复制它的 CSS 变量。
+为界面设置颜色时，可以根据用途选择下列语义令牌。亮色和暗色主题会为同一令牌提供相应的颜色，均采用 OKLCH，由基础中性色及色相派生。点击色块可复制 CSS 变量。
 
 ## 语义色
 
@@ -38,7 +38,7 @@ WeiUI 的所有颜色都使用 OKLCH 色彩空间。语义令牌由原始的中�
 
 ## 对比度
 
-下面每一组配对都在构建出的样式表上实测，明暗两套都测；任何一组低于目标，构建就会失败。在仓库里运行 `pnpm --filter @weiui/tokens validate` 可以看到每一组配对和它实测的对比度。
+为自定义按钮、状态文字或边框选色时，请按用途选用下列配对。WeiUI 的亮色和暗色样式表均会检查这些目标，任何一组不达标都会导致构建失败。在仓库中运行 `pnpm --filter @weiui/tokens validate` 可以查询各组实测比值。
 
 | 类别 | 令牌 | 目标 |
 |------|--------|--------|
@@ -46,4 +46,4 @@ WeiUI 的所有颜色都使用 OKLCH 色彩空间。语义令牌由原始的中�
 | 强调色 | Primary、Destructive、Success、Warning 的填充色在各表面上，以及各自的 `-foreground` 在其填充色上 | 4.5:1 |
 | 非文字 | Border control 和 Ring 在各表面上 | 3:1 |
 
-这些配对是怎么选出来的，见[主题定制](/docs/theming#contrast-by-construction)。
+主题生成器的配色规则见[主题定制](/docs/theming#contrast-by-construction)。

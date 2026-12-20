@@ -1,8 +1,9 @@
 <!-- Generated from packages/core/src/blueprint/components/avatar.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 7d69e516814bcefc -->
+<!-- @generated 95ab646ebbf71884 -->
 <script lang="ts">
 import { initialsOf, nameColorOf, semanticPart } from "@weiui/core";
 import { register } from "../../binding/collection.svelte.ts";
+import { useConfig } from "../../binding/config.svelte.ts";
 import { withListener } from "../../binding/core.svelte.ts";
 import { diagnosed } from "../../binding/diagnostics.svelte.ts";
 import { AvatarGroupContext, AvatarGroupRegistry } from "../AvatarGroup/context.ts";
@@ -13,11 +14,15 @@ let {
   colorFromName,
   src,
   alt,
-  size = "md",
+  size: explicitSize,
   children,
   class: className,
   ...rest
 }: AvatarProps = $props();
+const env = useConfig();
+const size = $derived(
+  explicitSize === undefined ? (env().defaults?.Avatar?.size ?? "md") : explicitSize,
+);
 const avatarGroupContext = AvatarGroupContext.optional();
 let avatarElement: HTMLElement | null = $state(null);
 let localFailed = $state(false);

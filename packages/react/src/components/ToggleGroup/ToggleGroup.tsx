@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/toggle-group.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 8ab66d32ff0575aa
+// @generated 51c2c131f6ce9672
 "use client";
 import {
   announceFormValue,
@@ -36,6 +36,7 @@ import { domProps } from "../../headless/utils/dom-props";
 import { createItemIndex } from "../../headless/utils/items";
 import { keepTyped } from "../../headless/utils/keep-typed";
 import { Slot } from "../../headless/utils/slot";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What ToggleGroup gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -113,7 +114,7 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
       name,
       form,
       required = false,
-      size = "md",
+      size: suppliedSize,
       onValueChange,
       children,
       className,
@@ -121,6 +122,8 @@ export const ToggleGroup = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.ToggleGroup;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);

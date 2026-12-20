@@ -1,0 +1,43 @@
+import { LOCALE_INFO, LOCALES, type Locale, localizePath } from "../../i18n/config";
+import { messagesOf } from "../../i18n/index";
+import { siteConfig } from "../../lib/site-config";
+
+/** Describe the public documentation and the source project in the home page's initial HTML. */
+export function HomeStructuredData({ locale }: { locale: Locale }) {
+  const url = `${siteConfig.url}${localizePath("/", locale)}`;
+  const websiteId = `${siteConfig.url}/#website`;
+  const projectId = `${siteConfig.url}/#project`;
+  const { title, description } = messagesOf(locale).site;
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": websiteId,
+        name: siteConfig.name,
+        url: `${siteConfig.url}/`,
+        inLanguage: LOCALES.map((each) => LOCALE_INFO[each].lang),
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: title,
+        description,
+        inLanguage: LOCALE_INFO[locale].lang,
+        isPartOf: { "@id": websiteId },
+        mainEntity: { "@id": projectId },
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": projectId,
+        name: siteConfig.name,
+        url: `${siteConfig.url}/`,
+        codeRepository: siteConfig.githubUrl,
+      },
+    ],
+  };
+  return (
+    <script type="application/ld+json">{JSON.stringify(data).replace(/</g, "\\u003c")}</script>
+  );
+}

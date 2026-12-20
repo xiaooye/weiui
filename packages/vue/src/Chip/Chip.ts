@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/chip.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated e819caea45c46225
+// @generated e79c9ab00728c64b
 import { chipStrings, removeKeepingFocus, semanticPart, textContentOf } from "@weiui/core";
 import {
   defineComponent,
@@ -36,18 +36,29 @@ export const Chip = /* @__PURE__ */ defineComponent({
     /** @remarks Semantic color of the chip. */
     color: {
       type: String as PropType<"default" | "primary" | "success" | "warning" | "destructive">,
-      default: "default",
+      default: undefined,
     },
     /** @remarks Chip height, padding and typography scale. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
     /** @remarks Filled or outlined appearance of the chip. */
-    variant: { type: String as PropType<"filled" | "outlined">, default: "filled" },
+    variant: { type: String as PropType<"filled" | "outlined">, default: undefined },
   },
   emits: { remove: () => true },
   slots: Object as SlotsType<{ icon?: () => VNode[]; default?: () => VNode[] }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
     const listens = useListens();
     const env = useConfig();
+    const fallback = { color: "default", size: "md", variant: "filled" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Chip?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const chip = ref<HTMLElement | null>(null);
     const root = ref<HTMLElement | null>(null);
     const label = ref<HTMLElement | null>(null);

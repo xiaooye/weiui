@@ -8,6 +8,7 @@
  * of them over the group's English defaults, which it imports itself (`stringsOf`).
  */
 import {
+  type ComponentDefaults,
   DEFAULT_LOCALE,
   resolveStrings,
   type ShortcutPlatform,
@@ -25,6 +26,8 @@ export interface ProvidedConfig {
   readonly dir: TextDirection;
   /** The strings given by the providers around, the nearest over the outer; none outside one. */
   readonly strings: WeiStringsOverride | undefined;
+  /** The variant defaults given by the providers around, merged by field. */
+  readonly defaults: ComponentDefaults | undefined;
   readonly announce: AnnounceMode;
   /** Where the components speak; `undefined` with no provider around them. */
   readonly announcer: Announcer | undefined;
@@ -37,6 +40,7 @@ export const outside: ProvidedConfig = {
   locale: DEFAULT_LOCALE,
   dir: "ltr",
   strings: undefined,
+  defaults: undefined,
   announce: "status",
   announcer: undefined,
   provided: false,

@@ -51,6 +51,7 @@ CommandPaletteRecent	type
 CommandPaletteState	type
 CommandPaletteStrings	type
 ComponentAnatomy	type
+ComponentDefaults	type
 ComponentRegistryEntry	type
 ControlLabel	type
 Controller	type
@@ -484,6 +485,7 @@ lockPageScroll	value
 matchesAccept	value
 matchesShortcut	value
 measureElement	value
+mergeComponentDefaults	value
 mergeDOMProps	value
 mergeStrings	value
 messageOf	value

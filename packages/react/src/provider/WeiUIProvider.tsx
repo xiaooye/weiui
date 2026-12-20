@@ -1,8 +1,10 @@
 "use client";
 import {
+  type ComponentDefaults,
   coreStrings,
   directionOf,
   formatFor,
+  mergeComponentDefaults,
   mergeStrings,
   type TextDirection,
   type WeiCoreStrings,
@@ -29,6 +31,8 @@ export { useLocalizedOptions } from "./config";
 
 /** What `useWeiUI()` gives: the nearest `WeiUIProvider`'s configuration. */
 export interface WeiUIConfig {
+  /** Resolved variant defaults on this branch of the tree. */
+  readonly defaults?: ComponentDefaults | undefined;
   /** The BCP 47 locale numbers, dates and plurals follow. */
   readonly locale: string;
   readonly dir: TextDirection;
@@ -54,6 +58,8 @@ export type WeiUIStrings = WeiCoreStrings & { readonly ai?: WeiStringsOverride["
 export type WeiUIStringGroup = keyof WeiCoreStrings;
 
 export interface WeiUIProviderProps {
+  /** Static variant defaults by part. Explicit props take precedence. */
+  defaults?: ComponentDefaults;
   children?: ReactNode;
   /**
    * The BCP 47 locale. A locale pack (`@weiui/core/locales/zh-CN`) can be spread in whole:
@@ -77,6 +83,7 @@ export interface WeiUIProviderProps {
 /** Locale, direction, strings and the announcer, for every component inside it. */
 export function WeiUIProvider({
   children,
+  defaults,
   locale,
   dir,
   strings,
@@ -95,6 +102,7 @@ export function WeiUIProvider({
 
   const config = useMemo<ProvidedConfig>(() => {
     return {
+      defaults: mergeComponentDefaults(parent.defaults, defaults),
       locale: locale ?? parent.locale,
       dir: dir ?? (locale === undefined ? parent.dir : directionOf(locale)),
       strings: mergeStrings(parent.strings, strings),
@@ -102,7 +110,7 @@ export function WeiUIProvider({
       announcer: speaker,
       provided: true,
     };
-  }, [parent, locale, dir, strings, announce, speaker]);
+  }, [parent, defaults, locale, dir, strings, announce, speaker]);
 
   return (
     <WeiUIContext.Provider value={config}>

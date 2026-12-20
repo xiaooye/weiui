@@ -4,7 +4,7 @@ import { Header } from "../../../../components/chrome/Header";
 import { MAIN_ID } from "../../../../components/chrome/main-id";
 import type { Locale } from "../../../../i18n/config";
 import { messagesOf } from "../../../../i18n/index";
-import { pageAlternates } from "../../../../i18n/metadata";
+import { pageMetadata } from "../../../../i18n/metadata";
 import { ThemeBuilder } from "./ThemeBuilder";
 import "../../../../styles/themes.css";
 
@@ -13,11 +13,10 @@ const ROUTE = "/themes";
 /** The theme builder's title, description and language alternates in `locale`. */
 export function themesMetadata(locale: Locale): Metadata {
   const t = messagesOf(locale).themes;
-  return {
+  return pageMetadata(ROUTE, locale, {
     title: `${t.title} — WeiUI`,
     description: t.description,
-    alternates: pageAlternates(ROUTE, locale),
-  };
+  });
 }
 
 /**

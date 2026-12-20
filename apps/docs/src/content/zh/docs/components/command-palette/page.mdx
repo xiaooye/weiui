@@ -1,17 +1,17 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { CommandPaletteDemo } from "../../../../../components/demos/CommandPaletteDemo";
 
-# Command Palette
+# 命令面板（CommandPalette）
 
-`Cmd+K` 模糊搜索对话框，用于快速导航和执行操作。
+通过 `Cmd+K` 快速打开命令面板，用户可以模糊搜索页面入口或执行操作。
 
-<Preview label="CommandPalette">
+<Preview label="命令面板">
   <CommandPaletteDemo />
 </Preview>
 
 ---
 
-## CommandPalette
+## 命令面板用法（CommandPalette）
 
 <Runtimes name="CommandPalette" />
 
@@ -40,13 +40,13 @@ const items: CommandPaletteItem[] = [
 <CommandPalette items={items} open={isOpen} onOpenChange={setIsOpen} />
 ```
 
-### 每项的图标
+### 命令条目图标
 
-每个 `CommandPaletteItem` 接受可选的 `icon`（`ReactNode`），渲染在标签之前。用它给用户在浏览长列表时提供一个视觉锚点。
+可为各 `CommandPaletteItem` 设置可选的 `icon`（`ReactNode`），图标显示在标签前，方便用户快速辨认长列表中的不同命令。
 
 <ApiReference component="CommandPalette" />
 
-### CommandPaletteItem
+### 命令条目（CommandPaletteItem）
 
 <ApiReference component="CommandPaletteItem" />
 
@@ -59,8 +59,8 @@ const items: CommandPaletteItem[] = [
 - 全局 `Cmd+K` / `Ctrl+K` 快捷键
 - 各项用 `role="group"` 和 `aria-label` 分组
 - 键盘导航时跳过禁用的项
-- 打开时焦点被限制在面板内——Tab/Shift+Tab 留在对话框里，关闭时焦点回到之前获得焦点的元素
-- 显示在顶层，所以不管 DOM 嵌套如何，对话框都盖在页面的所有外壳之上
+- 打开后，Tab / Shift+Tab 导航范围限定在面板内；关闭时恢复此前的焦点。
+- 命令面板显示在浏览器顶层，可避开 DOM 嵌套产生的层级和裁剪限制。
 
 ### CSS 类
 

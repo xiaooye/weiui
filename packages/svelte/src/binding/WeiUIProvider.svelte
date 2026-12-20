@@ -6,7 +6,7 @@ over them; the outermost makes the announcer the components speak through, and r
 regions.
 -->
 <script lang="ts">
-import type { TextDirection, WeiStringsOverride } from "@weiui/core";
+import type { ComponentDefaults, TextDirection, WeiStringsOverride } from "@weiui/core";
 import type { AnnounceMode, Announcer } from "@weiui/core/ai";
 import type { Snippet } from "svelte";
 import LiveRegions from "./LiveRegions.svelte";
@@ -22,6 +22,8 @@ interface Props {
   dir?: TextDirection;
   /** Strings over the outer provider's (or the English defaults): any group, any entry. */
   strings?: WeiStringsOverride;
+  /** Variant defaults over the outer provider's, by component and field. */
+  defaults?: ComponentDefaults | undefined;
   /** How much of an AI response is spoken. Default: the outer provider's, else "status". */
   announce?: AnnounceMode;
   /**
@@ -33,10 +35,10 @@ interface Props {
   children?: Snippet;
 }
 
-let { locale, dir, strings, announce, announcer, children }: Props = $props();
+let { locale, dir, strings, defaults, announce, announcer, children }: Props = $props();
 
 const speaker = provide(
-  () => ({ locale, dir, announce, announcer }),
+  () => ({ locale, dir, defaults, announce, announcer }),
   () => strings,
   () => undefined,
 );

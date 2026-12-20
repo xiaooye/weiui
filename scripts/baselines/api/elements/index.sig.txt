@@ -684,6 +684,7 @@ WuiTreeViewEventMap."selected-change"	"selected-change": CustomEvent<string>
 WuiTreeViewEventMap."selected-ids-change"	"selected-ids-change": CustomEvent<readonly string[]>
 WuiVisuallyHiddenElement	class WuiVisuallyHiddenElement extends WuiVisualElement
 WuiVisuallyHiddenElement.family	static readonly family: VisualFamily
+connectDefaults	function connectDefaults(root: Element | ShadowRoot): () => void
 defineAccordion	function defineAccordion(): void
 defineAlert	function defineAlert(): void
 defineAll	function defineAll(): void

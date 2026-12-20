@@ -7,22 +7,22 @@ import { TreeViewDemo } from "../../../../../components/demos/TreeViewDemo";
 import { PaginationDemo } from "../../../../../components/demos/PaginationDemo";
 import { TransferDemo } from "../../../../../components/demos/TransferDemo";
 
-# 数据
+# 数据处理
 
-DataTable、Charts、TreeView、Pagination 和 Transfer，用于数据密集的界面。
+用表格查询和操作成批数据，用图表观察趋势，用树形视图呈现层级，或用穿梭框在两组条目间进行选择。
 
 ---
 
-## DataTable
+## 数据表格（DataTable）
 
 <Runtimes name="DataTable" />
 
 <RuntimeTabs component="DataTable" />
 
-基于 `@tanstack/react-table`——排序、筛选、分页和选择行。
+基于 `@tanstack/react-table` 的数据表格，支持排序、筛选、分页和行选择。
 
 <Preview
-  label="DataTable"
+  label="数据表格"
   code={`import { DataTable, type ColumnDef } from "@weiui/react/data-table";
 
 type User = { name: string; email: string; role: string };
@@ -58,7 +58,7 @@ const users: User[] = [{ name: "Ada Lovelace", email: "ada@example.com", role: "
 
 ### 行选择
 
-传入 `selectable`，会渲染一列复选框，外加一个表头复选框，用来全选/取消全选当前页。用 `onRowSelectionChange` 订阅变化——它遵循 TanStack Table 的 `OnChangeFn<RowSelectionState>` 形状，所以可以直接转交。
+启用 `selectable` 后，每行会出现复选框，表头提供当前页的全选和取消全选按钮。使用 `onRowSelectionChange` 处理选择变化，其参数可以直接交给 TanStack Table 的 `OnChangeFn<RowSelectionState>`。
 
 ```tsx
 import { useState } from "react";
@@ -81,7 +81,7 @@ const [selection, setSelection] = useState<RowSelectionState>({});
 
 ### 加载状态
 
-设置了 `loading` 时，各行被替换成骨架屏的微光效果。请求数据时用它，表格就能保持布局而不是塌掉。
+请求数据时开启 `loading`，表格行会替换为骨架屏，避免内容加载期间布局突然收缩。
 
 ```tsx
 import { DataTable, type ColumnDef } from "@weiui/react/data-table";
@@ -95,7 +95,7 @@ const columns: ColumnDef<User, unknown>[] = [{ accessorKey: "name", header: "Nam
 
 ### 每页条数选择器
 
-`pageSizeOptions` 会在分页栏里渲染一个下拉框，让用户选择显示多少行。
+配置 `pageSizeOptions` 后，用户可以通过分页栏的下拉选择框切换每页行数。
 
 ```tsx
 import { DataTable, type ColumnDef } from "@weiui/react/data-table";
@@ -119,7 +119,7 @@ const columns: ColumnDef<User, unknown>[] = [
 
 ### 服务端数据
 
-对于存在服务端的数据集，用 `manual*` 标志关闭客户端的分页 / 排序 / 筛选，提供 `rowCount`，并在状态变化的回调里自己去请求下一页。
+数据由服务端分页、排序或筛选时，可通过对应的 `manual*` 配置关闭客户端处理。传入 `rowCount`，并在状态变化回调中发起相应的数据请求。
 
 ```tsx
 import { DataTable, type ColumnDef } from "@weiui/react/data-table";
@@ -161,19 +161,19 @@ const fetchSearch = (query: string) => console.log(query);
 
 ---
 
-## Charts
+## 图表（Charts）
 
-六种图表，基于 Recharts，使用 WeiUI 的设计令牌。
+提供六类基于 Recharts 的图表，颜色和视觉样式随 WeiUI 设计令牌变化。
 
-<Preview label="BarChart">
+<Preview label="柱状图">
   <ChartBarDemo />
 </Preview>
 
-<Preview label="LineChart">
+<Preview label="折线图">
   <ChartLineDemo />
 </Preview>
 
-<Preview label="AreaChart · PieChart · DonutChart · RadarChart">
+<Preview label="面积图、饼图、环形图与雷达图">
   <ChartAreaPieRadarDemo />
 </Preview>
 
@@ -210,7 +210,7 @@ const pieData = [
 
 ### 坐标轴格式化
 
-用 `xAxisFormatter` / `yAxisFormatter` 处理货币、百分比、紧凑数字或日期。坐标轴刻度和默认的 tooltip 都会复用 `yAxisFormatter`。
+通过 `xAxisFormatter` 和 `yAxisFormatter` 可将坐标轴数据格式化为货币、百分比、紧凑数字或日期。纵轴刻度和默认提示框共用 `yAxisFormatter`。
 
 ```tsx
 import { BarChart } from "@weiui/react/chart";
@@ -228,9 +228,9 @@ const currency = (v: unknown) => `$${Number(v).toLocaleString()}`;
 />
 ```
 
-### 堆叠 + 刷选
+### 堆叠与范围刷选
 
-`stacked` 让各系列共用一个 `stackId`。`showBrush` 在图形下方加入 Recharts 的 `<Brush>`，用于缩放 / 平移——手柄用 `var(--wui-color-primary)` 着色，所以会跟随主题。
+启用 `stacked`，各数据系列共用一个 `stackId` 实现堆叠。需要缩放或调整查看范围时开启 `showBrush`，图表下方会显示 Recharts 的 `<Brush>`，手柄颜色随主题的 `var(--wui-color-primary)` 更新。
 
 ```tsx
 import { BarChart, AreaChart } from "@weiui/react/chart";
@@ -244,9 +244,9 @@ const data = [
 <AreaChart data={data} dataKeys={["a", "b"]} stacked="totals" />
 ```
 
-### 自定义图例 / tooltip 插槽
+### 自定义图例与提示插槽
 
-把 Recharts 的 `<Legend>` 或 `<Tooltip>` 元素作为 `legend` / `tooltip` 属性传入，就能完全替换默认界面。传 `null` 则整个去掉这个插槽。
+将 Recharts 的 `<Legend>` 或 `<Tooltip>` 作为 `legend` 或 `tooltip` 属性传入，即可替换默认图例或提示框。传入 `null` 可以隐藏对应区域。
 
 ```tsx
 import { Legend, Tooltip } from "recharts";
@@ -264,7 +264,7 @@ import { Legend, Tooltip } from "recharts";
 
 ### 空状态
 
-`data` 是空数组（或 undefined）时，图表在图形的位置渲染默认的 `EmptyState`。用 `emptyState` 覆盖文案。
+`data` 为空数组或 undefined 时，图表区域会显示默认的 EmptyState，可通过 `emptyState` 更换文案。
 
 ```tsx
 import { EmptyState } from "@weiui/react";
@@ -281,11 +281,11 @@ import { LineChart } from "@weiui/react/chart";
 
 ### 暗色模式
 
-坐标轴刻度标签、网格线和极坐标轴都接到了 `var(--wui-color-muted-foreground)` / `var(--wui-color-border)` 上，所以主题切到 `.dark` 类时会自动跟着变。不需要专门为图表写暗色 CSS。
+坐标轴刻度、网格线及极坐标轴分别使用 `var(--wui-color-muted-foreground)` 和 `var(--wui-color-border)`，启用 `.dark` 主题类时会自动更新，无需另写图表暗色样式。
 
 ### 无障碍
 
-每个图表都会自动把数据镜像到一个视觉隐藏的 `<table>` 里，放在 `<svg>` 旁边。表格的标题取自 `title` / `description`，`<th>` 带正确的行/列 scope，所以屏幕阅读器用户能得到图表数字的一份可读的线性呈现。
+为了让屏幕阅读器用户也能获取完整数据，图表会在 `<svg>` 旁生成视觉隐藏的 `<table>`。表格标题来自 `title` 或 `description`，各 `<th>` 设置相应的行列 scope。
 
 ```html
 <!-- Rendered next to the chart SVG -->
@@ -296,19 +296,19 @@ import { LineChart } from "@weiui/react/chart";
 </table>
 ```
 
-用户要求减弱动效时，图表的入场和补间动画会被关掉，直接显示图表的最终状态，没有扫动或缓动。
+当用户启用减少动态效果偏好时，图表会关闭入场和过渡动画，直接呈现最终数据。
 
 ---
 
-## TreeView
+## 树形视图（TreeView）
 
 <Runtimes name="TreeView" />
 
 <RuntimeTabs component="TreeView" />
 
-递归的树，支持展开/收起、键盘导航和选择。
+以递归树结构呈现层级数据，支持展开、收起、键盘导航和选项选择。
 
-<Preview label="TreeView">
+<Preview label="树形视图">
   <TreeViewDemo />
 </Preview>
 
@@ -333,9 +333,9 @@ const nodes: TreeNode[] = [
 <TreeView nodes={nodes} onSelectedChange={(id) => console.log(id)} />
 ```
 
-### 受控的展开状态
+### 受控展开状态
 
-把 `expanded` 和 `onExpandedChange` 配对，就能从组件外部控制展开/收起状态。当展开状态需要保存在 URL、localStorage 里，或者与另一个视图同步时很有用。
+需要把展开状态保存到 URL、localStorage，或与其他视图同步时，可搭配使用 `expanded` 和 `onExpandedChange` 从外部控制。
 
 ```tsx
 import { useState } from "react";
@@ -363,15 +363,15 @@ const [expanded, setExpanded] = useState<string[]>(["src"]);
 
 ---
 
-## Pagination
+## 分页（Pagination）
 
 <Runtimes name="Pagination" />
 
 <RuntimeTabs component="Pagination" />
 
-给长列表分页，页数多时用省略号。可以单独使用，也可以配合 `<DataTable manualPagination>` 用于服务端驱动的表格。
+用于长列表分页，在页数较多时自动省略部分页码。既可独立使用，也可配合 `<DataTable manualPagination>` 实现服务端分页。
 
-<Preview label="Pagination">
+<Preview label="分页">
   <PaginationDemo />
 </Preview>
 
@@ -394,19 +394,19 @@ const [page, setPage] = useState(3);
 - 根元素是 `<nav aria-label="Pagination">`。
 - 当前页的按钮带 `aria-current="page"`。
 - 上一页 / 下一页带 `aria-label`，所以屏幕阅读器读出的是操作，而不是那个符号。
-- 省略号是 `aria-hidden="true"`——只是视觉提示。
+- 省略号仅供视觉参考，设置为 `aria-hidden="true"`。
 
 ---
 
-## Transfer
+## 穿梭框（Transfer）
 
 <Runtimes name="Transfer" />
 
 <RuntimeTabs component="Transfer" />
 
-双列表，条目在来源和目标之间移动。当候选池和已选项都必须保持可见时（权限、播放列表、功能选择），用它来做多选。
+通过双列表在候选项和已选项之间移动条目，适用于权限配置、播放列表和功能选择等需同时查看两组条目的场景。
 
-<Preview label="Transfer">
+<Preview label="穿梭框">
   <TransferDemo />
 </Preview>
 
@@ -425,7 +425,7 @@ import { Transfer } from "@weiui/react";
 
 ### 受控的目标值
 
-用 `targetValues` + `onTargetValuesChange` 从外部控制已选的一侧：
+需要从应用中维护已选项时，搭配使用 `targetValues` 和 `onTargetValuesChange` 控制目标侧：
 
 ```tsx
 import { useState } from "react";

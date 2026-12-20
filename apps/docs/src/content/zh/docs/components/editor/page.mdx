@@ -3,7 +3,7 @@ import { EditorDemo } from "../../../../../components/demos/EditorDemo";
 
 # 富文本编辑器
 
-功能完整的编辑器，基于 TipTap，带格式工具栏、图片上传钩子、撤销/重做、Markdown 导出、语法高亮的代码块、字数统计、可选的气泡菜单，以及可完全配置的工具栏。
+需要让用户排版长文本、插入图片或编辑链接时，可使用基于 TipTap 的 Editor。支持撤销与重做、Markdown 导出和自定义工具栏。
 
 <Preview label="富文本编辑器">
   <EditorDemo />
@@ -11,7 +11,7 @@ import { EditorDemo } from "../../../../../components/demos/EditorDemo";
 
 ---
 
-## Editor
+## 编辑器用法（Editor）
 
 <Runtimes name="Editor" />
 
@@ -34,11 +34,11 @@ const [content, setContent] = useState("");
 
 ### 链接
 
-工具栏里有一个链接按钮：选中文字后点击链接图标，会提示输入 URL，并把选区包进 `<a>` 元素。在已有的链接上再点这个按钮会移除链接。
+选中文字后点击工具栏的链接按钮并输入 URL，所选文字会被包进 `<a>` 元素。在已有链接上再次点击该按钮即可移除链接。
 
 ### 插入图片
 
-提供了 `onImageUpload` 时，图片按钮会打开文件选择器，并把选中的 `File` 传给回调。回调必须 resolve 出一个 URL，然后这个 URL 被插入编辑器。
+如需上传图片，提供 `onImageUpload` 回调。用户点击图片按钮并选择文件后，回调收到所选 `File`，其返回的 Promise 必须解析为图片 URL，编辑器会插入该图片。
 
 ```tsx
 import { Editor } from "@weiui/react/editor";
@@ -59,11 +59,11 @@ async function uploadToS3(file: File): Promise<string> {
 />
 ```
 
-没有 `onImageUpload` 时，按钮退回到提示输入 URL。
+未提供 `onImageUpload` 时，图片按钮会提示用户输入图片 URL。
 
 ### Markdown 导出
 
-把 `onValueChange`（HTML）和 `onMarkdownChange`（Markdown 源码）配合使用，或者从转发的 ref 上取其中任何一个。
+使用 `onValueChange` 和 `onMarkdownChange` 可分别获取 HTML 和 Markdown 源码，也可以通过组件转发的 ref 获取两种格式。
 
 ```tsx
 import { useRef } from "react";
@@ -84,7 +84,7 @@ function logContent() {
 
 ### 气泡菜单
 
-设置 `bubbleMenu`，会在当前选区上方显示一个浮动工具栏（加粗 / 斜体 / 链接）。
+开启 `bubbleMenu` 后，用户选中文本时会在选区上方看到加粗、斜体和链接等常用操作。
 
 ```tsx
 import { Editor } from "@weiui/react/editor";
@@ -96,7 +96,7 @@ import { Editor } from "@weiui/react/editor";
 
 代码块使用 `@tiptap/extension-code-block-lowlight`，带 lowlight 的 `common` 语言集（JS、TS、Python、CSS、HTML、JSON、Bash 等）。用 `codeHighlighting={false}` 关闭。
 
-### 字符 / 单词计数
+### 字符与单词计数
 
 ```tsx
 import { Editor } from "@weiui/react/editor";
@@ -119,7 +119,7 @@ import { Editor } from "@weiui/react/editor";
 
 ### 自定义扩展
 
-TipTap 有丰富的扩展生态。通过 `extensions` 属性传入任何额外的扩展——它们会追加到内置的那一组之后。
+需要扩展编辑能力时，可通过 `extensions` 传入其他 TipTap 扩展，组件会在内置扩展之后加载它们。
 
 ```tsx
 import { Editor } from "@weiui/react/editor";

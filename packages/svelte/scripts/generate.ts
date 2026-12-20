@@ -24,6 +24,7 @@ import {
   classTemplate,
   type Expr,
   exprType,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type ModelPlan,
@@ -749,6 +750,8 @@ class PartPrinter {
     for (const prop of part.props) {
       const initial = this.defaultOf(prop);
       if (prop.model !== undefined) fields.push(`${prop.name} = $bindable()`);
+      else if (isConfigurableVariant(part, prop))
+        fields.push(`${prop.name}: explicit${cap(prop.name)}`);
       else fields.push(initial === undefined ? prop.name : `${prop.name} = ${initial}`);
     }
     for (const model of this.reported()) fields.push(changeProp(model.name));
@@ -1682,6 +1685,18 @@ class PartPrinter {
     this.imports.add("./types.ts", `${part.name}Props`, true);
     {
       const at = part.root && plan.provider === "ai" ? 2 : 0;
+      const configurable = part.props.filter((prop) => isConfigurableVariant(part, prop));
+      if (configurable.length > 0) {
+        this.usesEnv = true;
+        script.splice(
+          at,
+          0,
+          ...configurable.map((prop) => {
+            const explicit = `explicit${cap(prop.name)}`;
+            return `const ${prop.name} = $derived(${explicit} === undefined ? env().defaults?.${part.name}?.${prop.name} ?? ${JSON.stringify(prop.default)} : ${explicit});`;
+          }),
+        );
+      }
       for (const reader of this.usesPage) {
         this.binding("config.svelte.ts", `use${reader}`);
         script.splice(at, 0, `const env${reader} = use${reader}();`);

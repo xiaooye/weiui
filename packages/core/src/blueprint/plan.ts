@@ -2018,3 +2018,14 @@ const OWNER_HELD = new Set([
 export function ownerHeldModels(part: PartPlan): readonly string[] {
   return part.models.map((each) => each.name).filter((name) => OWNER_HELD.has(name));
 }
+
+/** Only static variant defaults may be supplied by an application scope. */
+export function isConfigurableVariant(part: PartPlan, prop: PropPlan): boolean {
+  return (
+    prop.default !== undefined &&
+    !prop.required &&
+    !prop.model &&
+    !prop.optional &&
+    Object.hasOwn(part.variants, prop.name)
+  );
+}

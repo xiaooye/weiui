@@ -10,7 +10,6 @@ import {
   CardFooter,
   CardHeader,
   Chip,
-  Container,
   Field,
   Heading,
   Input,
@@ -40,24 +39,19 @@ export function LiveShowcase() {
   ];
 
   return (
-    <Container maxWidth="72rem" className="wui-home-section wui-home-showcase">
-      <Stack direction="column" gap={6}>
+    <section className="wei-wrap wui-home-section">
+      <Tabs
+        value={active}
+        onValueChange={(v) => setActive(v as DemoId)}
+        className="wui-home-showcase"
+      >
         <Stack direction="column" gap={3} className="wui-home-section__header">
-          <Badge variant="soft" size="sm" className="wui-home-section__eyebrow">
-            {t.eyebrow}
-          </Badge>
           <Heading level={2} className="wui-home-section__title">
             {t.title}
           </Heading>
           <Text size="lg" color="muted" className="wui-home-section__sub">
             {t.sub}
           </Text>
-        </Stack>
-        <Tabs
-          value={active}
-          onValueChange={(v) => setActive(v as DemoId)}
-          className="wui-home-showcase"
-        >
           <TabsList aria-label={t.tabsLabel}>
             {DEMOS.map((d) => (
               <TabsTrigger key={d.id} value={d.id}>
@@ -65,31 +59,32 @@ export function LiveShowcase() {
               </TabsTrigger>
             ))}
           </TabsList>
-          <TabsContent value="buttons" className="wui-home-showcase__stage">
-            <ButtonDemo t={t} />
-          </TabsContent>
-          <TabsContent value="form" className="wui-home-showcase__stage">
-            <FormDemo t={t} />
-          </TabsContent>
-          <TabsContent value="card" className="wui-home-showcase__stage">
-            <CardDemo t={t} />
-          </TabsContent>
-          <TabsContent value="chips" className="wui-home-showcase__stage">
-            <ChipDemo t={t} />
-          </TabsContent>
-        </Tabs>
-      </Stack>
-    </Container>
+        </Stack>
+        <TabsContent value="buttons" className="wui-home-showcase__stage">
+          <ButtonDemo t={t} />
+        </TabsContent>
+        <TabsContent value="form" className="wui-home-showcase__stage">
+          <FormDemo t={t} />
+        </TabsContent>
+        <TabsContent value="card" className="wui-home-showcase__stage">
+          <CardDemo t={t} />
+        </TabsContent>
+        <TabsContent value="chips" className="wui-home-showcase__stage">
+          <ChipDemo t={t} />
+        </TabsContent>
+      </Tabs>
+    </section>
   );
 }
 
 function ButtonDemo({ t }: { t: ShowcaseText }) {
+  const labels = useMessages().buttonDemo;
   return (
     <Stack direction="row" gap={3} wrap="wrap" className="wui-home-showcase__row">
-      <Button variant="solid">Solid</Button>
-      <Button variant="outline">Outline</Button>
-      <Button variant="ghost">Ghost</Button>
-      <Button variant="soft">Soft</Button>
+      <Button variant="solid">{labels.solid}</Button>
+      <Button variant="outline">{labels.outline}</Button>
+      <Button variant="ghost">{labels.ghost}</Button>
+      <Button variant="soft">{labels.soft}</Button>
       <Button variant="solid" color="destructive">
         {t.delete}
       </Button>

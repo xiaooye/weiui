@@ -2,16 +2,16 @@ import { PackageManagerTabs } from "../../../../components/docs/PackageManagerTa
 
 # Getting started
 
-WeiUI is one package, `@wx-dev/ui`, with `@weiui/react` for React and the same package's other subpaths for the other runtimes. Behavior, state and accessibility live once in a framework-neutral core; each runtime renders it natively, and one stylesheet of `wui-` classes and design tokens styles all of them. Pick your runtime:
+Install `@wx-dev/ui` and choose the import path for your project. All four runtimes share the same design tokens and component styles.
 
 | Runtime | Import from | Components | Guide |
 |---------|-------------|------------|-------|
-| React 19 | `@weiui/react` | all of them | [Getting started with React](/docs/getting-started/react) |
-| Vue 3.5 | `@weiui/vue` | <RuntimeCoverage runtime="vue" /> so far | [Getting started with Vue](/docs/getting-started/vue) |
-| Svelte 5 | `@weiui/svelte` | <RuntimeCoverage runtime="svelte" /> so far | [Getting started with Svelte](/docs/getting-started/svelte) |
-| Web Components | `@weiui/elements` | <RuntimeCoverage runtime="elements" /> so far | [Getting started with Elements](/docs/getting-started/elements) |
+| React 19 | `@weiui/react` | <RuntimeCoverage runtime="react" /> | [Getting started with React](/docs/getting-started/react) |
+| Vue 3.5 | `@weiui/vue` | <RuntimeCoverage runtime="vue" /> | [Getting started with Vue](/docs/getting-started/vue) |
+| Svelte 5 | `@weiui/svelte` | <RuntimeCoverage runtime="svelte" /> | [Getting started with Svelte](/docs/getting-started/svelte) |
+| Web Components | `@weiui/elements` | <RuntimeCoverage runtime="elements" /> | [Getting started with Elements](/docs/getting-started/elements) |
 
-The [components overview](/docs/components) lists which runtimes have which component; the registry is the source of that table. Vue, Svelte and Elements have the same <RuntimeCoverage /> components (<RuntimeList />); the rest are React-only for now.
+See the [component overview](/docs/components) for support by runtime.
 
 ## What every runtime does the same
 

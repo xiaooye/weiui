@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/textarea.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated cfd6d00b88ae6e13
+// @generated b3ce56af40089d56
 "use client";
 import type { TextareaController } from "@weiui/core";
 import {
@@ -22,6 +22,7 @@ import { useFormReset } from "../../headless/hooks/use-form-reset";
 import { useMeasure } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { mergeRefs } from "../../headless/utils/merge-refs";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What Textarea gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -86,7 +87,7 @@ export const Textarea = /* @__PURE__ */ Object.assign(
       invalid,
       disabled,
       showCount = false,
-      size = "md",
+      size: suppliedSize,
       onValueChange,
       "aria-describedby": attrAriaDescribedby,
       children,
@@ -96,6 +97,8 @@ export const Textarea = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.Textarea;
+    const size = suppliedSize === undefined ? (configured?.size ?? "md") : suppliedSize;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const textareaRef = useRef<HTMLTextAreaElement>(null);

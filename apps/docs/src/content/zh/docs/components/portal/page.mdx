@@ -1,15 +1,15 @@
 import { Preview } from "../../../../../components/preview/Preview";
 import { PortalDemo } from "../../../../../components/demos/PortalDemo";
 
-# Portal
+# 传送门（Portal）
 
 <Runtimes name="Portal" />
 
 <RuntimeTabs component="Portal" />
 
-把子内容渲染到 DOM 树的另一个位置。默认的目标是 `document.body`，这样覆盖层内容就不会被滚动容器或 `overflow: hidden` 的父元素裁剪。
+需要让浮层超出原有布局容器时，可使用 Portal 将子内容渲染至 DOM 的指定位置，默认为 `document.body`，以避开滚动容器或 `overflow: hidden` 造成的裁剪。
 
-<Preview label="Portal 逃出 overflow">
+<Preview label="在容器外渲染内容，避免裁切">
   <PortalDemo />
 </Preview>
 
@@ -32,7 +32,7 @@ function ExamplePopup({ open }: { open: boolean }) {
 
 ### 自定义容器
 
-通过 `container` 属性传入一个具体的 DOM 节点，就能传送到 `document.body` 以外的地方——用来把 portal 限定在某个布局容器或 shadow root 里很有用。
+通过 `container` 指定一个 DOM 节点，可将子内容渲染至该节点。例如，将浮层限制在某个布局容器或 Shadow Root 内，或渲染至 `document.body` 以外的其他区域。
 
 ```tsx
 import { useState } from "react";
@@ -52,7 +52,7 @@ const [target, setTarget] = useState<HTMLDivElement | null>(null);
 
 ### SSR
 
-`Portal` 可以安全地在服务端渲染——`document` 不可用时它返回 `null`，到客户端再水合成真实的 DOM。如果你传入自定义的 `container`，请把依赖客户端 ref 的代码放进 effect 里。
+`Portal` 支持服务端渲染：`document` 不可用时返回 `null`，在客户端水合后渲染实际 DOM。若自定义 `container` 依赖客户端 ref，请在 effect 中获取该节点。
 
 ### 无障碍
 

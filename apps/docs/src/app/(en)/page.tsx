@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import { HomePage } from "../../components/landing/HomePage";
-import { pageAlternates } from "../../i18n/metadata";
+import { messagesOf } from "../../i18n";
+import { pageMetadata } from "../../i18n/metadata";
+import { HomeStructuredData } from "../_document/HomeStructuredData";
 
-export const metadata: Metadata = { alternates: pageAlternates("/", "en") };
+export const metadata: Metadata = pageMetadata("/", "en", messagesOf("en").site);
 
 export default function Home() {
-  return <HomePage locale="en" />;
+  return (
+    <>
+      <HomeStructuredData locale="en" />
+      <HomePage locale="en" />
+    </>
+  );
 }

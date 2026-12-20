@@ -1,5 +1,5 @@
 // Every MDX page gets a title and a description for crawlers and link previews, from the page
-// itself: its `# Heading` and its first paragraph. A page that exports its own `metadata` keeps it.
+// itself: its `# Heading`, introduction and main sections. A page that exports its own `metadata` keeps it.
 // The plugin adds `export const metadata = { title, description }` to the page's module, which
 // Next.js reads as the page's metadata. An English page under `src/app/(en)` also gets its
 // `alternates`: its canonical address and one `hreflang` entry per language that has the page
@@ -23,11 +23,11 @@ function textOf(node) {
 export function summarize(text, limit = 160) {
   const flat = text.replace(/\s+/g, " ").trim();
   if (flat.length <= limit) return flat;
-  const cut = flat.slice(0, limit);
+  const cut = flat.slice(0, limit - 1);
   const sentence = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("。"));
   if (sentence > limit * 0.5) return cut.slice(0, sentence + 1);
   // Chinese has no spaces to cut at: cut at the limit.
-  if (!cut.includes(" ")) return `${cut}…`;
+  if (/\p{Script=Han}/u.test(cut) || !cut.includes(" ")) return `${cut}…`;
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:(\-–—]$/, "")}…`;
 }
 
@@ -75,7 +75,24 @@ export function alternatesOf(filePath, languages) {
 
 /** The `export const metadata` node for a title and a description (and the alternates, if any). */
 export function metadataNode(title, description, alternates) {
-  const fields = { title, description, ...(alternates ? { alternates } : {}) };
+  const fields = {
+    title,
+    description,
+    ...(alternates
+      ? {
+          alternates,
+          openGraph: {
+            type: "website",
+            siteName: SITE,
+            title,
+            description,
+            url: alternates.canonical,
+            locale: "en_US",
+          },
+          twitter: { card: "summary", title, description },
+        }
+      : {}),
+  };
   return {
     type: "mdxjsEsm",
     value: `export const metadata = ${JSON.stringify(fields)}`,
@@ -115,12 +132,32 @@ export default function remarkPageMetadata(options = {}) {
     );
     if (own) return;
     const heading = tree.children.find((node) => node.type === "heading" && node.depth === 1);
-    const first = tree.children.find(
-      (node) => node.type === "paragraph" && summarize(textOf(node)).length >= 20,
-    );
     const name = heading ? textOf(heading).trim() : "";
+    const path = (file?.path ?? "").replace(/\\/g, "/");
+    const chinese = path.includes("/src/content/zh/");
+    const intro = tree.children.find(
+      (node) => node.type === "paragraph" && textOf(node).trim() !== "",
+    );
+    let summary = intro ? textOf(intro).trim() : "";
+    // An introductory sentence may be very short; section names help distinguish reference pages
+    // and make the snippet useful without guessing runtime support or features.
+    if (summary.length < (chinese ? 35 : 70)) {
+      const sections = tree.children
+        .filter((node) => node.type === "heading" && node.depth === 2)
+        .map((node) => textOf(node).trim())
+        .filter(Boolean)
+        .slice(0, 5);
+      if (sections.length > 0) {
+        const topics = chinese
+          ? `内容包括${sections.join("、")}。`
+          : `Topics include ${sections.join(", ")}.`;
+        summary = `${summary} ${topics}`.trim();
+      }
+    }
     const title = publicText(name === "" || name === SITE ? SITE : `${name} — ${SITE}`);
-    const description = publicText(first ? summarize(textOf(first)) : FALLBACK);
+    const description = summarize(
+      publicText(summary || (chinese ? "WeiUI 设计系统文档" : FALLBACK)),
+    );
     tree.children.push(
       metadataNode(title, description, alternatesOf(file?.path, options.languages)),
     );

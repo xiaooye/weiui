@@ -1,5 +1,5 @@
 <!-- Generated from packages/core/src/blueprint/components/button.ts by packages/svelte/scripts/generate.ts: change the blueprint, not this file. -->
-<!-- @generated 0e1e5ca6feedaf6c -->
+<!-- @generated 06a1b2ee461f9ce7 -->
 <script lang="ts">
 import {
   announceOnPage,
@@ -20,9 +20,9 @@ let {
   disabled = false,
   loading,
   iconOnly = false,
-  variant = "solid",
-  color = "primary",
-  fullWidth = false,
+  variant: explicitVariant,
+  color: explicitColor,
+  fullWidth: explicitFullWidth,
   startIcon,
   children,
   endIcon,
@@ -31,6 +31,17 @@ let {
   ...rest
 }: ButtonProps = $props();
 const env = useConfig();
+const variant = $derived(
+  explicitVariant === undefined ? (env().defaults?.Button?.variant ?? "solid") : explicitVariant,
+);
+const color = $derived(
+  explicitColor === undefined ? (env().defaults?.Button?.color ?? "primary") : explicitColor,
+);
+const fullWidth = $derived(
+  explicitFullWidth === undefined
+    ? (env().defaults?.Button?.fullWidth ?? false)
+    : explicitFullWidth,
+);
 const buttonGroupContext = ButtonGroupContext.optional();
 whileOn(
   () => loading !== undefined,

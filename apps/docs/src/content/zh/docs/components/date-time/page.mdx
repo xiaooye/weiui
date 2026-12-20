@@ -4,19 +4,19 @@ import { DatePickerDemo } from "../../../../../components/demos/DatePickerDemo";
 
 # 日期与时间
 
-月历网格和日期选择下拉组件。
+需要展示整月行程时可直接使用 Calendar；在表单中选择日期时，可使用紧凑的 DatePicker。两者均支持本地化的日历规则。
 
 ---
 
-## Calendar
+## 日历（Calendar）
 
 <Runtimes name="Calendar" />
 
 <RuntimeTabs component="Calendar" />
 
-月视图网格，支持选择日期、翻页导航和 min/max 限制。
+以月视图展示日期，支持日期选择、月份切换及 `min`、`max` 范围限制。
 
-<Preview label="Calendar">
+<Preview label="日历">
   <CalendarDemo />
 </Preview>
 
@@ -33,7 +33,7 @@ const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
 ### 区域与每周第一天
 
-月份名称和星期表头来自 `Intl.DateTimeFormat`——传入 BCP-47 的 `locale` 即可把日历本地化。`firstDayOfWeek`（0 = 周日，1 = 周一，依此类推）控制列的顺序。
+传入 BCP-47 格式的 `locale` 即可本地化月名和星期表头，组件通过 `Intl.DateTimeFormat` 生成文字。`firstDayOfWeek` 可设置一周的第一天（0 为周日，1 为周一，依此类推）。
 
 ```tsx
 <Calendar locale="fr-FR" firstDayOfWeek={1} />
@@ -75,16 +75,16 @@ const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
 ---
 
-## DatePicker
+## 日期选择器（DatePicker）
 
 <Runtimes name="DatePicker" />
 
 <RuntimeTabs component="DatePicker" />
 
-放在下拉层里的日历，由一个按钮触发。浏览器有顶层时，弹出层显示在顶层，不会被滚动的祖先裁剪；否则它留在写的位置，靠测量来定位，所以靠近视口边缘时会翻转。它不会被移到 body，所以在对话框里它留在对话框的焦点陷阱内。`monthChoice`、`min`、`max`、`locale` 和 `topSlot`（预设上方的内容）也是这个选择器的属性。
+DatePicker 用按钮打开包含日历的下拉面板。浏览器支持顶层时，面板可避开滚动容器的裁剪；其他情况下在原位置测量定位，靠近视口边缘时自动翻转。它保留在原有 DOM 位置，因此放在对话框中时仍处于其焦点限制范围。可直接配置 `monthChoice`、`min`、`max`、`locale` 和 `topSlot`（预设上方的内容）。
 
 <Preview
-  label="DatePicker"
+  label="日期选择器"
   code={`import { useState } from "react";
 import { DatePicker } from "@weiui/react";
 

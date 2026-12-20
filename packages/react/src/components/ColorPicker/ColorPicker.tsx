@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/color-picker.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 26da507c3aad2f82
+// @generated 1121e7e2a450f0cb
 "use client";
 import {
   announceFormValue,
@@ -29,6 +29,7 @@ import {
 import { useFollowing } from "../../headless/hooks/use-page";
 import { domProps } from "../../headless/utils/dom-props";
 import { keepTyped } from "../../headless/utils/keep-typed";
+import { useProvided } from "../../provider/config";
 import { cn } from "../../utils/cn";
 
 /** What ColorPicker gives its parts: a new object each render, so that each reads the controller afresh. */
@@ -111,7 +112,7 @@ export const ColorPicker = /* @__PURE__ */ Object.assign(
       showFormatToggle = false,
       name,
       form,
-      variant = "popover",
+      variant: suppliedVariant,
       onValueChange,
       children,
       className,
@@ -119,6 +120,9 @@ export const ColorPicker = /* @__PURE__ */ Object.assign(
     },
     ref,
   ) {
+    const configured = useProvided().defaults?.ColorPicker;
+    const variant =
+      suppliedVariant === undefined ? (configured?.variant ?? "popover") : suppliedVariant;
     const field = useContext(FieldControllerContext);
     useContext(SharedFieldContext);
     const formContext = useContext(FormValidationContext);

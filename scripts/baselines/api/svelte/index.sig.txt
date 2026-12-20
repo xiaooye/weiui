@@ -1292,6 +1292,7 @@ VisuallyHiddenProps.children	children?: Snippet
 WeiUIConfig	interface WeiUIConfig
 WeiUIConfig.announce	readonly announce: AnnounceMode
 WeiUIConfig.announcer	readonly announcer: Announcer | undefined
+WeiUIConfig.defaults	readonly defaults?: ComponentDefaults | undefined
 WeiUIConfig.dir	readonly dir: TextDirection
 WeiUIConfig.locale	readonly locale: string
 WeiUIConfig.provided	readonly provided: boolean
@@ -1315,6 +1316,7 @@ internal:ColorPickerFormat	as in core/index.sig.txt
 internal:CommandPaletteFilter	as in core/index.sig.txt
 internal:CommandPaletteItem	as in core/index.sig.txt
 internal:CommandPaletteRecent	as in core/index.sig.txt
+internal:ComponentDefaults	as in core/index.sig.txt
 internal:Controller	as in core/index.sig.txt
 internal:DatePickerPreset	as in core/index.sig.txt
 internal:DrawerSide	as in core/index.sig.txt

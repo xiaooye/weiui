@@ -121,6 +121,26 @@ The remote MCP endpoint is `packages/mcp`'s own server, so it has the same tools
 3. **Rescan `https://ui.wei-dev.com`**, the docs host, on isitagentready.com. The first scan was of
    the apex `wei-dev.com`, which is not this site.
 
+## Local search review · 2026-12-20
+
+The public index and each language's Markdown overview introduce WeiUI's WCAG 2.2 AA
+target, CSS and headless layers, and AI workflows. The comparison table comes from the
+same data in HTML and Markdown. A blank competitor cell means the linked documents do
+not establish equivalent support.
+
+The [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/)
+endpoint uses the site's local search index. Chinese pages advertise `lang=zh` in HTML
+and Markdown. Without an explicit language, Han queries use the Chinese index and word
+segmentation. Explicit language choices take precedence. Results link to sources and
+their Markdown equivalents. No hosted index or model call is required.
+
+For the local production server, record the negotiated content type and Link headers,
+robots and sitemap, public API catalog, sign-in statement, MCP cards and tools, browser
+tool discovery and skills index separately. Public access needs no OAuth. There is no
+A2A execution service, outbound signing service or checkout to advertise. DNS-AID and
+external crawler observations still require the deployed origin. Local results do not
+measure indexing or search ranking.
+
 ## Verification
 
 - `node scripts/check-agent-readiness.mjs` (`pnpm check:agents`, in `pnpm verify` after

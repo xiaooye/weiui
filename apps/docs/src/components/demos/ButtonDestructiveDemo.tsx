@@ -1,8 +1,10 @@
 "use client";
 
 import { Button } from "@weiui/react";
+import { useMessages } from "../../i18n/client";
 
 export function ButtonDestructiveDemo() {
+  const labels = useMessages().buttonDemo;
   return (
     <div
       style={{
@@ -13,10 +15,10 @@ export function ButtonDestructiveDemo() {
       }}
     >
       <Button variant="solid" color="destructive">
-        Delete
+        {labels.delete}
       </Button>
       <Button variant="outline" color="destructive">
-        Cancel
+        {labels.cancel}
       </Button>
     </div>
   );

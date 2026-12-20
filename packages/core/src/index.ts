@@ -1,6 +1,7 @@
 export * from "./anatomy";
 export * from "./avatar";
 export * from "./collection";
+export * from "./component-defaults";
 export * from "./controllers";
 export * from "./diagnostics";
 export * from "./dom";

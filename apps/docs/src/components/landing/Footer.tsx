@@ -3,6 +3,7 @@ import { Container, Divider, Heading, Link, Stack, Text } from "@weiui/react";
 import NextLink from "next/link";
 import { useLocalizedHref, useMessages } from "../../i18n/client";
 import { siteConfig } from "../../lib/site-config";
+import { Mark } from "./Mark";
 
 interface FooterLink {
   href: string;
@@ -61,7 +62,7 @@ export function Footer() {
             <Stack direction="column" gap={3} className="wui-home-footer__brand">
               <Stack direction="row" gap={2}>
                 <Text as="span" size="xl" color="primary" aria-hidden="true">
-                  {"\u25D0"}
+                  <Mark />
                 </Text>
                 <Text as="span" size="lg" weight="semibold">
                   {siteConfig.name}

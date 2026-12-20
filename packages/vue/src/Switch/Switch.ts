@@ -1,7 +1,8 @@
 // Generated from packages/core/src/blueprint/components/switch.ts by packages/vue/scripts/generate.ts: change the blueprint, not this file.
-// @generated 98d5609d1cab494f
+// @generated caa5caf00f15540c
 import { type ChoiceController, createChoiceController, resetChoiceInput } from "@weiui/core";
 import { defineComponent, h, type PropType, ref, type SlotsType, useId, type VNode } from "vue";
+import { useConfig } from "../binding/config";
 import { createContext } from "../binding/context";
 import { diagnosed, ownerHeld } from "../binding/diagnostics";
 import { useDomProperties, useFormReset } from "../binding/page";
@@ -36,7 +37,7 @@ export const Switch = /* @__PURE__ */ defineComponent({
     /** The visible label; the default slot can stand in for it. */
     label: String,
     /** @remarks Size of the switch track and thumb. */
-    size: { type: String as PropType<"sm" | "md" | "lg">, default: "md" },
+    size: { type: String as PropType<"sm" | "md" | "lg">, default: undefined },
   },
   emits: { "update:checked": (_value: boolean) => true },
   slots: Object as SlotsType<{
@@ -44,7 +45,19 @@ export const Switch = /* @__PURE__ */ defineComponent({
     offLabel?: () => VNode[];
     default?: (scope: { checked: boolean }) => VNode[];
   }>,
-  setup(props, { attrs, emit, slots }) {
+  setup(supplied, { attrs, emit, slots }) {
+    const env = useConfig();
+    const fallback = { size: "md" };
+    const props = new Proxy(supplied, {
+      get(target, key) {
+        const value = Reflect.get(target, key);
+        if (value !== undefined || !Object.hasOwn(fallback, key)) return value;
+        const name = key as keyof typeof fallback;
+        return env().defaults?.Switch?.[name] ?? fallback[name];
+      },
+    }) as typeof supplied & {
+      [K in keyof typeof fallback]: Exclude<(typeof supplied)[K], undefined>;
+    };
     const generatedId = useId();
     const field = FieldContext.optional();
     const input = ref<HTMLElement | null>(null);

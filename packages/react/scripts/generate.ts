@@ -26,6 +26,7 @@ import {
   classTemplate,
   type Expr,
   exprType,
+  isConfigurableVariant,
   isRef,
   isUniqueValuePart,
   type ModelPlan,
@@ -2020,6 +2021,7 @@ return ${body};
 
     // Props: destructured, with their defaults.
     const destructured: string[] = [];
+    const variantDefaults: string[] = [];
     const fields: string[] = [];
     const omitted = new Set<string>(["children"]);
     for (const prop of part.props) {
@@ -2035,7 +2037,14 @@ return ${body};
       const slotNamed = part.uses.slots.some(
         (each) => each.name !== "default" && camel(each.name) === prop.name,
       );
-      destructured.push(`${prop.name}${fallback}`);
+      if (isConfigurableVariant(part, prop)) {
+        this.from("../../provider/config", "useProvided");
+        const supplied = "supplied" + prop.name[0]?.toUpperCase() + prop.name.slice(1);
+        destructured.push(`${prop.name}: ${supplied}`);
+        variantDefaults.push(
+          `const ${prop.name}=${supplied} === undefined ? (configured?.${prop.name} ?? ${JSON.stringify(prop.default)}) : ${supplied};`,
+        );
+      } else destructured.push(`${prop.name}${fallback}`);
       const description = prop.model
         ? `${prop.description} With \`${changeOf(prop.name)}\`, the owner holds it.`
         : prop.description;
@@ -2157,7 +2166,11 @@ return ${body};
       ? `${doc(part.description)}export interface ${propsType}${generic} {\n${fields.join("\n")}\n}`
       : `${doc(part.description)}export interface ${propsType}${generic} extends Omit<${base}, ${omit.join(" | ")}> {\n${fields.join("\n")}\n}`;
     // A statement two elements need alike (a form reset of the one input either branch renders) is said once.
-    const statements = [...new Set([...this.prelude, ...setup, ...diagnostics])].join("\n");
+    if (variantDefaults.length)
+      variantDefaults.unshift(`const configured = useProvided().defaults?.${part.name};`);
+    const statements = [
+      ...new Set([...variantDefaults, ...this.prelude, ...setup, ...diagnostics]),
+    ].join("\n");
     let cast = "";
     if (generic !== "") {
       this.react("ReactElement", true);

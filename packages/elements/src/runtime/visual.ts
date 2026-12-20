@@ -46,6 +46,8 @@ export interface VisualFamily {
   readonly a?: readonly string[];
 }
 
+/** Scoped overrides supplied by connectDefaults, without importing the scope observer. */
+export const variants = new WeakMap<Element, Readonly<Record<string, unknown>>>();
 /** What an element wrote on a node, so that only that is taken off: classes, attributes, styles. */
 const wrote = new WeakMap<Element, [string[], Set<string>, Set<string>]>();
 
@@ -186,7 +188,7 @@ export function defineVisual(tag: string, element: typeof WuiVisualElement): voi
       get(this: HTMLElement) {
         const raw =
           this.getAttribute(attribute) ?? (o?.[1] === name ? rootIn(this, o[0])[1] : undefined);
-        if (raw === null || raw === undefined) return none;
+        if (raw == null) return variants.get(this)?.[name] ?? none;
         if (kind === 1) return raw !== "false";
         if (kind === 2 || raw.trim() === "" || Number.isNaN(Number(raw)))
           return kind === 4 ? none : raw;
