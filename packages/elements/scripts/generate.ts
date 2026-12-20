@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -46,7 +46,6 @@ const core = join(repo, "packages", "core");
 const src = join(elements, "src");
 /** Where each family's own test file goes. */
 const tests = join(src, "__tests__", "families");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const COMMAND = "`pnpm --filter @weiui/elements generate`";
 
 /* ── Core's named types, as kinds of value (`AccordionType` → string) ────────────────────────── */
@@ -2950,7 +2949,7 @@ function generate(): Map<string, string> {
   }
 
   // Each family's own test file: its shared scenarios and its upgrade (`src/__tests__/run.ts`).
-  for (const family of families) {
+  for (const family of mode === "collect" ? [] : families) {
     const path = join(tests, `${family.file}.test.ts`);
     const run = relative(dirname(path), join(src, "__tests__", "run")).replace(/\\/g, "/");
     formatting.set(
@@ -2967,7 +2966,7 @@ function generate(): Map<string, string> {
   }
 
   // A visual element's: the same upgrade in place, and what it writes for each of its attributes.
-  for (const each of visuals) {
+  for (const each of mode === "collect" ? [] : visuals) {
     const path = join(tests, `${each.file}.test.ts`);
     const up = relative(dirname(path), join(src, "__tests__")).replace(/\\/g, "/");
     formatting.set(
@@ -3077,7 +3076,7 @@ const isGenerated = (path: string) =>
 
 /** Every TypeScript file under src and src/ai, and the families' tests, that says it is generated. */
 function generatedOnDisk(): string[] {
-  return [src, join(src, "ai"), tests, join(tests, "ai")]
+  return [src, join(src, "ai"), ...(mode === "collect" ? [] : [tests, join(tests, "ai")])]
     .filter((dir) => existsSync(dir))
     .flatMap((dir) =>
       readdirSync(dir, { withFileTypes: true })
@@ -3105,6 +3104,7 @@ try {
       problems.push(`${shown} has no generated header: it is not the generator's to overwrite`);
       continue;
     }
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);

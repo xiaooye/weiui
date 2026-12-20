@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   BlueprintError,
@@ -41,7 +41,6 @@ const rootAttrVar = (name: string) =>
 const vue = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(vue, "..", "..");
 const src = join(vue, "src");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const MARK = "// @generated ";
 
 /* ── Printing ────────────────────────────────────────────────────────────────────────────────── */
@@ -1715,7 +1714,7 @@ try {
   // The overwrite guard: a file is written only if it is missing or its second line carries the
   // generated mark. A hand-written file, tracked or not, is never replaced: nothing is written
   // until whoever owns it deletes it on purpose.
-  if (mode === "write") {
+  if (mode !== "check") {
     const refused = [...files.keys()].filter(
       (path) =>
         existsSync(path) && !(readFileSync(path, "utf8").split("\n", 2)[1] ?? "").startsWith(MARK),
@@ -1731,6 +1730,7 @@ try {
     const shown = relative(repo, path).replace(/\\/g, "/");
     const current = existsSync(path) ? readFileSync(path, "utf8") : undefined;
     if (current === text) continue;
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);

@@ -7,10 +7,81 @@
 // paths, so every override that matches by path or extension, and the configuration are the ones a
 // file in the repository gets. Only the VCS integration is off (the directory is no Git checkout;
 // it decides which files are ignored, not how a file is formatted).
+
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
+
+// Only the interactive watcher may reuse formatted bodies. The release
+// generators and --check always use the full independent formatter.
+export const generatorMode = process.argv.includes("--check")
+  ? "check"
+  : process.argv.includes("--collect")
+    ? "collect"
+    : "write";
+
+export function collectOutput(path: string, current: string | undefined, text: string) {
+  if (generatorMode !== "collect") return false;
+  if (!process.send) throw new Error("--collect requires the blueprint watcher");
+  process.send({ path, current, text });
+  return true;
+}
+
+const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+
+function formatQueued(repo: string, sources: Map<string, string>, options: FormatOptions) {
+  if (generatorMode !== "collect" || !process.send) return formatFiles(repo, sources, options);
+  const version = readFileSync(join(repo, "node_modules/@biomejs/biome/package.json"), "utf8");
+  const salt = digest(
+    JSON.stringify([
+      1,
+      process.platform,
+      process.version,
+      version,
+      options.command,
+      options.passes,
+      readFileSync(join(repo, "biome.json"), "utf8"),
+    ]),
+  );
+  const dir = join(repo, ".turbo", "blueprints");
+  const file = join(dir, digest(process.argv[1] ?? "") + ".json");
+  type Entry = [string, string, string];
+  let old: Map<string, Entry>;
+  try {
+    old = new Map(JSON.parse(readFileSync(file, "utf8")));
+  } catch {
+    old = new Map();
+  }
+  const fresh = new Map<string, Entry>();
+  const missing = new Map<string, string>();
+  for (const [path, source] of sources) {
+    const key = digest(JSON.stringify([salt, options.at?.(path) ?? path, source]));
+    const entry = old.get(path);
+    if (entry?.[0] === key && typeof entry[1] === "string" && digest(entry[1]) === entry[2])
+      fresh.set(path, entry);
+    else {
+      missing.set(path, source);
+      fresh.set(path, [key, "", ""]);
+    }
+  }
+  const outputs = formatFiles(repo, missing, options);
+  for (const [path, body] of outputs)
+    fresh.set(path, [(fresh.get(path) as Entry)[0], body, digest(body)]);
+  if (missing.size || fresh.size !== old.size) {
+    mkdirSync(dir, { recursive: true });
+    const temp = file + "." + process.pid + ".tmp";
+    try {
+      writeFileSync(temp, JSON.stringify([...fresh]));
+      renameSync(temp, file);
+    } finally {
+      rmSync(temp, { force: true });
+    }
+  }
+  process.send({ formatted: missing.size, total: sources.size });
+  return new Map([...fresh].map(([path, entry]) => [path, entry[1]]));
+}
 
 export interface FormatOptions {
   /** `check --write` (format, safe fixes, import order; the default) or `format --write`. */
@@ -101,7 +172,7 @@ export class FormatQueue {
   }
 
   flush(): void {
-    const formatted = formatFiles(
+    const formatted = formatQueued(
       this.repo,
       new Map([...this.#queued].map(([path, { source }]) => [path, source])),
       this.options,

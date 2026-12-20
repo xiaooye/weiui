@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FormatQueue } from "../../core/scripts/format-files";
+import { collectOutput, FormatQueue, generatorMode as mode } from "../../core/scripts/format-files";
 import { type CoreTypes, coreTypes } from "../../core/src/blueprint/core-types";
 import {
   type Blueprint,
@@ -42,7 +42,6 @@ const svelte = join(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = join(svelte, "..", "..");
 const src = join(svelte, "src");
 const components = join(src, "components");
-const mode = process.argv.includes("--check") ? "check" : "write";
 const COMMAND = "`pnpm --filter @weiui/svelte generate`";
 
 /* ── Names ───────────────────────────────────────────────────────────────────────────────────── */
@@ -1996,6 +1995,7 @@ try {
       problems.push(`${shown} is not a generated file: move it away, then regenerate`);
       continue;
     }
+    if (collectOutput(path, current, text)) continue;
     if (mode === "write") {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);
