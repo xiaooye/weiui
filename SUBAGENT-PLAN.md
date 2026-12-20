@@ -4,6 +4,8 @@
 
 ## 现在的状态
 
+- **P2 · SPEC-01 至 04**　[只读规格提取工具](docs/milestones/0.1.0/spec.md) 独立验证，不代替合并输入的组件验收。保留公开命名选项、Tabs 六键与真实诊断。Editor 在 click 执行。NAME-07 仍待原有门禁与这些行为一致。
+
 - **PIPE-14**　在 42167ce5 完成，14/14 项通过。见[本地规划查询](docs/milestones/0.1.0/accessibility.md)。PIPE-13 仅找到原十库中的五个，源码核对委派 gpt-6.2-sol medium，调用与 token 未取得。P2/P3 组件改动仍在 integrate/m1-core，NAME-02、SPEC-07 和诊断验收阻塞，未纳入本批。
 
 - **P2 · NAME-01**　C:/Code/weiui-p1，P1 实现 c457969f 已独立提交，[证据](docs/milestones/0.1.0/dependencies.md)。从交接提交新建 integrate/m1-core 接回原工作。开发期沿用 Biome 2.6.11，冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
