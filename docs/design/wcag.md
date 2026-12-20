@@ -6,7 +6,7 @@ Criterion IDs, English names and levels were compared programmatically with the 
 
 The mechanism and automated-check columns in sections 1–4 retain the 2026-12-18 inventory from branch `refactor/core-behavior`, with the compact-density coverage classified as partial (G-19). Section 5 now defines the applicable M1 responsibilities and evidence required on the integrated candidate. Its source of completion status is the milestone task sheets. Previously recorded checks and fixes require confirmation against the candidate in SAFE-03.
 
-The implementation notes on naming, pointer cancellation and diagnostics below refer to the integration worktree. The new checks (WUI109–111 and WUI010–013) are pending integration. See the [naming evidence](../milestones/0.1.0/naming.md) for the checks that passed and the remaining conflicts. The criteria inventory does not certify the candidate.
+The implementation notes on naming, pointer cancellation and diagnostics cover fdbb2af4. See the [naming evidence](../milestones/0.1.0/naming.md) for scope. The criteria inventory does not certify the candidate.
 
 ## 1. How to read the tables
 

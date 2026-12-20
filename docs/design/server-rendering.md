@@ -1,6 +1,6 @@
 # Server rendering evidence
 
-The evidence below refers to the integration worktree (C:/Code/weiui-p1). The new rendering facts have not passed the combined commit gate.
+The rendering facts were integrated at fdbb2af4.
 
 SPEC-01 audits the 61 controller specifications in `packages/core/src/spec/spec.generated.ts`. Before the audit, all 61 omitted `facts.serverRendering`. The evidence below records coverage in the existing runtime suites, whose guarded runs passed at P1. `safe: true` in `packages/core/src/spec/rendering.ts` describes behavior within the exercised fixture states. An omitted fact indicates incomplete evidence. No existing failure establishes `safe: false`.
 

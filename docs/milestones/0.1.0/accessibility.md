@@ -21,5 +21,5 @@
 
 仅按直接依赖推进两项管线工作，不关闭 P2、P3 或进入跨端验收。
 
-- PIPE-13　从 G-0 原文确认 Base UI、MUI、React Aria、Primer、Ant Design。按 [九份上游源码与取舍](../../design/pipeline-comparison.md) 复核五库。原十行对比表不在可追溯资料中，其余五名待原表或可靠来源。未以首页对照或其他审计猜补。
+- PIPE-13　从 G-0 原文确认 Base UI、MUI、React Aria、Primer、Ant Design。按 [九份上游源码与取舍](../../design/pipeline-comparison.md) 复核五库。原十行对比表不在可追溯资料中，原作者提示可能只在会话中。按关键词查询可访问的 WeiUI 会话和计划历史仍无原表。其余五名待原表或可靠来源。未以首页对照或其他审计猜补。
 - PIPE-14　[本地查询入口与安全边界](../../design/pipeline.md)。独立开发 MCP 仅暴露 plan_checks，工作树由启动方指定，工具只接收仓内文件，使用 CLI 同一 filePlan，不执行检查。未配置时明确报错。实际查询 packages/mcp/src/naming-rules.ts，14 项步骤、影响包和原因与 CLI 逐项一致，原始结果在 C:/Code/weiui-m1-evidence/p14-{local,remote}.json。已有规划器与缓存检查 27/27。基于 c77fbff6 独立提交 42167ce5。离线冻结安装，完整差异计划 14/22，check:changed --bail 用时 117.6 秒，14 项全部通过。构建缓存 12/15，类型 8/10，测试 14/18。未命中浏览器。见 p14-ready.log 与 p14-check.log。
