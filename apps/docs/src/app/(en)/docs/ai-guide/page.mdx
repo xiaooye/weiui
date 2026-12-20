@@ -65,6 +65,8 @@ A design goes between an agent and the Composer as a link, with nothing uploaded
 
 The same documents are served as resources (`weiui://docs/index`, `weiui://docs/migration`, `weiui://docs/diagnostics`, `weiui://docs/tokens` and `weiui://docs/components/{name}`), and offline by the CLI below.
 
+In browsers with a WebMCP registration API, the page offers `search_components`, `get_component`, `get_example` and `open_playground`. The first three call the site’s MCP endpoint. The last opens the playground in the current tab. Use MCP `tools/list` to discover the full server catalog.
+
 ## `llms.txt` and the Markdown
 
 For an agent that reads the web rather than calling a server:
@@ -103,6 +105,13 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 | `WUI007` | a raw color or a physical-direction property in an inline style |
 | `WUI008` | Tailwind utility classes in `className` |
 | `WUI009` | a heavy component imported from the main barrel instead of its subpath |
+| `WUI010` | a form control without an associated label or an explicit accessible name |
+| `WUI011` | an accessible name missing visible label text |
+| `WUI012` | an image or avatar without an alternative, a name or an explicit decorative marker |
+| `WUI013` | an automatically dismissed toast containing an action or a long message |
+| `WUI014` | a positive tabindex or a removed focus indicator |
+
+The checker reads React JSX/TSX, Vue, Svelte and HTML. Review its separate analysis limitations and inspect dynamic values and external styles in the running page.
 
 ## Diagnostics while it runs
 

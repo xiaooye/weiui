@@ -65,6 +65,8 @@ Model Context Protocol 服务器让代理可以边干边问。把它加到你的
 
 同样的文档也作为资源提供（`weiui://docs/index`、`weiui://docs/migration`、`weiui://docs/diagnostics`、`weiui://docs/tokens` 和 `weiui://docs/components/{name}`），下面的 CLI 则可以离线提供。
 
+浏览器提供 WebMCP 注册接口时，页面会提供 `search_components`、`get_component`、`get_example` 和 `open_playground`。前三项调用本站的 MCP 端点，最后一项在当前标签页打开演练场。完整工具列表由 MCP 的 `tools/list` 返回。
+
 ## `llms.txt` 与 Markdown
 
 给那些读网页而不是调用服务器的代理：
@@ -103,6 +105,13 @@ npx weiui migrate src                # the rename codemod (see "Upgrading")
 | `WUI007` | 内联样式里的原始颜色值或物理方向属性 |
 | `WUI008` | `className` 里的 Tailwind 工具类 |
 | `WUI009` | 从主入口导入了重型组件，而不是从它的子路径 |
+| `WUI010` | 表单控件没有关联的标签或明确的无障碍名称 |
+| `WUI011` | 无障碍名称遗漏了控件可见标签中的文字 |
+| `WUI012` | 图片或头像缺少替代文本、名称或装饰性标记 |
+| `WUI013` | 带操作或长消息的 Toast 会自动消失 |
+| `WUI014` | 正数 tabindex 或移除了焦点指示器 |
+
+检查器可分析 React JSX/TSX、Vue、Svelte 和 HTML。另请查看分析限制，动态值和外部样式仍需在实际页面核对。
 
 ## 运行时的诊断
 

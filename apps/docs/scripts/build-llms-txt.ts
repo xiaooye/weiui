@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { DIAGNOSTIC_CODES } from "@weiui/core";
 import { publicText } from "@weiui/core/distribution";
 import { componentRegistry } from "@weiui/core/registry";
 import {
@@ -125,10 +126,25 @@ function extractDescription(raw: string): string {
 /** A fenced code block, whole: its text is code, not MDX, and stays as written. */
 const FENCE = /^(```|~~~)[^\n]*\n[\s\S]*?^\1[ \t]*$/gm;
 
+function escapeHtml(text: string) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
 /** Keep the same registry facts in the index, Markdown and rendered page. */
 function runtimeProse(text: string, locale: Locale) {
   const t = messagesOf(locale).runtimes;
   return text
+    .replace(/<tbody>\s*\{Object\.entries\(DIAGNOSTIC_CODES\)\.map[\s\S]*?<\/tbody>/g, () => {
+      const rows = Object.entries(DIAGNOSTIC_CODES).map(
+        ([code, summary]) =>
+          `<tr><td><a href="#${code.toLowerCase()}">${code}</a></td><td lang="en">${escapeHtml(summary)}</td></tr>`,
+      );
+      return ["<tbody>", ...rows, "</tbody>"].join("\n");
+    })
+    .replace(/\{DIAGNOSTIC_CODES\.(WUI\d+)\}/g, (_, code: string) => {
+      if (!Object.hasOwn(DIAGNOSTIC_CODES, code)) throw new Error(`Unknown diagnostic ${code}`);
+      return escapeHtml(DIAGNOSTIC_CODES[code as keyof typeof DIAGNOSTIC_CODES]);
+    })
     .replace(/<RuntimeCoverage\b([^>]*)\/>/g, (_, attrs: string) =>
       runtimeCount(
         locale,
