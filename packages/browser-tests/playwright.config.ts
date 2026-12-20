@@ -9,6 +9,9 @@ import { defineConfig, devices } from "@playwright/test";
 import { otherChromium } from "./tests/engines";
 import type { AuditKind, WuiOptions } from "./tests/harness";
 
+// Firefox 1572 can crash when an accessibility scan precedes a role lookup (Playwright #44135).
+const firefoxBuild = process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH;
+
 const port = Number(process.env.WUI_PORT ?? 4517);
 const scenarios = /scenarios\.spec\.ts$/;
 const audit = /audit\.spec\.ts$/;
@@ -109,7 +112,11 @@ export default defineConfig<WuiOptions>({
     {
       name: "firefox",
       testMatch: [...both, placement, buttonIcons, chipIcons, hostBoxes],
-      use: { ...devices["Desktop Firefox"], wuiAudits: ["axe"] },
+      use: {
+        ...devices["Desktop Firefox"],
+        ...(firefoxBuild ? { launchOptions: { executablePath: firefoxBuild } } : {}),
+        wuiAudits: ["axe"],
+      },
     },
     {
       name: "webkit",

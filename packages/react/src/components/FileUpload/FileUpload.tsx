@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by packages/react/scripts/generate.ts: change the blueprint, not this file.
-// @generated 2c01fa95901fa808
+// @generated c9f442407d51b29f
 "use client";
 import {
   announceFormValue,
@@ -217,7 +217,9 @@ export const FileUpload = /* @__PURE__ */ Object.assign(
             )}
             className="wui-file-upload__dropzone"
           >
-            <span className="wui-file-upload__text">{label ?? fileUploadStrings.dropzone}</span>
+            <span className="wui-file-upload__text">
+              {label ?? attrAriaLabel ?? fileUploadStrings.dropzone}
+            </span>
             {hint != null ? <span className="wui-file-upload__hint">{hint}</span> : null}
           </div>
           {!(controller.getFiles().length === 0) ? (

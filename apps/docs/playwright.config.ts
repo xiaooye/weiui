@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { chromium, defineConfig, devices } from "@playwright/test";
 
 /** The dev server's port: `WUI_PORT` when set (another server may hold 3000), else 3000. */
+// Firefox 1572 can crash when an accessibility scan precedes a role lookup (Playwright #44135).
+const firefoxBuild = process.env.PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH;
+
 const port = Number(process.env.WUI_PORT ?? 3000);
 
 /**
@@ -93,7 +96,14 @@ export default defineConfig({
           : { launchOptions: { executablePath: chromiumBuild } }),
       },
     },
-    { name: "firefox", testMatch: composerSpecs, use: devices["Desktop Firefox"] },
+    {
+      name: "firefox",
+      testMatch: composerSpecs,
+      use: {
+        ...devices["Desktop Firefox"],
+        ...(firefoxBuild ? { launchOptions: { executablePath: firefoxBuild } } : {}),
+      },
+    },
     { name: "webkit", testMatch: composerSpecs, use: devices["Desktop Safari"] },
   ],
   webServer: {

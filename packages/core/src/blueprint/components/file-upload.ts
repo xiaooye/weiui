@@ -30,6 +30,7 @@ import {
 } from "../format";
 import { formAnchor, formAnchorEffect, formValidity } from "./form-values";
 
+const dropzoneLabel = fallback(prop("label"), attr("aria-label"));
 const at = get(item("entry"), "index");
 const progress = fallback(call("getProgress", at), 0);
 
@@ -45,7 +46,7 @@ export const fileUpload = blueprint({
     maxFiles: asProp(),
     disabled: asProp(),
     // Its `label`, else the `aria-label` written on it: the drop zone's name.
-    label: from(fallback(prop("label"), attr("aria-label"))),
+    label: from(dropzoneLabel),
     labelledBy: from(attr("aria-labelledby")),
     describedBy: from(attr("aria-describedby")),
     files: asModel({ current: call("getFiles") }),
@@ -117,7 +118,7 @@ export const fileUpload = blueprint({
           children: [
             el("span", {
               class: ["wui-file-upload__text"],
-              children: [text(fallback(prop("label"), string("fileUpload", "dropzone")))],
+              children: [text(fallback(dropzoneLabel, string("fileUpload", "dropzone")))],
             }),
             when(defined(prop("hint")), [
               el("span", { class: ["wui-file-upload__hint"], children: [text(prop("hint"))] }),

@@ -1,5 +1,5 @@
 // Generated from packages/core/src/blueprint/components/file-upload.ts by `pnpm --filter @weiui/elements generate`: change the blueprint, not this file.
-// @generated dacc96bed9840af2
+// @generated 73c4fbcaadec461c
 import {
   announceFormValue,
   type FileRejection,
@@ -104,7 +104,12 @@ const family: Family = {
                   w(x, node, undefined, ["wui-file-upload__text"]);
                 },
                 (pl: Place) => {
-                  text(x, pl, "6", x.p("label") ?? fileUploadStrings.dropzone);
+                  text(
+                    x,
+                    pl,
+                    "6",
+                    x.p("label") ?? attr(x, "aria-label") ?? fileUploadStrings.dropzone,
+                  );
                 },
               );
               if (x.p("hint") !== undefined) {

@@ -35,6 +35,14 @@
     margin-block-end: var(--wui-spacing-4);
   }
 
+  @media (forced-colors: active) {
+    /* Keep the brush target visible when the system replaces the SVG fills.
+       The shared focus ring takes over during keyboard navigation. */
+    .wui-chart .recharts-brush-traveller:not(:focus-visible) {
+      outline: 1px solid ButtonText;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .wui-chart {
       transition-property: color;

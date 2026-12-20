@@ -15,6 +15,10 @@
 
 **阶段出口**　RC-08 记录本地结论。M2 从该快照继续，不能把 0.1.x 改动并入待发布的 0.1.0。外部步骤见[放行清单](../external.md)。
 
+**本次回修**　17d55bfe 的 RC-04、05 已验收。RC-06 发现 FileUpload 可见标签与无障碍名称不一致，旧候选停止，RC-07、08 未执行。修复后四端定向 12 项通过。提交前另发现图表滑块在强制颜色下缺少轮廓，修复后该项通过。首次受影响检查因构建目录冲突和 Firefox 页面崩溃未签收。新候选状态从 RC-04 重新记录，旧证据见外置 rc-17d55bfe/candidate.md。
+
+**本地引擎**　Playwright 1.65.2 默认 Firefox 159.0 构建 1572 在无障碍扫描后查询对话框时崩溃，单进程可复现，见 [上游问题 44135](https://github.com/microsoft/playwright/issues/44135)。本地使用[官方构建 1575](https://cdn.playwright.dev/dbazure/download/playwright/builds/firefox/1575/firefox-win64.zip)（同为 159.0，Windows x64，归档 SHA-256 为 `0667b23ca72cf86638faa60ba028a7d7e794aff7155767dc6da31ba47e038854`）。保留正常的引擎安装步骤，两处 Playwright 配置通过 `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH` 指向解压的 `firefox/firefox.exe`。构建 1589 与当前驱动协议不兼容。升级驱动前，不能以本地结果代签默认引擎或云端。
+
 **失败处理**　同一候选只做一次获准的集中验收。出现阻塞即记录首因与未执行项，返回对应任务。源、依赖或产物改变后重新标识候选，交代失效的证据和需重验范围，不循环自动重跑。不得自行打开全量开关。
 
 ## 本地候选交接
