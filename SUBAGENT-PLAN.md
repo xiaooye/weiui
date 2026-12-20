@@ -4,8 +4,8 @@
 
 ## 现在的状态
 
-- **P1 · DEP-12**　C:/Code/weiui-p1，chore/m1-toolchain 从 9505023d 创建。复核完整改动后再交 P2。开发期沿用 Biome 2.6.11，冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
-- P1 独立升级后，P2 接回原工作，处理 NAME-02 已知 GenUI 快照阻塞并先定规格与无障碍判据。P3/P4 分别落实控件与布局，P5–P8 依次完成集成、文档、消费与冻结。M2 从 RC-08 的固定基点开始，Q1 先留改动前证据，Q8 才涉及模型评测。
+- **P2 · NAME-01**　C:/Code/weiui-p1，P1 实现 c457969f 已独立提交，[证据](docs/milestones/0.1.0/dependencies.md)。从交接提交新建 integrate/m1-core 接回原工作。开发期沿用 Biome 2.6.11，冻结前撤销临时版本放行。DEP-10 独立委派 gpt-6.2-sol medium 约 14 次调用，实际 token 不可得。证据见 [P0](docs/milestones/0.1.0/pipeline.md)。P0 三次独立委派均为 gpt-6.2-sol medium，峰值并行 2，轻项调度、报告、归档各约 10、13、8 次工具调用，实际 token 不可得。
+- P2 接回原工作后，处理 NAME-02 已知 GenUI 快照阻塞并先定规格与无障碍判据。P3/P4 分别落实控件与布局，P5–P8 依次完成集成、文档、消费与冻结。M2 从 RC-08 的固定基点开始，Q1 先留改动前证据，Q8 才涉及模型评测。
 - 依任务表的直接前置找下一行。用 `rg -n -F " ID " docs/milestones` 定位跨表引用，替换其中 ID。只看相关行。Composer 旧树保留，Card.footer 截图仅记录。
 
 ## 模型与思考档位
