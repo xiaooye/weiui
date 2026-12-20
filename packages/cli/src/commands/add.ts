@@ -1,5 +1,9 @@
 import { getComponentMetadata } from "@weiui/core/registry";
-import { unknownComponentMessage } from "@weiui/mcp/component-facts";
+import {
+  importLine as componentImport,
+  IMPORT_SUBPATHS,
+  unknownComponentMessage,
+} from "@weiui/mcp/component-facts";
 import { findDoc } from "@weiui/mcp/docs";
 import { Command } from "commander";
 import { bundledDocs } from "../docs-source.js";
@@ -47,12 +51,17 @@ function fromDocs(name: string): { importLine?: string; example?: string } {
 }
 
 /** A docs example (imports, perhaps a hook call, then markup) as a React component to paste. */
-function reactExample(name: string, importLine: string, example: string | undefined): string {
-  const body = example ?? `<${name} />`;
-  const imports = body.match(IMPORT_STATEMENT) ?? [];
+function reactExample(name: string, importLine: string, body: string): string {
+  const imports: string[] = body.match(IMPORT_STATEMENT) ?? [];
   const rest = body.replace(IMPORT_STATEMENT, "").trim();
   const ownImport = imports.some((line) => line.includes(`"${packageFor("react")}`));
-  const head = [CSS_IMPORT, ...(ownImport ? [] : [importLine]), ...imports].join("\n");
+  const head = [
+    ...styles(name)
+      .split("\n")
+      .filter((line) => !imports.includes(line)),
+    ...(ownImport ? [] : [importLine]),
+    ...imports,
+  ].join("\n");
   // An example that is a whole module already (it declares a component) is printed as it is.
   if (/^(?:export\s+)?(?:default\s+)?(?:function|const\s+\w+\s*=\s*\()/m.test(rest))
     return `${head}\n\n${rest}\n`;
@@ -80,15 +89,23 @@ function reactExample(name: string, importLine: string, example: string | undefi
   ].join("\n");
 }
 
+function isAi(name: string) {
+  return IMPORT_SUBPATHS[name]?.endsWith("/ai");
+}
+function styles(name: string) {
+  return isAi(name) ? `${CSS_IMPORT}\nimport "${packageName}/css/ai.css";` : CSS_IMPORT;
+}
+
 function runtimeExample(name: string, framework: Exclude<CliFramework, "react">): string {
-  const module = packageFor(framework);
+  const module = isAi(name) ? `${packageFor(framework)}/ai` : packageFor(framework);
   if (framework === "vue")
-    return `<script setup lang="ts">\nimport { ${name} } from "${module}";\n${CSS_IMPORT}\n</script>\n\n<template>\n  <${name} />\n</template>\n`;
+    return `<script setup lang="ts">\nimport { ${name} } from "${module}";\n${styles(name)}\n</script>\n\n<template>\n  <${name} />\n</template>\n`;
   if (framework === "svelte")
-    return `<script lang="ts">\n  import { ${name} } from "${module}";\n  ${CSS_IMPORT}\n</script>\n\n<${name} />\n`;
+    return `<script lang="ts">\n  import { ${name} } from "${module}";\n  ${styles(name)}\n</script>\n\n<${name} />\n`;
+  if (name === "Stepper") name = "Step";
   const tag = `wui-${kebab(name)}`;
   const define = `define${name}`;
-  return `// Once, where the app starts: registers <${tag}> (safe to call twice).\nimport { ${define} } from "${module}";\n${CSS_IMPORT}\n\n${define}();\n\n// Then, in the page's HTML:\n// <${tag}></${tag}>\n`;
+  return `// Once, where the app starts: registers <${tag}> (safe to call twice).\nimport { ${define} } from "${module}";\n${styles(name)}\n\n${define}();\n\n// Then, in the page's HTML:\n// <${tag}></${tag}>\n`;
 }
 
 /** What `weiui add <component>` prints. Throws for a component WeiUI does not have here. */
@@ -105,16 +122,14 @@ export function runAdd(componentName: string, opts: AddOptions = {}): string {
       `${name} is not available for ${framework} (portability class ${metadata.portability}); it is for ${elsewhere.join(", ")}.`,
     );
   }
+  const docs = framework === "react" ? fromDocs(name) : undefined;
   const code =
     framework === "react"
-      ? (() => {
-          const docs = fromDocs(name);
-          return reactExample(
-            name,
-            docs.importLine ?? `import { ${name} } from "${packageFor("react")}";`,
-            docs.example,
-          );
-        })()
+      ? reactExample(
+          name,
+          docs?.importLine ?? componentImport(name),
+          docs?.example ?? `<${name} />`,
+        )
       : runtimeExample(name, framework);
   return publicText(
     [

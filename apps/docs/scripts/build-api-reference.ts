@@ -5,6 +5,7 @@ import { publicText } from "@weiui/core/distribution";
 import { componentRegistry } from "@weiui/core/registry";
 import { type ComponentSpec, specsOfComponent } from "@weiui/core/spec";
 import ts from "typescript";
+import { reactExport } from "../../../packages/mcp/src/component-export";
 import {
   componentFacts,
   IMPORT_SUBPATHS,
@@ -504,7 +505,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
       registered: entry !== undefined,
       ...(entry ? { status: entry.status, portability: entry.portability } : {}),
       runtimes: entry ? RUNTIMES.filter((runtime) => entry.frameworks[runtime]) : [],
-      importPath: IMPORT_SUBPATHS[name] ?? "@weiui/react",
+      importPath: IMPORT_SUBPATHS[reactExport(name)] ?? "@weiui/react",
       specified: facts?.specified ?? false,
       props,
       parts,

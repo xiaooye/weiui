@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { publicPackage, publicText } from "@weiui/core/distribution";
 import { Project, SyntaxKind } from "ts-morph";
 import { type Node as BlueprintNode, blueprints } from "../../../packages/core/src/blueprint";
+import { reactExport } from "../../../packages/mcp/src/component-export";
 import {
   componentFacts,
   componentNames,
@@ -480,7 +481,12 @@ function importedParts(examples: RegistryExampleSchema[], name: string): string[
   return [...found].sort();
 }
 
-function buildComponent(project: Project, name: string, folder: string): RegistryComponentSchema {
+function buildComponent(
+  project: Project,
+  name: string,
+  folder: string,
+  published: ReadonlySet<string>,
+): RegistryComponentSchema {
   const source =
     blueprints.find((b) => b.name === folder)?.entry === "ai"
       ? join(REACT_COMPONENTS_DIR, "..", "ai", "components")
@@ -489,9 +495,30 @@ function buildComponent(project: Project, name: string, folder: string): Registr
   const mdx = findMdxSource(name);
   const description = mdx ? extractDescriptionFromMdx(mdx.section) : "";
   const examples = mdx ? extractExamples(mdx.section, name) : [];
+  if (name === "Chart" && !examples.length) {
+    examples.push({
+      label: "Basic",
+      code: 'import { BarChart } from "@weiui/react/chart";\n\n<BarChart title="Sales" data={[{ name: "May", sales: 12 }]} dataKeys={["sales"]} />',
+    });
+  }
   const accessibility = mdx ? extractAccessibility(mdx.section) : [];
-  const compound = extractCompound(project, tsxPath, folder, name);
-  if (compound.length === 0) compound.push(...importedParts(examples, name));
+  // Some previews show only markup. Supply the imports for the public JSX
+  // elements it actually uses, without treating neighbouring components as parts.
+  for (const example of examples) {
+    if (/from\s*["']@weiui\/react/.test(example.code)) continue;
+    const tags = new Set(
+      [...example.code.matchAll(/<([A-Z]\w*)\b/g)]
+        .map((match) => match[1])
+        .filter((tag): tag is string => !!tag && published.has(tag)),
+    );
+    if (tags.size)
+      example.code = `import { ${[...tags].join(", ")} } from "@weiui/react";\n\n${example.code}`;
+  }
+  const compound = extractCompound(project, tsxPath, folder, name).filter((part) =>
+    published.has(part),
+  );
+  if (compound.length === 0)
+    compound.push(...importedParts(examples, name).filter((part) => published.has(part)));
 
   // The specification's options say what Core takes; the React types add only what it does not.
   const specified = new Set(componentFacts(name)?.options.map((option) => option.name));
@@ -499,7 +526,9 @@ function buildComponent(project: Project, name: string, folder: string): Registr
     (prop) => !specified.has(prop.name),
   );
 
-  const exports = [...new Set([...extractExports(project, tsxPath), ...compound])].sort();
+  const exports = [...new Set([...extractExports(project, tsxPath), ...compound])]
+    .filter((part) => published.has(part))
+    .sort();
   const childrenIn = Object.fromEntries(
     exports.flatMap((part) => {
       const around = childrenInParts.get(part);
@@ -507,7 +536,7 @@ function buildComponent(project: Project, name: string, folder: string): Registr
     }),
   );
 
-  const subpath = IMPORT_SUBPATHS[name] ?? null;
+  const subpath = IMPORT_SUBPATHS[reactExport(name)] ?? null;
   const importPath = subpath ?? "@weiui/react";
 
   return {
@@ -538,9 +567,20 @@ export function buildRegistryRecords(): RegistryComponentSchema[] {
     skipAddingFilesFromTsConfig: true,
     compilerOptions: { allowJs: false, jsx: 4 /* ReactJSX */ },
   });
-  recordCache = [...componentFolders()].map(([name, folder]) =>
-    buildComponent(project, name, folder),
-  );
+  // A source module may also export internal contexts and helpers. Only the
+  // corresponding public entry can tell a consumer which parts they may import.
+  const entries = new Map<string, Set<string>>();
+  recordCache = [...componentFolders()].map(([name, folder]) => {
+    const path = IMPORT_SUBPATHS[reactExport(name)];
+    const file = path ? `${path.split("/").at(-1)}-entry.ts` : "index.ts";
+    let published = entries.get(file);
+    if (!published) {
+      const entry = project.addSourceFileAtPath(join(REACT_COMPONENTS_DIR, "..", file));
+      published = new Set(entry.getExportedDeclarations().keys());
+      entries.set(file, published);
+    }
+    return buildComponent(project, name, folder, published);
+  });
   return recordCache;
 }
 
@@ -558,6 +598,12 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
     // imports (`@weiui/react` → the public subpath, dependencies → the public package).
     const published = {
       ...component,
+      // Convert real lines before JSON escaping: an installation hint inside a
+      // snippet must not strip the module subpath from its import on another line.
+      examples: component.examples.map((example) => ({
+        ...example,
+        code: publicText(example.code),
+      })),
       dependencies: [...new Set(component.dependencies.map((name) => publicPackage(name) ?? name))],
     };
     const text = publicText(`${JSON.stringify(published, null, 2)}\n`);
@@ -568,7 +614,13 @@ export function buildRegistry(opts: BuildRegistryOptions): RegistryIndex {
       category: component.category,
       description: component.description,
       url: `https://ui.wei-dev.com/registry/${component.name}.json`,
-      exports: [...new Set([component.name, ...component.compound, ...(component.exports ?? [])])],
+      exports: [
+        ...new Set([
+          reactExport(component.name),
+          ...component.compound,
+          ...(component.exports ?? []),
+        ]),
+      ],
     });
   }
 

@@ -1,3 +1,4 @@
+import { packageName } from "@weiui/core/distribution";
 import type { WeiFramework } from "@weiui/core/registry";
 import type { RegistryComponentSchema, RegistryExampleSchema } from "../registry-loader.js";
 export interface GetExampleDeps {
@@ -11,41 +12,44 @@ export interface GetExampleInput {
 export interface GetExampleOutput {
   example: RegistryExampleSchema | null;
 }
+/** The registry carries the React entry, including the shared AI subpath. */
 function runtimeExample(
-  component: RegistryComponentSchema,
+  { name, importPath, runtime }: RegistryComponentSchema,
   framework: WeiFramework,
-): RegistryExampleSchema | null {
-  if (!component.runtime?.frameworks[framework]) return null;
-  const name = component.name;
-  if (framework === "elements")
-    return {
-      label: "Elements",
-      code: `import { defineAll } from "@weiui/elements";\nimport "@weiui/css";\ndefineAll();\n\n<wui-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}></wui-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}>`,
-    };
-  if (framework === "vue")
-    return {
-      label: "Vue",
-      code: `<script setup lang="ts">\nimport { ${name} } from "@weiui/vue";\nimport "@weiui/css";\n</script>\n<template><${name} /></template>`,
-    };
-  if (framework === "svelte")
-    return {
-      label: "Svelte",
-      code: `<script lang="ts">\n  import { ${name} } from "@weiui/svelte";\n  import "@weiui/css";\n</script>\n<${name} />`,
-    };
+) {
+  if (!runtime?.frameworks[framework]) return null;
+  const ai = importPath.endsWith("/ai");
+  const path = framework === "react" ? importPath : `${packageName}/${framework}${ai ? "/ai" : ""}`;
+  const css = `import "${packageName}/css";${ai ? `\nimport "${packageName}/css/ai.css";` : ""}`;
+  const elements = framework === "elements";
+  const family = elements && name === "Stepper" ? "Step" : name;
+  const symbol = elements ? `define${family}` : family;
+  const imports = `import { ${symbol} } from "${path}";\n${css}`;
+  if (elements) {
+    const tag = `wui-${family.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`;
+    return { label: "Elements", code: `${imports}\n${symbol}();\n\n// HTML: <${tag}></${tag}>` };
+  }
+  const markup = `<${name} />`;
+  if (framework === "react") return { label: "React", code: `${imports}\n\n${markup}` };
+  const vue = framework === "vue";
   return {
-    label: "React",
-    code: `import { ${name} } from "@weiui/${framework}";\nimport "@weiui/css";\n\n<${name} />`,
+    label: vue ? "Vue" : "Svelte",
+    code: `<script${vue ? " setup" : ""} lang="ts">\n${imports}\n</script>\n\n${vue ? `<template>${markup}</template>` : markup}`,
   };
 }
+
 export async function getExample(
   deps: GetExampleDeps,
   input: GetExampleInput,
 ): Promise<GetExampleOutput> {
   const component = await deps.loadComponent(input.name);
-  if (input.framework && input.framework !== "react")
-    return { example: runtimeExample(component, input.framework) };
+  const framework = input.framework ?? "react";
+  if (framework !== "react") return { example: runtimeExample(component, framework) };
   const examples = component.examples ?? [];
-  if (!input.variant) return { example: examples[0] ?? runtimeExample(component, "react") };
-  const needle = input.variant.toLowerCase();
-  return { example: examples.find((example) => example.label.toLowerCase() === needle) ?? null };
+  const needle = input.variant?.toLowerCase();
+  return {
+    example: needle
+      ? (examples.find((example) => example.label.toLowerCase() === needle) ?? null)
+      : (examples[0] ?? runtimeExample(component, framework)),
+  };
 }

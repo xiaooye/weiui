@@ -5,6 +5,7 @@ import {
   type WeiFramework,
 } from "@weiui/core/registry";
 import { type ComponentSpec, type SpecKeyboardScenario, specsOfComponent } from "@weiui/core/spec";
+import { reactExport } from "./component-export.js";
 import { packageName, runtimeModule } from "./package-name.js";
 import { parentOf } from "./part-tree.js";
 import type { RegistryComponentSchema } from "./registry-types.js";
@@ -246,8 +247,9 @@ export function nearest(wanted: string, candidates: Iterable<string>): string | 
 
 /** The import line for a component, with the compound names the React package exports. */
 export function importLine(name: string, compound: readonly string[] = []): string {
-  const path = IMPORT_SUBPATHS[name] ?? runtimeModule("react");
-  return `import { ${[name, ...compound.filter((item) => item !== name)].join(", ")} } from "${path}";`;
+  const root = reactExport(name);
+  const path = IMPORT_SUBPATHS[root] ?? runtimeModule("react");
+  return `import { ${[root, ...compound.filter((item) => item !== root)].join(", ")} } from "${path}";`;
 }
 
 function firstSentence(text: string, limit = 110): string {
