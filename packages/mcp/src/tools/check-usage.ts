@@ -48,21 +48,18 @@ export async function checkUsage(
   );
   const props = new Map<string, readonly string[]>();
   const childrenIn = new Map<string, readonly string[]>();
-  if (deps.loadComponent)
+  const load = deps.loadComponent;
+  if (load)
     await Promise.all(
       [...used].map(async (name) => {
-        try {
-          const record = await deps.loadComponent?.(name);
-          if (!record) return;
-          props.set(
-            name,
-            record.props.map((prop) => prop.name),
-          );
-          for (const [part, around] of Object.entries(record.childrenIn ?? {}))
-            childrenIn.set(part, around);
-        } catch {
-          // No record for that name: the rules fall back to Core's specification.
-        }
+        const record = await load(name).catch(() => undefined);
+        if (!record) return;
+        props.set(
+          name,
+          record.props.map((prop) => prop.name),
+        );
+        for (const [part, around] of Object.entries(record.childrenIn ?? {}))
+          childrenIn.set(part, around);
       }),
     );
   return {
@@ -122,7 +119,7 @@ export function renderUsage(output: CheckUsageFilesOutput): string {
     }
   lines.push(...limits);
   lines.push(
-    "next: get_diagnostic <code> explains a code; get_component <name> shows the real parts and props.",
+    "next: get_diagnostic <code> explains a code; get_component <name> gives parts and props.",
   );
   return lines.join("\n");
 }

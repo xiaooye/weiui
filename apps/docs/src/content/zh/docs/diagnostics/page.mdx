@@ -249,6 +249,18 @@ configureDiagnostics({ silence: ["WUI108"] });
 
 <span lang="en">{DIAGNOSTIC_CODES.WUI111}</span>。使用语音控制的人会说出屏幕上的文字。例如，按钮显示“保存”，无障碍名称可以是“保存更改”。先检查 `aria-labelledby` 引用的文本，再检查 `aria-label`。
 
+<h2 id="wui112">WUI112</h2>
+
+<span lang="en">{DIAGNOSTIC_CODES.WUI112}</span>。仅 Elements 适用。保留原生标记，如在 `wui-breadcrumb` 内用 `ol` 包裹所有 `li`。升级时不会移动已有的条目。
+
+## 复核已渲染的页面
+
+渲染完成后，调用 `@wx-dev/ui/core/inspect` 的 `inspectPage(document)`。结果指向标题跳级或同类地标名称需要核对的元素。请根据区域用途判断名称是否需要区分，检查阅读顺序，并提供跳过重复导航的入口。框架内文档和影子树需分别检查。
+
+在每种主题下，把 `getComputedStyle(panel)` 传给 `@wx-dev/ui/tokens` 的 `inspectTheme`。逐对比较 ratio 与 target。缺失值、透明色和无法解析的语法返回 null。渐变和叠层还需核对实际绘制效果。
+
+MCP 使用检查器以 WUI014 标出正 tabindex 和移除焦点指示的代码。它可读取字面量属性和简单的内嵌选择器。请用 Tab 逐项复核外部样式、动态值与替代提示的对比度。
+
 ## AI 组件
 
 从 WUI201 开始的代码属于 AI 界面组件（`@weiui/core/ai`、`@weiui/react/ai`）。

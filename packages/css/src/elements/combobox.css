@@ -58,6 +58,8 @@
 
   .wui-combobox__item[data-highlighted],
   .wui-combobox__item[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
     background: color-mix(in oklch, var(--wui-color-primary) 12%, transparent);
   }
 }

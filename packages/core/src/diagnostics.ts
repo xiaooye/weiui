@@ -7,6 +7,10 @@
  * warning is silent, and nothing here runs at import.
  */
 
+import { enabled, format, report, reports } from "./notice";
+
+export { diagnosticDocsPath } from "./notice";
+
 declare const process: { env: { NODE_ENV?: string } } | undefined;
 
 /** Every code with a one-line summary. A code is never reused for another mistake. */
@@ -22,6 +26,7 @@ export const DIAGNOSTIC_CODES = {
   WUI109: "An image has no alternative text or explicit decorative intent",
   WUI110: "An actionable or long toast disappears automatically",
   WUI111: "A control's accessible name omits its visible label",
+  WUI112: "An Elements wrapper is missing required native markup",
   // The AI interface components (docs/design/ai-components.md §5.4).
   WUI201: "A message list has no accessible name",
   WUI202: "Two messages in one list share an id",
@@ -42,11 +47,6 @@ export interface DiagnosticsConfig {
   silence?: boolean | readonly DiagnosticCode[];
 }
 
-/** The path, under the docs site, where a code is explained. */
-export function diagnosticDocsPath(code: DiagnosticCode): string {
-  return `/docs/diagnostics#${code.toLowerCase()}`;
-}
-
 /** Builds the sentence pair every message is made of: what is wrong, then the change to make. */
 export function describeDiagnostic(what: string, fix: string): string {
   return `${what}. How to fix it: ${fix}.`;
@@ -64,37 +64,28 @@ export function isProduction(): boolean {
   }
 }
 
-let silenced: boolean | ReadonlySet<DiagnosticCode> = false;
-const seen = new Set<string>();
-
 /** Silences one code, several, or all of them (`{ silence: true }`). Called once, at start-up. */
 export function configureDiagnostics(config: DiagnosticsConfig): void {
   const silence = config.silence ?? false;
-  silenced = Array.isArray(silence) ? new Set<DiagnosticCode>(silence) : (silence as boolean);
+  reports.silence = Array.isArray(silence)
+    ? new Set<DiagnosticCode>(silence)
+    : (silence as boolean);
 }
 
 /** Whether a code would be reported now: false in production, and for a silenced code. */
 export function diagnosticEnabled(code: DiagnosticCode): boolean {
   if (isProduction()) return false;
-  return typeof silenced === "boolean" ? !silenced : !silenced.has(code);
+  return enabled(code);
 }
 
 /** Forgets which messages were reported, so each is reported again. For tests. */
 export function resetDiagnostics(): void {
-  seen.clear();
-}
-
-function format(code: DiagnosticCode, message: string): string {
-  return `[WeiUI ${code}] ${message} See ${diagnosticDocsPath(code)}`;
+  reports.seen.clear();
 }
 
 /** Warns on the console, once per distinct message. Silent in production and for a silenced code. */
 export function warnOnce(code: DiagnosticCode, message: string): void {
-  if (!diagnosticEnabled(code)) return;
-  const text = format(code, message);
-  if (seen.has(text)) return;
-  seen.add(text);
-  console.warn(text);
+  if (!isProduction()) report(code, message);
 }
 
 /**

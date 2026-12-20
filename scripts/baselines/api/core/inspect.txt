@@ -4,4 +4,6 @@ InspectCode	type
 InspectProblem	type
 InspectedComponent	type
 InspectedPart	type
+PageReview	type
 inspect	value
+inspectPage	value

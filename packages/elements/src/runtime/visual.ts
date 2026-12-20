@@ -9,6 +9,9 @@
  * real one will do (a heading's `<h2>`); its parts are the consumer's nodes marked `data-part`. It
  * makes no node, moves none, and keeps every class, attribute and style the consumer wrote.
  */
+import { report } from "@weiui/core/internal/notice";
+
+declare const process: { env: { NODE_ENV?: string } };
 
 /** `HTMLElement` in a page; under Node a bare class, so that importing defines and touches nothing. */
 const Base: typeof HTMLElement =
@@ -141,6 +144,25 @@ export class WuiVisualElement extends Base {
     const { r, parts, o } = (this.constructor as typeof WuiVisualElement).family;
     const root = o ? rootIn(this, o[0])[0] : this;
     if (root) r(root, this as never);
+    else if (o) {
+      try {
+        if (process.env.NODE_ENV !== "production")
+          queueMicrotask(() => {
+            if (!this.isConnected || rootIn(this, o[0])[0]) return;
+            const value = String((this as unknown as Record<string, unknown>)[o[1]] ?? "");
+            const name = o[0].replace(/\(([^)]+)\)/, (_, alternatives: string) => {
+              const tags = alternatives.split("|");
+              return tags.includes(value) ? value : (tags[0] ?? value);
+            });
+            report(
+              "WUI112",
+              `<${this.localName}> requires a native root. How to fix it: wrap its content in <${name}>.`,
+            );
+          });
+      } catch (error) {
+        if (!(error instanceof ReferenceError)) throw error;
+      }
+    }
     if (!parts) return;
     for (const node of Array.from(this.querySelectorAll<HTMLElement>("[data-part]"))) {
       const part = node.getAttribute("data-part") as string;

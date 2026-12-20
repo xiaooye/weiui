@@ -33,7 +33,7 @@ writeFileSync(join(DIST, "style.d.ts"), "export {};\n");
 writeFileSync(join(DIST, "tokens.css"), `${generateCss(light)}\n${generateDarkCss(darkOverrides)}`);
 
 // The generator's public surface, re-exported next to the token name constants.
-const THEME_VALUES = `export { ACCENT_TINT, CONTRAST_TARGETS, createTheme, DEFAULT_THEME_INPUT, ThemeInputError, themeToCss } from "./theme/theme.js";\nexport { toDtcg } from "./theme/dtcg.js";\n`;
+const THEME_VALUES = `export { ACCENT_TINT, CONTRAST_TARGETS, createTheme, inspectTheme, DEFAULT_THEME_INPUT, ThemeInputError, themeToCss } from "./theme/theme.js";\nexport { toDtcg } from "./theme/dtcg.js";\n`;
 const THEME_TYPES = [
   `export type { ContrastKind, Density, Scheme, Theme, ThemeAdjustment, ThemeFonts, ThemeInput, ThemePair } from "./theme/theme.js";`,
   `export type { DesignToken, FlatToken } from "./theme/types.js";`,

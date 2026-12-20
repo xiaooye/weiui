@@ -11,7 +11,13 @@ import { inspectTable } from "../blueprint/inspect-table";
 import { partChecks } from "../blueprint/plan";
 import { resetDiagnostics } from "../diagnostics";
 import { diagnosePart, type PartChecks, partProblems } from "../diagnostics-checks";
-import { INSPECT_CHECK_CODES, INSPECT_CODES, type InspectProblem, inspect } from "../inspect";
+import {
+  INSPECT_CHECK_CODES,
+  INSPECT_CODES,
+  type InspectProblem,
+  inspect,
+  inspectPage,
+} from "../inspect";
 import { inspectedComponents } from "../inspect.generated";
 import { componentSpecs } from "../spec/spec.generated";
 
@@ -386,6 +392,17 @@ describe("other parts", () => {
 });
 
 describe("inspect itself", () => {
+  it("reviews named regions and heading jumps separately from component checks", () => {
+    page(
+      '<h1 id="top">Shop</h1><nav aria-labelledby="top"></nav><nav aria-label="Shop"></nav><nav></nav><main><header>Header</header><div hidden><h2>Hidden</h2></div><div role="heading" aria-level="3">Offers</div></main>',
+    );
+    expect(inspectPage(document).map(({ kind, element }) => [kind, element.tagName])).toEqual([
+      ["heading-level", "DIV"],
+      ["landmark-name", "NAV"],
+      ["landmark-name", "NAV"],
+    ]);
+    expect(inspectPage(document.querySelector("main") as Element)).toEqual([]);
+  });
   it("prints nothing, changes nothing, and inspects the element it is given", () => {
     const body = page(portalDialog("<p>No title</p>"));
     const before = body.innerHTML;

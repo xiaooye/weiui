@@ -116,6 +116,7 @@ when it is stale (`WEIUI_UPDATE=1 pnpm test` rewrites it).
 | `WUI011` | A control's accessible name omits its visible text                      |
 | `WUI012` | An image has no alternative text or explicit decorative intent          |
 | `WUI013` | An actionable or long toast disappears automatically                    |
+| `WUI014` | Positive tabindex or a removed focus indicator without an alternative   |
 <!-- wui-rules:end -->
 
 ## How it works

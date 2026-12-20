@@ -87,6 +87,7 @@
   }
   .wui-radio__input[aria-invalid="true"],
   .wui-radio__input[data-invalid] {
+    border-style: dashed;
     border-color: var(--wui-color-destructive);
   }
   /* The label is the control's hit area (a click on it toggles the control, and the browser joins

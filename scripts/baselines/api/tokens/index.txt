@@ -166,5 +166,6 @@ ZINDEX_STICKY	value
 ZINDEX_TOAST	value
 ZINDEX_TOOLTIP	value
 createTheme	value
+inspectTheme	value
 themeToCss	value
 toDtcg	value

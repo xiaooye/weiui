@@ -66,6 +66,15 @@
     scroll-behavior: auto !important;
   }
 
+  /* Keep the activity label while hiding the optional ticking readout. */
+  [data-wui-motion="off"]
+    :is(
+      [data-wui-component="reasoning"],
+      [data-wui-component="working-status"]
+    )[data-part="elapsed"] {
+    display: none;
+  }
+
   /* Off, opted into by a page section. */
   [data-wui-motion="off"] {
     --wui-motion-duration-fast: 0ms;

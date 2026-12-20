@@ -122,7 +122,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     [data-wui-component="streaming-text"][data-part="caret"] {
-      animation: wui-caret-blink 1s steps(1, end) infinite;
+      animation: wui-caret-blink 1s steps(1, end) 4;
     }
   }
 

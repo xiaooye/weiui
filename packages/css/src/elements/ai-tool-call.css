@@ -95,7 +95,7 @@
 
   [data-wui-component="tool-call"][data-part="statusIcon"][data-status="running"] {
     border-block-start-color: transparent;
-    animation: wui-tool-call-spin 1s linear infinite;
+    animation: wui-tool-call-spin 1s linear 4;
     /* An essential progress cue: with reduced motion it pulses (opacity only) instead of spinning. */
     --wui-motion-reduced-animation: wui-motion-pulse;
   }

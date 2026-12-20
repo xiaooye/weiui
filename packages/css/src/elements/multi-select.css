@@ -75,6 +75,8 @@
     background-color: var(--wui-color-muted);
   }
   .wui-multi-select__option[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
     background-color: color-mix(in oklch, var(--wui-color-primary) 10%, transparent);
   }
   .wui-multi-select__option[data-disabled] {

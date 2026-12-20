@@ -33,6 +33,7 @@ describe("diagnostics", () => {
       "WUI109",
       "WUI110",
       "WUI111",
+      "WUI112",
       "WUI201",
       "WUI202",
       "WUI203",

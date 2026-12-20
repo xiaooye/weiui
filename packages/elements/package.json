@@ -405,6 +405,9 @@
     "test": "node ../../scripts/vitest-guard.mjs && node ./scripts/contract-test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
+  "devDependencies": {
+    "terser": "5.51.4"
+  },
   "dependencies": {
     "@weiui/core": "workspace:*",
     "@weiui/css": "workspace:*"

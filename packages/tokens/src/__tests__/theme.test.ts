@@ -7,6 +7,7 @@ import {
   CONTRAST_TARGETS,
   createTheme,
   DEFAULT_THEME_INPUT,
+  inspectTheme,
   pairColor,
   type Theme,
   type ThemeInput,
@@ -71,6 +72,35 @@ function assertEnforced(theme: Theme, label: string): void {
 }
 
 describe("createTheme — contrast by construction", () => {
+  it("measures the active cascade, leaving translucent overrides for review", () => {
+    const values = new Map(
+      createTheme(DEFAULT_THEME_INPUT).light.map((t) => [
+        `--wui-${t.path.join("-")}`,
+        String(t.token.$value),
+      ]),
+    );
+    const style = { getPropertyValue: (name: string) => values.get(name) ?? "" };
+    expect(inspectTheme(style).filter((p) => p.ratio === null || p.ratio < p.target)).toEqual([]);
+    values.set("--wui-color-foreground", "#fff");
+    values.set("--wui-color-background", "#fff");
+    values.set("--wui-color-ring", "#ffffff88");
+    expect(inspectTheme(style)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          fg: "color.foreground",
+          bg: "color.background",
+          ratio: 1,
+          target: 7,
+        }),
+        expect.objectContaining({
+          fg: "color.ring",
+          bg: "color.background",
+          ratio: null,
+          target: 3,
+        }),
+      ]),
+    );
+  });
   it("meets every enforced pair for a sweep of brand colors across L, C and h", () => {
     const lightness = [0.05, 0.2, 0.35, 0.5, 0.62, 0.75, 0.88, 0.97];
     const chroma = [0, 0.05, 0.12, 0.2, 0.3];

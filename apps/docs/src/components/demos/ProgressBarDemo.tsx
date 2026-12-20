@@ -1,17 +1,20 @@
 "use client";
 
-import { ProgressBar } from "@weiui/react";
+import { Button, ProgressBar } from "@weiui/react";
 import { useEffect, useState } from "react";
 
 export function ProgressBarDemo() {
   const [value, setValue] = useState(0);
 
+  const [running, setRunning] = useState(false);
+  const active = running && value < 100;
   useEffect(() => {
+    if (!active) return;
     const id = setInterval(() => {
-      setValue((v) => (v >= 100 ? 0 : v + 5));
+      setValue((v) => Math.min(100, v + 5));
     }, 600);
     return () => clearInterval(id);
-  }, []);
+  }, [active]);
 
   return (
     <div
@@ -32,9 +35,18 @@ export function ProgressBarDemo() {
             color: "var(--wui-color-muted-foreground)",
           }}
         >
-          Auto-incrementing ({value}%)
+          Upload ({value}%)
         </p>
         <ProgressBar value={value} label="Upload progress" />
+        <Button
+          type="button"
+          onClick={() => {
+            if (value === 100) setValue(0);
+            setRunning(!active);
+          }}
+        >
+          {active ? "Pause" : value === 100 ? "Replay" : value ? "Resume" : "Start"}
+        </Button>
       </div>
       <div>
         <p

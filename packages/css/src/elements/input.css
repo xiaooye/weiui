@@ -1,4 +1,11 @@
 @layer wui-elements {
+  /* The undecorated input fills its host. Give the host the same preferred
+     width in a row as a native input. An affix group owns its own box. */
+  wui-input:not(.wui-input-group):has(> .wui-input) {
+    display: block;
+    inline-size: 100%;
+  }
+
   .wui-input {
     display: flex;
     align-items: center;
@@ -33,6 +40,7 @@
   }
   .wui-input[data-invalid],
   .wui-input:invalid {
+    border-style: dashed;
     border-color: var(--wui-color-destructive);
     background-color: color-mix(
       in oklch,
@@ -123,6 +131,7 @@
     outline-offset: 0;
   }
   .wui-input-group[data-invalid] {
+    border-style: dashed;
     border-color: var(--wui-color-destructive);
   }
   .wui-input-group__addon {

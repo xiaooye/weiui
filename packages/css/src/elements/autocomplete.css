@@ -49,6 +49,8 @@
     background-color: var(--wui-color-muted);
   }
   .wui-autocomplete__item[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
     background-color: var(--wui-color-primary);
     color: var(--wui-color-primary-foreground);
   }

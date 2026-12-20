@@ -15,6 +15,7 @@ import {
   type Field,
   isComponent,
   isContainer,
+  notInCatalog,
   type Row,
   rules,
   type Scalar,
@@ -264,7 +265,14 @@ export class DocumentError extends Error {
 /** No silent data loss: report every feature a design cannot edit or export. Never throws. */
 export function checkDocument(input: unknown): { doc?: Document; issues: Issue[] } {
   const result = validateDocument(input, rules, { mode: "strict" });
-  const issues: Issue[] = [...result.errors];
+  const rawNodes = isRecord(input) && Array.isArray(input.nodes) ? input.nodes : [];
+  const issues: Issue[] = result.errors.map((issue) => {
+    if (issue.code !== "unknown-component") return issue;
+    const node = rawNodes.find((raw) => isRecord(raw) && raw.id === issue.nodeId);
+    const name = isRecord(node) ? node.component : undefined;
+    if (typeof name !== "string" || !Object.hasOwn(notInCatalog, name)) return issue;
+    return { ...issue, hint: notInCatalog[name] ?? issue.hint };
+  });
   if (!result.tree || issues.length) {
     if (!issues.length)
       issues.push({

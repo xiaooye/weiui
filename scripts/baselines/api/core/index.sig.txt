@@ -379,6 +379,7 @@ DIAGNOSTIC_CODES.WUI108	readonly WUI108: "A tooltip trigger cannot receive focus
 DIAGNOSTIC_CODES.WUI109	readonly WUI109: "An image has no alternative text or explicit decorative intent"
 DIAGNOSTIC_CODES.WUI110	readonly WUI110: "An actionable or long toast disappears automatically"
 DIAGNOSTIC_CODES.WUI111	readonly WUI111: "A control's accessible name omits its visible label"
+DIAGNOSTIC_CODES.WUI112	readonly WUI112: "An Elements wrapper is missing required native markup"
 DIAGNOSTIC_CODES.WUI201	readonly WUI201: "A message list has no accessible name"
 DIAGNOSTIC_CODES.WUI202	readonly WUI202: "Two messages in one list share an id"
 DIAGNOSTIC_CODES.WUI203	readonly WUI203: "Text was appended to a stream that is no longer streaming"

@@ -201,7 +201,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     {
       title: "Check usage",
       description:
-        "Check JSX/TSX, Vue, Svelte or Elements HTML that uses WeiUI against the usage rules, without a browser: unknown parts and props, parts outside their parent, icon-only buttons without a name, dialogs without a title, owner-held values without a change handler, raw colors and physical sides, Tailwind utilities, heavy imports. Call it on every file you write before you say you are done. Pass `code` for a snippet or `files` for several files at once. Each finding has a stable WUI code, its line and the fix.",
+        "Check JSX/TSX, Vue, Svelte or Elements HTML that uses WeiUI against the usage rules, without a browser: unknown parts and props, parts outside their parent, icon-only buttons without a name, dialogs without a title, owner-held values without a change handler, raw colors and physical sides, Tailwind utilities, heavy imports, positive tabindex and removed focus indicators. Call it on every file you write before you say you are done. Pass `code` for a snippet or `files` for several files at once. Each finding has a stable WUI code, its line and the fix.",
       inputSchema: {
         code: z.string().optional().describe("One UI source snippet."),
         syntax: z

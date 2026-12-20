@@ -1,53 +1,16 @@
 import type { AST } from "svelte/compiler";
-import { type JsxAttribute, type JsxElement, type JsxFile, readImports } from "./jsx.js";
+import {
+  domPropName,
+  type JsxAttribute,
+  type JsxElement,
+  type JsxFile,
+  readImports,
+} from "./jsx.js";
 
-const EVENT_NAMES = [
-  "Click",
-  "DoubleClick",
-  "KeyDown",
-  "KeyUp",
-  "KeyPress",
-  "Focus",
-  "FocusIn",
-  "FocusOut",
-  "Blur",
-  "Change",
-  "Input",
-  "Submit",
-  "PointerDown",
-  "PointerUp",
-  "PointerMove",
-  "PointerEnter",
-  "PointerLeave",
-  "PointerOver",
-  "PointerOut",
-  "PointerCancel",
-  "MouseDown",
-  "MouseUp",
-  "MouseMove",
-  "MouseEnter",
-  "MouseLeave",
-  "MouseOver",
-  "MouseOut",
-  "TouchStart",
-  "TouchMove",
-  "TouchEnd",
-  "TouchCancel",
-  "Drag",
-  "DragStart",
-  "DragEnd",
-  "DragEnter",
-  "DragLeave",
-  "DragOver",
-  "Drop",
-  "Scroll",
-  "Wheel",
-  "ContextMenu",
-  "AnimationStart",
-  "AnimationEnd",
-  "AnimationIteration",
-  "TransitionEnd",
-];
+const EVENT_NAMES =
+  "Click DoubleClick KeyDown KeyUp KeyPress Focus FocusIn FocusOut Blur Change Input Submit PointerDown PointerUp PointerMove PointerEnter PointerLeave PointerOver PointerOut PointerCancel MouseDown MouseUp MouseMove MouseEnter MouseLeave MouseOver MouseOut TouchStart TouchMove TouchEnd TouchCancel Drag DragStart DragEnd DragEnter DragLeave DragOver Drop Scroll Wheel ContextMenu AnimationStart AnimationEnd AnimationIteration TransitionEnd".split(
+    " ",
+  );
 
 function eventName(name: string): string {
   const event =
@@ -56,20 +19,7 @@ function eventName(name: string): string {
 }
 
 function propName(name: string): string {
-  switch (name) {
-    case "class":
-      return "className";
-    case "tabindex":
-      return "tabIndex";
-    case "readonly":
-      return "readOnly";
-    case "for":
-      return "htmlFor";
-    case "autofocus":
-      return "autoFocus";
-    default:
-      return /^on[a-z]/.test(name) ? eventName(name.slice(2)) : name;
-  }
+  return /^on[a-z]/.test(name) ? eventName(name.slice(2)) : domPropName(name);
 }
 
 /** Adapt Svelte's parsed template to the shared usage-rule representation. */
@@ -95,7 +45,7 @@ export async function readSvelte(code: string): Promise<JsxFile> {
     const position = error as { start?: { line?: number }; message?: string };
     limitations.push({
       line: position.start?.line ?? 1,
-      message: `Svelte template could not be parsed: ${position.message ?? String(error)}`,
+      message: `Svelte template parse failed: ${position.message ?? String(error)}`,
     });
     return { elements, imports, limitations };
   }
@@ -130,13 +80,12 @@ export async function readSvelte(code: string): Promise<JsxFile> {
       const expression = only.expression;
       if (expression.type === "Literal" && typeof expression.value === "string")
         return { name, kind: "string", value: expression.value, line };
-      if (expression.type !== "Literal")
-        limit(node.start, `Value of ${name} is dynamic and cannot be evaluated statically.`);
+      if (expression.type !== "Literal") limit(node.start, `Dynamic value of ${name}.`);
       return expressionValue(name, expression, line);
     }
     if (chunks.every((chunk) => chunk.type === "Text"))
       return { name, kind: "string", value: chunks.map((chunk) => chunk.data).join(""), line };
-    limit(node.start, `Interpolated value of ${name} cannot be evaluated statically.`);
+    limit(node.start, `Dynamic interpolation of ${name}.`);
     return { name, kind: "expression", value: chunks.map(source).join(""), line };
   }
 
@@ -162,7 +111,7 @@ export async function readSvelte(code: string): Promise<JsxFile> {
                 line,
               ),
             );
-          limit(attr.start, `The bound value of ${name} is dynamic.`);
+          limit(attr.start, `Dynamic bound ${name}.`);
           break;
         }
         case "OnDirective":
@@ -174,7 +123,7 @@ export async function readSvelte(code: string): Promise<JsxFile> {
           break;
         case "ClassDirective":
           if (attr.expression.type !== "Literal")
-            limit(attr.start, "The conditional class may be applied at runtime.");
+            limit(attr.start, "Conditional class at runtime.");
           if (attr.expression.type !== "Literal" || attr.expression.value)
             element.attributes.push({ name: "className", kind: "string", value: attr.name, line });
           break;
@@ -186,14 +135,13 @@ export async function readSvelte(code: string): Promise<JsxFile> {
             value: `${attr.name}: ${value.kind === "string" ? value.value : "dynamic"}`,
             line,
           });
-          if (value.kind === "none")
-            limit(attr.start, `The shorthand style value of ${attr.name} is dynamic.`);
+          if (value.kind === "none") limit(attr.start, `Dynamic shorthand style ${attr.name}.`);
           break;
         }
         case "UseDirective":
         case "AttachTag":
           element.hasSpread = true;
-          limit(attr.start, "An action or attachment may change the rendered attributes.");
+          limit(attr.start, "Actions or attachments may change attributes.");
           break;
         default:
           break;
@@ -219,7 +167,7 @@ export async function readSvelte(code: string): Promise<JsxFile> {
           node.type === "SvelteSelf"
         ) {
           element.hasSpread = true;
-          limit(node.start, "The dynamic element or component type cannot be resolved statically.");
+          limit(node.start, "Dynamic element or component type.");
         }
         readAttributes(node, element);
         elements.push(element);
@@ -239,39 +187,30 @@ export async function readSvelte(code: string): Promise<JsxFile> {
             )
               parent?.children.push({ kind: "text", text: String(node.expression.value) });
           } else {
-            limit(node.start, "Rendered expression content cannot be determined statically.");
+            limit(node.start, "Dynamic rendered expression.");
             parent?.children.push({ kind: "expression", text: source(node.expression) });
           }
           break;
         case "HtmlTag":
         case "RenderTag":
-          limit(node.start, "Rendered HTML or snippet content cannot be determined statically.");
+          limit(node.start, "Dynamic rendered HTML or snippet.");
           if (parent) {
             parent.hasSpread = true;
             parent.children.push({ kind: "expression", text: source(node.expression) });
           }
           break;
         case "IfBlock":
-          limit(
-            node.start,
-            "Conditional branches are inspected structurally, without evaluating their condition.",
-          );
+          limit(node.start, "Conditional branch structure.");
           visit(node.consequent, parent);
           visit(node.alternate, parent);
           break;
         case "EachBlock":
-          limit(
-            node.start,
-            "Loop bodies are inspected structurally, without evaluating their iterations.",
-          );
+          limit(node.start, "Loop body structure.");
           visit(node.body, parent);
           visit(node.fallback, parent);
           break;
         case "AwaitBlock":
-          limit(
-            node.start,
-            "Await branches are inspected structurally, without resolving their promise.",
-          );
+          limit(node.start, "Await branch structure.");
           visit(node.pending, parent);
           visit(node.then, parent);
           visit(node.catch, parent);
@@ -280,10 +219,7 @@ export async function readSvelte(code: string): Promise<JsxFile> {
           visit(node.fragment, parent);
           break;
         case "SnippetBlock":
-          limit(
-            node.start,
-            "Snippet declarations are inspected structurally; their render location is unknown.",
-          );
+          limit(node.start, "Snippet structure; render location unknown.");
           visit(node.body);
           break;
         default:

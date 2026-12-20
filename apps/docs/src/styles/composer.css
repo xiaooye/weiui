@@ -1325,7 +1325,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .wc-diagnostics[aria-busy="true"] .wc-diagnostics-entry::after {
       animation: wc-diagnostics-busy var(--wui-motion-duration-slower)
-        var(--wui-motion-easing-standard) infinite alternate;
+        var(--wui-motion-easing-standard) 2 alternate;
     }
   }
   @keyframes wc-diagnostics-busy {

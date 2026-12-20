@@ -247,6 +247,18 @@ configureDiagnostics({ silence: ["WUI108"] });
 
 {DIAGNOSTIC_CODES.WUI111}. Keep the visible words in the accessible name so a person using voice control can speak what they see. For a button labelled “Save”, “Save changes” works. Check the text referenced by `aria-labelledby` first, then `aria-label`.
 
+<h2 id="wui112">WUI112</h2>
+
+{DIAGNOSTIC_CODES.WUI112}. This applies to Elements. Keep the native markup inside the wrapper. For example, group the `li` children of `wui-breadcrumb` in an `ol`. Upgrading the wrapper leaves existing items in place.
+
+## Review a mounted page
+
+Use `inspectPage(document)` from `@wx-dev/ui/core/inspect` after rendering. Each result points to the element and describes a heading jump or a repeated landmark whose name needs review. Check whether the regions serve different purposes, verify the actual reading order and provide a way to bypass repeated navigation. Inspect frames and shadow trees separately.
+
+Pass `getComputedStyle(panel)` to `inspectTheme` from `@wx-dev/ui/tokens` for each active theme. Compare each pair's ratio with its target. A null ratio means the value is missing, translucent or outside the color parser's supported syntax. Inspect the painted result for gradients and overlays.
+
+The MCP usage checker reports positive tabindex and removed focus indicators as WUI014. It can read literal attributes and simple embedded selectors. Tab through the page to check external styles, dynamic values and the contrast of replacement indicators.
+
 ## AI components
 
 The codes from WUI201 on belong to the AI interface components (`@weiui/core/ai`, `@weiui/react/ai`).

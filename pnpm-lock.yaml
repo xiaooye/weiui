@@ -460,6 +460,10 @@ importers:
       '@weiui/css':
         specifier: workspace:*
         version: link:../css
+    devDependencies:
+      terser:
+        specifier: 5.51.4
+        version: 5.51.4
 
   packages/genui:
     dependencies:

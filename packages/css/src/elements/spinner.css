@@ -8,7 +8,7 @@
     border-radius: var(--wui-shape-radius-full);
     /* Essential progress: it turns at full motion and pulses, without moving, at reduced
        (a11y/motion.css). */
-    animation: wui-spinner-rotate 0.8s linear infinite;
+    animation: wui-spinner-rotate 0.8s linear 6;
     --wui-motion-reduced-animation: wui-motion-pulse;
   }
   @keyframes wui-spinner-rotate {

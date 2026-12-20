@@ -24,6 +24,7 @@ export type JsxChild =
 export interface JsxElement {
   /** `Dialog`, `Dialog.Title`, `div`; `""` for a fragment. */
   readonly tag: string;
+  readonly sourceTag?: string;
   readonly attributes: JsxAttribute[];
   /** Whether it has a `{...spread}` attribute: any prop might come from there. */
   hasSpread: boolean;
@@ -49,6 +50,21 @@ export interface JsxFile {
   readonly imports: JsxImport[];
 }
 
+export function camel(name: string): string {
+  return name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+export function domPropName(name: string): string {
+  const names: Record<string, string> = {
+    class: "className",
+    tabindex: "tabIndex",
+    readonly: "readOnly",
+    for: "htmlFor",
+    autofocus: "autoFocus",
+  };
+  return Object.hasOwn(names, name) ? (names[name] ?? name) : name;
+}
+
 const IDENT_START = /[A-Za-z_$]/;
 const IDENT = /[\w$.:-]/;
 
@@ -69,88 +85,86 @@ export function readImports(code: string): JsxImport[] {
   return imports;
 }
 
-class Reader {
-  position = 0;
-  readonly elements: JsxElement[] = [];
-  private readonly lineStarts: number[] = [0];
+/** Read the elements and imports of a TSX/JSX snippet. */
+export function readJsx(source: string): JsxFile {
+  let position = 0;
+  const elements: JsxElement[] = [];
+  const lineStarts = [0];
+  for (let index = 0; index < source.length; index++)
+    if (source[index] === "\n") lineStarts.push(index + 1);
 
-  constructor(readonly source: string) {
-    for (let index = 0; index < source.length; index++)
-      if (source[index] === "\n") this.lineStarts.push(index + 1);
-  }
-
-  lineAt(index: number): number {
+  function lineAt(index: number): number {
     let low = 0;
-    let high = this.lineStarts.length - 1;
+    let high = lineStarts.length - 1;
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
-      if ((this.lineStarts[middle] ?? 0) <= index) low = middle;
+      if ((lineStarts[middle] ?? 0) <= index) low = middle;
       else high = middle - 1;
     }
     return low + 1;
   }
 
-  private readonly comments = new Map<number, number>();
+  const comments = new Map<number, number>();
 
   /** Whether the `<` at `index` begins an element rather than a comparison or a generic. */
-  private startsElement(index: number): boolean {
-    const next = this.source[index + 1] ?? "";
+  function startsElement(index: number): boolean {
+    const next = source[index + 1] ?? "";
     if (next !== ">" && !IDENT_START.test(next)) return false;
     let back = index - 1;
     while (back >= 0) {
-      if (/\s/.test(this.source[back] ?? "")) {
+      if (/\s/.test(source[back] ?? "")) {
         back--;
         continue;
       }
-      const comment = this.comments.get(back + 1);
+      const comment = comments.get(back + 1);
       if (comment === undefined) break;
       back = comment - 1;
     }
     if (back < 0) return true;
-    const before = this.source[back] ?? "";
+    const before = source[back] ?? "";
     if ("(,=:?&|{};>[".includes(before)) return true;
     // `return <A/>`, `=> <A/>` and the like: a keyword before it, or an arrow.
     const word = /(?:return|default|case|yield|await)$/.exec(
-      this.source.slice(Math.max(0, back - 7), back + 1),
+      source.slice(Math.max(0, back - 7), back + 1),
     );
     return word !== null && back !== index - 1;
   }
 
   /** Skip a string, template or comment starting at `position`; `true` if it skipped one. */
-  private skipLiteral(): boolean {
-    const char = this.source[this.position];
-    const pair = this.source.slice(this.position, this.position + 2);
+  function skipLiteral(): boolean {
+    const char = source[position];
+    const pair = source.slice(position, position + 2);
     if (pair === "//") {
-      const end = this.source.indexOf("\n", this.position);
-      this.comments.set(end === -1 ? this.source.length : end, this.position);
-      this.position = end === -1 ? this.source.length : end;
+      const end = source.indexOf("\n", position);
+      comments.set(end === -1 ? source.length : end, position);
+      position = end === -1 ? source.length : end;
       return true;
     }
     if (pair === "/*") {
-      const end = this.source.indexOf("*/", this.position + 2);
-      this.comments.set(end === -1 ? this.source.length : end + 2, this.position);
-      this.position = end === -1 ? this.source.length : end + 2;
+      const end = source.indexOf("*/", position + 2);
+      comments.set(end === -1 ? source.length : end + 2, position);
+      position = end === -1 ? source.length : end + 2;
       return true;
     }
     if (char === '"' || char === "'") {
-      this.position++;
-      while (this.position < this.source.length && this.source[this.position] !== char) {
-        if (this.source[this.position] === "\\") this.position++;
-        this.position++;
+      position++;
+      while (position < source.length && source[position] !== char) {
+        if (source[position] === "\\") position++;
+        position++;
       }
-      this.position++;
+      position++;
       return true;
     }
     if (char === "`") {
-      this.position++;
-      while (this.position < this.source.length && this.source[this.position] !== "`") {
-        if (this.source[this.position] === "\\") this.position += 2;
-        else if (this.source.slice(this.position, this.position + 2) === "${") {
-          this.position += 2;
-          this.code("}", undefined, undefined);
-        } else this.position++;
+      position++;
+      while (position < source.length && source[position] !== "`") {
+        if (source[position] === "\\") position += 2;
+        else if (source.slice(position, position + 2) === "${") {
+          position += 2;
+          readCode("}", undefined, undefined);
+        } else position++;
       }
-      this.position++;
+      position++;
       return true;
     }
     return false;
@@ -160,48 +174,50 @@ class Reader {
    * Read JavaScript up to the `}` that closes the brace the caller opened (or the end of the
    * source when `until` is empty), collecting every element in it. Returns the text read.
    */
-  code(until: "}" | "", parent: JsxElement | undefined, children: JsxChild[] | undefined): string {
-    const start = this.position;
+  function readCode(
+    until: "}" | "",
+    parent: JsxElement | undefined,
+    children: JsxChild[] | undefined,
+  ): string {
+    const start = position;
     let depth = 0;
-    while (this.position < this.source.length) {
-      const char = this.source[this.position];
-      if (this.skipLiteral()) continue;
-      if (char === "<" && this.startsElement(this.position)) {
-        const element = this.element(parent);
-        if (element && children) children.push({ kind: "element", element });
+    while (position < source.length) {
+      const char = source[position];
+      if (skipLiteral()) continue;
+      if (char === "<" && startsElement(position)) {
+        const nested = readElement(parent);
+        if (nested && children) children.push({ kind: "element", element: nested });
         continue;
       }
       if (char === "{") depth++;
       if (char === "}") {
         if (depth === 0 && until === "}") {
-          const text = this.source.slice(start, this.position);
-          this.position++;
+          const text = source.slice(start, position);
+          position++;
           return text;
         }
         depth--;
       }
-      this.position++;
+      position++;
     }
-    return this.source.slice(start);
+    return source.slice(start);
   }
 
-  private skipSpace(): void {
-    while (this.position < this.source.length && /\s/.test(this.source[this.position] ?? ""))
-      this.position++;
+  function skipSpace(): void {
+    while (position < source.length && /\s/.test(source[position] ?? "")) position++;
   }
 
-  private name(): string {
-    const start = this.position;
-    while (this.position < this.source.length && IDENT.test(this.source[this.position] ?? ""))
-      this.position++;
-    return this.source.slice(start, this.position);
+  function name(): string {
+    const start = position;
+    while (position < source.length && IDENT.test(source[position] ?? "")) position++;
+    return source.slice(start, position);
   }
 
   /** Read one element at the `<` under `position`. */
-  element(parent: JsxElement | undefined): JsxElement | undefined {
-    const line = this.lineAt(this.position);
-    this.position++;
-    const tag = this.name();
+  function readElement(parent: JsxElement | undefined): JsxElement | undefined {
+    const line = lineAt(position);
+    position++;
+    const tag = name();
     const element: JsxElement = {
       tag,
       attributes: [],
@@ -210,86 +226,86 @@ class Reader {
       parent,
       line,
     };
-    this.elements.push(element);
+    elements.push(element);
     for (;;) {
-      this.skipSpace();
-      const char = this.source[this.position];
+      skipSpace();
+      const char = source[position];
       if (char === undefined) return element;
-      if (char === "/" && this.source[this.position + 1] === ">") {
-        this.position += 2;
+      if (char === "/" && source[position + 1] === ">") {
+        position += 2;
         return element;
       }
       if (char === ">") {
-        this.position++;
+        position++;
         break;
       }
       if (char === "{") {
-        this.position++;
-        this.code("}", element, undefined);
+        position++;
+        readCode("}", element, undefined);
         element.hasSpread = true;
         continue;
       }
       if (!IDENT_START.test(char)) {
-        this.position++;
+        position++;
         continue;
       }
-      const attributeLine = this.lineAt(this.position);
-      const name = this.name();
-      this.skipSpace();
-      if (this.source[this.position] !== "=") {
-        element.attributes.push({ name, kind: "none", value: "", line: attributeLine });
+      const attributeLine = lineAt(position);
+      const attrName = name();
+      skipSpace();
+      if (source[position] !== "=") {
+        element.attributes.push({ name: attrName, kind: "none", value: "", line: attributeLine });
         continue;
       }
-      this.position++;
-      this.skipSpace();
-      const quote = this.source[this.position];
+      position++;
+      skipSpace();
+      const quote = source[position];
       if (quote === '"' || quote === "'") {
-        const end = this.source.indexOf(quote, this.position + 1);
-        const stop = end === -1 ? this.source.length : end;
+        const end = source.indexOf(quote, position + 1);
+        const stop = end === -1 ? source.length : end;
         element.attributes.push({
-          name,
+          name: attrName,
           kind: "string",
-          value: this.source.slice(this.position + 1, stop),
+          value: source.slice(position + 1, stop),
           line: attributeLine,
         });
-        this.position = stop + 1;
+        position = stop + 1;
       } else if (quote === "{") {
-        this.position++;
-        const value = this.code("}", element, undefined);
-        element.attributes.push({ name, kind: "expression", value, line: attributeLine });
+        position++;
+        const value = readCode("}", element, undefined);
+        element.attributes.push({ name: attrName, kind: "expression", value, line: attributeLine });
       }
     }
-    this.children(element);
+    children(element);
     return element;
   }
 
   /** Read an open element's children, up to and including its closing tag. */
-  private children(element: JsxElement): void {
+  function children(element: JsxElement): void {
     let text = "";
     const flush = (): void => {
       if (text.trim() !== "") element.children.push({ kind: "text", text: text.trim() });
       text = "";
     };
-    while (this.position < this.source.length) {
-      const char = this.source[this.position];
-      if (char === "<" && this.source[this.position + 1] === "/") {
+    while (position < source.length) {
+      const char = source[position];
+      if (char === "<" && source[position + 1] === "/") {
         flush();
-        const end = this.source.indexOf(">", this.position);
-        this.position = end === -1 ? this.source.length : end + 1;
+        const end = source.indexOf(">", position);
+        position = end === -1 ? source.length : end + 1;
         return;
       }
       // Between an element's tags a `<` before a name is always a tag, whatever precedes it.
-      if (char === "<" && /[A-Za-z_$>]/.test(this.source[this.position + 1] ?? "")) {
+      if (char === "<" && /[A-Za-z_$>]/.test(source[position + 1] ?? "")) {
         flush();
-        const child = this.element(element);
+        const child = readElement(element);
         if (child) element.children.push({ kind: "element", element: child });
         continue;
       }
       if (char === "{") {
         flush();
-        this.position++;
+        position++;
         const inner: JsxChild[] = [];
-        const expression = this.code("}", element, inner);
+        const expression = readCode("}", element, inner);
         // Elements inside a `{...}` are children too; the rest is an expression.
         element.children.push(...inner);
         if (expression.trim() !== "" && !/^\s*\/\*[\s\S]*\*\/\s*$/.test(expression))
@@ -297,17 +313,12 @@ class Reader {
         continue;
       }
       text += char;
-      this.position++;
+      position++;
     }
     flush();
   }
-}
-
-/** Read the elements and imports of a TSX/JSX snippet. */
-export function readJsx(code: string): JsxFile {
-  const reader = new Reader(code);
-  reader.code("", undefined, undefined);
-  return { elements: reader.elements, imports: readImports(code) };
+  readCode("", undefined, undefined);
+  return { elements, imports: readImports(source) };
 }
 
 /** Whether `element` has an ancestor whose tag is `tag`. */

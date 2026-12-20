@@ -1,4 +1,19 @@
 @layer wui-base {
+  /* Give keyboard scrolling room for the default fixed chrome. The host owns
+     document padding at the two scroll limits and any unusually tall stacks. */
+  :where(:root:has(.wui-app-bar:is([data-position="fixed"], [data-position="sticky"]))) {
+    scroll-padding-block-start: calc(64px + env(safe-area-inset-top, 0px));
+  }
+  :where(:root:has(.wui-bottom-nav)) {
+    scroll-padding-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  :where(:root:has([class*="wui-toaster--top-"] .wui-toast)) {
+    scroll-padding-block-start: calc(min(40vh, 10rem) + env(safe-area-inset-top, 0px));
+  }
+  :where(:root:has([class*="wui-toaster--bottom-"] .wui-toast)) {
+    scroll-padding-block-end: calc(min(40vh, 10rem) + env(safe-area-inset-bottom, 0px));
+  }
+
   /*
    * Target size, decided once: every WeiUI control's own box (or, for a checkbox, radio or switch,
    * its label's, which the browser joins to it) is at least --wui-size-target (44×44 CSS px, WCAG

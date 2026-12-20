@@ -5,6 +5,7 @@
  * of the consumer's goes in it; a slot is the consumer's content where it wrote some; a branch not
  * taken hides the consumer's nodes and drops the made ones.
  */
+import { describeDiagnostic, warnOnce } from "@weiui/core";
 import {
   CONTAINERS,
   isGen,
@@ -17,6 +18,8 @@ import {
   X,
 } from "./element.js";
 import { consumerAttribute, GENERATED } from "./patch.js";
+
+declare const process: { env: { NODE_ENV?: string } };
 
 /** A plan element that is not the part's only one: how it is found, and what decides it is made. */
 export interface El {
@@ -124,6 +127,40 @@ export function el(
       // The root's own element (a source card's link) where the element holds nothing of the
       // consumer's: made, as nothing of theirs would have to move into it.
       made = !Array.from(s.h.childNodes).some((child) => !isGen(child) && hasContent(child));
+  }
+  try {
+    if (process.env.NODE_ENV !== "production" && !node && !pl.m) {
+      const [tag, part, own] = e.m;
+      const missingList =
+        e.w &&
+        (tag === "ol" || tag === "ul") &&
+        Array.from(pl.c.childNodes).some((child) => !isGen(child) && hasContent(child));
+      const missingOwn = own && n === s.r && !CONTAINERS.test(tag) && e.t !== 0;
+      const missingForward = n.d.fw?.[0] === tag && n.d.fw?.[1] === part;
+      if (missingList || (!made && (missingOwn || missingForward))) {
+        const markup = `<${tag}${part ? ` data-part="${part}"` : ""}>`;
+        // Plan keys are numeric paths. A diagnostic marker cannot retain a made node.
+        const marker = `missing:${key}`;
+        n.k.add(marker);
+        // The parser or a consumer may supply the node before this turn ends. The State clears
+        // these entries each time it renders, including when the branch is no longer taken.
+        queueMicrotask(() =>
+          queueMicrotask(() => {
+            if (s.I.get(n.e) !== n || !n.e.isConnected || !n.k.delete(marker)) return;
+            warnOnce(
+              "WUI112",
+              describeDiagnostic(
+                `<${s.h.localName}> is missing its ${markup} wrapper`,
+                `write ${markup} around its content inside <${s.h.localName}>`,
+              ),
+            );
+          }),
+        );
+      }
+    }
+  } catch (error) {
+    // Unbundled Elements has no process, just as in the other development checks.
+    if (!(error instanceof ReferenceError)) throw error;
   }
   if (!node && !made) {
     // Transparent: what the plan names (`ref`) is the node its content is in.

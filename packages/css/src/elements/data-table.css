@@ -19,6 +19,10 @@
     max-block-size: 600px;
     /* Rows filtered in and out do not shift the columns as the scrollbar comes and goes. */
     scrollbar-gutter: stable;
+    scroll-padding-block-start: 4.5rem;
+  }
+  .wui-data-table--sticky .wui-data-table__wrapper:has(.wui-data-table__filter-row) {
+    scroll-padding-block-start: 8rem;
   }
   .wui-data-table table {
     inline-size: 100%;

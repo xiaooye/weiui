@@ -1,13 +1,12 @@
 import type { DefaultTreeAdapterMap } from "parse5";
 import { componentNames, partTag, pascal } from "./component-facts.js";
-import type { JsxElement, JsxFile } from "./jsx.js";
+import { camel, type JsxElement, type JsxFile } from "./jsx.js";
 import { partNamesFor } from "./spec-index.js";
 
 const key = (s: string) => s.replaceAll("-", "").toLowerCase();
 const hosts = new Map(componentNames().map((n) => [key(n), n]));
 // The step family registers its host under the common prefix of its parts.
 hosts.set("step", "Stepper");
-const camel = (s: string) => s.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 /** Keep the browser's HTML tree, but resolve data-part only within its nearest host. */
 export async function readHtml(code: string): Promise<JsxFile> {
@@ -37,6 +36,7 @@ export async function readHtml(code: string): Promise<JsxFile> {
       limitations.push({ line, message: `No Core part mapping for ${component}.${part}.` });
     const el: JsxElement = {
       tag,
+      sourceTag: node.tagName,
       line,
       parent,
       children: [],
@@ -44,8 +44,7 @@ export async function readHtml(code: string): Promise<JsxFile> {
       attributes: node.attrs.map(({ name, value }) => {
         const at = loc?.attrs?.[name]?.startLine ?? line;
         const dynamic = /\{\{|\$\{|<%/.test(value);
-        if (dynamic)
-          limitations.push({ line: at, message: `Templated HTML value for ${name} is unknown.` });
+        if (dynamic) limitations.push({ line: at, message: `Dynamic HTML value for ${name}.` });
         const attr =
           name === "class"
             ? "className"

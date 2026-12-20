@@ -43,6 +43,7 @@ export default defineConfig({
   plugins: [svelte()],
   resolve: {
     alias: [
+      { find: "@weiui/core/internal/notice", replacement: core("notice.ts") },
       { find: /^@weiui\/core$/, replacement: core("index.ts") },
       { find: /^@weiui\/core\/ai$/, replacement: core("ai/index.ts") },
       { find: /^@weiui\/core\/spec$/, replacement: core("spec/index.ts") },

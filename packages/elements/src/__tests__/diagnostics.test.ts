@@ -123,6 +123,34 @@ describe("diagnostics in development", () => {
     await flush();
     expect(reported()).toEqual(["[WeiUI WUI107] "]);
   });
+
+  it("WUI112: a breadcrumb missing its ordered list leaves the author's item where it is", async () => {
+    const root = mount(`<wui-breadcrumb><li data-part="item">Home</li></wui-breadcrumb>`);
+    const host = root.querySelector("wui-breadcrumb") as HTMLElement;
+    const item = host.querySelector("li");
+    await flush();
+    expect(item?.parentElement).toBe(host);
+    expect(reported()).toEqual(["[WeiUI WUI112] "]);
+    expect(String(warn.mock.calls[0]?.[0])).toContain("<ol>");
+  });
+
+  it("WUI112: wrapping authored text in a custom tag alone does not supply its native root", async () => {
+    mount(`<wui-button>Save</wui-button><wui-heading level="3">Settings</wui-heading>`);
+    await flush();
+    expect(reported()).toEqual(["[WeiUI WUI112] ", "[WeiUI WUI112] "]);
+    const messages = warn.mock.calls.map((call: unknown[]) => String(call[0])).join("\n");
+    expect(messages).toContain("<h3>");
+    expect(messages).toContain("<button>");
+  });
+
+  it("native roots supplied in the same turn do not raise WUI112", async () => {
+    const root = mount(`<wui-button>Save</wui-button><wui-heading>Settings</wui-heading>`);
+    (root.querySelector("wui-button") as HTMLElement).innerHTML =
+      `<button type="button">Save</button>`;
+    (root.querySelector("wui-heading") as HTMLElement).innerHTML = `<h2>Settings</h2>`;
+    await flush();
+    expect(reported()).toEqual([]);
+  });
 });
 
 /*

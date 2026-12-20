@@ -7,6 +7,7 @@ export default defineConfig({
   // Core is read from its source: a change there shows in these tests with no build in between.
   resolve: {
     alias: [
+      { find: "@weiui/core/internal/notice", replacement: core("notice.ts") },
       { find: /^@weiui\/core$/, replacement: core("index.ts") },
       { find: /^@weiui\/core\/controllers$/, replacement: core("controllers.ts") },
       { find: /^@weiui\/core\/ai$/, replacement: core("ai/index.ts") },

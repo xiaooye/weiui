@@ -60,14 +60,14 @@ export async function readUsage(
       for (const a of el.attributes) {
         if (
           a.kind === "expression" &&
-          /^(?:aria-|alt$|title$|description$|label$|duration$|actionLabel$|role$|style$|className$)/.test(
+          /^(?:aria-|alt$|title$|description$|label$|duration$|actionLabel$|role$|style$|className$|tab[Ii]ndex$)/.test(
             a.name,
           ) &&
           !/^(['"]).*\1$/.test(a.value.trim())
         )
           limits.push({
             line: a.line,
-            message: `The runtime value of ${a.name} cannot be verified statically.`,
+            message: `Dynamic value of ${a.name}.`,
           });
       }
     }

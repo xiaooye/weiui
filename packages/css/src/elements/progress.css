@@ -41,11 +41,12 @@
   }
 
   /* Essential progress: a third of the bar sweeps along the track at full motion; at reduced the
-     whole bar pulses without moving (a11y/motion.css). The bar itself fills the track and is cut
+     central segment pulses without moving (a11y/motion.css). The bar itself fills the track and is cut
      to the part that shows, so that nothing of it lies outside the track's box. */
   .wui-progress--indeterminate .wui-progress__bar {
     inline-size: 100%;
-    animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) infinite;
+    clip-path: inset(0 34% round var(--wui-shape-radius-full));
+    animation: wui-progress-indeterminate 1.5s var(--wui-motion-easing-emphasized) 3;
     --wui-motion-reduced-animation: wui-motion-pulse;
   }
   @keyframes wui-progress-indeterminate {

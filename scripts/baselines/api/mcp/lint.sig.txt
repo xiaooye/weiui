@@ -34,6 +34,7 @@ internal:JsxElement.children	readonly children: JsxChild[]
 internal:JsxElement.hasSpread	hasSpread: boolean
 internal:JsxElement.line	readonly line: number
 internal:JsxElement.parent	readonly parent: JsxElement | undefined
+internal:JsxElement.sourceTag	readonly sourceTag?: string
 internal:JsxElement.tag	readonly tag: string
 internal:JsxImport	interface JsxImport
 internal:JsxImport.imported	readonly imported: string

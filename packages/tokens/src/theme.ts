@@ -624,6 +624,38 @@ function solveScheme(
   return values;
 }
 
+/**
+ * Audit the resolved custom properties of one mounted theme, e.g. getComputedStyle(panel).
+ * Unlike createTheme this never changes a color. A null ratio needs manual inspection
+ * (missing token, transparency, or color syntax outside the theme parser).
+ */
+export function inspectTheme(style: {
+  getPropertyValue(name: string): string;
+}): Array<Omit<ThemePair, "scheme" | "ratio"> & { ratio: number | null }> {
+  const values = new Map<string, string>();
+  const read = (name: string) => {
+    if (!values.has(name))
+      values.set(name, style.getPropertyValue(pathToCssVar(name.split("."))).trim());
+    return parseColor(values.get(name) ?? "")?.alpha === 1;
+  };
+  const color = (name: string) => {
+    const tint = TINT.exec(name);
+    if (tint ? !read(tint[1] as string) || !read(tint[3] as string) : !read(name)) return;
+    return parseColor(pairColor(values, name));
+  };
+  return ENFORCED_PAIRS.map(({ fg, bg, kind }) => {
+    const a = color(fg);
+    const b = color(bg);
+    return {
+      fg,
+      bg,
+      kind,
+      target: CONTRAST_TARGETS[kind],
+      ratio: a && b ? ratioOf(relativeLuminance(a), relativeLuminance(b)) : null,
+    };
+  });
+}
+
 // --- output -------------------------------------------------------------------------------------
 
 /**

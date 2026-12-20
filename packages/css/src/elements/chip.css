@@ -133,6 +133,9 @@
     justify-content: center;
     min-inline-size: var(--wui-size-target);
   }
+  .wui-chip__action[aria-pressed="true"] {
+    box-shadow: inset 0 -3px currentColor;
+  }
   /* Focus shows on the chip, where it showed when the chip was the button. */
   .wui-chip__action:focus-visible {
     outline: none;

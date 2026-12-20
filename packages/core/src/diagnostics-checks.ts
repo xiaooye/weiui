@@ -180,7 +180,7 @@ function textOf(node: Node): string {
 }
 
 /** Whether an element named by an `aria-labelledby` list exists and has something to read. */
-function referencedText(element: Element): string {
+export function referencedText(element: Element): string {
   const ids = element.getAttribute("aria-labelledby")?.split(/\s+/).filter(Boolean) ?? [];
   return ids
     .map((id) => {

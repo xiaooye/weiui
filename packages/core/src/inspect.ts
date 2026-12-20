@@ -9,6 +9,7 @@ import {
   type PartCheckCode,
   type PartChecks,
   partProblems,
+  referencedText,
 } from "./diagnostics-checks";
 import { inspectedComponents } from "./inspect.generated";
 
@@ -17,6 +18,100 @@ import { inspectedComponents } from "./inspect.generated";
  * WUI103, `label` WUI104, `trigger` WUI108, `image` WUI109, `timing` WUI110 and `visible` WUI111. The table the checks report from, not a copy of it.
  */
 export const INSPECT_CHECK_CODES = PART_CHECK_CODES;
+
+/** A page-level review prompt. The author decides which headings and regions belong together. */
+export interface PageReview {
+  element: Element;
+  kind: "heading-level" | "landmark-name";
+  message: string;
+}
+
+/**
+ * Opt-in review of a document or the descendants of a container in DOM order.
+ * Run after mounting. Shadow roots, frames and CSS-generated names require separate review.
+ */
+export function inspectPage(root: Document | Element): PageReview[] {
+  const findings: PageReview[] = [];
+  const groups = new Map<string, Map<Element, string>>();
+  const roles: Record<string, string> = {
+    nav: "navigation",
+    main: "main",
+    aside: "complementary",
+    header: "banner",
+    footer: "contentinfo",
+    search: "search",
+    section: "region",
+    form: "form",
+  };
+  let previous = 0;
+  for (const element of root.querySelectorAll(
+    "h1,h2,h3,h4,h5,h6,nav,main,aside,header,footer,search,section,form,[role]",
+  )) {
+    if (element.closest('[hidden],[inert],[aria-hidden="true"]')) continue;
+    const view = element.ownerDocument.defaultView;
+    let hidden = false;
+    for (let node: Element | null = element; view && node; node = node.parentElement) {
+      const style = view.getComputedStyle(node);
+      if (style.display === "none" || (node === element && style.visibility === "hidden")) {
+        hidden = true;
+        break;
+      }
+    }
+    if (hidden) continue;
+    const tag = element.localName;
+    const role = element.getAttribute("role")?.trim().split(/\s+/)[0];
+    const nativeHeading = /^h[1-6]$/.test(tag);
+    if (role === "heading" || (!role && nativeHeading)) {
+      const level =
+        Number(element.getAttribute("aria-level")) || (nativeHeading ? Number(tag.slice(1)) : 2);
+      if (previous && level > previous + 1)
+        findings.push({
+          kind: "heading-level",
+          element,
+          message: `Heading level ${level} follows level ${previous}. Check the section hierarchy.`,
+        });
+      previous = level;
+      continue;
+    }
+    if (
+      !role &&
+      (tag === "header" || tag === "footer") &&
+      element.parentElement?.closest(
+        'article,aside,main,nav,section,[role="main"],[role="article"],[role="region"],[role="complementary"],[role="navigation"]',
+      )
+    )
+      continue;
+    const landmark = role || roles[tag];
+    if (!landmark || !Object.values(roles).includes(landmark)) continue;
+    const name = (
+      referencedText(element) ||
+      element.getAttribute("aria-label")?.trim() ||
+      element.getAttribute("title")?.trim() ||
+      ""
+    ).replace(/\s+/g, " ");
+    if (!role && !name && (tag === "section" || tag === "form")) continue;
+    let group = groups.get(landmark);
+    if (!group) {
+      group = new Map();
+      groups.set(landmark, group);
+    }
+    group.set(element, name);
+  }
+  for (const [role, group] of groups) {
+    if (group.size < 2) continue;
+    const names = new Set<string>();
+    for (const [element, name] of group) {
+      if (!name || names.has(name))
+        findings.push({
+          kind: "landmark-name",
+          element,
+          message: `Repeated ${role} landmark ${name ? `named "${name}"` : "has no name"}. Give different regions distinct names.`,
+        });
+      names.add(name);
+    }
+  }
+  return findings;
+}
 
 /** A code `inspect` can report. */
 export type InspectCode = PartCheckCode;

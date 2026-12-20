@@ -197,6 +197,7 @@ ZINDEX_STICKY	const ZINDEX_STICKY: "var(--wui-zIndex-sticky)"
 ZINDEX_TOAST	const ZINDEX_TOAST: "var(--wui-zIndex-toast)"
 ZINDEX_TOOLTIP	const ZINDEX_TOOLTIP: "var(--wui-zIndex-tooltip)"
 createTheme	function createTheme(input: ThemeInput): Theme
+inspectTheme	function inspectTheme(style: { getPropertyValue(name: string): string; }): Array<Omit<ThemePair, "scheme" | "ratio"> & { ratio: number | null; }>
 themeToCss	function themeToCss(theme: Theme, comment?: string): string
 toDtcg	function toDtcg(tokens: FlatToken[], description?: string): DtcgGroup
 internal:DtcgGroup	type internal:DtcgGroup = {…}

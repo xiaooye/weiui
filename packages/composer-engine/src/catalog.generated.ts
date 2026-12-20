@@ -1236,11 +1236,11 @@ export const render = {
 } as const;
 export const excluded = {
   GridItem:
-    "registry status stable: GenUI does not map it: a Grid child's column, row, span, area and self alignment: a node's own `layout` says its span and alignment in its parent",
+    "registry status stable: GenUI does not map it: use the Grid child's own `layout.span` (columns and rows, 1–12), width, height and align for span, size and block-axis alignment. Native GridItem's explicit grid lines, named areas and independent justifySelf have no design mapping",
   PromptTrigger:
     "registry status preview: GenUI does not map it: it wraps a PromptInput and takes a list of trigger definitions (`triggers`: `char`, `kind`, `label`, `startOfInput`, `allowSpaces`, its `items`, a `filter` function), and the registry gives no part for one definition: PromptTrigger's parts are popup, listbox, item, itemLabel, itemDescription and status, PromptInput's root, textarea, hint, toolbar and submit. It needs a registry part `trigger` of PromptTrigger (fields char, kind, label, startOfInput, allowSpaces; holding its `item` parts)",
   StackItem:
-    "registry status stable: GenUI does not map it: a Stack child's grow, shrink, basis and alignSelf: a node's own `layout` says its size and alignment in its parent",
+    "registry status stable: GenUI does not map it: use the Stack child's own `layout.width`, `layout.height` and `layout.align` for fill, hug, bounded size and cross-axis alignment. Native StackItem's independent grow, shrink, basis and other alignSelf values have no design mapping",
 } as const;
 /** Where React, Vue and Svelte export a family, when not from their root entry. */
 export const modules = {

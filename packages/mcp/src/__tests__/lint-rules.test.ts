@@ -222,6 +222,17 @@ const FIXTURES: Record<string, { bad: Array<[string, RegExp]>; good: string[] }>
       '<Toast duration={configuredDuration} actionLabel="Undo" />',
     ],
   },
+  WUI014: {
+    bad: [
+      ["<Button tabIndex={2}>Save</Button>", /positive tabindex/],
+      ['<button style={{outline: "none"}}>Save</button>', /focus outline/],
+    ],
+    good: [
+      "<Button tabIndex={0}>Save</Button>",
+      '<div style={{outline: "none"}}>Decorative</div>',
+      '<button style={{outline: "none", boxShadow: "0 0 0 3px var(--wui-color-ring)"}}>Save</button>',
+    ],
+  },
 };
 
 const codesOf = (code: string): string[] => lintCode(code).map((w) => w.code);
@@ -269,6 +280,8 @@ describe("usage rules", () => {
         '<Toast :duration="5000" action-label="Undo" />',
         '<TabsTrigger value="a"><svg /></TabsTrigger>',
         "<PopoverContent />",
+        '<button :tabindex="2">Save</button>',
+        '<button style="outline: none">Save</button>',
       ],
       good: [
         '<label for="email">Email</label><wui-input id="email" />',
@@ -287,6 +300,8 @@ describe("usage rules", () => {
         '<Toast duration={5000} actionLabel="Undo" />',
         '<TabsTrigger value="a"><svg></svg></TabsTrigger>',
         "<PopoverContent />",
+        "<button tabindex={2}>Save</button>",
+        '<button style:outline="none">Save</button>',
       ],
       good: [
         '<label for="email">Email</label><Input id="email" />',
@@ -305,6 +320,8 @@ describe("usage rules", () => {
         '<wui-toast duration="5000" action-label="Undo"></wui-toast>',
         '<wui-tabs><button data-part="trigger"><svg></svg></button></wui-tabs>',
         '<wui-popover><div data-part="content"></div></wui-popover>',
+        '<button tabindex="2">Save</button>',
+        '<button style="outline: none">Save</button>',
       ],
       good: [
         '<wui-input><input aria-label="Email"></wui-input>',
@@ -318,9 +335,18 @@ describe("usage rules", () => {
   };
 
   for (const syntax of ["vue", "svelte", "html"] as const) {
-    it(`locates naming, image and timing findings in ${syntax} templates`, async () => {
+    it(`locates naming, image, timing and focus findings in ${syntax} templates`, async () => {
       const { bad, good } = templates[syntax];
-      const codes = ["WUI010", "WUI011", "WUI012", "WUI013", "WUI004", "WUI005"];
+      const codes = [
+        "WUI010",
+        "WUI011",
+        "WUI012",
+        "WUI013",
+        "WUI004",
+        "WUI005",
+        "WUI014",
+        "WUI014",
+      ];
       const wrap = (lines: string[]): string =>
         syntax === "vue" ? ["<template>", ...lines, "</template>"].join("\n") : lines.join("\n");
       const wanted = new Set(codes);

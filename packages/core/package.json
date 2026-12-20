@@ -51,6 +51,10 @@
       "types": "./dist/environment.d.ts",
       "import": "./dist/environment.js"
     },
+    "./internal/notice": {
+      "types": "./dist/notice.d.ts",
+      "import": "./dist/notice.js"
+    },
     "./inspect": {
       "types": "./dist/inspect.d.ts",
       "import": "./dist/inspect.js"

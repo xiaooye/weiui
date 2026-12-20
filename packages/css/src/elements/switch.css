@@ -21,6 +21,16 @@
     cursor: inherit;
     border: none;
   }
+  /* Keep the track compact while giving the input itself a full, contiguous
+     pointer target, including switches with only an accessible name. */
+  .wui-switch__input::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: min(0px, calc((100% - var(--wui-size-target)) / 2));
+    inline-size: max(100%, var(--wui-size-target));
+    block-size: max(100%, var(--wui-size-target));
+  }
   .wui-switch__input::before {
     content: "";
     position: absolute;

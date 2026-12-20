@@ -28,7 +28,7 @@
   /* With reduced motion the dot stays still; the label says it is working. */
   @media (prefers-reduced-motion: no-preference) {
     [data-wui-component="working-status"][data-part="indicator"] {
-      animation: wui-working-status-pulse 1.4s var(--wui-motion-easing-standard) infinite;
+      animation: wui-working-status-pulse 1.4s var(--wui-motion-easing-standard) 3;
     }
   }
 

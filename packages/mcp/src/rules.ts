@@ -1,8 +1,9 @@
 import { getComponentMetadata } from "@weiui/core/registry";
 import { getComponentSpec, specsOfComponent } from "@weiui/core/spec";
 import { componentNames, IMPORT_SUBPATHS, nearest, partTag, pascal } from "./component-facts.js";
-import { type JsxElement, type JsxFile, type JsxImport, readJsx } from "./jsx.js";
+import { attribute, camel, type JsxElement, type JsxFile, type JsxImport, readJsx } from "./jsx.js";
 import {
+  focusable,
   formWithoutLabel,
   iconOnlyWithoutName,
   imageAlternative,
@@ -26,6 +27,15 @@ export interface LintWarning {
 }
 
 /** Facts the registry JSON adds to what Core knows; every field is optional. */
+export function warning(
+  code: string,
+  line: number,
+  message: string,
+  suggestion: string,
+): LintWarning {
+  return { code, line, message, suggestion };
+}
+
 export interface LintContext {
   /** Every name the React package exports (from the registry index). */
   exports?: readonly string[];
@@ -96,16 +106,18 @@ function isRuntimeSource(source: string): boolean {
 const registryNames = (): string[] =>
   componentNames().sort((a, b) => b.length - a.length || a.localeCompare(b));
 
-function partsOf(component: string): string[] {
-  return partNamesFor(component);
-}
+const listParts = (component: string) =>
+  partNamesFor(component)
+    .filter((part) => part !== "root")
+    .map((part) => partTag(component, part))
+    .join(", ");
 
 /** The tags WeiUI components and their parts can be written as. */
 function buildKnownTags(extra: readonly string[] = []): Set<string> {
   const tags = new Set<string>(extra);
   for (const name of registryNames()) {
     tags.add(name);
-    for (const part of partsOf(name)) tags.add(partTag(name, part));
+    for (const part of partNamesFor(name)) tags.add(partTag(name, part));
   }
   return tags;
 }
@@ -121,7 +133,7 @@ function makeResolver(imports: readonly JsxImport[]): (tag: string) => ResolvedT
       if (!name.startsWith(candidate) || name.length === candidate.length) continue;
       const rest = name.slice(candidate.length);
       if (!/^[A-Z]/.test(rest)) continue;
-      const part = partsOf(candidate).find((item) => pascal(item) === rest);
+      const part = partNamesFor(candidate).find((item) => pascal(item) === rest);
       if (part) return { component: candidate, part };
     }
     return undefined;
@@ -201,18 +213,17 @@ const unknownComponent: LintRule = {
       if (tag.includes(".")) {
         const [base = "", member = ""] = tag.split(".");
         if (getComponentMetadata(base)?.name !== base) continue;
-        const wanted = partsOf(base).find((part) => pascal(part) === pascal(member));
-        out.push({
-          code: "WUI001",
-          line: element.line,
-          message: `<${tag}> does not exist: WeiUI parts are separate exports, not properties of ${base}.`,
-          suggestion: wanted
-            ? `Write <${partTag(base, wanted)}> and import it from "${runtimeModule("react")}".`
-            : `Parts of ${base}: ${partsOf(base)
-                .filter((part) => part !== "root")
-                .map((part) => partTag(base, part))
-                .join(", ")}.`,
-        });
+        const wanted = partNamesFor(base).find((part) => pascal(part) === pascal(member));
+        out.push(
+          warning(
+            "WUI001",
+            element.line,
+            `<${tag}> does not exist: WeiUI parts are separate exports of ${base}.`,
+            wanted
+              ? `Write <${partTag(base, wanted)}> and import it from "${runtimeModule("react")}".`
+              : `Parts of ${base}: ${listParts(base)}.`,
+          ),
+        );
         continue;
       }
       if (resolve(tag) || knownTags.has(tag) || context.exports?.includes(tag)) continue;
@@ -222,21 +233,14 @@ const unknownComponent: LintRule = {
       const close = alias ?? nearest(tag, names);
       if (!close) continue;
       const owner = unknownPartOf(tag);
-      out.push({
-        code: "WUI001",
-        line: element.line,
-        message: owner
-          ? `<${tag}> is not a part of ${owner}.`
-          : `<${tag}> is not a WeiUI component.`,
-        suggestion: `Did you mean <${close}>?${
-          owner
-            ? ` Parts of ${owner}: ${partsOf(owner)
-                .filter((part) => part !== "root")
-                .map((part) => partTag(owner, part))
-                .join(", ")}.`
-            : ""
-        }`,
-      });
+      out.push(
+        warning(
+          "WUI001",
+          element.line,
+          owner ? `<${tag}> is not a part of ${owner}.` : `<${tag}> is not a WeiUI component.`,
+          `Did you mean <${close}>?${owner ? ` Parts of ${owner}: ${listParts(owner)}.` : ""}`,
+        ),
+      );
     }
     return out;
   },
@@ -259,12 +263,14 @@ const unknownProp: LintRule = {
         if (valid.has(attr.name) || isPassthrough(attr.name)) continue;
         const close = nearest(attr.name, valid);
         if (!close) continue;
-        out.push({
-          code: "WUI002",
-          line: attr.line,
-          message: `<${resolved.component}> has no prop "${attr.name}".`,
-          suggestion: `Did you mean "${close}"?`,
-        });
+        out.push(
+          warning(
+            "WUI002",
+            attr.line,
+            `<${resolved.component}> has no prop "${attr.name}".`,
+            `Did you mean "${close}"?`,
+          ),
+        );
       }
     }
     return out;
@@ -306,12 +312,14 @@ const partOutsideParent: LintRule = {
           if (resolve(around)?.part === parent) insideParent = true;
       }
       if (insideRoot && !insideParent)
-        out.push({
-          code: "WUI003",
-          line: element.line,
-          message: `<${element.tag}> must be inside <${partTag(resolved.component, parent)}>, it is not a direct part of <${resolved.component}>.`,
-          suggestion: `Wrap it: <${partTag(resolved.component, parent)}><${element.tag} /></${partTag(resolved.component, parent)}>.`,
-        });
+        out.push(
+          warning(
+            "WUI003",
+            element.line,
+            `<${element.tag}> belongs inside <${partTag(resolved.component, parent)}>.`,
+            `Wrap it in <${partTag(resolved.component, parent)}>.`,
+          ),
+        );
     }
     return out;
   },
@@ -354,14 +362,16 @@ const controlledWithoutHandler: LintRule = {
         // `onRangeChange`, a native `onChange`: some handler of a change answers for the value.
         if ([...present].some((name) => /^on\w*Change$/.test(name))) continue;
         const initial = `default${attr.name.charAt(0).toUpperCase()}${attr.name.slice(1)}`;
-        out.push({
-          code: "WUI006",
-          line: attr.line,
-          message: `<${resolved.component} ${attr.name}> is controlled but has no ${handler}: nothing can change it.`,
-          suggestion: valid.has(initial)
-            ? `Add ${handler}, or use ${initial} for a value the component keeps itself.`
-            : `Add ${handler}.`,
-        });
+        out.push(
+          warning(
+            "WUI006",
+            attr.line,
+            `Controlled <${resolved.component} ${attr.name}> needs ${handler}.`,
+            valid.has(initial)
+              ? `Add ${handler}, or use ${initial} for a value the component keeps itself.`
+              : `Add ${handler}.`,
+          ),
+        );
       }
     }
     return out;
@@ -371,21 +381,20 @@ const controlledWithoutHandler: LintRule = {
 // ---------------------------------------------------------------------------------------------
 // WUI007  raw color or physical-direction property in an inline style
 // ---------------------------------------------------------------------------------------------
-const LOGICAL: Record<string, string> = { left: "InlineStart", right: "InlineEnd" };
-const BLOCK: Record<string, string> = { top: "BlockStart", bottom: "BlockEnd" };
-const PHYSICAL = new Map<string, string>();
-for (const base of ["margin", "padding"])
-  for (const side of ["Left", "Right", "Top", "Bottom"]) {
-    const key = side.toLowerCase();
-    PHYSICAL.set(`${base}${side}`, `${base}${LOGICAL[key] ?? BLOCK[key]}`);
-  }
-for (const side of ["Left", "Right", "Top", "Bottom"])
-  for (const suffix of ["", "Width", "Color", "Style"]) {
-    const key = side.toLowerCase();
-    PHYSICAL.set(`border${side}${suffix}`, `border${LOGICAL[key] ?? BLOCK[key]}${suffix}`);
-  }
-PHYSICAL.set("left", "insetInlineStart");
-PHYSICAL.set("right", "insetInlineEnd");
+const PHYSICAL = new Map<string, string>([
+  ["left", "insetInlineStart"],
+  ["right", "insetInlineEnd"],
+]);
+for (const [side, logical] of [
+  ["Left", "InlineStart"],
+  ["Right", "InlineEnd"],
+  ["Top", "BlockStart"],
+  ["Bottom", "BlockEnd"],
+]) {
+  for (const base of ["margin", "padding"]) PHYSICAL.set(`${base}${side}`, `${base}${logical}`);
+  for (const suffix of ["", "Width", "Color", "Style"])
+    PHYSICAL.set(`border${side}${suffix}`, `border${logical}${suffix}`);
+}
 
 const COLOR_KEYS = new Set([
   "color",
@@ -412,10 +421,6 @@ const RAW_COLOR = new RegExp(
   "i",
 );
 
-function camel(key: string): string {
-  return key.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
-}
-
 /** Split `a: 1, b: fn(x, y)` at the commas that are not inside brackets or strings. */
 function splitTop(text: string, separator: string): string[] {
   const parts: string[] = [];
@@ -439,37 +444,117 @@ function splitTop(text: string, separator: string): string[] {
   return parts.map((part) => part.trim()).filter((part) => part !== "");
 }
 
-function styleDeclarations(attr: JsxElement["attributes"][number]): Array<[string, string]> {
-  const pairs: Array<[string, string]> = [];
-  if (attr.kind === "string")
-    for (const declaration of splitTop(attr.value, ";")) {
+function styleDeclarations(
+  attr: JsxElement["attributes"][number],
+): Array<[string, string, number]> {
+  const text = attr.value.trim();
+  const object = attr.kind === "expression" && text.startsWith("{") && text.endsWith("}");
+  const quoted = attr.kind === "expression" && /^(['"])[^\\]*\1$/.test(text);
+  if (attr.kind !== "string" && !object && !quoted) return [];
+  return splitTop(object || quoted ? text.slice(1, -1) : text, object ? "," : ";").flatMap(
+    (declaration) => {
       const colon = declaration.indexOf(":");
-      if (colon > 0)
-        pairs.push([
-          camel(declaration.slice(0, colon).trim()),
-          declaration.slice(colon + 1).trim(),
-        ]);
-    }
-  else if (attr.kind === "expression") {
-    const open = attr.value.indexOf("{");
-    const close = attr.value.lastIndexOf("}");
-    if (open === -1 || close <= open) return pairs;
-    for (const declaration of splitTop(attr.value.slice(open + 1, close), ",")) {
-      const colon = declaration.indexOf(":");
-      if (colon > 0)
-        pairs.push([
-          camel(
-            declaration
-              .slice(0, colon)
-              .trim()
-              .replace(/^["']|["']$/g, ""),
-          ),
-          declaration.slice(colon + 1).trim(),
-        ]);
-    }
-  }
-  return pairs;
+      return colon > 0
+        ? [
+            [
+              camel(
+                declaration
+                  .slice(0, colon)
+                  .trim()
+                  .replace(/^['"]|['"]$/g, ""),
+              ),
+              declaration.slice(colon + 1).trim(),
+              attr.value.slice(0, attr.value.indexOf(declaration)).split("\n").length - 1,
+            ],
+          ]
+        : [];
+    },
+  );
 }
+
+const focusIndicator: LintRule = {
+  code: "WUI014",
+  title: "Positive tabindex or a removed focus indicator without an alternative",
+  check(input) {
+    const out: LintWarning[] = [];
+    const rules = [...input.code.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].flatMap((block) =>
+      [...(block[1] ?? "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((rule) => ({
+        selectors: (rule[1] ?? "").trim().split(/\s*,\s*/),
+        style: {
+          kind: "string" as const,
+          name: "style",
+          value: rule[2] ?? "",
+          line: input.code
+            .slice(
+              0,
+              block.index + block[0].indexOf(">") + 1 + rule.index + rule[0].indexOf("{") + 1,
+            )
+            .split("\n").length,
+        },
+      })),
+    );
+    for (const el of input.file.elements) {
+      const tab = attribute(el, "tabIndex") ?? attribute(el, "tabindex");
+      const value = tab?.value.trim().replace(/^['"]|['"]$/g, "") ?? "";
+      if (tab && /^\+?\d+$/.test(value) && Number(value) > 0)
+        out.push(
+          warning(
+            "WUI014",
+            tab.line,
+            `<${el.tag}>: positive tabindex.`,
+            "Use tabindex 0 and DOM order.",
+          ),
+        );
+      if (!focusable(el, input, tab !== undefined) || el.hasSpread) continue;
+      const selectors = new Set([
+        el.sourceTag ?? el.tag,
+        `#${attribute(el, "id")?.value}`,
+        ...(attribute(el, "className")?.value ?? "").split(/\s+/).map((name) => `.${name}`),
+      ]);
+      const styles = [
+        ...rules
+          .filter((rule) =>
+            rule.selectors.some((selector) =>
+              selectors.has(selector.replace(/:focus(?:-visible)?$/, "")),
+            ),
+          )
+          .map((rule) => rule.style),
+        ...el.attributes.filter((a) => a.name === "style"),
+      ];
+      let removed: number | undefined;
+      let replacement = false;
+      for (const style of styles)
+        for (const [key, raw, offset] of styleDeclarations(style)) {
+          const v = raw
+            .replace(/^['"]|['"]$/g, "")
+            .replace(/\s*!important$/, "")
+            .trim();
+          if (
+            /^outline(?:Style|Width|Color)?$/.test(key) &&
+            /(?:^|\s)(?:none|hidden|transparent|0(?:px|em|rem)?)(?:\s|$)/i.test(v)
+          )
+            removed = style.line + offset;
+          else if (
+            /^(?:boxShadow|border)$/.test(key) &&
+            /[1-9]\d*(?:px|em|rem)\b/.test(v) &&
+            !/\b(?:none|hidden|transparent)\b/.test(v)
+          )
+            replacement = true;
+          else if (key === "outline" && /[1-9]\d*(?:px|em|rem)\b/.test(v)) removed = undefined;
+        }
+      if (removed !== undefined && !replacement)
+        out.push(
+          warning(
+            "WUI014",
+            removed,
+            `<${el.tag}> removes focus outline without an alternative.`,
+            "Keep the outline or style :focus-visible.",
+          ),
+        );
+    }
+    return out;
+  },
+};
 
 const rawStyle: LintRule = {
   code: "WUI007",
@@ -482,29 +567,35 @@ const rawStyle: LintRule = {
           const bare = value.replace(/^["'`]|["'`]$/g, "");
           const logical = PHYSICAL.get(key);
           if (logical)
-            out.push({
-              code: "WUI007",
-              line: style.line,
-              message: `Inline style "${key}" is physical: it does not flip in right-to-left layouts.`,
-              suggestion: `Use ${logical}, with a spacing token: var(--wui-spacing-2).`,
-            });
+            out.push(
+              warning(
+                "WUI007",
+                style.line,
+                `Inline style "${key}" is physical and does not flip in RTL.`,
+                `Use ${logical} and var(--wui-spacing-2).`,
+              ),
+            );
           else if (
             (key === "textAlign" && /^(left|right)$/.test(bare)) ||
             (key === "float" && /^(left|right)$/.test(bare))
           )
-            out.push({
-              code: "WUI007",
-              line: style.line,
-              message: `Inline style ${key}: "${bare}" is physical: it does not flip in right-to-left layouts.`,
-              suggestion: `Use ${key}: "${key === "textAlign" ? "" : "inline-"}${bare === "left" ? "start" : "end"}".`,
-            });
+            out.push(
+              warning(
+                "WUI007",
+                style.line,
+                `Inline style ${key}: "${bare}" is physical and does not flip in RTL.`,
+                `Use ${key}: "${key === "textAlign" ? "" : "inline-"}${bare === "left" ? "start" : "end"}".`,
+              ),
+            );
           if (COLOR_KEYS.has(key) && RAW_COLOR.test(bare) && !bare.includes("var("))
-            out.push({
-              code: "WUI007",
-              line: style.line,
-              message: `Inline style "${key}" has a raw color (${bare}): it ignores the theme and dark mode.`,
-              suggestion: "Use a theme token such as var(--wui-color-foreground).",
-            });
+            out.push(
+              warning(
+                "WUI007",
+                style.line,
+                `Inline style "${key}" has raw color (${bare}): ignores theme.`,
+                "Use var(--wui-color-foreground).",
+              ),
+            );
         }
       }
     }
@@ -515,26 +606,8 @@ const rawStyle: LintRule = {
 // ---------------------------------------------------------------------------------------------
 // WUI008 / WUI009
 // ---------------------------------------------------------------------------------------------
-const TAILWIND_PATTERNS: RegExp[] = [
-  /\binline-flex\b/,
-  /\bitems-(center|start|end|baseline|stretch)\b/,
-  /\bjustify-(center|start|end|between|around|evenly)\b/,
-  /\bh-(\d+|\[\w)/,
-  /\bw-(\d+|\[\w|full|screen)/,
-  /\bpx-\d+/,
-  /\bpy-\d+/,
-  /\bpt-\d+/,
-  /\bpr-\d+/,
-  /\bpb-\d+/,
-  /\bpl-\d+/,
-  /\bmx-\d+/,
-  /\bmy-\d+/,
-  /\bgap-\d+/,
-  /\bbg-\[var\(/,
-  /\btext-(sm|base|lg|xl|\d+xl)\b/,
-  /\brounded-\[/,
-  /\brounded-(sm|md|lg|xl|full)\b/,
-];
+const TAILWIND =
+  /\b(?:inline-flex\b|items-(?:center|start|end|baseline|stretch)\b|justify-(?:center|start|end|between|around|evenly)\b|h-(?:\d+|\[\w)|w-(?:\d+|\[\w|full|screen)|p[xytrbl]-\d+|m[xy]-\d+|gap-\d+|bg-\[var\(|text-(?:sm|base|lg|xl|\d+xl)\b|rounded-(?:\[|(?:sm|md|lg|xl|full)\b))/;
 
 const tailwindLeak: LintRule = {
   code: "WUI008",
@@ -544,20 +617,16 @@ const tailwindLeak: LintRule = {
     const seen = new Set<number>();
     for (const element of file.elements)
       for (const attr of element.attributes) {
-        if (
-          attr.name === "className" &&
-          !seen.has(attr.line) &&
-          TAILWIND_PATTERNS.some((re) => re.test(attr.value))
-        ) {
+        if (attr.name === "className" && !seen.has(attr.line) && TAILWIND.test(attr.value)) {
           seen.add(attr.line);
-          out.push({
-            code: "WUI008",
-            line: attr.line,
-            message:
-              "Tailwind utility classes in consumer code. Use wui-* classes or component variants.",
-            suggestion:
-              "Replace className utilities with component props (e.g. `size`, `variant`, `fullWidth`).",
-          });
+          out.push(
+            warning(
+              "WUI008",
+              attr.line,
+              "Tailwind utilities in consumer code.",
+              "Use wui-* classes or component props (`size`, `variant`, `fullWidth`).",
+            ),
+          );
         }
       }
     return out;
@@ -580,12 +649,14 @@ const heavyImport: LintRule = {
             ?.trim() ?? "";
         const subpath = IMPORT_SUBPATHS[name];
         if (subpath) {
-          out.push({
-            code: "WUI009",
-            line: index + 1,
-            message: `Heavy component "${name}" must be imported from its subpath.`,
-            suggestion: `import { ${name} } from "${subpath}";`,
-          });
+          out.push(
+            warning(
+              "WUI009",
+              index + 1,
+              `Heavy component "${name}" must be imported from its subpath.`,
+              `import { ${name} } from "${subpath}";`,
+            ),
+          );
           return;
         }
       }
@@ -609,6 +680,7 @@ export const LINT_RULES: readonly LintRule[] = [
   visibleNameMismatch,
   imageAlternative,
   toastTiming,
+  focusIndicator,
 ];
 
 /**

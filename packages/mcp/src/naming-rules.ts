@@ -3,7 +3,7 @@ import { getComponentMetadata } from "@weiui/core/registry";
 import { specsOfComponent } from "@weiui/core/spec";
 import { partTag } from "./component-facts.js";
 import { attribute, descendants, type JsxElement } from "./jsx.js";
-import type { LintRule, RuleInput } from "./rules.js";
+import { type LintRule, type RuleInput, warning } from "./rules.js";
 
 type Name = string | undefined;
 const unknown = undefined;
@@ -252,6 +252,29 @@ const contentRoles = new Set([
   "option",
   "treeitem",
 ]);
+export function focusable(element: JsxElement, input: RuleInput, hasTabIndex: boolean): boolean {
+  const tag = element.sourceTag ?? element.tag;
+  const disabled = attribute(element, "disabled");
+  if (
+    (disabled && !(disabled.kind === "expression" && disabled.value.trim() === "false")) ||
+    attr(element, "type") === "hidden" ||
+    attribute(element, "hidden")
+  )
+    return false;
+  return (
+    hasTabIndex ||
+    /^(button|input|select|textarea|summary)$/.test(tag) ||
+    (tag === "a" && !!attribute(element, "href")) ||
+    (!!attribute(element, "contenteditable") && attr(element, "contenteditable") !== "false") ||
+    !!forms[canonical(element, input)] ||
+    roles(element, input).some(
+      (role) =>
+        contentRoles.has(role) ||
+        /^(checkbox|radio|slider|switch|spinbutton|textbox|combobox|searchbox)$/.test(role),
+    )
+  );
+}
+
 const defaultNames = new Set([
   "DialogClose",
   "DrawerClose",
@@ -295,7 +318,7 @@ export const iconOnlyWithoutName: LintRule = {
         input.file.limitations ??= [];
         input.file.limitations.push({
           line: element.line,
-          message: `Verify the rendered name of <${element.tag}> with custom content.`,
+          message: `Verify <${element.tag}> name with custom content.`,
         });
         return [];
       }
@@ -309,12 +332,12 @@ export const iconOnlyWithoutName: LintRule = {
       )
         return [];
       return [
-        {
-          code: "WUI004",
-          line: element.line,
-          message: `<${element.tag}> (${role}) has no accessible name. Provide aria-label or readable text.`,
-          suggestion: "Use visible text, aria-label or aria-labelledby.",
-        },
+        warning(
+          "WUI004",
+          element.line,
+          `<${element.tag}> (${role}) has no accessible name. Provide aria-label or text.`,
+          "Use visible text, aria-label or aria-labelledby.",
+        ),
       ];
     });
   },
@@ -355,15 +378,14 @@ export const overlayWithoutTitle: LintRule = {
         if (title && content(title, input) !== "") return [];
       }
       return [
-        {
-          code: "WUI005",
-          line: element.line,
-          message: `<${element.tag}> (${role ?? "dialog"}) has no accessible name.`,
-          suggestion:
-            key === "DialogContent"
-              ? "Include a DialogTitle or supply aria-label or aria-labelledby."
-              : "Give the dialog aria-label or aria-labelledby, or use its own title part if available.",
-        },
+        warning(
+          "WUI005",
+          element.line,
+          `<${element.tag}> (${role ?? "dialog"}) has no accessible name.`,
+          key === "DialogContent"
+            ? "Include a DialogTitle or supply aria-label or aria-labelledby."
+            : "Use a title part, aria-label or aria-labelledby.",
+        ),
       ];
     });
   },
@@ -404,12 +426,12 @@ export const formWithoutLabel: LintRule = {
         if (root && fieldLabel(root, input) !== "") return [];
       }
       return [
-        {
-          code: "WUI010",
-          line: element.line,
-          message: `<${element.tag}> (${role}) has no accessible name for its form control.`,
-          suggestion: "Use a Field, label, aria-label or aria-labelledby.",
-        },
+        warning(
+          "WUI010",
+          element.line,
+          `<${element.tag}> (${role}) has no accessible name.`,
+          "Use a Field, label, aria-label or aria-labelledby.",
+        ),
       ];
     });
   },
@@ -445,12 +467,12 @@ export const imageAlternative: LintRule = {
       if (tag !== "Avatar" && explicit(element, input)) return [];
       if (!alt && tag === "Avatar" && attr(element, "name") !== "") return [];
       return [
-        {
-          code: "WUI012",
-          line: alt?.line ?? element.line,
-          message: `<${element.tag}> has an image without a text alternative.`,
-          suggestion: 'Describe the image with alt, or use alt="" for decoration.',
-        },
+        warning(
+          "WUI012",
+          alt?.line ?? element.line,
+          `<${element.tag}> has an image without a text alternative.`,
+          'Use alt text, or alt="" for decoration.',
+        ),
       ];
     });
   },
@@ -481,12 +503,12 @@ export const toastTiming: LintRule = {
         .replace(/\s+/g, " ");
       if (!hasAction && [...words].length < LONG_TOAST_LENGTH) return [];
       return [
-        {
-          code: "WUI013",
-          line: time.line,
-          message: `<${element.tag}> disappears after ${duration} ms with ${hasAction ? "an action" : "long content"}.`,
-          suggestion: "Set duration to 0 or keep the message and actions available.",
-        },
+        warning(
+          "WUI013",
+          time.line,
+          `<${element.tag}> disappears after ${duration} ms with ${hasAction ? "an action" : "long content"}.`,
+          "Set duration to 0 or keep content and actions available.",
+        ),
       ];
     });
   },
@@ -513,12 +535,12 @@ export const visibleNameMismatch: LintRule = {
       const visible = label === "" ? content(element, input, describedBy.split(/\s+/)) : label;
       if (!visible || normalized(name.value).includes(normalized(visible))) return [];
       return [
-        {
-          code: "WUI011",
-          line: element.line,
-          message: `<${element.tag}> shows "${visible}" but its accessible name "${name.value}" from <${name.source.tag}> ${name.attribute} omits that text.`,
-          suggestion: "Include the visible text in the accessible name.",
-        },
+        warning(
+          "WUI011",
+          element.line,
+          `<${element.tag}> shows "${visible}" but its accessible name "${name.value}" from <${name.source.tag}> ${name.attribute} omits that text.`,
+          "Include visible text in the accessible name.",
+        ),
       ];
     });
   },

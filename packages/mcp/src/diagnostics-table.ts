@@ -39,6 +39,7 @@ export const DIAGNOSTIC_FIXES: Readonly<Record<string, string>> = {
   WUI012: 'Supply alt text, an Avatar name or an explicit decorative alt="".',
   WUI013:
     "Set duration to 0 or provide a persistent equivalent for the notification and its actions.",
+  WUI014: "Use natural focus order and keep the outline or provide a visible focus indicator.",
   WUI101:
     "Render the part inside its root (`DialogContent` inside `Dialog`). It throws; check also that only one copy of the package is installed.",
   WUI102:
@@ -59,6 +60,8 @@ export const DIAGNOSTIC_FIXES: Readonly<Record<string, string>> = {
   WUI110:
     "Set duration to 0 for a persistent Toast or make the same content and actions available elsewhere.",
   WUI111: "Include visible wording in the accessible name of the control.",
+  WUI112:
+    "Supply the required native child inside the Elements wrapper, for example an ol around breadcrumb items.",
   WUI201: "Give the message list `label` (default `Conversation`) or `labelledBy`.",
   WUI202: "Give every message an id that is unique in its list.",
   WUI203:

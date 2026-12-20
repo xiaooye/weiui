@@ -65,6 +65,8 @@
     outline: none;
   }
   .wui-select__item[data-selected] {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.15em;
     background-color: color-mix(in oklch, var(--wui-color-primary) 15%, transparent);
     color: var(--wui-color-primary-text);
     font-weight: var(--wui-font-weight-semibold);

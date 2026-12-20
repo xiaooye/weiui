@@ -444,6 +444,8 @@ export async function assemble({ outDir: finalDir = join(packageDir, "dist"), pa
   for (const unit of units.values()) {
     const unitExports = unit.manifest.exports ?? {};
     for (const [key, value] of Object.entries(unitExports)) {
+      // Private links between workspace units are copied through reach(), never exported.
+      if (key.startsWith("./internal/")) continue;
       const subpath = `./${unit.name}${key === "." ? "" : key.slice(1)}`;
       exportsMap[subpath] = mapTargets(value, (path) => `./${copier.publishedPath(unit, path)}`);
       const externals = new Set();
