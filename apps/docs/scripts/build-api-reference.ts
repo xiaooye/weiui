@@ -25,6 +25,7 @@ import type {
 } from "../src/lib/api-reference-types";
 import { buildRegistryRecords } from "./build-registry";
 import { type DeclaredProp, ReactProps } from "./docs-props";
+import { runtimeBindings } from "./runtime-bindings";
 import { runtimes as RUNTIMES, runtimeMatrix } from "./runtime-matrix";
 
 /**
@@ -572,7 +573,14 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     (sum, list) => sum + list.length,
     0,
   );
-  return { matrix, components, examples, fallbackDescriptions, fallbackNames };
+  return {
+    matrix,
+    bindings: runtimeBindings(components),
+    components,
+    examples,
+    fallbackDescriptions,
+    fallbackNames,
+  };
 }
 
 /** Writes the data (under the published package names, as every page shows them). */

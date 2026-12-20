@@ -94,7 +94,26 @@ export interface ApiExample {
   origin: string;
 }
 
+export interface BoundField {
+  name: string;
+  source: string;
+  type: string;
+  required: boolean;
+  default?: string;
+  binding?: string;
+  property?: string;
+  kind?: "attribute" | "property";
+}
+export interface BoundPart {
+  name: string;
+  source: string;
+  fields: BoundField[];
+  events: string[];
+  slots: { name: string; scope: string[] }[];
+}
+export type RuntimeBindings = Record<string, Partial<Record<ApiRuntime, BoundPart[]>>>;
 export interface ApiReferenceData {
+  bindings: RuntimeBindings;
   matrix: RuntimeMatrix;
   components: Record<string, ApiComponent>;
   /** By component name, then runtime. */
