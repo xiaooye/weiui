@@ -10,8 +10,8 @@
 | [x]  | SPEC-06 | SPEC-05                           | 从源重生成，复核 `check:spec`、`check:contract`、`check:consistency`、`check:api` 和 `check:coverage` | 按类别报告总数＝已覆盖＋未覆盖＋无法判定。数量增减可回溯，新增可判项有来源，不删除要求、放宽基线或把缺失记录为通过。交付给文档生成器的输入可复现。                   |
 | [x]  | PIPE-13 | PIPE-01                           | G-0 对标与取舍                                                                                        | 从项目原始对比表找回十个库的名称，按公开源码记录选取、缓存、分层及 CI 做法，注明链接与日期。缺失名单单列，不编造。只采用对本仓有收益且能复核的项。                   |
 | [x]  | PIPE-14 | PIPE-04、PIPE-05                  | G-2 查询接口                                                                                          | 本地命令与 MCP 复用同一规划结果，能按文件查原因与影响范围。MCP 只读，限定仓库内路径，不执行外部传入的命令，未提供工作树时明确说明。                                  |
-| [ ]  | SAFE-01 | SPEC-06、PIPE-14                  | I-5 兼容性和四端现有护栏                                                                              | 从实际导出核对注册表、手写例外、类型与运行时可用性。复核 SSR 导入、水合、React StrictMode 和跨端差异。列不适用和证据范围，已有 2026-12-18 记录不能替代变更后的结果。 |
-| [ ]  | SAFE-02 | SAFE-01                           | 代理和 Composer 的共同来源                                                                            | 从同批规格核对 JSON Schema、MCP、CLI、GenUI、Composer、WebMCP、llms.txt、迁移表。工具名、可见组件、约束、错误码与公开子路径一致，区分默认目录与按需开放。            |
+| [x]  | SAFE-01 | SPEC-06、PIPE-14                  | I-5 兼容性和四端现有护栏                                                                              | 从实际导出核对注册表、手写例外、类型与运行时可用性。复核 SSR 导入、水合、React StrictMode 和跨端差异。列不适用和证据范围，已有 2026-12-18 记录不能替代变更后的结果。 |
+| [x]  | SAFE-02 | SAFE-01                           | 代理和 Composer 的共同来源                                                                            | 从同批规格核对 JSON Schema、MCP、CLI、GenUI、Composer、WebMCP、llms.txt、迁移表。工具名、可见组件、约束、错误码与公开子路径一致，区分默认目录与按需开放。            |
 | [ ]  | SAFE-03 | SAFE-02、WCAG-01、NAME-07、LAY-07 | WCAG 证据收口                                                                                         | 逐个核对 P2 至 P4 的 16 项和此前已完成条目。保留结果、环境、范围、证据路径、缺口及宿主责任，所有声明的保证能追溯。遗漏或失效项退回源任务，不能靠降级措辞结项。       |
 | [ ]  | WCAG-02 | SAFE-03                           | 声明生成                                                                                              | 由已核对的对照表生成中英声明和约束摘要。分列已证实、部分支持、宿主责任与人工待核。核实条目数量、链接和首页措辞来源。最终页面实看归 DOC-08。                          |
 
@@ -20,6 +20,12 @@
 ## 规格与集成记录
 
 - SPEC-05、06　[六项归因与全量分类统计](../../design/interaction-coverage.md#shared-controller-evidence-after-p4-spec-05-and-spec-06)。p5before.json → p5after.json 按源位置比对全部 2233 项，544 → 560 已覆盖，818 → 802 缺失，871 不可判。增量均带有真实场景定位，基线新增 0，移除 16 条已覆盖项。p5-spec-final.log 从源重生成 61 个控制器、389 个部件、56 个组件，未发生生成差异。p5-shared.log 的 40 项直接检查不计入跨端覆盖。实现 72e5c8fc，全差异命中 21/22，全部通过，见 C:/Code/weiui-m1-evidence/p5-spec-run.log，无浏览器命中。
+
+- SAFE-01　基于 72e5c8fc 的 p5-spec-run.log，check:parity 从声明核对值导出。esbuild 0.28.2 在组装包读取入口的 ESM 导出表（Svelte 文件仅作静态符号，实际编译见 check:fixtures）。主入口、AI、三个 React 集成和 Elements 各族合计 93 / 90 / 90 / 90，363 个支持组合与 Core 差异 0，见 p5entries.json。Chart 用 BarChart，Stepper 对应 defineStep。九个不适用项是 Chart、DataTable、Editor 的非 React 组合。手写 Portal 四端；三个集成仅 React；WeiUIProvider 和 AiProvider 为上下文设施，不计注册表组件。p5contracts.json 从 61 个控制器、89 个组件、220 个部件提取 723 项属性、75 个事件，未解释差异、缺少监听器均为 0。754 个选项中显式默认值 186，条件 225，无默认值 145，未解析 198，不以推测值补齐。
+- SAFE-01　复用同批 Turbo 测试日志，React 2851、Vue 823、Svelte 936、Elements 1575 项通过，包括已有水合夹具和覆盖清单。React 行为场景以普通模式和 StrictMode 各运行一遍，未登记 StrictMode 失败。Elements 验证升级已有标记。check:ssr 检查打包入口的无 DOM 导入和服务端渲染样例，check:fixtures 包含 Svelte 编译和两种类型解析。适用范围见[渲染与水合例外](../../design/server-rendering.md)，五个控制器不声明独立 SSR 覆盖。没有把类型存在计作交互通过。
+- SAFE-02　p5schema.json 用 Ajv 8.20.0 按发布的 2020-12 Schema 分别核对 Core 条目 93、注册记录 93、控制器规格 61，差异 0。p5-tools.json 核对同批 CLI（指定组装包 ui-mcp/registry）、MCP、静态索引各 93 个同名条目，llms 两份清单均无缺名。开发目录裸跑 CLI 缺本地注册表会查询线上回退，曾返回 65 条，不能用于本地候选验收。GenUI 默认 45 根、含部件 67，Composer 显式打开扩展、预览和布局后 156 个节点与校验目录完全一致。所有者和排除说明合计 93。GridItem、StackItem 的部分布局在子项表达，PromptTrigger 的触发定义未映射。MCP 源码注册 14 个工具，远程能力依配置。WebMCP 对应 search_components、get_component、get_example，另有浏览器专属 open_playground。36 个诊断均有修复文本（静态 14、运行时 22），迁移表 52 条，CLI 与 MCP 读取同一份。生产端点由 check:agents 核对。
+- SAFE-02　从公开入口过滤 17 个无效导出，Chart 使用图表子路径，AI 组件保留专用入口及样式，Elements Stepper 注册 wui-step，安装说明与 import 在序列化前按行处理。p5-examples.json 核对 363 组 CLI add 和 MCP get_example 的名称与导入路径，含 Combobox 的公开 headless 用法。此处不代替 DOC-03 的逐例编译。p5sm-size.log 的 157 项预算通过，get-example 实测 gzip 680 / 700 字节。p5sm-api.log 的 148 项入口签名不变。
+- SAFE-02 签收　7247ad65，p5-safe4.log，全差异计划 14/22，150 秒，14 项全过。生产站 2JuRfC2gkePXqRP-wAuaW，工具改动未命中浏览器。所有本机记录位于 C:/Code/weiui-m1-evidence/。
 
 ## 独立管线项
 
