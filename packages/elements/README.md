@@ -726,7 +726,7 @@ walks.
 ```html
 <wui-calendar id="delivery" label="Delivery date" value="2025-03-14"></wui-calendar>
 <script type="module">
-  document.getElementById("delivery").isDateDisabled = date=>date.getTime()===march(19).getTime();
+  document.getElementById("delivery").isDateDisabled = date=>date.getTime()===new Date(2025,2,19).getTime();
 </script>
 ```
 

@@ -116,6 +116,8 @@ const [q, setQ] = useState("");
 <SearchInput aria-label="Search components" placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
 ```
 
+<RuntimeTabs component="SearchInput" />
+
 <ApiReference component="SearchInput" />
 
 Both variants compose with `<Field>` for label / hint / error wiring exactly like the base `Input`.
@@ -165,6 +167,8 @@ const errors: { email?: string } = {};
 `<Field>` generates a stable `id` via `useId()`, sets `htmlFor` on the label, wires `aria-describedby` for hint and error, and marks the input `aria-invalid` when `error` is truthy.
 
 ## Input props
+
+<RuntimeTabs component="Input" />
 
 <ApiReference component="Input" />
 

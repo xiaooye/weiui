@@ -1,23 +1,74 @@
-import { runtimeExamples } from "../../lib/api-reference";
-import { type RuntimeTab, RuntimeTabsView } from "./RuntimeTabsView";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { apiReferenceData, runtimeExamples } from "../../lib/api-reference";
+import type { ApiRuntime } from "../../lib/api-reference-types";
+import { type RuntimeSize, type RuntimeTab, RuntimeTabsView } from "./RuntimeTabsView";
 
 const LABEL = { react: "React", vue: "Vue", svelte: "Svelte", elements: "Elements" } as const;
+type Row = Omit<RuntimeSize, "common" | "bundler" | "compiler"> & {
+  name: string;
+  runtime: ApiRuntime;
+  value: string;
+};
 
-/**
- * The component's primary example in each runtime that ships it: React's is the page's own
- * (type-checked and rendered by the docs tests), the others are the runtime's behavior fixture or
- * README, read by `scripts/build-api-reference.ts`. A runtime without an example shows no tab, and
- * with fewer than two there is nothing to choose between: the page's own example stands alone.
- */
+function sizeIndex() {
+  const [header, ...rows] = readFileSync(
+    join(process.cwd(), "src/lib/component-sizes.jsonl"),
+    "utf8",
+  )
+    .trim()
+    .split("\n");
+  if (!header) throw new Error("Missing component size methodology");
+  const { methodology, commonRuntime } = JSON.parse(header);
+  const index = new Map<string, RuntimeSize>();
+  for (const line of rows) {
+    const { name, runtime, value, importPath, bundled, direct }: Row = JSON.parse(line);
+    const entry = apiReferenceData().matrix[name]?.[runtime];
+    const key = `${name}/${runtime}`;
+    if (
+      !entry ||
+      entry.support === "missing" ||
+      entry.value !== value ||
+      (entry.directPath ?? entry.importPath) !== importPath ||
+      index.has(key) ||
+      Boolean(direct) !== (runtime === "elements")
+    )
+      throw new Error(`Stale component size data for ${key}`);
+    index.set(key, {
+      importPath,
+      bundled,
+      ...(direct ? { direct } : {}),
+      common: commonRuntime[runtime].bundled,
+      bundler: [methodology.bundler.name, methodology.bundler.version].join(" "),
+      ...(runtime === "svelte" ? { compiler: methodology.svelteCompiler } : {}),
+    });
+  }
+  return index;
+}
+let sizes: ReturnType<typeof sizeIndex> | undefined;
+
+/** Join the three build products by public component name and runtime. */
 export function RuntimeTabs({ component }: { component: string }) {
-  const examples = runtimeExamples(component);
-  if (examples.length < 2) return null;
-  const tabs: RuntimeTab[] = examples.map(([runtime, example]) => ({
-    runtime,
-    label: LABEL[runtime],
-    code: example.code,
-    language: example.language,
-    origin: example.origin,
-  }));
+  const data = apiReferenceData(),
+    available = data.components[component]?.runtimes;
+  sizes ??= sizeIndex();
+  const index = sizes;
+  const tabs: RuntimeTab[] = runtimeExamples(component).map(([runtime, example]) => {
+    const parts = data.bindings[component]?.[runtime];
+    const size = index.get(`${component}/${runtime}`);
+    if (!parts?.length || !size || !example.code.includes(size.importPath))
+      throw new Error(`Incomplete runtime reference for ${component}/${runtime}`);
+    return {
+      runtime,
+      label: LABEL[runtime],
+      code: example.code,
+      language: example.language,
+      origin: example.origin,
+      parts,
+      size,
+    };
+  });
+  if (!available?.length || tabs.length !== available.length)
+    throw new Error(`Missing examples for ${component}`);
   return <RuntimeTabsView component={component} tabs={tabs} />;
 }

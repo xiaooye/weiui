@@ -168,81 +168,87 @@ export function ApiReference({
             })}{" "}
           </>
         ) : null}
-        {t.import} <code>{`import { ${component} } from "${data.importPath}"`}</code>.
+        {data.registered ? null : (
+          <>
+            React · {t.import} <code>{`import { ${component} } from "${data.importPath}"`}</code>.
+          </>
+        )}
       </p>
       {locale === DEFAULT_LOCALE ? null : <p className="wui-api__note">{t.sourceNote}</p>}
 
-      <PropTable
-        title={t.props}
-        props={options}
-        group="props"
-        first={t.prop}
-        t={t}
-        locale={locale}
-      />
-      <PropTable
-        title={t.events}
-        props={callbacks}
-        group="events"
-        first={t.callback}
-        t={t}
-        locale={locale}
-      />
-
-      {data.members.map((member) => (
+      <details className="wui-native-reference">
+        <summary>{messagesOf(locale).runtimes.contract}</summary>
         <PropTable
-          key={member.name}
-          title={format(t.memberProps, { name: member.name })}
-          props={member.props}
-          group={`member:${member.name}`}
+          title={t.props}
+          props={options}
+          group="props"
           first={t.prop}
           t={t}
           locale={locale}
         />
-      ))}
+        <PropTable
+          title={t.events}
+          props={callbacks}
+          group="events"
+          first={t.callback}
+          t={t}
+          locale={locale}
+        />
 
-      {data.parts.length > 1 ? (
-        <>
-          <h4>{t.parts}</h4>
-          <ScrollTable>
-            <thead>
-              <tr>
-                <th>{t.part}</th>
-                <th>React</th>
-                <th>{t.role}</th>
-                <th>{t.listensTo}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.parts.map((part) => (
-                <tr key={part.name} data-api-part={part.name}>
-                  <td style={{ paddingInlineStart: `${0.75 + part.depth * 1.25}rem` }}>
-                    <code>{part.name}</code>
-                  </td>
-                  <td>
-                    <code>{part.jsx}</code>
-                  </td>
-                  <td>{part.roles.length > 0 ? part.roles.join(", ") : "—"}</td>
-                  <td>{part.listeners.length > 0 ? part.listeners.join(", ") : "—"}</td>
+        {data.members.map((member) => (
+          <PropTable
+            key={member.name}
+            title={format(t.memberProps, { name: member.name })}
+            props={member.props}
+            group={`member:${member.name}`}
+            first={t.prop}
+            t={t}
+            locale={locale}
+          />
+        ))}
+
+        {data.parts.length > 1 ? (
+          <>
+            <h4>{t.parts}</h4>
+            <ScrollTable>
+              <thead>
+                <tr>
+                  <th>{t.part}</th>
+                  <th>React</th>
+                  <th>{t.role}</th>
+                  <th>{t.listensTo}</th>
                 </tr>
-              ))}
-            </tbody>
-          </ScrollTable>
-        </>
-      ) : null}
+              </thead>
+              <tbody>
+                {data.parts.map((part) => (
+                  <tr key={part.name} data-api-part={part.name}>
+                    <td style={{ paddingInlineStart: `${0.75 + part.depth * 1.25}rem` }}>
+                      <code>{part.name}</code>
+                    </td>
+                    <td>
+                      <code>{part.jsx}</code>
+                    </td>
+                    <td>{part.roles.length > 0 ? part.roles.join(", ") : "—"}</td>
+                    <td>{part.listeners.length > 0 ? part.listeners.join(", ") : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </ScrollTable>
+          </>
+        ) : null}
 
-      {data.parts.map((part) => (
-        <PropTable
-          key={part.name}
-          title={format(t.memberProps, { name: part.jsx })}
-          props={part.props}
-          group={`part:${part.name}`}
-          first={t.prop}
-          t={t}
-          locale={locale}
-        />
-      ))}
-
+        {data.parts.map((part) => (
+          <PropTable
+            key={part.name}
+            title={format(t.memberProps, { name: part.jsx })}
+            props={part.props}
+            group={`part:${part.name}`}
+            first={t.prop}
+            t={t}
+            locale={locale}
+          />
+        ))}
+      </details>
       {states.length > 0 ? (
         <>
           <h4>{t.stateAttributes}</h4>

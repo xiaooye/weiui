@@ -116,6 +116,8 @@ const [q, setQ] = useState("");
 <SearchInput aria-label="Search components" placeholder="Search components..." value={q} onChange={e => setQ(e.target.value)} />
 ```
 
+<RuntimeTabs component="SearchInput" />
+
 <ApiReference component="SearchInput" />
 
 两个变体都能与 `<Field>` 组合，标签 / 提示 / 错误的关联方式与基础的 `Input` 完全相同。
@@ -165,6 +167,8 @@ const errors: { email?: string } = {};
 `<Field>` 通过 `useId()` 生成稳定的 `id`，在标签上设置 `htmlFor`，为提示和错误关联 `aria-describedby`，并在 `error` 为真值时把输入框标记为 `aria-invalid`。
 
 ## Input 属性
+
+<RuntimeTabs component="Input" />
 
 <ApiReference component="Input" />
 

@@ -471,7 +471,8 @@ export const examples: Readonly<Record<string, Child>> = {
   Calendar: family("Calendar", {
     label: "Delivery date",
     value: march(14),
-    isDateDisabled: (date: Date) => date.getTime() === march(19).getTime(),
+    // Printed verbatim into a standalone module, with no enclosing helpers.
+    isDateDisabled: (date: Date) => date.getTime() === new Date(2025, 2, 19).getTime(),
     $host: { id: "delivery" },
   }),
   DatePicker: family("DatePicker", {

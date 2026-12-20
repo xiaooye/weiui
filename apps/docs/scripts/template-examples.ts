@@ -1,4 +1,5 @@
 import { packageName } from "@weiui/core/distribution";
+import { transformSync } from "esbuild";
 import type { ApiExample, RuntimeBindings, RuntimeMatrix } from "../src/lib/api-reference-types";
 
 // Small portable compositions, independent of the test harness. Property expressions
@@ -343,7 +344,16 @@ export function elementExamples(
     const code = sample.code.includes('<script type="module">')
       ? sample.code.replace('<script type="module">\n', script)
       : `${sample.code}\n${script}</script>`;
-    out[name] = { ...sample, code };
+    // Function.toString() can vary between tsx and the docs build worker.
+    // Print the module once in a stable, readable form for both consumers.
+    const printed = code.replace(
+      /<script type="module">([\s\S]+?)<\/script>/,
+      (_, source: string) => {
+        const js = transformSync(source, { target: "esnext", charset: "utf8" }).code.trim();
+        return `<script type="module">\n${indent(js)}\n</script>`;
+      },
+    );
+    out[name] = { ...sample, code: printed };
   }
   return out;
 }

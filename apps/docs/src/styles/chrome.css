@@ -667,7 +667,29 @@
     color: var(--wui-color-muted-foreground);
   }
   .wui-runtime-tabs {
+    min-inline-size: 0;
     margin-block: var(--wui-spacing-4);
+  }
+  .wui-native-reference {
+    border-block-start: 1px solid var(--wui-color-border);
+    padding-block: var(--wui-spacing-3);
+    overflow-wrap: anywhere;
+  }
+  .wui-native-reference td:is(:first-child, :nth-child(3)) code {
+    white-space: nowrap;
+  }
+  .wui-native-reference > summary {
+    cursor: pointer;
+    font-weight: 600;
+    min-block-size: 1.75rem;
+  }
+  .wui-native-reference > summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .wui-runtime-tabs [role="tablist"] {
+    max-inline-size: 100%;
+    overflow-x: auto;
   }
   .wui-runtime-tabs__origin {
     color: var(--wui-color-muted-foreground);
