@@ -478,7 +478,7 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
   };
 
   /**
-   * A horizontal arrow key on a channel's range (`value`, in steps of `step` up to `max`), moved
+   * A navigation key on a channel's range (`value`, in steps of `step` up to `max`), moved
    * here and not left to the browser: laid out right to left, ArrowLeft goes up, as the track
    * runs — WebKit mirrors a native range's track but not its arrow keys.
    */
@@ -489,8 +489,17 @@ export function createColorPickerController(options: ColorPickerOptions): ColorP
     step: number,
     set: (value: number) => void,
   ) => {
+    if (disabled()) return;
+    // Firefox can defer a range's change event until focus leaves the slider.
+    // Commit the channel now so the output and live region follow the thumb.
+    if (keyIs(event, "Home", "End")) {
+      prevent(event);
+      const edge = keyIs(event, "Home") ? 0 : max;
+      if (value !== edge) set(edge);
+      return;
+    }
     const along = keyIs(event, "ArrowRight") ? 1 : keyIs(event, "ArrowLeft") ? -1 : 0;
-    if (along === 0 || disabled()) return;
+    if (along === 0) return;
     prevent(event);
     const by = readDirection(event.currentTarget) === "rtl" ? -along : along;
     set(clamp(Math.round(value / step) + by, 0, Math.round(max / step)) * step);

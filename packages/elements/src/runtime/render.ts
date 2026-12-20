@@ -249,6 +249,8 @@ export function text(x: X, pl: Place, key: string, value: unknown): void {
     if (written) {
       if (written.data !== data) written.data = data;
       if (madeText.has(written)) x.n.k.add(key);
+      // Keep following parts after this label even when we reuse its text node.
+      advance(pl, written);
       return;
     }
   }

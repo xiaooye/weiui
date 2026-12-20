@@ -23,8 +23,11 @@ type MaybeElement = HTMLElement | null | undefined;
 
 /** While `active()` holds, once mounted, `start` runs; what it returns undoes it. */
 export function whileActive(active: () => boolean, start: () => () => void): void {
+  // A blur can commit a value between pointerdown and pointerup. Keep the pending
+  // outside press alive when the controller updates but the overlay stays open.
+  const enabled = $derived(active());
   $effect(() => {
-    if (active()) return untrack(start);
+    if (enabled) return untrack(start);
   });
 }
 
@@ -113,9 +116,10 @@ export function useOverlayLayer(
   options: () => OverlayOptions,
   show: ShowLayer,
 ): void {
+  const visible = $derived(open());
   $effect(() => {
     const element = content();
-    if (!open() || !element) return;
+    if (!visible || !element) return;
     const shown = options();
     return untrack(() => show(element, shown));
   });

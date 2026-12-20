@@ -302,6 +302,25 @@ export function createBrowserDriver(adapter: RuntimeAdapter): BrowserDriver {
       x: box.left + box.width * (rtl ? 1 - at.inline : at.inline),
       y: box.top + box.height * at.block,
     };
+    // A backdrop press expressed relative to a modal can land offscreen on a
+    // phone. Use the widest visible strip of its backdrop so touch adjustment
+    // cannot redirect a tap in a narrow gutter to a nearby control.
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    if (
+      (at.inline < 0 || at.inline > 1 || at.block < 0 || at.block > 1) &&
+      (point.x < 0 || point.x >= width || point.y < 0 || point.y >= height) &&
+      target.matches("dialog:modal")
+    ) {
+      const gap = Math.max(box.left, width - box.right, box.top, height - box.bottom);
+      if (gap <= 0) throw new ScenarioError("The modal has no visible backdrop");
+      if (gap === box.left || gap === width - box.right) {
+        point.x = gap === box.left ? gap / 2 : width - gap / 2;
+        point.y = height / 2;
+      } else {
+        point.x = width / 2;
+        point.y = gap === box.top ? gap / 2 : height - gap / 2;
+      }
+    }
     const hit = document.elementFromPoint(point.x, point.y);
     const labels = Array.from((target as HTMLInputElement).labels ?? []);
     if (hit !== null && !target.contains(hit) && !labels.some((label) => label.contains(hit)))

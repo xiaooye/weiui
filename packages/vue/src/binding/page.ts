@@ -17,6 +17,7 @@ import {
   watchOutsidePress,
 } from "@weiui/core";
 import {
+  computed,
   type InjectionKey,
   inject,
   nextTick,
@@ -41,8 +42,11 @@ export function trapFocus(event: Event, container: MaybeElement): void {
 
 /** While `active()` holds, once mounted, `start` runs; what it returns undoes it. */
 export function whileActive(active: () => boolean, start: () => () => void): void {
+  // A blur can commit a value between pointerdown and pointerup. Keep the pending
+  // outside press alive when the controller updates but the overlay stays open.
+  const enabled = computed(active);
   watchPostEffect((onCleanup) => {
-    if (active()) onCleanup(start());
+    if (enabled.value) onCleanup(start());
   });
 }
 
@@ -135,9 +139,10 @@ export function useOverlayLayer(
   content: () => MaybeElement,
   show: ShowLayer,
 ): void {
+  const visible = computed(open);
   watchPostEffect((onCleanup) => {
     const element = content();
-    if (open() && element) onCleanup(show(element));
+    if (visible.value && element) onCleanup(show(element));
   });
 }
 
