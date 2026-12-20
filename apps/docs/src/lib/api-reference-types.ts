@@ -6,6 +6,18 @@
 
 export type ApiRuntime = "react" | "vue" | "svelte" | "elements";
 
+type RuntimeStatus = "stable" | "preview" | "ecosystem";
+export type RuntimeEntry =
+  | { support: "missing"; status: RuntimeStatus }
+  | {
+      support: "available" | "restricted";
+      status: RuntimeStatus;
+      value: string;
+      importPath: string;
+      directPath?: string;
+    };
+export type RuntimeMatrix = Record<string, Partial<Record<ApiRuntime, RuntimeEntry>>>;
+
 /** One prop, option or callback. */
 export interface ApiProp {
   name: string;
@@ -83,6 +95,7 @@ export interface ApiExample {
 }
 
 export interface ApiReferenceData {
+  matrix: RuntimeMatrix;
   components: Record<string, ApiComponent>;
   /** By component name, then runtime. */
   examples: Record<string, Partial<Record<ApiRuntime, ApiExample>>>;

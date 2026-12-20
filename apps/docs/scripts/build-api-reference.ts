@@ -25,6 +25,7 @@ import type {
 } from "../src/lib/api-reference-types";
 import { buildRegistryRecords } from "./build-registry";
 import { type DeclaredProp, ReactProps } from "./docs-props";
+import { runtimes as RUNTIMES, runtimeMatrix } from "./runtime-matrix";
 
 /**
  * The API reference of every component, read from the code and written as one JSON file the docs
@@ -43,8 +44,6 @@ const APP_ROOT = process.cwd();
 const REPO_ROOT = join(APP_ROOT, "..", "..");
 const PAGES_ROOT = join(APP_ROOT, "src", "app");
 export const API_REFERENCE_FILE = join(APP_ROOT, "src", "generated", "api-reference.json");
-
-const RUNTIMES: readonly ApiRuntime[] = ["react", "vue", "svelte", "elements"];
 
 /** Core's plumbing: runtimes fill these in, no consumer sets them. */
 const INTERNAL_OPTIONS = new Set(["id", "component"]);
@@ -418,6 +417,7 @@ async function elementsExamples(): Promise<FixtureTable> {
 // Build
 
 export async function buildApiReference(): Promise<ApiReferenceData> {
+  const matrix = runtimeMatrix();
   const react = new ReactProps();
   const fallbackNames: Record<string, string[]> = {};
   const wanted = new Set([...componentRegistry.map((entry) => entry.name), ...referencedNames()]);
@@ -504,7 +504,9 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
       name,
       registered: entry !== undefined,
       ...(entry ? { status: entry.status, portability: entry.portability } : {}),
-      runtimes: entry ? RUNTIMES.filter((runtime) => entry.frameworks[runtime]) : [],
+      runtimes: entry
+        ? RUNTIMES.filter((runtime) => matrix[name]?.[runtime]?.support !== "missing")
+        : [],
       importPath: IMPORT_SUBPATHS[reactExport(name)] ?? "@weiui/react",
       specified: facts?.specified ?? false,
       props,
@@ -570,7 +572,7 @@ export async function buildApiReference(): Promise<ApiReferenceData> {
     (sum, list) => sum + list.length,
     0,
   );
-  return { components, examples, fallbackDescriptions, fallbackNames };
+  return { matrix, components, examples, fallbackDescriptions, fallbackNames };
 }
 
 /** Writes the data (under the published package names, as every page shows them). */
