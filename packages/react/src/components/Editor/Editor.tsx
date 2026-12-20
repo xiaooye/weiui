@@ -132,7 +132,7 @@ function ToolbarBtn({ action, isActive, label, shortcut, disabled, children }: T
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => action()}
     >
-      {/* A glyph ("H1", "1.", "B") standing for the name: the name is the label's, in words. */}
+      {/* The label includes visible abbreviations before the localized action and shortcut. */}
       <span aria-hidden="true">{children}</span>
     </button>
   );
@@ -350,7 +350,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="h1"
               action={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
               isActive={editor.isActive("heading", { level: 1 })}
-              label={strings.heading(1, format)}
+              label={`H1 ${strings.heading(1, format)}`}
               shortcut="Ctrl/Cmd+Alt+1"
             >
               H1
@@ -362,7 +362,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="h2"
               action={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
               isActive={editor.isActive("heading", { level: 2 })}
-              label={strings.heading(2, format)}
+              label={`H2 ${strings.heading(2, format)}`}
               shortcut="Ctrl/Cmd+Alt+2"
             >
               H2
@@ -374,7 +374,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="h3"
               action={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
               isActive={editor.isActive("heading", { level: 3 })}
-              label={strings.heading(3, format)}
+              label={`H3 ${strings.heading(3, format)}`}
               shortcut="Ctrl/Cmd+Alt+3"
             >
               H3
@@ -398,7 +398,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(
               key="orderedList"
               action={() => editor.chain().focus().toggleOrderedList().run()}
               isActive={editor.isActive("orderedList")}
-              label={strings.orderedList}
+              label={`1. ${strings.orderedList}`}
               shortcut="Ctrl/Cmd+Shift+7"
             >
               1.

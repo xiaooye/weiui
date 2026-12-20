@@ -83,6 +83,15 @@
     outline: none;
     min-block-size: 200px;
   }
+  @media (forced-colors: active) {
+    .wui-editor__content .ProseMirror {
+      outline: 1px solid CanvasText;
+      outline-offset: 2px;
+    }
+    .wui-editor__content:focus-within {
+      outline-color: Highlight;
+    }
+  }
   .wui-editor__content .ProseMirror p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
     color: var(--wui-color-muted-foreground);
